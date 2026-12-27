@@ -205,7 +205,7 @@ struct Connected {
           }))) {}
 
     /// An Active key, or pair, of `recipe`: its identifier.
-    std::string make(std::string_view recipe, std::string_view name) {
+    Id make(std::string_view recipe, std::string_view name) {
         const Created made = guard.create_key(client, recipe, name);
         client.activate(made.unique_identifier).send();
         if (made.public_key) {

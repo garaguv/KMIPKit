@@ -124,7 +124,7 @@ nothing else is, is in
 |---|---|---|
 | `Connection` | `ConnectionPersistent` | A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`). |
 | `HTTPS` | false: straight over TLS | Whether messages travel as HTTPS `POST` requests. |
-| `HTTPSPath` | `/kmip` | The path of those requests. It does not turn HTTPS on. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Encoding` | `EncodingTTLV` | `EncodingTTLV`, `EncodingJSON` or `EncodingXML`. |
 
 The size of a pool is the second argument of `NewPool(options, size)` and
@@ -166,7 +166,7 @@ field of this table, 0 leaves it unset: the next level decides.
 | `JSONDateTimes` | `JSONDateTimesText` | In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`). |
 | `StructureTypes` | `StructureTypesOmitted` | In JSON and XML, whether a structure says its type (`StructureTypesWritten`). |
 | `XMLNamespace` | `XMLNamespaceOmitted` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`). |
-| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
+| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
 | `UnreadableAttributes` | `UnreadableAttributesFail` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`. |
 | `Negotiation` | `NegotiationUnreadableIsRefusal` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it. |
 | `Vendors` | none | Which products the server is: a `Vendor` each ([vendor extensions](vendors.md)). |
@@ -487,13 +487,14 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |
 | `HTTPS` | false: straight over TLS | Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says. |
-| `HTTPSPath` | `/kmip` | The path of those requests. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Timeout` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever. |
-| `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
+| `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
 | `HandshakeTimeout` | 0: `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write. |
 | `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, giving it is `StatusConfiguration`. |
 | `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, giving it is `StatusConfiguration`. |
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, giving either is `StatusConfiguration`. |
+| `HandOverUnreadable` | `false` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest request read. |
 | `MaxDepth` | 64 levels | The most deeply nested request read. At most 128. |
 | `InsecureAcceptAnyone` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |

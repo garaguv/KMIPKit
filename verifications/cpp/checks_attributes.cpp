@@ -974,6 +974,102 @@ void special_cases(Session& s) {
         activation_date_in_the_past);
 }
 
+// ---- The Digest of the keys the server makes: it is calculated on the Key Material (2.1 section
+// ---- 4.21, 3.0 section 4.24), and says that two copies are one key.
+
+struct DigestCase {
+    const char* variant;
+    CryptographicAlgorithm algorithm;
+    std::int32_t bits;
+    bool is_private;
+};
+
+/// The Key Block of the object in what a Get gives.
+const Item& block_of_payload(const Item& payload) {
+    static const Item none;
+    for (const Item& object : payload.children()) {
+        if (const Item& block = kit::child(object, Tag::KeyBlock); !block.empty()) {
+            return block;
+        }
+    }
+    return none;
+}
+
+void digest_of_the_key(Session& s, const DigestCase& of) {
+    std::string id;
+    if (of.algorithm == CryptographicAlgorithm::AES) {
+        id = kit::create_aes(s, of.bits, kit::cipher_usage);
+    } else {
+        const kit::Pair pair = kit::create_key_pair(
+            s,
+            {.algorithm = of.algorithm,
+             .bits = of.bits,
+             .curve = of.algorithm == CryptographicAlgorithm::EC ? RecommendedCurve::P256
+                                                                 : RecommendedCurve{},
+             .private_usage = CryptographicUsageMask::Sign,
+             .public_usage = CryptographicUsageMask::Verify});
+        id = of.is_private ? pair.private_id : pair.public_id;
+    }
+    int compared = 0;
+    for (const Item& digest : kit::attributes(s, id, {Tag::Digest})) {
+        const auto value = kit::child_bytes(digest, Tag::DigestValue);
+        if (digest.tag() != Tag::Digest || !value) {
+            continue;
+        }
+        const auto says =
+            kit::given(kit::child_enumeration<KeyFormatType>(digest, Tag::KeyFormatType));
+        const Item payload = s.go_raw(
+            "Get", GetRequest{.unique_identifier = Id::of(id), .key_format_type = says});
+        const Item& block = block_of_payload(payload);
+        const Item& material = kit::key_material(block);
+        ensure(!material.empty(), "Get returned no Key Material");
+        Bytes bytes;
+        if (material.type() == ItemType::ByteString) {
+            const auto found = *material.as_bytes();
+            bytes.assign(found.begin(), found.end());
+        } else {
+            // A structure: of its TTLV.
+            bytes = material.encode(Encoding::Ttlv);
+        }
+        const auto hash =
+            kit::child_enumeration<HashingAlgorithm>(digest, Tag::HashingAlgorithm);
+        const auto right = attempt(s, local_hashed, hash, bytes);
+        if (!right) {
+            continue;
+        }
+        ensure(*value == *right, [&] {
+            const auto format =
+                kit::given(kit::child_enumeration<KeyFormatType>(block, Tag::KeyFormatType));
+            return std::format(
+                "the Digest is not the {} of the Key Material in {}, and says that it is of {}",
+                to_string(hash), format ? to_string(*format) : "no format",
+                says ? to_string(*says) : "no format");
+        });
+        compared++;
+    }
+    if (compared == 0) {
+        throw Fail::not_run("the server gives no Digest that can be compared");
+    }
+}
+
+void digests(Session& s) {
+    const DigestCase cases[] = {
+        {"AES-256", CryptographicAlgorithm::AES, 256, false},
+        {"RSA-2048, the private key", CryptographicAlgorithm::RSA, 2048, true},
+        {"RSA-2048, the public key", CryptographicAlgorithm::RSA, 2048, false},
+        {"EC P-256, the private key", CryptographicAlgorithm::EC, 256, true},
+        {"EC P-256, the public key", CryptographicAlgorithm::EC, 256, false}};
+    for (const DigestCase& of : cases) {
+        s.check(
+            AREA, "Digest: of the Key Material", of.variant,
+            std::format(
+                "{}; Get Attributes (Digest); Get in the format the Digest says; the hash of its "
+                "Key Material with OpenSSL",
+                of.algorithm == CryptographicAlgorithm::AES ? "Create" : "Create Key Pair"),
+            [&](Session& x) { digest_of_the_key(x, of); });
+    }
+}
+
 } // namespace
 
 } // namespace kmipkit::verify
@@ -984,4 +1080,5 @@ void checks_attributes(session* raw) {
     set_by_the_client(s);
     set_by_the_server(s);
     special_cases(s);
+    digests(s);
 }

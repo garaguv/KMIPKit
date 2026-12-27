@@ -120,7 +120,7 @@ has more.
 
 ### Another ABI
 
-`LibraryError` with `kmipkit_c ABI version mismatch: expected 1, loaded 2`,
+`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`,
 when the program connects, opens a pool, sets the logger or runs the probe:
 the `kmipkit_c` it found is of another ABI than the one the binding was built
 for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or

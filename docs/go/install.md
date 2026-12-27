@@ -302,7 +302,7 @@ it does not start:
 ./app: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
-The `1` is the library's ABI: the program asks the loader for a library of
+The `2` is the library's ABI: the program asks the loader for a library of
 the ABI it was built for. One that is found but has another ABI stops the
 program when it starts
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)).

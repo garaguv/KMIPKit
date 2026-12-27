@@ -26,21 +26,21 @@ const policyDataType uint32 = 0x80000001
 
 // [publish]
 // publish keeps the text on the server as an Opaque Object with that name.
-func publish(ctx context.Context, admin *kmipkit.Client, name, text string) (string, error) {
+func publish(ctx context.Context, admin *kmipkit.Client, name, text string) (kmipkit.ID, error) {
 	policy := kmipkit.Structure(kmipkit.TagOpaqueObject,
 		kmipkit.Enumeration(kmipkit.TagOpaqueDataType, policyDataType),
 		kmipkit.Bytes(kmipkit.TagOpaqueDataValue, []byte(text)))
 	kept, err := admin.Register(ctx, kmipkit.NewRegisterRequest(policy, kmipkit.WithName(name)))
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	return kept.UniqueIdentifier.Text, nil
+	return kept.UniqueIdentifier, nil
 }
 
 // retirePolicy removes the object, once its Get Attributes says it has that
 // name: never an object of someone else's.
-func retirePolicy(ctx context.Context, admin *kmipkit.Client, id, name string) error {
-	answer, err := admin.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(id),
+func retirePolicy(ctx context.Context, admin *kmipkit.Client, id kmipkit.ID, name string) error {
+	answer, err := admin.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id,
 		kmipkit.WithAttributeReference(kmipkit.TagName)))
 	if err != nil {
 		return err
@@ -98,7 +98,7 @@ func run(ctx context.Context) (err error) {
 		return err
 	}
 	defer func() {
-		if kept != "" {
+		if !kept.IsZero() {
 			err = errors.Join(err, retirePolicy(ctx, admin, kept, name))
 		}
 	}()
@@ -133,7 +133,7 @@ func run(ctx context.Context) (err error) {
 	// refuses, with RefuseAll) until the next.
 	second := strings.Replace(first, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
 	old := kept
-	kept = ""
+	kept = kmipkit.ID{}
 	if err := retirePolicy(ctx, admin, old, name); err != nil {
 		return err
 	}
@@ -150,7 +150,7 @@ func run(ctx context.Context) (err error) {
 	var made kmipkit.CreateResponse
 	err = client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmChaCha20, 256), &made)
 	if err == nil {
-		common.Retire(ctx, client, made.UniqueIdentifier.Text)
+		common.Retire(ctx, client, made.UniqueIdentifier)
 		return fmt.Errorf("the new version did not refuse ChaCha20")
 	}
 	refused := common.Refused(err)

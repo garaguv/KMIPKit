@@ -557,6 +557,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     real = aio._lib
     monkeypatch.setattr(aio, "_lib", Library)
+    monkeypatch.setattr(kmipkit.client, "_lib", Library)
 
     def lost(steps: int) -> None:
         loop = asyncio.new_event_loop()
@@ -585,7 +586,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     reply = aio._Reply(8)
     reply.give(b"answer")
-    reply.fail(b"too late")
+    reply.fail(RuntimeError("too late"))
     del reply
     assert given == [8]
 

@@ -101,7 +101,7 @@ test('the CBOM has them and needs no policy', async () => {
   const its = cbom.components.find(({ name }) => name === 'web')!.cryptoProperties;
   const { subjectName, subjectPublicKeyRef } = its.certificateProperties as Record<string, string>;
   assert.equal(subjectName, 'CN=web.example.com, O=Example');
-  assert.equal(subjectPublicKeyRef, `key:${web.publicKey}`);
+  assert.equal(subjectPublicKeyRef, `key:${String(web.publicKey)}`);
   // Those there are now, and not those that were read.
   assert.equal(keys.cbom({ ...found }), keys.cbom(found));
   assert.equal(keys.cbom({ ...found, certificates: [] }), alone);

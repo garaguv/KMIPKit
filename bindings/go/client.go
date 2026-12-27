@@ -225,6 +225,8 @@ type callerTransport struct {
 	letGo bool
 }
 
+func (t *callerTransport) given() Transport { return t.Transport }
+
 // close closes the transport once the library has let go of it, once. It
 // is called without the lock of the client.
 func (t *callerTransport) close() {
@@ -301,7 +303,11 @@ func Connect(options *Options) (*Client, error) {
 // is called once, and may use the client: when an exchange fails (Exchange returns an error or
 // panics), since a late answer must not be read as the answer to the next
 // request, or else when the client or the pool is closed. A response that comes back
-// keeps the transport, even one that cannot be read.
+// keeps the transport, even one that cannot be read. So does an error that is
+// an *Error of kind StatusConfiguration, which says that nothing was sent, for
+// what the transport finds before it writes anything: the call fails with that
+// kind and NothingWasSent, and the next one uses the transport. From 1.5.0 on;
+// for an older kmipkit_c it is any other error.
 //
 // The value may have these methods too, from 1.4.0 on:
 //
@@ -310,15 +316,16 @@ func Connect(options *Options) (*Client, error) {
 //     library translates. With a kmipkit_c older than 1.4.0 another than
 //     TTLV is an error.
 //   - TLSDetails() (TLSDetails, bool): what TLS agreed on for the connection
-//     the messages travel on, asked once too, for the TLSDetails of the
-//     client or the pool.
+//     the messages travel on, asked each time the TLSDetails of the client
+//     or the pool is. A kmipkit_c older than 1.5.0 does not ask it.
 //   - LimitNextExchange(timeout time.Duration) bool: called before Exchange
 //     for a call of a Client with an ExchangeTimeout of its own, with what
 //     the next exchange, and only that one, may take (negative: no limit).
 //     The transport keeps it: the library cannot interrupt Exchange. If it
 //     returns false, or is not there, the call fails with an error of kind
-//     StatusConfiguration and nothing is sent. A pool keeps the time itself
-//     and does not call it.
+//     StatusConfiguration and nothing is sent. A pool keeps the time
+//     itself: there it is only told, on a thread of the pool, whatever it
+//     returns, and must not block. An older kmipkit_c than 1.5.0 does not tell it.
 //   - Those of a Responder, for Client.Serve.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
@@ -329,6 +336,11 @@ type Transport interface {
 // caller. The messages are in the Encoding of the transport. An error or a
 // panic ends Serve with an error of kind StatusConnection that says it. From
 // 1.4.0 on.
+//
+// The value may have MaxMessageSize() int and MaxDepth() int too, asked once,
+// by ClientOver: the largest message Receive may give, in bytes, and its
+// deepest nesting. A larger one ends Serve. Without them, or 0: 16 MiB and 64
+// levels. From 1.5.0 on.
 type Responder interface {
 	// Receive waits for the next request message of the server; nil if it
 	// closed the connection.
@@ -338,8 +350,7 @@ type Responder interface {
 	Reply(response []byte) error
 }
 
-// carried is what a transport says of itself, for the library. The one of
-// an asynchronous pool has the first four fields alone.
+// carried is what a transport says of itself, for the library.
 func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 	c := (*C.kmipkit_go_carried)(a.alloc(C.sizeof_kmipkit_go_carried))
 	if in, ok := transport.(interface{ Encoding() Encoding }); ok {
@@ -349,21 +360,28 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 		// It would give the transport TTLV, without a word.
 		a.fail(argumentError("the encoding of a transport needs kmipkit_c 1.4.0 or later"))
 	}
-	if over, ok := transport.(interface{ TLSDetails() (TLSDetails, bool) }); ok {
-		if details, known := over.TLSDetails(); known {
-			c.tls_version = a.cText(details.Version)
-			c.tls_cipher_suite = a.cTextOrNil(details.CipherSuite)
-			c.tls_group = a.cTextOrNil(details.Group)
-		}
+	if _, ok := transport.(overTLS); ok {
+		c.tells_tls = 1
 	}
 	if _, ok := transport.(limiter); ok {
 		c.limits = 1
 	}
 	if _, ok := transport.(Responder); ok {
 		c.responds = 1
+		if most, ok := transport.(interface{ MaxMessageSize() int }); ok {
+			c.max_message_size = a.count("MaxMessageSize", most.MaxMessageSize())
+		}
+		if most, ok := transport.(interface{ MaxDepth() int }); ok {
+			c.max_depth = a.count("MaxDepth", most.MaxDepth())
+		}
+		if (c.max_message_size != 0 || c.max_depth != 0) && C.kmipkit_go_since_1_5() == 0 {
+			a.fail(argumentError("the limits of a Responder need kmipkit_c 1.5.0 or later"))
+		}
 	}
 	return c
 }
+
+type overTLS interface{ TLSDetails() (TLSDetails, bool) }
 
 type limiter interface {
 	LimitNextExchange(timeout time.Duration) bool

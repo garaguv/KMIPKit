@@ -149,3 +149,16 @@ func TestAMessageAlreadyEncodedThroughAnAsyncPool(t *testing.T) {
 	payload, err := pool.SendOperation(ctx, kmipkit.OperationDiscoverVersions, nil, nil)
 	expect(t, err == nil && payload.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint("an operation of KMIP: ", err))
 }
+
+func TestAnAsyncTransportThatSentNothingIsKept(t *testing.T) {
+	down := &tunnel{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	pool, err := kmipkit.AsyncPoolOver(down, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	keepsATunnel(t, down, pool)
+	// It is told the limit of the call.
+	err = pool.SendWith(ctx, serverQuery, nil, &kmipkit.CallOptions{ExchangeTimeout: 1500 * time.Millisecond})
+	expect(t, err == nil && time.Duration(down.limit.Load()) == 1500*time.Millisecond, fmt.Sprint(err, down.limit.Load()))
+}

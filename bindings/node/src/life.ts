@@ -128,10 +128,15 @@ export class Life {
     return this.#handle;
   }
 
+  /** Whether this is called from a function that a call of this object is waiting for. */
+  get inside(): boolean {
+    const now = inside.getStore();
+    return now?.running === true && (now.lives.has(this) || now.lives.has(this.#of!));
+  }
+
   /** Fails if this is called from a function that a call of this object is waiting for. */
   outside(): void {
-    const now = inside.getStore();
-    if (now?.running === true && (now.lives.has(this) || now.lives.has(this.#of!))) {
+    if (this.inside) {
       throw new StateError(
         `the ${this.#what} is waiting for the function that calls it: it can be used again when ` +
           'that function ends',
@@ -181,6 +186,12 @@ export class Life {
     this.outside();
     this.#closing ??= this.#end();
     await this.#closing;
+  }
+
+  /** `close` from such a function: it does not wait for the call that waits for it. */
+  closeInside(): void {
+    this.#closing ??= this.#end();
+    this.#closing.catch(() => undefined);
   }
 
   async #end(): Promise<void> {

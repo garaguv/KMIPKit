@@ -212,14 +212,14 @@ class ReentryTest {
     }
 
     @Test
-    void aHandlerKnowsWhoAsksAndCannotCloseItsConnection() throws Exception {
+    void aHandlerKnowsWhoAsksAndCannotUseItsConnection() throws Exception {
         TestServer test = TestServer.get();
         List<Throwable> thrown = new CopyOnWriteArrayList<>();
         List<String> peers = new CopyOnWriteArrayList<>();
         List<byte[]> certificates = new CopyOnWriteArrayList<>();
         AtomicReference<Connection> self = new AtomicReference<>();
         Handler handler = new Handler().onQuery((query, version, answer) -> {
-            attempt(thrown, () -> self.get().close());
+            attempt(thrown, () -> self.get().receive());
             attempt(thrown, () -> self.get().serve(new Handler()));
             peers.add(self.get().peer());
             certificates.add(self.get().peerCertificate());

@@ -111,7 +111,7 @@ nothing here.
 
 ### The package and the library
 
-The package is made for one binary interface of the library, its ABI (`1`
+The package is made for one binary interface of the library, its ABI (`2`
 today). A library of another ABI is refused, with an error that names both
 numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your
 own risk. An older library of the same ABI is accepted: what it does not have

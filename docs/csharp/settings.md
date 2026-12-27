@@ -103,7 +103,7 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `Connection` / `WithConnection(ConnectionMode?)` | `ConnectionMode.Persistent` | Reuse the connection across requests (`Persistent`) or open/close per request (`PerRequest`). |
 | `Https` / `WithHttps(bool)` | `false` (raw TLS) | Send KMIP messages in HTTPS `POST` requests. |
-| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path when `Https` is `true`. |
+| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path. It turns `Https` on by itself. |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding: `Encoding.Ttlv`, `Encoding.Json`, or `Encoding.Xml`. |
 
 Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
@@ -164,7 +164,7 @@ static Client Cosmian(ClientOptions options)
 | `JsonDateTimes` / `WithJsonDateTimes(JsonDateTimes?)` | `JsonDateTimes.Text` | JSON Date-Time format: ISO-8601 `Text` or `Hexadecimal`. |
 | `StructureTypes` / `WithStructureTypes(StructureTypes?)` | `StructureTypes.Omitted` | Whether JSON/XML structures carry an explicit type (`Written` or `Omitted`). |
 | `XmlNamespace` / `WithXmlNamespace(XmlNamespace?)` | `XmlNamespace.Omitted` | Whether XML messages carry `urn:oasis:tc:kmip:xmlns` (`Written` or `Omitted`). |
-| `TextReading` / `WithTextReading(TextReading?)` | `TextReading.Lenient` | JSON/XML response parsing: `Lenient` or `Strict`. |
+| `TextReading` / `WithTextReading(TextReading?)` | `TextReading.Lenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `Strict` reads only the Profiles' forms. |
 | `UnreadableAttributes` / `WithUnreadableAttributes(UnreadableAttributes?)` | `UnreadableAttributes.Fail` | On malformed response attributes: `Fail` or `Keep` (placed in `Response.UnreadAttributes`). |
 | `IdentifierCheck` / `WithIdentifierCheck(IdentifierCheck?)` | `IdentifierCheck.Match` | Verify single-object responses echo the requested Unique Identifier (`Match` or `Off`; [decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). |
 | `Negotiation` / `WithNegotiation(Negotiation?)` | `Negotiation.UnreadableIsRefusal` | During *Discover Versions*, treat unreadable answers as version refusal (`UnreadableIsRefusal`) or fail immediately (`OnlyRefusals`). Connection-only. |
@@ -310,13 +310,14 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `CaFile` / `WithCaFile`, `CaFiles` / `WithCaFiles`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
 | `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding over raw TLS. |
-| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
+| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). A path turns `Https` on by itself. |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |
 | `HandshakeTimeout` / `WithHandshakeTimeout(TimeSpan?)` | `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. |
 | `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
 | `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
 | `CipherList`, `CipherSuites` / `WithCipherList(string?)`, `WithCipherSuites(string?)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if either is set. |
-| `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()` (`TimeSpan.Zero` refused). |
+| `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever. |
+| `HandOverUnreadable` / `WithHandOverUnreadable(bool)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB | Largest accepted request. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (max 128) | Maximum structure nesting depth. |
 | `Naming` / `WithNaming(Naming?)` | standard | JSON/XML formatting and vendor names. |

@@ -14,6 +14,9 @@ the package of crypto-agility with `kmipkit_agility.h`
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi   # the libraries, in target/debug
 make -C verifications/c             # ./kmipkit-verify-c
@@ -39,6 +42,20 @@ the C ABI.
 
 ## Running
 
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
+
 ```sh
 C=/path/to/certs
 verifications/c/kmipkit-verify-c \
@@ -53,7 +70,19 @@ verifications/c/kmipkit-verify-c \
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the
 battery ran, whatever the server answered, and with 1 when it could not
-run (wrong options, no connection) or it left objects on the server.
+run (wrong options, no connection), it left objects on the server, or the constraints or
+the defaults of the server are not those of before.
+
+`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
+standard defines, is the default. Each suite has its own result, and a check that needs an
+option or an operation that is not there is *not run*, which is no failure. The suites
+`oasis`, `security`, `load` and `tools` are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+
+```sh
+verifications/c/kmipkit-verify-c --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem --suite data,client
+```
 
 `--profile FILE` gives a [server profile](../../docs/profiles/format.md),
 such as the one [`kmipkit-probe`](../../docs/probe.md) writes. The flexible
@@ -71,7 +100,10 @@ reported at the end.
 | `main.c` | The run: configurations, the report file | `main.rs` |
 | `options.c` | The command line and its environment variables | `options.rs` |
 | `claims.c` | The claims file of a server | `claims.rs` |
-| `catalogue.c` | The tables of the report and their rows | `catalogue.rs` |
+| `catalogue.c` | The suites, the tables of the report and their rows | `catalogue.rs` |
+| `settings.c` | The constraints and the defaults of the server, before the checks and after | `settings.rs` |
+| `relay.c`, `relay.h` | The relay on this machine that cuts a connection, for the checks of what is sent again | `checks/client.rs` |
+| `tls.c`, `tls.h` | The TLS server on this machine whose key is in the KMS, with the PKCS#11 module (`--pkcs11-module`) as a provider of OpenSSL | `checks/signing.rs` |
 | `harness.c` | The session, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `connection.c` | Connecting, identification of the server, what a failed call means | `harness.rs` |
 | `checks_connection.c` | TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6 | `checks/connection.rs` |
@@ -86,11 +118,18 @@ reported at the end.
 | `checks_versions.c` | What each KMIP version defines of its own: links and groups in each, the additions of 2.1, and those of 3.0 (users, groups, credentials, key encapsulation) | `checks/versions.rs` |
 | `checks_agility.c` | Crypto-agility: Re-key and where the Name goes, finding the key in use, re-encrypting in one batch, replacement links, Rotate Automatic, Quantum Safe, and whether Protect Stop Date and Set Constraints are applied, and where the Application Specific Information that kmipkit-agility writes in each object is kept | `checks/agility.rs` |
 | `checks_policies.c` | The package of crypto-agility, `kmipkit_agility.h`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
-| `checks_envelope.c` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `checks_policy_places.c` | Where the policies of the package are kept: in the KMS, in a folder and signed, and in a central server that the program starts on this machine | `checks/policy_places.rs` |
+| `checks_envelope.c` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `checks_data.c` | The columns of a database, the blind index, and a secret of a configuration | `checks/data.rs` |
+| `checks_signing.c` | A key of the KMS as what other libraries sign and decrypt with, and the keys of tokens over a change | `checks/signing.rs` |
+| `checks_transfer.c` | Keys moved to another server, wrapped for a cloud, and used after the move | `checks/transfer.rs` |
+| `checks_client.c` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
+| `checks_vendor.c` | The suite `vendor`: what Cosmian KMS adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust | `checks/vendor.rs` |
 | `util.c`, `verify.h`, `checks.h` | Text, lists, and what the files share | |
 
 [`verifications/cpp`](../cpp/README.md) compiles `main.c`, `options.c`,
-`claims.c`, `catalogue.c`, `harness.c`, `local.c`, `report.c` and `util.c` too:
+`claims.c`, `catalogue.c`, `harness.c`, `settings.c`, `relay.c`, `tls.c`, `local.c`, `report.c` and
+`util.c` too:
 they make no request, and must not need `kit.h` or `checks.h`. What they ask of
 the server goes through the functions `connection_*` of `verify.h`, which each
 program has.

@@ -45,7 +45,7 @@ fn hex(text: &str) -> Vec<u8> {
 }
 
 #[test]
-fn the_vectors() {
+fn common_blind_index_vectors() {
     let (mut client, _, key) = connected();
     let envelope = Envelope::new(key);
     let mut sealed_key = Vec::new();

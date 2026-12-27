@@ -3,11 +3,14 @@
 
 use std::collections::BTreeMap;
 use std::env;
-use std::net::Ipv6Addr;
+use std::net::{Ipv6Addr, SocketAddr};
 use std::sync::OnceLock;
 
 use kmipkit::profiles::{self, Profile};
 use kmipkit::vendors::{self, Vendor};
+
+use crate::catalogue::{self, SUITES, Table};
+use crate::harness::Area;
 
 /// One option: its flag, the placeholder of its value (empty for a switch)
 /// and what it is for.
@@ -16,6 +19,13 @@ pub struct Flag {
     pub value: &'static str,
     pub help: &'static str,
 }
+
+/// What a run may ask of a machine or of a server: past it, an option is
+/// refused before anything is done.
+const MAX_FILE_SIZE: u64 = 1 << 30;
+const MAX_CONCURRENCY: u64 = 256;
+const MAX_DURATION: u64 = 60;
+const MAX_CONNECTIONS: u64 = 64;
 
 const fn flag(name: &'static str, value: &'static str, help: &'static str) -> Flag {
     Flag { name, value, help }
@@ -27,6 +37,18 @@ pub const FLAGS: &[Flag] = &[
         "host",
         "HOST",
         "The server. The only option that is required.",
+    ),
+    flag(
+        "suite",
+        "LIST",
+        "What is tried, separated by commas: kmip (the default), post-quantum, agility, data, \
+         signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but \
+         load. --list-suites says what each one tries and needs.",
+    ),
+    flag(
+        "list-suites",
+        "",
+        "Print the suites, their parts, what each needs of the server and its options.",
     ),
     flag(
         "transports",
@@ -48,7 +70,7 @@ pub const FLAGS: &[Flag] = &[
     flag(
         "https-port",
         "PORT",
-        "The port of KMIP over HTTPS. Default: 9998.",
+        "The port of KMIP over HTTPS. Default: 5696.",
     ),
     flag(
         "https-path",
@@ -112,7 +134,7 @@ pub const FLAGS: &[Flag] = &[
         "vendor",
         "NAME",
         "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are \
-         written by name in the flexible way, and the checks of its extensions run.",
+         written by name in the flexible way, and the suite vendor runs too.",
     ),
     flag(
         "profile",
@@ -141,6 +163,136 @@ pub const FLAGS: &[Flag] = &[
         "only",
         "TEXT",
         "Run only the rows whose name contains this. No report is written.",
+    ),
+    flag(
+        "server-settings",
+        "",
+        "Also try what changes the whole server for a moment, for every client: Set Constraints \
+         and Set Defaults. What the server says it had is put back after each check, also if the \
+         check fails; not if the run is stopped (Ctrl-C). Not on a server that others use.",
+    ),
+    flag(
+        "policy",
+        "PATH",
+        "agility: policies of your own, a file or a folder, in place of the program's. Keys are \
+         made by their recipes.",
+    ),
+    flag(
+        "policy-signers",
+        "FILE",
+        "agility: the public keys (PEM) that sign the policies of --policy.",
+    ),
+    flag(
+        "issuer",
+        "ID",
+        "agility: the certificate of the authority in the server that issues certificates. The private \
+         key of that authority has to be Active.",
+    ),
+    flag(
+        "file-size",
+        "BYTES",
+        "data: the size of the large file. Default: 5242881, up to 1073741824.",
+    ),
+    flag(
+        "pkcs11-module",
+        "FILE",
+        "signing, tools: the PKCS#11 module of KMIPKit, for the TLS servers that need it.",
+    ),
+    flag(
+        "cloud-key",
+        "FILE",
+        "transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made \
+         here, with which the result is opened and compared.",
+    ),
+    flag(
+        "to-host",
+        "HOST",
+        "transfer: the second server, which gets copies of keys that this program makes, and \
+         destroys them. KMIP in TTLV over TLS.",
+    ),
+    flag("to-port", "PORT", "transfer: its port. Default: 5696."),
+    flag(
+        "to-ca",
+        "FILE",
+        "transfer: the CA certificates it is verified with (PEM).",
+    ),
+    flag(
+        "to-cert",
+        "FILE",
+        "transfer: the client certificate for it (PEM), with --to-key.",
+    ),
+    flag(
+        "to-key",
+        "FILE",
+        "transfer: the client private key for it (PEM), with --to-cert.",
+    ),
+    flag(
+        "to-profile",
+        "FILE",
+        "transfer: its server profile, as --profile.",
+    ),
+    flag(
+        "concurrency",
+        "NUMBER",
+        "client: how many threads, or calls at once. Default: 8, up to 256.",
+    ),
+    flag(
+        "listen",
+        "ADDRESS:PORT",
+        "client: where to wait for the requests of the server, an address it can reach. The \
+         certificate shown there is that of --cert.",
+    ),
+    // Those of the suites that only this program has.
+    flag(
+        "oasis-profiles",
+        "LIST",
+        "oasis: only the cases of these profiles, by the start of their names, separated by \
+         commas: BL,SKLC. Default: all.",
+    ),
+    flag(
+        "vendor-cases",
+        "DIR",
+        "vendor: a folder with cases of your own, requests and right answers in the format of \
+         OASIS (docs/vendor-cases.md).",
+    ),
+    flag(
+        "other-cert",
+        "FILE",
+        "security: the client certificate (PEM) of another user of the server, with --other-key.",
+    ),
+    flag("other-key", "FILE", "security: its private key (PEM)."),
+    flag(
+        "connections",
+        "LIST",
+        "load: how many connections at once, separated by commas, up to 64. Default: 1,4,16.",
+    ),
+    flag(
+        "duration",
+        "SECONDS",
+        "load: how long each thing is measured. Default: 3, up to 60.",
+    ),
+    flag("cli", "FILE", "tools: the program kmipkit."),
+    flag("probe", "FILE", "tools: the program kmipkit-probe."),
+    flag(
+        "terraform",
+        "FILE",
+        "tools: the program terraform, or tofu.",
+    ),
+    flag(
+        "terraform-provider",
+        "FOLDER",
+        "tools: where the program of the Terraform provider is.",
+    ),
+    flag(
+        "operator",
+        "FILE",
+        "tools: the program of the operator of Kubernetes, which runs here.",
+    ),
+    flag(
+        "kube-context",
+        "NAME",
+        "tools: the cluster, by its context in the configuration of kubectl. The one that is \
+         active is never taken.",
     ),
     flag("verbose", "", "Print the checks that pass too."),
     flag("help", "", "Print this."),
@@ -188,11 +340,24 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
             ));
         }
     }
-    for name in ["transports", "versions"] {
+    for name in [
+        "suite",
+        "transports",
+        "versions",
+        "connections",
+        "oasis-profiles",
+    ] {
         if let Some(value) = value_of(name)
             && list(name).is_none_or(|items| items.is_empty())
         {
             return Err(format!("--{name} {value}: the list is empty"));
+        }
+    }
+    for start in list("oasis-profiles").unwrap_or_default() {
+        if !crate::checks::oasis::is_a_start(&start) {
+            return Err(format!(
+                "--oasis-profiles {start}: no case has a name that starts so"
+            ));
         }
     }
     if let Some(address) = value_of("ipv6-host") {
@@ -221,7 +386,219 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
             })?;
         }
     }
+    suites()?;
+    if let Some(folder) = option("vendor-cases") {
+        if !asks_suite("vendor") {
+            return Err("--vendor-cases is only for --suite vendor".into());
+        }
+        crate::checks::vendor::can_be_read(&folder)?;
+    }
+    for suite_option in options_of_suites() {
+        let of: Vec<&str> = SUITES
+            .iter()
+            .filter(|suite| suite.options.contains(&suite_option))
+            .map(|suite| suite.key)
+            .collect();
+        if option(suite_option).is_some() && !of.iter().any(|suite| asks_suite(suite)) {
+            return Err(format!(
+                "--{suite_option} is only for --suite {}",
+                of.join(",")
+            ));
+        }
+    }
+    for (name, most) in [
+        ("file-size", MAX_FILE_SIZE),
+        ("concurrency", MAX_CONCURRENCY),
+        ("duration", MAX_DURATION),
+    ] {
+        if let Some(value) = option(name)
+            && !value
+                .parse::<u64>()
+                .is_ok_and(|value| (1..=most).contains(&value))
+        {
+            return Err(format!("--{name} {value}: a number from 1 to {most}"));
+        }
+    }
+    for value in list("connections").unwrap_or_default() {
+        let number = value.parse::<u64>();
+        if !number.is_ok_and(|number| (1..=MAX_CONNECTIONS).contains(&number)) {
+            return Err(format!(
+                "--connections {value}: numbers from 1 to {MAX_CONNECTIONS}"
+            ));
+        }
+    }
+    if let Some(listen) = option("listen")
+        && !listen
+            .parse::<SocketAddr>()
+            .is_ok_and(|address| address.port() != 0)
+    {
+        return Err(format!("--listen {listen}: an IP address and a port"));
+    }
+    if let Some(port) = option("to-port")
+        && port.parse::<u16>().is_err()
+    {
+        return Err(format!("--to-port {port}: a port is a number"));
+    }
+    for (name, with) in [
+        ("policy-signers", "policy"),
+        ("to-port", "to-host"),
+        ("to-ca", "to-host"),
+        ("to-cert", "to-host"),
+        ("to-key", "to-host"),
+        ("to-profile", "to-host"),
+        ("to-cert", "to-key"),
+        ("other-cert", "other-key"),
+        ("other-key", "other-cert"),
+        ("to-key", "to-cert"),
+    ] {
+        if option(name).is_some() && option(with).is_none() {
+            return Err(format!("--{name} needs --{with}"));
+        }
+    }
     Ok(())
+}
+
+/// The options that are only for some suites, each once.
+fn options_of_suites() -> Vec<&'static str> {
+    let mut options: Vec<&str> = Vec::new();
+    for option in SUITES.iter().flat_map(|suite| suite.options) {
+        if !options.contains(option) {
+            options.push(option);
+        }
+    }
+    options
+}
+
+/// The suites `--suite` asks for, each with its part if it names one.
+fn suites() -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
+    let mut asked = Vec::new();
+    let default = || {
+        let vendor = has_vendor().then_some("vendor");
+        ["kmip"]
+            .into_iter()
+            .chain(vendor)
+            .map(String::from)
+            .collect()
+    };
+    for name in list("suite").unwrap_or_else(default) {
+        if name == "all" {
+            let all = SUITES.iter().filter(|suite| match suite.key {
+                "load" => false,
+                "vendor" => has_vendor(),
+                _ => true,
+            });
+            asked.extend(all.map(|suite| (suite.key, None)));
+            continue;
+        }
+        let (key, part) = match name.split_once(':') {
+            Some((key, part)) => (key, Some(part)),
+            None => (name.as_str(), None),
+        };
+        let suite = SUITES.iter().find(|suite| suite.key == key);
+        let suite = suite.ok_or_else(|| {
+            let known: Vec<&str> = SUITES.iter().map(|suite| suite.key).collect();
+            format!("--suite {name}: it is one of {}, or all", known.join(", "))
+        })?;
+        if key == "vendor" && !has_vendor() {
+            let products = suite.parts.iter().map(|(part, _)| *part);
+            let products: Vec<&str> = products.filter(|part| *part != "cases").collect();
+            return Err(format!(
+                "--suite {name} needs --vendor NAME: {} (or --vendor-cases DIR)",
+                products.join(", ")
+            ));
+        }
+        let Some(part) = part else {
+            asked.push((suite.key, None));
+            continue;
+        };
+        let found = suite.parts.iter().find(|(key, _)| *key == part);
+        let (part, _) = found.ok_or_else(|| {
+            let known: Vec<&str> = suite.parts.iter().map(|(key, _)| *key).collect();
+            format!(
+                "--suite {name}: the parts of {key} are {}",
+                known.join(", ")
+            )
+        })?;
+        if key == "vendor" && *part != "cases" && !vendor_is(part) {
+            return Err(format!("--suite {name} needs --vendor {part}"));
+        }
+        asked.push((suite.key, Some(*part)));
+    }
+    Ok(asked)
+}
+
+/// Whether `--vendor` names this product, which is a part of `vendor`.
+pub fn vendor_is(product: &str) -> bool {
+    let vendor = vendor().ok().flatten();
+    vendor.is_some_and(|vendor| vendor.product.to_lowercase().starts_with(product))
+}
+
+/// Whether there is something for the suite `vendor`.
+fn has_vendor() -> bool {
+    option("vendor").is_some() || option("vendor-cases").is_some()
+}
+
+/// Whether the run is asked for something of this suite.
+pub fn asks_suite(suite: &str) -> bool {
+    suites().is_ok_and(|asked| asked.iter().any(|(key, _)| *key == suite))
+}
+
+/// Whether the run is asked for this part of a suite.
+fn asks_part(suite: &str, part: &str) -> bool {
+    suites().is_ok_and(|asked| {
+        asked
+            .iter()
+            .any(|(key, only)| *key == suite && only.is_none_or(|only| only == part))
+    })
+}
+
+/// Whether a row counts in this suite, in a part that the run asks for.
+pub fn asks_in(suite: &str, table: &Table, row: &str) -> bool {
+    // Of the products, only the one the server is.
+    if table.suite == "vendor" && table.part != "cases" && !vendor_is(table.part) {
+        return false;
+    }
+    let places = catalogue::places(table, row);
+    let mut places = places.into_iter();
+    places.any(|(key, part)| key == suite && asks_part(suite, part))
+}
+
+/// Whether the run is asked for a row: some suite of it is, and `--only`
+/// does not leave it out.
+pub fn asks(area: Area, row: &str) -> bool {
+    let table = catalogue::table(area);
+    option("only").is_none_or(|only| row.contains(&only))
+        && SUITES.iter().any(|suite| asks_in(suite.key, table, row))
+}
+
+/// A number given in an option, which was checked when they were read.
+pub fn number(name: &str, default: u64) -> u64 {
+    option(name).map_or(default, |value| value.parse().expect("checked"))
+}
+
+/// The text of `--list-suites`: the one of `verifications/suites.txt`, and
+/// after it that of the suites only this program has
+/// (`verifications/suites-rust.txt`).
+pub fn suites_text() -> String {
+    let mut text = String::from(
+        "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n\
+         The default is kmip, and vendor too with --vendor. all is every suite but load, and has\n\
+         vendor only with --vendor.\n",
+    );
+    for suite in SUITES {
+        text.push_str(&format!(
+            "\n{}\n  {}\n  Needs of the server: {}.\n",
+            suite.key, suite.tries, suite.needs
+        ));
+        if !suite.options.is_empty() {
+            let options: Vec<String> = suite.options.iter().map(|o| format!("--{o}")).collect();
+            text.push_str(&format!("  Options of its own: {}\n", options.join(" ")));
+        }
+        for (part, tries) in suite.parts {
+            text.push_str(&format!("    {part}: {tries}\n"));
+        }
+    }
+    text
 }
 
 /// What the value of a switch says, or `None` if it says nothing.
@@ -289,18 +666,23 @@ pub fn vendor() -> Result<Option<&'static Vendor>, String> {
 /// lists. Read once.
 pub fn profile() -> Result<Option<Profile>, String> {
     static PROFILE: OnceLock<Result<Option<Profile>, String>> = OnceLock::new();
-    PROFILE
-        .get_or_init(|| {
-            let Some(path) = option("profile") else {
-                return Ok(None);
-            };
-            let failed = |error: profiles::Error| format!("--profile {path}: {error}");
-            let table = profiles::load_file(&path).map_err(failed)?;
-            let newest = table.versions.iter().max();
-            let newest = newest.ok_or_else(|| format!("--profile {path}: it lists no version"))?;
-            table.at(&newest.to_string()).map(Some).map_err(failed)
-        })
-        .clone()
+    PROFILE.get_or_init(|| read_profile("profile")).clone()
+}
+
+/// The profile of the second server, of `--to-profile`, as [`profile`].
+pub fn to_profile() -> Result<Option<Profile>, String> {
+    read_profile("to-profile")
+}
+
+fn read_profile(name: &str) -> Result<Option<Profile>, String> {
+    let Some(path) = option(name) else {
+        return Ok(None);
+    };
+    let failed = |error: profiles::Error| format!("--{name} {path}: {error}");
+    let table = profiles::load_file(&path).map_err(failed)?;
+    let newest = table.versions.iter().max();
+    let newest = newest.ok_or_else(|| format!("--{name} {path}: it lists no version"))?;
+    table.at(&newest.to_string()).map(Some).map_err(failed)
 }
 
 /// The text of `--help`.
@@ -322,4 +704,17 @@ pub fn usage() -> String {
         text.push_str(&format!("  {left}\n      {}\n", flag.help));
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    /// The texts the other languages print too (`check-options.sh`).
+    #[test]
+    fn the_suites_are_those_of_the_files() {
+        let files = concat!(
+            include_str!("../../suites.txt"),
+            include_str!("../../suites-rust.txt")
+        );
+        assert_eq!(super::suites_text(), files);
+    }
 }

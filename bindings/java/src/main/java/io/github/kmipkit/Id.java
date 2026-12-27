@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -12,7 +13,7 @@ import java.util.Objects;
  * @param number the value of the <em>Unique Identifier</em> enumeration
  *     ({@link IdKind#PLACEHOLDER}) or the index ({@link IdKind#INDEX}); 0 otherwise
  */
-public record Id(String text, IdKind kind, int number) {
+public record Id(String text, IdKind kind, int number) implements Serializable {
     /** Checks that the identifier has what its kind needs. */
     public Id {
         Objects.requireNonNull(kind, "kind");

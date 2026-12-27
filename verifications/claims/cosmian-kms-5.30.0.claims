@@ -200,13 +200,9 @@ SLH-DSA-SHA2-128s = yes yes | As ML-KEM.
 source: `algorithms.md`, "Encryption schemes"
 AES-GCM = yes yes
 AES-XTS = yes yes
-AES-GCM-SIV = yes yes | Not a KMIP block cipher mode: sent as Cosmian's extension value.
 ChaCha20-Poly1305 = yes yes
 RSA-OAEP = yes yes
 RSA PKCS#1 v1.5 = yes yes
-RSA-OAEP with AES-128-GCM (hybrid) = yes yes | `algorithms.md`, "RSA OAEP AES 128 GCM": selected with an RSA key and *Cryptographic Algorithm* AES.
-ECIES (NIST curves) = yes yes
-Salsa sealed box (X25519) = yes yes
 
 [signatures]
 source: `algorithms.md`, "Signature schemes"; `_signature.md`
@@ -238,7 +234,6 @@ HMAC-SHA3-256 = yes yes
 HMAC-SHA3-384 = yes yes
 HMAC-SHA3-512 = yes yes
 AES-CMAC = yes yes
-AES-GMAC = yes yes
 
 [hashes]
 source: `algorithms.md`, "Hash functions"; `_hash.md`
@@ -273,9 +268,6 @@ AES Key Wrap with Padding (RFC 5649) = yes yes
 AES-GCM = yes yes
 RSA-OAEP = yes yes
 RSA PKCS#1 v1.5 = yes yes
-RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP) = yes yes | `algorithms.md`: selected with an RSA key and *Padding Method* None.
-ECIES (NIST curves) = yes yes
-Salsa sealed box (X25519) = yes yes
 
 [attributes]
 source: README, "Attributes"
@@ -342,3 +334,13 @@ Vendor Attribute = yes yes
 X.509 Certificate Identifier = yes yes
 X.509 Certificate Issuer = yes yes
 X.509 Certificate Subject = yes yes
+
+[vendor-cosmian]
+source: `algorithms.md`, "Encryption schemes", "Message authentication codes" and "Key-wrapping schemes"; `objects.md` and `_import.md`
+Import: a PKCS#12 with its password in the link = yes yes | `_import.md`: a PKCS#12 file can be imported.
+AES-GCM-SIV = yes yes | Not a KMIP block cipher mode: sent as Cosmian's extension value.
+AES-GMAC, the IV before the tag = yes yes
+RSA-OAEP with AES-128-GCM (hybrid) = yes yes | `algorithms.md`, "RSA OAEP AES 128 GCM": selected with an RSA key and *Cryptographic Algorithm* AES.
+ECIES (NIST curves) = yes yes
+Salsa sealed box (X25519) = yes yes
+Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP) = yes yes | `algorithms.md`: selected with an RSA key and *Padding Method* None.

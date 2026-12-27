@@ -448,7 +448,11 @@ func poolOver(tunnel kmipkit.Transport) (*kmipkit.AsyncPool, error) {
 - An exchange that is not answered in 120 seconds, or in the
   `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`.
   `Exchange` is not interrupted: the transport's `Close` should make it
-  return. What it returns then is dropped.
+  return. What it returns then is dropped. `LimitNextExchange`, if the
+  transport has it, is told that limit before `Exchange`, on the pool's thread.
+- An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that
+  nothing was sent: the request fails with that kind, its `NothingWasSent` is
+  true, and the transport stays for the next one. From 1.5.0 on.
 - `Close`, if the transport has it, is called once: when an exchange fails,
   runs out of time or is abandoned, before its request is answered, or when the pool is
   closed. It runs on the pool's thread, or in the pool's `Close`: it must not

@@ -3,26 +3,27 @@
 
 use std::fmt;
 
-use kmipkit::client::{Call, CallOptions, Connection};
+use kmipkit::client::{Call, CallOptions, ClientBuilder, Connection};
 use kmipkit::client::{EnumerationNames, ExtensionNames, MaskNames, UnreadableAttributes};
 use kmipkit::protocol::attributes::{Attribute, RevocationReason};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::Operation;
 use kmipkit::protocol::{self, Identifier};
-use kmipkit::spec::{ResultReason, RevocationReasonCode, State, Tag};
+use kmipkit::spec::{QueryFunction, ResultReason, RevocationReasonCode, State, Tag};
 use kmipkit::transport::Encoding;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
-use crate::options::{self, option};
+use crate::catalogue::{SUITES, table};
+use crate::options::{self, asks_in, option};
 
 /// How messages travel to the server.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Transport {
     /// TTLV straight over TLS (`--tls-port`, 5696).
     TtlvTls,
-    /// TTLV in HTTPS requests (`--https-port`, 9998, at `--https-path`).
+    /// TTLV in HTTPS requests (`--https-port`, 5696, at `--https-path`).
     TtlvHttps,
     /// JSON in HTTPS requests (the same port and path).
     JsonHttps,
@@ -98,7 +99,7 @@ impl Transport {
     pub fn address(self) -> String {
         match self {
             Transport::TtlvTls => format!("port {}", port("tls-port", 5696)),
-            _ => format!("port {}, path `{}`", port("https-port", 9998), https_path()),
+            _ => format!("port {}, path `{}`", port("https-port", 5696), https_path()),
         }
     }
 
@@ -111,57 +112,22 @@ impl Transport {
         way: Way,
         reach: &Reach,
     ) -> Result<Client, Error> {
-        let host = option("host").expect("--host was checked when the run started");
-        let mut tls = TlsConfig::new();
-        if let Some(minimum) = reach.minimum_tls {
-            tls = tls.minimum_version(minimum);
-        }
-        if let Some(maximum) = reach.maximum_tls {
-            tls = tls.maximum_version(maximum);
-        }
-        if let Some(ca) = option("ca") {
-            tls = tls.ca_file(ca);
-        }
-        if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
-            tls = tls.identity_files(certificate, key);
-        }
-        if let Some(archive) = option("pkcs12") {
-            let archive = std::fs::read(archive).expect("the PKCS#12 file can be read");
-            tls = tls.identity_pkcs12(archive, option("pkcs12-password").unwrap_or_default());
-        }
-        if let Some(name) = option("server-name") {
-            tls = tls.server_name(name);
-        } else if reach.address.is_some() {
-            // The certificate is still checked against the name of --host.
-            tls = tls.server_name(host.clone());
-        }
-        if let Some(ciphers) = option("cipher-list") {
-            tls = tls.cipher_list(ciphers);
-        }
-        if let Some(groups) = &reach.groups {
-            tls = tls.groups(groups);
-        }
-        if option("insecure").is_some() {
-            tls = tls.insecure_skip_verification();
-        }
+        self.builder(version, way, reach).connect()
+    }
 
-        let mut builder = Client::builder(reach.address.clone().unwrap_or(host)).tls(tls);
-        if let Some(seconds) = option("timeout") {
-            let seconds: u64 = seconds
-                .parse()
-                .unwrap_or_else(|_| panic!("--timeout {seconds}: a number of seconds"));
-            builder = builder.timeout(Some(std::time::Duration::from_secs(seconds)));
-        }
+    /// What [`Transport::connect`] connects, for a check that wants a pool, or
+    /// says more of the connection.
+    pub fn builder(self, version: Option<Version>, way: Way, reach: &Reach) -> ClientBuilder {
+        let (host, tls) = tls(reach);
+        let mut builder = Client::builder(host).tls(tls);
         if let Some(version) = version {
             builder = builder.version(version);
         }
         builder = builder.connection(connection());
-        builder = match self {
-            Transport::TtlvTls => builder.port(port("tls-port", 5696)),
-            _ => builder
-                .port(port("https-port", 9998))
-                .https_path(https_path()),
-        };
+        builder = builder.port(reach.port.unwrap_or(self.port()));
+        if self != Transport::TtlvTls {
+            builder = builder.https_path(https_path());
+        }
         builder = match self {
             Transport::JsonHttps => builder.encoding(Encoding::Json),
             Transport::XmlHttps => builder.encoding(Encoding::Xml),
@@ -191,8 +157,61 @@ impl Transport {
                 password: option("password").map(|password| password.as_str().into()),
             });
         }
-        builder.connect()
+        builder
     }
+
+    /// The port of the server for this transport.
+    pub fn port(self) -> u16 {
+        match self {
+            Transport::TtlvTls => port("tls-port", 5696),
+            _ => port("https-port", 5696),
+        }
+    }
+}
+
+/// The host to connect to and its TLS, as the options say, changed as `reach`
+/// says.
+pub fn tls(reach: &Reach) -> (String, TlsConfig) {
+    let host = option("host").expect("--host was checked when the run started");
+    let mut tls = TlsConfig::new();
+    if let Some(minimum) = reach.minimum_tls {
+        tls = tls.minimum_version(minimum);
+    }
+    if let Some(maximum) = reach.maximum_tls {
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(ca) = option("ca") {
+        tls = tls.ca_file(ca);
+    }
+    if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
+        tls = tls.identity_files(certificate, key);
+    }
+    if let Some(archive) = option("pkcs12") {
+        let archive = std::fs::read(archive).expect("the PKCS#12 file can be read");
+        tls = tls.identity_pkcs12(archive, option("pkcs12-password").unwrap_or_default());
+    }
+    if let Some(name) = option("server-name") {
+        tls = tls.server_name(name);
+    } else if reach.address.is_some() {
+        // The certificate is still checked against the name of --host.
+        tls = tls.server_name(host.clone());
+    }
+    if let Some(ciphers) = option("cipher-list") {
+        tls = tls.cipher_list(ciphers);
+    }
+    if let Some(groups) = &reach.groups {
+        tls = tls.groups(groups);
+    }
+    if option("insecure").is_some() {
+        tls = tls.insecure_skip_verification();
+    }
+    if let Some(seconds) = option("timeout") {
+        let seconds: u64 = seconds
+            .parse()
+            .unwrap_or_else(|_| panic!("--timeout {seconds}: a number of seconds"));
+        tls = tls.timeout(Some(std::time::Duration::from_secs(seconds)));
+    }
+    (reach.address.clone().unwrap_or(host), tls)
 }
 
 /// What `--connection` says: a connection kept open unless told otherwise.
@@ -211,7 +230,7 @@ fn port(name: &str, default: u16) -> u16 {
     })
 }
 
-fn https_path() -> String {
+pub fn https_path() -> String {
     option("https-path").unwrap_or_else(|| "/kmip".into())
 }
 
@@ -259,6 +278,8 @@ pub struct Reach {
     /// Another address of the server. Its certificate is still checked
     /// against `--server-name` or `--host`.
     pub address: Option<String>,
+    /// Another port.
+    pub port: Option<u16>,
     /// No credential in the requests, even if `--username` gives one.
     pub no_credential: bool,
     /// The TLS key exchange groups to offer, in OpenSSL's syntax.
@@ -285,7 +306,36 @@ pub enum Area {
     Wrapping,
     Attribute,
     Version,
-    Agility,
+    Rotation,
+    Policies,
+    Rotate,
+    Migrate,
+    Inventory,
+    Certificates,
+    Store,
+    Central,
+    Envelope,
+    Fields,
+    BlindIndex,
+    Secrets,
+    Tokens,
+    PlatformKeys,
+    Cloud,
+    Servers,
+    Pool,
+    Async,
+    Cancel,
+    Batches,
+    Retry,
+    Hooks,
+    Errors,
+    Calls,
+    Listener,
+    Profile,
+    VendorCosmian,
+    VendorCases,
+    OasisProfiles,
+    OasisCases,
 }
 
 /// What a check found.
@@ -310,6 +360,9 @@ pub enum Outcome {
     /// The check passes only the flexible way ([`Way::Flexible`]); the
     /// outcome of the standard way is kept.
     Flexible(Box<Outcome>),
+    /// Nothing was tried, and why: an option of the run, or something of the
+    /// server, that the check needs and is not there. It is no failure.
+    NotRun(String),
 }
 
 impl Outcome {
@@ -330,6 +383,12 @@ impl Outcome {
         matches!(self, Outcome::Refused { reason, .. } if reason == "Operation Not Supported")
     }
 
+    /// Whether it says something of the server: neither what was not run nor
+    /// what the version of KMIP does not have is in a total.
+    pub fn counts(&self) -> bool {
+        !matches!(self, Outcome::NotRun(_) | Outcome::NotInVersion(_))
+    }
+
     /// A short name of the kind of outcome.
     pub fn kind(&self) -> &'static str {
         match self {
@@ -340,6 +399,7 @@ impl Outcome {
             Outcome::NotInVersion(_) => "not in this version",
             Outcome::Transport { .. } => "transport error",
             Outcome::Flexible(_) => "pass, flexible only",
+            Outcome::NotRun(_) => "not run",
         }
     }
 }
@@ -352,10 +412,18 @@ impl fmt::Display for Outcome {
                 step,
                 reason,
                 message,
-            } => write!(f, "server refuses {step}: {reason}: {message}"),
+            } => {
+                write!(f, "server refuses {step}: {reason}: {message}")?;
+                // The one reason that says whose it is (KMIP 2.1, 11.48.2).
+                if reason == "Constraint Violation" {
+                    f.write_str(" (a constraint set in the server, and not a fault of it)")?;
+                }
+                Ok(())
+            }
             Outcome::Library { step, error } => write!(f, "library error at {step}: {error}"),
             Outcome::Wrong(what) => write!(f, "wrong result: {what}"),
             Outcome::NotInVersion(what) => write!(f, "not in this version: {what}"),
+            Outcome::NotRun(why) => write!(f, "not run: {why}"),
             Outcome::Transport { step, error } => write!(f, "transport error at {step}: {error}"),
             Outcome::Flexible(standard) => {
                 write!(
@@ -368,7 +436,7 @@ impl fmt::Display for Outcome {
 }
 
 /// Why a check stops before passing.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Fail(pub Outcome);
 
 impl Fail {
@@ -479,8 +547,11 @@ pub struct Session {
     system: Vec<Identifier>,
     notes: Vec<String>,
     counter: u32,
-    /// Whether the last check ran (`--only` skips some).
+    /// Whether the last check ran (`--suite` and `--only` skip some).
     ran: bool,
+    /// The operations the server lists in *Query*, once asked: `None` inside
+    /// if it does not say.
+    operations: Option<Option<Vec<String>>>,
     /// Objects that could not be destroyed.
     pub left_behind: Vec<String>,
 }
@@ -498,6 +569,7 @@ impl Session {
             notes: Vec::new(),
             counter: 0,
             ran: false,
+            operations: None,
             left_behind: Vec::new(),
         }
     }
@@ -511,10 +583,26 @@ impl Session {
         self.way == Way::Flexible
     }
 
-    /// Whether `--vendor` says the server is this product (`"cosmian"`):
-    /// the checks of what a product adds to KMIP run only against it.
+    /// Whether `--vendor` says the server is this product (`"cosmian"`).
     pub fn server_is(&self, product: &str) -> bool {
-        option("vendor").is_some_and(|vendor| vendor.eq_ignore_ascii_case(product))
+        options::vendor_is(product)
+    }
+
+    /// Another connection, that no check inherits.
+    pub fn another_client(&self, way: Way) -> Result<Client, Error> {
+        self.config.connect(way, &Reach::default())
+    }
+
+    /// How this check connects, for one that wants a pool or says more of the
+    /// connection.
+    pub fn builder(&self) -> ClientBuilder {
+        self.builder_to(&Reach::default())
+    }
+
+    /// The same, reaching the server as `reach` says.
+    pub fn builder_to(&self, reach: &Reach) -> ClientBuilder {
+        let transport = self.config.transport;
+        transport.builder(Some(self.config.version), self.way, reach)
     }
 
     /// The client, connecting first if there is no connection.
@@ -696,18 +784,41 @@ impl Session {
         sent: &str,
         body: impl Fn(&mut Session) -> Checked,
     ) {
-        self.ran = option("only").is_none_or(|only| row.contains(&only));
+        self.check_if(area, row, variant, sent, &[], body);
+    }
+
+    /// A check that cannot be done without some `needs`, each an option of
+    /// the run (`--to-host`) or an operation of the server (`Re-key`). If one
+    /// is not there it is not run, and the record says which.
+    pub fn check_if(
+        &mut self,
+        area: Area,
+        row: &str,
+        variant: &str,
+        sent: &str,
+        needs: &[&str],
+        body: impl Fn(&mut Session) -> Checked,
+    ) {
+        self.ran = options::asks(area, row);
         if !self.ran {
             return;
         }
+        if let Some(why) = self.lacks(needs) {
+            self.not_run(area, row, variant, sent, why);
+            return;
+        }
         self.notes.clear();
+        let left = self.left_behind.len();
         let mut outcome = match body(self) {
             Ok(()) => Outcome::Pass,
             Err(Fail(outcome)) => outcome,
         };
         self.reach_as_the_run();
-        // What the standard does not have in this version, no option adds.
-        if !outcome.is_pass() && !matches!(outcome, Outcome::NotInVersion(_)) {
+        // What the standard does not have in this version, no option adds; nor
+        // what the server lacks.
+        // Nor what was left other than it was: a second time would take it for
+        // what there was.
+        if !outcome.is_pass() && outcome.counts() && self.left_behind.len() == left {
             self.clean_up();
             self.notes.clear();
             self.way = Way::Flexible;
@@ -742,10 +853,80 @@ impl Session {
         self.clean_up();
     }
 
+    /// Records that a check was not run, and why.
+    pub fn not_run(
+        &mut self,
+        area: Area,
+        row: &str,
+        variant: &str,
+        sent: &str,
+        why: impl Into<String>,
+    ) {
+        self.ran = options::asks(area, row);
+        if !self.ran {
+            return;
+        }
+        let outcome = Outcome::NotRun(why.into());
+        println!("[{}] {row} / {variant}: {outcome}", self.config.label());
+        self.records.push(Record {
+            area,
+            row: row.into(),
+            variant: variant.into(),
+            sent: sent.into(),
+            config: self.config,
+            outcome,
+            notes: Vec::new(),
+        });
+    }
+
+    /// What is not there of what a check needs, as a sentence: the options
+    /// first, since whoever runs this can give them.
+    fn lacks(&mut self, needs: &[&str]) -> Option<String> {
+        let missing = |need: &&&str| {
+            need.strip_prefix("--")
+                .is_some_and(|name| option(name).is_none())
+        };
+        let options: Vec<&str> = needs.iter().filter(missing).copied().collect();
+        if !options.is_empty() {
+            return Some(format!("needs {}", options.join(" and ")));
+        }
+        let mut operations = needs.iter().filter(|need| !need.starts_with("--"));
+        let first = operations.next()?;
+        let listed = self.listed_operations()?;
+        let missing: Vec<&str> = std::iter::once(first)
+            .chain(operations)
+            .filter(|name| !listed.iter().any(|listed| listed == *name))
+            .copied()
+            .collect();
+        (!missing.is_empty())
+            .then(|| format!("the server has no {}, as Query says", missing.join(", no ")))
+    }
+
+    /// The operations of *Query*, by their names in KMIP; `None` if the
+    /// server does not say, and then everything is tried.
+    fn listed_operations(&mut self) -> Option<Vec<String>> {
+        if self.operations.is_none() {
+            let answer = self
+                .config
+                .connect(Way::Flexible, &Reach::default())
+                .and_then(|mut client| client.query([QueryFunction::QueryOperations]).send());
+            let listed = answer.ok().map(|answer| {
+                let names = answer.operations.iter().map(ToString::to_string);
+                names.collect::<Vec<String>>()
+            });
+            self.operations = Some(listed.filter(|listed| !listed.is_empty()));
+        }
+        self.operations.clone().flatten()
+    }
+
     /// Records, for another row, the outcome the last check had: one
     /// exchange can be the evidence for two tables.
     pub fn also(&mut self, area: Area, row: &str) {
-        if !self.ran {
+        if !self.ran
+            || !SUITES
+                .iter()
+                .any(|suite| asks_in(suite.key, table(area), row))
+        {
             return;
         }
         let last = self.records.last().expect("a check ran").clone();
@@ -771,40 +952,14 @@ impl Session {
             return;
         }
         let client = self.client.as_mut().expect("connected");
-        for (i, id) in created.iter().enumerate().rev() {
-            let reason = RevocationReason {
-                code: RevocationReasonCode::CessationOfOperation.into(),
-                message: None,
-            };
-            // Only an active object needs revoking; the result does not
-            // matter.
-            let _ = client.revoke(id, reason).send();
-            let mut destroyed = client.destroy(id).send();
-            // An archived object is not destroyed until it is recovered.
-            if matches!(destroyed, Err(Error::Server { .. })) && client.recover(id).send().is_ok() {
-                destroyed = client.destroy(id).send();
-            }
-            match destroyed {
-                Ok(_) => {}
-                // Some servers still answer for the record of what they destroyed.
-                Err(Error::Server {
-                    reason: Some(reason),
-                    ..
-                }) if reason == ResultReason::ItemNotFound => {}
-                // Destroyed already, with its key pair or by the check, or
-                // refused and still there.
-                Err(Error::Server { .. }) => {
-                    if exists(client, id) {
-                        self.left_behind.push(id.to_string());
-                    }
-                }
-                Err(_) => {
-                    // Nor were the ones before it destroyed.
-                    self.left_behind
-                        .extend(created[..=i].iter().chain(&system).map(ToString::to_string));
-                    self.client = None;
-                    return;
-                }
+        match destroy(client, &created) {
+            Ok(left) => self.left_behind.extend(left),
+            Err(left) => {
+                self.left_behind.extend(left);
+                self.left_behind
+                    .extend(system.iter().map(ToString::to_string));
+                self.client = None;
+                return;
             }
         }
         // The last one made first: a user before its credential.
@@ -814,6 +969,47 @@ impl Session {
             }
         }
     }
+}
+
+/// Destroys what a check made in the server of `client`, the last one first
+/// and whatever state it is in, and gives what it still has; an error if the
+/// connection was lost before the end.
+pub fn destroy(client: &mut Client, made: &[Identifier]) -> Result<Vec<String>, Vec<String>> {
+    let mut left = Vec::new();
+    for (i, id) in made.iter().enumerate().rev() {
+        let reason = RevocationReason {
+            code: RevocationReasonCode::CessationOfOperation.into(),
+            message: None,
+        };
+        // Only an active object needs revoking; the result does not matter.
+        let _ = client.revoke(id, reason).send();
+        let mut destroyed = client.destroy(id).send();
+        // An archived object is not destroyed until it is recovered.
+        if matches!(destroyed, Err(Error::Server { .. })) && client.recover(id).send().is_ok() {
+            destroyed = client.destroy(id).send();
+        }
+        match destroyed {
+            Ok(_) => {}
+            // Some servers still answer for the record of what they destroyed.
+            Err(Error::Server {
+                reason: Some(reason),
+                ..
+            }) if reason == ResultReason::ItemNotFound => {}
+            // Destroyed already, with its key pair or by the check, or refused
+            // and still there.
+            Err(Error::Server { .. }) => {
+                if exists(client, id) {
+                    left.push(id.to_string());
+                }
+            }
+            Err(_) => {
+                // Nor were the ones before it destroyed.
+                left.extend(made[..=i].iter().map(ToString::to_string));
+                return Err(left);
+            }
+        }
+    }
+    Ok(left)
 }
 
 /// Whether the server still has an object it did not destroy: it answers
@@ -1011,5 +1207,26 @@ mod tests {
         assert_eq!(classify("Get", lost, false).kind(), "transport error");
         let status = Error::Transport(transport::Error::Http("404".into()));
         assert_eq!(classify("Get", status, false).kind(), "transport error");
+    }
+
+    #[test]
+    fn a_refusal_for_a_constraint_says_whose_it_is() {
+        let refused = |reason: &str| {
+            let outcome = Outcome::Refused {
+                step: "Create".into(),
+                reason: reason.into(),
+                message: "no".into(),
+            };
+            outcome.to_string()
+        };
+        let violation = reason_name(Some(ResultReason::ConstraintViolation.into()));
+        assert!(
+            refused(&violation)
+                .ends_with("(a constraint set in the server, and not a fault of it)")
+        );
+        assert_eq!(
+            refused("Invalid Field"),
+            "server refuses Create: Invalid Field: no"
+        );
     }
 }

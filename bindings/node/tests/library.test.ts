@@ -123,7 +123,7 @@ test('loadLibrary takes a path, once', () => {
      console.log(kmipkit.abiVersion());`,
     { KMIPKIT_LIBRARY: '' },
   );
-  assert.equal(said, 'the KMIPKit library is already loaded\n2');
+  assert.equal(said, `the KMIPKit library is already loaded\n${ffi.KMIP_ABI_VERSION}`);
 });
 
 test('KMIPKIT_OPENSSL is system or bundled, whatever the library', () => {
@@ -155,7 +155,7 @@ test('a worker thread uses the library too', () => {
       "import('" + index + "').then((k) => console.log(k.abiVersion()))", { eval: true });
     await new Promise((done) => worker.once('exit', done));
     console.log(kmipkit.abiVersion());`);
-  assert.equal(said, '2\n2');
+  assert.equal(said, `${ffi.KMIP_ABI_VERSION}\n${ffi.KMIP_ABI_VERSION}`);
 });
 
 test(
@@ -223,7 +223,7 @@ test('a path of the library may be relative', () => {
     { KMIPKIT_LIBRARY: '' },
     dirname(file),
   );
-  assert.equal(said, '2');
+  assert.equal(said, String(ffi.KMIP_ABI_VERSION));
 });
 
 test('the package can be loaded twice in a process', async () => {

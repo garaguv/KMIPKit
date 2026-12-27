@@ -488,9 +488,13 @@ pub struct kmip_agility_store_options {
     pub when_unavailable: u32,
 }
 
-/// Policies kept up to date (`kmip_agility_store`).
-pub struct kmip_agility_store {
-    store: Store,
+/// Policies kept up to date (`kmip_agility_store`). Each call has it while it
+/// lasts: the store may be freed by its own listener inside one.
+pub struct kmip_agility_store(Arc<Held>);
+
+struct Held {
+    /// There until this is dropped.
+    store: Option<Store>,
     listener: Slot<kmip_agility_change_listener>,
     /// The program's function of the source's connections.
     asked: Option<Asked>,
@@ -498,7 +502,11 @@ pub struct kmip_agility_store {
     checks: Mutex<HashMap<String, Asked>>,
 }
 
-impl kmip_agility_store {
+impl Held {
+    fn store(&self) -> &Store {
+        self.store.as_ref().expect("a store not dropped")
+    }
+
     /// Refuses, on a thread that is in a function of a connection of this
     /// store, what would wait for that connection.
     fn not_connecting(&self) -> Result<(), Failure> {
@@ -509,33 +517,34 @@ impl kmip_agility_store {
         }
         Ok(())
     }
-}
 
-impl Drop for kmip_agility_store {
-    fn drop(&mut self) {
-        // The connection to a central server may still tell a change after
-        // the store is gone: no listener is left to call by then, and one in
-        // progress on another thread has returned. So with the functions that
-        // say its connections.
-        self.listener.clear();
-        let checks = self
-            .checks
-            .get_mut()
-            .unwrap_or_else(PoisonError::into_inner);
+    /// Calls the program no more. The connection to a central server may still
+    /// tell a change after the store is freed: no listener is left to call by
+    /// then, and one in progress on another thread has returned, unless this is
+    /// a call of the listener itself. So with the functions that say its
+    /// connections.
+    fn forget(&self) {
+        let waits = !self.listener.is_calling();
+        self.listener.empty(waits);
+        let checks = self.checks.lock().unwrap_or_else(PoisonError::into_inner);
         for asked in self.asked.iter().chain(checks.values()) {
-            asked.clear();
+            asked.empty(waits);
         }
     }
 }
 
-unsafe fn held_at<'a>(store: *const kmip_agility_store) -> Result<&'a kmip_agility_store, Failure> {
-    // SAFETY: null or a store of this library.
-    unsafe { store.as_ref() }.ok_or_else(|| Failure::argument("store is null"))
+impl Drop for Held {
+    fn drop(&mut self) {
+        if let Some(store) = self.store.take() {
+            store.close();
+        }
+    }
 }
 
-unsafe fn store_at<'a>(store: *const kmip_agility_store) -> Result<&'a Store, Failure> {
-    // SAFETY: the caller's promise.
-    unsafe { held_at(store) }.map(|held| &held.store)
+unsafe fn held_at(store: *const kmip_agility_store) -> Result<Arc<Held>, Failure> {
+    // SAFETY: null or a store of this library.
+    let store = unsafe { store.as_ref() }.ok_or_else(|| Failure::argument("store is null"))?;
+    Ok(Arc::clone(&store.0))
 }
 
 /// A store that reads from `source`, which it takes (even when it fails),
@@ -591,25 +600,26 @@ pub unsafe extern "C" fn kmip_agility_store_new(
         let store = builder.build();
         // SAFETY: checked not null.
         unsafe {
-            *out = Box::into_raw(Box::new(kmip_agility_store {
-                store,
+            *out = Box::into_raw(Box::new(kmip_agility_store(Arc::new(Held {
+                store: Some(store),
                 listener: Slot::default(),
                 asked,
                 checks: Mutex::default(),
-            }))
+            }))))
         };
         Ok(())
     })
 }
 
 /// Frees a store: its thread stops; its guards keep the policies they
-/// have. Null is accepted.
+/// have. Null is accepted. Its own listener may do it: what this waits for
+/// otherwise ends by itself.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_store_free(store: *mut kmip_agility_store) {
     guard_void(|| {
         if !store.is_null() {
             // SAFETY: a store this library made, not freed before.
-            drop(unsafe { Box::from_raw(store) });
+            unsafe { Box::from_raw(store) }.0.forget();
         }
     })
 }
@@ -629,7 +639,7 @@ pub unsafe extern "C" fn kmip_agility_store_guard(
         let held = unsafe { held_at(store) }?;
         held.not_connecting()?;
         let guard = held
-            .store
+            .store()
             .guard(mode_of(mode)?)
             .map_err(|error| match error {
                 StoreError::Invalid(error) => Failure::from(error),
@@ -669,7 +679,7 @@ pub unsafe extern "C" fn kmip_agility_store_policies(
     call(error, || {
         required(out, "out")?;
         // SAFETY: the header's contract for `store`.
-        let policies = unsafe { store_at(store) }?.policies().into_iter();
+        let policies = unsafe { held_at(store) }?.store().policies().into_iter();
         give_stored(
             policies.map(|stored| (stored.policy, Some(text(stored.fingerprint)))),
             out,
@@ -816,7 +826,7 @@ pub unsafe extern "C" fn kmip_agility_store_check_with(
         if checks.contains_key(name) || ASKING.get() {
             may_wait()?;
         }
-        held.store.check_with(name, connect);
+        held.store().check_with(name, connect);
         let old = match asked {
             Some(asked) => checks.insert(name.to_string(), asked),
             None => checks.remove(name),
@@ -904,7 +914,7 @@ pub unsafe extern "C" fn kmip_agility_store_refresh(
         // SAFETY: the header's contract for `store`.
         let held = unsafe { held_at(store) }?;
         held.not_connecting()?;
-        let owned: Vec<Owned> = held.store.refresh().iter().map(Owned::of).collect();
+        let owned: Vec<Owned> = held.store().refresh().iter().map(Owned::of).collect();
         let lent = owned.iter().map(Owned::lent).collect();
         // SAFETY: checked not null.
         unsafe { *changes = Box::into_raw(Box::new(kmip_agility_changes { owned, lent })) };
@@ -964,7 +974,7 @@ pub unsafe extern "C" fn kmip_agility_store_on_change(
         let held = unsafe { held_at(store) }?;
         held.listener.set(listener, user)?;
         let slot = held.listener.clone();
-        held.store.on_change(move |change: &Change| {
+        held.store().on_change(move |change: &Change| {
             slot.with(|listener, user| {
                 let owned = Owned::of(change);
                 let lent = owned.lent();

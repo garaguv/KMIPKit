@@ -304,7 +304,7 @@ public sealed class EnvelopeTest
     }
 
     [Fact]
-    public void TheVectorsSayWhatTheyAre()
+    public void CommonEnvelopeVectors()
     {
         string vectors = Path.Combine(TestServer.RepositoryRoot(), "docs", "envelope", "vectors");
         int checkedLines = 0;
@@ -411,6 +411,19 @@ public sealed class EnvelopeTest
         envelope.ClearDataKeys();
         var refused = Assert.ThrowsAny<KmipException>(() => envelope.Open(client, second, Context));
         Assert.Equal(ErrorKind.Server, refused.Kind);
+    }
+
+    [Fact]
+    public void CommonEnvelopeTimeUnderAMillisecond()
+    {
+        using var client = Client.Connect(Options());
+        using var envelope = new Envelope(KmsKey(client)).WithReuseDataKey(200, TimeSpan.FromMilliseconds(0.9));
+        var keys = new HashSet<string>();
+        for (int i = 0; i < 200; i++)
+        {
+            keys.Add(Convert.ToHexString(KeyPart(envelope.Seal(client, [], []))));
+        }
+        Assert.True(keys.Count < 200, "no data key was used twice");
     }
 
     [Fact]

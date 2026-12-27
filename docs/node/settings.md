@@ -51,7 +51,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send the messages in HTTPS POST requests, not straight over TLS |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
 | `versions` | the one the server prefers | The KMIP versions to accept. The server is asked also if there is one. |
 | `version` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
@@ -61,7 +61,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 
 ### Timeouts
 
-In milliseconds. A negative number is no limit.
+In milliseconds; a fraction of one is rounded up. A negative number is no limit.
 
 | Field | Default | Meaning |
 |---|---|---|

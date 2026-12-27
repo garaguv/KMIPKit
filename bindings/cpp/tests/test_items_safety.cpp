@@ -443,6 +443,9 @@ int main() {
         }},
         {"no_bytes_are_bytes_of_length_zero", [&] {
             const auto block = Structures::key_block(spec::KeyFormatType::Raw, {});
+            KMIP_CHECK(!block.child(Tag::CryptographicLength));
+            const auto zero = Structures::key_block(spec::KeyFormatType::Raw, {}, std::nullopt, 0);
+            KMIP_CHECK(zero.child(Tag::CryptographicLength)->as_integer() == 0);
             KMIP_CHECK(block.find(Tag::KeyMaterial)->as_bytes()->empty());
             const auto certificate = Structures::certificate(spec::CertificateType::X509, {});
             KMIP_CHECK(certificate.child(Tag::CertificateValue)->as_bytes()->empty());

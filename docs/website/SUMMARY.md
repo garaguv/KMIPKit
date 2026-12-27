@@ -1162,4 +1162,8 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0078. One release for every package](../decisions/0078-one-release-for-every-package.md)
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)
   - [0080. The safe way beside the old one, until the next major version](../decisions/0080-the-safe-way-beside-the-old-one.md)
+  - [0081. One list of tests for every language](../decisions/0081-one-list-of-tests-for-every-language.md)
+  - [0082. The verification in suites: every function of KMIPKit against a server](../decisions/0082-the-verification-in-suites.md)
+  - [0083. The verification with the published packages: the program of the same tag](../decisions/0083-the-verification-with-the-published-packages.md)
   - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
+  - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)

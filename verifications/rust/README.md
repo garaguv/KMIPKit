@@ -12,7 +12,8 @@ added here first.
 
 ## Running it
 
-From anywhere in the repository; it needs what the library needs
+With the published crates: [the page of the eight](../README.md#with-the-published-packages).
+With the sources, from anywhere in the repository; it needs what the library needs
 ([platforms](../../docs/platforms.md)):
 
 ```bash
@@ -42,8 +43,19 @@ KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=verify.log \
     cargo run -p kmipkit-verify -- --host kms.example.com ...
 ```
 
-**Run it against a test server**: it creates, revokes and destroys
-objects.
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ## With a profile
 
@@ -93,8 +105,8 @@ Its only dependencies are `kmipkit`, `kmipkit-agility`, `openssl` (for
 
 A check goes in the file of `src/checks/` for its part of KMIP, and its row
 in `src/catalogue.rs` if it is new. It is about KMIP, not about a server:
-what only one product does is tried only when `--vendor` names it
-(`Session::server_is`). Try it alone with `--only TEXT`, which runs the
+what only one product does is a row of the suite `vendor`, in the table of
+that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the
 rows whose name contains the text and writes no report.
 
 Then add it to the programs of the other languages

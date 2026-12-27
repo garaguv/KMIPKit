@@ -90,6 +90,23 @@ of the package (docs/releases.md).
   password could be wrong, or the passphrase (docs/fips.md).
 - `Item.text`, `identifier`, `reference` and `name_reference` take a text with a zero character,
   as an item that was read can have one. The text fields of a request still refuse it.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -163,6 +180,21 @@ of the package (docs/releases.md).
 - `Options.version`: the KMIP version to speak, without asking the server.
 - `Options.ca_files` and `ListenerOptions.ca_files`: more files of authorities, beside
   `ca_file` ([settings](../../docs/python/settings.md)). They need `kmipkit_c` 1.5.0.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
+  response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `closed_here` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size` and
+  `max_depth`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -218,6 +250,23 @@ of the package (docs/releases.md).
 - Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
   one when it loads it. The wheel brings its own; a library of your own has to be of the
   same release or newer.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program raises says that
+  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, raise
+  any other exception.
+- Breaking: `tls_details` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
+  server that has already connected, or raises `TimeoutFailure` at once. It was the
+  default. For the default, 5 minutes, leave it out or give `None`.
 
 ## [1.3.0] - 2026-12-24
 

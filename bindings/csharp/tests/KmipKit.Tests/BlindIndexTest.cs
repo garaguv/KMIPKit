@@ -13,7 +13,7 @@ public sealed class BlindIndexTest
     private static byte[] Hex(string digits) => digits == "-" ? [] : Convert.FromHexString(digits);
 
     [Fact]
-    public void TheVectors()
+    public void CommonBlindIndexVectors()
     {
         using var client = Client.Connect(EnvelopeTest.Options());
         using var envelope = new Envelope(EnvelopeTest.KmsKey(client));

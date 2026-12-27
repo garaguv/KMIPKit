@@ -29,7 +29,7 @@ import {
   kindOf,
   limit,
   list,
-  long,
+  milliseconds,
   number,
   present,
   snake,
@@ -181,7 +181,7 @@ export interface Options extends Settings {
   maximumTlsVersion?: TlsVersion | undefined;
   /** Send the messages in HTTPS POST requests instead of over TLS. */
   https?: boolean | undefined;
-  /** The path of those requests. Not given: `/kmip`. Only used when `https` is true. */
+  /** The path of those requests. Not given: `/kmip`. It turns `https` on by itself. */
   httpsPath?: string | null | undefined;
   /** `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV. */
   encoding?: Encoding | undefined;
@@ -353,7 +353,7 @@ export function scalarsToC(
         if (port === 0) throw new RangeError(`${what} cannot be 0: not given is 5696`);
         c.set(field, port);
       } else if (type === 'int64_t' || type === 'uint64_t') {
-        c.set(field, long(value, type, what));
+        c.set(field, milliseconds(value, type, what)); // Those of 64 bits are times.
       } else {
         c.set(field, number(value, type as 'uint32_t', what));
       }
@@ -472,7 +472,7 @@ export function optionsToC(
   numbersToC(loose(struct.get('versions')), given.versions, keep, 'Options.versions');
   if (present(given.poolWaitMs)) {
     // 0 is the default there: not waiting is the shortest wait.
-    const wait = long(given.poolWaitMs, 'int64_t', 'Options.poolWaitMs');
+    const wait = milliseconds(given.poolWaitMs, 'int64_t', 'Options.poolWaitMs');
     c.set('pool_wait_ms', wait === 0n ? 1n : wait);
   }
   const { profile } = given;

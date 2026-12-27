@@ -82,7 +82,7 @@ name where the system's loader looks, then in `java.library.path`, then
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE`; `OTHER`, one of a later library this package does not know (a guard refuses it). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default; its namespace is `Guard.TAG_NAMESPACE`), `VENDOR_ATTRIBUTE` (of the vendor `Guard.TAG_VENDOR`, named `Guard.TAG_ATTRIBUTE`), `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `OTHER`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `OTHER`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. The name of the public key of a pair is that of the private one and `Guard.PUBLIC_SUFFIX`. |
+| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id.reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text()` is its text. The name of the public key of a pair is that of the private one and `Guard.PUBLIC_SUFFIX`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -135,8 +135,8 @@ static int example(Client client, Guard guard) {
     System.out.println("made " + key.uniqueIdentifier() + " as the recipe payments-dek says");
     try {
         // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
-        String made = client.send(Common.symmetricKey(CryptographicAlgorithm.DES, 64))
-            .uniqueIdentifier().text();
+        Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.DES, 64))
+            .uniqueIdentifier();
         System.err.println("the policy did not refuse a DES key");
         Common.retire(client, made);
         return 1;
@@ -211,7 +211,7 @@ client.activate(mine.get(0)).send();
 
 // The key in use, by its name. What is kept is the identifier of the
 // key with the data, not the name: the name will lead to another key.
-String key = guard.key(client, name);
+Id key = guard.key(client, name);
 byte[] order = "order 1: 3 pens".getBytes(StandardCharsets.UTF_8);
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
@@ -234,7 +234,7 @@ if (due != null) {
 
 // New material now, whatever its age.
 Rotated rotated = guard.rotate(client, "orders-dek", name);
-String made = rotated.created().uniqueIdentifier();
+Id made = rotated.created().uniqueIdentifier();
 mine.add(made);
 System.out.println("rotated: the new key is " + shown(rotated.state())
     + ", the old one " + shown(rotated.replacedState()));
@@ -316,14 +316,15 @@ guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
 ```
 
 What follows runs on the thread of the pool, which must not wait there.
-To cancel the future stops the task before its next request: the one under way is
-waited for, because its answer may name a new key. The future then fails with a
-`CancellationException`; if there is a new key, it gives the result instead, with
-what was not done in its `problems()`. If it is that request that fails in a
-task that makes a key or a certificate, the future fails with its error: the
-server may have made it. So `cancel` returns `false` until the task
-has ended. `policy.checkAsync`, whose one request makes nothing, does not wait
-for it. An `orTimeout` does not stop the task and loses its result: to give up
+To cancel the future stops the task: it sends nothing more, and fails with a
+`CancellationException`. What only reads, encrypts, signs or verifies cancels the
+request under way too, and `cancel` returns `true`. `createKeyAsync`,
+`rotateAsync`, `rotateIfDueAsync`, `migrateAsync` and `renewAsync` wait for it,
+because its answer may name a new key, and `cancel` returns `false` until they
+have ended. If there is a new key, or a new certificate, the future does not fail:
+it gives the result, with what was not done in its `problems()`. If it is that
+request that fails, the future fails with its error: the server may have made
+it. An `orTimeout` does not stop the task and loses its result: to give up
 waiting, do it on a `copy()` of the future and keep the first.
 
 ## Certificates that expire, and their renewal
@@ -335,7 +336,7 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
-| `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
+| `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. `id` is an `Id`, as `list` gives it, or a text. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`; from 1.4.0 on, `signatureAlgorithm()` (its name in OpenSSL), `keyAlgorithm()` (that of its public key, its name in KMIP) and `keyLength()` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
@@ -362,7 +363,7 @@ private static void expiring(Client client) {
         System.out.println("the server did not give every certificate it says it has");
     }
     for (InventoryCertificate one : found.certificates()) {
-        String id = Common.escaped(one.uniqueIdentifier());
+        String id = Common.escaped(one.uniqueIdentifier().toString());
         if (one.expiring() == null) {
             // Not a no: somebody has to look at it.
             System.out.println("not known: " + id + ": " + Common.escaped(String.valueOf(one.error())));
@@ -379,7 +380,7 @@ private static void expiring(Client client) {
 private static void renew(Client client, String id) {
     // Of a new key: new RenewOptions().publicKey(...), or .certificateRequest(...).
     Renewed renewed = Certificates.renew(client, id);
-    System.out.println("renewed: " + Common.escaped(renewed.created().uniqueIdentifier()) + " replaces " + id);
+    System.out.println("renewed: " + Common.escaped(renewed.created().uniqueIdentifier().toString()) + " replaces " + id);
     for (RotationProblem problem : renewed.problems()) {
         System.out.println("look at it before you install it: " + problem.kind() + ": "
             + Common.escaped(problem.message()));
@@ -413,7 +414,7 @@ private static String cbom(Client client) {
     Inventory keys = Inventory.read(client);
     for (InventoryKey key : keys.keys()) {
         if (key.error() != null) {
-            System.err.println("not read: " + Common.escaped(key.uniqueIdentifier()) + ": "
+            System.err.println("not read: " + Common.escaped(key.uniqueIdentifier().toString()) + ": "
                 + Common.escaped(key.error()));
         }
     }
@@ -433,7 +434,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data)`, with a `ReencryptOptions` too | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or null if that key had encrypted it already. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of a list of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
 | `guard.verifyDual(client, data, signatures)`, with a `VerifyOptions` too | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `uniqueIdentifier()` of the key, `data()`, `ivCounterNonce()`, `authenticatedEncryptionTag()`, `authenticatedEncryptionAdditionalData()` and `cryptographicParameters()` (an `Item`). `Encrypted.of(answer, additionalData, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `uniqueIdentifier()` of the key, `data()`, `ivCounterNonce()`, `authenticatedEncryptionTag()`, `authenticatedEncryptionAdditionalData()` and `cryptographicParameters()` (an `Item`). `Encrypted.of(answer, additionalData, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe()`, a `name()`, and `cryptographicParameters()` if needed. |
 | `KeySignature` | `publicKey()`, `signature()` and `cryptographicParameters()`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference()` says so, `id()` is the key as a request takes it, and `new KeySignature(Id.reference(key), signature, parameters)` makes one. An `Encrypted` has the same three. |
 | `SignatureCheck` | The `state()` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why()`. What a later library says and this package does not know is `UNKNOWN`. |
@@ -577,14 +578,14 @@ version ([`PolicyRolloutExample.java`](../../bindings/java-agility/examples/Poli
 // 1. Warn mode: the key is made, and the finding says what would be
 //    refused.
 guard.onFinding(PolicyRolloutExample::report);
-String first = shortKey(client);
+Id first = shortKey(client);
 System.out.println("warn mode: made " + first);
 Common.retire(client, first);
 
 // 2. Enforced: the same request is refused, and nothing is sent.
 guard.setMode(Mode.ENFORCE);
 try {
-    String made = shortKey(client);
+    Id made = shortKey(client);
     System.err.println("the enforced policy did not refuse a 128-bit key");
     Common.retire(client, made);
     return 1;
@@ -600,7 +601,7 @@ try {
 try (Policy relaxed = Policy.fromYaml(RELAXED)) {
     guard.setPolicy(relaxed);
 }
-String last = shortKey(client);
+Id last = shortKey(client);
 System.out.println("policy relaxed: made " + last);
 Common.retire(client, last);
 return 0;
@@ -662,7 +663,7 @@ Reading the mark:
 <!-- java-example: bindings/java-agility/examples/PolicyTagExample.java#read -->
 ```java
 /** The mark of a key, as the server keeps it; null if it has none. */
-static String mark(Client client, String key) {
+static String mark(Client client, Id key) {
     // A key may have several, each of a namespace: the guard's is one.
     for (Item information : client.getAttributes(key).attribute(Tag.APPLICATION_SPECIFIC_INFORMATION)
             .send().attributes().all(Tag.APPLICATION_SPECIFIC_INFORMATION)) {
@@ -687,7 +688,7 @@ LocateResponse found = client.locate()
         Item.text(Tag.APPLICATION_DATA, mark)))
     .send();
 System.out.println("a Locate by it finds " + found.uniqueIdentifiers().size() + " key(s), " + key
-    + " among them: " + found.uniqueIdentifiers().stream().anyMatch(id -> key.equals(id.text())));
+    + " among them: " + found.uniqueIdentifiers().contains(key));
 ```
 
 The client keeps apart the attributes it cannot read
@@ -874,10 +875,10 @@ has the `policy()` and the `fingerprint()` of the text it was read from.
 The listener of `onChange` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener (`INVALID_ARGUMENT`) nor close the store
-(`IllegalStateException`). Closing the store stops its thread; its guards
-keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, close it,
+but not change any listener (`INVALID_ARGUMENT`). Closing the store stops its
+thread; its guards keep the policies they have. Until then the store goes on,
+while the program has one of its guards.
 
 ### From a KMIP server, and replacing it
 
@@ -910,18 +911,18 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- java-example: bindings/java-agility/examples/PolicyFromKmipExample.java#publish -->
 ```java
 /** Keeps {@code text} on the server as an <em>Opaque Object</em> named {@code name}. */
-static String publish(Client admin, String name, String text) {
+static Id publish(Client admin, String name, String text) {
     return admin.register(Item.structure(Tag.OPAQUE_OBJECT,
             Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
             Item.bytes(Tag.OPAQUE_DATA_VALUE, text.getBytes(StandardCharsets.UTF_8))))
-        .name(name).send().uniqueIdentifier().text();
+        .name(name).send().uniqueIdentifier();
 }
 
 /**
  * Removes the object {@code id}, once its <em>Get Attributes</em> says it
  * is named {@code name}: never an object of someone else's.
  */
-static void retirePolicy(Client admin, String id, String name) {
+static void retirePolicy(Client admin, Id id, String name) {
     if (name.equals(admin.getAttributes(id).attribute(Tag.NAME).send().attributes().name())) {
         Common.retire(admin, id);
     } else {
@@ -941,7 +942,7 @@ names are unique on a server:
 // version in force (or refuses, with Store.Unavailable.REFUSE)
 // until the next.
 String second = first.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-String old = kept;
+Id old = kept;
 kept = null;
 retirePolicy(admin, old, name);
 kept = publish(admin, name, second);
@@ -949,8 +950,8 @@ for (Change change : store.refresh()) {
     System.out.println("the store says of the policy: " + change.kind());
 }
 try {
-    String made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
-        .uniqueIdentifier().text();
+    Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
+        .uniqueIdentifier();
     Common.retire(client, made);
     throw new IllegalStateException("the new version did not refuse ChaCha20");
 } catch (KmipException refused) {
@@ -1006,8 +1007,8 @@ try (Store store = Store.builder(Source.folder(folder)).signedBy(List.of(trusted
     }
     System.out.println("the store says: " + changes.get(0).message());
     try {
-        String made = client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128))
-            .uniqueIdentifier().text();
+        Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128))
+            .uniqueIdentifier();
         System.err.println("an unsigned change was put in force");
         Common.retire(client, made);
         return 1;

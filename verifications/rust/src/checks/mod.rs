@@ -3,10 +3,17 @@
 pub mod agility;
 pub mod algorithms;
 pub mod attributes;
+pub mod client;
 pub mod connection;
+pub mod data;
 pub mod envelope;
 pub mod messages;
+pub mod oasis;
 pub mod objects;
 pub mod operations;
 pub mod policies;
+pub mod policy_places;
+pub mod signing;
+pub mod transfer;
+pub mod vendor;
 pub mod versions;

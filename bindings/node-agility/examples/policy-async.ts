@@ -17,7 +17,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     'payments-dek',
     uniqueName('async-dek'),
   );
-  console.log(`made ${key} as the recipe payments-dek says`);
+  console.log(`made ${String(key)} as the recipe payments-dek says`);
   try {
     // Another request, on any connection of the pool: the same policy refuses a
     // DES key, and nothing is sent.
@@ -27,7 +27,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(key, reason());
+    await pool.retire(String(key), reason());
   }
 }
 // [/async]

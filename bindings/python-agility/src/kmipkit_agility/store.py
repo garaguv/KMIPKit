@@ -308,7 +308,7 @@ class Store(Owned):
     one whose listener refers to it, and its thread, would otherwise last
     until the garbage collector finds them.
 
-        with Store(Source.folder("policies")) as store, store.guard() as guard:
+        with Store(Source.folder("policies")) as store, store.guard(Mode.ENFORCE) as guard:
             ...
     """
 
@@ -339,12 +339,14 @@ class Store(Owned):
         `UNAVAILABLE` if the source cannot give its policies."""
         expect(Source, source, "source")
         self._listening = Listening()
+        # Whether this thread is in a function that gives one of its connections.
+        self._connecting = threading.local()
         # Kept as long as the library may call them.
         self._asked = source._asked
         self._checks: dict[str, Called] = {}
         self._changing = threading.Lock()
         if self._asked is not None:
-            self._listening.adopt(self._asked)
+            self._asked.inside = self._connecting
         # Closing the source does nothing once the library has it.
         with source:
             if floor is not None:
@@ -382,9 +384,8 @@ class Store(Owned):
             )
             return out.value
 
-    def guard(self, mode: Mode = Mode.ENFORCE) -> Guard:
-        """A guard of every policy of the store, in `mode`, which follows it.
-        Without a mode it enforces; the other languages ask for it: give it."""
+    def guard(self, mode: Mode) -> Guard:
+        """A guard of every policy of the store, in `mode`, which follows it."""
         number = whole(mode, "mode")
         with self._use() as handle:
             return Guard._of(made(lib().kmip_agility_store_guard, handle, number), self)
@@ -427,7 +428,7 @@ class Store(Owned):
         given = _c(name)
         with _reached(connection) as (kms, asked), self._use() as handle:
             if asked is not None:
-                self._listening.adopt(asked)
+                asked.inside = self._connecting
             # The library refuses it too, but the lock may be of a thread that
             # waits there for this function to end.
             if getattr(_asking, "now", False):
@@ -447,9 +448,9 @@ class Store(Owned):
         """Calls `listener(change)` with every change from now on, on the
         store's thread (or the one that calls `refresh`); None stops it, and
         once that returns it is called no more. What it raises is logged. It
-        may use its store (a refresh tells its changes on the same thread),
-        but not change any listener, its own or another's, nor close the
-        store (`AgilityError` with `INVALID_ARGUMENT`)."""
+        may use its store (a refresh tells its changes on the same thread) and
+        close it, but not change any listener, its own or another's
+        (`AgilityError` with `INVALID_ARGUMENT`)."""
 
         def give(number: int) -> None:
             with self._use() as handle:
@@ -462,9 +463,18 @@ class Store(Owned):
     def close(self) -> None:
         """Stops it and frees it, once the calls in progress on it end; its
         listener is called no more. Its guards keep the policies they had.
-        From inside its listener, `AgilityError` with `INVALID_ARGUMENT`."""
-        self._listening.refuse_inside()
-        if self._held.free("Store"):
-            self._listening.forget()
-            self._asked = None
-            self._checks.clear()
+        From inside its listener, from 1.5.0 on, nothing is waited for. From
+        inside a function that gives one of its connections, `AgilityError`
+        with `INVALID_ARGUMENT`."""
+        if getattr(self._connecting, "depth", 0):
+            raise AgilityError(
+                INVALID_ARGUMENT,
+                "kmipkit-agility: a function that gives a connection cannot close its store",
+            )
+        if self._listening.is_inside():
+            self._held.leave()
+        elif not self._held.free("Store"):
+            return
+        self._listening.forget()
+        self._asked = None
+        self._checks.clear()

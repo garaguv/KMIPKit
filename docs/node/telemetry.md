@@ -23,7 +23,8 @@ await kms.close();
 ```
 
 - `new Telemetry({ meterProvider, tracerProvider })` uses those given. Make
-  one for the program, after the SDK is started.
+  one for the program, after the SDK is started. The meter and the tracer have
+  the version of the library.
 - To have the trace as well, call `telemetry.trace(event)` from a function of
   your own.
 - `observePool` gives a function that stops reporting that pool. It does not

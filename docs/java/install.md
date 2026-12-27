@@ -366,7 +366,7 @@ platform the jar does not cover: name it with `-Dkmipkit.library.path` or
 ### The library and the jar
 
 The jar is generated for one binary interface of the C library, its ABI
-(`Abi.ABI_VERSION`, `1` today). When the library is loaded, the jar asks
+(`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks
 it its ABI (`kmip_abi_version()`) and refuses one of another, unless the
 system property `kmipkit.library.checkAbi` is `false`
 ([troubleshooting](troubleshooting.md#the-library-has-another-abi)).

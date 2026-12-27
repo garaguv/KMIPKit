@@ -62,7 +62,8 @@ finally:
   no longer keeps the trace, the hook or the transport it was given.
 - A function the library is calling (a trace, a request hook, a
   transport, a handler) cannot close the object that is calling it, nor the
-  `Pool` that lent it: `RuntimeError`. The `close` of a transport may call
+  `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`,
+  which ends when the handler's method returns. The `close` of a transport may call
   its client's: it does nothing more.
 - Items, `Attributes` and responses hold no connection: they are freed by
   the garbage collector like any object, with nothing to close.

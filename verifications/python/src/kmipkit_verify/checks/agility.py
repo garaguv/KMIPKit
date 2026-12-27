@@ -45,19 +45,20 @@ from ..harness import Session, is_transport_failure
 from ..kit import CIPHER_USAGE
 from .attributes import OPAQUE_DATA_TYPE
 from .operations import (
+    OF_THE_SERVER,
     add_attribute,
-    clear_constraints,
     create_aes,
     expect_link,
     gcm_random_iv,
     ids_line,
+    keeping_constraints,
     only_id,
     quoted,
     set_constraints,
 )
 from .versions import since
 
-AREA = Area.AGILITY
+AREA = Area.ROTATION
 
 # The plaintext the checks encrypt.
 PLAINTEXT = b"kmipkit crypto-agility"
@@ -672,6 +673,7 @@ def _send_create(s: Session, bits: int) -> str | KmipError | None:
         if is_transport_failure(error.kind):
             s.reconnect()
         return error
+    s.track(created.unique_identifier)
     return str(created.unique_identifier)
 
 
@@ -689,19 +691,20 @@ def _create_outside_constraints(s: Session, argument: Any) -> bool:
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)),
         ),
     )
-    if not set_constraints(s, "Set Constraints", constraints):
+
+    def body() -> tuple[str | KmipError | None, str | KmipError | None] | None:
+        if not set_constraints(s, "Set Constraints", constraints):
+            return None
+        # 2.1 §6.1.52 says what the constraints are, not how a server applies
+        # them: this row measures whether it refuses a Create that does not meet
+        # them.
+        return _send_create(s, 128), _send_create(s, 256)
+
+    sent = keeping_constraints(s, body)
+    if sent is None:
         return False
-    # 2.1 §6.1.52 says what the constraints are, not how a server applies
-    # them: this row measures whether it refuses a Create that does not meet
-    # them.
-    outside = _send_create(s, 128)
-    inside = _send_create(s, 256) if outside is not None else None
-    # Whatever happened, the server must not keep the constraints.
-    cleared = clear_constraints(s)
-    for created in (outside, inside):
-        if isinstance(created, str):
-            s.track(created)
-    if not cleared or outside is None or inside is None:
+    outside, inside = sent
+    if outside is None or inside is None:
         return False
     if isinstance(inside, KmipError):
         return s.fail_step("Create (AES-256)", inside)
@@ -722,10 +725,11 @@ def enforcing(s: Session) -> None:
         AREA,
         "Set Constraints: a Create outside them is refused",
         "symmetric keys of 256 bits only",
-        "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; "
-        "Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set "
-        "Constraints (none, or else empty)",
+        "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: "
+        "Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create "
+        "(AES-256); Set Constraints (those of before, none or else empty); Get Constraints",
         _create_outside_constraints,
+        needs=OF_THE_SERVER,
     )
 
 

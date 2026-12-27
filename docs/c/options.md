@@ -131,7 +131,7 @@ What is sent again and what is not:
 |---|---|---|
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | `.connection`. The other is `KMIP_CONNECTION_PER_REQUEST`. |
 | `https` | `false`: straight over TLS | `.https` |
-| `https_path` | `/kmip` | `.https_path`. Ignored without `https`. |
+| `https_path` | `/kmip` | `.https_path`. It turns `https` on by itself. |
 | `encoding` | `KMIP_ENCODING_TTLV` | `.encoding`. The others are `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML`. |
 | The size of a pool | No pool | The second argument of `kmip_pool_new` and `kmip_async_pool_new` ([pools](pools.md)). |
 
@@ -469,13 +469,14 @@ Given to `kmip_listener_bind`
 | `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required, unless `insecure_accept_anyone` |
 | `insecure_accept_anyone` | `false` |
 | `encoding` | `KMIP_ENCODING_TTLV` |
-| `https`, `https_path` | `false`; `/kmip` |
+| `https`, `https_path` | `false`; `/kmip`. A path turns `https` on by itself |
 | `timeout_ms` | 30 seconds |
-| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
+| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
 | `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
 | `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
+| `hand_over_unreadable` | false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |
 | `naming` | null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read |
 
@@ -491,7 +492,7 @@ its `size` set.
 |---|---|---|
 | `kmip_transport` | `size`, `user`, `exchange`, `close` | [Custom transports](connecting.md#custom-transports) |
 | `kmip_async_transport` | `size`, `user`, `exchange`, `close` | [A transport of your own](pools.md#a-transport-of-your-own) |
-| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message` | [The handler](server-requests.md#the-handler) |
+| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` | [The handler](server-requests.md#the-handler) |
 | `kmip_event` | `size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](telemetry.md) need): filled by the library, read by a trace function | [Tracing every exchange](diagnostics.md#tracing-every-exchange) |
 
 ## Envelopes and transfers

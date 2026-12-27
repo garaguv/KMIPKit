@@ -2,6 +2,7 @@ package kmipkit_test
 
 import (
 	"errors"
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -60,19 +61,20 @@ func TestPoolTimeoutHintSaysGoNames(t *testing.T) {
 	var failure *kmipkit.Error
 	expect(t, errors.As(err, &failure) && errors.Is(err, kmipkit.StatusPoolTimeout), "pool timeout")
 	expect(t, strings.Contains(failure.Hint, "`Options.PoolWait`"), "pool hint: "+failure.Hint)
+	expect(t, failure.Values.Waited >= 50*time.Millisecond, fmt.Sprint("waited ", failure.Values.Waited))
+	_, err = kmipkit.Decode(kmipkit.EncodingTTLV, []byte{1})
+	expect(t, errors.As(err, &failure) && failure.Values.Waited < 0, fmt.Sprint("not of a pool: ", failure.Values.Waited))
 	expect(t, !strings.Contains(failure.Hint, "kmip_"), "no C name left: "+failure.Hint)
 }
 
-// A path for HTTPS is only used with HTTPS: without it the client speaks
-// TTLV over TLS.
+// A path for HTTPS turns HTTPS on.
 func TestHTTPSPathWithoutHTTPS(t *testing.T) {
 	s := needServer(t)
 	options := s.options()
-	options.HTTPS = false
-	options.HTTPSPath = "/kmip"
+	options.Port, options.HTTPS, options.HTTPSPath = s.httpsPort, false, "/kmip"
 	client := s.connect(t, options)
 	if _, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{}); err != nil {
-		t.Fatalf("TTLV over TLS with an HTTPS path set: %v", err)
+		t.Fatalf("HTTPS with only its path: %v", err)
 	}
 }
 

@@ -78,16 +78,17 @@ public record Encrypted(String uniqueIdentifier, byte[] data, byte[] ivCounterNo
      * What <em>Encrypt</em> answered, with what an answer does not have.
      *
      * @param answer the answer, which has to name the key with the identifier
-     *     the server assigned: a <em>Name</em> or a <em>Reference</em> of KMIP
-     *     3.0 is as none
+     *     the server assigned, or a <em>Reference</em> of KMIP 3.0 to it: a
+     *     <em>Name</em> will lead to another key
      * @param additionalData the <em>Authenticated Encryption Additional
      *     Data</em> of the request, or null
      * @param cryptographicParameters those of the request, or null
      * @return the data, to keep
+     * @throws IllegalArgumentException if the answer names the key in another way
      */
     public static Encrypted of(EncryptResponse answer, byte[] additionalData, Item cryptographicParameters) {
         return new Encrypted(
-            Objects.requireNonNull(Guard.assigned(answer.uniqueIdentifier()), "the answer does not name the key"),
+            Guard.named(answer.uniqueIdentifier()),
             answer.data(), answer.ivCounterNonce(), answer.authenticatedEncryptionTag(), additionalData,
             cryptographicParameters);
     }

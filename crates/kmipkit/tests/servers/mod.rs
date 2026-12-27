@@ -16,9 +16,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+use kmipkit::spec::Operation;
 use kmipkit::transport::Encoding;
 use kmipkit::{Version, codec, ttlv};
-use openssl::ssl::{SslStream, SslVersion};
+use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
 
 use crate::certificates::Certificates;
 use crate::fake::FakeServer;
@@ -92,12 +94,14 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
     Some(server)
 }
 
-/// A server as [`serve`] makes, of KMIP 3.0, which names what it finds by
-/// references ([`crate::fake::FakeServer::refers`]).
+/// A server as [`serve_certificates`] makes, of KMIP 3.0, which names every
+/// object by a reference ([`crate::fake::FakeServer::refers`]).
 pub fn serve_references(certificates: &Certificates) -> Server {
     let server = serve(certificates, 0);
     let mut state = server.state.lock().unwrap();
     state.versions = vec![Version::V3_0];
+    state.issues = true;
+    state.stock_certificates(Version::V3_0);
     state.refers = true;
     drop(state);
     server
@@ -113,6 +117,24 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     state.signs_tokens = true;
     drop(state);
     server
+}
+
+/// Two servers, of every version, that do as much as this one can and for
+/// real where it can: what the programs of `verifications/` run against, the
+/// second as the one keys are moved to.
+pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
+    let server = || {
+        let server = serve(certificates, 0);
+        let mut state = server.state.lock().unwrap();
+        state.versions = vec![Version::V3_0, Version::V2_1, Version::V2_0];
+        (state.signs_tokens, state.signs, state.authenticates) = (true, true, true);
+        (state.issues, state.unique_names, state.computes) = (true, true, true);
+        state.moves = crate::fake::moving::Moves::ExportAndImport;
+        state.sends_unreadable_attribute = false;
+        drop(state);
+        server
+    };
+    [server(), server()]
 }
 
 /// Runs an example of the crate as a reader does, against the server of
@@ -458,6 +480,66 @@ pub fn serve_https_as(
         }
     });
     (port, seen)
+}
+
+/// Posts to a listener over HTTPS on `port` what `what` says, one request after the
+/// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
+/// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
+/// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
+/// request of more bytes than anything may have. What every language tests its listener with.
+pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
+    let post = |media: &str, body: &[u8]| {
+        let head = format!(
+            "POST /kmip HTTP/1.1\r\nHost: localhost\r\nContent-Type: {media}\r\n\
+             Content-Length: {}\r\n\r\n",
+            body.len()
+        );
+        [head.as_bytes(), body].concat()
+    };
+    let query = RequestBatchItem::new(Operation::Query, Vec::new());
+    let query = RequestMessage::new(Version::V2_1, vec![query]).encode();
+    let query = ttlv::encode(&query.unwrap()).unwrap();
+    let requests = match what {
+        "unreadable" => vec![
+            post("application/json", b"{\"secret\": 1"),
+            post("text/xml", b"<A"),
+            post("application/octet-stream", &query),
+        ],
+        "head" => vec![b"POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\n".to_vec()],
+        "large" => {
+            let head = format!(
+                "POST /kmip HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
+                1u64 << 40
+            );
+            vec![head.into_bytes()]
+        }
+        _ => panic!("unreadable, head or large, not {what}"),
+    };
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    tls.set_certificate(&certificates.client.certificate)
+        .unwrap();
+    tls.set_private_key(&certificates.client.key).unwrap();
+    let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
+        .unwrap();
+    let mut stream = BufReader::new(tls.build().connect("localhost", tcp).unwrap());
+    let mut answers = Vec::new();
+    for request in requests {
+        stream.get_mut().write_all(&request).unwrap();
+        let Some(answer) = read_request(&mut stream) else {
+            answers.push("closed".to_string());
+            break;
+        };
+        let status = answer
+            .line
+            .split(' ')
+            .nth(1)
+            .unwrap_or_default()
+            .to_string();
+        answers.push(format!("{status}:{}", answer.content_type));
+    }
+    answers.join(" ")
 }
 
 /// An HTTP request, as far as this server cares.

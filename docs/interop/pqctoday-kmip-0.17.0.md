@@ -32,8 +32,13 @@ What this says about the library:
 - Of the post-quantum algorithms, *Encapsulate* and *Decapsulate* with
   ML-KEM-768 and *Sign* and *Signature Verify* with ML-DSA-65 pass. The
   server creates key pairs of ML-KEM, ML-DSA and SLH-DSA, but the rows of
-  those key pairs do not pass: it gives their keys only in its raw format,
-  and the checks ask for them in PKCS#8.
+  those key pairs did not pass in these runs: it gives their keys only in its
+  raw format, and the checks asked for them in PKCS#8. For the public keys the
+  fault was of the checks, not of the server: PKCS#8 is a format of private
+  keys. Since 2026-12-27 they ask for X.509 and take the raw format too, and
+  24 of the 40 post-quantum checks pass, where 10 did. It registers a key of
+  ML-KEM or ML-DSA only in the raw format: not in PKCS#8, X.509 or *Seed
+  Private Key*.
 - What is new in KMIPKit 1.2.0 works, tried on 2026-12-22. The four checks of
   envelope encryption (*Envelope: ...*) are new and pass; no other row
   changed. By hand: `kmipkit rewrap-all` of 150 files, interrupted and

@@ -130,7 +130,10 @@ be accepted.
   ([decision 0020](docs/decisions/0020-the-bindings.md)).
 - **Every language has everything.** [What each language
   has](docs/languages.md) is the record. A change that adds something, or
-  closes a gap, changes its row in the same pull request.
+  closes a gap, changes its row in the same pull request. A behaviour that all
+  have to share gets its case in the list of the common tests, and a test of that
+  name in the eight, in the same change
+  ([how](docs/testing.md#the-common-tests)).
 - **What the client decides is a setting.** A timeout, a number of
   attempts, a size: if the value is the program's to choose, it has a
   reasonable default, a method on the builder, a row in

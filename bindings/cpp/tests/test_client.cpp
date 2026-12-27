@@ -49,6 +49,7 @@ struct Carriage {
     int to_come{0};
     int replies{0};
     bool broken{false};
+    std::size_t largest{0};
 };
 
 const TlsDetails kOver{"TLSv1.3", std::nullopt, "X25519MLKEM768"};
@@ -92,7 +93,50 @@ struct Whole : Written, Responder {
         KMIP_CHECK(!rewritten(response, carriage->encoding, Encoding::Ttlv).empty());
         ++carriage->replies;
     }
+    std::size_t max_message_size() const override { return carriage->largest; }
     bool asked = false;
+};
+
+/// One that sends nothing while it is down, and says so.
+struct Tunnel {
+    bool down{true};
+    bool closed{false};
+    std::optional<TlsDetails> agreed{};
+    std::optional<std::chrono::milliseconds> limit{};
+
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) const {
+        if (down) {
+            throw LibraryError(ErrorKind::Configuration, "the tunnel is not up yet");
+        }
+        return respond(Handler{}, request).response;
+    }
+};
+
+struct Through : CustomTransport {
+    explicit Through(Tunnel& of) : tunnel(of) {}
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        return tunnel.exchange(request);
+    }
+    std::optional<TlsDetails> tls_details() const override { return tunnel.agreed; }
+    void close() noexcept override { tunnel.closed = true; }
+    Tunnel& tunnel;
+};
+
+struct ThroughAsync : AsyncTransport {
+    explicit ThroughAsync(Tunnel& of) : tunnel(of) {}
+    void exchange(std::span<const std::uint8_t> request, AsyncReply reply) override {
+        if (later && tunnel.down) {
+            reply.fail_unsent("the tunnel is not up yet");
+            return;
+        }
+        later = true;
+        reply.set(tunnel.exchange(request));
+    }
+    std::optional<TlsDetails> tls_details() const override { return tunnel.agreed; }
+    void limit_next_exchange(std::chrono::milliseconds timeout) override { tunnel.limit = timeout; }
+    void close() noexcept override { tunnel.closed = true; }
+    Tunnel& tunnel;
+    bool later{false};
 };
 
 struct WrittenAsync : AsyncTransport {
@@ -144,6 +188,17 @@ void a_transport_in(Encoding encoding, std::uint8_t first) {
             [&] { (void)client.serve(Handler{}); }, ErrorKind::Connection);
         KMIP_CHECK(std::string(down.what()).find("the tunnel is down") != std::string::npos);
     }
+    {
+        // Larger than its Responder may give.
+        carriage->broken = false;
+        carriage->largest = 40;
+        carriage->to_come = 1;
+        carriage->replies = 0;
+        auto client = Client::over(std::make_unique<Whole>(carriage));
+        (void)error_of<InvalidResponseError>(
+            [&] { (void)client.serve(Handler{}); }, ErrorKind::InvalidResponse);
+        KMIP_CHECK_EQ(carriage->replies, 0);
+    }
     carriage->last.clear();
     auto pool = AsyncPool::over(std::make_unique<WrittenAsync>(carriage), Version::V2_1);
     (void)pool.query(query_operations()).get();
@@ -161,6 +216,42 @@ int main() {
             a_transport_in(Encoding::Ttlv, 0x42);
             a_transport_in(Encoding::Json, '{');
             a_transport_in(Encoding::Xml, '<');
+        }},
+        {"a_transport_that_sent_nothing_is_kept", [] {
+            const auto unsent = [](const std::function<void()>& call) {
+                const auto why = error_of<ConfigurationError>(call, ErrorKind::Configuration);
+                KMIP_CHECK(why.nothing_was_sent());
+                KMIP_CHECK(
+                    std::string(why.what()).find("the tunnel is not up yet") != std::string::npos);
+            };
+            {
+                Tunnel tunnel;
+                auto client = Client::over(std::make_unique<Through>(tunnel), Version::V2_1);
+                unsent([&] { (void)client.query(query_operations()); });
+                KMIP_CHECK(!tunnel.closed);
+                tunnel.down = false;
+                (void)client.query(query_operations());
+                // Asked each time what TLS agreed on.
+                KMIP_CHECK(!client.tls_details());
+                tunnel.agreed = kOver;
+                KMIP_CHECK(client.tls_details()->version == kOver.version);
+            }
+            Tunnel tunnel;
+            auto pool = AsyncPool::over(std::make_unique<ThroughAsync>(tunnel), Version::V2_1);
+            // Thrown, and said with the reply.
+            unsent([&] { (void)pool.query(query_operations()).get(); });
+            unsent([&] { (void)pool.query(query_operations()).get(); });
+            KMIP_CHECK(!tunnel.closed);
+            tunnel.down = false;
+            (void)pool.query(query_operations()).get();
+            KMIP_CHECK(!pool.tls_details());
+            tunnel.agreed = kOver;
+            KMIP_CHECK(pool.tls_details()->version == kOver.version);
+            KMIP_CHECK(!tunnel.limit);
+            CallOptions limited{};
+            limited.exchange_timeout = std::chrono::milliseconds(1500);
+            (void)pool.send(query_operations(), limited).get();
+            KMIP_CHECK(tunnel.limit == std::chrono::milliseconds(1500));
         }},
         {"tls_lifecycle_and_operations", [&] {
             auto client = Client::connect(server.tls_options());
@@ -203,7 +294,10 @@ int main() {
         }},
         {"https_kmip30_all_encodings", [&] {
             for (Encoding enc : {Encoding::Ttlv, Encoding::Json, Encoding::Xml}) {
-                auto client = Client::connect(server.https_options(enc));
+                auto options = server.https_options(enc);
+                options.https = false;
+                options.https_path = "/kmip"; // It turns `https` on.
+                auto client = Client::connect(options);
                 KMIP_CHECK_EQ(client.version(), Version::V3_0);
 
                 QueryRequest q{};

@@ -43,10 +43,63 @@ spec:
                   Default: `ca.crt` of the Secret. One of the two is needed.
                 nullable: true
                 type: string
+              cipherList:
+                description: |-
+                  The cipher suites of TLS 1.2, as OpenSSL names them, separated by
+                  colons. Default: OpenSSL's.
+                nullable: true
+                type: string
+              cipherSuites:
+                description: |-
+                  The cipher suites of TLS 1.3, separated by colons:
+                  `TLS_AES_256_GCM_SHA384`. Default: OpenSSL's.
+                nullable: true
+                type: string
+              connectTimeoutSeconds:
+                description: |-
+                  The longest that connecting may take, in seconds. Default: that of
+                  `timeoutSeconds`.
+                minimum: 1.0
+                nullable: true
+                type: integer
+              connection:
+                default: persistent
+                description: |-
+                  `per-request` for a server that closes the connection after its
+                  answer. Default: `persistent`.
+                enum:
+                - persistent
+                - per-request
+                type: string
+              crl:
+                description: |-
+                  The revocation lists (CRL) that the certificate of the server and its
+                  chain are looked for in, in PEM: that of every authority of the chain.
+                  Default: `ca.crl` of the Secret. Without either, nothing is checked.
+                nullable: true
+                type: string
+              exchangeTimeoutSeconds:
+                description: |-
+                  The longest that a request and its whole answer may take, in seconds.
+                  Default: 120.
+                minimum: 1.0
+                nullable: true
+                type: integer
+              groups:
+                description: |-
+                  The key exchange groups of TLS, separated by colons, the first
+                  preferred: `X25519MLKEM768:x25519`. Default: OpenSSL's.
+                nullable: true
+                type: string
               host:
                 description: "The server: a host name or an address."
                 maxLength: 253
                 minLength: 1
+                type: string
+              httpsPath:
+                description: "The path of the requests over HTTPS. Default: `/kmip`."
+                nullable: true
+                pattern: ^/[!-~]*$
                 type: string
               kmipVersion:
                 description: |-
@@ -56,6 +109,18 @@ spec:
                 - "2.0"
                 - "2.1"
                 - "3.0"
+                type: string
+              maximumTlsVersion:
+                description: "The newest TLS offered: `1.2` or `1.3`. Default: the newest there is."
+                enum:
+                - "1.2"
+                - "1.3"
+                type: string
+              minimumTlsVersion:
+                description: "The oldest TLS accepted: `1.2` or `1.3`. Default: `1.2`."
+                enum:
+                - "1.2"
+                - "1.3"
                 type: string
               port:
                 description: "Its port. Default: 5696, or 9998 over HTTPS."
@@ -79,8 +144,11 @@ spec:
                   The Secret of this namespace that says who the client is: `tls.crt`
                   and `tls.key`, its certificate and private key in PEM, as cert-manager
                   and the type `kubernetes.io/tls` write them; `ca.crt`, the authority
-                  that signed the certificate of the server, unless `ca` has it; and
-                  `username` and `password`, for a server that asks for them.
+                  that signed the certificate of the server, unless `ca` has it;
+                  `username` and `password`, for a server that asks for them; and
+                  `device-serial-number`, `device-password`, `device-identifier`,
+                  `network-identifier`, `machine-identifier` and `media-identifier`, for one
+                  that knows its clients by the *Device* credential.
                 maxLength: 253
                 minLength: 1
                 type: string
@@ -88,6 +156,19 @@ spec:
                 description: The name the certificate of the server has, if it is not `host`.
                 nullable: true
                 type: string
+              signatureAlgorithms:
+                description: |-
+                  The signature algorithms of the TLS handshake, of both sides, separated
+                  by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
+                nullable: true
+                type: string
+              timeoutSeconds:
+                description: |-
+                  The longest that connecting, a read or a write may take, in seconds.
+                  Default: 30.
+                minimum: 1.0
+                nullable: true
+                type: integer
               transport:
                 default: ttlv-tls
                 description: "How KMIP travels. Default: `ttlv-tls`."
@@ -115,7 +196,7 @@ spec:
             properties:
               conditions:
                 default: []
-                description: "`Ready`: whether the server answered, and why not."
+                description: "`Ready`: whether the server answered this client, and why not."
                 items:
                   description: >-
                     Condition contains details for one aspect of the current state of this API

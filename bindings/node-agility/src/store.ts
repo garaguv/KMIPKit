@@ -8,7 +8,7 @@ import {
   fields,
   Life,
   list,
-  long,
+  milliseconds,
   number,
   optionsToC,
   Owned,
@@ -34,12 +34,12 @@ import { lend, Policy } from './policy.ts';
 
 /** `value`, in milliseconds, for the library; none is 0, its default. */
 export function duration(value: number | null | undefined, what: string): bigint {
-  return value === undefined || value === null ? 0n : long(value, 'uint64_t', what);
+  return value === undefined || value === null ? 0n : milliseconds(value, 'uint64_t', what);
 }
 
 /** The same of one that may have no limit, which is any negative number. */
 export function limit(value: number | null | undefined, what: string): bigint {
-  const given = long(value ?? 0, 'int64_t', what);
+  const given = milliseconds(value ?? 0, 'int64_t', what);
   return given < 0n ? -1n : given;
 }
 
@@ -359,7 +359,7 @@ function changeOf(at: Pointer): Change {
  * it, and keep it alive. Close it when done.
  *
  *     const store = new Store(Source.folder('policies'), { everyMs: 60_000 });
- *     const guard = await store.guard();
+ *     const guard = await store.guard(Mode.ENFORCE);
  */
 export class Store {
   readonly #life: Life;
@@ -437,13 +437,13 @@ export class Store {
 
   /** A guard of every policy of the store, in `mode`, which follows it. The first one reads them:
    * `AgilityError` with `UNAVAILABLE` if the source cannot give them. */
-  async guard(mode: Mode = Mode.ENFORCE): Promise<Guard> {
+  async guard(mode: Mode): Promise<Guard> {
     const as = number(mode, 'uint32_t', 'mode');
     return await this.#life.use(async (store) => {
       const handle = await madeOff((_, out, error) =>
         off().kmip_agility_store_guard(store, as, out, error),
       );
-      return new Guard(new OfStore(handle, this) as unknown as Policy);
+      return new Guard(new OfStore(handle, this) as unknown as Policy, mode);
     });
   }
 

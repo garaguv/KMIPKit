@@ -221,7 +221,7 @@ func TestTheCallsOfWhatTakesAClientHaveItsContext(t *testing.T) {
 	} {
 		_, err = kmipkit.Transfer(of[0], of[1], "old", filepath.Join(t.TempDir(), "journal"), &kmipkit.TransferOptions{
 			Everything:          true,
-			WrappingKeyInSource: "kek-source", WrappingKeyInTarget: "kek-target", DryRun: true})
+			WrappingKeyInSource: kmipkit.TextID("kek-source"), WrappingKeyInTarget: kmipkit.TextID("kek-target"), DryRun: true})
 		expect(t, err == nil, fmt.Sprint("transfer: ", err))
 		events.all(t, fmt.Sprint("transfer ", i), "view")
 	}

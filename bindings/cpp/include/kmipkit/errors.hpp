@@ -162,6 +162,7 @@ public:
         bool not_in_version{false};
         std::optional<UnreadAnswer> unread_answer;
         std::optional<ErrorValues> values;
+        bool closed_here{false};
     };
 
     explicit Error(Fields fields);
@@ -187,6 +188,10 @@ public:
     }
     [[nodiscard]] bool nothing_was_sent() const noexcept { return fields_.nothing_was_sent; }
     [[nodiscard]] bool is_connection_failure() const noexcept { return fields_.connection_failure; }
+    /// Whether the `Connection` of a listener ended because this program closed it
+    /// (`Connection::close`), and not because it was lost: the end that was asked for. From 1.5.0
+    /// on; false with an older kmipkit_c.
+    [[nodiscard]] bool closed_here() const noexcept { return fields_.closed_here; }
     [[nodiscard]] bool is_not_in_version() const noexcept { return fields_.not_in_version; }
     /// What the error knows as values, apart from its text: the identifiers of an answer about
     /// another object, the versions the server offered, where a profile is wrong... None if it has

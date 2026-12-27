@@ -87,7 +87,7 @@ public final class Structures {
      * {@link Attributes#addItem(Item)}).
      *
      * @param recommendedCurve the curve ({@link io.github.kmipkit.spec.RecommendedCurve}), or 0 for none
-     * @param qlength the bit length of Q, or 0 for none
+     * @param qlength the bit length of Q, or 0 for none: one of 0 is made with {@link Item#structure}
      * @return the item
      */
     public static Item cryptographicDomainParameters(int recommendedCurve, int qlength) {
@@ -105,7 +105,8 @@ public final class Structures {
      * @param keyMaterial the key, in that format
      * @param cryptographicAlgorithm its algorithm ({@link
      *     io.github.kmipkit.spec.CryptographicAlgorithm}), or 0 for none
-     * @param cryptographicLength its length in bits, or 0 for none
+     * @param cryptographicLength its length in bits, or 0 for none: a Key
+     *     Block with a length of 0 is made with {@link Item#structure}
      * @return the item
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if the format is 0
      */

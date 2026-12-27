@@ -72,14 +72,14 @@ func SymmetricKey(algorithm kmipkit.CryptographicAlgorithm, length int32) *kmipk
 	}
 }
 
-// Retire removes an object from the server whatever state it is in; ""
-// is accepted.
-func Retire(ctx context.Context, client *kmipkit.Client, id string) {
-	if id == "" {
+// Retire removes an object from the server whatever state it is in; no
+// identifier is accepted.
+func Retire(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) {
+	if id.IsZero() {
 		return
 	}
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
-	if _, err := client.Retire(ctx, kmipkit.TextID(id), reason); err != nil {
+	if _, err := client.Retire(ctx, id, reason); err != nil {
 		fmt.Fprintf(os.Stderr, "could not destroy %s: %v\n", id, err)
 	}
 }

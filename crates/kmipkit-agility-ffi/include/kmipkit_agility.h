@@ -297,6 +297,14 @@ const char *kmip_agility_error_replaced(const kmip_agility_error *error, size_t 
 /** The new keys that wait for the name, the same way. */
 const char *kmip_agility_error_waiting(const kmip_agility_error *error, size_t index);
 /**
+ * What the identifier each of those three gives is, as the `kind` of a kmip_id:
+ * KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 wrote it so; also
+ * KMIP_ID_TEXT where they give null. From 1.5.0 on.
+ */
+uint32_t kmip_agility_error_named_kind(const kmip_agility_error *error);
+uint32_t kmip_agility_error_replaced_kind(const kmip_agility_error *error, size_t index);
+uint32_t kmip_agility_error_waiting_kind(const kmip_agility_error *error, size_t index);
+/**
  * With KMIP_AGILITY_STATUS_NOT_VERIFIED, what the signature `index` (0 or 1)
  * is, KMIP_AGILITY_CHECK_*; 0 if it was not looked at: the same key or
  * signature twice, or two keys of the same algorithm and length.
@@ -703,6 +711,14 @@ typedef struct kmip_agility_created {
     char *unique_identifier;
     /** Of a pair, the public key's; null otherwise. */
     char *public_key;
+    /**
+     * What `unique_identifier` is, as the `kind` of a kmip_id: KMIP_ID_TEXT, or
+     * KMIP_ID_REFERENCE if a server of KMIP 3.0 names its keys so. From 1.5.0 on,
+     * as the one after it.
+     */
+    uint32_t identifier_kind;
+    /** What `public_key` is, in the same way. */
+    uint32_t public_key_kind;
 } kmip_agility_created;
 
 /** Frees the identifiers of a kmip_agility_created, and empties it. */
@@ -715,6 +731,8 @@ static inline void kmip_agility_created_free(kmip_agility_created *created)
     free(created->public_key);
     created->unique_identifier = NULL;
     created->public_key = NULL;
+    created->identifier_kind = KMIP_ID_TEXT;
+    created->public_key_kind = KMIP_ID_TEXT;
 }
 
 /** A copy of `text`, by malloc; null for null. */
@@ -787,6 +805,8 @@ static inline kmip_status kmip_agility_create_key(
     }
     created->unique_identifier = NULL;
     created->public_key = NULL;
+    created->identifier_kind = KMIP_ID_TEXT;
+    created->public_key_kind = KMIP_ID_TEXT;
     kmip_agility_key_request made = KMIP_AGILITY_KEY_REQUEST_INIT;
     kmip_status status = kmip_agility_guard_key_request(
         guard, recipe, name, kmip_client_version(client), &made, agility_error);
@@ -811,6 +831,7 @@ static inline kmip_status kmip_agility_create_key(
         status = kmip_create(client, &request, &response, error);
         if (status == KMIP_STATUS_OK) {
             created->unique_identifier = kmip_agility_copy_(response.unique_identifier.text);
+            created->identifier_kind = response.unique_identifier.kind;
             if (created->unique_identifier == NULL) {
                 status = KMIP_STATUS_INTERNAL;
             }
@@ -828,7 +849,9 @@ static inline kmip_status kmip_agility_create_key(
         if (status == KMIP_STATUS_OK) {
             created->unique_identifier =
                 kmip_agility_copy_(response.private_key_unique_identifier.text);
+            created->identifier_kind = response.private_key_unique_identifier.kind;
             created->public_key = kmip_agility_copy_(response.public_key_unique_identifier.text);
+            created->public_key_kind = response.public_key_unique_identifier.kind;
             if (created->unique_identifier == NULL || created->public_key == NULL) {
                 kmip_agility_created_free(created);
                 status = KMIP_STATUS_INTERNAL;
@@ -859,6 +882,11 @@ static inline kmip_status kmip_agility_create_key(
  * says nothing. States, types and algorithms are the numbers of KMIP
  * (KMIP_STATE_*, KMIP_OBJECT_TYPE_*, KMIP_CRYPTOGRAPHIC_ALGORITHM_*); null:
  * the server did not say it.
+ *
+ * Next to each identifier of an object, "unique_identifier", "public_key" and
+ * "replaced_by", there is another key with the same name and "_kind": what it is, as
+ * the `kind` of a kmip_id (KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0
+ * wrote it so), or null with it. From 1.5.0 on.
  *
  * A rotation or a migration is an object:
  *
@@ -1200,11 +1228,13 @@ typedef struct kmip_agility_step {
 void kmip_agility_step_free(kmip_agility_step *step);
 
 /**
- * What the `unique_identifier` of a request is, as the `kind` of a kmip_id:
+ * What the `unique_identifier` of a step is, as the `kind` of a kmip_id:
  * KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 wrote it so. From
- * 1.3.0 on.
+ * 1.3.0 on; of a task that is done, from 1.5.0 on.
  */
 uint32_t kmip_agility_step_identifier_kind(const kmip_agility_step *step);
+/** What its `public_key` is, in the same way. From 1.5.0 on. */
+uint32_t kmip_agility_step_public_key_kind(const kmip_agility_step *step);
 
 /**
  * A task under way. The procedure and its checks are this library's; the
@@ -1827,7 +1857,9 @@ static inline kmip_status kmip_agility_run(
 /**
  * The Unique Identifier of the Active key named `name`; of a pair, the
  * private key. `unique_identifier` receives it, to be freed with
- * kmip_agility_string_free. It asks the server each time: keep it as long
+ * kmip_agility_string_free, and `identifier_kind` what it is, as the `kind` of
+ * a kmip_id: KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 names it
+ * so; it may be null. It asks the server each time: keep it as long
  * as a rotation may take to be noticed. No recipe is needed. Fails as
  * kmip_agility_run; a null `unique_identifier` is
  * KMIP_STATUS_INVALID_ARGUMENT, with neither error set.
@@ -1837,6 +1869,7 @@ static inline kmip_status kmip_agility_key(
     const kmip_agility_guard *guard,
     const char *name,
     char **unique_identifier,
+    uint32_t *identifier_kind,
     kmip_agility_error **agility_error,
     kmip_error **error)
 {
@@ -1850,6 +1883,9 @@ static inline kmip_status kmip_agility_key(
     kmip_status status = kmip_agility_run(client, guard, &task, &done, agility_error, error);
     *unique_identifier = done.unique_identifier;
     done.unique_identifier = NULL;
+    if (identifier_kind != NULL) {
+        *identifier_kind = kmip_agility_step_identifier_kind(&done);
+    }
     kmip_agility_step_free(&done);
     return status;
 }
@@ -2420,7 +2456,9 @@ kmip_status kmip_agility_store_new(
 
 /**
  * Frees a store: its thread stops, once a refresh in progress ends; its
- * guards keep the policies they have. Null is accepted.
+ * guards keep the policies they have. Until then the store goes on, whoever
+ * has its guards. Null is accepted. A listener of the store may free it
+ * (kmip_agility_change_listener).
  */
 void kmip_agility_store_free(kmip_agility_store *store);
 
@@ -2636,9 +2674,12 @@ void kmip_agility_changes_free(kmip_agility_changes *changes);
  * store's, the program's (kmip_agility_store_refresh, the first
  * kmip_agility_store_guard) or the connection to a central server, maybe
  * two at once. It must be safe to call from several threads. It may use
- * its store (a refresh tells its changes on the same thread), but not free
- * it, nor change any listener, nor may two listeners each free the other's
- * guard or store (kmip_agility_finding_listener).
+ * its store (a refresh tells its changes on the same thread), and free it,
+ * from 1.5.0 on: no other call begins, but nothing is waited for, so what
+ * `user` points to has to live until this call, and one in progress on
+ * another thread, return. It may not change any listener, nor may two
+ * listeners each free the other's guard or store
+ * (kmip_agility_finding_listener).
  */
 typedef void (*kmip_agility_change_listener)(void *user, const kmip_agility_change *change);
 

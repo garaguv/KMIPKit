@@ -141,7 +141,7 @@ int main() {
     auto server = TestServer::start();
 
     return run_suite("ProfilesAndProbe", {
-        {"scenarios_of_every_language", [&] {
+        {"common_probe_scenarios", [&] {
             int run = 0;
             for (const auto& entry : std::filesystem::directory_iterator(kScenarios)) {
                 if (entry.path().extension() == ".txt") {
@@ -245,6 +245,12 @@ int main() {
             auto report = Probe::run(opts);
             KMIP_CHECK(!report.report_markdown.empty());
             KMIP_CHECK(!report.run_id.empty());
+
+            // The largest message and the deepest nesting of the connection count: no answer fits.
+            auto small = opts;
+            small.connection.max_message_size = 40;
+            small.connection.max_depth = 8;
+            KMIP_CHECK(Probe::run(small).exit == ProbeExit::Failed);
 
             // A progress that lets go of itself is called to the end all the same.
             auto steps = std::make_shared<int>(0);

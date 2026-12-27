@@ -29,6 +29,84 @@ public static class Attributes
         SetByTheClient(s);
         SetByTheServer(s);
         SpecialCases(s);
+        Digests(s);
+    }
+
+    /// <summary>
+    /// The Digest of the keys the server makes: it is calculated on the Key Material (2.1 section
+    /// 4.21, 3.0 section 4.24), and says that two copies are one key.
+    /// </summary>
+    private static void Digests(Session s)
+    {
+        foreach ((string variant, uint algorithm, bool isPrivate) in new[]
+        {
+            ("AES-256", CryptographicAlgorithm.Aes, false),
+            ("RSA-2048, the private key", CryptographicAlgorithm.Rsa, true),
+            ("RSA-2048, the public key", CryptographicAlgorithm.Rsa, false),
+            ("EC P-256, the private key", CryptographicAlgorithm.Ec, true),
+            ("EC P-256, the public key", CryptographicAlgorithm.Ec, false),
+        })
+        {
+            s.Check(TableArea, "Digest: of the Key Material", variant,
+                (algorithm == CryptographicAlgorithm.Aes ? "Create" : "Create Key Pair")
+                    + "; Get Attributes (Digest); Get in the format the Digest says; the hash of its Key Material with "
+                    + "OpenSSL",
+                s1 => DigestOfTheMaterial(s1, algorithm, isPrivate));
+        }
+    }
+
+    private static void DigestOfTheMaterial(Session s, uint algorithm, bool isPrivate)
+    {
+        string id;
+        if (algorithm == CryptographicAlgorithm.Aes)
+        {
+            id = Kit.CreateAes(s, 256, Kit.CipherUsage);
+        }
+        else
+        {
+            bool ec = algorithm == CryptographicAlgorithm.Ec;
+            Kit.Pair made = Kit.CreateKeyPair(s, algorithm, ec ? 256 : 2048, ec ? RecommendedCurve.P256 : 0,
+                CryptographicUsageMask.Sign, CryptographicUsageMask.Verify);
+            id = isPrivate ? made.PrivateId : made.PublicId;
+        }
+        static string Name(uint format) => format == 0 ? "no format" : Kit.EnumName(Tag.KeyFormatType, format);
+        int compared = 0;
+        foreach (Item digest in Kit.GetAttributes(s, id, Tag.Digest).Where(one => one.Tag == Tag.Digest))
+        {
+            if (Kit.ChildBytes(digest, Tag.DigestValue) is not byte[] value)
+            {
+                continue;
+            }
+            uint said = Kit.ChildEnumeration(digest, Tag.KeyFormatType);
+            (uint format, byte[] bytes) = KeyMaterial(
+                s.GoRaw("Get", new GetRequest().WithUniqueIdentifier(id).WithKeyFormatType(said)));
+            uint hash = Kit.ChildEnumeration(digest, Tag.HashingAlgorithm);
+            if (Local.Hashed(hash, bytes) is not byte[] right)
+            {
+                continue;
+            }
+            Session.Ensure(value.AsSpan().SequenceEqual(right),
+                () => $"the Digest is not the {Kit.EnumName(Tag.HashingAlgorithm, hash)} of the Key Material in "
+                    + $"{Name(format)}, and says that it is of {Name(said)}");
+            compared++;
+        }
+        if (compared == 0)
+        {
+            throw Fail.NotRun("the server gives no Digest that can be compared");
+        }
+    }
+
+    /// <summary>
+    /// The Key Format Type and what a Digest is made of, in what a Get gives: the bytes of the
+    /// Key Material, or its TTLV if it is a structure.
+    /// </summary>
+    private static (uint Format, byte[] Bytes) KeyMaterial(Item payload)
+    {
+        Item? block = payload.Children.Select(item => item.Child(Tag.KeyBlock)).FirstOrDefault(found => found is not null);
+        Item material = block?.Child(Tag.KeyValue)?.Child(Tag.KeyMaterial)
+            ?? throw Fail.Wrong("Get returned no Key Material");
+        return (Kit.ChildEnumeration(block, Tag.KeyFormatType),
+            material.Type == ItemType.ByteString ? material.BytesValue! : material.Encode(KmipKit.Encoding.Ttlv));
     }
 
     // ---- Reading attributes

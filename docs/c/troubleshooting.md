@@ -128,7 +128,7 @@ lists them for the system it was installed on
 ./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
-The `1` is the ABI the program was built for. The program was linked, and
+The `2` is the ABI the program was built for. The program was linked, and
 the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after
 installing into a system prefix, or `LD_LIBRARY_PATH` when running; on
 macOS the message is `Library not loaded` and the variable is

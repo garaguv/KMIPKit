@@ -94,13 +94,18 @@ const char *https_path(void)
     return path != NULL ? path : "/kmip";
 }
 
+uint16_t transport_port(transport t)
+{
+    return t == TRANSPORT_TTLV_TLS ? port_option("tls-port", 5696)
+                                   : port_option("https-port", 5696);
+}
+
 char *transport_address(transport t)
 {
     if (t == TRANSPORT_TTLV_TLS) {
-        return format_text("port %u", (unsigned)port_option("tls-port", 5696));
+        return format_text("port %u", (unsigned)transport_port(t));
     }
-    return format_text("port %u, path `%s`", (unsigned)port_option("https-port", 9998),
-                       https_path());
+    return format_text("port %u, path `%s`", (unsigned)transport_port(t), https_path());
 }
 
 uint8_t *read_file(const char *path, size_t *length)
@@ -146,6 +151,11 @@ bool outcome_is_standard_pass(const outcome *o)
     return o->kind == OUTCOME_PASS;
 }
 
+bool outcome_counts(const outcome *o)
+{
+    return o->kind != OUTCOME_NOT_RUN && o->kind != OUTCOME_NOT_IN_VERSION;
+}
+
 const char *outcome_kind_name(outcome_kind kind)
 {
     switch (kind) {
@@ -161,6 +171,8 @@ const char *outcome_kind_name(outcome_kind kind)
         return "not in this version";
     case OUTCOME_TRANSPORT:
         return "transport error";
+    case OUTCOME_NOT_RUN:
+        return "not run";
     default:
         return "pass, flexible only";
     }
@@ -225,7 +237,11 @@ static outcome outcome_refused(const char *step, uint32_t reason, const char *sa
     } else {
         o.reason = format_text("0x%08X", (unsigned)reason);
     }
-    o.text = format_text("server refuses %s: %s: %s", step, o.reason, said != NULL ? said : "");
+    o.text = format_text("server refuses %s: %s: %s%s", step, o.reason, said != NULL ? said : "",
+                         /* The one reason that says whose it is (KMIP 2.1, 11.48.2). */
+                         reason == KMIP_RESULT_REASON_CONSTRAINT_VIOLATION
+                             ? " (a constraint set in the server, and not a fault of it)"
+                             : "");
     return o;
 }
 
@@ -463,7 +479,7 @@ static void drop_client(session *s)
 /* Whether `r` changes nothing of the options of the run. */
 static bool reach_is_the_run(const reach *r)
 {
-    return r->minimum_tls == 0 && r->maximum_tls == 0 && r->address == NULL &&
+    return r->minimum_tls == 0 && r->maximum_tls == 0 && r->address == NULL && r->port == 0 &&
            !r->no_credential && r->groups == NULL;
 }
 
@@ -474,6 +490,7 @@ void session_close(session *s)
     strings_free(&s->created);
     strings_free(&s->system);
     strings_free(&s->notes);
+    strings_free(&s->operations);
     if (s->failed) {
         outcome_free(&s->failure);
         s->failed = false;
@@ -488,19 +505,7 @@ uint32_t session_version(const session *s)
 bool server_is(const session *s, const char *product)
 {
     (void)s;
-    const char *vendor = option("vendor");
-    if (vendor == NULL || strlen(vendor) != strlen(product)) {
-        return false;
-    }
-    for (size_t i = 0; product[i] != '\0'; i++) {
-        char a = vendor[i], b = product[i];
-        a = a >= 'A' && a <= 'Z' ? (char)(a - 'A' + 'a') : a;
-        b = b >= 'A' && b <= 'Z' ? (char)(b - 'A' + 'a') : b;
-        if (a != b) {
-            return false;
-        }
-    }
-    return true;
+    return vendor_is(product);
 }
 
 void set_failure(session *s, outcome failed)
@@ -562,6 +567,13 @@ bool fail_not_in_version(session *s, const char *what)
     return false;
 }
 
+bool fail_not_run(session *s, const char *why)
+{
+    outcome o = {OUTCOME_NOT_RUN, NULL, NULL, format_text("not run: %s", why)};
+    set_failure(s, o);
+    return false;
+}
+
 bool session_flexible(const session *s)
 {
     return s->way == WAY_FLEXIBLE;
@@ -608,6 +620,16 @@ const char *refusal_message(session *s)
     size_t before = strlen("server refuses ") + strlen(s->failure.step) + strlen(": ") +
                     strlen(s->failure.reason) + strlen(": ");
     return strlen(s->failure.text) >= before ? keep_text(s, s->failure.text + before) : "";
+}
+
+bool was_wrong(const session *s)
+{
+    return s->failed && s->failure.kind == OUTCOME_WRONG;
+}
+
+const char *failure_text(session *s)
+{
+    return s->failed ? keep_text(s, s->failure.text) : "";
 }
 
 bool was_library_error(const session *s)
@@ -708,6 +730,28 @@ static void leave_behind(session *s, const strings *ids)
     }
 }
 
+bool connection_destroy_all(void *client, const strings *ids, strings *left)
+{
+    for (size_t i = ids->count; i > 0; i--) {
+        const char *id = ids->items[i - 1];
+        kmip_status status = connection_destroy(client, id);
+        if (status == KMIP_STATUS_SERVER) {
+            /* Destroyed already, with its key pair or by the check, or
+             * refused and still there. */
+            if (connection_exists(client, id)) {
+                strings_add(left, id);
+            }
+        } else if (status != KMIP_STATUS_OK) {
+            for (size_t untried = 0; untried < i; untried++) {
+                /* Nor were the ones before it destroyed. */
+                strings_add(left, ids->items[untried]);
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
 /* Destroys the objects of the check that just ended, whatever state they
  * are in. */
 static void clean_up(session *s)
@@ -730,24 +774,9 @@ static void clean_up(session *s)
         strings_free(&system);
         return;
     }
-    for (size_t i = created.count; i > 0; i--) {
-        const char *id = created.items[i - 1];
-        kmip_status status = connection_destroy(s->client, id);
-        if (status == KMIP_STATUS_SERVER) {
-            /* Destroyed already, with its key pair or by the check, or
-             * refused and still there. */
-            if (connection_exists(s->client, id)) {
-                strings_add(&s->left_behind, id);
-            }
-        } else if (status != KMIP_STATUS_OK) {
-            for (size_t left = 0; left < i; left++) {
-                /* Nor were the ones before it destroyed. */
-                strings_add(&s->left_behind, created.items[left]);
-            }
-            leave_behind(s, &system);
-            drop_client(s);
-            break;
-        }
+    if (!connection_destroy_all(s->client, &created, &s->left_behind)) {
+        leave_behind(s, &system);
+        drop_client(s);
     }
     /* The last one made first: a user before its credential. */
     for (size_t i = s->client != NULL ? system.count : 0; i > 0; i--) {
@@ -782,18 +811,115 @@ static outcome attempt(session *s, check_body *body, const void *argument)
     return result;
 }
 
-void check(session *s, area a, const char *row, const char *variant, const char *sent,
-           check_body *body, const void *argument)
+/* Adds the record of a check, with the notes of the session. Takes `result`. */
+static void record_check(session *s, area a, const char *row, const char *variant,
+                         const char *sent, outcome result)
 {
-    const char *only = option("only");
-    s->ran = only == NULL || strstr(row, only) != NULL;
+    s->records.items =
+        reallocate(s->records.items, (s->records.count + 1) * sizeof *s->records.items);
+    record *r = &s->records.items[s->records.count++];
+    r->area = a;
+    r->row = copy_text(row);
+    r->variant = copy_text(variant);
+    r->sent = copy_text(sent);
+    r->config = s->config;
+    r->outcome = result;
+    r->notes = s->notes;
+    memset(&s->notes, 0, sizeof s->notes);
+}
+
+static void print_outcome(const session *s, const char *row, const char *variant,
+                          const outcome *result)
+{
+    char *label = config_label(s->config);
+    printf("[%s] %s / %s: %s\n", label, row, variant, result->text);
+    fflush(stdout);
+    free(label);
+}
+
+void not_run(session *s, area a, const char *row, const char *variant, const char *sent,
+             const char *why)
+{
+    s->ran = asks(a, row);
     if (!s->ran) {
         return;
     }
+    outcome result = {OUTCOME_NOT_RUN, NULL, NULL, format_text("not run: %s", why)};
+    print_outcome(s, row, variant, &result);
     strings_free(&s->notes);
+    record_check(s, a, row, variant, sent, result);
+}
+
+/* What is not there of what a check needs, as a sentence to free: the options
+ * first, since whoever runs this can give them. NULL if all is there. */
+static char *lacks(session *s, const char *const *needs)
+{
+    strings missing = {NULL, 0};
+    bool operations = false;
+    for (const char *const *need = needs; need != NULL && *need != NULL; need++) {
+        if (strncmp(*need, "--", 2) != 0) {
+            operations = true;
+        } else if (option(*need + 2) == NULL) {
+            strings_add(&missing, *need);
+        }
+    }
+    bool of_the_run = missing.count > 0;
+    if (!of_the_run && operations) {
+        if (!s->operations_asked) {
+            void *client = NULL;
+            char *problem = NULL;
+            s->operations_asked = true;
+            if (connection_open(s->config.transport, s->config.version, WAY_FLEXIBLE, NULL,
+                                &client, &problem, NULL)) {
+                connection_operations(client, &s->operations);
+                connection_close(client);
+            }
+            free(problem);
+        }
+        /* A server that does not say is tried. */
+        for (const char *const *need = needs; *need != NULL && s->operations.count > 0; need++) {
+            if (strncmp(*need, "--", 2) != 0 && !strings_contain(&s->operations, *need)) {
+                strings_add(&missing, *need);
+            }
+        }
+    }
+    char *why = NULL;
+    if (missing.count > 0) {
+        char *joined = strings_join(&missing, of_the_run ? " and " : ", no ");
+        why = of_the_run ? format_text("needs %s", joined)
+                         : format_text("the server has no %s, as Query says", joined);
+        free(joined);
+    }
+    strings_free(&missing);
+    return why;
+}
+
+void check(session *s, area a, const char *row, const char *variant, const char *sent,
+           check_body *body, const void *argument)
+{
+    check_if(s, a, row, variant, sent, NULL, body, argument);
+}
+
+void check_if(session *s, area a, const char *row, const char *variant, const char *sent,
+              const char *const *needs, check_body *body, const void *argument)
+{
+    s->ran = asks(a, row);
+    if (!s->ran) {
+        return;
+    }
+    char *why = lacks(s, needs);
+    if (why != NULL) {
+        not_run(s, a, row, variant, sent, why);
+        free(why);
+        return;
+    }
+    strings_free(&s->notes);
+    size_t left = s->left_behind.count;
     outcome result = attempt(s, body, argument);
-    /* What the standard does not have in this version, no option adds. */
-    if (!outcome_is_pass(&result) && result.kind != OUTCOME_NOT_IN_VERSION) {
+    /* What the standard does not have in this version, no option adds; nor
+     * what the server lacks. Nor what was left other than it was: a second time
+     * would take it for what there was. */
+    if (!outcome_is_pass(&result) && outcome_counts(&result) && s->left_behind.count == left) {
         clean_up(s);
         strings_free(&s->notes);
         s->way = WAY_FLEXIBLE;
@@ -821,29 +947,19 @@ void check(session *s, area a, const char *row, const char *variant, const char 
         drop_client(s);
     }
     if (option("verbose") != NULL || !outcome_is_pass(&result)) {
-        char *label = config_label(s->config);
-        printf("[%s] %s / %s: %s\n", label, row, variant, result.text);
-        fflush(stdout);
-        free(label);
+        print_outcome(s, row, variant, &result);
     }
-    s->records.items =
-        reallocate(s->records.items, (s->records.count + 1) * sizeof *s->records.items);
-    record *r = &s->records.items[s->records.count++];
-    r->area = a;
-    r->row = copy_text(row);
-    r->variant = copy_text(variant);
-    r->sent = copy_text(sent);
-    r->config = s->config;
-    r->outcome = result;
-    r->notes = s->notes;
-    s->notes.items = NULL;
-    s->notes.count = 0;
+    record_check(s, a, row, variant, sent, result);
     clean_up(s);
 }
 
 void also(session *s, area a, const char *row)
 {
-    if (!s->ran || s->records.count == 0) {
+    bool asked = false;
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        asked = asked || asks_in(SUITES[i].key, table_of(a), row);
+    }
+    if (!s->ran || !asked || s->records.count == 0) {
         return;
     }
     s->records.items =

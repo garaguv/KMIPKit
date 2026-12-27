@@ -99,7 +99,7 @@ int lc_verify(EVP_PKEY *key, const EVP_MD *md, int scheme, const uint8_t *data, 
               const uint8_t *signature, size_t signature_len, int *valid);
 int lc_sign(EVP_PKEY *key, const EVP_MD *md, int scheme, const uint8_t *data, size_t len,
             lc_bytes *out);
-int lc_rsa_crypt(int encrypt, EVP_PKEY *key, const EVP_MD *md, const uint8_t *data, size_t len,
+int lc_rsa_crypt(int encrypt, EVP_PKEY *key, const EVP_MD *md, const EVP_MD *mask, const uint8_t *data, size_t len,
                  lc_bytes *out);
 /* Derives a shared secret (X25519, ECDH, DH). */
 int lc_derive(EVP_PKEY *key, EVP_PKEY *peer, lc_bytes *out);

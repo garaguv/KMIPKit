@@ -92,7 +92,8 @@ public sealed class LayoutTest
         Assert.Contains("kmipkit_agility_c 1.2.0 or later", refused.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>Every function of the header is there; but two that Guard.Policies does not need.</summary>
+    /// <summary>Every function of the header is there; but two that Guard.Policies does not need, and one that the
+    /// JSON of a step says.</summary>
     [Fact]
     public void EveryFunctionIsDeclared()
     {
@@ -101,7 +102,8 @@ public sealed class LayoutTest
         // Declared at the start of a line, and not static inline.
         var header = Regex.Matches(Header, @"^(?!static|typedef)\w[\w ]*[ *](kmip_agility_\w+)\(", RegexOptions.Multiline)
             .Select(one => one.Groups[1].Value)
-            .Except(["kmip_agility_guard_policy_count", "kmip_agility_guard_policy"]).Distinct().Order();
+            .Except(["kmip_agility_guard_policy_count", "kmip_agility_guard_policy", "kmip_agility_step_public_key_kind"])
+            .Distinct().Order();
         Assert.Equal(header, declared);
     }
 }

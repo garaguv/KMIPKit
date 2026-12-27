@@ -29,7 +29,7 @@ use kmipkit_probe::{
 const RUN: &str = "ab12cd34";
 
 #[test]
-fn every_scenario_gives_what_its_file_says() {
+fn common_probe_scenarios() {
     let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios");
     let writing = std::env::var_os("KMIPKIT_WRITE_SCENARIOS").is_some();
     let mut files: Vec<_> = fs::read_dir(&directory)

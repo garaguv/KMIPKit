@@ -16,14 +16,17 @@
 
 namespace kmipkit {
 
-/// A KMIP Unique Identifier, or a batch/KMIP 3.0 reference (placeholder, name, index).
+/// A KMIP Unique Identifier, or a batch/KMIP 3.0 reference (placeholder, name, index). `Id{}` is
+/// none; an empty text (`Id::of("")`) is one, which the server refuses.
 struct Id {
     std::string text{};
     IdKind kind{IdKind::Text};
     std::int32_t number{0};
 
     [[nodiscard]] static Id of(std::string text) {
-        return Id{std::move(text), IdKind::Text, 0};
+        // The number tells an empty text from no identifier.
+        const std::int32_t number = text.empty() ? -1 : 0;
+        return Id{std::move(text), IdKind::Text, number};
     }
 
     [[nodiscard]] static Id reference(std::string name) {

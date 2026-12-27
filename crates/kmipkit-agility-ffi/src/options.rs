@@ -523,12 +523,11 @@ pub(crate) unsafe fn builder(
     if options.port != 0 {
         builder = builder.port(options.port);
     }
-    if options.https {
-        builder = match text(options.https_path, "https_path")? {
-            Some(path) => builder.https_path(path),
-            None => builder.https(),
-        };
-    }
+    builder = match text(options.https_path, "https_path")? {
+        Some(path) => builder.https_path(path),
+        None if options.https => builder.https(),
+        None => builder,
+    };
     builder = builder.encoding(match options.encoding {
         0 => Encoding::Ttlv,
         1 => Encoding::Json,

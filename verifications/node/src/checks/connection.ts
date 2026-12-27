@@ -74,16 +74,6 @@ async function ipv6(s: Session, address: string): Promise<boolean> {
   return query(s);
 }
 
-const told = new Set<string>();
-
-/** Prints, once in a run, that a row of the table is not tried, unless --only leaves it out. */
-function notTried(row: string, why: string): void {
-  const only = option('only');
-  if ((only !== null && !row.includes(only)) || told.has(row)) return;
-  told.add(row);
-  console.log(`${row}: not tried: ${why}`);
-}
-
 export async function run(s: Session): Promise<void> {
   const area = Area.CONNECTION;
   await s.check(
@@ -101,26 +91,23 @@ export async function run(s: Session): Promise<void> {
     tls13,
   );
   const row = 'TLS 1.3 with X25519MLKEM768';
+  const variant = 'the hybrid post-quantum group alone';
+  const sent =
+    'Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only';
   if (hasTheGroup()) {
-    await s.check(
-      area,
-      row,
-      'the hybrid post-quantum group alone',
-      'Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only',
-      hybrid,
-    );
-  } else notTried(row, 'this OpenSSL is older than 3.5');
-  const address = await ipv6Address();
-  if (address === null) {
-    notTried('IPv6', '--host has no IPv6 address, and --ipv6-host gives none');
-    return;
+    await s.check(area, row, variant, sent, hybrid);
+  } else {
+    s.notRun(area, row, variant, sent, 'the OpenSSL of this program is older than 3.5');
   }
-  await s.check(
-    area,
+  const ofIpv6 = [
     'IPv6',
     'an IPv6 address of the server',
     'Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)',
-    ipv6,
-    address,
-  );
+  ] as const;
+  const address = await ipv6Address();
+  if (address === null) {
+    s.notRun(area, ...ofIpv6, 'needs --ipv6-host');
+    return;
+  }
+  await s.check(area, ...ofIpv6, ipv6, address);
 }

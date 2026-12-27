@@ -411,13 +411,14 @@ public final class Store extends Owned {
     /**
      * Stops its thread (once a refresh in progress ends); its guards keep the
      * policies they have. A call with it that runs in another thread ends
-     * first. Closing it again does nothing.
+     * first. Its own listener may close it, from 1.5.0 on: nothing is waited
+     * for there. Closing it again does nothing.
      *
-     * @throws IllegalStateException if its own listener calls it
+     * @throws IllegalStateException if the function that gives its connection
+     *     calls it
      */
     @Override
     public void close() {
-        listening.refuseClose("store");
         if (inAsking.get() != null) {
             throw new IllegalStateException("the store cannot be closed by the function that gives its connection");
         }

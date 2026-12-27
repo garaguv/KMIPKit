@@ -21,9 +21,22 @@ usually stops people.
 ## 1. Prepare the server
 
 **A test server, never the one with your keys.** The probe destroys the few
-objects it makes, but the verification creates and destroys hundreds, sets
-constraints and defaults for the whole server for a moment, and in KMIP 3.0
-tries to create users, groups and credentials.
+objects it makes, but the verification creates and destroys hundreds, and in
+KMIP 3.0 tries to create users, groups and credentials.
+
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 What it needs, whatever the product calls it:
 
@@ -83,6 +96,10 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
     --profile probe/acme-kms-8.5.0-profile.yaml \
     --name acme-kms-8.5.0 --output reports/
 ```
+
+That builds the library of this repository. With the published packages, in the language you
+have and without Rust, the options are the same: [how, language by
+language](../verifications/README.md#with-the-published-packages).
 
 Give `--transports` those the probe found. It takes a few minutes for each
 version and transport.

@@ -33,7 +33,10 @@ public enum TtlvProblem {
     STRUCTURE_OVERRUN(Abi.TTLV_PROBLEM_STRUCTURE_OVERRUN),
 
     /** The message does not start with a structure. */
-    NOT_A_STRUCTURE(Abi.TTLV_PROBLEM_NOT_A_STRUCTURE);
+    NOT_A_STRUCTURE(Abi.TTLV_PROBLEM_NOT_A_STRUCTURE),
+
+    /** One this version has no name for: the kmipkit_c is a newer one. The message says which. From 1.5.0 on. */
+    UNKNOWN(-1);
 
     private final int number;
 
@@ -42,7 +45,7 @@ public enum TtlvProblem {
     }
 
     /**
-     * The number the C ABI gives it ({@code KMIP_TTLV_PROBLEM_*}).
+     * The number the C ABI gives it ({@code KMIP_TTLV_PROBLEM_*}); -1 for {@link #UNKNOWN}.
      *
      * @return the number
      */
@@ -50,13 +53,13 @@ public enum TtlvProblem {
         return number;
     }
 
-    /** The one with that number; null for 0 and for one of a newer library. */
+    /** The one with that number; null for 0, no problem. */
     static TtlvProblem of(int number) {
         for (TtlvProblem value : values()) {
             if (value.number == number) {
                 return value;
             }
         }
-        return null;
+        return number == 0 ? null : UNKNOWN;
     }
 }

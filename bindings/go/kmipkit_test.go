@@ -1459,7 +1459,7 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	}
 	var failure *kmipkit.Error
 	expect(t, errors.Is(err, kmipkit.StatusConnection) && errors.As(err, &failure) &&
-		strings.Contains(failure.Message, "closed by this program") &&
+		strings.Contains(failure.Message, "closed by this program") && failure.ClosedHere &&
 		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
 	expect(t, <-closed == nil, "close")
 	expect(t, connection.Close() == nil, "close twice")

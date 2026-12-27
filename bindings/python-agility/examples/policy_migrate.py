@@ -21,6 +21,7 @@ from kmipkit_agility import (
     AgilityError,
     Encrypted,
     Guard,
+    Mode,
     Policy,
     SignatureCheck,
     SignWith,
@@ -165,7 +166,7 @@ def main() -> int:
     mine: list[str] = []
     with (
         Policy.from_yaml(ARCHIVE) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(guard.hook)) as client,
     ):
         try:

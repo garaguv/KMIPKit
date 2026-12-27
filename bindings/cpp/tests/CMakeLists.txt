@@ -37,6 +37,7 @@ target_include_directories(test_hints PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../src" "${KMIPKIT_C_INCLUDE_DIR}")
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types test_types.cpp)
+add_kmipkit_cpp_test(test_common_cases test_common_cases.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 
 # The adapters for OpenTelemetry, of C++ and of C (kmipkit/telemetry.hpp, kmipkit_otel.h), with the
@@ -64,6 +65,10 @@ endif()
 if(TARGET example_byok)
     add_kmipkit_cpp_test(test_byok test_byok.cpp "$<TARGET_FILE:example_byok>")
     add_dependencies(test_byok example_byok)
+endif()
+if(TARGET example_config_secret)
+    add_kmipkit_cpp_test(test_config_secret test_config_secret.cpp "$<TARGET_FILE:example_config_secret>")
+    add_dependencies(test_config_secret example_config_secret)
 endif()
 if(TARGET example_transfer)
     add_kmipkit_cpp_test(test_transfer test_transfer.cpp "$<TARGET_FILE:example_transfer>")

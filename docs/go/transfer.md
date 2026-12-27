@@ -9,8 +9,8 @@ the file of the journal and the options, and gives a report:
 ```go
 func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 	options := &kmipkit.TransferOptions{
-		WrappingKeyInSource: "kek-in-old",
-		WrappingKeyInTarget: "kek-in-new",
+		WrappingKeyInSource: kmipkit.TextID("kek-in-old"),
+		WrappingKeyInTarget: kmipkit.TextID("kek-in-new"),
 		Everything:          true, // All that the old client can see.
 		DryRun:              true, // A rehearsal: it writes nothing.
 	}
@@ -42,7 +42,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 | `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `Everything` | `false` | All the client can see. An error with `Only` |
 | `Only` | `nil`: none | Only these objects, by their identifier in the source |
-| `WrappingKeyInSource`, `WrappingKeyInTarget` | `""` | The AES key, in both servers, that wraps the others on the way |
+| `WrappingKeyInSource`, `WrappingKeyInTarget` | `ID{}` | The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not "no key" |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
 | `CheckUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |

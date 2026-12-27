@@ -10,6 +10,35 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are a `kmipkit.ID`, and not a `string`: those of
+  `Created`, `RotatedKey`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with
+  a *Reference* made `CreateKey` fail with the key made, and the other results did not say
+  that it was one. Write `UniqueIdentifier: key` where it was `kmipkit.TextID(key)`,
+  `key.Text` where a text is needed, and `key.IsZero()` where it was `key == ""`.
+- Breaking: `RenewCertificate` and `RenewCertificateAsync` take the certificate as a
+  `kmipkit.ID`, and so is `RenewOptions.PublicKey`; its fields `CertificateReference` and
+  `PublicKeyReference` are gone. Write `kmipkit.TextID(certificate)`, or
+  `kmipkit.ReferenceID(certificate)` where they were true.
+- `EncryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `Reference`: it refused it.
+- Breaking: a context that ends in a task over an `AsyncPool` that makes no key nor
+  certificate (`KeyAsync`, `InventoryAsync`, `ReadInventoryAsync`,
+  `CertificatesAsync`, `ReencryptAsync`, `SignDualAsync`, `VerifyDualAsync`) abandons
+  the request under way too. Before, its answer was waited for. A program has nothing
+  to write.
+- Breaking: the own listener of a store may close it, as that of another
+  value may. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an `*Error` of
+  `StatusInvalidArgument`. A program that counted on that error has to ask for it itself.
+- Breaking: `Guard.SignDual` with nil data, and `Guard.VerifyDual` with nil data or a
+  nil `Signature`, are a `StatusInvalidArgument`: they were taken as no bytes. Write
+  `[]byte{}` for no bytes.
+- Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
+  guard, as its other methods: write `mode, err := guard.Mode()`.
+
 ### Added
 
 - `Inventory.CBOMWith` writes the CBOM with the certificates that `Certificates` gave, each
@@ -55,14 +84,6 @@ A change to the module adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0 (`KeySignature.Reference`, `Encrypted.Reference`,
   `RenewOptions.PublicKeyReference` and `CertificateReference`), and what a task gives says
   whether it is one. It needs `kmipkit_agility_c` 1.3.0.
-
-### Changed
-
-- Breaking: `Guard.SignDual` with nil data, and `Guard.VerifyDual` with nil data or a
-  nil `Signature`, are a `StatusInvalidArgument`: they were taken as no bytes. Write
-  `[]byte{}` for no bytes.
-- Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
-  guard, as its other methods: write `mode, err := guard.Mode()`.
 
 ### Fixed
 

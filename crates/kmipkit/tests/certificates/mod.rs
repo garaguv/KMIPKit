@@ -24,6 +24,7 @@ use openssl::x509::{X509, X509CrlBuilder, X509NameBuilder, X509RevokedBuilder};
 pub const KEY_PASSPHRASE: &str = "kmipkit test passphrase";
 
 /// A certificate and its private key.
+#[derive(Clone)]
 pub struct Identity {
     pub certificate: X509,
     pub key: PKey<Private>,
@@ -185,6 +186,7 @@ pub fn certified(
 
 /// The certificates of one test: an authority, a server certificate for
 /// `localhost` and a client certificate.
+#[derive(Clone)]
 pub struct Certificates {
     pub authority: Identity,
     pub server: Identity,

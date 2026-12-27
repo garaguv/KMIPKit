@@ -5,8 +5,8 @@
 Part of the [Java guide](../../java.md): [every operation](../operations.md).
 
 The server returns the object itself: for a key, its bytes. The request
-can ask for another *Key Format Type* (PKCS#8, X.509...), and for the key
-to be wrapped with another key of the server.
+can ask for another *Key Format Type* (PKCS#8 for a private key, X.509 for a
+public one...), and for the key to be wrapped with another key of the server.
 
 A program that uses the server's *Encrypt* or *Sign* does not need it.
 Each *Get* is a copy of the key outside the server.

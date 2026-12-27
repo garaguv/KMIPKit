@@ -83,7 +83,11 @@ under the table says so.
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
 | [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 | [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Superseded by [0084](0084-one-way-in-the-eight-languages.md) |
+| [0081](0081-one-list-of-tests-for-every-language.md) | One list of tests for every language | Accepted |
+| [0082](0082-the-verification-in-suites.md) | The verification in suites: every function of KMIPKit against a server, a result for each, and nothing of the server changed | Accepted |
+| [0083](0083-the-verification-with-the-published-packages.md) | The verification with the published packages: the program of the same tag, out of the repository, and a job after each release | Accepted |
 | [0084](0084-one-way-in-the-eight-languages.md) | One way in the eight languages, and 1.5.0 is the minor version that breaks | Accepted |
+| [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -219,7 +223,11 @@ and not one.
 | Which span is the parent of the span of a call, and how does it get there? | [0068](0068-the-context-of-a-request.md) |
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
+| How is it known that the eight languages do the same? | [0081](0081-one-list-of-tests-for-every-language.md) |
+| Which suite of the verification tries each function, why has a function none, and what is never sent to a server? | [0082](0082-the-verification-in-suites.md) |
+| How is it known that what the registries serve works, and which program goes with which package? | [0083](0083-the-verification-with-the-published-packages.md) |
 | Why does 1.5.0 break programs, and what does a zero mean in each language? | [0084](0084-one-way-in-the-eight-languages.md) |
+| What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |

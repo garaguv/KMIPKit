@@ -4828,8 +4828,18 @@ static inline kmip_status kmip_attributes_get_alternative_name(
     const kmip_attributes *attributes, kmip_alternative_name *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ALTERNATIVE_NAME);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_alternative_name_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_alternative_name_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -4874,8 +4884,18 @@ static inline kmip_status kmip_attributes_get_application_specific_information(
     const kmip_attributes *attributes, kmip_application_specific_information *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_application_specific_information_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_application_specific_information_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5595,8 +5615,18 @@ static inline kmip_status kmip_attributes_get_cryptographic_domain_parameters(
     const kmip_attributes *attributes, kmip_cryptographic_domain_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_DOMAIN_PARAMETERS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_domain_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_cryptographic_domain_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5641,8 +5671,18 @@ static inline kmip_status kmip_attributes_get_cryptographic_parameters(
     const kmip_attributes *attributes, kmip_cryptographic_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_cryptographic_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_cryptographic_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5713,8 +5753,18 @@ static inline kmip_status kmip_attributes_get_deactivation_reason(
     const kmip_attributes *attributes, kmip_deactivation_reason *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DEACTIVATION_REASON);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_deactivation_reason_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_deactivation_reason_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5778,8 +5828,18 @@ static inline kmip_status kmip_attributes_get_digest(
     const kmip_attributes *attributes, kmip_digest *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_DIGEST);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_digest_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_digest_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5915,8 +5975,18 @@ static inline kmip_status kmip_attributes_get_key_value_location(
     const kmip_attributes *attributes, kmip_key_value_location *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_KEY_VALUE_LOCATION);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_key_value_location_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_key_value_location_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -5999,8 +6069,18 @@ static inline kmip_status kmip_attributes_get_link(
     const kmip_attributes *attributes, kmip_link *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_LINK);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_link_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_link_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6721,8 +6801,18 @@ static inline kmip_status kmip_attributes_get_random_number_generator(
     const kmip_attributes *attributes, kmip_rng_parameters *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_RANDOM_NUMBER_GENERATOR);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rng_parameters_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_rng_parameters_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6750,8 +6840,18 @@ static inline kmip_status kmip_attributes_get_revocation_reason(
     const kmip_attributes *attributes, kmip_revocation_reason *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_REVOCATION_REASON);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_revocation_reason_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_revocation_reason_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -6868,8 +6968,18 @@ static inline kmip_status kmip_attributes_get_rotate_name(
     const kmip_attributes *attributes, kmip_rotate_name *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_ROTATE_NAME);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_rotate_name_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_rotate_name_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7060,8 +7170,18 @@ static inline kmip_status kmip_attributes_get_usage_limits(
     const kmip_attributes *attributes, kmip_usage_limits *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_USAGE_LIMITS);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_usage_limits_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_usage_limits_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7089,8 +7209,18 @@ static inline kmip_status kmip_attributes_get_x509_certificate_identifier(
     const kmip_attributes *attributes, kmip_x509_certificate_identifier *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_IDENTIFIER);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_identifier_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_identifier_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7118,8 +7248,18 @@ static inline kmip_status kmip_attributes_get_x509_certificate_issuer(
     const kmip_attributes *attributes, kmip_x509_certificate_issuer *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_ISSUER);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_issuer_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_issuer_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 
@@ -7147,8 +7287,18 @@ static inline kmip_status kmip_attributes_get_x509_certificate_subject(
     const kmip_attributes *attributes, kmip_x509_certificate_subject *value, bool *found, kmip_error **error)
 {
     const kmip_item *item = kmip_attributes_get(attributes, KMIP_TAG_X_509_CERTIFICATE_SUBJECT);
-    kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_subject_from_item(item, value, error);
-    *found = item != NULL && status == KMIP_STATUS_OK;
+    if (found != NULL) {
+        *found = false;
+    }
+    if (item == NULL && value != NULL && found != NULL) {
+        return KMIP_STATUS_OK;
+    }
+    /* Without a place for the answer it is refused, and says so. */
+    kmip_status status =
+        kmip_x509_certificate_subject_from_item(item, found == NULL ? NULL : value, error);
+    if (found != NULL) {
+        *found = status == KMIP_STATUS_OK;
+    }
     return status;
 }
 

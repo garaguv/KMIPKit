@@ -263,8 +263,9 @@ type TextReading uint32
 // decides, and the default is TextReadingLenient.
 const (
 	// TextReadingLenient also reads a name that differs from KMIP's only in
-	// underscores (SHA256 for SHA_256) and a hexadecimal number shorter
-	// than its width: neither can mean something else.
+	// underscores or in upper and lower case (SHA256 for SHA_256) and a
+	// hexadecimal number shorter than its width: neither can mean something
+	// else.
 	TextReadingLenient TextReading = C.KMIP_TEXT_READING_LENIENT
 	// TextReadingStrict reads only the forms the Profiles define.
 	TextReadingStrict TextReading = C.KMIP_TEXT_READING_STRICT
@@ -469,7 +470,8 @@ type Options struct {
 	MaximumTLSVersion TLSVersion
 	// HTTPS sends the messages in HTTPS POST requests instead of over TLS.
 	HTTPS bool
-	// HTTPSPath is the path of those requests, used only with HTTPS. "": /kmip.
+	// HTTPSPath is the path of those requests: it turns HTTPS on by itself.
+	// "": /kmip.
 	HTTPSPath string
 	// Encoding is TTLV, JSON or XML. 0: TTLV.
 	Encoding Encoding

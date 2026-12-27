@@ -185,10 +185,16 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
 - What `exchange` throws, or `reply.fail(why)`, fails the request with a
   `ConnectionError` that says it. So does an empty answer, and a reply whose
   copies are all destroyed without one. Only the first answer counts.
+- `reply.fail_unsent(why)`, or throwing an error of the kind
+  `ErrorKind::Configuration`, says that nothing was sent: the request fails with
+  a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport
+  stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the `exchange_timeout`
   of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later,
   even after the pool was closed, is dropped. With no limit (a negative one), an
-  answer that never comes holds up `pool.close()` for ever.
+  answer that never comes holds up `pool.close()` for ever. A transport that
+  passes the limit of a call on overrides `limit_next_exchange(timeout)`, which
+  is called before `exchange`.
 - `close` is called once: when an exchange fails, runs out of time or is cancelled, before its
   future is ready, or else when the pool is closed. The pool cannot open the
   transport again: after a failed exchange every request fails with a

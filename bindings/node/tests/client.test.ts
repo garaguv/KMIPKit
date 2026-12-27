@@ -83,7 +83,13 @@ test('a list can be used after an attribute was refused', async () => {
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(
-      server.options({ port: server.https, https: true, encoding, version: Version.V3_0 }),
+      // The path turns `https` on.
+      server.options({
+        port: server.https,
+        httpsPath: '/kmip',
+        encoding,
+        version: Version.V3_0,
+      }),
     );
     assert.equal(other.version, Version.V3_0);
     const { uniqueIdentifier } = await other.createAesKey(128);

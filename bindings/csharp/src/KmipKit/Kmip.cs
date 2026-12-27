@@ -255,10 +255,26 @@ public static class Kmip
     }
 
     /// <summary>Answers a single raw TTLV server-to-client request message using <paramref name="handler"/>.</summary>
-    public static unsafe Reply Respond(Handler handler, byte[] request)
+    /// <param name="handler">What to answer.</param>
+    /// <param name="request">The message, in TTLV.</param>
+    /// <param name="timeStamp">
+    /// The Time Stamp of the response, to the second; null is now. This and the two limits are from 1.5.0 on: given to
+    /// an older kmipkit_c they are a <see cref="NotSupportedException"/>.
+    /// </param>
+    /// <param name="maxMessageSize">
+    /// The largest request read, in bytes; 0: 16 MiB. One over a limit is answered with an Invalid Message failure.
+    /// </param>
+    /// <param name="maxDepth">The deepest nesting read; 0: 64 levels.</param>
+    public static unsafe Reply Respond(
+        Handler handler, byte[] request, DateTimeOffset? timeStamp = null, nuint maxMessageSize = 0, nuint maxDepth = 0)
     {
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(request);
+        bool plain = timeStamp is null && maxMessageSize == 0 && maxDepth == 0;
+        if (!plain)
+        {
+            Library.Require("kmip_respond_with", "kmipkit_c 1.5.0");
+        }
         Library.EnsureLoaded();
         return handler.WithNative((arena, handlerPtr) =>
         {
@@ -266,7 +282,12 @@ public static class Kmip
             KmipBuffer* replyBuf = arena.AllocBuffer();
             nint rolePtr = arena.Alloc((nuint)sizeof(uint));
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_respond(handlerPtr, rawReq, (nint)replyBuf, rolePtr, errPtr);
+            long time = timeStamp?.ToUnixTimeSeconds() ?? 0;
+            uint status = plain
+                ? Native.kmip_respond(handlerPtr, rawReq, (nint)replyBuf, rolePtr, errPtr)
+                : Native.kmip_respond_with(
+                    handlerPtr, rawReq, timeStamp is null ? 0 : (nint)(&time), maxMessageSize, maxDepth, (nint)replyBuf,
+                    rolePtr, errPtr);
             try
             {
                 KmipException.Check(status, errPtr);

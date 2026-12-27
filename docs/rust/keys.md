@@ -9,6 +9,7 @@ the complete program it comes from.
 - [Attributes](#attributes)
 - [Finding objects: Locate](#finding-objects-locate)
 - [Importing and exporting keys](#importing-and-exporting-keys)
+- [A secret for the program's settings](#a-secret-for-the-programs-settings)
 - [Certificates](#certificates)
 
 ## The life of a key
@@ -424,6 +425,80 @@ other
     .with(|request| request.attributes = exported.attributes)
     .send()?;
 ```
+
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts:
+the configuration has its name (`name=database-password`) or its Unique
+Identifier. The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md). It takes a
+*Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy this function, from
+[`config_secret.rs`](../../crates/kmipkit/examples/config_secret.rs):
+
+```rust
+use kmipkit::Client;
+use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::Attribute;
+use kmipkit::protocol::objects::ManagedObject;
+use kmipkit::spec::{State, Tag};
+
+/// The text of the secret that `reference` names: `name=NAME`, or a Unique
+/// Identifier. It fails if there is not exactly one, if it was revoked, if its
+/// state cannot be read, if it is empty or if it is not text; no error has the
+/// value.
+pub fn secret(client: &mut Client, reference: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let failed = |why: &dyn std::fmt::Display| format!("{reference}: {why}");
+    let id = match reference.strip_prefix("name=") {
+        Some(name) => {
+            let found = client.locate().name(name).send();
+            let found = found.map_err(|error| failed(&error))?.unique_identifiers;
+            let [id] = &found[..] else {
+                let count = found.len();
+                return Err(failed(&format!("the KMS has {count} objects with that name")).into());
+            };
+            id.clone()
+        }
+        None => Identifier::from(reference),
+    };
+    let read = client.get_attributes(&id).attribute(Tag::State).send();
+    let read = read.map_err(|error| failed(&error))?;
+    // Set apart, and not an error, with UnreadableAttributes::Keep or a profile that has it.
+    if read
+        .unread_attributes
+        .iter()
+        .any(|item| item.tag == Tag::State)
+    {
+        return Err(failed(&"its state cannot be read").into());
+    }
+    let revoked = |attribute: &Attribute| {
+        matches!(attribute, Attribute::State(state)
+            if *state != State::PreActive && *state != State::Active)
+    };
+    if read.attributes.iter().any(revoked) {
+        return Err(failed(&"it was revoked or destroyed").into());
+    }
+    let got = client.get(&id).send().map_err(|error| failed(&error))?;
+    let ManagedObject::SecretData(_) = &got.object else {
+        return Err(failed(&"it is not a Secret Data").into());
+    };
+    match got.object.key_bytes().map(std::str::from_utf8) {
+        None => Err(failed(&"the KMS did not give its bytes").into()),
+        Some(Err(_)) => Err(failed(&"it is not text in UTF-8").into()),
+        Some(Ok("")) => Err(failed(&"it is empty").into()),
+        Some(Ok(text)) => Ok(text.to_string()),
+    }
+}
+```
+
+It gives a `String`, which any library of settings takes: `set_override` of
+`config`, a `Serialized` provider of `figment`, or a field of your own structure.
+Do not derive `Debug` for a structure that has it: it would print the value. If the
+secret cannot be read it is an error, and the program should end there: do not go on
+with an empty password. For a new value, restart the program.
+
+To do it without code, [`kmipkit run`](../cli.md#kmipkit-run) gives the secret to the program
+in an environment variable.
 
 ## Certificates
 

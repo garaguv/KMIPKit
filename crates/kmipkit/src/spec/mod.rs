@@ -192,21 +192,38 @@ pub(crate) struct ValueNames {
     pub(crate) spec_name_of: fn(u32) -> Option<&'static str>,
     /// The value with a wire name.
     pub(crate) value_of: fn(&str) -> Option<u32>,
-    /// The value whose wire name differs from this one only in underscores,
-    /// if exactly one does: what lenient reading also accepts
+    /// The value whose wire name differs from this one only in underscores or
+    /// in upper and lower case, if exactly one does: what lenient reading also accepts
     /// ([`codec::Naming::strict_reading`](crate::codec::Naming::strict_reading)).
     pub(crate) value_like: fn(&str) -> Option<u32>,
     /// Whether a version has a value the library knows; true for any other.
     pub(crate) is_defined_in: fn(u32, Version) -> bool,
 }
 
-/// The one entry whose wire name differs from `name` only in underscores.
+/// The one entry whose wire name differs from `name` only in underscores or in
+/// upper and lower case.
 fn alike<'a>(name: &str, wire_names: impl Iterator<Item = (&'a str, u32)>) -> Option<u32> {
-    let plain = |name: &str| name.replace('_', "");
-    let wanted = plain(name);
-    let mut alike = wire_names.filter(|(wire_name, _)| plain(wire_name) == wanted);
+    let mut alike = wire_names.filter(|(wire_name, _)| plain(wire_name).eq(plain(name)));
     let (_, found) = alike.next()?;
     alike.next().is_none().then_some(found)
+}
+
+/// What of a name has to be the same for [`alike`].
+fn plain(name: &str) -> impl Iterator<Item = u8> {
+    let bytes = name.bytes().filter(|byte| *byte != b'_');
+    bytes.map(|byte| byte.to_ascii_lowercase())
+}
+
+/// The tag whose wire name differs from this one only so, if exactly one does:
+/// what lenient reading also accepts.
+// INTEROP
+// Setting:  `TextReading::Lenient` (the default) reads these names too;
+//           `TextReading::Strict` does not.
+// Profile:  profiles/cosmian-kms/profile.yaml, row `text_reading`: its Date,
+//           Server, Change, Reason, Standard and Tested.
+pub(crate) fn tag_like(name: &str) -> Option<Tag> {
+    let value = alike(name, Tag::ENTRIES.iter().map(|e| (e.wire_name, e.value)))?;
+    Tag::from_value(value)
 }
 
 pub(crate) const fn enumeration_names<T: Enumeration>() -> TagValues {
@@ -321,6 +338,9 @@ pub(crate) mod tests {
             assert_eq!(T::from_value(e.value), Some(e.item));
             assert_eq!(T::from_name(e.name), Some(e.item));
             assert_eq!(T::from_wire_name(e.wire_name), Some(e.item));
+            // Lenient reading takes no name for two.
+            let names = entries.iter().map(|e| (e.wire_name, e.value));
+            assert_eq!(alike(e.wire_name, names), Some(e.value), "{}", e.name);
             if i > 0 {
                 assert!(
                     entries[i - 1].value < e.value,
@@ -350,6 +370,8 @@ pub(crate) mod tests {
             );
             assert_eq!(f.item.bits(), f.value);
             assert!(!f.versions.is_empty());
+            let names = T::FLAGS.iter().map(|f| (f.wire_name, f.value));
+            assert_eq!(alike(f.wire_name, names), Some(f.value), "{}", f.name);
             seen |= f.value;
         }
     }

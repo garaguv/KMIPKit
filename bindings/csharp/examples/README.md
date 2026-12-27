@@ -13,6 +13,7 @@ example. The full guide is [`docs/csharp.md`](../../../docs/csharp.md).
 | [`KeyLifecycle.cs`](KeyLifecycle.cs) | Create, locate by name, activate, rotate (Re-key), and retire with `client.Retire`. |
 | [`Encrypt.cs`](Encrypt.cs) | Server-side AES-GCM encryption and decryption with AAD. |
 | [`Sign.cs`](Sign.cs) | Create an RSA key pair, sign with RSASSA-PSS on the server, and verify. |
+| [`ConfigSecretExample.cs`](ConfigSecretExample.cs) | A password of the program's settings that lives in the KMS: a function to copy, that reads it when the program starts ([the guide](../../../docs/config-secrets.md)). |
 | [`WrapExport.cs`](WrapExport.cs) | Wrap and export a key using AES Key Wrap. |
 | [`Certificate.cs`](Certificate.cs) | Issue an X.509 certificate for a key pair, write PEM, and use a vendor extension. |
 | [`PoolExample.cs`](PoolExample.cs) | Share a synchronous `Pool` across threads with retries. |

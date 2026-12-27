@@ -26,6 +26,7 @@ import {
   Item,
   KmipError,
   MaskNames,
+  QueryFunction,
   ResultReason,
   revocationReason,
   RevocationReasonCode,
@@ -39,7 +40,7 @@ import {
 } from 'kmipkit';
 
 import type { Area } from './catalogue.ts';
-import { option, PROGRAM, profile } from './options.ts';
+import { asks, asksRow, option, PROGRAM, profile, vendorIs } from './options.ts';
 
 // ---- KMIP versions --------------------------------------------------------
 
@@ -82,10 +83,16 @@ export const JSON_HTTPS: Transport = { label: 'JSON/HTTPS', key: 'json-https' };
 export const XML_HTTPS: Transport = { label: 'XML/HTTPS', key: 'xml-https' };
 export const TRANSPORTS: readonly Transport[] = [TTLV_TLS, TTLV_HTTPS, JSON_HTTPS, XML_HTTPS];
 
+/** The port the transport uses in this run. */
+export function portOf(transport: Transport): number {
+  if (transport === TTLV_TLS) return numberOption('tls-port', 5696);
+  return numberOption('https-port', 5696);
+}
+
 /** The port and, over HTTPS, the path the transport uses in this run. */
 export function addressOf(transport: Transport): string {
-  if (transport === TTLV_TLS) return `port ${numberOption('tls-port', 5696)}`;
-  return `port ${numberOption('https-port', 9998)}, path \`${httpsPath()}\``;
+  const port = `port ${portOf(transport)}`;
+  return transport === TTLV_TLS ? port : `${port}, path \`${httpsPath()}\``;
 }
 
 function numberOption(
@@ -135,20 +142,22 @@ export interface Reach {
   maximumTls?: number;
   /** Another address of the server. Its certificate is still checked against --server-name or --host. */
   address?: string;
+  /** Another port than that of the transport. */
+  port?: number;
   /** No credential in the requests, even if --username gives one. */
   noCredential?: boolean;
   /** The TLS key exchange groups to offer, in OpenSSL's syntax. */
   groups?: string;
 }
 
-/** Connects as the options say, changed as `reach` says, over `transport`, in `version` (0: the one the
- * library negotiates), with the library behaving the `way` asked. */
-export function transportConnect(
+/** How to connect as the options of the run say, changed as `reach` says, over `transport`, in `version`
+ * (0: the one the library negotiates), with the library behaving the `way` asked. */
+export function transportOptions(
   transport: Transport,
   version: Version,
   way: Way,
   reach: Reach = {},
-): Promise<Client> {
+): Options {
   const host = option('host') ?? '';
   const settings: Options = {
     host: reach.address ?? host,
@@ -180,9 +189,8 @@ export function transportConnect(
     settings.timeoutMs = 1000 * numberOption('timeout', 30, 86400, 'a number of seconds');
   }
   if (version !== 0) settings.version = version;
-  if (transport === TTLV_TLS) settings.port = numberOption('tls-port', 5696);
-  else {
-    settings.port = numberOption('https-port', 9998);
+  settings.port = reach.port ?? portOf(transport);
+  if (transport !== TTLV_TLS) {
     settings.https = true;
     settings.httpsPath = httpsPath();
   }
@@ -203,7 +211,17 @@ export function transportConnect(
     settings.username = option('username');
     settings.password = option('password');
   }
-  return Client.connect(settings);
+  return settings;
+}
+
+/** Connects as `transportOptions` says. */
+export function transportConnect(
+  transport: Transport,
+  version: Version,
+  way: Way,
+  reach: Reach = {},
+): Promise<Client> {
+  return Client.connect(transportOptions(transport, version, way, reach));
 }
 
 // ---- Outcomes and records -------------------------------------------------
@@ -224,6 +242,9 @@ export const Kind = {
   TRANSPORT: 'transport error',
   /** The check passes only the flexible way; `text` keeps the outcome of the standard way. */
   FLEXIBLE: 'pass, flexible only',
+  /** Nothing was tried, and why: an option of the run, or something of the server, that the check needs and
+   * is not there. It is no failure. */
+  NOT_RUN: 'not run',
 } as const;
 export type Kind = (typeof Kind)[keyof typeof Kind];
 
@@ -242,6 +263,16 @@ export function isPass({ kind }: Outcome): boolean {
   return kind === Kind.PASS || kind === Kind.FLEXIBLE;
 }
 
+/** Whether it says something of the server: neither what was not run nor what the version of KMIP does not
+ * have is in a total. */
+export function counts({ kind }: Outcome): boolean {
+  return kind !== Kind.NOT_RUN && kind !== Kind.NOT_IN_VERSION;
+}
+
+function notRun(why: string): Outcome {
+  return { kind: Kind.NOT_RUN, text: `not run: ${why}` };
+}
+
 function wrong(what: string): Outcome {
   return { kind: Kind.WRONG, text: `wrong result: ${what}` };
 }
@@ -250,12 +281,16 @@ function at(kind: Kind, step: string, what: string, error: string): Outcome {
   return { kind, text: `${what} at ${step}: ${error}`, step };
 }
 
+// The one reason that says whose it is (KMIP 2.1, 11.48.2).
+const OF_A_CONSTRAINT = ' (a constraint set in the server, and not a fault of it)';
+
 /** The server refused `step`: `reason` is its Result Reason (0: none) and `said` its Result Message. */
 function refused(step: string, reason: number, said: string | null): Outcome {
   const name = reason === 0 ? 'no Result Reason' : enumName(Tag.RESULT_REASON, reason);
+  const whose = name === 'Constraint Violation' ? OF_A_CONSTRAINT : '';
   return {
     kind: Kind.REFUSED,
-    text: `server refuses ${step}: ${name}: ${said ?? ''}`,
+    text: `server refuses ${step}: ${name}: ${said ?? ''}${whose}`,
     step,
     reason: name,
   };
@@ -275,7 +310,7 @@ export function isTransportFailure(status: number): boolean {
 }
 
 /** What a failed call means for the check that made it. */
-function classify(step: string, error: KmipError): Outcome {
+export function classify(step: string, error: KmipError): Outcome {
   const message = error.message || 'no details';
   if (error.kind === Status.SERVER) return refused(step, error.resultReason, error.resultMessage);
   if (error.kind === Status.INVALID_REQUEST && error.isNotInVersion) {
@@ -353,6 +388,32 @@ async function exists(client: Client, identifier: string): Promise<boolean> {
   }
 }
 
+/** Destroys what a check made in the server of `client`, the last one first and whatever state it is in:
+ * what it still has, and whether the connection was lost before the end. */
+export async function destroyAll(
+  client: Client,
+  made: readonly string[],
+): Promise<{ left: string[]; lost: boolean }> {
+  const left: string[] = [];
+  const reason = revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+  for (let i = made.length - 1; i >= 0; i -= 1) {
+    const identifier = made[i]!;
+    // Only an active object needs revoking; the result does not matter.
+    await failure(client.revoke(identifier, reason));
+    const error = await destroy(client, identifier);
+    if (error === null) continue;
+    // Nor were the ones before it destroyed.
+    if (error.kind !== Status.SERVER)
+      return { left: [...left, ...made.slice(0, i + 1)], lost: true };
+    // Destroyed already, with its key pair or by the check, or refused and
+    // still there. Some servers still answer for the record of what they
+    // destroyed.
+    if (error.resultReason === ResultReason.ITEM_NOT_FOUND) continue;
+    if (await exists(client, identifier)) left.push(identifier);
+  }
+  return { left, lost: false };
+}
+
 export type Body<T> = (s: Session, argument: T) => boolean | Promise<boolean>;
 
 /** A connection in one configuration, and what the checks did with it. */
@@ -375,8 +436,10 @@ export class Session {
   #notes: string[] = [];
   /** For names. */
   #counter = 0;
-  /** Whether the last check ran (--only skips some). */
+  /** Whether the last check ran (--suite and --only skip some). */
   #ran = false;
+  /** The operations the server lists in Query, once asked; empty if it does not say. */
+  #operations: string[] | null = null;
   /** Of the running attempt. */
   #failure: Outcome | null = null;
 
@@ -396,10 +459,9 @@ export class Session {
     return this.config.version;
   }
 
-  /** Whether --vendor says the server is this product ("cosmian"): the checks of what a product adds to
-   * KMIP run only against it. */
+  /** Whether --vendor says the server is this product ("cosmian"). */
   serverIs(product: string): boolean {
-    return option('vendor')?.toLowerCase() === product.toLowerCase();
+    return vendorIs(product);
   }
 
   // ---- The connection ---------------------------------------------------
@@ -421,6 +483,16 @@ export class Session {
       }
     }
     return this.#client;
+  }
+
+  /** Another connection, that no check inherits. */
+  anotherClient(way: Way): Promise<Client> {
+    return transportConnect(this.config.transport, this.config.version, way);
+  }
+
+  /** How this check connects, for one that wants a pool or says more of the connection. */
+  options(): Options {
+    return transportOptions(this.config.transport, this.config.version, this.way);
   }
 
   /** Forgets the connection, so that the next request opens a clean one. */
@@ -497,6 +569,11 @@ export class Session {
     return this.#setFailure({ kind: Kind.NOT_IN_VERSION, text: `not in this version: ${what}` });
   }
 
+  /** Ends a check that finds, once it began, that it cannot be done. */
+  failNotRun(why: string): false {
+    return this.#setFailure(notRun(why));
+  }
+
   /** Fails the check with failWrong() unless `condition` holds; returns `condition`. */
   ensure(condition: boolean, what: string): boolean {
     return condition || this.failWrong(what);
@@ -516,6 +593,11 @@ export class Session {
     return this.#refusal() !== null;
   }
 
+  /** Whether it failed because its KMIP version does not have what it asks. */
+  wasNotInVersion(): boolean {
+    return this.#failure?.kind === Kind.NOT_IN_VERSION;
+  }
+
   /** The step of that refusal. */
   refusalStep(): string {
     return this.#refusal()?.step ?? '';
@@ -531,9 +613,10 @@ export class Session {
     const refusal = this.#refusal();
     if (refusal === null) return '';
     // The text of a refusal is "server refuses <step>: <reason>: <message>".
-    return refusal.text.slice(
+    const said = refusal.text.slice(
       `server refuses ${refusal.step ?? ''}: ${refusal.reason ?? ''}: `.length,
     );
+    return said.endsWith(OF_A_CONSTRAINT) ? said.slice(0, -OF_A_CONSTRAINT.length) : said;
   }
 
   /** Whether the running attempt failed in the library, not at the server. */
@@ -607,24 +690,12 @@ export class Session {
       }
     }
     const client = this.#client;
-    const reason = revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
-    for (let i = created.length - 1; i >= 0; i -= 1) {
-      const identifier = created[i]!;
-      // Only an active object needs revoking; the result does not matter.
-      await failure(client.revoke(identifier, reason));
-      const error = await destroy(client, identifier);
-      if (error === null) continue;
-      if (error.kind !== Status.SERVER) {
-        // Nor were the ones before it destroyed.
-        this.leftBehind.push(...created.slice(0, i + 1), ...system);
-        await this.close();
-        return;
-      }
-      // Destroyed already, with its key pair or by the check, or refused and
-      // still there. Some servers still answer for the record of what they
-      // destroyed.
-      if (error.resultReason === ResultReason.ITEM_NOT_FOUND) continue;
-      if (await exists(client, identifier)) this.leftBehind.push(identifier);
+    const { left, lost } = await destroyAll(client, created);
+    this.leftBehind.push(...left);
+    if (lost) {
+      this.leftBehind.push(...system);
+      await this.close();
+      return;
     }
     // The last one made first: a user before its credential.
     for (const identifier of system.reverse()) {
@@ -657,6 +728,9 @@ export class Session {
 
   /** Runs one check and records its outcome; whatever it created is destroyed afterwards.
    *
+   * It cannot be done without its `needs`, each an option of the run (`--to-host`) or an operation of the
+   * server (`Re-key`): if one is not there it is not run, and the record says which.
+   *
    * The check is tried the standard way. If it does not pass, it is tried again the flexible way, from the
    * start and on a new connection: passing either way is passing (the record says which), and only failing
    * both is failing. Then the record is the flexible way's, the furthest the check got (the server could
@@ -667,6 +741,8 @@ export class Session {
     variant: string,
     sent: string,
     body: Body<void>,
+    argument?: undefined,
+    needs?: readonly string[],
   ): Promise<void>;
   async check<T>(
     area: Area,
@@ -675,6 +751,7 @@ export class Session {
     sent: string,
     body: Body<T>,
     argument: T,
+    needs?: readonly string[],
   ): Promise<void>;
   async check<T>(
     area: Area,
@@ -683,13 +760,22 @@ export class Session {
     sent: string,
     body: Body<T>,
     argument?: T,
+    needs: readonly string[] = [],
   ): Promise<void> {
-    this.#ran = row.includes(option('only') ?? '');
+    this.#ran = asks(area, row);
     if (!this.#ran) return;
+    const why = await this.#lacks(needs);
+    if (why !== null) {
+      this.notRun(area, row, variant, sent, why);
+      return;
+    }
     this.#notes = [];
+    const left = this.leftBehind.length;
     let result = await this.#attempt(body, argument as T);
-    // What the standard does not have in this version, no option adds.
-    if (!isPass(result) && result.kind !== Kind.NOT_IN_VERSION) {
+    // What the standard does not have in this version, no option adds; nor what
+    // the server lacks. Nor what was left other than it was: a second time would
+    // take it for what there was.
+    if (!isPass(result) && counts(result) && this.leftBehind.length === left) {
       await this.#cleanUp();
       this.#notes = [];
       this.way = Way.FLEXIBLE;
@@ -721,7 +807,50 @@ export class Session {
    * tables. */
   also(area: Area, row: string): void {
     const last = this.records.at(-1);
-    if (this.#ran && last !== undefined) this.records.push({ ...last, area, row });
+    if (this.#ran && last !== undefined && asksRow(area, row)) {
+      this.records.push({ ...last, area, row });
+    }
+  }
+
+  /** Records that a check was not run, and why. */
+  notRun(area: Area, row: string, variant: string, sent: string, why: string): void {
+    this.#ran = asks(area, row);
+    if (!this.#ran) return;
+    const { config } = this;
+    const outcome = notRun(why);
+    console.log(`[${configLabel(config)}] ${row} / ${variant}: ${outcome.text}`);
+    this.records.push({ area, row, variant, sent, config, outcome, notes: [] });
+  }
+
+  /** What is not there of what a check needs, as a sentence: the options first, since whoever runs this can
+   * give them. */
+  async #lacks(needs: readonly string[]): Promise<string | null> {
+    const isOption = (need: string) => need.startsWith('--');
+    const options = needs.filter((need) => isOption(need) && option(need.slice(2)) === null);
+    if (options.length > 0) return `needs ${options.join(' and ')}`;
+    const operations = needs.filter((need) => !isOption(need));
+    if (operations.length === 0) return null;
+    this.#operations ??= await this.#listedOperations();
+    const listed = this.#operations;
+    // Nobody knows, and then everything is tried.
+    if (listed.length === 0) return null;
+    const missing = operations.filter((need) => !listed.includes(need));
+    if (missing.length === 0) return null;
+    return `the server has no ${missing.join(', no ')}, as Query says`;
+  }
+
+  /** The operations of Query, by their names in KMIP; empty if the server does not say. */
+  async #listedOperations(): Promise<string[]> {
+    try {
+      await using client = await this.anotherClient(Way.FLEXIBLE);
+      const { operations } = await client.query({
+        queryFunctions: [QueryFunction.QUERY_OPERATIONS],
+      });
+      return (operations ?? []).map((one) => enumName(Tag.OPERATION, one));
+    } catch (error) {
+      if (error instanceof KmipError) return [];
+      throw error;
+    }
   }
 
   // ---- Names -------------------------------------------------------------------
