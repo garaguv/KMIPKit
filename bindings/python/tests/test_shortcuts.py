@@ -184,7 +184,7 @@ def client(servers: Servers) -> Iterator[Client]:
 
 
 def gcm() -> Item:
-    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM, tag_length=16).to_item()
 
 
 def pss() -> Item:
@@ -286,7 +286,7 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
         lambda b: b.create_key_pair(
             CryptographicAlgorithm.RSA,
             2048,
-            name="p",
+            name=("signing", "verifying"),
             usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
             common_attributes=Attributes().add_text(Tag.CONTACT_INFORMATION, "c"),
             private_key_attributes=Attributes().add_boolean(Tag.SENSITIVE, True),
@@ -296,14 +296,15 @@ SAME: list[tuple[str, Shortcut, Callable[[], Request[Any]]]] = [
             common_attributes=Attributes()
             .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.RSA)
             .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
-            .add_name("p")
             .add_text(Tag.CONTACT_INFORMATION, "c"),
-            private_key_attributes=usage(CryptographicUsageMask.SIGN).add_boolean(
-                Tag.SENSITIVE, True
-            ),
-            public_key_attributes=usage(CryptographicUsageMask.VERIFY).add_text(
-                Tag.OBJECT_GROUP, "public"
-            ),
+            private_key_attributes=Attributes()
+            .add_name("signing")
+            .add_usage(CryptographicUsageMask.SIGN)
+            .add_boolean(Tag.SENSITIVE, True),
+            public_key_attributes=Attributes()
+            .add_name("verifying")
+            .add_usage(CryptographicUsageMask.VERIFY)
+            .add_text(Tag.OBJECT_GROUP, "public"),
         ),
     ),
     (
@@ -748,7 +749,8 @@ def registered(servers: Servers, client: Client) -> Iterator[str | Id]:
     the test."""
     key = client.register(aes_key_item(), name="python-registered", usage=ENCRYPT_DECRYPT)
     yield key.unique_identifier
-    client.destroy(key.unique_identifier)
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
+    client.retire(str(key.unique_identifier), reason)
     assert servers.stored() == 0
 
 
@@ -1027,12 +1029,19 @@ def memory() -> Iterator[tuple[Memory, Client]]:
         yield server, client
 
 
+def test_a_key_pair_has_no_name_for_both(memory: tuple[Memory, Client]) -> None:
+    server, client = memory
+    with pytest.raises(TypeError, match=r'name=\("signing", "verifying"\)'):
+        client.create_key_pair(CryptographicAlgorithm.RSA, 2048, name="pair")  # type: ignore[arg-type]
+    assert not server.received
+
+
 def test_a_key_pair_with_a_usage_for_each_key(memory: tuple[Memory, Client]) -> None:
     server, client = memory
     pair = client.create_key_pair(
         CryptographicAlgorithm.RSA,
         2048,
-        name="python-pair",
+        name=("python-signing", "python-verifying"),
         usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
     assert (pair.private_key_unique_identifier, pair.public_key_unique_identifier) == (
@@ -1047,7 +1056,7 @@ def test_a_key_pair_with_a_usage_for_each_key(memory: tuple[Memory, Client]) -> 
         mask = _child(_child(sent, tag), Tag.CRYPTOGRAPHIC_USAGE_MASK)
         assert mask.get_integer() == bits
     common = [item.tag for item in _child(sent, Tag.COMMON_ATTRIBUTES)]
-    assert common == [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH, Tag.NAME]
+    assert common == [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]
 
 
 def test_register_a_key_then_locate_it_by_name(memory: tuple[Memory, Client]) -> None:

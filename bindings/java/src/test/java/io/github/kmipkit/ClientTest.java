@@ -378,8 +378,10 @@ class ClientTest {
                 byte[] again = results.get(encrypted).data();
                 assertArrayEquals(secret, client.decrypt(fresh, again).send().data());
             }
-            destroy(client, old);
-            destroy(client, fresh);
+            Item reason = Structures.revocationReason(
+                io.github.kmipkit.spec.RevocationReasonCode.CESSATION_OF_OPERATION);
+            client.retire(old, reason).send();
+            client.retire(fresh, reason).send();
         }
     }
 
@@ -393,10 +395,11 @@ class ClientTest {
             AtomicInteger done = new AtomicInteger();
             List<Future<?>> futures = new ArrayList<>();
             for (int worker = 0; worker < 4; worker++) {
+                String name = "java-pool-key-" + worker;
                 futures.add(workers.submit(() -> {
                     for (int i = 0; i < 3; i++) {
                         try (Client client = pool.get()) {
-                            destroy(client, createKey(client, "java-pool-key"));
+                            destroy(client, createKey(client, name));
                             done.incrementAndGet();
                         }
                     }

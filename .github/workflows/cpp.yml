@@ -123,7 +123,7 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - name: Build the libraries
-        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
+        run: cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server --locked
       - name: Build the battery
         run: |
           cmake -S verifications/cpp -B build-verify -DCMAKE_BUILD_TYPE=Release
@@ -140,6 +140,10 @@ jobs:
             exit 1
           fi
           verifications/check-options.sh "$PWD/build-verify/kmipkit-verify-cpp"
+          verifications/check-settings.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            "$PWD/build-verify/kmipkit-verify-cpp"
+          verifications/check-suites.sh "$GITHUB_WORKSPACE/target/debug/kmipkit-test-server" \
+            "$PWD/build-verify/kmipkit-verify-cpp"
 
   # The adapters for OpenTelemetry (kmipkit/telemetry.hpp, kmipkit_otel.h),
   # against opentelemetry-cpp, whose version is that of the baseline of its

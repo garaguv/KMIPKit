@@ -7,7 +7,7 @@ package io.github.kmipkit;
  *
  * @param <T> what {@link #send()} returns: {@link ReKeyResponse}, or its future
  */
-public final class ReKeyCall<T> extends AttributesCall<ReKeyRequest, T, ReKeyCall<T>> {
+public final class ReKeyCall<T> extends NamedCall<ReKeyRequest, T, ReKeyCall<T>> {
     ReKeyCall(ReKeyRequest request, Via<ReKeyRequest, T> via) {
         super(request, via, ReKeyRequest::attributes, ReKeyRequest::attributes);
     }

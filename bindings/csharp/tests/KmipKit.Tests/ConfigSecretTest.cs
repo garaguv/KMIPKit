@@ -23,7 +23,9 @@ public sealed class ConfigSecretTest
     public void ASecretIsReadAndWhatIsNotOneIsRefused()
     {
         // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does.
-        using var client = Client.Connect(TestServer.Get().Options().WithProfile(Profile.Find("Cosmian KMS", "5.30.0")));
+        // It takes a name twice, as that one too.
+        using var client = Client.Connect(TestServer.Get().Options().WithPort(TestServer.Get().RepeatsPort)
+            .WithProfile(Profile.Find("Cosmian KMS", "5.30.0")));
         string good = Password(client, "good", "contraseña"u8.ToArray());
         Assert.Equal("contraseña", ConfigSecretExample.Secret(client, "name=" + Named("good")));
         Assert.Equal("contraseña", ConfigSecretExample.Secret(client, good));

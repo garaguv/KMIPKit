@@ -15,8 +15,9 @@ using namespace kmipkit::test;
 int main(int argc, char** argv) {
     const std::string program = argc > 1 ? argv[1] : "";
     auto server = TestServer::start();
-    // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does.
-    auto options = server.tls_options(server.identity_ports.at(0));
+    // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does,
+    // and this one takes a name twice.
+    auto options = server.tls_options(server.forgets_output_port);
     options.unreadable_attributes = UnreadableAttributes::Keep;
     auto client = Client::connect(options);
     const auto password = [&](const std::string& name, const std::string& value) {
@@ -70,7 +71,7 @@ int main(int argc, char** argv) {
             // A State that is not one: set apart, or an error of the answer.
             KMIP_CHECK_EQ(server.ask_server("garbles State"), std::string("garbles"));
             KMIP_CHECK_EQ(refused_with("name=good"), std::string("name=good: its state cannot be read"));
-            client = Client::connect(server.tls_options(server.identity_ports.at(0)));
+            client = Client::connect(server.tls_options(server.forgets_output_port));
             const std::string error = refused_with("name=good");
             KMIP_CHECK(error.starts_with("name=good: ") && error.find("hidden") == std::string::npos);
         }},

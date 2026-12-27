@@ -90,8 +90,8 @@ observation	Attributes of an object	3	2.1	1	335	every attribute of a key is as K
 observation	Attributes of an object	3	2.0	1	336	every attribute of a key is as KMIP defines it
 observation	Attributes of an object	4	2.1	1	337	every attribute of a key is as KMIP defines it
 observation	Attributes of an object	4	2.0	1	338	every attribute of a key is as KMIP defines it
-object	fake-3	kmipkit-probe-ab12cd34-1	an AES key of 128 bits	1	the server knows nothing of it	destroyed (#400)
-server	untouched 0 0 Check,Create,Decrypt,Destroy,DiscoverVersions,Encrypt,Get,GetAttributeList,GetAttributes,GetConstraints,Hash,Locate,Mac,MacVerify,ObtainLease,Ping,Query,RngRetrieve,Sign,SignatureVerify,Validate
+object	fake-3	kmipkit-probe-ab12cd34-1	an AES key of 128 bits	2	Get Attributes answers State Destroyed (#404); Get gives nothing (#403)	destroyed (#400)
+server	untouched 0 1 Check,Create,Decrypt,Destroy,DiscoverVersions,Encrypt,Get,GetAttributeList,GetAttributes,GetConstraints,Hash,Locate,Mac,MacVerify,ObtainLease,Ping,Query,RngRetrieve,Sign,SignatureVerify,Validate
 profile
 # The profile of Cosmian KMS, measured by kmipkit-probe X.Y.Z (run ab12cd34, 2026-12-10):
 # what a connection to it needs beyond KMIP, setting by setting, with why.

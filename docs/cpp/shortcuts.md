@@ -27,6 +27,8 @@ auto key = client.create_aes_key(256)
 client.activate(key).send();
 kmipkit::CryptographicParameters gcm{};
 gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
+gcm.tag_length = 16; // in bytes: GCM needs it
+gcm.random_iv = true; // the server makes the IV
 auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 ```
 
@@ -71,7 +73,7 @@ Each builder has methods for the fields of its own request:
 | Builder of | Its methods |
 |---|---|
 | *Create* | `name`, `usage`, `object_group`, `attribute(item)`, `attributes(list)`, `protection_storage_masks` |
-| *Create Key Pair* | `name`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)` |
+| *Create Key Pair* | `name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)` |
 | *Register* | `object_type`, `name`, `usage`, `attribute(item)`, `attributes(list)` |
 | *Locate* | `name`, `object_type`, `state`, `cryptographic_algorithm`, `object_group`, `attribute(item)`, `maximum_items`, `offset_items`, `storage_status_mask` |
 | *Get* | `key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` |

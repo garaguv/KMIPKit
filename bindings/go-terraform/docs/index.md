@@ -133,7 +133,7 @@ by the same configuration needs an apply of its own first.
 - `password` (text, sensitive) Its password. `KMIP_PASSWORD`.
 - `pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`.
 - `pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`.
-- `port` (number) Its port. `KMIP_PORT`. Default: 5696, or 9998 over HTTPS.
+- `port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.
 - `profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP.
 - `profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`.
 - `server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`.

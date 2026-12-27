@@ -106,7 +106,7 @@ public final class ProbeOptions {
     }
 
     /**
-     * The port of KMIP over HTTPS. Default: 9998.
+     * The port of KMIP over HTTPS. Default: 5696.
      *
      * @param port the port, or 0 for the default
      * @return this

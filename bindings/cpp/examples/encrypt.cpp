@@ -24,6 +24,7 @@ using Mask = spec::CryptographicUsageMask;
 CryptographicParameters gcm() {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.tag_length = 16; // in bytes: GCM needs it
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     parameters.random_iv = true; // the server makes the IV
     return parameters;

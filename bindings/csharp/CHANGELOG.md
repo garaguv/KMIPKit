@@ -17,6 +17,16 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
   millisecond is one millisecond. It was zero, which turns the setting off.
 - `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
@@ -242,6 +252,15 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   `Cosmian.TagCertificateAttributes` and `Cosmian.CryptographicAlgorithmCovercrypt`. The class
   `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
   ([vendors](../../docs/csharp/vendors.md)).
+- Breaking: `WithName` of `CreateKeyPairCall` takes a name for each key:
+  `.WithName("signing", "verifying")`. `WithName(string)` of the other shortcuts is now in
+  `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `HttpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says

@@ -288,7 +288,7 @@ def test_a_stop_at_any_moment(servers: Servers, moment: str) -> None:
     state = servers.state(tls)
     if moment == "creating":
         assert len(result.objects) == 1 and told[-1].startswith("Create")
-        assert state.startswith("untouched 0 0 Create,Destroy")
+        assert state.startswith("untouched 0 1 Create,Destroy")
     else:
         assert result.objects == () and told == []
         assert state.strip() == "untouched 0 0"
@@ -400,10 +400,10 @@ except Told:
     ("moment", "said", "state"),
     [
         ("connecting", "interrupted 1 True 0 []", "untouched 0 0"),
-        ("creating", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("twice", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("many", "interrupted 1 True 1 [1]", "untouched 0 0 Create,Destroy"),
-        ("other", "told", "untouched 0 0 Create,Destroy"),
+        ("creating", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("twice", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("many", "interrupted 1 True 1 [2]", "untouched 0 1 Create,Destroy"),
+        ("other", "told", "untouched 0 1 Create,Destroy"),
         ("end", "", "untouched 0 0"),
     ],
 )

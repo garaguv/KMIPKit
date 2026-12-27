@@ -273,9 +273,10 @@ public:
     using Base = ShortcutCall<CreateKeyPairCall<Result>, CreateKeyPairRequest, Result>;
     using Base::Base;
 
-    CreateKeyPairCall& name(std::string_view value,
-                            spec::NameType type = spec::NameType::UninterpretedTextString) {
-        this->present(this->request_.common_attributes).name(value, type);
+    /// A name for each key: in KMIP a name is of one object only.
+    CreateKeyPairCall& name(std::string_view private_name, std::string_view public_name) {
+        this->present(this->request_.private_key_attributes).name(private_name);
+        this->present(this->request_.public_key_attributes).name(public_name);
         return *this;
     }
 

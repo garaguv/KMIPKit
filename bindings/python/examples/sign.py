@@ -15,6 +15,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
     HashingAlgorithm,
+    MaskGenerator,
     PaddingMethod,
     ValidityIndicator,
 )
@@ -27,6 +28,9 @@ def pss() -> Item:
     return CryptographicParameters(
         padding_method=PaddingMethod.PSS,
         hashing_algorithm=HashingAlgorithm.SHA_256,
+        salt_length=32,  # that of the digest
+        mask_generator=MaskGenerator.MGF1,
+        mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
         cryptographic_algorithm=CryptographicAlgorithm.RSA,
     ).to_item()
 

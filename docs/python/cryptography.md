@@ -39,6 +39,7 @@ from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
 
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,  # the server makes the IV
 ).to_item()
@@ -89,6 +90,7 @@ from kmipkit import CryptographicParameters
 from kmipkit.constants import (
     CryptographicAlgorithm,
     HashingAlgorithm,
+    MaskGenerator,
     PaddingMethod,
     ValidityIndicator,
 )
@@ -96,6 +98,9 @@ from kmipkit.constants import (
 pss = CryptographicParameters(
     padding_method=PaddingMethod.PSS,
     hashing_algorithm=HashingAlgorithm.SHA_256,
+    salt_length=32,  # that of the digest
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
     cryptographic_algorithm=CryptographicAlgorithm.RSA,
 ).to_item()
 signed = client.sign(private_key, b"pay 100 to Ana", cryptographic_parameters=pss)
@@ -104,6 +109,11 @@ verified = client.signature_verify(
 )
 valid = verified.validity_indicator == ValidityIndicator.VALID
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+The private keys of `cryptography` that the library gives say them by themselves
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is not an error: the answer says
 `ValidityIndicator.INVALID`. A digest computed elsewhere goes in

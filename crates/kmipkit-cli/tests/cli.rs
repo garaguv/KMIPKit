@@ -554,13 +554,13 @@ fn the_objects_of_a_server_moved_to_another() {
     std::fs::remove_file(&table).unwrap();
     assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
 
-    // One server, whatever way it is written.
+    // One server, whatever way it is written: over HTTPS the port is the same.
     let same = "servers:\n  a:\n    host: kms.example\n  b:\n    host: KMS.example\n    port: 5696\n  \
          c:\n    host: kms.example\n    transport: json-https\n  \
          d:\n    host: kms.example\n    port: 9998\n";
     let path = lab.path("same.yaml");
     std::fs::write(&path, same).unwrap();
-    for (from, to, same) in [("a", "b", true), ("c", "d", true), ("a", "c", false)] {
+    for (from, to, same) in [("a", "b", true), ("a", "c", true), ("c", "d", false)] {
         let args = ["transfer", "old", "--config", &path, "--journal", &journal];
         let ran = lab.bare(
             &[&args[..], &["--server", from, "--to-server", to]].concat(),
@@ -1489,6 +1489,7 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
             KeyBlock::opaque(value.to_vec()),
         ))
     };
+    lab.server.state.lock().unwrap().repeats_names = true; // for "twice"
     let mut register = |name: &str, object: ManagedObject| {
         let made = client.register(object).name(name).send().unwrap();
         made.unique_identifier.to_string()

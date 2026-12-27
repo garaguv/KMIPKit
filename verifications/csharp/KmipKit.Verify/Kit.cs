@@ -408,15 +408,24 @@ public static class Kit
     /// <summary>
     /// Cryptographic parameters naming an algorithm, a padding and a hash (0: not given). The
     /// paddings with a mask, OAEP and PSS, name its hash too, the same one: KMIP 2.1 (4.16)
-    /// says SHA-1 for one that is left out, whatever the other is.
+    /// says SHA-1 for one that is left out, whatever the other is. PSS has its Salt Length
+    /// too, that of the digest: one left out is the block size.
     /// </summary>
     public static Item Padded(uint algorithm, uint padding, uint hash)
     {
         Parameters parameters = new Parameters().Padding(padding).Hash(hash).Algorithm(algorithm);
+        if (padding == PaddingMethod.Pss && hash != 0)
+        {
+            parameters.SaltLength(SaltOf(hash));
+        }
         return padding is PaddingMethod.Oaep or PaddingMethod.Pss && hash != 0
             ? parameters.MaskGenerator(MaskGenerator.Mgf1).MaskGeneratorHash(hash).ToItem()
             : parameters.ToItem();
     }
+
+    /// <summary>The bytes of a digest, for the Salt Length of PSS.</summary>
+    public static int SaltOf(uint hash) =>
+        hash == HashingAlgorithm.Sha512 ? 64 : hash == HashingAlgorithm.Sha384 ? 48 : 32;
 
     /// <summary>The attributes for registering a key: Cryptographic Algorithm, Length and Usage Mask.</summary>
     public static Attributes KeyAttributes(uint algorithm, int bits, uint usage) =>

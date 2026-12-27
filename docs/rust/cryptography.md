@@ -30,6 +30,7 @@ use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 let gcm = || CryptographicParameters {
     cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
     block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+    tag_length: Some(16), // in bytes: GCM needs it
     ..CryptographicParameters::default()
 };
 
@@ -85,12 +86,17 @@ cargo run -p kmipkit --example sign
 
 ```rust
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator};
+use kmipkit::spec::{
+    CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
+};
 
 let pss = || CryptographicParameters {
     cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
     padding_method: Some(PaddingMethod::Pss.into()),
     hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
+    salt_length: Some(32), // that of the digest
+    mask_generator: Some(MaskGenerator::Mgf1.into()),
+    mask_generator_hashing_algorithm: Some(HashingAlgorithm::Sha256.into()),
     ..CryptographicParameters::default()
 };
 let document = b"pay 100 to Ana";
@@ -104,6 +110,11 @@ let verified = client
     .send()?;
 let valid = verified.validity_indicator == Some(ValidityIndicator::Valid.into());
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+A `SigningKey` says them by itself
+([keys of the platform](platform-keys.md)).
 
 A signature that does not match is **not an error**: the call succeeds and
 `validity_indicator` is `Invalid`. Check it. The private key needs

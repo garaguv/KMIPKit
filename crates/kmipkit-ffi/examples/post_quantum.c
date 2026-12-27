@@ -232,6 +232,8 @@ static kmip_status talk(kmip_client *client, const char *sender_key, const char 
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    fields.tag_length = &tag_length;
     const bool random_iv = true; /* the server makes the IV */
     fields.random_iv = &random_iv;
     kmip_item *gcm = parameters_of(fields);

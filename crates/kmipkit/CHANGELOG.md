@@ -16,6 +16,17 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption and the blind index, and the check of use of a transfer, tell the
+  server the *Tag Length* and the *IV Length* of AES-GCM, as KMIP 2.1 §4.16 says. A server
+  that held to it refused the request. What was sealed before opens as before.
+- Breaking: `.name(...)` of `create_key_pair` takes a name for each key:
+  `.name("signing", "verifying")`. Before, with the trait `WithAttributes`, it took one for both.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+
 - Breaking: `Batch::send`, of the client and of the asynchronous one, takes `&mut self`:
   write `let mut batch`. The batch is still sent once, and a second `send` is
   `Error::InvalidRequest`. If nothing was sent (`Error::nothing_was_sent`), it stays as

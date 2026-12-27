@@ -21,6 +21,16 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.
@@ -241,6 +251,10 @@ says so, and the heading of the release gives the new number.
 - The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
+
+- Breaking: `https_port` of `kmip_probe_options` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 
 - Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
   `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an

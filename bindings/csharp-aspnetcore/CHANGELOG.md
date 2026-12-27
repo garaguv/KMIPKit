@@ -26,6 +26,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: `KmipKit:Port` over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 - Breaking: the health check asks a *Query* with the credential of this client, and no longer a *Discover
   Versions*, which some servers answer to anybody: Healthy means that the KMS took this client. One that was
   Healthy with a credential that the server refuses is Unhealthy now: write the right one in the settings. A server
@@ -37,6 +40,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - `AddKmipSecrets` erases the bytes of a secret once it has its text.
 - A check of health that ends after its time was given up no longer raises
   `TaskScheduler.UnobservedTaskException` with what it failed with.

@@ -25,7 +25,7 @@ import "context"
 type CreateOption interface{ applyCreate(*CreateRequest) }
 
 // CreateKeyPairOption refines the request of NewCreateKeyPairRequest:
-// WithName and WithAttribute (both keys), WithKeyPairUsage,
+// WithAttribute (both keys), WithKeyPairName, WithKeyPairUsage,
 // WithPrivateKeyAttribute, WithPublicKeyAttribute.
 type CreateKeyPairOption interface{ applyCreateKeyPair(*CreateKeyPairRequest) }
 
@@ -94,19 +94,30 @@ type MACVerifyOption interface{ applyMACVerify(*MACVerifyRequest) }
 // ---------------------------------------------------------------------------
 
 // AttributeOption is an attribute for the new object, or for the objects
-// to find: what WithName and WithAttribute return. It refines Create (and
+// to find: what WithAttribute returns. It refines Create (and
 // its shortcuts), Create Key Pair (for both keys: the common attributes),
 // Register, Locate, Re-key and Certify.
 type AttributeOption struct{ add func(*Attributes) }
 
 // WithName gives the new object a Name of type Uninterpreted Text String,
-// as Attributes.AddName writes it; for Locate, the name to look for; for a
-// key pair, in the common attributes.
+// as Attributes.AddName writes it; for Locate, the name to look for. A key
+// pair, which is two objects, takes WithKeyPairName.
 //
 // Rust: `.name(text)`.
-func WithName(text string) AttributeOption {
-	return AttributeOption{func(list *Attributes) { list.AddName(text, NameTypeUninterpretedTextString) }}
+func WithName(text string) NameOption {
+	return NameOption{AttributeOption{func(list *Attributes) { list.AddName(text, NameTypeUninterpretedTextString) }}}
 }
+
+// NameOption is the name of an object: what WithName returns. It refines what
+// AttributeOption does, but for Create Key Pair: in KMIP a name is of one
+// object only.
+type NameOption struct{ name AttributeOption }
+
+func (o NameOption) applyCreate(r *CreateRequest)     { o.name.applyCreate(r) }
+func (o NameOption) applyRegister(r *RegisterRequest) { o.name.applyRegister(r) }
+func (o NameOption) applyLocate(r *LocateRequest)     { o.name.applyLocate(r) }
+func (o NameOption) applyReKey(r *ReKeyRequest)       { o.name.applyReKey(r) }
+func (o NameOption) applyCertify(r *CertifyRequest)   { o.name.applyCertify(r) }
 
 // WithAttribute adds one more attribute: any item Attributes.Add takes; for
 // a key pair, in the common attributes.
@@ -273,6 +284,18 @@ func (o CipherOption) applyDecrypt(r *DecryptRequest) {
 type createKeyPairOption func(*CreateKeyPairRequest)
 
 func (f createKeyPairOption) applyCreateKeyPair(r *CreateKeyPairRequest) { f(r) }
+
+// WithKeyPairName gives each key of the pair a Name of its own, in the private
+// key attributes and in the public key attributes: in KMIP a name is of one
+// object only.
+//
+// Rust: `.name(private, public)` of `create_key_pair`.
+func WithKeyPairName(private, public string) CreateKeyPairOption {
+	return createKeyPairOption(func(r *CreateKeyPairRequest) {
+		grown(&r.PrivateKeyAttributes).AddName(private, NameTypeUninterpretedTextString)
+		grown(&r.PublicKeyAttributes).AddName(public, NameTypeUninterpretedTextString)
+	})
+}
 
 // WithKeyPairUsage says what each key of the pair may be used for: a
 // Cryptographic Usage Mask in the private key attributes and one in the

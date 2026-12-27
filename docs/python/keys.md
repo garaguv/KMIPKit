@@ -105,24 +105,21 @@ client.destroy(key_id)
 ### Other key types
 
 A key pair is two objects, made by one *Create Key Pair*. The algorithm and
-the length go in the common attributes; `usage=` is the private key's mask,
-then the public key's. Give each key a name in its own attributes: a name is
-of one object only, Utimaco ESKM 8.54.9 holds to it (`NOT_UNIQUE`), and
-`name=` gives the same to both. An elliptic-curve pair names its
-curve with *Cryptographic Domain Parameters* in the common attributes:
+the length go in the common attributes; `name=` and `usage=` are the private
+key's, then the public key's: in KMIP a name is of one object only. An
+elliptic-curve pair names its curve with *Cryptographic Domain Parameters* in the common attributes:
 
 ```python
 from kmipkit import Attributes, CryptographicDomainParameters
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
 
-# Rust: client.create_key_pair(Ec, 256).attribute(domain).usage(SIGN, VERIFY)
+# Rust: client.create_key_pair(Ec, 256).attribute(domain).name(...).usage(SIGN, VERIFY)
 curve = CryptographicDomainParameters(recommended_curve=RecommendedCurve.P_256)
 ec = client.create_key_pair(
     CryptographicAlgorithm.EC,
     256,
     common_attributes=Attributes(curve.to_item()),
-    private_key_attributes=Attributes().add_name("signing-2026"),
-    public_key_attributes=Attributes().add_name("signing-2026-public"),
+    name=("signing-2026", "signing-2026-public"),
     usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
 )
 print("private key", ec.private_key_unique_identifier)

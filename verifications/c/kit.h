@@ -143,7 +143,8 @@ kmip_item *kit_mode(session *s, uint32_t algorithm, uint32_t mode, uint32_t padd
 /* Cryptographic parameters naming an algorithm, a padding and a hash (0:
  * not given). The paddings with a mask, OAEP and PSS, name its hash too, the
  * same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the
- * other is. */
+ * other is. PSS has its Salt Length too, that of the digest: one left out is
+ * the block size. */
 kmip_item *kit_padded(session *s, uint32_t algorithm, uint32_t padding, uint32_t hash);
 /* The attributes for registering a key: Cryptographic Algorithm,
  * Cryptographic Length and Cryptographic Usage Mask. Kept by the session. */

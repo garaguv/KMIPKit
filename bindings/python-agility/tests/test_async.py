@@ -21,7 +21,7 @@ from kmipkit_agility import AgilityError, Created, Guard, Rotated, SignWith
 from .conftest import Server
 from .test_agility import options
 from .test_certificates import MONTH, named
-from .test_migration import VALID, encrypted, old_key, policy
+from .test_migration import VALID, encrypted, gcm, old_key, policy
 from .test_rotation import connected, make
 
 
@@ -92,7 +92,9 @@ def test_migration_over_a_pool(server: Server) -> None:
             assert pair.public_key is not None
 
             # Several requests in one message.
-            moved = await guard.reencrypt_async(pool, "dek", "python-async-data", kept)
+            moved = await guard.reencrypt_async(
+                pool, "dek", "python-async-data", kept, cryptographic_parameters=gcm()
+            )
             assert moved is not None and moved.data != kept.data
             assert moved.unique_identifier == guard.key(client, "python-async-data")
 

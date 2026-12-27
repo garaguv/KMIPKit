@@ -25,13 +25,16 @@ final class TestServer {
     private static String unavailable;
 
     final int port;
+    /** The port of the server that takes a name that another object has. */
+    final int repeats;
     final Path directory;
 
     private final Process process;
     private final BufferedReader out;
 
-    private TestServer(int port, Path directory, Process process, BufferedReader out) {
+    private TestServer(int port, int repeats, Path directory, Process process, BufferedReader out) {
         this.port = port;
+        this.repeats = repeats;
         this.directory = directory;
         this.process = process;
         this.out = out;
@@ -97,7 +100,8 @@ final class TestServer {
                 "kmipkit-test-server" + (System.getProperty("os.name").startsWith("Windows") ? ".exe" : ""));
         }
         Path directory = Files.createTempDirectory("kmipkit-spring-test");
-        Process process = new ProcessBuilder(program.toString(), directory.toString(), "--identity", "a vendor||")
+        Process process = new ProcessBuilder(program.toString(), directory.toString(), "--identity", "a vendor||",
+                "--forgets-output")
             .redirectError(ProcessBuilder.Redirect.INHERIT).start();
         BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
         String ready = out.readLine();
@@ -114,7 +118,8 @@ final class TestServer {
             }
         }));
         int identity = Integer.parseInt(out.readLine().substring("identity ".length()));
-        return new TestServer(identity, directory, process, out);
+        int repeats = Integer.parseInt(out.readLine().substring("forgets-output ".length()));
+        return new TestServer(identity, repeats, directory, process, out);
     }
 
     /** The properties of this server, as application.yml would give them. */

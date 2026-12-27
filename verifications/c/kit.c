@@ -376,6 +376,12 @@ kmip_item *kit_padded(session *s, uint32_t algorithm, uint32_t padding, uint32_t
         parameters.mask_generator = KMIP_MASK_GENERATOR_MGF1;
         parameters.mask_generator_hashing_algorithm = hash;
     }
+    const int32_t salt_length = hash == KMIP_HASHING_ALGORITHM_SHA_512   ? 64
+                                : hash == KMIP_HASHING_ALGORITHM_SHA_384 ? 48
+                                                                         : 32;
+    if (hash != 0 && padding == KMIP_PADDING_METHOD_PSS) {
+        parameters.salt_length = &salt_length;
+    }
     return kit_parameters(s, &parameters);
 }
 

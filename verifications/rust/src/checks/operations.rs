@@ -287,10 +287,14 @@ fn life_cycle(s: &mut Session) {
         OP,
         "Get",
         "a Deactivated key",
-        "Create; Activate; Revoke (Cessation of Operation); Get",
+        "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         |s| {
             let id = kit::active_aes(s, 256, cipher_usage())?;
-            kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
+            if s.version() >= Version::V3_0 {
+                s.go("Deactivate", |c| c.deactivate(&id))?;
+            } else {
+                kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
+            }
             kit::expect_state(s, &id, State::Deactivated)?;
             let key = kit::get_bytes(s, &id)?;
             ensure(key.len() == 32, || {
@@ -334,7 +338,13 @@ fn life_cycle(s: &mut Session) {
         |s| {
             let id = kit::active_aes(s, 256, cipher_usage())?;
             kit::revoke(s, &id, RevocationReasonCode::CessationOfOperation)?;
-            kit::expect_state(s, &id, State::Deactivated)
+            // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+            let state = if s.version() >= Version::V3_0 {
+                State::Compromised
+            } else {
+                State::Deactivated
+            };
+            kit::expect_state(s, &id, state)
         },
     );
     s.check(

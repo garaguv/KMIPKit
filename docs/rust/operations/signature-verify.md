@@ -49,7 +49,7 @@ use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::SignatureVerifyRequest;
 use kmipkit::spec::{
-    CryptographicAlgorithm, HashingAlgorithm, PaddingMethod, ValidityIndicator,
+    CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod, ValidityIndicator,
 };
 
 let digest = openssl::sha::sha256(&std::fs::read("release.tar.gz")?);
@@ -59,7 +59,10 @@ let request = SignatureVerifyRequest {
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
-            .hashing_algorithm(HashingAlgorithm::Sha256),
+            .hashing_algorithm(HashingAlgorithm::Sha256)
+            .salt_length(32) // that of the digest
+            .mask_generator(MaskGenerator::Mgf1)
+            .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
     ),
     digested_data: Some(digest.to_vec()),
     signature_data: Some(std::fs::read("release.tar.gz.sig")?),

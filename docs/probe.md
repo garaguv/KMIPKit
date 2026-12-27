@@ -63,8 +63,8 @@ kmipkit-probe --host kms.example.com \
     --ca ca.pem --cert client-cert.pem --key client-key.pem --out probe/
 ```
 
-It tries KMIP over TLS (port 5696) and over HTTPS (port 9998, path
-`/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
+It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too,
+path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out
 what the server does not answer. Against Cosmian KMS 5.30.0 it takes some
 20 seconds and 250 requests:
 
@@ -527,7 +527,7 @@ that is missing its value (a value that begins with `--` is given as
 | `--host HOST` | The server. The only one required. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. Keep one in TTLV: JSON and XML are compared with it. |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
-| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
+| `--tls-port`, `--https-port`, `--https-path` | Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |

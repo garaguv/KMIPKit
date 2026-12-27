@@ -98,8 +98,12 @@ class KmipSecretsTest {
     }
 
     private static Client client() {
+        return client(TestServer.get().port);
+    }
+
+    private static Client client(int port) {
         TestServer server = TestServer.get();
-        return Client.connect(new ClientOptions().host("localhost").port(server.port)
+        return Client.connect(new ClientOptions().host("localhost").port(port)
             .caFile(server.directory.resolve("ca.pem")).certificateFile(server.directory.resolve("client.pem"))
             .keyFile(server.directory.resolve("client.key")).profile(Profile.find("Cosmian KMS", "5.30.0")));
     }
@@ -214,9 +218,12 @@ class KmipSecretsTest {
         assertThat(failure("kmip@name=" + binary)).contains(id + " is not text in UTF-8").doesNotContain("hunter");
 
         String twice = unique("twice");
-        register(twice, "one");
-        register(twice, "two");
-        assertThat(failure("kmip@name=" + twice)).contains("2 objects of the KMS have that name");
+        int repeats = TestServer.get().repeats;
+        try (Client client = client(repeats)) {
+            client.register(secretData(new byte[] {1})).name(twice).send();
+            client.register(secretData(new byte[] {2})).name(twice).send();
+        }
+        assertThat(failure("kmip@name=" + twice, "--kmipkit.port=" + repeats)).contains("2 objects of the KMS have that name");
 
         String key = unique("key");
         register(key, Structures.symmetricKey(Structures.keyBlock(KeyFormatType.RAW, new byte[32],

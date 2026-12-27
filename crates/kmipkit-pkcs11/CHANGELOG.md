@@ -35,6 +35,12 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `CKR_FUNCTION_NOT_SUPPORTED`. With it, AWS's sample proxy for external key stores works with
   the module (docs/aws-external-key-store.md).
 
+### Changed
+
+- Breaking: over HTTPS the port of a server is 5696 if the configuration does not say it, as
+  over TLS. It was 9998: write `port: 9998` for Cosmian KMS, and the token keeps its serial
+  number. KMIP's *Profiles* say 5696 for both.
+
 ### Fixed
 
 - What `C_Finalize` ends is freed. Each `C_Finalize` left 1 or 2 KB, so a program that ends and

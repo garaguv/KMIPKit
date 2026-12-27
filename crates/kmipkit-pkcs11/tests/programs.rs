@@ -18,7 +18,6 @@ use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::{Duration, Instant};
 
 use common::certificates::certified;
-use common::register::register;
 use common::{Kms, certificates, fake};
 use kmipkit::spec::CryptographicAlgorithm;
 use openssl::hash::MessageDigest;
@@ -84,7 +83,7 @@ fn with_certificate(name: &str, key: PKey<Private>) -> Kms {
     let web = certified(key, "web", Some(authority), Some("localhost"), false);
     let (key, certificate) = (web.key_pem(), web.certificate_pem());
     fs::write(kms.directory.join("web.pem"), &certificate).unwrap();
-    register(&mut kms.client(), "web", &key, Some(&certificate)).unwrap();
+    kms.register("web", &key, Some(&certificate));
     kms
 }
 

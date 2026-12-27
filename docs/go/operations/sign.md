@@ -52,13 +52,17 @@ func signFile(ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID
 		return nil, err
 	}
 
+	saltLength := int32(32) // that of the digest
 	signed, err := client.Sign(ctx, &kmipkit.SignRequest{
 		UniqueIdentifier: privateKey,
 		DigestedData:     digest.Sum(nil), // in place of Data
 		CryptographicParameters: kmipkit.CryptographicParameters{
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA,
-			PaddingMethod:          kmipkit.PaddingMethodPSS,
-			HashingAlgorithm:       kmipkit.HashingAlgorithmSHA256, // the one of the digest
+			CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
+			PaddingMethod:                 kmipkit.PaddingMethodPSS,
+			HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256, // the one of the digest
+			SaltLength:                    &saltLength,
+			MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+			MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 		}.Item(),
 	})
 	if err != nil {
@@ -94,6 +98,7 @@ func signFile(ctx context.Context, client *kmipkit.Client, privateKey kmipkit.ID
 
 - **The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*.
 - **Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else.
+- **PSS with only its padding and its hash**: KMIP then has SHA-1 for the mask and a salt of 64 bytes, and most programs expect the hash of the data and a salt as long as its digest. Say the *Mask Generator*, the *Mask Generator Hashing Algorithm* and the *Salt Length* too.
 - **The verifier uses other parameters**: PSS and PKCS#1 v1.5 do not verify each other. Say which one in the request.
 
 ## Related

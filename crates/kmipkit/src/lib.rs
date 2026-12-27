@@ -6,7 +6,8 @@
 //!
 //! ```no_run
 //! use kmipkit::Client;
-//! use kmipkit::spec::CryptographicUsageMask;
+//! use kmipkit::protocol::attributes::CryptographicParameters;
+//! use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 //! use kmipkit::transport::tls::TlsConfig;
 //!
 //! // Whom to trust, and who the client is.
@@ -24,7 +25,14 @@
 //! client.activate(&key).send()?;
 //!
 //! // The server encrypts with it.
-//! let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+//! let gcm = CryptographicParameters::new()
+//!     .block_cipher_mode(BlockCipherMode::Gcm)
+//!     .tag_length(16) // in bytes: GCM needs it
+//!     .random_iv(true); // the server makes the IV
+//! let encrypted = client
+//!     .encrypt(&key, b"the data to protect")
+//!     .parameters(gcm)
+//!     .send()?;
 //! # let _ = encrypted;
 //! # Ok::<(), kmipkit::Error>(())
 //! ```

@@ -11,6 +11,7 @@
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
 
+use kmipkit::codec::Naming;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::{Enumeration, InteropFunction, Operation, ResultStatus, Tag};
 use kmipkit::transport;
@@ -109,8 +110,9 @@ fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
         &[]
     };
     // Played again, the flexible way, only for a difference in the header, which
-    // hides what the rest of the case says; the second time the harness asks for
-    // anything else it gets the same result.
+    // hides what the rest of the case says, or in JSON and XML, where the names
+    // are written in another way; the second time the harness asks for anything
+    // else it gets the same result.
     let made = std::cell::RefCell::new(made);
     let played: OnceCell<Checked> = OnceCell::new();
     let before = made.borrow().alive.clone();
@@ -119,7 +121,11 @@ fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
         if let Some(result) = played.get() {
             // It cannot be played again without what it took from the cases before.
             let same = before.iter().all(|id| made.alive.contains(id));
-            if !(same && is_of_the_header(result)) {
+            let in_text = matches!(
+                s.config.transport,
+                Transport::JsonHttps | Transport::XmlHttps
+            );
+            if !(same && (is_of_the_header(result) || in_text)) {
                 return result.clone();
             }
             // What the first time left would be found by the second.
@@ -132,6 +138,9 @@ fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
             clean_up(s, &left);
             made.alive.clone_from(&before);
             s.note("the flexible way takes any correlation value in the header of a response");
+            if in_text {
+                s.note("and it writes values as numbers, and what is of the vendor by its name");
+            }
         }
         let result = match (defaults, constraints) {
             (true, _) => keeping_defaults(s, |s| on_the_server(s, &case, made, true)),
@@ -155,7 +164,12 @@ fn is_of_the_header(result: &Checked) -> bool {
 
 /// Plays a case on a connection of its own.
 fn on_the_server(s: &mut Session, case: &Case, made: &mut Made, settings: bool) -> Checked {
-    let server = s.config.transport.raw().map_err(|error| {
+    let way = if s.flexible() {
+        Way::Flexible
+    } else {
+        Way::Standard
+    };
+    let server = s.config.transport.raw(way).map_err(|error| {
         Fail(Outcome::Transport {
             step: "connect".into(),
             error: error.to_string(),
@@ -164,7 +178,7 @@ fn on_the_server(s: &mut Session, case: &Case, made: &mut Made, settings: bool) 
     let one_each = options::option("connection").as_deref() == Some("per-request");
     let mut guard = Guard {
         server,
-        again: one_each.then_some(s.config.transport),
+        again: one_each.then_some((s.config.transport, way)),
         made,
         settings,
         stopped: None,
@@ -329,7 +343,7 @@ struct Made {
 struct Guard<'a> {
     server: Box<dyn transport::Transport>,
     /// With `--connection per-request`, how to open one for each request.
-    again: Option<Transport>,
+    again: Option<(Transport, Way)>,
     made: &'a mut Made,
     /// Whether *Set Defaults* and *Set Constraints* may be sent: somebody
     /// puts them back after.
@@ -555,8 +569,8 @@ impl Guard<'_> {
     fn ask(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
         let answer = self.server.exchange(request);
         let answer = answer.inspect_err(|error| self.lost = Some(error.to_string()))?;
-        if let Some(transport) = self.again {
-            let open = transport.raw();
+        if let Some((transport, way)) = self.again {
+            let open = transport.raw(way);
             self.server = open.inspect_err(|error| self.lost = Some(error.to_string()))?;
         }
         Ok(answer)
@@ -627,7 +641,7 @@ fn text(item: &Ttlv) -> Option<&str> {
 impl Transport {
     /// A connection as the options say, for messages that are already
     /// written.
-    fn raw(self) -> Result<Box<dyn transport::Transport>, transport::Error> {
+    fn raw(self, way: Way) -> Result<Box<dyn transport::Transport>, transport::Error> {
         let reach = harness::Reach::default();
         let (host, tls) = harness::tls(&reach);
         if self == Transport::TtlvTls {
@@ -636,6 +650,15 @@ impl Transport {
         }
         let open = transport::https::HttpsTransport::connect(&host, self.port(), &tls)?;
         let open = open.with_path(harness::https_path());
+        // As every other check of the program writes them.
+        let mut names = Naming::default();
+        if way == Way::Flexible {
+            let vendor = options::vendor().ok().flatten();
+            names.vendors = vendor.into_iter().collect();
+            names.vendor_names = true;
+            (names.hexadecimal_enumerations, names.mask_numbers) = (true, true);
+        }
+        let open = open.with_naming(names);
         Ok(Box::new(match self {
             Transport::JsonHttps => open.with_encoding(transport::Encoding::Json),
             Transport::XmlHttps => open.with_encoding(transport::Encoding::Xml),

@@ -313,6 +313,8 @@ fn the_server_encrypts_and_decrypts() {
 
     let gcm = || CryptographicParameters {
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        tag_length: Some(16),
+        random_iv: Some(true),
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         ..CryptographicParameters::default()
     };
@@ -477,6 +479,8 @@ async fn the_asynchronous_client_does_the_same() {
         tasks.push(tokio::spawn(async move {
             let gcm = || CryptographicParameters {
                 block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+                tag_length: Some(16),
+                random_iv: Some(true),
                 cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                 ..CryptographicParameters::default()
             };

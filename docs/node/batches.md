@@ -11,7 +11,7 @@ act on what the one before it made. The program is
 ```text
 one message created fake-2 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-2")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-2 is destroyed")
 ```
 
 | To | Read |
@@ -117,17 +117,25 @@ moves to a new key without the plaintext ever reaching the program
 ([`reencrypt.ts`](../../bindings/node/examples/reencrypt.ts)):
 
 ```ts
-import { Data, DataSource } from 'kmipkit';
+import { BlockCipherMode, cryptographicParameters, Data, DataSource } from 'kmipkit';
 
 const newKey = wrappingKey;
-const stored = await client.encrypt(key, data);
+const gcm = cryptographicParameters({
+  blockCipherMode: BlockCipherMode.GCM,
+  tagLength: 16, // in bytes: GCM needs it
+  randomIv: true, // the server makes the IV
+});
+const stored = await client.encrypt(key, data, { cryptographicParameters: gcm });
 
 const batch = client.batch();
 const decrypted = batch.decrypt(key, stored.data, {
+  cryptographicParameters: gcm,
   ivCounterNonce: stored.ivCounterNonce,
   authenticatedEncryptionTag: stored.authenticatedEncryptionTag,
 });
-const encrypted = batch.encrypt(newKey, DataSource.outputOf(Data.DECRYPT));
+const encrypted = batch.encrypt(newKey, DataSource.outputOf(Data.DECRYPT), {
+  cryptographicParameters: gcm,
+});
 batch.ephemeral(decrypted); // its answer has no data
 const results = await client.sendBatch(batch);
 results.get(decrypted); // throws if it was refused

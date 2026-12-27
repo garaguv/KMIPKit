@@ -20,6 +20,8 @@ import {
   Integrity,
   KmipError,
   Pool,
+  RevocationReasonCode,
+  revocationReason,
   ServerError,
 } from '../src/index.ts';
 
@@ -391,7 +393,7 @@ test('data keys are kept up to their bytes and until they are cleared', async ()
   assert.equal(keyPart(first), keyPart(second));
   assert.notEqual(keyPart(second), keyPart(third));
   await envelope.open(client, first, CONTEXT);
-  await client.destroy(key);
+  await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION));
   // The window docs/envelope.md warns of: until it is cleared.
   assert.deepEqual(await envelope.open(client, second, CONTEXT), data(10));
   envelope.clearDataKeys();
@@ -402,14 +404,14 @@ test('common_envelope_time_under_a_millisecond', async () => {
   const envelope = closing(
     new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
   );
-  const start = performance.now();
-  for (;;) {
-    // Four at once: one after the other, a busy machine takes longer than the time between two.
-    const four = Array.from({ length: 4 }, () => envelope.seal(client, data(0), data(0)));
-    const keys = (await Promise.all(four)).map(keyPart);
-    if (new Set(keys).size < keys.length) break;
-    assert.ok(performance.now() - start < 10_000, 'no data key was used twice');
+  // A busy machine can take more than the 0.9 ms from call to call: together, and some more times.
+  for (let turn = 0; turn < 20; turn += 1) {
+    const sealed = await Promise.all(
+      Array.from({ length: 200 }, () => envelope.seal(client, data(0), data(0))),
+    );
+    if (new Set(sealed.map(keyPart)).size < 200) return;
   }
+  assert.fail('no data key was used twice');
 });
 
 test('the data keys are cleared while other calls seal', async () => {

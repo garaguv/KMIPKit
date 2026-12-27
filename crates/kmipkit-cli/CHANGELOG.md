@@ -40,9 +40,18 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   too: in a file that both read, what was written for the module now bounds the command line.
 - A wrong setting of TLS is said before connecting, by the name it was given with: `--ca`,
   `KMIP_CRL_FILE`, or that of the configuration file. A wrong file was said without its option (docs/cli.md).
+- Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
+  Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 
 ### Fixed
 
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - In JSON and XML, the program also reads the name of a tag that differs from
   KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
   Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer

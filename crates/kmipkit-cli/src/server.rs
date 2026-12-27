@@ -290,13 +290,13 @@ fn owner_only(path: &Path, hint: &str) -> Result<(), Problem> {
     Ok(())
 }
 
-/// The port of a server: that of its settings, or the usual one.
-pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
+/// The port of a server: that of its settings, or the one of KMIP, which is also
+/// that of HTTPS (Profiles 2.1).
+pub fn port(flag: &str, get: impl Fn(&str) -> Option<String>) -> Result<u16, Problem> {
     match get("port") {
         Some(text) => (text.parse().ok())
             .filter(|port| *port != 0)
             .ok_or_else(|| Problem::usage(format!("{flag}port {text}: a number from 1 to 65535"))),
-        None if https => Ok(9998),
         None => Ok(5696),
     }
 }
@@ -496,20 +496,11 @@ pub fn builder(
         tls = tls.identity_pkcs12(read(archive)?, password.as_str());
     }
     let mut builder = Client::builder(host).tls(tls);
-    let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
-        "ttlv-tls" => false,
-        "ttlv-https" => {
-            builder = builder.https();
-            true
-        }
-        "json-https" => {
-            builder = builder.https().encoding(Encoding::Json);
-            true
-        }
-        "xml-https" => {
-            builder = builder.https().encoding(Encoding::Xml);
-            true
-        }
+    builder = match get("transport").as_deref().unwrap_or("ttlv-tls") {
+        "ttlv-tls" => builder,
+        "ttlv-https" => builder.https(),
+        "json-https" => builder.https().encoding(Encoding::Json),
+        "xml-https" => builder.https().encoding(Encoding::Xml),
         other => {
             return Err(Problem::usage(format!(
                 "{flag}transport {other}: ttlv-tls, ttlv-https, json-https or xml-https"
@@ -517,7 +508,7 @@ pub fn builder(
         }
     };
     if let Some(path) = get("https-path") {
-        if !https {
+        if get("transport").is_none_or(|transport| transport == "ttlv-tls") {
             return Err(Problem::usage(format!(
                 "{flag}https-path needs {flag}transport ttlv-https, json-https or xml-https"
             )));
@@ -530,7 +521,7 @@ pub fn builder(
         }
         builder = builder.https_path(path);
     }
-    builder = builder.port(port(flag, https, &get)?);
+    builder = builder.port(port(flag, &get)?);
     if let Some(time) = seconds(flag, "timeout", &get)? {
         builder = builder.timeout(Some(time));
     }

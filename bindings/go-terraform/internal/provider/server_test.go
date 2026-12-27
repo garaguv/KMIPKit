@@ -20,12 +20,13 @@ import (
 )
 
 // fake is a fake server that runs: KMIP 2.1 over TLS, KMIP 3.0 over HTTPS,
-// and one over TLS that says it is Cosmian KMS and makes key pairs too.
+// one over TLS that says it is Cosmian KMS and makes key pairs too, and one that
+// takes a name that another object has, as Cosmian KMS does.
 type fake struct {
-	tls, https, pairs int
-	dir               string
-	in                io.Writer
-	out               *bufio.Reader
+	tls, https, pairs, repeats int
+	dir                        string
+	in                         io.Writer
+	out                        *bufio.Reader
 }
 
 func startFake(t *testing.T) *fake {
@@ -45,7 +46,7 @@ func startFake(t *testing.T) *fake {
 		t.Skipf("no fake server (cargo build -p kmipkit-test-server makes it, KMIPKIT_TEST_SERVER names it): %v", err)
 	}
 	f := &fake{dir: t.TempDir()}
-	command := exec.Command(program, f.dir, "--identity", "cosmian|Cosmian KMS|5.30.0")
+	command := exec.Command(program, f.dir, "--identity", "cosmian|Cosmian KMS|5.30.0", "--forgets-output")
 	command.Stderr = os.Stderr
 	in, err := command.StdinPipe()
 	if err != nil {
@@ -63,7 +64,8 @@ func startFake(t *testing.T) *fake {
 		_ = command.Wait()
 	})
 	f.in, f.out = in, bufio.NewReader(out)
-	if _, err := fmt.Fscanf(f.out, "ready %d %d\nidentity %d\n", &f.tls, &f.https, &f.pairs); err != nil {
+	if _, err := fmt.Fscanf(f.out, "ready %d %d\nidentity %d\nforgets-output %d\n",
+		&f.tls, &f.https, &f.pairs, &f.repeats); err != nil {
 		t.Fatalf("the fake server did not start: %v", err)
 	}
 	return f

@@ -42,9 +42,12 @@ func (t *task) request(key string, gcm kmipkit.CryptographicOption) *kmipkit.Enc
 }
 
 func encryptAll(pool *kmipkit.AsyncPool, key string) error {
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		TagLength:              &tagLength,
+		RandomIV:               &randomIV,
 	}.Item())
 
 	// One channel receives every answer. It is buffered for all that can be

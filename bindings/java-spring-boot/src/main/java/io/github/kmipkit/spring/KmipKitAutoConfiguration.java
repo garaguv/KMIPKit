@@ -290,7 +290,7 @@ public class KmipKitAutoConfiguration {
             default -> throw wrong("kmipkit.transport", transport + " is not one of ttlv-tls, ttlv-https, json-https, xml-https");
         }
         Integer port = properties.getPort();
-        int chosen = port != null ? port : transport.endsWith("-https") ? 9998 : 5696;
+        int chosen = port != null ? port : 5696;
         if (chosen < 1 || chosen > 65535) {
             throw wrong("kmipkit.port", chosen + " is not a port");
         }

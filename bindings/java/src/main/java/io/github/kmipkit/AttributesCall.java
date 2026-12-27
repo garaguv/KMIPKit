@@ -65,17 +65,4 @@ public abstract class AttributesCall<Q extends Request<?>, T, S extends Attribut
         attributes().addVendorAttribute(name, value);
         return self();
     }
-
-    /**
-     * Adds the attribute <em>Name</em>, of type <em>Uninterpreted Text
-     * String</em> ({@link Attributes#addName(String)}): the name of the new
-     * object, or the name to look for. Rust: {@code .name(text)}.
-     *
-     * @param name the name
-     * @return this shortcut
-     */
-    public S name(String name) {
-        attributes().addName(name);
-        return self();
-    }
 }

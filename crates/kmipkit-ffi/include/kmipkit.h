@@ -6944,7 +6944,7 @@ typedef struct kmip_probe_options {
      */
     uint16_t tls_port;
     /**
-     * The port of KMIP over HTTPS. 0: 9998.
+     * The port of KMIP over HTTPS. 0: 5696.
      */
     uint16_t https_port;
     /**

@@ -19,6 +19,8 @@ kmipkit = { path = "../../crates/kmipkit", features = ["profile-files", "tokio"]
 kmipkit-agility = { path = "../../crates/kmipkit-agility", features = ["tokio"] }
 # The suite `oasis`.
 kmipkit-oasis-player = { path = "../../crates/kmipkit-oasis-player" }
+# The PKCS#11 module, as a program that uses it (the suite `tools`).
+cryptoki = "0.12"
 # `KMIPKIT_LOG`: the logger that writes the library's logs.
 log = "0.4"
 openssl = "0.10"

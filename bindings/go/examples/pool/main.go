@@ -25,9 +25,12 @@ const (
 )
 
 func work(ctx context.Context, pool *kmipkit.Pool, key string, number int) error {
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		TagLength:              &tagLength,
+		RandomIV:               &randomIV,
 	}.Item())
 	for message := range messages {
 		// The pool's own methods borrow a connection for one request and

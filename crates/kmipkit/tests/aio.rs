@@ -17,7 +17,9 @@ use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
 use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
+use kmipkit::spec::RevocationReasonCode;
 use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 use kmipkit::{Error, ErrorKind, Version};
@@ -186,6 +188,8 @@ async fn an_ephemeral_request_keeps_its_data_on_the_server() {
     let again = results.get(&encrypted).unwrap().data.unwrap().to_vec();
     let opened = client.decrypt(key.clone(), again).send().await.unwrap();
     assert_eq!(opened.data.unwrap().to_vec(), b"secret");
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(key.clone(), ended).send().await.unwrap();
     client.destroy(key).send().await.unwrap();
 }
 

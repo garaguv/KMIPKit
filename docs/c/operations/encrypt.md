@@ -29,8 +29,10 @@ secret.
 
 ```c
 static const bool yes = true;
+static const int32_t tag_length = 16; /* in bytes: GCM needs it */
 kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+gcm.tag_length = &tag_length;
 gcm.random_iv = &yes;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
@@ -81,8 +83,10 @@ static kmip_status encrypt_file(kmip_client *client, const char *key, FILE *in, 
                                 struct seal *seal, kmip_error **error)
 {
     static const bool yes = true;
+    static const int32_t tag_length = 16; /* in bytes: GCM needs it */
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    gcm.tag_length = &tag_length;
     gcm.random_iv = &yes;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
     memset(seal, 0, sizeof *seal);

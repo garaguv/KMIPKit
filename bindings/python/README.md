@@ -15,8 +15,8 @@ KMIPKit (Rust, with a C interface) called through `ctypes`; the package
 has no other dependency.
 
 ```python
-from kmipkit import Client, Options, Profile
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit import Client, CryptographicParameters, Options, Profile
+from kmipkit.constants import BlockCipherMode, CryptographicUsageMask
 
 options = Options(
     host="kms.example.com",
@@ -37,7 +37,12 @@ with Client(options) as client:
         usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     )
     client.activate(created.unique_identifier)
-    encrypted = client.encrypt(created.unique_identifier, b"the data")
+    gcm = CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
+    ).to_item()
+    encrypted = client.encrypt(created.unique_identifier, b"the data", cryptographic_parameters=gcm)
 ```
 
 ## Status

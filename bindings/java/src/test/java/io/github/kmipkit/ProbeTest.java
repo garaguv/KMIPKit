@@ -339,7 +339,7 @@ class ProbeTest {
         if (made) {
             assertEquals(1, result[0].objects().size());
             assertTrue(told.getLast().startsWith("Create"), told::toString);
-            server.stateIs("untouched 0 0 Create,Destroy");
+            server.stateIs("untouched 0 1 Create,Destroy");
         } else {
             assertEquals(List.of(), result[0].objects());
             assertEquals(moment.equals("before") || moment.equals("connecting") ? 0 : 1, told.size(), told::toString);
@@ -542,7 +542,7 @@ class ProbeTest {
                 String.valueOf(server.httpsPort()), server.test().directory.toString(), moment)).start();
             String said = output(program);
             assertEquals(7, program.exitValue(), said);
-            server.stateIs(moment.equals("creating") ? "untouched 0 0 Create,Destroy" : "untouched 0 0");
+            server.stateIs(moment.equals("creating") ? "untouched 0 1 Create,Destroy" : "untouched 0 0");
         }
     }
 

@@ -15,7 +15,9 @@ use fake::Shared;
 use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
-use kmipkit::spec::{CryptographicUsageMask, Operation};
+use kmipkit::protocol::attributes::RevocationReason;
+use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, Tag};
+use kmipkit::ttlv::Value;
 use kmipkit::{Client, Error, ErrorKind, Version};
 
 const CONTEXT: &[u8] = b"table=users;column=iban";
@@ -50,6 +52,28 @@ fn count(shared: &Shared, operation: Operation) -> usize {
 
 fn is_changed(error: &Error) -> bool {
     error.kind() == ErrorKind::Integrity
+}
+
+/// KMIP 2.1 §4.16 has the *Tag Length* and the *IV Length* go with GCM.
+#[test]
+fn the_server_is_told_the_lengths_of_gcm() {
+    let (mut client, shared) = connected();
+    let envelope = Envelope::new(kms_key(&mut client));
+    let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
+    envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    let server = shared.0.lock().unwrap();
+    let mut lengths = Vec::new();
+    for item in server.received.iter().flat_map(|sent| &sent.batch_items) {
+        if let Operation::Encrypt | Operation::Decrypt = item.operation.known().unwrap() {
+            let mut fields = item.payload.iter();
+            let parameters = fields.find(|field| field.tag == Tag::CryptographicParameters);
+            let parameters = parameters.unwrap();
+            let length = |tag| parameters.child(tag).map(|length| length.value.clone());
+            lengths.push((length(Tag::TagLength), length(Tag::IvLength)));
+        }
+    }
+    let said = (Some(Value::Integer(16)), Some(Value::Integer(96)));
+    assert_eq!(lengths, [said.clone(), said]);
 }
 
 #[test]
@@ -571,6 +595,8 @@ fn a_key_gone_from_the_kms_works_until_the_data_keys_are_cleared() {
         .cache_data_keys(100, hour);
     let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
     envelope.open(&mut client, &sealed, CONTEXT).unwrap();
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(key.as_str(), ended).send().unwrap();
     client.destroy(key.as_str()).send().unwrap();
     // The window docs/envelope.md warns of.
     envelope.seal(&mut client, b"value", CONTEXT).unwrap();

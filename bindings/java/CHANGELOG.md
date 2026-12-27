@@ -21,6 +21,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero
@@ -242,6 +252,14 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
   `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
   ([vendors](../../docs/java/vendors.md)).
+- Breaking: `name` of `CreateKeyPairCall` takes a name for each key:
+  `.name("signing", "verifying")`. `name(String)` of the other shortcuts is now in `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `httpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
+
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
 - Breaking: a batch is sent once. After it was sent, adding to it, changing it and
@@ -562,7 +580,6 @@ groups and everything else that is new here.
   leaves the *Unique Identifier* out of it. `uniqueIdentifier()` of `CheckResponse` is null then.
 - `getAttributes(id).attribute(Tag.LINK)` failed: *Link* is an attribute of
   KMIP 2.0 and 2.1 and no longer of 3.0.
-
 
 ### Added
 

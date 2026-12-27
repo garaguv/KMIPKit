@@ -22,11 +22,21 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
+var (
+	tagLength int32 = 16   // in bytes: GCM needs it
+	randomIV        = true // the server makes the IV
+	gcm             = kmipkit.CryptographicParameters{
+		BlockCipherMode: kmipkit.BlockCipherModeGCM,
+		TagLength:       &tagLength,
+		RandomIV:        &randomIV,
+	}.Item()
+)
+
 func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey string) error {
 	// 1. Data encrypted some time ago with the old key: what a program has
 	//    stored.
 	plaintext := []byte("the payroll of December")
-	stored, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(oldKey), plaintext))
+	stored, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(oldKey), plaintext, kmipkit.WithParameters(gcm)))
 	if err != nil {
 		return err
 	}
@@ -40,14 +50,15 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(oldKey), stored.Data,
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(oldKey), stored.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
 	if err != nil {
 		return err
 	}
 	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
-		UniqueIdentifier: kmipkit.TextID(newKey),
-		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt),
+		UniqueIdentifier:        kmipkit.TextID(newKey),
+		CryptographicParameters: gcm,
+		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt),
 	}, &encrypted)
 	if err != nil {
 		return err
@@ -74,7 +85,7 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 
 	// 3. The new ciphertext opens with the new key; the old key can now be
 	//    retired.
-	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(newKey), encrypted.Data,
+	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(newKey), encrypted.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(encrypted.IVCounterNonce), kmipkit.WithTag(encrypted.AuthenticatedEncryptionTag)))
 	if err != nil {
 		return err

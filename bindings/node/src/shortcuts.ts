@@ -63,6 +63,22 @@ export function givenData<T>(data: T, ...instead: readonly unknown[]): T {
   return data;
 }
 
+/** The name of one key of a pair (0: the private key, 1: the public key) from
+ * `name: [private, public]`. */
+export function nameOf(
+  name: readonly [string, string] | null | undefined,
+  key: 0 | 1,
+): string | null {
+  if (name == null) return null;
+  if (!Array.isArray(name) || name.length !== 2) {
+    throw new TypeError(
+      'a key pair is two objects, and in KMIP a name is of one only: give [private, public], ' +
+        `not ${kindOf(name)}: name: ['signing', 'verifying']`,
+    );
+  }
+  return name[key];
+}
+
 /** The usage mask of one key of a pair (0: the private key, 1: the public key) from
  * `usage: [private, public]`. */
 export function usageOf(

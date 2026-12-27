@@ -32,6 +32,7 @@ from kmipkit import (
     Options,
     Pool,
     Refusal,
+    RevocationReason,
     operations,
 )
 from kmipkit.constants import (
@@ -48,6 +49,7 @@ from kmipkit.constants import (
     PutFunction,
     QueryFunction,
     ResultReason,
+    RevocationReasonCode,
     ServeEnd,
     State,
     Status,
@@ -269,8 +271,9 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
     other.decrypt(old, ciphertext)
     with pytest.raises(ValueError):
         other.ephemeral(encrypted)
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
     for key in (old, new):
-        client.destroy(unique_identifier=key)
+        client.retire(key, reason)
     assert servers.stored() == 0
 
 
@@ -287,12 +290,13 @@ def test_pool(servers: Servers) -> None:
     with Pool(options(servers, pool_wait_ms=10_000), 2) as pool:
         assert pool.size == 2
 
-        def work() -> None:
+        def work(name: str) -> None:
             for _ in range(3):
                 with pool.get() as client:
-                    client.destroy(unique_identifier=create_key(client, "python-pool-key"))
+                    client.destroy(unique_identifier=create_key(client, name))
 
-        workers = [threading.Thread(target=work) for _ in range(4)]
+        names = [f"python-pool-key-{number}" for number in range(4)]
+        workers = [threading.Thread(target=work, args=[name]) for name in names]
         for worker in workers:
             worker.start()
         for worker in workers:
@@ -1551,15 +1555,17 @@ def test_async_pool(servers: Servers) -> None:
                 )
             assert not_in_version.value.is_not_in_version
 
-            async def create_and_destroy() -> str:
+            async def create_and_destroy(name: str) -> str:
                 created = await pool.create(
-                    object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("python-async")
+                    object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes(name)
                 )
                 destroyed = await pool.destroy(unique_identifier=created.unique_identifier)
                 assert isinstance(destroyed.unique_identifier, str)
                 return destroyed.unique_identifier
 
-            keys = await asyncio.gather(*(create_and_destroy() for _ in range(6)))
+            keys = await asyncio.gather(
+                *(create_and_destroy(f"python-async-{n}") for n in range(6))
+            )
             assert len(set(keys)) == 6
 
             with pytest.raises(kmipkit.ServerError) as refused:

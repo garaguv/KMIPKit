@@ -14,6 +14,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - What TLS offers and accepts can be set in a `KmipConnection`: `minimumTlsVersion`,
   `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups`, `signatureAlgorithms`, and `crl`, the
   revocation lists of the server's certificate, or `ca.crl` in the Secret (docs/kubernetes.md).
@@ -22,6 +25,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   *Device* credential (`device-serial-number`, `device-password`...).
 
 ### Changed
+
+- Breaking: `port` of a connection over HTTPS is 5696 if it is not said. It was 9998: write 9998 for
+  Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 
 - The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
   `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is

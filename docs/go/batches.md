@@ -129,7 +129,7 @@ Against the test server of the repository, with the variables of
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
 - **`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent
@@ -279,18 +279,19 @@ it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a
 new algorithm, without the plaintext ever reaching the program:
 
 ```go
-func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
+func reencryptOnce(ctx context.Context, client *kmipkit.Client, gcm *kmipkit.Item, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
 	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data,
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
 	if err != nil {
 		return nil, err
 	}
 	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
-		UniqueIdentifier: newKey,
-		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt), // what the Decrypt produced
+		UniqueIdentifier:        newKey,
+		CryptographicParameters: gcm,
+		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt), // what the Decrypt produced
 	}, &encrypted)
 	if err != nil {
 		return nil, err
@@ -310,8 +311,10 @@ func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey k
 ```
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
-returned (AES-GCM, the usual default, has both), and the new ciphertext is
-kept with its own: without them neither opens.
+returned (AES-GCM has both), and the new ciphertext is
+kept with its own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added; a receipt
   the batch does not have is an error of the kind `StatusInvalidArgument`.

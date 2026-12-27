@@ -65,7 +65,8 @@ in the rustdoc of `kmipkit::Client`.
 
 | Rust | On | Fills | Bindings |
 |---|---|---|---|
-| `.name(text)` | `create`, `create_symmetric_key`, `create_aes_key`, `register`, `locate`, `re_key`, `certify`. On `create_key_pair` it needs the trait `WithAttributes`, and gives [the same name to both keys](../shortcuts.md#what-the-shortcuts-fill) | *Name* | all |
+| `.name(text)` | `create`, `create_symmetric_key`, `create_aes_key`, `register`, `locate`, `re_key`, `certify`. | *Name* | all |
+| `.name(private, public)` | `create_key_pair` | a *Name* for each key: in KMIP a name is of one object only | all |
 | `.attribute(attribute)` | the same, and `create_key_pair` (for both keys) | one more attribute | all |
 | `.vendor_attribute(name, value)` | the same | a [vendor attribute](vendors.md), by its name | all |
 | `.usage(mask)` | `create`, `create_symmetric_key`, `create_aes_key`, `register` | *Cryptographic Usage Mask* | all |

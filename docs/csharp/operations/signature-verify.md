@@ -50,6 +50,9 @@ static string VerifyDigest(Client client, string publicKey, byte[] sha256, byte[
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa)
         .WithPaddingMethod(PaddingMethod.Pss)
         .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+        .WithSaltLength(32) // that of the digest
+        .WithMaskGenerator(MaskGenerator.Mgf1)
+        .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
         .ToItem();
     uint validity;
     try

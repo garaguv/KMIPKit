@@ -437,8 +437,10 @@ func (s *session) objIsPublicKey(id string, key pkey) bool {
 // it may be refused for something else.
 func (s *session) objOfPrivateKeys(passed bool) bool {
 	if !passed && s.wasRefused() && s.way == wayFlexible {
+		refused := s.failure.text
+		s.forgive() // setFailure keeps the first failure.
 		s.setFailure(outcome{kind: outcomeNotInVersion,
-			text: "not in this version: KMIP has PKCS#8 for private keys only (" + s.failure.text + ")"})
+			text: "not in this version: KMIP has PKCS#8 for private keys only (" + refused + ")"})
 	}
 	return passed
 }

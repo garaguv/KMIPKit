@@ -175,9 +175,6 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	default:
 		wrong("transport", fmt.Sprintf("%q is not one of ttlv-tls, ttlv-https, json-https, xml-https.", transport))
 	}
-	if options.HTTPS {
-		options.Port = 9998
-	}
 	if path := text(s.HTTPSPath, "KMIP_HTTPS_PATH"); path != "" {
 		if !options.HTTPS {
 			wrong("https_path", "It needs transport to be one of ttlv-https, json-https, xml-https.")

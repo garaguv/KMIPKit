@@ -380,7 +380,6 @@ fn servers_that_differ_are_no_obstacle() {
     {
         let mut state = shared.0.lock().unwrap();
         state.active_keys = true;
-        state.refuses_active = true;
         state.hides = vec![Tag::CryptographicDomainParameters];
     }
     let wrapped = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap();

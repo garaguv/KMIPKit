@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -352,7 +353,8 @@ class EnvelopeTest {
                 assertArrayEquals(keyPart(first), keyPart(second));
                 assertFalse(Arrays.equals(keyPart(first), keyPart(third)));
                 envelope.open(client, first, CONTEXT);
-                client.destroy(key).send();
+                var reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+                client.retire(key, reason).send();
                 // The window docs/envelope.md warns of: until it is cleared.
                 assertArrayEquals(bytes(10), envelope.open(client, second, CONTEXT));
                 envelope.clearDataKeys();

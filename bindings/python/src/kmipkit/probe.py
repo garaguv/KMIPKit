@@ -98,7 +98,7 @@ class ProbeOptions:
             tries every setting itself, so any other field that is set is
             an `InvalidArgument` that names it.
         tls_port: The port of KMIP over TLS. 0: 5696.
-        https_port: The port of KMIP over HTTPS. 0: 9998.
+        https_port: The port of KMIP over HTTPS. 0: 5696.
         transports: The ways of talking to the server to measure
             (`ProbeTransport`). None of them: the four. Keep one in TTLV:
             JSON and XML are compared with it.

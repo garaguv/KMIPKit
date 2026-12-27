@@ -8,8 +8,8 @@ oasis
 
 security
   What a server must refuse, and that it goes on attending. What it finds goes to the maker of the server first, in private.
-  Needs of the server: a client certificate.
-  Options of its own: --other-cert --other-key
+  Needs of the server: a client certificate. It may stop: not a server that others use.
+  Options of its own: --other-cert --other-key --ended-cert --ended-key
     tls: TLS older than 1.2, and certificates that must not be accepted.
     clients: What a second client can do with the objects of the first.
     messages: Messages that are cut, too long, too deep or with a wrong length. A few of each.

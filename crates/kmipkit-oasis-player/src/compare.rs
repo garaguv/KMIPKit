@@ -457,14 +457,27 @@ impl Comparison<'_> {
             if wanted.iter().filter(same).count() > 1 {
                 label += &format!("[{}]", wanted[..=index].iter().filter(same).count());
             }
+            let why = || {
+                let mut why = String::new();
+                for tag in [Tag::ResultReason, Tag::ResultMessage] {
+                    if let Some(said) = actual.child(tag) {
+                        why += &format!(", {said:?}");
+                    }
+                }
+                why
+            };
+            // That it was refused says more than what a refusal leaves out.
+            let status = |of: &Ttlv| of.child(Tag::ResultStatus).cloned();
+            if let (None, Some(want), Some(got)) = (&first, status(expected), status(actual))
+                && want.value != got.value
+            {
+                let what = format!("expected {}, got {}{}", shown(&want), shown(&got), why());
+                return Err((name(want.tag), what));
+            }
             return Err(match (first, instead) {
                 (Some((below, mut what)), _) => {
                     if want.tag == Tag::ResultStatus {
-                        for tag in [Tag::ResultReason, Tag::ResultMessage] {
-                            if let Some(why) = actual.child(tag) {
-                                what += &format!(", {why:?}");
-                            }
-                        }
+                        what += &why();
                     }
                     (under(&label, &below), what)
                 }
@@ -557,7 +570,7 @@ fn trimmed(mut bytes: &[u8]) -> &[u8] {
 mod tests {
     use std::path::Path;
 
-    use kmipkit::spec::Tag;
+    use kmipkit::spec::{ResultStatus, Tag};
     use kmipkit::ttlv::{Ttlv, Value};
 
     use super::{
@@ -774,6 +787,25 @@ mod tests {
         // Decrypt gives the same each time, and so does AES with its IV.
         assert!(changed("CS-AC-M-OAEP-10-21", 2, Tag::Data).is_err());
         assert!(changed("CS-BC-M-7-21", 2, Tag::Data).is_err());
+    }
+
+    #[test]
+    fn a_refusal_without_its_operation_is_told_as_a_refusal() {
+        let (mut answer, compare) = step("SKLC-M-1-21", 1);
+        let item = items(&mut answer, &[Tag::BatchItem]);
+        item.retain(|field| field.tag == Tag::ResultStatus);
+        item[0].value = Value::Enumeration(ResultStatus::OperationFailed as u32);
+        item.push(Ttlv::new(
+            Tag::ResultMessage,
+            Value::TextString("why".into()),
+        ));
+        let difference = compare(&answer).unwrap_err();
+        assert!(
+            difference.contains(
+                "ResultStatus: expected Enumeration(Success), got Enumeration(OperationFailed), "
+            ) && difference.contains("why"),
+            "{difference}"
+        );
     }
 
     #[test]

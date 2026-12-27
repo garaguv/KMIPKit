@@ -1198,13 +1198,15 @@ static void test_batch(void)
 static void *pool_worker(void *argument)
 {
     kmip_pool *pool = argument;
+    char name[32]; /* of this thread: in KMIP a name is of one object only */
+    snprintf(name, sizeof name, "abi-pool-%p", (void *)name);
     for (int i = 0; i < 3; i++) {
         kmip_client *client = NULL;
         OK(kmip_pool_get(pool, &client, &error));
         if (client == NULL) {
             return NULL;
         }
-        char *id = create_key(client, "abi-pool-key");
+        char *id = create_key(client, name);
         kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
         destroy.unique_identifier.text = id;
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;

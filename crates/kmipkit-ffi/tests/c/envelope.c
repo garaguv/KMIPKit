@@ -486,6 +486,15 @@ static void test_data_keys_kept(kmip_client *client, const char *key)
     OK(kmip_envelope_open(envelope, client, sealed[0].data, sealed[0].len, CONTEXT, CONTEXT_LEN,
                           &opened, &error));
     kmip_buffer_free(&opened);
+    kmip_revoke_request revoke = KMIP_REVOKE_REQUEST_INIT;
+    revoke.unique_identifier.text = key;
+    kmip_item *reason =
+        kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
+    revoke.revocation_reason = reason;
+    kmip_revoke_response revoked = KMIP_REVOKE_RESPONSE_INIT;
+    OK(kmip_revoke(client, &revoke, &revoked, &error));
+    kmip_response_free(&revoked);
+    kmip_item_free(reason);
     kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
     destroy.unique_identifier.text = key;
     kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;

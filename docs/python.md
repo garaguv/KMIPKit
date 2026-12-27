@@ -6,15 +6,20 @@ to have a server create, store, hand out and use keys, certificates and
 secrets, without knowing how the protocol is written.
 
 ```python
-from kmipkit import Client, Options
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit import Client, CryptographicParameters, Options
+from kmipkit.constants import BlockCipherMode, CryptographicUsageMask
 
 options = Options(host="kms.example.com", ca_file="ca.pem", certificate_file="client.pem", key_file="client.key")
 with Client(options) as client:
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
     key = client.create_aes_key(256, name="backups", usage=usage).unique_identifier
     client.activate(key)  # a new key is Pre-Active: it encrypts nothing yet
-    encrypted = client.encrypt(key, b"the data")
+    gcm = CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
+    ).to_item()
+    encrypted = client.encrypt(key, b"the data", cryptographic_parameters=gcm)
 ```
 
 | | |

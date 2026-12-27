@@ -22,9 +22,10 @@ from kmipkit import (
     Integrity,
     Options,
     Pool,
+    RevocationReason,
     ServerError,
 )
-from kmipkit.constants import CryptographicUsageMask
+from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
 
 from .conftest import Servers
 from .test_docs import environment, run
@@ -417,7 +418,8 @@ def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers
             first, second, third = (envelope.seal(client, data(10), CONTEXT) for _ in range(3))
             assert key_part(first) == key_part(second) != key_part(third)
             envelope.open(client, first, CONTEXT)
-            client.destroy(key)
+            reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION)
+            client.retire(key, reason.to_item())
             # The window docs/envelope.md warns of: until it is cleared.
             assert envelope.open(client, second, CONTEXT) == data(10)
             envelope.clear_data_keys()

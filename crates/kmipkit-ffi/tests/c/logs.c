@@ -179,10 +179,12 @@ static void lifecycle(kmip_client *client, const char *name)
 
 static void *worker(void *pool)
 {
+    char name[32]; /* of this thread: in KMIP a name is of one object only */
+    snprintf(name, sizeof name, "logs-%p", (void *)name);
     kmip_client *client = NULL;
     OK(kmip_pool_get(pool, &client, &error));
     if (client != NULL) {
-        lifecycle(client, "logs-thread");
+        lifecycle(client, name);
         kmip_client_free(client);
     }
     return NULL;

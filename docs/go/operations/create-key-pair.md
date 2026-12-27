@@ -52,8 +52,7 @@ func createP256Pair(
 	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmECDSA, 256,
 		kmipkit.WithAttribute(curve),
-		kmipkit.WithPrivateKeyAttribute(kmipkit.Name(name+"-private")),
-		kmipkit.WithPublicKeyAttribute(kmipkit.Name(name+"-public")),
+		kmipkit.WithKeyPairName(name+"-private", name+"-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		return kmipkit.ID{}, kmipkit.ID{}, err
@@ -68,8 +67,6 @@ func createP256Pair(
 	return private, public, nil
 }
 ```
-
-`kmipkit.Name` writes the name in the form of the connection's version.
 
 <!-- generated: reference -->
 

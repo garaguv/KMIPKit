@@ -108,14 +108,18 @@ func ExampleNewCreateKeyPairRequest() {
 	defer client.Close()
 	ctx := context.Background()
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithName("signer"),
+		kmipkit.WithKeyPairName("signer", "signer-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		log.Fatal(err)
 	}
+	saltLength := int32(32) // that of the digest
 	pss := kmipkit.WithParameters(kmipkit.CryptographicParameters{
-		PaddingMethod:    kmipkit.PaddingMethodPSS,
-		HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+		PaddingMethod:                 kmipkit.PaddingMethodPSS,
+		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+		SaltLength:                    &saltLength,
+		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 	}.Item())
 	document := []byte("the contract")
 	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(pair.PrivateKeyUniqueIdentifier, document, pss))
@@ -156,9 +160,12 @@ func ExampleClient_Encrypt() {
 	defer client.Close()
 	ctx := context.Background()
 	key := kmipkit.TextID("a-key-id")
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		TagLength:              &tagLength,
+		RandomIV:               &randomIV,
 	}.Item())
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("the invoice of March"), gcm))
 	if err != nil {

@@ -74,7 +74,6 @@ fn parts(error: KeyError) -> (Option<Identifier>, Vec<Identifier>, Vec<Identifie
 fn a_key_is_replaced_and_keeps_reading_its_data() {
     for version in Version::ALL {
         let (mut client, shared, guard) = connected(version);
-        shared.0.lock().unwrap().unique_names = true;
         let old = active(&mut client, &guard, "dek", "k");
         let id = &old.unique_identifier;
         let encrypted = client.encrypt(id, b"before".to_vec()).send().unwrap().data;
@@ -525,7 +524,6 @@ fn a_server_that_does_not_delete_a_name_changes_it() {
                 let old = active(&mut client, &guard, recipe, "k");
                 guard.set_policy(after());
                 let mut server = shared.0.lock().unwrap();
-                server.unique_names = true;
                 match refuses {
                     true => server.refuses = vec![Operation::DeleteAttribute],
                     false => server.ignores = vec![Operation::DeleteAttribute],
@@ -771,7 +769,7 @@ fn two_programs_at_once_leave_one_key_with_the_name() {
     for unique in [false, true] {
         for at in turns() {
             let (mut client, shared, guard) = connected(Version::V2_1);
-            shared.0.lock().unwrap().unique_names = unique;
+            shared.0.lock().unwrap().repeats_names = !unique;
             let old = active(&mut client, &guard, "dek", "k").unique_identifier;
             guard.set_policy(after());
             let (other, mut ran) = (guard.clone(), false);
@@ -888,7 +886,8 @@ recipes:
     unfinished(error, &[&old, &new]);
 
     // Two wait for the name; or the old key says another replaces it.
-    let (mut client, _, guard, old, new) = half_done(&[to, back], "dek");
+    let (mut client, shared, guard, old, new) = half_done(&[to, back], "dek");
+    shared.0.lock().unwrap().repeats_names = true;
     let third = active(&mut client, &guard, "dek", &k2).unique_identifier;
     let error = guard.migrate(&mut client, "dek", "k").unwrap_err();
     unfinished(error, &[&old, &new, &third]);
@@ -946,6 +945,7 @@ fn the_mark_follows_the_policies_in_force() {
 fn a_public_key_of_another_recipe_is_not_replaced() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     let old = active(&mut client, &guard, "signing", "k");
+    shared.0.lock().unwrap().repeats_names = true;
     let other = active(&mut client, &guard, "dek", "k-public").unique_identifier;
     // The link of the pair leads to a key that is not its public key.
     let link = Attribute::Link(Link::new(LinkType::PublicKeyLink, other));

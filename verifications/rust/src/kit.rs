@@ -437,7 +437,8 @@ pub fn mode(
 
 /// Cryptographic parameters naming an algorithm, a padding and a hash. The
 /// paddings with a mask, OAEP and PSS, name its hash too, the same one: KMIP
-/// 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is.
+/// 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is. PSS
+/// has its Salt Length too, that of the digest: one left out is the block size.
 pub fn padded(
     algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
     padding: Option<PaddingMethod>,
@@ -450,6 +451,10 @@ pub fn padded(
         hashing_algorithm: hash.map(Into::into),
         mask_generator: mask.map(|_| MaskGenerator::Mgf1.into()),
         mask_generator_hashing_algorithm: mask.map(Into::into),
+        salt_length: hash
+            .filter(|_| padding == Some(PaddingMethod::Pss))
+            .and_then(local::digest)
+            .map(|digest| digest.size() as i32),
         cryptographic_algorithm: Some(algorithm.into()),
         ..CryptographicParameters::default()
     }

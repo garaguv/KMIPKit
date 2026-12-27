@@ -16,7 +16,7 @@ import io.github.kmipkit.spec.Tag;
  *
  * @param <T> what {@link #send()} returns: {@link CreateResponse}, or its future
  */
-public final class CreateCall<T> extends AttributesCall<CreateRequest, T, CreateCall<T>> {
+public final class CreateCall<T> extends NamedCall<CreateRequest, T, CreateCall<T>> {
     CreateCall(CreateRequest request, Via<CreateRequest, T> via) {
         super(request, via, CreateRequest::attributes, CreateRequest::attributes);
     }

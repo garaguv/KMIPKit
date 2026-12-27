@@ -460,6 +460,16 @@ impl PublicKey {
                 modulus,
                 public_exponent,
             }) => transparent_rsa(modulus, public_exponent),
+            // INTEROP
+            // Date:     2026-12-23
+            // Server:   Cosmian KMS 5.30.0
+            // Change:   a public key whose Key Format Type is PKCS#8 is read as a
+            //           SubjectPublicKeyInfo, as one of X.509 is.
+            // Reason:   it gives a SubjectPublicKeyInfo under that name. Other
+            //           servers give back so a key that was registered so.
+            // Standard: KMIP 2.1 has PKCS#8 for private keys only; a public key in
+            //           this structure is X.509 (Key Format Type).
+            // Tested:   `every_format_of_a_public_key` in tests/jws.rs.
             Some(KeyMaterial::Bytes(bytes)) => match format.known() {
                 Some(KeyFormatType::X509 | KeyFormatType::Pkcs8) => {
                     return Self::of_info(bytes);

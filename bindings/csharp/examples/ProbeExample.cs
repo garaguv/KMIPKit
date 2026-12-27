@@ -12,7 +12,7 @@ namespace KmipKit.Examples;
 /// program.</summary>
 /// <remarks>
 /// <code>KMIP_HTTPS_PORT=9998 dotnet run --project bindings/csharp/examples -- ProbeExample</code>
-/// <para>The server is the one KMIP_HOST, KMIP_PORT... name, and the same over HTTPS at KMIP_HTTPS_PORT (9998 if not set).
+/// <para>The server is the one KMIP_HOST, KMIP_PORT... name, and the same over HTTPS at KMIP_HTTPS_PORT (5696 if not set).
 /// KMIP_PROBE_VENDOR names the vendor tables of the product (cosmian), KMIP_PROBE_READ_ONLY makes it send nothing that creates
 /// an object. KMIP_PROBE_PRODUCT, KMIP_PROBE_PRODUCT_VERSION and KMIP_PROBE_PRODUCT_VENDOR say what a server does not say of
 /// itself: without them such a run fails. It writes profile.yaml and report.md here, and while it runs the ledger

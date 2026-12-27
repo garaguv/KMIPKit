@@ -54,14 +54,18 @@ var (
 func verifyDigest(
 	ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID, digest [sha256.Size]byte, signature []byte,
 ) error {
+	saltLength := int32(32) // that of the digest
 	verified, err := client.SignatureVerify(ctx, &kmipkit.SignatureVerifyRequest{
 		UniqueIdentifier: publicKey,
 		DigestedData:     digest[:], // in place of Data
 		SignatureData:    signature,
 		CryptographicParameters: kmipkit.CryptographicParameters{
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA,
-			PaddingMethod:          kmipkit.PaddingMethodPSS,
-			HashingAlgorithm:       kmipkit.HashingAlgorithmSHA256,
+			CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
+			PaddingMethod:                 kmipkit.PaddingMethodPSS,
+			HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+			SaltLength:                    &saltLength,
+			MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+			MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 		}.Item(),
 	})
 	if err != nil {

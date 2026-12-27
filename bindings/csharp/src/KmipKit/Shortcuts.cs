@@ -309,6 +309,20 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
         EnsureAttributes().AddItem(attribute);
         return Self();
     }
+}
+
+/// <summary>Base of the shortcuts with the attributes of one object: its name. <see cref="CreateKeyPairCall{TResult}"/>,
+/// which makes two, takes a name for each.</summary>
+public abstract class NamedCall<TRequest, TResult, TSelf> : AttributesCall<TRequest, TResult, TSelf>
+    where TRequest : Request
+    where TSelf : NamedCall<TRequest, TResult, TSelf>
+{
+    internal NamedCall(
+        TRequest request,
+        Via via,
+        Func<TRequest, Attributes?> get,
+        Action<TRequest, Attributes> set)
+        : base(request, via, get, set) { }
 
     /// <summary>
     /// Appends a vendor attribute, by its name and its value: <c>WithVendorAttribute(("example", "tier"), "gold")</c>.
@@ -328,7 +342,7 @@ public abstract class AttributesCall<TRequest, TResult, TSelf> : Shortcut<TReque
 }
 
 /// <summary>Shortcut for Create.</summary>
-public sealed class CreateCall<TResult> : AttributesCall<CreateRequest, TResult, CreateCall<TResult>>
+public sealed class CreateCall<TResult> : NamedCall<CreateRequest, TResult, CreateCall<TResult>>
 {
     internal CreateCall(CreateRequest request, Via via)
         : base(request, via, r => r.Attributes, (r, a) => r.Attributes = a) { }
@@ -370,6 +384,14 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
         return this;
     }
 
+    /// <summary>Gives each key a Name of its own: in KMIP a name is of one object only.</summary>
+    public CreateKeyPairCall<TResult> WithName(string privateName, string publicName)
+    {
+        PrivateAttrs().AddName(privateName);
+        PublicAttrs().AddName(publicName);
+        return this;
+    }
+
     /// <summary>Sets Cryptographic Usage Masks for the private and public keys.</summary>
     public CreateKeyPairCall<TResult> WithUsage(uint privateMask, uint publicMask)
     {
@@ -380,7 +402,7 @@ public sealed class CreateKeyPairCall<TResult> : AttributesCall<CreateKeyPairReq
 }
 
 /// <summary>Shortcut for Register.</summary>
-public sealed class RegisterCall<TResult> : AttributesCall<RegisterRequest, TResult, RegisterCall<TResult>>
+public sealed class RegisterCall<TResult> : NamedCall<RegisterRequest, TResult, RegisterCall<TResult>>
 {
     internal RegisterCall(RegisterRequest request, Via via)
         : base(request, via, r => r.Attributes, (r, a) => r.Attributes = a) { }
@@ -396,7 +418,7 @@ public sealed class RegisterCall<TResult> : AttributesCall<RegisterRequest, TRes
 }
 
 /// <summary>Shortcut for Locate.</summary>
-public sealed class LocateCall<TResult> : AttributesCall<LocateRequest, TResult, LocateCall<TResult>>
+public sealed class LocateCall<TResult> : NamedCall<LocateRequest, TResult, LocateCall<TResult>>
 {
     internal LocateCall(LocateRequest request, Via via)
         : base(request, via, r => r.Attributes, (r, a) => r.Attributes = a) { }
@@ -508,7 +530,7 @@ public sealed class ModifyAttributeCall<TResult> : Shortcut<ModifyAttributeReque
 }
 
 /// <summary>Shortcut for Re-key.</summary>
-public sealed class ReKeyCall<TResult> : AttributesCall<ReKeyRequest, TResult, ReKeyCall<TResult>>
+public sealed class ReKeyCall<TResult> : NamedCall<ReKeyRequest, TResult, ReKeyCall<TResult>>
 {
     internal ReKeyCall(ReKeyRequest request, Via via)
         : base(request, via, r => r.Attributes, (r, a) => r.Attributes = a) { }
@@ -517,7 +539,7 @@ public sealed class ReKeyCall<TResult> : AttributesCall<ReKeyRequest, TResult, R
 }
 
 /// <summary>Shortcut for Certify.</summary>
-public sealed class CertifyCall<TResult> : AttributesCall<CertifyRequest, TResult, CertifyCall<TResult>>
+public sealed class CertifyCall<TResult> : NamedCall<CertifyRequest, TResult, CertifyCall<TResult>>
 {
     internal CertifyCall(CertifyRequest request, Via via)
         : base(request, via, r => r.Attributes, (r, a) => r.Attributes = a) { }

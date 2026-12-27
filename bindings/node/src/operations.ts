@@ -4212,16 +4212,17 @@ export function createAesKeyRequest(
 }
 
 /** What `createKeyPair` takes besides what goes before it. */
-export type CreateKeyPairOptions = CreateKeyPairFields & { name?: string | null | undefined; usage?: readonly [number, number] | null | undefined; };
+export type CreateKeyPairOptions = CreateKeyPairFields & { name?: readonly [string, string] | null | undefined; usage?: readonly [number, number] | null | undefined; };
 
 /**
  * The request of *Create Key Pair* that `createKeyPair` sends, without sending it.
  *
  * Rust: `client.create_key_pair(algorithm, length)`.
- * `algorithm` and `length` start the `commonAttributes`, then `name`
- * (Rust's `.name(text)`); `usage: [private, public]` is Rust's
- * `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
- * `privateKeyAttributes` and one in the `publicKeyAttributes`.
+ * `algorithm` and `length` start the `commonAttributes`.
+ * `name: [private, public]` and `usage: [private, public]` are Rust's
+ * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+ * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
+ * one of each in the `publicKeyAttributes`.
  */
 export function createKeyPairRequest(
   algorithm: number, length: number, options: CreateKeyPairOptions = {},
@@ -4229,11 +4230,13 @@ export function createKeyPairRequest(
   const { commonAttributes, privateKeyAttributes, publicKeyAttributes, name, usage, ...fields } = options;
   return new CreateKeyPairRequest({
     ...fields,
-    commonAttributes: shortcuts.attributes(commonAttributes, { algorithm, length, name }),
+    commonAttributes: shortcuts.attributes(commonAttributes, { algorithm, length }),
     privateKeyAttributes: shortcuts.attributes(privateKeyAttributes, {
+      name: shortcuts.nameOf(name, 0),
       usage: shortcuts.usageOf(usage, 0),
     }),
     publicKeyAttributes: shortcuts.attributes(publicKeyAttributes, {
+      name: shortcuts.nameOf(name, 1),
       usage: shortcuts.usageOf(usage, 1),
     }),
   });
@@ -4694,10 +4697,11 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * *Create Key Pair*, as `CreateKeyPairRequest` has its fields.
    *
    * Rust: `client.create_key_pair(algorithm, length)`.
-   * `algorithm` and `length` start the `commonAttributes`, then `name`
-   * (Rust's `.name(text)`); `usage: [private, public]` is Rust's
-   * `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-   * `privateKeyAttributes` and one in the `publicKeyAttributes`.
+   * `algorithm` and `length` start the `commonAttributes`.
+   * `name: [private, public]` and `usage: [private, public]` are Rust's
+   * `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+   * *Cryptographic Usage Mask* first in the `privateKeyAttributes`, and
+   * one of each in the `publicKeyAttributes`.
    */
   createKeyPair(
     algorithm: number, length: number, options?: CreateKeyPairOptions & Sent<M>,

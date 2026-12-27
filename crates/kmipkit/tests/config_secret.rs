@@ -33,6 +33,8 @@ fn a_secret_is_read_and_what_is_not_one_is_refused() {
 
     password(&mut client, "empty", b"");
     password(&mut client, "binary", b"hidden\xff");
+    // Two of one name, as a server that is not strict lets there be.
+    shared.0.lock().unwrap().repeats_names = true;
     password(&mut client, "two", b"hidden");
     password(&mut client, "two", b"hidden");
     let key = client.create_aes_key(256).name("key").send().unwrap();

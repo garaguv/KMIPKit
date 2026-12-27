@@ -60,11 +60,13 @@ internal static class PolicyMigrateExample
         byte[] shelf = "shelf 7"u8.ToArray();
         Item gcm = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
+            .WithTagLength(16) // in bytes: GCM needs it
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
             .ToItem();
         // To encrypt, the server makes the IV, and returns it.
         Item gcmRandomIv = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
+            .WithTagLength(16) // in bytes: GCM needs it
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
             .WithRandomIv(true)
             .ToItem();

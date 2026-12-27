@@ -166,8 +166,8 @@ fn the_profile_of_cosmian_kms() {
     assert!(records[0].contains("kmipkit-probe-ab12cd34-1"));
 }
 
-/// A server that does what KMIP says needs nothing, and where it keeps no
-/// records nothing at all is left.
+/// A server that does what KMIP says needs nothing, and only the record that
+/// KMIP has it keep is left.
 #[test]
 fn a_server_that_follows_the_standard() {
     let (server, options, certificates) = started(&[Deviation::ReadableAttributes]);
@@ -192,9 +192,12 @@ fn a_server_that_follows_the_standard() {
         );
     }
     assert_eq!(*outcome(&probe, "text_reading"), Outcome::NotObserved);
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    assert!(matches!(
+        probe.objects[0].remains,
+        Remains::DestroyedRecord(_)
+    ));
     assert_eq!(server.state().live(), before);
-    assert_eq!(server.state().records(), [] as [String; 0]);
+    assert_eq!(server.state().records().len(), 1);
 }
 
 /// The settings a server needs, with their values.
@@ -554,11 +557,7 @@ fn a_run_told_wrong() {
 
 /// The deviations of a server whose *Locate* gives every object, and which
 /// has to be told to revoke before it destroys.
-const IGNORES_NAMES: [Deviation; 3] = [
-    Deviation::LocateIgnoresNames,
-    Deviation::ActiveKeys,
-    Deviation::KeepsRecords,
-];
+const IGNORES_NAMES: [Deviation; 2] = [Deviation::LocateIgnoresNames, Deviation::ActiveKeys];
 
 /// *Locate* gives every object of the server, whatever the name: none but
 /// the probe's is touched, by a run that ends, by one that is stopped, and
@@ -668,7 +667,9 @@ fn an_object_that_is_not_proved_to_be_of_the_probe() {
             deviations.push(Deviation::NamesRefused);
         }
         let (server, options, certificates) = started(&deviations);
-        server.create(&certificates, &vec![another; foreign]);
+        let names: Vec<String> = (0..foreign).map(|n| format!("{another} {n}")).collect();
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        server.create(&certificates, &names);
         let before = server.state().live();
         server.lose(Operation::Create, Fault::Drop);
         let probe = kmipkit_probe::run(&options);
@@ -703,6 +704,7 @@ fn an_object_that_is_not_proved_to_be_of_the_probe() {
 fn another_object_with_the_name_of_the_run() {
     for how in ["answered", "lost", "lost, one given"] {
         let (server, options, certificates) = started(Deviation::COSMIAN);
+        server.state().repeats_names = true;
         server.create(&certificates, &["kmipkit-probe-ab12cd34-1"]);
         let before = server.state().live();
         if how != "answered" {
@@ -841,7 +843,10 @@ fn a_stop_while_it_destroys() {
     waiting.join().unwrap();
     assert!(probe.stopped && probe.profile.is_none());
     assert_eq!(probe.exit, Exit::Failed);
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    assert!(matches!(
+        probe.objects[0].remains,
+        Remains::DestroyedRecord(_)
+    ));
     let operations = server.operations();
     let count = |operation| operations.iter().filter(|o| **o == operation).count();
     assert_eq!(
@@ -1505,8 +1510,8 @@ fn an_answer_about_another_object() {
             "{line}"
         );
     }
-    // It is gone because the server then says so, not for that answer.
-    assert_eq!(probe.objects[0].remains, Remains::Nothing);
+    // Nor is its state after: Get gives nothing, and that is what is said.
+    assert!(matches!(probe.objects[0].remains, Remains::Unusable(_)));
     assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
 

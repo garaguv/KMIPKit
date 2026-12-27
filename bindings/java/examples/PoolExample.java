@@ -35,6 +35,8 @@ public final class PoolExample {
     static void work(Pool pool, String key, int number) {
         Item parameters = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
+            .randomIv(true) // the server makes the IV
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .item();
         for (int message = 0; message < MESSAGES; message++) {

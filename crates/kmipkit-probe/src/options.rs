@@ -54,7 +54,7 @@ pub const FLAGS: &[Flag] = &[
     flag(
         "https-port",
         "PORT",
-        "The port of KMIP over HTTPS. Default: 9998.",
+        "The port of KMIP over HTTPS. Default: 5696.",
     ),
     flag(
         "https-path",
@@ -416,7 +416,7 @@ pub fn parse(
         })
     };
     options.tls_port = port("tls-port", 5696)?;
-    options.https_port = port("https-port", 9998)?;
+    options.https_port = port("https-port", 5696)?;
     if let Some(path) = option("https-path") {
         options.https_path = path;
     }

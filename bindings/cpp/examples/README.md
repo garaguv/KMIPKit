@@ -67,7 +67,7 @@ answers the calls that the library makes to OpenSSL.
 | `KMIP_PROFILE` | The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server | none (`profiles.cpp`: `Cosmian KMS 5.30.0`) |
 | `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` | For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON) | `KMIP_PORT`, TLS |
 | `KMIP_PROFILE_FILE` | For `profiles.cpp`: a profile to load first, from its file | none |
-| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `9998` |
+| `KMIP_HTTPS_PORT` | For `probe.cpp`: the HTTPS port of the server | `5696` (Cosmian KMS: `9998`) |
 | `KMIP_PROBE_VENDOR` | For `probe.cpp`: the table of vendor extensions to try (`cosmian`) | none |
 | `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` | For `probe.cpp`: what the server is, for the profile it writes | what the server says |
 | `KMIP_PROBE_READ_ONLY` | For `probe.cpp`: set to anything to send only requests that change nothing | off |

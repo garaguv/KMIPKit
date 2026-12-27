@@ -514,10 +514,11 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         doc: &[
-            "`algorithm` and `length` start the `common_attributes`, then `name=`",
-            "(Rust's `.name(text)`); `usage=(private, public)` is Rust's",
-            "`.usage(private, public)`: a *Cryptographic Usage Mask* first in the",
-            "`private_key_attributes` and one in the `public_key_attributes`.",
+            "`algorithm` and `length` start the `common_attributes`.",
+            "`name=(private, public)` and `usage=(private, public)` are Rust's",
+            "`.name(private, public)` and `.usage(private, public)`: a *Name* and a",
+            "*Cryptographic Usage Mask* first in the `private_key_attributes`, and",
+            "one of each in the `public_key_attributes`.",
         ],
         leading: &[
             Parameter {
@@ -532,7 +533,11 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
             },
         ],
         trailing: &[
-            NAME,
+            Parameter {
+                name: "name",
+                annotation: "tuple[str, str] | None",
+                default: "None",
+            },
             Parameter {
                 name: "usage",
                 annotation: "tuple[int, int] | None",
@@ -542,15 +547,15 @@ pub(crate) const SHORTCUTS: &[Shortcut] = &[
         fills: &[
             (
                 "common_attributes",
-                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name)",
+                "_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length)",
             ),
             (
                 "private_key_attributes",
-                "_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0))",
+                "_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0))",
             ),
             (
                 "public_key_attributes",
-                "_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1))",
+                "_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1))",
             ),
         ],
         ..plain(
