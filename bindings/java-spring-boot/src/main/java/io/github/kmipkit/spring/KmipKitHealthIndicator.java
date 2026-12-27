@@ -2,6 +2,8 @@ package io.github.kmipkit.spring;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.DiscoverVersionsRequest;
+import io.github.kmipkit.FipsState;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.ProtocolVersion;
 import java.time.Duration;
@@ -19,6 +21,8 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 public class KmipKitHealthIndicator implements HealthIndicator {
     private final Pool pool;
     private final Duration timeout;
+    /** What OpenSSL says of its FIPS module, which does not change while the program runs. */
+    private final FipsState fips = Kmip.fipsState();
     private CompletableFuture<String> running;
 
     /**
@@ -36,7 +40,8 @@ public class KmipKitHealthIndicator implements HealthIndicator {
     public Health health() {
         CompletableFuture<String> check = running();
         try {
-            return Health.up().withDetail("versions", check.get(timeout.toMillis(), TimeUnit.MILLISECONDS)).build();
+            return Health.up().withDetail("versions", check.get(timeout.toMillis(), TimeUnit.MILLISECONDS))
+                .withDetail("openssl", fips.openSslVersion()).withDetail("fips", fips.inUse()).build();
         } catch (TimeoutException failure) {
             return Health.down().withDetail("error", "no answer in " + timeout).build();
         } catch (ExecutionException failure) {

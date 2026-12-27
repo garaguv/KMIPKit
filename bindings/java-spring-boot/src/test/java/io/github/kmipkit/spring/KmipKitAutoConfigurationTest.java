@@ -3,12 +3,17 @@ package io.github.kmipkit.spring;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsParameters;
+import com.sun.net.httpserver.HttpsServer;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.DiscoverVersionsRequest;
 import io.github.kmipkit.Envelope;
+import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.agility.Guard;
@@ -24,10 +29,21 @@ import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 import io.opentelemetry.sdk.metrics.data.MetricData;
 import io.opentelemetry.sdk.testing.exporter.InMemoryMetricReader;
+import java.io.InputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.KeyStore;
+import java.security.cert.CertificateFactory;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.TrustManagerFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -85,6 +101,8 @@ class KmipKitAutoConfigurationTest {
         runner().withPropertyValues("kmipkit.username=someone", "kmipkit.password=very-secret").run(context -> {
             Health health = context.getBean(KmipKitHealthIndicator.class).health();
             assertThat(health.getStatus()).isEqualTo(Status.UP);
+            assertThat(health.getDetails()).containsEntry("fips", Kmip.fipsState().inUse())
+                .containsEntry("openssl", Kmip.openSslVersion());
         });
         // Down: nothing listens there; and the password is nowhere.
         runner().withPropertyValues("kmipkit.port=1", "kmipkit.password=very-secret", "kmipkit.username=someone")
@@ -151,6 +169,100 @@ class KmipKitAutoConfigurationTest {
             assertThat(context).hasNotFailed());
     }
 
+    /** Each setting of TLS as what the connection is: the server has a key of a curve and TLS 1.3 alone. */
+    @Test
+    void theSettingsOfTlsReachTheConnection() {
+        runner().withPropertyValues("kmipkit.minimum-tls-version=1.3", "kmipkit.cipher-suites=TLS_AES_128_GCM_SHA256",
+                "kmipkit.groups=secp384r1", "kmipkit.signature-algorithms=ecdsa_secp256r1_sha256",
+                "kmipkit.crl-file=" + TestServer.get().file("ca.crl"))
+            .run(context -> {
+                try (Client client = context.getBean(Pool.class).get()) {
+                    assertThat(client.tlsDetails().orElseThrow().cipherSuite()).contains("TLS_AES_128_GCM_SHA256");
+                    assertThat(client.tlsDetails().orElseThrow().group()).contains("secp384r1");
+                }
+            });
+        for (String refused : new String[] {"signature-algorithms=rsa_pss_rsae_sha256", "maximum-tls-version=1.2",
+                "crl-file=" + TestServer.get().file("revoked.crl"), "cipher-list=NO-SUCH-NAME"}) {
+            runner().withPropertyValues("kmipkit." + refused).run(context ->
+                assertThatThrownBy(context.getBean(Pool.class)::get).as(refused).isInstanceOf(KmipException.class));
+        }
+        for (String wrong : new String[] {"minimum-tls-version=1.1", "maximum-tls-version=TLS1.3", "crl-file=no-such.crl"}) {
+            runner().withPropertyValues("kmipkit." + wrong).run(context ->
+                assertThat(context).getFailure().hasStackTraceContaining("kmipkit." + wrong.replace("=", ": ")));
+        }
+    }
+
+    /** An encrypted key and an archive, and what a server receives over HTTPS: the path and the device. */
+    @Test
+    void theRestOfTheConnectionReachesTheServer() throws Exception {
+        TestServer server = TestServer.get();
+        String phrase = "kmipkit test passphrase";
+        runner().withPropertyValues("kmipkit.key=" + server.file("client-encrypted.key"), "kmipkit.key-passphrase=" + phrase,
+                "kmipkit.connection=per-request", "kmipkit.pool.size=1", "kmipkit.pool.wait=50ms").run(context -> {
+                    Pool pool = context.getBean(Pool.class);
+                    try (Client client = pool.get()) {
+                        client.discoverVersions(new DiscoverVersionsRequest());
+                        assertThatThrownBy(pool::get).isInstanceOfSatisfying(KmipException.class,
+                            failure -> assertThat(failure.kind()).isEqualTo(ErrorKind.POOL_TIMEOUT));
+                    }
+                });
+        KeyStore archive = KeyStore.getInstance("PKCS12");
+        try (InputStream file = Files.newInputStream(server.file("server.p12"))) {
+            archive.load(file, phrase.toCharArray());
+        }
+        KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+        keys.init(archive, phrase.toCharArray());
+        TrustManagerFactory trusted = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        KeyStore authorities = KeyStore.getInstance(KeyStore.getDefaultType());
+        authorities.load(null, null);
+        try (InputStream file = Files.newInputStream(server.file("ca.pem"))) {
+            authorities.setCertificateEntry("ca", CertificateFactory.getInstance("X.509").generateCertificate(file));
+        }
+        trusted.init(authorities);
+        SSLContext tls = SSLContext.getInstance("TLS");
+        tls.init(keys.getKeyManagers(), trusted.getTrustManagers(), null);
+        HttpsServer https = HttpsServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        https.setHttpsConfigurator(new HttpsConfigurator(tls) {
+            @Override
+            public void configure(HttpsParameters parameters) {
+                SSLParameters wanted = tls.getDefaultSSLParameters();
+                wanted.setNeedClientAuth(true);
+                parameters.setSSLParameters(wanted);
+            }
+        });
+        CompletableFuture<String> received = new CompletableFuture<>();
+        https.createContext("/", exchange -> {
+            received.complete(exchange.getRequestURI() + " " + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            exchange.sendResponseHeaders(418, -1);
+            exchange.close();
+        });
+        https.start();
+        try {
+            new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(KmipKitAutoConfiguration.class)).withPropertyValues(
+                "kmipkit.host=localhost", "kmipkit.port=" + https.getAddress().getPort(), "kmipkit.ca=" + server.file("ca.pem"),
+                "kmipkit.pkcs12=" + server.file("server.p12"), "kmipkit.pkcs12-password=" + phrase,
+                "kmipkit.transport=json-https", "kmipkit.kmip-version=2.1", "kmipkit.https-path=/kms", "kmipkit.exchange-timeout=20s",
+                "kmipkit.device-serial-number=serial-1", "kmipkit.device-password=hunter2", "kmipkit.device-identifier=device-1",
+                "kmipkit.network-identifier=network-1", "kmipkit.machine-identifier=machine-1", "kmipkit.media-identifier=media-1")
+                .run(context -> {
+                    try (Client client = context.getBean(Pool.class).get()) {
+                        assertThatThrownBy(() -> client.discoverVersions(new DiscoverVersionsRequest()))
+                            .isInstanceOf(KmipException.class).hasMessageNotContaining("hunter2");
+                    }
+                });
+            assertThat(received.get(20, TimeUnit.SECONDS)).startsWith("/kms ")
+                .contains("serial-1", "hunter2", "device-1", "network-1", "machine-1", "media-1");
+        } finally {
+            https.stop(0);
+        }
+        for (String wrong : new String[] {"key-passphrase=x", "pkcs12-password=x", "pkcs12=no-such.p12", "https-path=/kms",
+                "timeout=0s", "connect-timeout=0s", "exchange-timeout=0s", "connection=none", "device-password=x"}) {
+            new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(KmipKitAutoConfiguration.class))
+                .withPropertyValues("kmipkit.host=localhost", "kmipkit." + wrong).run(context ->
+                    assertThat(context).getFailure().hasStackTraceContaining("kmipkit." + wrong.substring(0, wrong.indexOf('=')) + ": "));
+        }
+    }
+
     @Test
     void theEnvelope() {
         String[] key = new String[1];
@@ -161,8 +273,18 @@ class KmipKitAutoConfigurationTest {
             try (Client client = spring.getBean(Pool.class).get()) {
                 byte[] sealed = envelope.seal(client, "hello".getBytes(StandardCharsets.UTF_8), context);
                 assertThat(new String(envelope.open(client, sealed, context), StandardCharsets.UTF_8)).isEqualTo("hello");
+                assertThat(sealed[5]).isEqualTo((byte) 1);
             }
         });
+        ApplicationContextRunner second = runner().withPropertyValues("kmipkit.envelope.key=" + key[0]);
+        second.withPropertyValues("kmipkit.envelope.suite=2").run(spring -> {
+            try (Client client = spring.getBean(Pool.class).get()) {
+                byte[] sealed = spring.getBean(Envelope.class).seal(client, new byte[1], context);
+                assertThat(sealed[5]).isEqualTo((byte) 2);
+            }
+        });
+        second.withPropertyValues("kmipkit.envelope.suite=3").run(spring ->
+            assertThat(spring).getFailure().hasStackTraceContaining("kmipkit.envelope.suite: 3"));
     }
 
     /** Whether a request for a DES key is refused by the policy no-des. */

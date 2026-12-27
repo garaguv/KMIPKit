@@ -37,6 +37,11 @@ final class TestServer {
         this.out = out;
     }
 
+    /** A file the server wrote: a certificate, a key or a revocation list. */
+    Path file(String name) {
+        return directory.resolve(name);
+    }
+
     /** The port of the server whose key pairs and signatures are real. */
     int signingPort() throws IOException {
         return Integer.parseInt(say("signing").split(" ")[1]);
