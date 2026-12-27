@@ -45,7 +45,7 @@ type transport int
 
 const (
 	transportTTLVTLS   transport = iota // TTLV straight over TLS (--tls-port, 5696)
-	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 9998)
+	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 5696)
 	transportJSONHTTPS                  // JSON in HTTPS requests
 	transportXMLHTTPS                   // XML in HTTPS requests
 	transportCount
@@ -108,7 +108,7 @@ func (t transport) address() string {
 	if t == transportTTLVTLS {
 		return fmt.Sprintf("port %d", portOption("tls-port", 5696))
 	}
-	return fmt.Sprintf("port %d, path `%s`", portOption("https-port", 9998), httpsPath())
+	return fmt.Sprintf("port %d, path `%s`", portOption("https-port", 5696), httpsPath())
 }
 
 // way is how the library behaves in a check. Every check is tried the
@@ -197,7 +197,7 @@ func connect(t transport, version kmipkit.Version, w way, r reach) (*kmipkit.Cli
 	if t == transportTTLVTLS {
 		options.Port = portOption("tls-port", 5696)
 	} else {
-		options.Port = portOption("https-port", 9998)
+		options.Port = portOption("https-port", 5696)
 		options.HTTPS = true
 		options.HTTPSPath = httpsPath()
 	}

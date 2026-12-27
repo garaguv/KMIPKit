@@ -97,7 +97,7 @@ const char *https_path(void)
 uint16_t transport_port(transport t)
 {
     return t == TRANSPORT_TTLV_TLS ? port_option("tls-port", 5696)
-                                   : port_option("https-port", 9998);
+                                   : port_option("https-port", 5696);
 }
 
 char *transport_address(transport t)
