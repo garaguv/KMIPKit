@@ -49,7 +49,7 @@ std::exception_ptr make_error_ptr(kmip_status status, const kmip_error* err);
 /// Builds an error of the binding itself, of the class of its kind.
 std::exception_ptr binding_error(ErrorKind kind, const std::string& message, std::string hint = {});
 
-/// The `TimeoutError` of a request whose `std::stop_token` was stopped before it was sent.
+/// The `CancelledError` of a request whose `std::stop_token` was stopped before it was sent.
 std::exception_ptr cancelled_error();
 
 // ---- C -> C++ value conversions ----

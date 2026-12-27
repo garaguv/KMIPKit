@@ -92,6 +92,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The option of CMake that downloads the C library looks for it in the release of KMIPKit that
   has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- Breaking: `certificate_pem`, `key_pem`, `pkcs12` and `ca_pem` of `CentralOptions` are
+  `std::optional`, and empty bytes are an error of `CentralServer::start`: they were one
+  not set. `CancelledError` of the core, which a task that is stopped throws, is not a
+  `TimeoutError`.
 
 ## [1.3.0] - 2026-12-24
 

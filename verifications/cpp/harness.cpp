@@ -79,7 +79,7 @@ ClientOptions client_options(transport t, std::uint32_t version, way w, const re
     }
     options.connection = static_cast<ConnectionMode>(connection_option());
     if (version != 0) {
-        options.versions = {static_cast<Version>(version)};
+        options.version = static_cast<Version>(version);
     }
     options.https = t != TRANSPORT_TTLV_TLS;
     if (options.https) {

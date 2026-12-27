@@ -562,7 +562,7 @@ void a_stop_does_not_lose_the_new_key() {
     const auto cancelled = [](auto future) {
         try {
             (void)future.get();
-        } catch (const TimeoutError& why) {
+        } catch (const CancelledError& why) {
             KMIP_CHECK(why.nothing_was_sent());
             return;
         }

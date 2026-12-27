@@ -576,7 +576,7 @@ void a_central_server_takes_its_certificate_from_memory() {
     pem.key_pem = {};
     KMIP_CHECK(refused(pem));
     KMIP_CHECK(refused(defaults));
-    archive.ca_pem.clear();
+    archive.ca_pem.reset();
     KMIP_CHECK(refused(archive));
     archive.ca_pem = defaults.ca_pem;
     archive.pkcs12_password = Secret("wrong");
@@ -762,9 +762,9 @@ void an_answer_that_cannot_be_read_is_an_error() {
         }
         throw kmipkit::test::AssertionFailed("a key was made");
     };
-    auto client = Client::over(std::make_unique<Answering>(payload));
+    auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key(client, "payments-dek", "cpp-untyped"); });
-    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key_async(pool, "payments-dek", "cpp-untyped").get(); });
 }
 
@@ -776,11 +776,11 @@ void a_key_without_an_identifier_is_an_error() {
           Item::text(Tag::UniqueIdentifier, "")}) {
         const std::vector<Item> payload{
             Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey), id};
-        auto client = Client::over(std::make_unique<Answering>(payload));
+        auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key(client, "payments-dek", "cpp-unnamed");
         });
-        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key_async(pool, "payments-dek", "cpp-unnamed").get();
         });
@@ -1296,7 +1296,7 @@ void a_policy_kept_in_a_kms() {
     https.key_pem = Secret(pem("client.key"));
     https.username = "alice";
     https.password = Secret("secret");
-    https.versions = {Version::V2_1};
+    https.version = Version::V2_1;
     https.credentials = {Item::structure(
         Tag::Credential,
         {Item::enumeration(

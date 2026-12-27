@@ -118,7 +118,7 @@ std::optional<kmipkit::GetResponse> find(kmipkit::Client& client, const std::str
 
 The error of a request is thrown by the `get()` of its future, not by the call that
 made it. So is the `ClosedError` of a request to a closed pool, and the
-`TimeoutError` of a stopped `std::stop_token`.
+`CancelledError` of a stopped `std::stop_token`.
 
 ## What is not an error
 

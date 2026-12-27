@@ -235,7 +235,7 @@ void a_name_has_no_zero_character() {
 /// A server of KMIP 3.0 that names what it finds by reference wants it back so.
 void a_reference_stays_one() {
     ClientOptions references = options(another_port("references"), {});
-    references.versions = {Version::V3_0};
+    references.version = Version::V3_0;
     auto client = Client::connect(references);
     const Guard guard(
         Policy::from_yaml(
