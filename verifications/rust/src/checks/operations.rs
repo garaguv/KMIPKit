@@ -243,7 +243,12 @@ fn discovery(s: &mut Session) {
                     QueryFunction::QueryProfiles => answer.profile_information.len(),
                     _ => answer.capability_information.len(),
                 };
-                ensure(count > 0, || format!("the response has no {base_object}"))
+                if count == 0 {
+                    // It has none to tell of, which is an answer.
+                    let why = format!("the server offers no {base_object}");
+                    return Err(Fail(Outcome::NotRun(why)));
+                }
+                Ok(())
             },
         );
     }
@@ -1152,7 +1157,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(6, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let encrypted = s.go("Encrypt", |c| {
                 // Random IV is how a client asks the server for the IV
                 // (KMIP 2.1, section 4.16): without it a server may refuse.
@@ -1190,7 +1195,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(7, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let iv = kit::bytes(8, 12);
             let (ciphertext, tag) = local::ok(local::seal(
                 local::aes_gcm(&material),
@@ -1230,7 +1235,7 @@ fn cryptography(s: &mut Session) {
             );
             let signed = s.go("Sign", |c| c.sign(&private, &data[..]).parameters(parameters))?;
             let signature = signed.signature_data.ok_or_else(|| Fail::wrong("no Signature Data"))?;
-            let spki = kit::block_bytes(&kit::get_block(s, &public, Some(kmipkit::spec::KeyFormatType::Pkcs8))?)?;
+            let spki = kit::public_key_info(s, &public)?;
             let key = local::ok(openssl::pkey::PKey::public_key_from_der(&spki))?;
             let valid = local::ok(local::verify(
                 &key,

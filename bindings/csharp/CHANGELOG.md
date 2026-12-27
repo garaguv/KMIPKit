@@ -90,6 +90,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- The example `ConfigSecretExample`: a function to copy that reads a password of the
+  program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
+  ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).

@@ -15,6 +15,7 @@ spring:
 |---|---|---|
 | Spring Boot | `${kmip@name=...}` in any setting | [Spring Boot](java/spring-boot.md#secrets-from-the-kms) |
 | ASP.NET Core, or any .NET host | `builder.Configuration.AddKmipSecrets(...)` | [ASP.NET Core](csharp/aspnetcore.md#secrets-from-the-kms) |
+| Any other program in C# | A function of a few lines, to copy | [C#](csharp/keys.md#a-secret-for-the-programs-settings) |
 | Python | A function of a few lines, to copy | [Python](python/keys.md#a-secret-for-the-programs-settings) |
 | Go | A function of a few lines, to copy | [Go](go/keys.md#a-secret-for-the-programs-settings) |
 | Node.js | A function of a few lines, to copy | [Node.js](node/keys.md#a-secret-for-the-programs-settings) |

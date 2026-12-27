@@ -186,7 +186,7 @@ in the current directory. The options, which `--help` lists:
 | `--host HOST` | The server. The only one required. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`. |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*. |
-| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
+| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--ipv6-host ADDRESS` | An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried. |
 | `--connection MODE` | `persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer). |

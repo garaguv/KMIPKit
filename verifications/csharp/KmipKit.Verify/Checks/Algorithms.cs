@@ -151,13 +151,28 @@ public static class Algorithms
     /// How the SubjectPublicKeyInfo of an algorithm of FIPS 203, 204 or 205
     /// starts, up to the key, with the object identifier NIST gives it.
     /// </summary>
-    private static byte[] SpkiStart(uint algorithm) => Convert.FromHexString(algorithm switch
+    internal static byte[] SpkiStart(uint algorithm) => Convert.FromHexString(algorithm switch
     {
+        CryptographicAlgorithm.MlKem512 => "30820332300B06096086480165030404010382032100",
         CryptographicAlgorithm.MlKem768 => "308204B2300B0609608648016503040402038204A100",
+        CryptographicAlgorithm.MlKem1024 => "30820632300B06096086480165030404030382062100",
+        CryptographicAlgorithm.MlDsa44 => "30820532300B06096086480165030403110382052100",
         CryptographicAlgorithm.MlDsa65 => "308207B2300B0609608648016503040312038207A100",
+        CryptographicAlgorithm.MlDsa87 => "30820A32300B060960864801650304031303820A2100",
         CryptographicAlgorithm.SlhDsaSha2_128s => "3030300B0609608648016503040314032100",
         _ => throw new InvalidOperationException($"no SubjectPublicKeyInfo of algorithm {algorithm}"),
     });
+
+    /// <summary>
+    /// The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how
+    /// many there are.
+    /// </summary>
+    internal static byte[] PublicKeyInfo(byte[] raw)
+    {
+        KeyPairCase known = Array.Find(KeyPairCases, one => one.Kind == PairKind.Spki && one.Expected == raw.Length)
+            ?? throw Fail.Wrong($"the public key came as {raw.Length} bytes, of no known algorithm");
+        return [.. SpkiStart(known.Algorithm), .. raw];
+    }
 
     private const int EvpPkeyRsa = 6;
     private const int EvpPkeyDh = 28;
@@ -317,10 +332,18 @@ public static class Algorithms
             PairKind.Other, EvpPkeyEd448),
         new KeyPairCase("DSA-2048", "DSA", CryptographicAlgorithm.Dsa, false, 2048, 0, PairKind.Dsa, 2048),
         new KeyPairCase("DH-2048", "DH", CryptographicAlgorithm.Dh, false, 2048, 0, PairKind.Dh, 2048),
+        new KeyPairCase("ML-KEM-512", "by name", CryptographicAlgorithm.MlKem512, false, 0, 0, PairKind.Spki, 800),
+        new KeyPairCase("ML-KEM-512", ByValue, CryptographicAlgorithm.MlKem512, true, 0, 0, PairKind.Spki, 800),
         new KeyPairCase("ML-KEM-768", "by name", CryptographicAlgorithm.MlKem768, false, 0, 0, PairKind.Spki, 1184),
         new KeyPairCase("ML-KEM-768", ByValue, CryptographicAlgorithm.MlKem768, true, 0, 0, PairKind.Spki, 1184),
+        new KeyPairCase("ML-KEM-1024", "by name", CryptographicAlgorithm.MlKem1024, false, 0, 0, PairKind.Spki, 1568),
+        new KeyPairCase("ML-KEM-1024", ByValue, CryptographicAlgorithm.MlKem1024, true, 0, 0, PairKind.Spki, 1568),
+        new KeyPairCase("ML-DSA-44", "by name", CryptographicAlgorithm.MlDsa44, false, 0, 0, PairKind.Spki, 1312),
+        new KeyPairCase("ML-DSA-44", ByValue, CryptographicAlgorithm.MlDsa44, true, 0, 0, PairKind.Spki, 1312),
         new KeyPairCase("ML-DSA-65", "by name", CryptographicAlgorithm.MlDsa65, false, 0, 0, PairKind.Spki, 1952),
         new KeyPairCase("ML-DSA-65", ByValue, CryptographicAlgorithm.MlDsa65, true, 0, 0, PairKind.Spki, 1952),
+        new KeyPairCase("ML-DSA-87", "by name", CryptographicAlgorithm.MlDsa87, false, 0, 0, PairKind.Spki, 2592),
+        new KeyPairCase("ML-DSA-87", ByValue, CryptographicAlgorithm.MlDsa87, true, 0, 0, PairKind.Spki, 2592),
         new KeyPairCase("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SlhDsaSha2_128s, false, 0, 0,
             PairKind.Spki, 32),
         new KeyPairCase("SLH-DSA-SHA2-128s", ByValue, CryptographicAlgorithm.SlhDsaSha2_128s, true, 0, 0,
@@ -338,7 +361,8 @@ public static class Algorithms
             privateUsage = CryptographicUsageMask.KeyAgreement;
             publicUsage = CryptographicUsageMask.KeyAgreement;
         }
-        else if (pair.Algorithm == CryptographicAlgorithm.MlKem768)
+        else if (pair.Algorithm is CryptographicAlgorithm.MlKem512 or CryptographicAlgorithm.MlKem768
+            or CryptographicAlgorithm.MlKem1024)
         {
             privateUsage = Versions.KemPrivateUsage;
             publicUsage = Versions.KemPublicUsage;
@@ -348,7 +372,7 @@ public static class Algorithms
             : Kit.CreateKeyPair(s, pair.Algorithm, pair.Bits, pair.Curve, privateUsage, publicUsage);
         Operations.ExpectLink(s, created.PrivateId, LinkType.PublicKeyLink, created.PublicId);
         Operations.ExpectLink(s, created.PublicId, LinkType.PrivateKeyLink, created.PrivateId);
-        byte[] der = Kit.BlockBytes(Kit.GetBlock(s, created.PublicId, KeyFormatType.Pkcs8));
+        byte[] der = Kit.PublicKeyInfo(s, created.PublicId);
         if (pair.Kind == PairKind.Spki)
         {
             byte[] start = SpkiStart(pair.Algorithm);
@@ -597,6 +621,36 @@ public static class Algorithms
                 .Append(" bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext");
             s.Check(Area.Encryption, c.Row, c.Variant, sent.ToString(), x => SymmetricCipher(x, c));
         }
+        // What a server does then says something of it, and is no failure.
+        s.Check(Area.Encryption, "AES-GCM", "AES-256, without Tag Length",
+            "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is "
+                + "refused, or the tag is the one OpenSSL computes",
+            WithoutTagLength);
+    }
+
+    private static void WithoutTagLength(Session s)
+    {
+        byte[] material = Kit.Bytes(50, 32);
+        string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
+        byte[] plaintext = Kit.Bytes(51, 45);
+        byte[] iv = Kit.Bytes(52, 12);
+        EncryptResponse encrypted;
+        try
+        {
+            encrypted = s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id).WithData(plaintext)
+                .WithCryptographicParameters(new Kit.Parameters().Mode(BlockCipherMode.Gcm)
+                    .Algorithm(CryptographicAlgorithm.Aes).ToItem())
+                .WithIvCounterNonce(iv));
+        }
+        catch (Fail f) when (f.WasRefused)
+        {
+            s.Note($"refused with {f.RefusalReason}: KMIP 2.1 (4.16) says that it SHALL be provided");
+            return;
+        }
+        byte[] expected = Local.Seal(Local.Ciphers.Aes256Gcm, material, iv, NoBytes, plaintext).Tag;
+        byte[] tag = encrypted.AuthenticatedEncryptionTag ?? NoBytes;
+        s.Note($"the server takes it, with a tag of {tag.Length} bytes");
+        Session.Ensure(tag.Length >= 4 && expected.AsSpan().StartsWith(tag), "the tag is not the one OpenSSL computes");
     }
 
     private static void RoundTrip(Session s, string encryptionKey, string decryptionKey, Item? parameters)
@@ -637,37 +691,49 @@ public static class Algorithms
         Session.Ensure(decrypted.Data is not null && Same(decrypted.Data, plaintext), "Decrypt returned other data");
     }
 
-    private static Item Oaep(uint hash, bool mgf1)
-    {
-        Kit.Parameters parameters = new Kit.Parameters().Padding(PaddingMethod.Oaep).Hash(hash)
-            .Algorithm(CryptographicAlgorithm.Rsa);
-        if (mgf1)
-        {
-            parameters.MaskGenerator(MaskGenerator.Mgf1).MaskGeneratorHash(hash);
-        }
-        return parameters.ToItem();
-    }
-
     private static Item RsaPadded(uint padding, uint hash) =>
         Kit.Padded(CryptographicAlgorithm.Rsa, padding, hash);
 
     private sealed record RsaEncryption(string Row, string Variant, Item Parameters, uint Hash);
 
     private static readonly RsaEncryption[] RsaEncryptionCases = [
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", Oaep(HashingAlgorithm.Sha1, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-1", RsaPadded(PaddingMethod.Oaep, HashingAlgorithm.Sha1),
             HashingAlgorithm.Sha1),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", Oaep(HashingAlgorithm.Sha256, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", RsaPadded(PaddingMethod.Oaep, HashingAlgorithm.Sha256),
             HashingAlgorithm.Sha256),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", Oaep(HashingAlgorithm.Sha384, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", RsaPadded(PaddingMethod.Oaep, HashingAlgorithm.Sha384),
             HashingAlgorithm.Sha384),
-        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", Oaep(HashingAlgorithm.Sha512, false),
+        new RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", RsaPadded(PaddingMethod.Oaep, HashingAlgorithm.Sha512),
             HashingAlgorithm.Sha512),
-        new RsaEncryption("RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-            Oaep(HashingAlgorithm.Sha256, true), HashingAlgorithm.Sha256),
         new RsaEncryption("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", RsaPadded(PaddingMethod.Pkcs1V1_5, 0), 0),
     ];
 
-    private static void RsaEncryptBothWays(Session s, RsaEncryption scheme)
+    /// <summary>The Cryptographic Parameters of a padding with SHA-256 and nothing of its mask.</summary>
+    private static Item Maskless(uint padding) => new Kit.Parameters().Padding(padding).Hash(HashingAlgorithm.Sha256)
+        .Algorithm(CryptographicAlgorithm.Rsa).ToItem();
+
+    /// <summary>
+    /// A check whose request leaves out the Mask Generator Hashing Algorithm, with SHA-256 for
+    /// the message. The standard says two things of it: SHA-1 (KMIP 2.1, 4.16), and SHA-256 in
+    /// the test case CS-AC-M-2. Either is right, and a note says which it is.
+    /// </summary>
+    private static void WithEitherMask(Session s, Action<uint> body)
+    {
+        uint hash = HashingAlgorithm.Sha1;
+        try
+        {
+            body(hash);
+        }
+        catch (Fail f) when (f.Outcome.Kind == Outcome.OutcomeKind.Wrong)
+        {
+            hash = HashingAlgorithm.Sha256;
+            body(hash);
+        }
+        s.Note("without a Mask Generator Hashing Algorithm this server takes " + Value(Tag.HashingAlgorithm, hash));
+    }
+
+    /// <summary>RSA between the server and OpenSSL, in the two directions; <paramref name="mask"/>: the hash of the mask (0: that of the message).</summary>
+    private static void RsaEncryptBothWays(Session s, RsaEncryption scheme, uint mask = 0)
     {
         Kit.Pair pair = Objects.RegisterRsa(s);
         byte[] plaintext = Kit.Bytes(54, 32);
@@ -680,7 +746,7 @@ public static class Algorithms
         byte[]? opened;
         try
         {
-            opened = Local.RsaDecrypt(Local.Rsa().Private, scheme.Hash, encrypted.Data);
+            opened = Local.RsaDecrypt(Local.Rsa().Private, scheme.Hash, encrypted.Data, mask);
         }
         catch (Fail)
         {
@@ -688,7 +754,7 @@ public static class Algorithms
         }
         Session.Ensure(opened is not null && Same(opened, plaintext),
             "OpenSSL cannot decrypt what the server encrypted with these parameters");
-        byte[] ciphertext = Local.RsaEncrypt(Local.Rsa().Public, scheme.Hash, plaintext);
+        byte[] ciphertext = Local.RsaEncrypt(Local.Rsa().Public, scheme.Hash, plaintext, mask);
         DecryptResponse decrypted = s.Go("Decrypt", new DecryptRequest().WithUniqueIdentifier(pair.PrivateId)
             .WithCryptographicParameters(scheme.Parameters).WithData(ciphertext));
         Session.Ensure(decrypted.Data is not null && Same(decrypted.Data, plaintext), "Decrypt returned other data");
@@ -728,6 +794,10 @@ public static class Algorithms
                     + "encrypt with OpenSSL and Decrypt with the private key",
                 x => RsaEncryptBothWays(x, sc));
         }
+        s.Check(Area.Encryption, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+            "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+            x => WithEitherMask(x, mask => RsaEncryptBothWays(x,
+                new RsaEncryption("", "", Maskless(PaddingMethod.Oaep), HashingAlgorithm.Sha256), mask)));
 
         // KMIP has no hybrid encryption with an RSA key: the scheme is one
         // Cosmian KMS adds, tried only against it (--vendor cosmian).
@@ -755,11 +825,12 @@ public static class Algorithms
 
     // ---- Sign and Signature Verify
 
-    private static bool Verifies(Local.LocalPublicKey key, uint hash, Local.RsaScheme? scheme, byte[] data, byte[] signature)
+    private static bool Verifies(Local.LocalPublicKey key, uint hash, Local.RsaScheme? scheme, byte[] data,
+        byte[] signature, uint mask = 0)
     {
         try
         {
-            return Local.Verify(key, hash, scheme, data, signature);
+            return Local.Verify(key, hash, scheme, data, signature, mask);
         }
         catch (Fail)
         {
@@ -768,9 +839,9 @@ public static class Algorithms
     }
 
     private static bool VerifyHere(Session s, Local.LocalPublicKey key, uint hash, Local.RsaScheme? scheme, byte[] data,
-        byte[] signature)
+        byte[] signature, uint mask = 0)
     {
-        if (Verifies(key, hash, scheme, data, signature))
+        if (Verifies(key, hash, scheme, data, signature, mask))
         {
             return true;
         }
@@ -838,18 +909,19 @@ public static class Algorithms
         return signature;
     }
 
+    /// <summary><paramref name="mask"/>: the hash of the mask of PSS (0: that of the message).</summary>
     private static void SignBothWays(Session s, Kit.Pair pair, Local.LocalKeyPair key, Item parameters, uint hash,
-        Local.RsaScheme? scheme)
+        Local.RsaScheme? scheme, uint mask = 0)
     {
         byte[] data = Kit.Text("the message both ends sign");
         byte[] signed = Sign(s, pair.PrivateId, parameters, new SignRequest().WithData(data));
-        if (!VerifyHere(s, key.Public, hash, scheme, data, signed))
+        if (!VerifyHere(s, key.Public, hash, scheme, data, signed, mask))
         {
             throw Fail.Wrong("OpenSSL does not accept the server's signature for these parameters; "
                 + WhatItIs(key.Public, data, signed));
         }
 
-        byte[] signature = Local.Sign(key.Private, hash, scheme, data);
+        byte[] signature = Local.Sign(key.Private, hash, scheme, data, mask);
         uint indicator = SignatureVerify(s, "Signature Verify", pair.PublicId, parameters, data, signature);
         Session.Ensure(indicator == ValidityIndicator.Valid,
             () => $"a signature made by OpenSSL gives {ValidityText(indicator)}");
@@ -857,14 +929,14 @@ public static class Algorithms
             Kit.Text("another message"), signature), "a signature of other data");
     }
 
-    private static void ServerSignature(Session s, Kit.Pair pair, Item? parameters, bool here)
+    internal static void ServerSignature(Session s, Kit.Pair pair, Item? parameters, bool here)
     {
         byte[] data = Kit.Text("the message the server signs");
         byte[] signature = Sign(s, pair.PrivateId, parameters, new SignRequest().WithData(data));
         s.Note($"a signature of {signature.Length} bytes");
         if (here)
         {
-            byte[] spki = Kit.BlockBytes(Kit.GetBlock(s, pair.PublicId, KeyFormatType.Pkcs8));
+            byte[] spki = Kit.PublicKeyInfo(s, pair.PublicId);
             Local.LocalPublicKey key = Local.PublicKeyFromDer(spki);
             Session.Ensure(Local.Verify(key, 0, null, data, signature),
                 "OpenSSL does not accept the server's signature");
@@ -911,7 +983,8 @@ public static class Algorithms
         new SignatureCase("RSASSA-PSS, SHA-256", PssAndHash, null,
             RsaPadded(PaddingMethod.Pss, HashingAlgorithm.Sha256), HashingAlgorithm.Sha256, Local.RsaScheme.Pss),
         new SignatureCase("RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", null,
-            new Kit.Parameters().Hash(HashingAlgorithm.Sha256).Signature(DigitalSignatureAlgorithm.RsassaPss).ToItem(),
+            new Kit.Parameters().Hash(HashingAlgorithm.Sha256).Signature(DigitalSignatureAlgorithm.RsassaPss)
+                .MaskGenerator(MaskGenerator.Mgf1).MaskGeneratorHash(HashingAlgorithm.Sha256).ToItem(),
             HashingAlgorithm.Sha256, Local.RsaScheme.Pss),
         new SignatureCase("RSASSA-PSS, SHA-384", PssAndHash, null,
             RsaPadded(PaddingMethod.Pss, HashingAlgorithm.Sha384), HashingAlgorithm.Sha384, Local.RsaScheme.Pss),
@@ -1030,6 +1103,10 @@ public static class Algorithms
                     + "Signature Verify; Signature Verify of other data",
                 x => SignWithLocalKey(x, w));
         }
+        s.Check(Area.Signature, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+            "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+            x => WithEitherMask(x, mask => SignBothWays(x, Objects.RegisterRsa(x), Local.Rsa(),
+                Maskless(PaddingMethod.Pss), HashingAlgorithm.Sha256, Local.RsaScheme.Pss, mask)));
         foreach (SignatureCase wanted in EcSignatures)
         {
             SignatureCase w = wanted;
@@ -1066,15 +1143,17 @@ public static class Algorithms
                 + "verify with OpenSSL over the message; Signature Verify (Digested Data)",
             DigestedEc);
 
-        ServerSigner[] mlDsa = [
+        ServerSigner[] postQuantum = [
             new ServerSigner("ML-DSA-65", "by name", CryptographicAlgorithm.MlDsa65, 0, false, false),
             new ServerSigner("ML-DSA-65", ByValue, CryptographicAlgorithm.MlDsa65, 0, false, true),
+            new ServerSigner("SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm.SlhDsaSha2_128s, 0, false, false),
+            new ServerSigner("SLH-DSA-SHA2-128s", ByValue, CryptographicAlgorithm.SlhDsaSha2_128s, 0, false, true),
         ];
-        foreach (ServerSigner signer in mlDsa)
+        foreach (ServerSigner signer in postQuantum)
         {
             ServerSigner sg = signer;
             s.Check(Area.Signature, sg.Row, sg.Variant,
-                "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; Signature Verify "
+                $"Create Key Pair ({sg.Row}); Activate; Sign with no Cryptographic Parameters; Signature Verify "
                     + "(valid, then other data)",
                 x => SignWithServerKey(x, sg));
         }
@@ -1088,7 +1167,7 @@ public static class Algorithms
         foreach (JwsSigner signer in jws)
         {
             JwsSigner sg = signer;
-            s.Check(Area.Signature, sg.Row, "a pair the server generates",
+            s.Check(Area.Tokens, sg.Row, "a pair the server generates",
                 "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md gives); "
                     + "verify with OpenSSL the signature as JWS writes it",
                 x => SignToken(x, sg));
@@ -1574,7 +1653,7 @@ public static class Algorithms
     {
         uint mode = scheme == WrapScheme.KeyWrap ? BlockCipherMode.NISTKeyWrap
             : scheme == WrapScheme.KeyWrapPadded ? BlockCipherMode.AESKeyWrapPadding : BlockCipherMode.Gcm;
-        return new Kit.Parameters().Mode(mode).Algorithm(CryptographicAlgorithm.Aes).ToItem();
+        return Kit.Mode(CryptographicAlgorithm.Aes, mode, 0);
     }
 
     private static byte[] SchemeUnwrap(Session s, WrapScheme scheme, byte[] kek, byte[] wrapped, Item data)
@@ -1815,8 +1894,7 @@ public static class Algorithms
 
     private static RsaWrapping MakeRsaWrapping(string row, string variant, uint padding, uint hash)
     {
-        Item parameters = padding == PaddingMethod.Oaep ? Oaep(hash, false) : RsaPadded(padding, hash);
-        return new RsaWrapping(row, variant, padding, hash, parameters);
+        return new RsaWrapping(row, variant, padding, hash, RsaPadded(padding, hash));
     }
 
     private static readonly RsaWrapping[] RsaWrappingCases = [
@@ -1908,7 +1986,7 @@ public static class Algorithms
         Kit.Pair pair = Objects.RegisterRsa(s);
         byte[] keyMaterial = Kit.Bytes(88, 32);
         byte[] wrapped = Local.RsaEncrypt(Local.Rsa().Public, HashingAlgorithm.Sha256, keyMaterial);
-        Item obj = WrappedKey(s, pair.PrivateId, Oaep(HashingAlgorithm.Sha256, false), wrapped);
+        Item obj = WrappedKey(s, pair.PrivateId, RsaPadded(PaddingMethod.Oaep, HashingAlgorithm.Sha256), wrapped);
         string id = Kit.Register(s, obj, Kit.KeyAttributes(CryptographicAlgorithm.Aes, 256, Kit.CipherUsage));
         Item? plain = GetAs(s, "Get (Not Wrapped)", id, KeyWrapType.NotWrapped);
         byte[]? bytes = Kit.KeyBytes(s, plain);

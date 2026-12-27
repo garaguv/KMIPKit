@@ -14,6 +14,12 @@
   <ItemGroup>
     <ProjectReference Include="../../../bindings/csharp/src/KmipKit/KmipKit.csproj" />
     <ProjectReference Include="../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj" />
+    <!-- The function of the guide that reads a secret of the configuration: a check calls it. -->
+    <Compile Include="../../../bindings/csharp/examples/ConfigSecretExample.cs;../../../bindings/csharp/examples/Common.cs" LinkBase="Examples" />
+    <!-- Some checks have the sizes of the common tests. -->
+    <EmbeddedResource Include="../../../tests/common/cases.txt" LogicalName="cases.txt" />
+    <!-- The post-quantum keys that the verification of every language registers. -->
+    <EmbeddedResource Include="../../post-quantum/*.der" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

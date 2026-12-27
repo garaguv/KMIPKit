@@ -70,7 +70,7 @@ pub const FLAGS: &[Flag] = &[
     flag(
         "https-port",
         "PORT",
-        "The port of KMIP over HTTPS. Default: 9998.",
+        "The port of KMIP over HTTPS. Default: 5696.",
     ),
     flag(
         "https-path",
