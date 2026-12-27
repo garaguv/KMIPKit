@@ -20,6 +20,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
   earlier one when it loads it. The package brings its own; a library of your own has to
   be of the same release or newer.

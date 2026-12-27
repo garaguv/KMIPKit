@@ -352,7 +352,9 @@ impl TlsConfig {
     }
 
     /// The TLS 1.3 cipher suites to offer, separated by colons (for example
-    /// `"TLS_AES_256_GCM_SHA384"`).
+    /// `"TLS_AES_256_GCM_SHA384"`). One that this OpenSSL does not have,
+    /// misspelt or of an algorithm its FIPS provider lacks, is an error that
+    /// names it, before connecting.
     pub fn cipher_suites(mut self, suites: impl Into<String>) -> TlsConfig {
         self.context = None;
         self.cipher_suites = Some(suites.into());
@@ -750,15 +752,29 @@ pub(super) fn minimum_version_and_ciphers(
                 "the cipher list is not one OpenSSL accepts",
             ))?;
     }
-    if let Some(suites) = cipher_suites {
-        builder
-            .set_ciphersuites(without_nul("cipher_suites", suites)?)
-            .map_err(invalid(
-                "cipher_suites",
-                "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
-            ))?;
+    match cipher_suites {
+        Some(suites) => tls_1_3_suites(builder, suites),
+        None => Ok(()),
     }
-    Ok(())
+}
+
+/// Sets the suites of TLS 1.3 of a context. Each is tried alone first: from a
+/// list, OpenSSL takes out without a word a name it does not know and a suite
+/// its providers do not have.
+fn tls_1_3_suites(builder: &mut SslContextBuilder, suites: &str) -> Result<(), Error> {
+    let setting = "cipher_suites";
+    let suites = without_nul(setting, suites)?;
+    for suite in suites.split(':').map(str::trim).filter(|it| !it.is_empty()) {
+        let known = builder.set_ciphersuites(suite).is_ok();
+        if !(known && module::ciphers(builder).iter().any(|it| it == suite)) {
+            let why = format!("the TLS 1.3 cipher suite \"{suite}\" is not one this OpenSSL has");
+            return Err(Error::setting(setting, why));
+        }
+    }
+    builder.set_ciphersuites(suites).map_err(invalid(
+        setting,
+        "the TLS 1.3 cipher suites are not ones OpenSSL accepts",
+    ))
 }
 
 /// Sets the signature algorithms of a context. OpenSSL does not say which name

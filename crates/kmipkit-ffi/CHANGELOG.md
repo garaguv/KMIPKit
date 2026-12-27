@@ -114,6 +114,9 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: `https_port` of `kmip_probe_options` is 5696 if it is not said. It was 9998: give
   9998 for Cosmian KMS.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.

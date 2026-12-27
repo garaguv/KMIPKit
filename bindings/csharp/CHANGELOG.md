@@ -107,6 +107,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` of `ErrorValues` are a
   `uint?`: null is what the failure does not say. It was 0.
 - Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
