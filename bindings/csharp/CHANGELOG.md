@@ -22,6 +22,13 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - Breaking: `HttpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
   A path without `Https` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking: `Envelope.Key` and the `PrivateKeyId` of `KmipRsa`, `KmipECDsa` and `KmipEd25519` are
+  an `Id`: write `envelope.Key.Text` where a text is needed.
+- Breaking for a program that was compiled with 1.4.0: `Envelope`, `JwsKey`, `KmipRsa`,
+  `KmipECDsa`, `KmipEd25519` and `Byok.Wrap` take an `Id`. Compile it again; a `string` is
+  still taken. They, and `Retire`, take a *Reference* of KMIP 3.0 too. `Retire` with a place in a
+  batch fails when it is sent, with `InvalidRequest`, and no longer with an
+  `ArgumentException` before.
 
 ### Fixed
 

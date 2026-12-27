@@ -139,6 +139,13 @@ def _id(value: str | Id | None, keep: Keep, what: str) -> _ffi.kmip_id:
     return out
 
 
+def id_pointer(value: str | Id, what: str) -> Any:
+    """The identifier of a function that is not a request; it keeps its text."""
+    if value is None:
+        raise TypeError(f"{what} is a str or an Id, not None")
+    return pointer(_id(value, Keep(), what))
+
+
 def _handle(value: Any, kind: type[Any], keep: Keep, what: str) -> int | None:
     if value is None:
         return None

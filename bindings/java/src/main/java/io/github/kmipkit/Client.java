@@ -651,30 +651,31 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      * @return the call, sent by {@link RetireCall#send()}
      */
     public RetireCall<DestroyResponse> retire(String id, Item reason) {
-        return new RetireCall<>(this::sendRetire, id, reason);
+        return retire(Id.of(id), reason);
     }
 
     /**
-     * {@link #retire(String, Item)} with an {@link Id}, which must be the text
-     * a server returned. Rust: {@code client.retire(id, reason)}.
+     * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
+     * <em>Reference</em> or a <em>Name</em>. Rust: {@code client.retire(id, reason)}.
      *
-     * @param id the object
+     * @param id the object; a place in a batch ({@link Id#placeholder(int)},
+     *     {@link Id#index(int)}) names nothing here, and the call fails with
+     *     {@link ErrorKind#INVALID_REQUEST}
      * @param reason a <em>Revocation Reason</em>
      * @return the call
-     * @throws IllegalArgumentException if {@code id} is not a text
      */
     public RetireCall<DestroyResponse> retire(Id id, Item reason) {
-        return retire(Id.serverText(id, "retire"), reason);
+        return new RetireCall<>(this::sendRetire, id, reason);
     }
 
     /** What {@link RetireCall#send()} does on this client. */
-    private DestroyResponse sendRetire(String id, Item reason, int state) {
+    private DestroyResponse sendRetire(Id id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
         return with(() -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment response = marshal.sized(destroy.responseLayout());
                 MemorySegment error = marshal.pointer();
-                int status = Native.kmip_retire(pointer(), marshal.cText(id, "id"),
+                int status = Native.kmip_retire(pointer(), marshal.cId(id, "id"),
                     marshal.cItem(reason), state, response, error);
                 try {
                     KmipException.check(status, error);

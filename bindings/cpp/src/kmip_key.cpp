@@ -12,7 +12,7 @@ namespace kmipkit {
 namespace detail {
 struct KmipKeyState {
     kmip_signing_key* handle = nullptr;
-    std::string private_key{};
+    Id private_key{};
     std::vector<std::uint8_t> public_key{};
     KmipKeyState() = default;
     KmipKeyState(const KmipKeyState&) = delete;
@@ -25,13 +25,13 @@ struct KmipKeyState {
 };
 } // namespace detail
 
-KmipKey::KmipKey(Client& client, std::string_view private_key, std::string_view public_key) {
+KmipKey::KmipKey(Client& client, const Id& private_key, const Id& public_key) {
     auto function = KMIPKIT_C(kmip_signing_key_read);
     auto state = std::make_shared<detail::KmipKeyState>();
     detail::Arena arena;
     const detail::Use use(client.state_);
     kmip_error* error = nullptr;
-    detail::check(function(use.handle(), arena.c_str(private_key), arena.c_str(public_key),
+    detail::check(function(use.handle(), arena.id_pointer(private_key), arena.id_pointer(public_key),
                       &state->handle, &error),
         &error);
     std::size_t size = 0;
@@ -41,7 +41,7 @@ KmipKey::KmipKey(Client& client, std::string_view private_key, std::string_view 
     state_ = std::move(state);
 }
 
-const std::string& KmipKey::private_key() const noexcept {
+const Id& KmipKey::private_key() const noexcept {
     return state_->private_key;
 }
 

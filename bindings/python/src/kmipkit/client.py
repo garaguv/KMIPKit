@@ -31,6 +31,7 @@ from ._core import (
     SETTING_TYPES,
     Call,
     HeaderFields,
+    Id,
     Request,
     Response,
     Settings,
@@ -1697,7 +1698,7 @@ class Client(_Changeable, Operations):
     # ---- Retiring an object ---------------------------------------------
 
     def retire(
-        self, unique_identifier: str, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item, state: int | None = None
     ) -> DestroyResponse:
         """Revokes the object if it is Active, then destroys it: what a
         program does to take an object out of use whatever state it is in.
@@ -1723,18 +1724,22 @@ class Client(_Changeable, Operations):
            the name of its code;
         3. *Destroy*, whose response it returns.
 
+        The object is any `str` or, in KMIP 3.0, an `Id` that is a *Reference*
+        or a *Name*. A place in a batch (`Id.placeholder()`, `Id.index(n)`)
+        names nothing here, and raises `InvalidRequest`.
+
         An object whose state the server does not give is destroyed without
         revoking it. The first request that fails raises its `KmipError`,
         and what was done stays done: an object revoked and not destroyed
         is Deactivated (or Compromised, as `reason` says).
         """
-        known = _retire_arguments(unique_identifier, reason, state)
+        known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         c_response = DestroyResponse._C()
         c_response.size = sizeof(DestroyResponse._C)  # as its _INIT macro sets it
         error = c_void_p()
         try:
-            identifier = keep.text(unique_identifier, "unique_identifier")
+            identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
             given = keep.item(reason)
             with self._life.call() as handle:
                 status = _lib().kmip_retire(
@@ -1811,12 +1816,9 @@ def _expect_client(client: object) -> None:
         raise TypeError(f"expected a Client, not {type(client).__name__}")
 
 
-def _retire_arguments(unique_identifier: object, reason: object, state: int | None) -> int:
+def _retire_arguments(reason: object, state: int | None) -> int:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
     and gives the state as C takes it: 0 to read it from the server."""
-    if not isinstance(unique_identifier, str):
-        given = type(unique_identifier).__name__
-        raise TypeError(f"unique_identifier is the str a server gave, not {given}")
     if not isinstance(reason, Item):
         raise TypeError(f"reason is an Item (a Revocation Reason), not {type(reason).__name__}")
     known = 0 if state is None else number(state, c_uint32, "state")

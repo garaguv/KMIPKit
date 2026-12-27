@@ -11,6 +11,8 @@ from __future__ import annotations
 from ctypes import byref, c_uint32, c_void_p
 
 from . import _library
+from ._convert import id_pointer
+from ._core import Id
 from ._values import buffer, number, text
 from .client import Client, _expect_client
 from .constants import Cloud
@@ -22,7 +24,7 @@ __all__ = ["wrap"]
 
 def wrap(
     client: Client,
-    key: str,
+    key: str | Id,
     cloud: Cloud | int,
     wrapping_key: bytes | bytearray | memoryview,
     kek_id: str | None = None,
@@ -52,7 +54,7 @@ def wrap(
         )
     lib = _library.lib()
     _expect_client(client)
-    named = text(key, "key")
+    named = id_pointer(key, "key")
     which = number(cloud, c_uint32, "cloud")
     kek = None if kek_id is None else text(kek_id, "kek_id")
     public, length = buffer(wrapping_key, "wrapping_key")

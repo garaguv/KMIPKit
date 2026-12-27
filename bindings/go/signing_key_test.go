@@ -67,12 +67,12 @@ func signingKeyPair(t *testing.T, pool *kmipkit.Pool, algorithm kmipkit.Cryptogr
 func signingKey(t *testing.T, pool *kmipkit.Pool, algorithm kmipkit.CryptographicAlgorithm, length int32) *kmipkit.SigningKey {
 	t.Helper()
 	private, public := signingKeyPair(t, pool, algorithm, length)
-	key, err := kmipkit.ReadSigningKey(pool, private, public)
+	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(public))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if key.PrivateKeyID() != private {
-		t.Fatalf("got %q, want %q", key.PrivateKeyID(), private)
+	if key.PrivateKeyID() != kmipkit.TextID(private) {
+		t.Fatalf("got %v, want %q", key.PrivateKeyID(), private)
 	}
 	return key
 }
@@ -140,7 +140,7 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 	pool := signingPool(t)
 	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmEC, 256)
 	other, _ := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmEC, 256)
-	if _, err := kmipkit.ReadSigningKey(pool, private, private); kindOf(err) != kmipkit.StatusConfiguration {
+	if _, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(private)); kindOf(err) != kmipkit.StatusConfiguration {
 		t.Errorf("a private key: %v", err)
 	}
 	for _, none := range []*kmipkit.SigningKey{nil, {}} {
@@ -151,10 +151,10 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 			t.Errorf("a decrypter of no key: %v", err)
 		}
 	}
-	if _, err := kmipkit.ReadSigningKey(nil, private, public); kindOf(err) != kmipkit.StatusInvalidArgument {
+	if _, err := kmipkit.ReadSigningKey(nil, kmipkit.TextID(private), kmipkit.TextID(public)); kindOf(err) != kmipkit.StatusInvalidArgument {
 		t.Errorf("no pool: %v", err)
 	}
-	wrong, err := kmipkit.ReadSigningKey(pool, other, public)
+	wrong, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(other), kmipkit.TextID(public))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,7 +204,7 @@ func TestSigningKeyWhatWouldNotVerifyIsRefused(t *testing.T) {
 func TestSigningKeyDecrypts(t *testing.T) {
 	pool := signingPool(t)
 	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
-	key, err := kmipkit.ReadSigningKey(pool, private, public)
+	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(public))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,15 +248,7 @@ func TestSigningKeyDecrypts(t *testing.T) {
 	}
 	// A key without an identifier decrypts nothing: the server would choose the key.
 	_, public = signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmRSA, 2048)
-	unnamed, err := kmipkit.ReadSigningKey(pool, "", public)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nameless, err := unnamed.Decrypter()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := nameless.Decrypt(nil, []byte("x"), &rsa.OAEPOptions{Hash: crypto.SHA256}); kindOf(err) != kmipkit.StatusConfiguration {
+	if _, err := kmipkit.ReadSigningKey(pool, kmipkit.ID{}, kmipkit.TextID(public)); kindOf(err) != kmipkit.StatusInvalidArgument {
 		t.Errorf("an empty identifier: %v", err)
 	}
 }

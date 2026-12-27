@@ -35,7 +35,7 @@ from ctypes import byref, c_size_t, c_uint32, c_void_p, sizeof, string_at
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol, TypeVar
 
 from . import _convert, _ffi, _library
-from ._core import Call, Request, Response
+from ._core import Call, Id, Request, Response
 from ._life import Life, received, taken
 from ._logs import in_a_line
 from ._values import buffer, number, wipe
@@ -1039,7 +1039,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         return client
 
     async def retire(
-        self, unique_identifier: str, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item, state: int | None = None
     ) -> DestroyResponse:
         """`Client.retire` without blocking: revokes the object if it is
         Active, then destroys it, through a connection of the pool, and
@@ -1052,10 +1052,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         `kmipkit::aio::Pool`)."""
         from .client import _retire_arguments
 
-        known = _retire_arguments(unique_identifier, reason, state)
+        known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         try:
-            identifier = keep.text(unique_identifier, "unique_identifier")
+            identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
             given = keep.item(reason)
             future = self._submit(
                 DestroyResponse,

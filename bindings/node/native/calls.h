@@ -1244,7 +1244,7 @@ static void call_kmip_async_request_preview(void *f, const value *a, value *r) {
 }
 static void call_kmip_async_retire(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(const kmip_async_pool *, const char *, const kmip_item *, uint32_t, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, (kmip_completion)a[4].p, a[5].p, a[6].p);
+    r->u = ((kmip_status (*)(const kmip_async_pool *, const kmip_id *, const kmip_item *, uint32_t, kmip_completion, void *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, (kmip_completion)a[4].p, a[5].p, a[6].p);
 }
 static void call_kmip_async_detect_profile(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2857,7 +2857,7 @@ static void call_kmip_register_request_set_object(void *f, const value *a, value
 }
 static void call_kmip_retire(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, const char *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, a[5].p);
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (uint32_t)a[3].u, a[4].p, a[5].p);
 }
 static void call_kmip_profile_detect(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2913,7 +2913,7 @@ static void call_kmip_detected_free(void *f, const value *a, value *r) {
 }
 static void call_kmip_envelope_new(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(const char *, kmip_envelope **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+    r->u = ((kmip_status (*)(const kmip_id *, kmip_envelope **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
 }
 static void call_kmip_envelope_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2921,11 +2921,11 @@ static void call_kmip_envelope_free(void *f, const value *a, value *r) {
 }
 static void call_kmip_envelope_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->c = ((const char * (*)(const kmip_envelope *))f)(a[0].p);
+    r->c = ((const kmip_id * (*)(const kmip_envelope *))f)(a[0].p);
 }
 static void call_kmip_envelope_accept(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_envelope *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+    r->u = ((kmip_status (*)(kmip_envelope *, const kmip_id *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
 }
 static void call_kmip_envelope_accept_any_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2965,7 +2965,7 @@ static void call_kmip_envelope_open(void *f, const value *a, value *r) {
 }
 static void call_kmip_envelope_rewrap(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, a[5].p, a[6].p);
+    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const uint8_t *, size_t, const kmip_id *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, (size_t)a[3].u, a[4].p, a[5].p, a[6].p);
 }
 static void call_kmip_envelope_seal_stream(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -2985,7 +2985,7 @@ static void call_kmip_envelope_open_file(void *f, const value *a, value *r) {
 }
 static void call_kmip_envelope_rewrap_file(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const char *, const char *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p, a[5].p);
+    r->u = ((kmip_status (*)(kmip_envelope *, kmip_client *, const char *, const char *, const kmip_id *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_envelope_rewrap_files(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3051,7 +3051,7 @@ static void call_kmip_blind_index_free(void *f, const value *a, value *r) {
 }
 static void call_kmip_jws_key_read(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, const char *, const char *, kmip_jws_key **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const char *, kmip_jws_key **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
 static void call_kmip_jws_key_algorithm(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3067,7 +3067,7 @@ static void call_kmip_jws_key_jwk(void *f, const value *a, value *r) {
 }
 static void call_kmip_jws_key_sign(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(const kmip_jws_key *, kmip_client *, const char *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
+    r->u = ((kmip_status (*)(const kmip_jws_key *, kmip_client *, const kmip_id *, const uint8_t *, size_t, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
 }
 static void call_kmip_jws_jwk_set(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3079,11 +3079,11 @@ static void call_kmip_jws_key_free(void *f, const value *a, value *r) {
 }
 static void call_kmip_signing_key_read(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, const char *, const char *, kmip_signing_key **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, const kmip_id *, kmip_signing_key **, kmip_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
 static void call_kmip_signing_key_private_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->c = ((const char * (*)(const kmip_signing_key *))f)(a[0].p);
+    r->c = ((const kmip_id * (*)(const kmip_signing_key *))f)(a[0].p);
 }
 static void call_kmip_signing_key_public_key(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -3103,7 +3103,7 @@ static void call_kmip_signing_key_free(void *f, const value *a, value *r) {
 }
 static void call_kmip_byok_wrap(void *f, const value *a, value *r) {
     (void)a, (void)r;
-    r->u = ((kmip_status (*)(kmip_client *, const char *, uint32_t, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
+    r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, uint32_t, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
 }
 _Static_assert(sizeof(kmip_transfer_options) == 48, "kmip_transfer_options");
 _Static_assert(offsetof(kmip_transfer_options, size) == 0, "kmip_transfer_options.size");

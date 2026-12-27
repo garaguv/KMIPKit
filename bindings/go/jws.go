@@ -49,7 +49,7 @@ func jwsMissing() *Error {
 // What is not a public key, a key JOSE has no algorithm for, one that is not
 // of algorithm, and an RSA key of less than 2048 bits fail with
 // StatusConfiguration.
-func ReadJWSKey(client *Client, publicKey, algorithm string) (*JWSKey, error) {
+func ReadJWSKey(client *Client, publicKey ID, algorithm string) (*JWSKey, error) {
 	if C.kmipkit_go_jws_present() == 0 {
 		return nil, jwsMissing()
 	}
@@ -60,7 +60,7 @@ func ReadJWSKey(client *Client, publicKey, algorithm string) (*JWSKey, error) {
 	err := client.with(func(c *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		named, wanted := a.cText(publicKey), a.cTextOrNil(algorithm)
+		named, wanted := a.idPointer(publicKey), a.cTextOrNil(algorithm)
 		if a.err != nil {
 			return a.err
 		}
@@ -102,7 +102,7 @@ func (k *JWSKey) JWK() string { return k.jwk }
 // The signature is checked here with the public key before it is given: one
 // that is not right fails with StatusInvalidResponse (the private key is of
 // another pair, or the server signs in another way).
-func (k *JWSKey) Sign(client *Client, privateKey string, signingInput []byte) ([]byte, error) {
+func (k *JWSKey) Sign(client *Client, privateKey ID, signingInput []byte) ([]byte, error) {
 	// Only ReadJWSKey makes one, and not with a C library that has none to call.
 	if k == nil || k.handle == nil {
 		return nil, argumentError("no key: ReadJWSKey gives it")
@@ -114,7 +114,7 @@ func (k *JWSKey) Sign(client *Client, privateKey string, signingInput []byte) ([
 	err := client.with(func(c *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		named := a.cText(privateKey)
+		named := a.idPointer(privateKey)
 		input, length := a.cBytes(signingInput)
 		if a.err != nil {
 			return a.err

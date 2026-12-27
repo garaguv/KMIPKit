@@ -2371,7 +2371,7 @@ impl Run<'_> {
                 ("source", &mut *self.source, old),
                 ("target", &mut *self.target, new),
             ] {
-                match PublicKey::read(client, id) {
+                match PublicKey::read(client, &id.into()) {
                     Err(Error::Key(why)) => return skip(&format!("{server}: {why}")),
                     key => match refused(server, key)? {
                         Ok(key) => keys.push(key.der),

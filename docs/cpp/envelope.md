@@ -98,7 +98,8 @@ Each returns the envelope, and waits for the calls running.
 The numbers of the table are constants: `Envelope::default_segment_size`, `min_segment_size` and `max_segment_size` (the default size
 of a segment and its two ends), `default_reuse_bytes`, `max_reuse_messages` and `max_reuse_bytes`.
 A time in something smaller has to be rounded up, with `std::chrono::ceil`: zero is off.
-`envelope.key()` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.key()` is the identifier of the KMS key it seals with,
+an `Id`. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)

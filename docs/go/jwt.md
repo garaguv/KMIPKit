@@ -11,7 +11,7 @@ header of the tokens, and it signs:
 
 ```go
 func header(client *kmipkit.Client, publicKey string) (string, error) {
-	signer, err := kmipkit.ReadJWSKey(client, publicKey, "")
+	signer, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(publicKey), "")
 	if err != nil {
 		return "", err
 	}
@@ -45,7 +45,7 @@ token, before base64url:
 func token(client *kmipkit.Client, signer *kmipkit.JWSKey, privateKey, header, claims string) (string, error) {
 	encode := base64.RawURLEncoding.EncodeToString
 	input := encode([]byte(header)) + "." + encode([]byte(claims))
-	signature, err := signer.Sign(client, privateKey, []byte(input))
+	signature, err := signer.Sign(client, kmipkit.TextID(privateKey), []byte(input))
 	if err != nil {
 		return "", err
 	}

@@ -9,7 +9,7 @@ A `SigningKey` is a pair of the KMS. It is a `crypto.Signer`, and what takes one
 
 ```go
 func certificate(pool *kmipkit.Pool, chain [][]byte) (tls.Certificate, error) {
-	key, err := kmipkit.ReadSigningKey(pool, "the-private-key-id", "the-public-key-id")
+	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID("the-private-key-id"), kmipkit.TextID("the-public-key-id"))
 	if err != nil {
 		return tls.Certificate{}, err
 	}
@@ -17,7 +17,7 @@ func certificate(pool *kmipkit.Pool, chain [][]byte) (tls.Certificate, error) {
 }
 ```
 
-`key.Public()` is the public key, read once, and `key.PrivateKeyID()` the identifier of the
+`key.Public()` is the public key, read once, and `key.PrivateKeyID()` the `ID` of the
 private one. There is nothing to close, and many goroutines may use one key at once: each call
 takes a client of the pool, so **keep the pool open for as long as the key is used**.
 

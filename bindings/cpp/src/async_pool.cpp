@@ -152,7 +152,7 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token) const {
     throw_no_async();
 }
 std::future<DestroyResponse> AsyncPool::retire(
-    std::string_view, std::optional<Item>, std::optional<spec::State>, std::stop_token) const {
+    const Id&, std::optional<Item>, std::optional<spec::State>, std::stop_token) const {
     throw_no_async();
 }
 Batch AsyncPool::batch() const { throw_no_async(); }
@@ -941,7 +941,7 @@ std::future<DetectedProfile> AsyncPool::detect_profile(std::stop_token stop) con
 }
 
 std::future<DestroyResponse> AsyncPool::retire(
-    std::string_view unique_identifier,
+    const Id& unique_identifier,
     std::optional<Item> revocation_reason,
     std::optional<spec::State> known_state,
     std::stop_token stop) const {
@@ -959,7 +959,7 @@ std::future<DestroyResponse> AsyncPool::retire(
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
             return kmip_async_retire(
                 pool,
-                arena.c_str(unique_identifier),
+                arena.id_pointer(unique_identifier),
                 arena.item(effective_reason),
                 known_state ? spec::to_raw(*known_state) : 0u,
                 &completion_trampoline,

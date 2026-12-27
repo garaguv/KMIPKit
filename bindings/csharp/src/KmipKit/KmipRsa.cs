@@ -44,7 +44,7 @@ public sealed class KmipRsa : RSA
     /// <param name="pool">Where each operation takes a client.</param>
     /// <param name="privateKey">The <em>Unique Identifier</em> of the private key.</param>
     /// <param name="publicKey">The <em>Unique Identifier</em> of its public key.</param>
-    public static KmipRsa Read(Pool pool, string privateKey, string publicKey)
+    public static KmipRsa Read(Pool pool, Id privateKey, Id publicKey)
     {
         SigningKey key = SigningKey.Read(pool, privateKey, publicKey);
         RSA read = RSA.Create();
@@ -61,7 +61,7 @@ public sealed class KmipRsa : RSA
     }
 
     /// <summary>The <em>Unique Identifier</em> of the private key, as <see cref="Read"/> was given it.</summary>
-    public string PrivateKeyId => _key.PrivateKey;
+    public Id PrivateKeyId => _key.PrivateKey;
 
     /// <summary>The pair, for what asks the KMS: not once it is disposed of.</summary>
     private SigningKey Key

@@ -116,3 +116,15 @@ is not is a batch: a batch is one message, and retire is up to three, each
 depending on the answer to the one before, so it has no request to add.
 Java's `RetireCall` became `RetireCall<T>`, typed by what `send()`
 returns, as the other shortcuts are.
+
+## Later: the identifier as the server gave it (2026-12-27, 1.5.0)
+
+Retire took only a text in every binding, and so did the other helpers of one
+call: the envelope, the signer of tokens, the keys of the platform and BYOK. A
+server of KMIP 3.0 may name its objects by a *Reference* and take nothing else
+back, so they take the identifier of the response. In C it is a `const kmip_id *`,
+and no second function was added: the ABI changes in 1.5.0 anyway. Rust refuses
+the *ID Placeholder* and a place in a batch, in one place for all of them
+(`Identifier::outside_a_batch`). Where the identifier comes from a file or a
+setting (transfer, the secrets of a configuration, field encryption, Terraform)
+it is still a text.

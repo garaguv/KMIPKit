@@ -6,21 +6,21 @@
 //! docs/c/platform-keys.md says what to use with it. A key is read once, when
 //! the program starts, and used by any number of threads at once.
 
-use std::ffi::{CString, c_char};
-
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{Enumeration, HashingAlgorithm, PaddingMethod};
 
 use crate::client::{hand_over, kmip_client, place_for};
+use crate::convert::get::given_id;
+use crate::convert::{KeptId, kmip_id};
 use crate::envelope::lent;
-use crate::memory::{c_string, kmip_buffer, required_text};
+use crate::memory::kmip_buffer;
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
 /// A private key of the KMS that signs, by its name, and its public key. Freed
 /// with `kmip_signing_key_free`.
 pub struct kmip_signing_key {
     key: SigningKey,
-    private_key: CString,
+    private_key: KeptId,
 }
 
 fn known<'a>(key: *const kmip_signing_key) -> Option<&'a kmip_signing_key> {
@@ -36,13 +36,13 @@ fn known<'a>(key: *const kmip_signing_key) -> Option<&'a kmip_signing_key> {
 /// P-384, P-521 or Ed25519 fail with `KMIP_STATUS_CONFIGURATION`.
 ///
 /// # Safety
-/// `client` is of this library; `private_key` and `public_key` C text; `key` a
-/// place for a pointer.
+/// `client` is of this library; `private_key` and `public_key` identifiers;
+/// `key` a place for a pointer.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_signing_key_read(
     client: *mut kmip_client,
-    private_key: *const c_char,
-    public_key: *const c_char,
+    private_key: *const kmip_id,
+    public_key: *const kmip_id,
     key: *mut *mut kmip_signing_key,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
@@ -50,14 +50,10 @@ pub unsafe extern "C" fn kmip_signing_key_read(
         place_for(key)?;
         // SAFETY: the caller's promises.
         let client = unsafe { kmip_client::of(client) }?;
-        let (private_key, public_key) = unsafe {
-            (
-                required_text(private_key).map_err(|failure| failure.at("private_key"))?,
-                required_text(public_key).map_err(|failure| failure.at("public_key"))?,
-            )
-        };
-        let read = SigningKey::read(client, &private_key, &public_key)?;
-        let private_key = c_string(read.private_key());
+        let private_key = given_id(private_key, "private_key")?;
+        let public_key = given_id(public_key, "public_key")?;
+        let read = SigningKey::read(client, private_key, public_key)?;
+        let private_key = KeptId::new(read.private_key())?;
         hand_over(
             key,
             kmip_signing_key {
@@ -76,9 +72,9 @@ pub unsafe extern "C" fn kmip_signing_key_read(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_signing_key_private_key(
     key: *const kmip_signing_key,
-) -> *const c_char {
+) -> *const kmip_id {
     guard_value(std::ptr::null(), || {
-        known(key).map_or(std::ptr::null(), |key| key.private_key.as_ptr())
+        known(key).map_or(std::ptr::null(), |key| key.private_key.lent())
     })
 }
 

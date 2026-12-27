@@ -144,7 +144,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     for (size_t i = 0; i < 2 && status == KMIP_STATUS_OK; i++) {
         kmip_item *reason = common_revocation_reason("the example is over");
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-        status = kmip_retire(client, both[i], reason, 0, &destroyed, error);
+        status = kmip_retire(client, &(kmip_id){.text = both[i]}, reason, 0, &destroyed, error);
         if (status == KMIP_STATUS_OK) {
             printf("destroyed %s\n", both[i]);
             kmip_response_free(&destroyed);

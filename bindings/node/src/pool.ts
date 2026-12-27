@@ -18,7 +18,7 @@ import {
   tlsDetailsOf,
   transportOf,
 } from './client.ts';
-import type { Call, Request, Response, Settings } from './core.ts';
+import type { Call, Id, Request, Response, Settings } from './core.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -924,7 +924,7 @@ export class AsyncPool extends Operations<'client'> {
    * The first that fails is the error, and what was done stays done. `signal` cancels it, as that of
    * a `Call`: the requests it had not sent yet are not sent. */
   async retire(
-    uniqueIdentifier: string,
+    uniqueIdentifier: string | Id,
     reason: Item,
     state?: State | null,
     { signal }: Pick<Call, 'signal'> = {},

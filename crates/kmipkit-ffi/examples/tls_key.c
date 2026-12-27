@@ -233,7 +233,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     const kmip_options options = common_options();
     kmip_status status = common_new_signing_pair(client, ids, error);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_signing_key_read(client, ids[0], ids[1], &kms.key, error);
+        status = kmip_signing_key_read(client, &(kmip_id){.text = ids[0]},
+                                       &(kmip_id){.text = ids[1]}, &kms.key, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_pool_new(&options, 4, &kms.pool, error);

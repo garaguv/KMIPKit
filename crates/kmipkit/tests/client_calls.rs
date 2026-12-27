@@ -1152,3 +1152,49 @@ fn retire_names_the_object_by_the_identifier_it_read() {
         .unwrap();
     assert_eq!(server.0.lock().unwrap().stored(), 0);
 }
+
+/// A server of KMIP 3.0 may name its objects by references and take nothing
+/// else back; and the answer to a name may be one.
+#[test]
+fn retire_takes_back_the_reference_the_server_gave() {
+    let reason = || RevocationReason::new(RevocationReasonCode::Superseded);
+    let server = Shared::new(&[Version::V3_0]);
+    server.0.lock().unwrap().refers = true;
+    let mut client = Client::over(server.clone(), Version::V3_0);
+    for state in [None, Some(kmipkit::spec::State::Active)] {
+        let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+        assert!(matches!(key, Identifier::Reference(_)));
+        client.activate(&key).send().unwrap();
+        let mut call = client.retire(&key, reason());
+        if let Some(state) = state {
+            call = call.state(state);
+        }
+        assert_eq!(call.send().unwrap().unique_identifier, key);
+    }
+    assert_eq!(server.0.lock().unwrap().stored(), 0);
+}
+
+/// Each request goes in a message of its own: there is no earlier one that a
+/// placeholder could name.
+#[test]
+fn retire_refuses_a_place_in_a_batch_before_it_sends() {
+    let server = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(server.clone(), Version::V2_1);
+    let sent = server.0.lock().unwrap().received.len();
+    for place in [Identifier::placeholder(), Identifier::Index(0)] {
+        let error = client
+            .retire(
+                place,
+                RevocationReason::new(RevocationReasonCode::Superseded),
+            )
+            .state(kmipkit::spec::State::Active)
+            .send()
+            .unwrap_err();
+        assert!(matches!(error, Error::InvalidRequest(_)), "{error:?}");
+        assert!(
+            error.to_string().contains("a message of its own"),
+            "{error}"
+        );
+    }
+    assert_eq!(server.0.lock().unwrap().received.len(), sent);
+}

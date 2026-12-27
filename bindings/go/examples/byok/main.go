@@ -26,7 +26,7 @@ func example(client *kmipkit.Client, key, file string) error {
 		return err
 	}
 
-	wrapped, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, wrappingKey, "")
+	wrapped, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), kmipkit.CloudAWS, wrappingKey, "")
 	if err != nil {
 		return err
 	}

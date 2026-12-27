@@ -126,6 +126,10 @@ class Servers:
         assert started == "signing"
         return int(port), int(stored)
 
+    def another(self, kind: str) -> int:
+        """The port of a new server of the kind of that command."""
+        return int(self._ask(kind).removeprefix(f"{kind} "))
+
     def envelope(self) -> int:
         """The port of a new server that has the KMS key of
         docs/envelope/vectors/suite-2, and encrypts with it for real."""

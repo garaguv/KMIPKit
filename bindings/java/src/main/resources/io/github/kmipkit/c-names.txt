@@ -1983,7 +1983,6 @@ kmip_header_fields.server_correlation_value	HeaderFields.serverCorrelationValue
 kmip_header_fields.time_stamp	HeaderFields.timeStamp
 kmip_header_fields.time_stamp_at	HeaderFields.timeStampAt
 kmip_id	Id
-kmip_id.kind	Id.kind()
 kmip_id.number	Id.number()
 kmip_id.text	Id.text()
 kmip_import	Client.import_

@@ -15,6 +15,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
   A path without `https` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking: `Envelope::key()` gives an `Id` and `KmipKey::private_key()` a `const Id&`: write
+  `envelope.key().text` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
+  one the server gave, a *Reference* of KMIP 3.0 too.
 
 ### Fixed
 

@@ -35,6 +35,7 @@ use openssl::hash::{MessageDigest, hash};
 use openssl::nid::Nid;
 use openssl::pkey::Id;
 
+use crate::protocol::Identifier;
 use crate::signing::{Hash, Input, PublicKey, Scheme, crypto};
 use crate::{Client, Error};
 
@@ -76,10 +77,10 @@ impl JwsKey {
     /// 2048 bits.
     pub fn read(
         client: &mut Client,
-        public_key: &str,
+        public_key: impl Into<Identifier>,
         algorithm: Option<&str>,
     ) -> Result<JwsKey, Error> {
-        Self::of(PublicKey::read(client, public_key)?, algorithm)
+        Self::of(PublicKey::read(client, &public_key.into())?, algorithm)
     }
 
     fn of(key: PublicKey, algorithm: Option<&str>) -> Result<JwsKey, Error> {
@@ -216,12 +217,17 @@ impl JwsKey {
     pub fn sign(
         &self,
         client: &mut Client,
-        private_key: &str,
+        private_key: impl Into<Identifier>,
         signing_input: &[u8],
     ) -> Result<Vec<u8>, Error> {
         let input = Input::Message(signing_input);
-        self.key
-            .sign(client, private_key, self.scheme, input, self.algorithm)
+        self.key.sign(
+            client,
+            &private_key.into(),
+            self.scheme,
+            input,
+            self.algorithm,
+        )
     }
 }
 

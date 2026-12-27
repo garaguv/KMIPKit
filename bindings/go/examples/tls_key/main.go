@@ -54,7 +54,7 @@ func serve(listener net.Listener) {
 }
 
 func example(pool *kmipkit.Pool, privateKey, publicKey string) error {
-	key, err := kmipkit.ReadSigningKey(pool, privateKey, publicKey)
+	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(privateKey), kmipkit.TextID(publicKey))
 	if err != nil {
 		return err
 	}

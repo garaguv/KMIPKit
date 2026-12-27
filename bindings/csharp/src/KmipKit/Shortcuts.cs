@@ -699,12 +699,12 @@ public sealed class OperationCall<TRequest, TResult> : Shortcut<TRequest, TResul
 /// </summary>
 public sealed class RetireCall<TResult>
 {
-    private readonly Func<string, Item, uint, CancellationToken, TResult> _sender;
-    private readonly string _id;
+    private readonly Func<Id, Item, uint, CancellationToken, TResult> _sender;
+    private readonly Id _id;
     private readonly Item _reason;
     private uint _state;
 
-    internal RetireCall(Func<string, Item, uint, CancellationToken, TResult> sender, string id, Item reason)
+    internal RetireCall(Func<Id, Item, uint, CancellationToken, TResult> sender, Id id, Item reason)
     {
         ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(reason);

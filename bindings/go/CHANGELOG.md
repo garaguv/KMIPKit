@@ -27,6 +27,13 @@ its shared library: the notes of each release say which release of
 - Breaking: `HTTPSPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
   A path without `HTTPS` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking: `NewEnvelope`, `Envelope.Accept`, `Rewrap` and `RewrapFile`, `ReadJWSKey`,
+  `JWSKey.Sign`, `ReadSigningKey` and `BYOKWrap` take an `ID`, and `Envelope.Key` and
+  `SigningKey.PrivateKeyID` give one: a server of KMIP 3.0 may name its objects by a
+  *Reference* and take nothing else back. Give the one of the response; for a text, write
+  `kmipkit.TextID(id)`.
+- `Retire` takes a *Reference* too. With a place in a batch it fails with
+  `StatusInvalidRequest`, and no longer with `StatusInvalidArgument`.
 
 ### Deprecated
 

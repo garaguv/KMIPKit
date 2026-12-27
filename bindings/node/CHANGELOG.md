@@ -12,6 +12,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - Breaking: `httpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
   A path without `https` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking for a type checker: `Envelope.key` and `KmipKey.privateKeyId` are a
+  `string | Id`, as they were given: an `Id` only if it was given one. Write
+  `String(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
+  gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ### Added
 

@@ -202,7 +202,7 @@ class EnvelopeTest {
     @Test
     void theSettingsTheLimitsAndTheKey() {
         try (Envelope envelope = new Envelope("a-key")) {
-            assertEquals("a-key", envelope.key());
+            assertEquals(Id.of("a-key"), envelope.key());
             Duration negative = Duration.ofNanos(-1);
             for (Executable wrong : List.<Executable>of(() -> envelope.segmentSize(-1),
                     () -> envelope.reuseDataKey(1, negative), () -> envelope.cacheDataKeys(1, negative))) {

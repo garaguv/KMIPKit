@@ -53,6 +53,29 @@ impl Identifier {
         matches!(self, Identifier::Id(own) | Identifier::Reference(own) if own == id)
     }
 
+    /// `id` as this one is: a server of KMIP 3.0 that names its objects by
+    /// references may take nothing else back.
+    pub(crate) fn alike(&self, id: String) -> Identifier {
+        match self {
+            Identifier::Reference(_) => Identifier::Reference(id),
+            _ => Identifier::Id(id),
+        }
+    }
+
+    /// Refuses what names an object only among the requests of its batch: what
+    /// a call sends in messages of its own has no other request to name it.
+    pub(crate) fn outside_a_batch(&self) -> Result<()> {
+        match self {
+            Identifier::Placeholder(_) | Identifier::Index(_) => Err(Error::Invalid {
+                tag: Tag::UniqueIdentifier.into(),
+                reason: format!(
+                    "`{self}` names an object of the same batch, and each request of this call goes in a message of its own: give the identifier of the object"
+                ),
+            }),
+            _ => Ok(()),
+        }
+    }
+
     /// Writes the identifier as an item with tag `tag`.
     pub fn encode(&self, tag: Tag, version: Version) -> Result<Ttlv> {
         let only_3_0 = |what: &str| Error::NotInVersion {
@@ -103,6 +126,12 @@ impl Identifier {
 impl From<&str> for Identifier {
     fn from(id: &str) -> Identifier {
         Identifier::Id(id.to_string())
+    }
+}
+
+impl From<&String> for Identifier {
+    fn from(id: &String) -> Identifier {
+        Identifier::Id(id.clone())
     }
 }
 

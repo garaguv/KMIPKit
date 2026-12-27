@@ -48,7 +48,7 @@ Each signature is checked with the public key before it is given: one that is no
 raises `InvalidResponse`. With a `kmipkit_c` older than 1.3.0, `private_key` raises
 `NotImplementedError`.
 
-`key.private_key_id` is the identifier of the private key.
+`key.private_key_id` is the identifier of the private key, a `str` or an `Id`, as it was given.
 
 A library that calls `private_bytes`, or that writes the key somewhere, cannot use it: it
 raises `ConfigurationError`.

@@ -1153,11 +1153,11 @@ func signToken(signer jwsSigner) checkBody {
 		if !made || s.connection() == nil {
 			return false
 		}
-		key, err := kmipkit.ReadJWSKey(s.client, public, signer.name)
+		key, err := kmipkit.ReadJWSKey(s.client, kmipkit.TextID(public), signer.name)
 		if !s.settle("Read the public key", err) || s.connection() == nil {
 			return false
 		}
-		_, err = key.Sign(s.client, private, []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
+		_, err = key.Sign(s.client, kmipkit.TextID(private), []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
 		return s.settle("Sign", err)
 	}
 }
@@ -2256,7 +2256,7 @@ func wrappedForACloud(s *session) bool {
 	if !s.localOK(could) || s.connection() == nil {
 		return false
 	}
-	wrapped, err := kmipkit.BYOKWrap(s.client, private, kmipkit.CloudAWS, cloud, "")
+	wrapped, err := kmipkit.BYOKWrap(s.client, kmipkit.TextID(private), kmipkit.CloudAWS, cloud, "")
 	if !s.settle("Wrap for a cloud", err) ||
 		!s.ensure(len(wrapped) > 256, "the wrapped key has only %d bytes", len(wrapped)) {
 		return false

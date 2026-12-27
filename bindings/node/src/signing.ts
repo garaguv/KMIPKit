@@ -7,6 +7,8 @@ import { createPublicKey } from 'node:crypto';
 
 import { Client } from './client.ts';
 import type { HashingAlgorithm, PaddingMethod } from './constants.ts';
+import { identifier, idPointer } from './convert.ts';
+import type { Id } from './core.ts';
 import { attemptOff, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer } from './item.ts';
@@ -14,7 +16,7 @@ import { Life } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib, off, readBytes } from './native.ts';
 import { Pool } from './pool.ts';
-import { bytes, fields, flag, kindOf, number, text } from './values.ts';
+import { bytes, fields, flag, kindOf, number } from './values.ts';
 
 /** How a `KmipKey` signs. */
 export interface SignOptions {
@@ -62,12 +64,12 @@ export class KmipKey {
   readonly #life: Life;
   readonly #pool: Pool;
   /** The *Unique Identifier* of the private key, as `read` was given it. */
-  readonly privateKeyId: string;
+  readonly privateKeyId: string | Id;
   /** The public key, for `node:crypto`. */
   readonly publicKey: KeyObject;
 
   /** @internal */
-  constructor(handle: Pointer, pool: Pool, privateKeyId: string) {
+  constructor(handle: Pointer, pool: Pool, privateKeyId: string | Id) {
     this.#life = new Life(this, handle, (freed) => off().kmip_signing_key_free(freed), 'key');
     this.#pool = pool;
     this.privateKeyId = privateKeyId;
@@ -82,13 +84,19 @@ export class KmipKey {
   /** The pair of `privateKey` and `publicKey` (their *Unique Identifiers*). The public key is read with
    * one *Get*; nothing is asked of the private one. Any other kind of key is a
    * `ConfigurationError`. */
-  static async read(pool: Pool, privateKey: string, publicKey: string): Promise<KmipKey> {
+  static async read(pool: Pool, privateKey: string | Id, publicKey: string | Id): Promise<KmipKey> {
     if (!(pool instanceof Pool)) throw new TypeError(`expected a Pool, not ${kindOf(pool)}`);
-    const [ofPrivate, ofPublic] = [text(privateKey, 'privateKey'), text(publicKey, 'publicKey')];
+    const [ofPrivate, ofPublic] = [
+      identifier(privateKey, 'privateKey'),
+      identifier(publicKey, 'publicKey'),
+    ];
     return await pool.use((client) =>
       Client.within(client, async (of, keep) => {
         const out = keep.cell('p');
-        const [a, b] = [keep.text(ofPrivate), keep.text(ofPublic)];
+        const [a, b] = [
+          idPointer(ofPrivate, keep, 'privateKey'),
+          idPointer(ofPublic, keep, 'publicKey'),
+        ];
         await attemptOff(keep, (error) =>
           off().kmip_signing_key_read(of, a, b, out.address, error),
         );

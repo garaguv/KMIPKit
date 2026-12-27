@@ -93,14 +93,15 @@ pub fn serve_post_quantum(certificates: &Certificates) -> Option<Server> {
 }
 
 /// A server as [`serve_certificates`] makes, of KMIP 3.0, which names every
-/// object by a reference ([`crate::fake::FakeServer::refers`]).
+/// object by a reference ([`crate::fake::FakeServer::refers`]), whose key pairs
+/// and signatures are real and whose Encrypt and Decrypt authenticate.
 pub fn serve_references(certificates: &Certificates) -> Server {
     let server = serve(certificates, 0);
     let mut state = server.state.lock().unwrap();
     state.versions = vec![Version::V3_0];
     state.issues = true;
     state.stock_certificates(Version::V3_0);
-    state.refers = true;
+    (state.refers, state.signs_tokens, state.authenticates) = (true, true, true);
     drop(state);
     server
 }

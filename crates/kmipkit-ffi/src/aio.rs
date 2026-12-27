@@ -31,7 +31,7 @@ use crate::batch::{self, kmip_batch, kmip_batch_results};
 use crate::client::{
     self, Carried, kmip_options, kmip_request_hook, kmip_settings, kmip_trace_function, kmip_vendor,
 };
-use crate::convert::Context;
+use crate::convert::{Context, kmip_id};
 use crate::item::kmip_item;
 use crate::memory::{self, kmip_bytes, kmip_owner};
 use crate::operations::{self, Asked, Structure, Visitor, kmip_call};
@@ -1547,20 +1547,22 @@ pub unsafe extern "C" fn kmip_async_request_preview(
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and
 /// `completion` is never called, if `pool`, `unique_identifier`, `reason`
-/// or `completion` is null, or `reason` is not a *Revocation Reason*.
+/// or `completion` is null, `unique_identifier` has no text, or `reason` is
+/// not a *Revocation Reason*. A place in a batch (`KMIP_ID_PLACEHOLDER`,
+/// `KMIP_ID_INDEX`) names no object here, and ends with
+/// `KMIP_STATUS_INVALID_REQUEST`, as in `kmip_retire`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_retire(
     pool_pointer: *const kmip_async_pool,
-    unique_identifier: *const c_char,
+    unique_identifier: *const kmip_id,
     reason: *const kmip_item,
     state: u32,
     completion: kmip_completion,
     user: *mut c_void,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
-    use kmipkit::protocol::Item as _;
     use kmipkit::protocol::attributes::RevocationReason;
-    use kmipkit::protocol::{Enumerated, Identifier};
+    use kmipkit::protocol::{Enumerated, Item as _};
     use kmipkit::spec::Tag;
 
     use crate::generated::destroy::kmip_destroy_response;
@@ -1569,14 +1571,11 @@ pub unsafe extern "C" fn kmip_async_retire(
         let pool = pool(pool_pointer)?;
         let function =
             completion.ok_or_else(|| Failure::argument("a completion function is required"))?;
-        // SAFETY: null or C text (kmipkit.h).
-        let id = unsafe { crate::memory::required_text(unique_identifier) }
-            .map_err(|failure| failure.at("unique_identifier"))?;
+        let id = crate::convert::get::given_id(unique_identifier, "unique_identifier")?;
         let reason = crate::item::required(reason).map_err(|failure| failure.at("reason"))?;
         let context = pool.context;
         let reason = RevocationReason::decode(reason, Tag::RevocationReason, context.version)
             .map_err(|error| Failure::detailed(&error).at("reason"))?;
-        let id = Identifier::from(id);
         pool.spawn(
             Completion::new(function, user),
             async move |mut client| {

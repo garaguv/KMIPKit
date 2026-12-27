@@ -12,8 +12,8 @@ static kmip_status wrap_for_aws(kmip_client *client, const char *key,
                                 kmip_error **error)
 {
     kmip_buffer wrapped = KMIP_BUFFER_INIT;
-    kmip_status status = kmip_byok_wrap(client, key, KMIP_CLOUD_AWS, wrapping_key, length, NULL,
-                                        &wrapped, error);
+    kmip_status status = kmip_byok_wrap(client, &(kmip_id){.text = key}, KMIP_CLOUD_AWS,
+                                        wrapping_key, length, NULL, &wrapped, error);
     if (status == KMIP_STATUS_OK &&
         (fwrite(wrapped.data, 1, wrapped.len, file) != wrapped.len || fflush(file) != 0)) {
         status = KMIP_STATUS_INTERNAL; /* the disk, not the KMS: the file is not whole */

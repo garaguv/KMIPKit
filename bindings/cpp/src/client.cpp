@@ -320,7 +320,7 @@ Batch Client::batch() {
 }
 
 DestroyResponse Client::retire(
-    std::string_view unique_identifier,
+    const Id& unique_identifier,
     std::optional<Item> revocation_reason,
     std::optional<spec::State> known_state) {
     const detail::Use use(state_);
@@ -335,7 +335,7 @@ DestroyResponse Client::retire(
         : Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
     const kmip_status st = kmip_retire(
         c,
-        arena.c_str(unique_identifier),
+        arena.id_pointer(unique_identifier),
         arena.item(effective_reason),
         known_state ? spec::to_raw(*known_state) : 0u,
         &c_res,

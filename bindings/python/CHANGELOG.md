@@ -23,6 +23,11 @@ of the package (docs/releases.md).
 - Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
   A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
+  `str | Id`, as they were given: an `Id` only if it was given one. Write
+  `str(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
+  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ### Deprecated
 

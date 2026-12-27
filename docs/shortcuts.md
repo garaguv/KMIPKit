@@ -106,6 +106,12 @@ An object whose state the server does not give is destroyed without
 revoking it. The first request that fails ends the call with its error,
 and what was done stays done.
 
+The identifier is the one the server gave, as it gave it: a server of KMIP
+3.0 may name its objects by a *Reference*, and take nothing else back. The
+*ID Placeholder* and a place in a batch are refused, and nothing is sent:
+each request goes in a message of its own, and there is no earlier one that
+they could name.
+
 | Language | Retire | The state already known |
 |---|---|---|
 | Rust | `client.retire(id, reason).send()?` | `.state(State::Active)` |
@@ -115,7 +121,7 @@ and what was done stays done.
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
 | Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
-| C | `kmip_retire(client, id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
+| C | `kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java

@@ -151,7 +151,7 @@ kmip_item *reason = kmip_item_revocation_reason(
     KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, "the contract ended");
 
 kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-kmip_status status = kmip_retire(client, key, reason, 0, &destroyed, &error);
+kmip_status status = kmip_retire(client, &(kmip_id){.text = key}, reason, 0, &destroyed, &error);
 kmip_response_free(&destroyed);
 kmip_item_free(reason);
 ```

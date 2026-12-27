@@ -25,6 +25,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - Breaking: `httpsPath` turns HTTPS on by itself, as in Rust.
   A path without `https(true)` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking: `Envelope.key()` and `KmipKey.privateKeyId()` give an `Id`: write
+  `envelope.key().text()` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
+  a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
+  `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
 
 ### Fixed
 

@@ -51,6 +51,36 @@ int main(int argc, char** argv) {
     using Algorithm = spec::CryptographicAlgorithm;
 
     return run_suite("jws", {
+        // A server of KMIP 3.0 that names its objects by references, and takes nothing else back.
+        {"a_reference_the_server_gave_is_taken_back", [&] {
+            const std::string answer = server.ask_server("references");
+            auto options = server.tls_options(static_cast<std::uint16_t>(std::stoi(answer.substr(11))));
+            options.versions = {Version::V3_0};
+            auto client = Client::connect(options);
+            const auto pair = client.create_key_pair(Algorithm::EC, 256)
+                .usage(spec::CryptographicUsageMask::Sign, spec::CryptographicUsageMask::Verify).send();
+            const Id& secret = pair.private_key_unique_identifier;
+            const Id& shared = pair.public_key_unique_identifier;
+            KMIP_CHECK(secret.kind == IdKind::Reference);
+            client.activate(secret).send();
+            const Id key = client.create_aes_key(256)
+                .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+                .send().unique_identifier;
+            client.activate(key).send();
+
+            (void)JwsKey(client, shared).sign(client, secret, std::string("a.b"));
+            KMIP_CHECK(KmipKey(client, secret, shared).private_key() == secret);
+            Envelope envelope(key);
+            KMIP_CHECK(envelope.key() == key);
+            const std::vector<std::uint8_t> data{1, 2};
+            const auto sealed = envelope.seal(client, data, "context");
+            KMIP_CHECK(envelope.accept(key).open(client, sealed, "context").size() == data.size());
+
+            refused(ErrorKind::InvalidRequest, [&] { client.retire(Id::placeholder()); });
+            KMIP_CHECK(client.retire(key).unique_identifier == key);
+            auto pool = AsyncPool::open(options, 1);
+            KMIP_CHECK(pool.retire(secret).get().unique_identifier == secret);
+        }},
         {"another_library_verifies_every_algorithm", [&] {
             auto client = connected();
             const std::vector<std::tuple<Algorithm, std::int32_t, std::vector<std::string>>> cases{

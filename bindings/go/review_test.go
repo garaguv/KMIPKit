@@ -562,12 +562,12 @@ func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
 	var collected atomic.Int32
 	count := func(struct{}) { collected.Add(1) }
 	view, jws := func() (*kmipkit.SigningKey, *kmipkit.JWSKey) {
-		key, err := kmipkit.ReadSigningKey(pool, private, public)
+		key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(public))
 		if err != nil {
 			t.Fatal(err)
 		}
 		runtime.AddCleanup(key, count, struct{}{})
-		token, err := kmipkit.ReadJWSKey(client, public, "")
+		token, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(public), "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -584,7 +584,7 @@ func TestACopyOfAKeyKeepsTheOriginal(t *testing.T) {
 	}
 	_, err = view.SignMessage(nil, []byte("message"), crypto.SHA256)
 	expect(t, err == nil, fmt.Sprint("sign: ", err))
-	_, err = jws.Sign(client, private, []byte("a.b"))
+	_, err = jws.Sign(client, kmipkit.TextID(private), []byte("a.b"))
 	expect(t, err == nil, fmt.Sprint("sign a token: ", err))
 }
 

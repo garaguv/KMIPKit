@@ -47,7 +47,8 @@ calls running (`await envelope.accept(key)`):
 Reusing and caching save calls to the KMS.
 The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size
 of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
-`envelope.key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.key` is the identifier of the KMS key it seals with,
+a `string`, or an `Id` if it was given one. All are from 1.4.0 on.
 
 Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`.
 

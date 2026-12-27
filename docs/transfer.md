@@ -212,6 +212,7 @@ some thousands of objects take.
 | A *Sensitive* key without a wrapping key | Give a wrapping key: KMIP lets it leave wrapped |
 | An *Opaque Object* without `--allow-clear-material` | KMIP cannot wrap it. Allow it for those alone, with `--only` |
 | **A target without *Import*, with a wrapping key**: the keys stay wrapped there | See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key |
+| **A server of KMIP 3.0 that takes back only a *Reference*** | The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it |
 | Objects your user cannot see | They are not listed, so the report cannot name them. Run it as a user who sees all |
 | A source that does not list all of its objects: it says that it has more, or gives the same page again | What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only` |
 | More than 1,048,576 objects in a server: the list is taken for one that does not end | Name those to move with `--only` |

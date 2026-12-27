@@ -14,6 +14,17 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `Envelope::key` and `SigningKey::private_key` give an `&Identifier`, not a
+  text: a server of KMIP 3.0 may name its objects by a *Reference* and take nothing else
+  back. Write `envelope.key().to_string()` where a text is needed.
+- `Envelope::new`, `accept`, `rewrap` and `rewrap_file`, `JwsKey::read` and `sign`,
+  `SigningKey::read` and `byok::wrap` take any `Into<Identifier>`: a text as before, or the
+  identifier the server gave, a *Reference* too.
+- `Client::retire` takes the *Reference* that a server answers a *Name* with, and refuses
+  the *ID Placeholder* and a place in a batch before it sends anything.
+
 ### Added
 
 - `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values

@@ -24,7 +24,7 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     kmip_buffer opened = KMIP_BUFFER_INIT;
     kmip_sealed_info *info = NULL;
 
-    kmip_status status = kmip_envelope_new(key, &envelope, error);
+    kmip_status status = kmip_envelope_new(&(kmip_id){.text = key}, &envelope, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -111,7 +111,7 @@ static kmip_status many_values(kmip_client *client, const char *key, kmip_error 
     kmip_envelope *envelope = NULL;
     int calls = 0;
 
-    kmip_status status = kmip_envelope_new(key, &envelope, error);
+    kmip_status status = kmip_envelope_new(&(kmip_id){.text = key}, &envelope, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_envelope_set_reuse_data_key(envelope, 1000, minutes, error);
     }
@@ -156,7 +156,7 @@ static kmip_status seal_files(kmip_client *client, const char *old, char files[2
     const char backup[] = "a backup";
     const char context[] = "backups";
     kmip_envelope *envelope = NULL;
-    kmip_status status = kmip_envelope_new(old, &envelope, error);
+    kmip_status status = kmip_envelope_new(&(kmip_id){.text = old}, &envelope, error);
     for (int index = 0; status == KMIP_STATUS_OK && index < 2; index++) {
         kmip_buffer sealed = KMIP_BUFFER_INIT;
         status = kmip_envelope_seal(envelope, client, (const uint8_t *)backup, sizeof backup - 1,
@@ -197,10 +197,10 @@ static kmip_status rotate_files(kmip_client *client, const char *old, const char
     kmip_status status = seal_files(client, old, files, error);
     /* The new key seals; the old one is still accepted, to open what it sealed. */
     if (status == KMIP_STATUS_OK) {
-        status = kmip_envelope_new(new_key, &envelope, error);
+        status = kmip_envelope_new(&(kmip_id){.text = new_key}, &envelope, error);
     }
     if (status == KMIP_STATUS_OK) {
-        status = kmip_envelope_accept(envelope, old, error);
+        status = kmip_envelope_accept(envelope, &(kmip_id){.text = old}, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_envelope_rewrap_files(envelope, client, paths, 2, &report, error);

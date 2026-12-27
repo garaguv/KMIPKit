@@ -565,24 +565,25 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * @return the call, sent by {@link RetireCall#send()}
      */
     public RetireCall<CompletableFuture<DestroyResponse>> retire(String id, Item reason) {
-        return new RetireCall<>(this::sendRetire, id, reason);
+        return retire(Id.of(id), reason);
     }
 
     /**
-     * {@link #retire(String, Item)} with an {@link Id}, which must be the text
-     * a server returned.
+     * {@link #retire(String, Item)} with an {@link Id}: in KMIP 3.0, also a
+     * <em>Reference</em> or a <em>Name</em>.
      *
-     * @param id the object
+     * @param id the object; a place in a batch ({@link Id#placeholder(int)},
+     *     {@link Id#index(int)}) names nothing here, and the call fails with
+     *     {@link ErrorKind#INVALID_REQUEST}
      * @param reason a <em>Revocation Reason</em>
      * @return the call
-     * @throws IllegalArgumentException if {@code id} is not a text
      */
     public RetireCall<CompletableFuture<DestroyResponse>> retire(Id id, Item reason) {
-        return retire(Id.serverText(id, "retire"), reason);
+        return new RetireCall<>(this::sendRetire, id, reason);
     }
 
     /** What {@link RetireCall#send()} does on this pool. */
-    private CompletableFuture<DestroyResponse> sendRetire(String id, Item reason, int state) {
+    private CompletableFuture<DestroyResponse> sendRetire(Id id, Item reason, int state) {
         DestroyRequest destroy = new DestroyRequest();
         InFlight<DestroyResponse> future = new InFlight<>();
         MemorySegment user = pending(future, (status, response, error) -> {
@@ -601,7 +602,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             deliver(future, value, failure);
         });
         start(future, user, (pool, marshal, error) ->
-            Native.kmip_async_retire(pool, marshal.cText(id, "id"), marshal.cItem(reason),
+            Native.kmip_async_retire(pool, marshal.cId(id, "id"), marshal.cItem(reason),
                 state, Upcalls.Completions.FUNCTION, user, error));
         return future;
     }

@@ -197,17 +197,17 @@ func TestTheCallsOfWhatTakesAClientHaveItsContext(t *testing.T) {
 	expect(t, signer.SetTrace(events.trace) == nil, "trace")
 	private, public := signingPair(t, signer, kmipkit.CryptographicAlgorithmEC, 256)
 	events.taken()
-	key, err := kmipkit.ReadJWSKey(signer.WithContext(view), public, "")
+	key, err := kmipkit.ReadJWSKey(signer.WithContext(view), kmipkit.TextID(public), "")
 	expect(t, err == nil, "read")
 	events.all(t, "read a key of JWS", "view")
-	_, err = key.Sign(signer.WithContext(view), private, []byte("a.b"))
+	_, err = key.Sign(signer.WithContext(view), kmipkit.TextID(private), []byte("a.b"))
 	expect(t, err == nil, "sign")
 	events.all(t, "sign a JWS", "view")
 
 	w, port, cloud := wrappingServer(t, "well")
 	wrapper, wrapped := wrappingClient(t, w, port)
 	expect(t, wrapper.SetTrace(events.trace) == nil, "trace")
-	_, err = kmipkit.BYOKWrap(wrapper.WithContext(view), wrapped, kmipkit.CloudAWS, cloud, "")
+	_, err = kmipkit.BYOKWrap(wrapper.WithContext(view), kmipkit.TextID(wrapped), kmipkit.CloudAWS, cloud, "")
 	expect(t, err == nil, "wrap")
 	events.all(t, "wrap for a cloud", "view")
 
@@ -284,7 +284,7 @@ func TestTheCallsOfASigningKeyHaveItsContext(t *testing.T) {
 	private, public := signingKeyPair(t, pool, kmipkit.CryptographicAlgorithmEC, 256)
 	events.taken()
 	reading, cancel := context.WithCancel(task("read"))
-	key, err := kmipkit.ReadSigningKey(pool.WithContext(reading), private, public)
+	key, err := kmipkit.ReadSigningKey(pool.WithContext(reading), kmipkit.TextID(private), kmipkit.TextID(public))
 	if err != nil {
 		t.Fatal(err)
 	}

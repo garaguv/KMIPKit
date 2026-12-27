@@ -80,7 +80,7 @@ class KmipKeyTest {
         try (Client client = pool.get()) {
             String[] pair = JwsKeyTest.pair(client, algorithm, length);
             KmipKey key = KmipKey.read(pool, pair[0], pair[1]);
-            assertEquals(pair[0], key.privateKeyId());
+            assertEquals(Id.of(pair[0]), key.privateKeyId());
             return key;
         }
     }

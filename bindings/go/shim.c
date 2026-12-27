@@ -314,7 +314,7 @@ kmip_status kmipkit_go_async_batch_send(const kmip_async_pool *pool, kmip_batch 
     return kmip_async_batch_send(pool, batch, kmipkit_go_batch_completion, (void *)handle, error);
 }
 
-kmip_status kmipkit_go_async_retire(const kmip_async_pool *pool, const char *unique_identifier,
+kmip_status kmipkit_go_async_retire(const kmip_async_pool *pool, const kmip_id *unique_identifier,
                                     const kmip_item *reason, uint32_t state, uintptr_t handle,
                                     kmip_error **error)
 {
@@ -477,7 +477,7 @@ int kmipkit_go_envelope_present(void)
     return KMIPKIT_GO_C(kmip_envelope_new) != NULL && KMIPKIT_GO_C(kmip_sealed_info_free) != NULL;
 }
 
-kmip_status kmipkit_go_envelope_new(const char *key, kmip_envelope **envelope, kmip_error **error)
+kmip_status kmipkit_go_envelope_new(const kmip_id *key, kmip_envelope **envelope, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_new)(key, envelope, error);
 }
@@ -487,7 +487,7 @@ void kmipkit_go_envelope_free(kmip_envelope *envelope)
     KMIPKIT_GO_C(kmip_envelope_free)(envelope);
 }
 
-kmip_status kmipkit_go_envelope_accept(kmip_envelope *envelope, const char *key, kmip_error **error)
+kmip_status kmipkit_go_envelope_accept(kmip_envelope *envelope, const kmip_id *key, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_accept)(envelope, key, error);
 }
@@ -578,7 +578,7 @@ int kmipkit_go_jws_present(void)
     return KMIPKIT_GO_C(kmip_jws_key_read) != NULL;
 }
 
-kmip_status kmipkit_go_jws_key_read(kmip_client *client, const char *public_key,
+kmip_status kmipkit_go_jws_key_read(kmip_client *client, const kmip_id *public_key,
                                     const char *algorithm, kmip_jws_key **key, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_jws_key_read)(client, public_key, algorithm, key, error);
@@ -600,7 +600,7 @@ const char *kmipkit_go_jws_key_jwk(const kmip_jws_key *key)
 }
 
 kmip_status kmipkit_go_jws_key_sign(const kmip_jws_key *key, kmip_client *client,
-                                    const char *private_key, const uint8_t *signing_input,
+                                    const kmip_id *private_key, const uint8_t *signing_input,
                                     size_t signing_input_len, kmip_buffer *signature,
                                     kmip_error **error)
 {
@@ -625,7 +625,7 @@ int kmipkit_go_byok_present(void)
     return KMIPKIT_GO_C(kmip_byok_wrap) != NULL;
 }
 
-kmip_status kmipkit_go_byok_wrap(kmip_client *client, const char *key, uint32_t cloud,
+kmip_status kmipkit_go_byok_wrap(kmip_client *client, const kmip_id *key, uint32_t cloud,
                                  const uint8_t *wrapping_key, size_t wrapping_key_len,
                                  const char *kek_id, kmip_buffer *wrapped, kmip_error **error)
 {
@@ -714,8 +714,8 @@ int kmipkit_go_signing_key_present(void)
     return KMIPKIT_GO_C(kmip_signing_key_read) != NULL;
 }
 
-kmip_status kmipkit_go_signing_key_read(kmip_client *client, const char *private_key,
-                                        const char *public_key, kmip_signing_key **key,
+kmip_status kmipkit_go_signing_key_read(kmip_client *client, const kmip_id *private_key,
+                                        const kmip_id *public_key, kmip_signing_key **key,
                                         kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_signing_key_read)(client, private_key, public_key, key, error);
@@ -765,7 +765,7 @@ kmip_status kmipkit_go_envelope_open(kmip_envelope *envelope, kmip_client *clien
 
 kmip_status kmipkit_go_envelope_rewrap(kmip_envelope *envelope, kmip_client *client,
                                        const uint8_t *sealed, size_t sealed_len,
-                                       const char *new_key, kmip_buffer *rewrapped,
+                                       const kmip_id *new_key, kmip_buffer *rewrapped,
                                        kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_rewrap)(envelope, client, sealed, sealed_len, new_key,
@@ -812,7 +812,7 @@ kmip_status kmipkit_go_envelope_file(int seal, kmip_envelope *envelope, kmip_cli
 
 kmip_status kmipkit_go_envelope_rewrap_file(kmip_envelope *envelope, kmip_client *client,
                                             const char *source, const char *target,
-                                            const char *new_key, kmip_error **error)
+                                            const kmip_id *new_key, kmip_error **error)
 {
     return KMIPKIT_GO_C(kmip_envelope_rewrap_file)(envelope, client, source, target, new_key,
                                                    error);

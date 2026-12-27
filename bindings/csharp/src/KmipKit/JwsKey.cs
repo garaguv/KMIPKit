@@ -40,7 +40,7 @@ public sealed unsafe class JwsKey
     /// <param name="algorithm">Null, or the one wanted of the keys that have several: of RSA, <c>RS256</c> (what null
     /// is), <c>RS384</c>, <c>RS512</c>, <c>PS256</c>, <c>PS384</c> or <c>PS512</c>; of Ed25519 and Ed448, <c>EdDSA</c>
     /// (what null is) or the name of the key. It is a setting of the program, never what a token says.</param>
-    public static JwsKey Read(Client client, string publicKey, string? algorithm = null)
+    public static JwsKey Read(Client client, Id publicKey, string? algorithm = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(publicKey);
@@ -50,7 +50,7 @@ public sealed unsafe class JwsKey
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer(), error = arena.AllocPointer();
             KmipException.Check(
-                Native.kmip_jws_key_read(handle, arena.WriteText(publicKey, "publicKey"),
+                Native.kmip_jws_key_read(handle, arena.IdPointer(publicKey, "publicKey"),
                     arena.WriteText(algorithm, "algorithm"), outPtr, error),
                 error);
             return new JwsKey(*(nint*)outPtr);
@@ -76,7 +76,7 @@ public sealed unsafe class JwsKey
     /// <param name="client">The client, its own or one of a pool.</param>
     /// <param name="privateKey">The <em>Unique Identifier</em> of the private key of the pair.</param>
     /// <param name="signingInput">The header and the claims, each in base64url, with a <c>.</c> between them.</param>
-    public byte[] Sign(Client client, string privateKey, ReadOnlySpan<byte> signingInput)
+    public byte[] Sign(Client client, Id privateKey, ReadOnlySpan<byte> signingInput)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(privateKey);
@@ -90,7 +90,7 @@ public sealed unsafe class JwsKey
                 nint error = arena.AllocPointer();
                 KmipBuffer* buffer = arena.AllocBuffer();
                 KmipException.Check(
-                    Native.kmip_jws_key_sign(_handle, handle, arena.WriteText(privateKey, "privateKey"), input,
+                    Native.kmip_jws_key_sign(_handle, handle, arena.IdPointer(privateKey, "privateKey"), input,
                         (nuint)length, (nint)buffer, error),
                     error);
                 return Envelope.TakeBuffer(buffer, wipe: false);
@@ -100,9 +100,9 @@ public sealed unsafe class JwsKey
         }
     }
 
-    /// <inheritdoc cref="Sign(Client, string, ReadOnlySpan{byte})"/>
+    /// <inheritdoc cref="Sign(Client, Id, ReadOnlySpan{byte})"/>
     /// <exception cref="ArgumentNullException"><paramref name="signingInput"/> is null: what is missing is not empty.</exception>
-    public byte[] Sign(Client client, string privateKey, byte[] signingInput)
+    public byte[] Sign(Client client, Id privateKey, byte[] signingInput)
     {
         ArgumentNullException.ThrowIfNull(signingInput);
         return Sign(client, privateKey, signingInput.AsSpan());
