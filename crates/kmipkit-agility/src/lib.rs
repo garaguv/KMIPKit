@@ -357,6 +357,25 @@ impl Guard {
     /// and the server may have made the key: look for it by its name, as
     /// [`rotate_async`](Guard::rotate_async) says.
     ///
+    #[cfg_attr(feature = "tokio", doc = "```no_run")]
+    #[cfg_attr(not(feature = "tokio"), doc = "```ignore")]
+    /// # use std::{sync::{Arc, Mutex}, time::Duration};
+    /// # use kmipkit_agility::{Guard, RotateOptions};
+    /// # async fn example(guard: Guard, mut client: kmipkit::aio::Client) {
+    /// let made = Arc::new(Mutex::new(None));
+    /// let place = Arc::clone(&made);
+    /// guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
+    ///
+    /// let rotation = guard.rotate_async(&mut client, "payments-dek", "payments", RotateOptions::default());
+    /// if tokio::time::timeout(Duration::from_secs(5), rotation).await.is_err() {
+    ///     match made.lock().unwrap().take() {
+    ///         Some(key) => println!("the server made {}; the rest is to be done", key.unique_identifier),
+    ///         None => println!("no answer: look for the key by its name"),
+    ///     }
+    /// }
+    /// # }
+    /// ```
+    ///
     /// It takes the place of the one given before, and is called for every
     /// handle of this guard, on the thread of the task: it must be quick. If
     /// it panics, that is logged at `error` and the task goes on. From 1.5.0

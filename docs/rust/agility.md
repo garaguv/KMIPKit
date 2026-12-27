@@ -1142,7 +1142,8 @@ tells which key a rotation or a migration had made: the function is called with 
 name and the new key as soon as the answer of the server is read, before the rest of
 the task.
 
-```rust
+<!-- Not compiled here, for want of the types of kmipkit-agility: the documentation of `Guard::on_new_key` has it, compiled. -->
+```rust,ignore
 let made = Arc::new(Mutex::new(None));
 let place = Arc::clone(&made);
 guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
