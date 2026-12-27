@@ -791,7 +791,7 @@ msgstr "Di default nulla controlla se il certificato del server è stato revocat
 
 #: docs/csharp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa quella radice. Un certificato revocato non si connette (`ErrorKind.Tls`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `InsecureSkipVerification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
+msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa la radice. Un certificato revocato non si connette (`ErrorKind.Tls`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `InsecureSkipVerification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
 
 #: docs/csharp/connecting.md
 msgid "`CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
@@ -1359,7 +1359,7 @@ msgstr "**La chiave di un `KeyBlock` è una di tre**: `KeyMaterial`, i byte dell
 
 #: docs/csharp/requests.md
 msgid "**Two of them have a `Tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MacSignatureKeyInformation`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RandomNumberGenerator`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr "**Due di esse hanno un `Tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `Tag.MacSignatureKeyInformation`, una *MAC/Signature Key Information*; `RngParameters` è *RNG Parameters* o, con `Tag.RandomNumberGenerator`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
+msgstr "**Due di esse hanno un `Tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `Tag.MacSignatureKeyInformation`, una *MAC/Signature Key Information*; `RngParameters` è *RNG Parameters* o, con `Tag.RandomNumberGenerator`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo riempie, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/csharp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.WithCredential` or `client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -3219,7 +3219,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Get` throws for them. Use it with those whose output another request takes."
-msgstr "**Le operazioni la cui risposta deve avere *Data*** (*RNG Retrieve*, *Encapsulate*) non si possono leggere senza: `results.Get` lancia un'eccezione. Usalo con quelle il cui risultato lo prende un'altra richiesta."
+msgstr "**Le operazioni la cui risposta deve avere *Data*** (*RNG Retrieve*, *Encapsulate*) non si possono leggere senza: per queste `results.Get` lancia un'eccezione. Usalo con quelle il cui risultato serve a un'altra richiesta."
 
 #: docs/csharp/batches.md
 msgid "`batch.Send()` throws only if the message exchange itself failed or the overall response could not be decoded. Individual operation refusals do not fail `Send()`: instead, `results.Get(receipt)` throws that item's `KmipException`."

@@ -3943,7 +3943,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr "Le richieste inviate prima che `set_trace` ritornasse possono ancora chiamare la vecchia traccia, finché non si risponde a ognuna. Poi viene rilasciata. Lo stesso vale per il vecchio hook delle richieste: nessuna richiesta si invia senza essere stata valutata a causa della modifica."
+msgstr "Le richieste inviate prima che `set_trace` ritornasse possono ancora chiamare la vecchia traccia, finché non si risponde a ognuna. Poi viene rilasciata. Lo stesso vale per il vecchio hook delle richieste: la modifica non fa inviare nessuna richiesta senza che sia stata valutata."
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."

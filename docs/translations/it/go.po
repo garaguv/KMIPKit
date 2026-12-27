@@ -1095,7 +1095,7 @@ msgstr "Di default nulla controlla se il certificato del server è stato revocat
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa quella radice. Un certificato revocato non si connette (`StatusTLS`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `InsecureSkipVerification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
+msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa la radice. Un certificato revocato non si connette (`StatusTLS`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `InsecureSkipVerification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
@@ -1759,7 +1759,7 @@ msgstr "**La chiave di un `KeyBlock` è una di tre**: `KeyMaterial`, i byte dell
 
 #: docs/go/requests.md
 msgid "**Two of them have a `Tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `TagMACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RNGParameters` is *RNG Parameters* or, with `TagRandomNumberGenerator`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr "**Due di esse hanno un `Tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `TagMACSignatureKeyInformation`, una *MAC/Signature Key Information*; `RNGParameters` è *RNG Parameters* o, con `TagRandomNumberGenerator`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
+msgstr "**Due di esse hanno un `Tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `TagMACSignatureKeyInformation`, una *MAC/Signature Key Information*; `RNGParameters` è *RNG Parameters* o, con `TagRandomNumberGenerator`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo riempie, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
@@ -3679,7 +3679,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
-msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerlo occupato. Negativo: nessun limite oltre a `Timeout` per ogni lettura e scrittura."
+msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerla occupata. Negativo: nessun limite oltre a `Timeout` per ogni lettura e scrittura."
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"

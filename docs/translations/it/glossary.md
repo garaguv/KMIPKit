@@ -65,11 +65,14 @@ parola che qui manca la aggiunge nella stessa modifica.
 | blocking | bloccante |
 | breaking change | modifica incompatibile |
 | build (to), building | compilare, compilazione |
+| built-in (a profile) | integrato |
 | call | chiamata |
+| catch, throw (an exception) | intercettare, lanciare |
 | certificate, client certificate, server's certificate | certificato, certificato client, certificato del server |
 | cipher suite | suite di cifratura |
 | ciphertext, plaintext | testo cifrato, testo in chiaro |
 | claim (of a server) | ciò che dichiara, dichiarazione |
+| clean up (the probe) | fare pulizia |
 | command line | riga di comando |
 | compromise (the reason of a *Revoke*) | compromissione |
 | connect, connection | connettersi, connessione |
@@ -98,6 +101,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | fake server | server simulato |
 | feature (of the library; of Cargo) | funzionalità; feature |
 | field | campo |
+| fill (a field) | riempire; mai *compilare*, che è *build* |
 | fingerprint (of a value) | impronta |
 | free (memory) | liberare |
 | guard (of crypto-agility) | guardia |
@@ -124,6 +128,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | lenient | tollerante |
 | library, shared library | libreria, libreria condivisa |
 | life of a key | ciclo di vita di una chiave |
+| link (a library), static linking | collegare, collegamento statico |
 | lock | lock |
 | managed object | oggetto gestito |
 | mask, usage mask | maschera, maschera d'uso |
@@ -139,6 +144,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | option, setting | opzione, impostazione |
 | perform (a request) | eseguire |
 | placeholder | segnaposto |
+| play back (a transcript), transcript | riprodurre, trascrizione |
 | preview (a request) | vedere in anteprima, anteprima |
 | private key, public key | chiave privata, chiave pubblica |
 | probe | sonda; «sondare» |
@@ -160,12 +166,12 @@ parola che qui manca la aggiunge nella stessa modifica.
 | rewrap | rifare il wrapping |
 | rotate, rotation | ruotare, rotazione |
 | round trip | round trip |
-| row, column | riga, colonna |
 | run (of the probe, of a transfer) | esecuzione |
+| run time, at run time | runtime, a runtime |
 | sample | esempio |
 | seal, open (an envelope) | sigillare, aprire |
 | secret | segreto |
-| server profile | profilo del server; «i profili dei server» |
+| server profile | profilo del server; «il profilo di un server», «i profili dei server» |
 | shared secret | segreto condiviso |
 | shortcut | scorciatoia |
 | sign, signature, verify | firmare, firma, verificare |

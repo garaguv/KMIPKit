@@ -2015,7 +2015,7 @@ msgstr "[Chiavi: importarle ed esportarle](1)"
 
 #: docs/rust.md
 msgid "Have the server issue a certificate"
-msgstr "Far emettere un certificato al server"
+msgstr "Far emettere un certificato dal server"
 
 #: docs/rust.md
 msgid "[Keys: certificates](1)"
@@ -2215,7 +2215,7 @@ msgstr "Estrarre dal server una chiave con il wrapping di un'altra chiave (AES K
 
 #: crates/kmipkit/examples/README.md
 msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used."
-msgstr "Far emettere al server un certificato X.509 per una coppia di chiavi; scriverlo in PEM. Mostra anche come si usa l'estensione di un produttore."
+msgstr "Far emettere dal server un certificato X.509 per una coppia di chiavi; scriverlo in PEM. Mostra anche come si usa l'estensione di un produttore."
 
 #: crates/kmipkit/examples/README.md
 msgid "Share a pool of connections between threads; retries."
@@ -2619,7 +2619,7 @@ msgstr "Su"
 
 #: docs/rust/shortcuts.md
 msgid "Fills"
-msgstr "Compila"
+msgstr "Riempie"
 
 #: docs/rust/shortcuts.md
 msgid "*Name*"
@@ -2675,7 +2675,7 @@ msgstr "la fa rispettare: rifiuta con *Wrong Key Lifecycle State* ([verifica](1)
 
 #: docs/rust/keys.md
 msgid "refuses to revoke a key that is still Pre-Active, unless the reason is a compromise: the only *Revoke* the state model has for that state;"
-msgstr "rifiuta di revocare una chiave che è ancora Pre-Active, a meno che il motivo sia una compromissione: l'unico *Revoke* che il modello degli stati prevede per quello stato;"
+msgstr "rifiuta di revocare una chiave che è ancora Pre-Active, a meno che il motivo non sia una compromissione: l'unico *Revoke* che il modello degli stati prevede per quello stato;"
 
 #: docs/rust/keys.md
 msgid "leaves the old key Deactivated after a *Re-key* ([what was tested](1)), so it is destroyed without revoking it. KMIP itself says nothing that changes the state of the old key (KMIP 2.1 §6.1.46)."
@@ -3263,7 +3263,7 @@ msgstr "La libreria."
 
 #: docs/rust/server-requests.md
 msgid "A batch of the server stops at the first request that fails, as KMIP says, unless it asks to continue (*Batch Error Continuation Option*); one that asks to undo is refused whole (*Feature Not Supported*), because what a handler did cannot be undone."
-msgstr "Un batch del server si ferma alla prima richiesta che non riesce, come dice KMIP, a meno che chieda di proseguire (*Batch Error Continuation Option*); uno che chiede di annullare viene rifiutato per intero (*Feature Not Supported*), perché ciò che un handler ha fatto non si può annullare."
+msgstr "Un batch del server si ferma alla prima richiesta che non riesce, come dice KMIP, a meno che non chieda di proseguire (*Batch Error Continuation Option*); uno che chiede di annullare viene rifiutato per intero (*Feature Not Supported*), perché ciò che un handler ha fatto non si può annullare."
 
 #: docs/rust/server-requests.md
 msgid "Running a listener"
@@ -3631,7 +3631,7 @@ msgstr "OpenTelemetry"
 
 #: docs/rust/post-quantum.md
 msgid "What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](1). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr "Cosa fanno ML-DSA e ML-KEM, cosa deve avere un server e a cosa fare attenzione è nella [pagina per tutti i linguaggi](1). **Serve un server KMIP 3.0**: con la 2.0 o la 2.1 la libreria rifiuta la richiesta e non invia nulla."
+msgstr "Cosa fanno ML-DSA e ML-KEM, cosa deve avere un server e a cosa fare attenzione sono nella [pagina per tutti i linguaggi](1). **Serve un server KMIP 3.0**: con la 2.0 o la 2.1 la libreria rifiuta la richiesta e non invia nulla."
 
 #: docs/rust/post-quantum.md
 msgid "A key pair"
@@ -3867,7 +3867,7 @@ msgstr "Cosa può fare un server difettoso o malevolo"
 
 #: docs/rust/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off."
-msgstr "Il certificato del server viene verificato, e anche il suo nome, a meno che il programma lo disattivi."
+msgstr "Il certificato del server viene verificato, e anche il suo nome, a meno che il programma non lo disattivi."
 
 #: docs/rust/safety.md
 msgid "**In logs.**"
@@ -4855,7 +4855,7 @@ msgstr "Rifiutare"
 
 #: docs/c/request-hook.md
 msgid "Filling"
-msgstr "Compilare"
+msgstr "Riempire"
 
 #: docs/c/request-hook.md
 msgid "Those of [every hook](1), and:"
@@ -4939,7 +4939,7 @@ msgstr "**Com'è fatto**"
 
 #: docs/java.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr "**Non hai un server KMIP a portata di mano?** Il repository ha quello che usano i suoi test. Risponde a *Discover Versions*, *Create*, *Get* e *Destroy*, cioè ciò che serve a questo programma, e al ciclo di vita di una chiave, ai suoi attributi, a *Locate*, e a un *Encrypt* e un *Decrypt* che sono uno XOR, tenendo i suoi oggetti in memoria ([quali](1)); non è un KMS. Nel clone:"
+msgstr "**Non hai un server KMIP a portata di mano?** Il repository ha quello che usano i suoi test. Risponde a *Discover Versions*, *Create*, *Get* e *Destroy*, che è quanto serve a questo programma, e poi al ciclo di vita di una chiave, ai suoi attributi, a *Locate*, e a un *Encrypt* e un *Decrypt* che sono uno XOR, tenendo i suoi oggetti in memoria ([quali](1)); non è un KMS. Nel clone:"
 
 #: docs/java.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
@@ -5215,7 +5215,7 @@ msgstr "Lo carica, in tutte le versioni, senza restituirne nessuna: dopo, lo si 
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr "**Caricare due volte lo stesso profilo restituisce il primo**, un `Profile` uguale. Un profilo di un prodotto e di una versione che la libreria ha già viene rifiutato, a meno che dica esattamente lo stesso: un profilo caricato non ne sostituisce mai uno. In un programma si caricano al massimo 256 file di profilo."
+msgstr "**Caricare due volte lo stesso profilo restituisce il primo**, un `Profile` uguale. Un profilo di un prodotto e di una versione che la libreria ha già viene rifiutato, a meno che non dica esattamente lo stesso: un profilo caricato non ne sostituisce mai uno. In un programma si caricano al massimo 256 file di profilo."
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
@@ -5303,7 +5303,7 @@ msgstr "Costruire"
 
 #: docs/java/requests.md
 msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
-msgstr "Il testo di un item può contenere un carattere zero (`\"\\0\"`), quindi un item letto si riscrive com'era, tranne in XML, che non ha quel carattere. Un campo di testo di una richiesta o di una struttura continua a rifiutarlo prima di inviare qualsiasi cosa. Dalla 1.4.0."
+msgstr "Il testo di un item può contenere un carattere zero (`\"\\0\"`), quindi un item letto si riscrive com'era, tranne in XML, che non ha quel carattere. Un campo di testo di una richiesta o di una struttura continua a rifiutarlo, prima che si invii qualcosa. Dalla 1.4.0."
 
 #: docs/java/requests.md
 msgid "The structures every program builds"
@@ -5327,7 +5327,7 @@ msgstr "Ogni struttura come classe"
 
 #: docs/java/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr "**Due di esse hanno un `tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `Tag.MAC_SIGNATURE_KEY_INFORMATION`, una *MAC/Signature Key Information*; `RngParameters` è *RNG Parameters* o, con `Tag.RANDOM_NUMBER_GENERATOR`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
+msgstr "**Due di esse hanno un `tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `Tag.MAC_SIGNATURE_KEY_INFORMATION`, una *MAC/Signature Key Information*; `RngParameters` è *RNG Parameters* o, con `Tag.RANDOM_NUMBER_GENERATOR`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo riempie, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/java/requests.md
 msgid "More than the fields: a `Call`"
@@ -5627,7 +5627,7 @@ msgstr "le autorità che OpenSSL trova nel sistema"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr "Un file PEM con chi può aver firmato il certificato del server. Solo quelle sono allora attendibili. Più autorità vanno in un solo PEM, una dopo l'altra."
+msgstr "Un file PEM con le autorità che possono aver firmato il certificato del server. Solo quelle sono allora attendibili. Più autorità vanno in un solo PEM, una dopo l'altra."
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
@@ -5847,7 +5847,7 @@ msgstr "Le impostazioni di un batch"
 
 #: docs/java/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.get` throws for them. Use it with those whose output another request takes."
-msgstr "**Le operazioni la cui risposta deve avere *Data*** (*RNG Retrieve*, *Encapsulate*) non si possono leggere senza: `results.get` lancia un'eccezione. Usalo con quelle il cui risultato lo prende un'altra richiesta."
+msgstr "**Le operazioni la cui risposta deve avere *Data*** (*RNG Retrieve*, *Encapsulate*) non si possono leggere senza: per queste `results.get` lancia un'eccezione. Usalo con quelle il cui risultato serve a un'altra richiesta."
 
 #: docs/java/concurrency.md
 msgid "Threads, pools and futures"
@@ -6623,7 +6623,7 @@ msgstr "Ciò che un produttore permette a un client di dire di una richiesta olt
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr "Le richieste inviate prima che `SetTrace` ritornasse possono ancora chiamare la vecchia traccia, finché non si risponde a ognuna. Poi viene rilasciata. Lo stesso vale per il vecchio hook delle richieste: nessuna richiesta si invia senza essere stata valutata a causa della modifica."
+msgstr "Le richieste inviate prima che `SetTrace` ritornasse possono ancora chiamare la vecchia traccia, finché non si risponde a ognuna. Poi viene rilasciata. Lo stesso vale per il vecchio hook delle richieste: la modifica non fa inviare nessuna richiesta senza che sia stata valutata."
 
 #: docs/csharp/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6635,7 +6635,7 @@ msgstr "**Finché una chiave dati si riutilizza o resta in cache, una chiave del
 
 #: docs/csharp/envelope.md
 msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr "`SealFile` e `OpenFile` prendono due percorsi. La destinazione si scrive in un file nuovo accanto ad essa e si rinomina solo alla fine; quando si apre, quel file lo può leggere solo il suo proprietario (su Unix), e un errore lo rimuove e lascia la destinazione com'era. Un errore arriva più tardi, su Unix: il cambio di nome che non si riesce a scrivere sul disco. Il suo errore dice che la destinazione è stata sostituita ([altri dettagli](1))."
+msgstr "`SealFile` e `OpenFile` prendono due percorsi. La destinazione si scrive in un file nuovo accanto a essa e si rinomina solo alla fine; quando si apre, quel file lo può leggere solo il suo proprietario (su Unix), e se qualcosa non riesce viene rimosso e la destinazione resta com'era. C'è un errore che arriva più tardi, su Unix: il cambio di nome che non si riesce a scrivere sul disco. Quell'errore dice che la destinazione è stata sostituita ([altri dettagli](1))."
 
 #: docs/csharp/envelope.md
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -6715,7 +6715,7 @@ msgstr "I nomi sono quelli di OpenSSL, separati da due punti, il preferito per p
 
 #: docs/cpp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa quella radice. Un certificato revocato non si connette (`TlsError`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `insecure_skip_verification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
+msgstr "Il file deve contenere la lista di **ogni** autorità della catena, compresa la radice. Un certificato revocato non si connette (`TlsError`), e nemmeno uno la cui autorità non ha lì una lista, o ne ha una scaduta o firmata da qualcun altro. In quel caso tutti i file di TLS si leggono a ogni connessione che si apre, quindi una lista nuova non richiede un riavvio; una connessione già aperta non si controlla di nuovo. La libreria non scarica mai una lista, e con `insecure_skip_verification` non si controlla nulla: [come tenere aggiornato il file](1). Dalla 1.5.0."
 
 #: docs/cpp/requests.md
 msgid "Every structure of KMIP by its fields"
@@ -6823,7 +6823,7 @@ msgstr "Manca `kek_id` per Azure, o è indicato per un altro. Non è stato invia
 
 #: docs/cpp/envelope.md
 msgid "`seal_file` and `open_file` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr "`seal_file` e `open_file` prendono due percorsi. La destinazione si scrive in un file nuovo accanto ad essa e si rinomina solo alla fine; quando si apre, quel file lo può leggere solo il suo proprietario (su Unix), e un errore lo rimuove e lascia la destinazione com'era. Un errore arriva più tardi, su Unix: il cambio di nome che non si riesce a scrivere sul disco. Il suo errore dice che la destinazione è stata sostituita ([altri dettagli](1))."
+msgstr "`seal_file` e `open_file` prendono due percorsi. La destinazione si scrive in un file nuovo accanto a essa e si rinomina solo alla fine; quando si apre, quel file lo può leggere solo il suo proprietario (su Unix), e se qualcosa non riesce viene rimosso e la destinazione resta com'era. C'è un errore che arriva più tardi, su Unix: il cambio di nome che non si riesce a scrivere sul disco. Quell'errore dice che la destinazione è stata sostituita ([altri dettagli](1))."
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -7251,7 +7251,7 @@ msgstr "le sei chiamate crittografiche iniziali"
 
 #: docs/python/shortcuts.md
 msgid "What a shortcut fills"
-msgstr "Cosa compila una scorciatoia"
+msgstr "Cosa riempie una scorciatoia"
 
 #: docs/python/keys.md
 msgid "Create, find, activate, rotate, revoke and destroy a key"
