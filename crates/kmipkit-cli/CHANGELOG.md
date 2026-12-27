@@ -43,11 +43,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
   Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
-- The policies for CNSA 2.0, NIST SP 800-57 and PCI DSS of the archives (`policies/`) say what they were
-  checked against on 2026-12-26, and have the serial 2. **They refuse and report the same as in 1.4.0.** That for CNSA 2.0
-  now rests on two drafts of the NSA, and says that the edition of the NSA's FAQ, given before as 2.2, was not
-  confirmed (docs/agility/packs/cnsa-2.0.md). Those for NIST and PCI DSS changed what they refuse in 1.4.0 (new
-  DSA keys) and kept the serial 1: a store that asks for signed policies takes 2.
+- The policies for CNSA 2.0, NIST SP 800-57 and PCI DSS of the archives (`policies/`) say what they
+  were checked against on 2026-12-26, and have the next serial: 2 that for CNSA 2.0, and 3 the other
+  two. **They refuse and report the same as in 1.4.0.** That for CNSA 2.0 now rests on two drafts of
+  the NSA, and says that the edition of the NSA's FAQ, given before as 2.2, was not confirmed
+  (docs/agility/packs/cnsa-2.0.md).
 
 ### Fixed
 
