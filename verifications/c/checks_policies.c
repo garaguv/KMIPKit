@@ -457,12 +457,23 @@ const char *json_next(const char *object)
 const char *json_text(session *s, const char *value)
 {
     const char *end = json_end(value);
-    if (*value == '"') {
-        value++;
-        while (end > value && *--end != '"') {
-        }
+    if (*value != '"') {
+        return keep_format(s, "%.*s", (int)(end - value), value);
     }
-    return keep_format(s, "%.*s", (int)(end - value), value);
+    value++;
+    while (end > value && *--end != '"') {
+    }
+    char *text = keep_format(s, "%.*s", (int)(end - value), value);
+    /* A quote and a backslash, which the words of a server may have. */
+    char *to = text;
+    for (const char *from = text; *from != '\0'; from++) {
+        if (*from == '\\' && (from[1] == '"' || from[1] == '\\')) {
+            from++;
+        }
+        *to++ = *from;
+    }
+    *to = '\0';
+    return text;
 }
 
 /* ---- Recipes --------------------------------------------------------------------- */

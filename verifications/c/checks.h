@@ -183,8 +183,9 @@ const char *json_member(const char *object, const char *name);
 /* The first object of an array, or the one after `object`; NULL: no more. */
 const char *json_first(const char *array);
 const char *json_next(const char *object);
-/* The value as JSON writes it, a text without its quotes; kept. No text these
- * checks compare has anything JSON escapes. */
+/* The value as JSON writes it, a text without its quotes; kept.
+ * shortcut: of the escapes of JSON only \" and \\ are read, until a check
+ * compares a text with another. */
 const char *json_text(session *s, const char *value);
 
 /* ---- checks_signing.c ------------------------------------------------------- */
