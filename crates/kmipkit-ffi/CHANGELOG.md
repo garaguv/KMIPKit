@@ -171,6 +171,10 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
+- Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
+  `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an
+  earlier header does not start with it. Compile it again with the headers of this
+  version.
 - A request of an asynchronous pool that is cancelled while it is under way
   (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
   `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
@@ -206,6 +210,7 @@ says so, and the heading of the release gives the new number.
   something fails with `KMIP_STATUS_INVALID_ARGUMENT`, and says what was refused and
   why: it was sent without it. A program that goes on after a `kmip_attributes_add_*`
   or `kmip_item_add` that returned `false` makes another list or structure.
+
 A program that gave a wrong list sees this:
 
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
@@ -218,10 +223,6 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
-- Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
-  `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an
-  earlier header does not start with it. Compile it again with the headers of this
-  version.
 
 ## [1.3.0] - 2026-12-24
 
