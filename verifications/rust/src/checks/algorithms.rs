@@ -15,8 +15,8 @@ use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod,
     DigitalSignatureAlgorithm, EncodingOption, Enumeration, HashingAlgorithm, KeyFormatType,
-    KeyWrapType, LinkType, MaskGenerator, ObjectType, PaddingMethod, RecommendedCurve, Tag,
-    ValidityIndicator, WrappingMethod,
+    KeyWrapType, LinkType, ObjectType, PaddingMethod, RecommendedCurve, Tag, ValidityIndicator,
+    WrappingMethod,
 };
 use openssl::nid::Nid;
 use openssl::pkey::{Id, PKey, Private};
@@ -155,6 +155,31 @@ const SLH_DSA_SHA2_128S: Kind = Kind::Spki(
     b"\x30\x30\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x14\x03\x21\x00",
     32,
 );
+
+/// The SubjectPublicKeyInfo of a post-quantum public key that came as its
+/// bytes, told by how many there are.
+pub fn public_key_info(raw: &[u8]) -> Checked<Vec<u8>> {
+    [
+        ML_KEM_512,
+        ML_KEM_768,
+        ML_KEM_1024,
+        ML_DSA_44,
+        ML_DSA_65,
+        ML_DSA_87,
+        SLH_DSA_SHA2_128S,
+    ]
+    .iter()
+    .find_map(|kind| match kind {
+        Kind::Spki(start, length) if *length == raw.len() => Some([start, raw].concat()),
+        _ => None,
+    })
+    .ok_or_else(|| {
+        Fail::wrong(format!(
+            "the public key came as {} bytes, of no known algorithm",
+            raw.len()
+        ))
+    })
+}
 
 fn key_pairs(s: &mut Session) {
     use CryptographicAlgorithm as A;
@@ -489,8 +514,7 @@ fn key_pairs(s: &mut Session) {
             )?;
             expect_link(s, &private, LinkType::PublicKeyLink, &public)?;
             expect_link(s, &public, LinkType::PrivateKeyLink, &private)?;
-            let block = kit::get_block(s, &public, Some(KeyFormatType::Pkcs8))?;
-            let der = kit::block_bytes(&block)?;
+            let der = kit::public_key_info(s, &public)?;
             if let Kind::Spki(start, length) = kind {
                 return ensure(
                     der.starts_with(start) && der.len() == start.len() + length,
@@ -815,6 +839,48 @@ fn symmetric_encryption(s: &mut Session) {
         }
         symmetric(s, &cipher);
     }
+    // What a server does then says something of it, and is no failure.
+    s.check(
+        Area::Encryption,
+        "AES-GCM",
+        "AES-256, without Tag Length",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag Length): it is refused, or the tag is the one OpenSSL computes",
+        |s| {
+            let material = kit::bytes(50, 32);
+            let id = kit::register_symmetric(s, A::Aes, &material, cipher_usage())?;
+            let (plaintext, iv) = (kit::bytes(51, 45), kit::bytes(52, 12));
+            let parameters = CryptographicParameters {
+                tag_length: None,
+                ..kit::mode(A::Aes, M::Gcm, None)
+            };
+            let encrypted = s.go("Encrypt", |c| {
+                c.encrypt(&id, plaintext.clone())
+                    .parameters(parameters)
+                    .iv(iv.clone())
+            });
+            let encrypted = match encrypted {
+                Err(Fail(Outcome::Refused { reason, .. })) => {
+                    s.note(format!(
+                        "refused with {reason}: KMIP 2.1 (4.16) says that it SHALL be provided"
+                    ));
+                    return Ok(());
+                }
+                encrypted => encrypted?,
+            };
+            let (_, expected) = local::ok(local::seal(
+                Cipher::aes_256_gcm(),
+                &material,
+                &iv,
+                &[],
+                &plaintext,
+            ))?;
+            let tag = encrypted.authenticated_encryption_tag.unwrap_or_default();
+            s.note(format!("the server takes it, with a tag of {} bytes", tag.len()));
+            ensure(tag.len() >= 4 && expected.starts_with(&tag), || {
+                "the tag is not the one OpenSSL computes".into()
+            })
+        },
+    );
 }
 
 /// What AES-256-GCM-SIV (RFC 8452) gives for the key, the nonce and the data
@@ -1012,15 +1078,73 @@ fn round_trip(
     })
 }
 
-fn oaep(hash: HashingAlgorithm, mask: bool) -> CryptographicParameters {
+fn oaep(hash: HashingAlgorithm) -> CryptographicParameters {
+    kit::padded(
+        CryptographicAlgorithm::Rsa,
+        Some(PaddingMethod::Oaep),
+        Some(hash),
+    )
+}
+
+/// The same parameters with nothing of the mask.
+fn maskless(parameters: CryptographicParameters) -> CryptographicParameters {
     CryptographicParameters {
-        padding_method: Some(PaddingMethod::Oaep.into()),
-        hashing_algorithm: Some(hash.into()),
-        cryptographic_algorithm: Some(CryptographicAlgorithm::Rsa.into()),
-        mask_generator: mask.then_some(MaskGenerator::Mgf1.into()),
-        mask_generator_hashing_algorithm: mask.then_some(hash.into()),
-        ..CryptographicParameters::default()
+        mask_generator: None,
+        mask_generator_hashing_algorithm: None,
+        ..parameters
     }
+}
+
+/// A check whose request leaves out the *Mask Generator Hashing Algorithm*,
+/// with SHA-256 for the message. The standard says two things of it: SHA-1
+/// (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is right,
+/// and a note says which it is.
+fn with_either_mask(
+    s: &mut Session,
+    body: impl Fn(&mut Session, HashingAlgorithm) -> Checked,
+) -> Checked {
+    let mut hash = HashingAlgorithm::Sha1;
+    let mut result = body(s, hash);
+    if matches!(result, Err(Fail(Outcome::Wrong(_)))) {
+        hash = HashingAlgorithm::Sha256;
+        result = body(s, hash);
+    }
+    if result.is_ok() {
+        s.note(format!(
+            "without a Mask Generator Hashing Algorithm this server takes {}",
+            hash.name()
+        ));
+    }
+    result
+}
+
+/// RSA between the server and OpenSSL, in the two directions.
+fn rsa_both_ways(
+    s: &mut Session,
+    parameters: &CryptographicParameters,
+    hash: Option<HashingAlgorithm>,
+    mask: Option<HashingAlgorithm>,
+) -> Checked {
+    let (private, public) = register_rsa(s)?;
+    let plaintext = kit::bytes(54, 32);
+    let encrypted = s.go("Encrypt", |c| {
+        c.encrypt(&public, plaintext.clone())
+            .parameters(parameters.clone())
+    })?;
+    let ciphertext = encrypted.data.ok_or_else(|| Fail::wrong("no Data"))?;
+    let opened = local::rsa_decrypt_masked(local::rsa(), hash, mask, &ciphertext);
+    ensure(opened.as_ref().ok() == Some(&plaintext), || {
+        "OpenSSL cannot decrypt what the server encrypted with these parameters".into()
+    })?;
+    let ciphertext = local::rsa_encrypt_masked(local::rsa(), hash, mask, &plaintext);
+    let ciphertext = local::ok(ciphertext)?;
+    let decrypted = s.go("Decrypt", |c| {
+        c.decrypt(&private, ciphertext)
+            .parameters(parameters.clone())
+    })?;
+    ensure(decrypted.data == Some(plaintext.into()), || {
+        "Decrypt returned other data".into()
+    })
 }
 
 fn asymmetric_encryption(s: &mut Session) {
@@ -1032,28 +1156,20 @@ fn asymmetric_encryption(s: &mut Session) {
                 (
                     "RSA-OAEP",
                     format!("Hashing Algorithm {}", hash.name()),
-                    oaep(hash, false),
+                    oaep(hash),
                     Some(hash),
                 )
             })
-            .chain([
-                (
-                    "RSA-OAEP",
-                    "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm".to_string(),
-                    oaep(H::Sha256, true),
-                    Some(H::Sha256),
-                ),
-                (
-                    "RSA PKCS#1 v1.5",
-                    "Padding Method PKCS1 v1.5".to_string(),
-                    kit::padded(
-                        CryptographicAlgorithm::Rsa,
-                        Some(PaddingMethod::Pkcs1V1_5),
-                        None,
-                    ),
+            .chain([(
+                "RSA PKCS#1 v1.5",
+                "Padding Method PKCS1 v1.5".to_string(),
+                kit::padded(
+                    CryptographicAlgorithm::Rsa,
+                    Some(PaddingMethod::Pkcs1V1_5),
                     None,
                 ),
-            ])
+                None,
+            )])
             .collect();
     for (row, variant, parameters, hash) in rsa {
         s.check(
@@ -1061,27 +1177,20 @@ fn asymmetric_encryption(s: &mut Session) {
             row,
             &variant,
             "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
-            |s| {
-                let (private, public) = register_rsa(s)?;
-                let plaintext = kit::bytes(54, 32);
-                let encrypted = s.go("Encrypt", |c| {
-                    c.encrypt(&public, plaintext.clone()).parameters(parameters.clone())
-                })?;
-                let ciphertext = encrypted.data.ok_or_else(|| Fail::wrong("no Data"))?;
-                let opened = local::rsa_decrypt(local::rsa(), hash, &ciphertext);
-                ensure(opened.as_ref().ok() == Some(&plaintext), || {
-                    "OpenSSL cannot decrypt what the server encrypted with these parameters".into()
-                })?;
-                let ciphertext = local::ok(local::rsa_encrypt(local::rsa(), hash, &plaintext))?;
-                let decrypted = s.go("Decrypt", |c| {
-                    c.decrypt(&private, ciphertext).parameters(parameters.clone())
-                })?;
-                ensure(decrypted.data == Some(plaintext.into()), || {
-                    "Decrypt returned other data".into()
-                })
-            },
+            |s| rsa_both_ways(s, &parameters, hash, hash),
         );
     }
+    s.check(
+        Area::Encryption,
+        "RSA-OAEP",
+        "SHA-256, without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        |s| {
+            with_either_mask(s, |s, mask| {
+                rsa_both_ways(s, &maskless(oaep(H::Sha256)), Some(H::Sha256), Some(mask))
+            })
+        },
+    );
 
     // KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
     // KMS adds, tried only against it (`--vendor cosmian`).
@@ -1256,7 +1365,7 @@ fn what_it_is(key: &PKey<Private>, data: &[u8], signature: &[u8]) -> String {
             if local::verify(key, Some(hash), *scheme, data, signature).unwrap_or(false) {
                 let scheme = match scheme {
                     Some(RsaScheme::Pkcs1) => "RSA PKCS#1 v1.5 with ",
-                    Some(RsaScheme::Pss) => "RSASSA-PSS with ",
+                    Some(_) => "RSASSA-PSS with ",
                     None => "ECDSA with ",
                 };
                 return format!("it is a valid {scheme}{} signature", hash.name());
@@ -1293,8 +1402,10 @@ fn signatures(s: &mut Session) {
             "RSASSA-PSS, SHA-256",
             "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm",
             CryptographicParameters {
-                hashing_algorithm: Some(H::Sha256.into()),
-                ..by_algorithm(D::RsassaPss)
+                padding_method: None,
+                cryptographic_algorithm: None,
+                digital_signature_algorithm: Some(D::RsassaPss.into()),
+                ..rsa(PaddingMethod::Pss, H::Sha256)
             },
             H::Sha256,
             RsaScheme::Pss,
@@ -1375,6 +1486,27 @@ fn signatures(s: &mut Session) {
             },
         );
     }
+
+    s.check(
+        Area::Signature,
+        "RSASSA-PSS, SHA-256",
+        "without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        |s| {
+            with_either_mask(s, |s, mask| {
+                let (private, public) = register_rsa(s)?;
+                sign_both_ways(
+                    s,
+                    &private,
+                    &public,
+                    local::rsa(),
+                    &maskless(rsa(PaddingMethod::Pss, H::Sha256)),
+                    Some(H::Sha256),
+                    Some(RsaScheme::PssMasked(mask)),
+                )
+            })
+        },
+    );
 
     let ecdsa = |hash: H| kit::padded(CryptographicAlgorithm::Ecdsa, None, Some(hash));
     let ec_cases: Vec<(&str, &str, Nid, CryptographicParameters, H)> = vec![
@@ -1581,7 +1713,7 @@ fn signatures(s: &mut Session) {
 /// Signs and verifies on the server with a key it generated; with `here`,
 /// OpenSSL verifies the signature too, with the public key the server
 /// returns.
-fn server_signature(
+pub(super) fn server_signature(
     s: &mut Session,
     private: &Identifier,
     public: &Identifier,
@@ -1601,7 +1733,7 @@ fn server_signature(
         .ok_or_else(|| Fail::wrong("no Signature Data"))?;
     s.note(format!("a signature of {} bytes", signature.len()));
     if here {
-        let spki = kit::block_bytes(&kit::get_block(s, public, Some(KeyFormatType::Pkcs8))?)?;
+        let spki = kit::public_key_info(s, public)?;
         let key = local::ok(PKey::public_key_from_der(&spki))?;
         let valid = local::ok(local::verify(&key, None, None, &data, &signature))?;
         ensure(valid, || {
@@ -2470,8 +2602,8 @@ fn wrapping(s: &mut Session) {
     );
 
     let rsa_schemes: [(&str, &str, CryptographicParameters); 4] = [
-        ("RSA-OAEP", "SHA-256", oaep(HashingAlgorithm::Sha256, false)),
-        ("RSA-OAEP", "SHA-1", oaep(HashingAlgorithm::Sha1, false)),
+        ("RSA-OAEP", "SHA-256", oaep(HashingAlgorithm::Sha256)),
+        ("RSA-OAEP", "SHA-1", oaep(HashingAlgorithm::Sha1)),
         (
             "RSA PKCS#1 v1.5",
             "Padding Method PKCS1 v1.5",
@@ -2558,7 +2690,7 @@ fn wrapping(s: &mut Session) {
             let (private, _public) = register_rsa(s)?;
             let key_material = kit::bytes(88, 32);
             let wrapped = local::ok(local::rsa_encrypt(local::rsa(), Some(HashingAlgorithm::Sha256), &key_material))?;
-            let block = wrapped_block(&private, oaep(HashingAlgorithm::Sha256, false), &wrapped, None);
+            let block = wrapped_block(&private, oaep(HashingAlgorithm::Sha256), &wrapped, None);
             let id = kit::register(
                 s,
                 ManagedObject::SymmetricKey(block),

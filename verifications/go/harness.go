@@ -46,7 +46,7 @@ type transport int
 
 const (
 	transportTTLVTLS   transport = iota // TTLV straight over TLS (--tls-port, 5696)
-	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 9998)
+	transportTTLVHTTPS                  // TTLV in HTTPS requests (--https-port, 5696)
 	transportJSONHTTPS                  // JSON in HTTPS requests
 	transportXMLHTTPS                   // XML in HTTPS requests
 	transportCount
@@ -109,7 +109,7 @@ func (t transport) port() uint16 {
 	if t == transportTTLVTLS {
 		return portOption("tls-port", 5696)
 	}
-	return portOption("https-port", 9998)
+	return portOption("https-port", 5696)
 }
 
 // address is the port and, over HTTPS, the path the transport uses in this run.

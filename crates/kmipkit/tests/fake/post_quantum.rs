@@ -14,7 +14,8 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use kmipkit::protocol::objects::SecretData;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::objects::{KeyMaterial, KeyValue, SecretData};
 use kmipkit::protocol::operations::{
     DecapsulateRequest, DecapsulateResponse, DeriveKeyRequest, DeriveKeyResponse,
     EncapsulateRequest, EncapsulateResponse,
@@ -84,7 +85,74 @@ fn bytes(data: Option<Data>) -> Result<Vec<u8>, Failure> {
     }
 }
 
+/// How PKCS#8 starts with the seed alone (RFC 9881 and RFC 9935), up to it.
+const SEED_OF_ML_DSA_65: &[u8] =
+    b"\x30\x34\x02\x01\x00\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x03\x12\x04\x22\x80\x20";
+const SEED_OF_ML_KEM_768: &[u8] =
+    b"\x30\x54\x02\x01\x00\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04\x04\x02\x04\x42\x80\x40";
+
+/// A post-quantum private key in the format asked for: PKCS#8 or, since KMIP
+/// 3.0, *Seed Private Key*. Any other object or format, as it is.
+pub(super) fn in_format(
+    object: ManagedObject,
+    attributes: &[Attribute],
+    format: Option<Enumerated<KeyFormatType>>,
+) -> Result<ManagedObject, Failure> {
+    let algorithm = attributes.iter().find_map(|attribute| match attribute {
+        Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
+        _ => None,
+    });
+    let (Some(algorithm), ManagedObject::PrivateKey(block)) = (algorithm, &object) else {
+        return Ok(object);
+    };
+    let start = match algorithm {
+        CryptographicAlgorithm::MlDsa65 => SEED_OF_ML_DSA_65,
+        CryptographicAlgorithm::MlKem768 => SEED_OF_ML_KEM_768,
+        _ => return Ok(object),
+    };
+    let length = usize::from(start[start.len() - 1]);
+    let unreadable = || refused("the private key has no seed where it is expected");
+    let block = match (
+        format.and_then(|format| format.known()),
+        block.key_material(),
+    ) {
+        (Some(KeyFormatType::Pkcs8), Some(KeyMaterial::SeedPrivateKey { seed, .. })) => {
+            let seed = seed.as_ref().filter(|seed| seed.len() == length);
+            let seed = seed.ok_or_else(unreadable)?;
+            KeyBlock::new(KeyFormatType::Pkcs8, [start, &seed[..]].concat())
+        }
+        // The seed and the key, as the program writes them.
+        (Some(KeyFormatType::SeedPrivateKey), Some(KeyMaterial::Bytes(der))) => {
+            let seed = der.get(30..30 + length).ok_or_else(unreadable)?;
+            let key = der.get(30 + length + 4..).ok_or_else(unreadable)?;
+            let material = KeyMaterial::SeedPrivateKey {
+                seed: Some(seed.to_vec().into()),
+                key: Some(key.to_vec().into()),
+            };
+            let mut block = KeyBlock::new(KeyFormatType::SeedPrivateKey, Vec::new());
+            block.key_value = Some(KeyValue::Plain {
+                key_material: material,
+                attributes: Vec::new(),
+            });
+            block
+        }
+        _ => return Ok(object),
+    };
+    Ok(ManagedObject::PrivateKey(
+        block.cryptographic_algorithm(algorithm),
+    ))
+}
+
 impl FakeServer {
+    /// The bytes of the key `id`, if it is Active and has *Key Agreement* or
+    /// one of `others`: KMIP does not say which one a KEM needs.
+    fn for_a_kem(&self, id: &str, others: [CryptographicUsageMask; 2]) -> Result<Vec<u8>, Failure> {
+        let first = self.usable(id, CryptographicUsageMask::KEY_AGREEMENT);
+        first
+            .or_else(|_| self.usable(id, others[0]))
+            .or_else(|_| self.usable(id, others[1]))
+    }
+
     /// The bytes of the key `id`, if it is Active and has one of `usage`.
     pub(super) fn usable(
         &self,
@@ -107,7 +175,15 @@ impl FakeServer {
             let reason = ResultReason::WrongKeyLifecycleState;
             return Err((reason, format!("{id} is not active")));
         }
-        let object = moving::in_pkcs8(stored.object.clone());
+        let object = match self.post_quantum {
+            true => in_format(
+                stored.object.clone(),
+                &stored.attributes,
+                Some(KeyFormatType::Pkcs8.into()),
+            )?,
+            false => stored.object.clone(),
+        };
+        let object = moving::in_pkcs8(object);
         Ok(object.key_bytes().unwrap_or_default().to_vec())
     }
 
@@ -177,7 +253,10 @@ impl FakeServer {
         let folder = Folder::new();
         folder.write("key", &self.usable(&id, CryptographicUsageMask::SIGN)?);
         folder.write("data", &bytes(request.data)?);
-        if !folder.openssl("pkeyutl -sign -rawin -keyform DER -inkey key -in data -out signature") {
+        let context = context_of(request.cryptographic_parameters.as_ref());
+        if !folder.openssl(&format!(
+            "pkeyutl -sign -rawin -keyform DER -inkey key -in data -out signature{context}"
+        )) {
             return Err(refused("openssl does not sign with this key"));
         }
         let response = SignResponse {
@@ -199,9 +278,11 @@ impl FakeServer {
         folder.write("key", &self.usable(&id, CryptographicUsageMask::VERIFY)?);
         folder.write("data", &bytes(request.data)?);
         folder.write("signature", &request.signature_data.unwrap_or_default());
-        let valid = folder.openssl(
-            "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data -sigfile signature",
-        );
+        let context = context_of(request.cryptographic_parameters.as_ref());
+        let valid = folder.openssl(&format!(
+            "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data \
+             -sigfile signature{context}"
+        ));
         let validity = match valid {
             true => spec::ValidityIndicator::Valid,
             false => spec::ValidityIndicator::Invalid,
@@ -231,7 +312,13 @@ impl FakeServer {
         let request = EncapsulateRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(Some(request.unique_identifier))?;
         let folder = Folder::new();
-        let key = self.usable(&id, CryptographicUsageMask::KEY_AGREEMENT)?;
+        let key = self.for_a_kem(
+            &id,
+            [
+                CryptographicUsageMask::ENCRYPT,
+                CryptographicUsageMask::WRAP_KEY,
+            ],
+        )?;
         folder.write("key", &key);
         if !folder.openssl("pkeyutl -encap -pubin -keyform DER -inkey key -out data -secret secret")
         {
@@ -259,7 +346,13 @@ impl FakeServer {
         let request = DecapsulateRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(Some(request.unique_identifier))?;
         let folder = Folder::new();
-        let key = self.usable(&id, CryptographicUsageMask::KEY_AGREEMENT)?;
+        let key = self.for_a_kem(
+            &id,
+            [
+                CryptographicUsageMask::DECRYPT,
+                CryptographicUsageMask::UNWRAP_KEY,
+            ],
+        )?;
         folder.write("key", &key);
         folder.write("data", &request.data);
         if !folder.openssl("pkeyutl -decap -keyform DER -inkey key -in data -secret secret") {
@@ -369,6 +462,15 @@ impl FakeServer {
         };
         response.encode(version).map_err(invalid)
     }
+}
+
+/// The option of `pkeyutl` for the *Context String* of KMIP 3.0.
+fn context_of(parameters: Option<&CryptographicParameters>) -> String {
+    let context = parameters.and_then(|parameters| parameters.context_string.as_ref());
+    context.map_or(String::new(), |context| {
+        let hexadecimal: String = context.iter().map(|byte| format!("{byte:02x}")).collect();
+        format!(" -pkeyopt hexcontext-string:{hexadecimal}")
+    })
 }
 
 fn hmac(key: &[u8], data: &[u8]) -> Vec<u8> {

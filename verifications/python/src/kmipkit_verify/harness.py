@@ -107,7 +107,7 @@ class Transport(Enum):
         """The port and, over HTTPS, the path the transport uses in this run."""
         if self is Transport.TTLV_TLS:
             return f"port {_port_option('tls-port', 5696)}"
-        return f"port {_port_option('https-port', 9998)}, path `{_https_path()}`"
+        return f"port {_port_option('https-port', 5696)}, path `{_https_path()}`"
 
 
 def _number_option(name: str, fallback: int, maximum: int, what: str) -> int:
@@ -220,7 +220,7 @@ def transport_connect(
     if transport is Transport.TTLV_TLS:
         settings.port = _port_option("tls-port", 5696)
     else:
-        settings.port = _port_option("https-port", 9998)
+        settings.port = _port_option("https-port", 5696)
         settings.https = True
         settings.https_path = _https_path()
     if transport is Transport.JSON_HTTPS:

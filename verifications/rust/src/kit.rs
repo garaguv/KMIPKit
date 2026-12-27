@@ -13,11 +13,13 @@ use kmipkit::protocol::operations::{
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, Enumeration, HashingAlgorithm,
-    KeyFormatType, ObjectType, PaddingMethod, RecommendedCurve, RevocationReasonCode, State, Tag,
+    KeyFormatType, MaskGenerator, ObjectType, PaddingMethod, RecommendedCurve,
+    RevocationReasonCode, State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
 
 use crate::harness::{Checked, Fail, Outcome, Session, ensure};
+use crate::{checks, local};
 
 /// Encrypt and Decrypt.
 pub fn cipher_usage() -> CryptographicUsageMask {
@@ -342,6 +344,41 @@ pub fn get_block(
         .ok_or_else(|| Fail::wrong(format!("Get returned no key block: {}", describe(&object))))
 }
 
+/// The SubjectPublicKeyInfo of a public key, by whatever name this server
+/// gives it: a check that tries something else does not fail for a format.
+///
+/// It is the format *X.509* of KMIP, whose *PKCS#8* is of private keys only.
+/// A server that refuses it is asked as Cosmian KMS calls it, and then for
+/// the key as it gives it when nobody says a format.
+pub fn public_key_info(s: &mut Session, id: &Identifier) -> Checked<Vec<u8>> {
+    let refused = match get_block(s, id, Some(KeyFormatType::X509)) {
+        Err(refused @ Fail(Outcome::Refused { .. })) => refused,
+        block => return block_bytes(&block?),
+    };
+    match get_block(s, id, Some(KeyFormatType::Pkcs8)) {
+        Err(Fail(Outcome::Refused { .. })) => {}
+        block => {
+            let bytes = block_bytes(&block?)?;
+            s.note(
+                "the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP \
+                 has for private keys only",
+            );
+            return Ok(bytes);
+        }
+    }
+    let Ok(block) = get_block(s, id, None) else {
+        return Err(refused);
+    };
+    s.note(format!(
+        "the server refuses the public key in X.509: read as it gives it, {}",
+        block.key_format_type
+    ));
+    if block.key_format_type == KeyFormatType::Raw {
+        return checks::algorithms::public_key_info(&block_bytes(&block)?);
+    }
+    local::ok(checks::objects::public_of(&block)?.public_key_to_der())
+}
+
 /// The byte-string key material of a key block.
 pub fn block_bytes(block: &KeyBlock) -> Checked<Vec<u8>> {
     match block.key_material() {
@@ -381,29 +418,38 @@ pub fn gcm() -> CryptographicParameters {
     }
 }
 
-/// Cryptographic parameters for a block cipher mode.
+/// Cryptographic parameters for a block cipher mode. GCM has its *Tag
+/// Length*, which KMIP 2.1 (4.16) says SHALL be provided.
 pub fn mode(
     algorithm: CryptographicAlgorithm,
     mode: impl Into<Enumerated<BlockCipherMode>>,
     padding: Option<PaddingMethod>,
 ) -> CryptographicParameters {
+    let mode = mode.into();
     CryptographicParameters {
-        block_cipher_mode: Some(mode.into()),
+        block_cipher_mode: Some(mode),
+        tag_length: (mode == BlockCipherMode::Gcm).then_some(16),
         padding_method: padding.map(Into::into),
         cryptographic_algorithm: Some(algorithm.into()),
         ..CryptographicParameters::default()
     }
 }
 
-/// Cryptographic parameters naming an algorithm, a padding and a hash.
+/// Cryptographic parameters naming an algorithm, a padding and a hash. The
+/// paddings with a mask, OAEP and PSS, name its hash too, the same one: KMIP
+/// 2.1 (4.16) says SHA-1 for one that is left out, whatever the other is.
 pub fn padded(
     algorithm: impl Into<Enumerated<CryptographicAlgorithm>>,
     padding: Option<PaddingMethod>,
     hash: Option<HashingAlgorithm>,
 ) -> CryptographicParameters {
+    let masked = matches!(padding, Some(PaddingMethod::Oaep | PaddingMethod::Pss));
+    let mask = hash.filter(|_| masked);
     CryptographicParameters {
         padding_method: padding.map(Into::into),
         hashing_algorithm: hash.map(Into::into),
+        mask_generator: mask.map(|_| MaskGenerator::Mgf1.into()),
+        mask_generator_hashing_algorithm: mask.map(Into::into),
         cryptographic_algorithm: Some(algorithm.into()),
         ..CryptographicParameters::default()
     }
