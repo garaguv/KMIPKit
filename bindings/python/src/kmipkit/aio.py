@@ -1290,8 +1290,13 @@ class AsyncClient(AsyncPool):
             self._let_go()
 
     async def aclose(self) -> None:
-        """`close`, which does not wait."""
-        self.close()
+        """`close`, which waits only for a check of a request under way on another
+        thread (`preview_request`), and then the event loop goes on meanwhile."""
+        self._life.refuse_inside()
+        if self._life.busy():
+            await asyncio.to_thread(self.close)
+        else:
+            self.close()
 
     async def __aenter__(self) -> AsyncClient:
         return self
