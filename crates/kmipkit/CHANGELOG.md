@@ -58,6 +58,35 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   reported no more, while it lives and the others go on, as in the other languages.
 - `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
   other languages.
+- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
+  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
+  fields of its payload
+  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)).
+  `BatchResults::payload` gives the payload of any request of a batch as the
+  server sent it.
+- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
+  `Batch::header_fields`: the fields of the request header only the program
+  knows, such as the *Maximum Response Size*
+  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
+- `Batch::any_order`: lets the server perform the requests of a batch in any
+  order (KMIP 2.0 and 2.1).
+- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
+  batch, as `extension_field` gives them to one sent alone.
+- `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
+- `Credential::Password` and `Credential::Certificate`: the two types of credential of
+  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
+  have the fields of the *Password Credential* and *Certificate* objects, and one with
+  others is still a `Credential::Other`. A program that matched `Credential::Other` for
+  those two types gets the new variants.
+- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
+- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
+  program that acts as the server.
+- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
+  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
+- `TlsDetails::new`: a transport of the program can say what TLS agreed on
+  (`Transport::tls_details`), with the fields it knows set after.
+- `Ttlv::find`: the first item with a tag in an item, itself or at any depth, as the
+  other languages have it ([items](../../docs/rust/requests.md)).
 
 ### Fixed
 
@@ -118,36 +147,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   with an `Error::Configuration` that names it: no server could be served with one, and nothing
   said why. No limit is `None`. An `accept_timeout` of zero goes on accepting who has already
   connected.
-
-### Added
-
-- `Client::send_operation`, that of `aio::Client`, and `Batch::add_operation`:
-  an operation of a vendor (`0x80000000` to `0x8FFFFFFF`) by its number and the
-  fields of its payload
-  ([vendors](../../docs/rust/vendors.md#operations-of-a-vendor)).
-  `BatchResults::payload` gives the payload of any request of a batch as the
-  server sent it.
-- `HeaderFields`, in `ClientBuilder::header_fields`, `Call::header_fields` and
-  `Batch::header_fields`: the fields of the request header only the program
-  knows, such as the *Maximum Response Size*
-  ([settings](../../docs/rust/settings.md#the-fields-of-the-request-header)).
-- `Batch::any_order`: lets the server perform the requests of a batch in any
-  order (KMIP 2.0 and 2.1).
-- `Batch::extensions(&receipt, fields)`: fields of a vendor for one request of a
-  batch, as `extension_field` gives them to one sent alone.
-- `aio::Pool::tls_details`: what TLS agreed on for the connection of the pool used last.
-- `Credential::Password` and `Credential::Certificate`: the two types of credential of
-  KMIP 3.0 that were read as `Credential::Other`. The standard gives them no layout: they
-  have the fields of the *Password Credential* and *Certificate* objects, and one with
-  others is still a `Credential::Other`. A program that matched `Credential::Other` for
-  those two types gets the new variants.
-- `Nonce` and `MessageExtension` implement `protocol::Item`, as every other structure.
-- `Client::put` and `Client::notify`, and those of `aio::Client`: *Put* and *Notify*, for a
-  program that acts as the server.
-- `SigningKey::decrypt`: what an RSA key of the KMS decrypts, with OAEP
-  ([docs/platform-keys.md](../../docs/platform-keys.md#decrypting)).
-- `TlsDetails::new`: a transport of the program can say what TLS agreed on
-  (`Transport::tls_details`), with the fields it knows set after.
 
 ## [1.3.0] - 2026-12-24
 

@@ -133,11 +133,12 @@ item of its type, so the C library has no function more.
 ### 7. The answer of *Poll*
 
 It is the response of another operation, which only the program knows, so the
-library gave its fields as items. `kmip_from_poll` takes them and the number of
-that operation, and fills its response structure, as `kmip_type_from_item` does
-with a type; the version is not said, for the same reason. In the languages it
-belongs to the response that is read (`CreateResponse.from_poll(polled)`), and
-in Go to the answer (`polled.Into(&created)`), as `SendWith` takes a response there.
+library gave its fields as items. `kmip_from_poll` takes them, the number of
+that operation and the version of the connection, and fills its response structure, as
+`kmip_type_from_item` does with a type. In the languages it
+belongs to the response that is read (`CreateResponse.from_poll(polled, version)`), and
+in Go to the answer (`polled.Into(&created, version)`), as `SendWith` takes a response there.
+(1.4.0 did not ask for the version, and read the answer in the first that could.)
 
 ## Consequences
 

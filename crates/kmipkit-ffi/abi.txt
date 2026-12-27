@@ -3,7 +3,7 @@
 # headers expects of the library. docs/decisions/0021-versions-and-releases.md
 # says which changes need another KMIP_ABI_VERSION.
 
-abi 1
+abi 2
 number KMIP_CLOUD_AWS 1
 number KMIP_CLOUD_AZURE 2
 number KMIP_CLOUD_GOOGLE 3
@@ -1055,8 +1055,7 @@ struct-sized kmip_extension_information
     const bool * extension_attribute
     const int32_t * extension_parent_structure_tag
     const char * extension_description
-function kmip_from_poll(const void *, uint32_t, void *, kmip_error **) -> kmip_status
-function kmip_from_poll_version(const void *, uint32_t, uint32_t, void *, kmip_error **) -> kmip_status
+function kmip_from_poll(const void *, uint32_t, uint32_t, void *, kmip_error **) -> kmip_status
 struct-sized kmip_get_attribute_list_request
     size_t size
     kmip_id unique_identifier
@@ -1375,6 +1374,7 @@ struct-sized kmip_listener_options
     const char * cipher_suites
     uint32_t minimum_tls_version
     int64_t message_timeout_ms
+    kmip_text_list ca_files
 function kmip_listener_options_verifies_clients(const kmip_listener_options *) -> bool
 function kmip_listener_port(const kmip_listener *) -> uint16_t
 struct-sized kmip_locate_request
@@ -1648,6 +1648,7 @@ struct-sized kmip_options
     const char * signature_algorithms
     const char * crl_file
     uint32_t version
+    kmip_text_list ca_files
 struct-sized kmip_otp_credential
     size_t size
     kmip_owner * owner

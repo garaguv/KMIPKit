@@ -14244,523 +14244,523 @@ static inline kmip_status kmip_batch_get_validate(const kmip_batch_results *resu
 /* ---- The answer of Poll, as that of the operation polled ---- */
 
 /** The answer of a *Poll*, read as the response of the *Activate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_activate_from_poll(const kmip_poll_response *polled,
-    kmip_activate_response *response, kmip_error **error)
+    uint32_t version, kmip_activate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ACTIVATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *AddAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_add_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_add_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_add_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ADD_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *AdjustAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_adjust_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_adjust_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_adjust_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ADJUST_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Archive* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_archive_from_poll(const kmip_poll_response *polled,
-    kmip_archive_response *response, kmip_error **error)
+    uint32_t version, kmip_archive_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ARCHIVE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Cancel* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_cancel_from_poll(const kmip_poll_response *polled,
-    kmip_cancel_response *response, kmip_error **error)
+    uint32_t version, kmip_cancel_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CANCEL, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Certify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_certify_from_poll(const kmip_poll_response *polled,
-    kmip_certify_response *response, kmip_error **error)
+    uint32_t version, kmip_certify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CERTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Check* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_check_from_poll(const kmip_poll_response *polled,
-    kmip_check_response *response, kmip_error **error)
+    uint32_t version, kmip_check_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CHECK, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Create* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_from_poll(const kmip_poll_response *polled,
-    kmip_create_response *response, kmip_error **error)
+    uint32_t version, kmip_create_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateCredential* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_credential_from_poll(const kmip_poll_response *polled,
-    kmip_create_credential_response *response, kmip_error **error)
+    uint32_t version, kmip_create_credential_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_CREDENTIAL, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateGroup* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_group_from_poll(const kmip_poll_response *polled,
-    kmip_create_group_response *response, kmip_error **error)
+    uint32_t version, kmip_create_group_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_GROUP, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateKeyPair* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_create_key_pair_response *response, kmip_error **error)
+    uint32_t version, kmip_create_key_pair_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_KEY_PAIR, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateSplitKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_create_split_key_response *response, kmip_error **error)
+    uint32_t version, kmip_create_split_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_SPLIT_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *CreateUser* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_create_user_from_poll(const kmip_poll_response *polled,
-    kmip_create_user_response *response, kmip_error **error)
+    uint32_t version, kmip_create_user_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_CREATE_USER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Deactivate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_deactivate_from_poll(const kmip_poll_response *polled,
-    kmip_deactivate_response *response, kmip_error **error)
+    uint32_t version, kmip_deactivate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DEACTIVATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Decapsulate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_decapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_decapsulate_response *response, kmip_error **error)
+    uint32_t version, kmip_decapsulate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DECAPSULATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Decrypt* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_decrypt_from_poll(const kmip_poll_response *polled,
-    kmip_decrypt_response *response, kmip_error **error)
+    uint32_t version, kmip_decrypt_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DECRYPT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DelegatedLogin* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_delegated_login_from_poll(const kmip_poll_response *polled,
-    kmip_delegated_login_response *response, kmip_error **error)
+    uint32_t version, kmip_delegated_login_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DELEGATED_LOGIN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DeleteAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_delete_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_delete_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_delete_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DELETE_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DeriveKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_derive_key_from_poll(const kmip_poll_response *polled,
-    kmip_derive_key_response *response, kmip_error **error)
+    uint32_t version, kmip_derive_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DERIVE_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Destroy* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_destroy_from_poll(const kmip_poll_response *polled,
-    kmip_destroy_response *response, kmip_error **error)
+    uint32_t version, kmip_destroy_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DESTROY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *DiscoverVersions* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_discover_versions_from_poll(const kmip_poll_response *polled,
-    kmip_discover_versions_response *response, kmip_error **error)
+    uint32_t version, kmip_discover_versions_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_DISCOVER_VERSIONS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Encapsulate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_encapsulate_from_poll(const kmip_poll_response *polled,
-    kmip_encapsulate_response *response, kmip_error **error)
+    uint32_t version, kmip_encapsulate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCAPSULATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Encrypt* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_encrypt_from_poll(const kmip_poll_response *polled,
-    kmip_encrypt_response *response, kmip_error **error)
+    uint32_t version, kmip_encrypt_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_ENCRYPT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Export* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_export_from_poll(const kmip_poll_response *polled,
-    kmip_export_response *response, kmip_error **error)
+    uint32_t version, kmip_export_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_EXPORT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Get* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_from_poll(const kmip_poll_response *polled,
-    kmip_get_response *response, kmip_error **error)
+    uint32_t version, kmip_get_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetAttributeList* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_attribute_list_from_poll(const kmip_poll_response *polled,
-    kmip_get_attribute_list_response *response, kmip_error **error)
+    uint32_t version, kmip_get_attribute_list_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTE_LIST, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetAttributes* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_attributes_from_poll(const kmip_poll_response *polled,
-    kmip_get_attributes_response *response, kmip_error **error)
+    uint32_t version, kmip_get_attributes_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_ATTRIBUTES, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetConstraints* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_get_constraints_response *response, kmip_error **error)
+    uint32_t version, kmip_get_constraints_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_CONSTRAINTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *GetUsageAllocation* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_get_usage_allocation_from_poll(const kmip_poll_response *polled,
-    kmip_get_usage_allocation_response *response, kmip_error **error)
+    uint32_t version, kmip_get_usage_allocation_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_GET_USAGE_ALLOCATION, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Hash* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_hash_from_poll(const kmip_poll_response *polled,
-    kmip_hash_response *response, kmip_error **error)
+    uint32_t version, kmip_hash_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_HASH, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_HASH, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Import* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_import_from_poll(const kmip_poll_response *polled,
-    kmip_import_response *response, kmip_error **error)
+    uint32_t version, kmip_import_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_IMPORT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Interop* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_interop_from_poll(const kmip_poll_response *polled,
-    kmip_interop_response *response, kmip_error **error)
+    uint32_t version, kmip_interop_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_INTEROP, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *JoinSplitKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_join_split_key_from_poll(const kmip_poll_response *polled,
-    kmip_join_split_key_response *response, kmip_error **error)
+    uint32_t version, kmip_join_split_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_JOIN_SPLIT_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Locate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_locate_from_poll(const kmip_poll_response *polled,
-    kmip_locate_response *response, kmip_error **error)
+    uint32_t version, kmip_locate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOCATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Log* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_log_from_poll(const kmip_poll_response *polled,
-    kmip_log_response *response, kmip_error **error)
+    uint32_t version, kmip_log_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOG, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOG, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Login* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_login_from_poll(const kmip_poll_response *polled,
-    kmip_login_response *response, kmip_error **error)
+    uint32_t version, kmip_login_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGIN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Logout* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_logout_from_poll(const kmip_poll_response *polled,
-    kmip_logout_response *response, kmip_error **error)
+    uint32_t version, kmip_logout_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_LOGOUT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Mac* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_mac_from_poll(const kmip_poll_response *polled,
-    kmip_mac_response *response, kmip_error **error)
+    uint32_t version, kmip_mac_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *MacVerify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_mac_verify_from_poll(const kmip_poll_response *polled,
-    kmip_mac_verify_response *response, kmip_error **error)
+    uint32_t version, kmip_mac_verify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MAC_VERIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ModifyAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_modify_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_modify_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_modify_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_MODIFY_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Notify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_notify_from_poll(const kmip_poll_response *polled,
-    kmip_notify_response *response, kmip_error **error)
+    uint32_t version, kmip_notify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_NOTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Obliterate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_obliterate_from_poll(const kmip_poll_response *polled,
-    kmip_obliterate_response *response, kmip_error **error)
+    uint32_t version, kmip_obliterate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_OBLITERATE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ObtainLease* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_obtain_lease_from_poll(const kmip_poll_response *polled,
-    kmip_obtain_lease_response *response, kmip_error **error)
+    uint32_t version, kmip_obtain_lease_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_OBTAIN_LEASE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Ping* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_ping_from_poll(const kmip_poll_response *polled,
-    kmip_ping_response *response, kmip_error **error)
+    uint32_t version, kmip_ping_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PING, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PING, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Pkcs11* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_pkcs11_from_poll(const kmip_poll_response *polled,
-    kmip_pkcs11_response *response, kmip_error **error)
+    uint32_t version, kmip_pkcs11_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PKCS_11, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Process* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_process_from_poll(const kmip_poll_response *polled,
-    kmip_process_response *response, kmip_error **error)
+    uint32_t version, kmip_process_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PROCESS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Put* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_put_from_poll(const kmip_poll_response *polled,
-    kmip_put_response *response, kmip_error **error)
+    uint32_t version, kmip_put_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_PUT, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_PUT, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Query* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_query_from_poll(const kmip_poll_response *polled,
-    kmip_query_response *response, kmip_error **error)
+    uint32_t version, kmip_query_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *QueryAsynchronousRequests* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_query_asynchronous_requests_from_poll(const kmip_poll_response *polled,
-    kmip_query_asynchronous_requests_response *response, kmip_error **error)
+    uint32_t version, kmip_query_asynchronous_requests_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_QUERY_ASYNCHRONOUS_REQUESTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReCertify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_certify_from_poll(const kmip_poll_response *polled,
-    kmip_re_certify_response *response, kmip_error **error)
+    uint32_t version, kmip_re_certify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_CERTIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReKey* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_key_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_response *response, kmip_error **error)
+    uint32_t version, kmip_re_key_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReKeyKeyPair* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_key_key_pair_from_poll(const kmip_poll_response *polled,
-    kmip_re_key_key_pair_response *response, kmip_error **error)
+    uint32_t version, kmip_re_key_key_pair_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_KEY_KEY_PAIR, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *ReProvision* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_re_provision_from_poll(const kmip_poll_response *polled,
-    kmip_re_provision_response *response, kmip_error **error)
+    uint32_t version, kmip_re_provision_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RE_PROVISION, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Recover* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_recover_from_poll(const kmip_poll_response *polled,
-    kmip_recover_response *response, kmip_error **error)
+    uint32_t version, kmip_recover_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RECOVER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Register* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_register_from_poll(const kmip_poll_response *polled,
-    kmip_register_response *response, kmip_error **error)
+    uint32_t version, kmip_register_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_REGISTER, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Revoke* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_revoke_from_poll(const kmip_poll_response *polled,
-    kmip_revoke_response *response, kmip_error **error)
+    uint32_t version, kmip_revoke_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_REVOKE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *RngRetrieve* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_rng_retrieve_from_poll(const kmip_poll_response *polled,
-    kmip_rng_retrieve_response *response, kmip_error **error)
+    uint32_t version, kmip_rng_retrieve_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_RETRIEVE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *RngSeed* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_rng_seed_from_poll(const kmip_poll_response *polled,
-    kmip_rng_seed_response *response, kmip_error **error)
+    uint32_t version, kmip_rng_seed_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_RNG_SEED, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetAttribute* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_attribute_from_poll(const kmip_poll_response *polled,
-    kmip_set_attribute_response *response, kmip_error **error)
+    uint32_t version, kmip_set_attribute_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ATTRIBUTE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetConstraints* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_constraints_from_poll(const kmip_poll_response *polled,
-    kmip_set_constraints_response *response, kmip_error **error)
+    uint32_t version, kmip_set_constraints_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_CONSTRAINTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetDefaults* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_defaults_from_poll(const kmip_poll_response *polled,
-    kmip_set_defaults_response *response, kmip_error **error)
+    uint32_t version, kmip_set_defaults_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_DEFAULTS, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SetEndpointRole* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_set_endpoint_role_from_poll(const kmip_poll_response *polled,
-    kmip_set_endpoint_role_response *response, kmip_error **error)
+    uint32_t version, kmip_set_endpoint_role_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SET_ENDPOINT_ROLE, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Sign* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_sign_from_poll(const kmip_poll_response *polled,
-    kmip_sign_response *response, kmip_error **error)
+    uint32_t version, kmip_sign_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGN, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *SignatureVerify* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_signature_verify_from_poll(const kmip_poll_response *polled,
-    kmip_signature_verify_response *response, kmip_error **error)
+    uint32_t version, kmip_signature_verify_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_SIGNATURE_VERIFY, version, response, error);
 }
 
 /** The answer of a *Poll*, read as the response of the *Validate* polled
- * (`kmip_from_poll`). */
+ * (`kmip_from_poll`); `version` is that of the connection. */
 static inline kmip_status kmip_validate_from_poll(const kmip_poll_response *polled,
-    kmip_validate_response *response, kmip_error **error)
+    uint32_t version, kmip_validate_response *response, kmip_error **error)
 {
-    return kmip_from_poll(polled, KMIP_OPERATION_VALIDATE, response, error);
+    return kmip_from_poll(polled, KMIP_OPERATION_VALIDATE, version, response, error);
 }
 
 #ifdef __cplusplus

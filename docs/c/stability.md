@@ -48,10 +48,10 @@ a function the program calls (the loader refuses to start it) or not know a
 field it sets ([what it does then](#how-the-interface-grows-without-breaking)).
 
 The installed shared library is named for the ABI: `make install` puts
-the library in `libkmipkit_c.so.1`, which is also its soname, with
-`libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.1.dylib`). A
+the library in `libkmipkit_c.so.2`, which is also its soname, with
+`libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A
 program linked against it asks the system's loader for
-`libkmipkit_c.so.1`, so it never gets a library of another ABI; two
+`libkmipkit_c.so.2`, so it never gets a library of another ABI; two
 releases of one ABI replace each other.
 
 What holds the number: `cargo xtask ffi` writes the interface as a list

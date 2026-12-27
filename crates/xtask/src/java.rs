@@ -2256,14 +2256,6 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             "    /**\n     \
              * The answer of a <em>Poll</em>, read as this response: that of the operation polled.\n     *\n     \
              * @param polled the answer, from {{@link Client#poll}}\n     \
-             * @return the response the server would have given at once\n     \
-             * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if it is of another operation\n     \
-             */\n    \
-             public static {class} fromPoll(PollResponse polled) {{\n        \
-             return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.{of}, null, LAYOUT, {class}::read);\n    }}\n\n    \
-             /**\n     \
-             * The same, read in the version of the connection and in no other. From 1.5.0 on.\n     *\n     \
-             * @param polled the answer, from {{@link Client#poll}}\n     \
              * @param version that of the connection, {{@link Client#version}}\n     \
              * @return the response the server would have given at once\n     \
              * @throws KmipException ({{@link ErrorKind#INVALID_ARGUMENT}}) if it is of another operation, or\n     \

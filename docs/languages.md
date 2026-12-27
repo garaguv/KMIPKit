@@ -108,11 +108,12 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An optional text that is given and empty is sent empty [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A *Maximum Response Size* of zero, which no answer has, is refused [(7)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
-| A time limit of zero for one call, over before anything is sent, is refused [(8)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
+| A time limit of zero for one call, over before anything is sent, is refused [(8)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
 | A payload the program writes itself, for an operation of KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer of *Poll* as the response of the operation polled | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same, read in the version of the connection, which the program gives | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -120,10 +121,11 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters [(9)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same with a pool for threads, without a connection [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same with a pool for threads, without a connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tags, attributes and objects
 
@@ -168,6 +170,7 @@ language have a type as objects.
 | TTLV, JSON and XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Straight over TLS, and over HTTPS | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Certificates and keys in PEM, from a file or from memory, and in PKCS#12; an encrypted key | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The authorities to trust in several files, for a client and for a listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signature algorithms of TLS; the lists of revoked certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -178,11 +181,11 @@ language have a type as objects.
 | A pool of connections | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A pool of size zero is refused [(11)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Closing a pool closes the clients it lent, each after its call [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A longest wait of zero between the attempts of a retry is no wait [(13)](#notes) | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| Cancelling a request that is under way [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What was cancelled says whether it had been sent [(15)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A pool of size zero is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Closing a pool closes the clients it lent, each after its call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A longest wait of zero between the attempts of a retry is no wait [(9)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
+| Cancelling a request that is under way [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What was cancelled says whether it had been sent [(11)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One client of an asynchronous pool kept for several calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -217,7 +220,7 @@ language have a type as objects.
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a field of a structure is missing or not expected, as values | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A cancelled call told from one that ran out of time [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A cancelled call told from one that ran out of time [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A hook that sees, fills or refuses each request | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether OpenSSL's [FIPS module is in use](fips.md#asking-the-library), and which | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A log, and an event for each call and each wait | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -241,9 +244,9 @@ language have a type as objects.
 | A key of the KMS that signs as a private key of the platform: RSA and EC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Decrypting with it: RSA, OAEP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, with another hash in the mask than for the data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same for signing: Ed25519 [(16)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A TLS server whose key stays in the KMS, on Linux [(17)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same, on Windows and macOS [(18)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same for signing: Ed25519 [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A TLS server whose key stays in the KMS, on Linux [(13)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same, on Windows and macOS [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Crypto-agility
 
@@ -255,16 +258,16 @@ language have a type as objects.
 | Refusing or reporting what the policy does not allow; tagging what is made | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The CSV and the CBOM of an inventory that the program filtered or changed [(19)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The CSV and the CBOM of an inventory that the program filtered or changed [(15)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A task that is cancelled once the server made the key says which [(21)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(16)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A task that is cancelled once the server made the key says which [(17)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a server can make the keys of a policy | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The central server of policies, its commands and its state | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its certificate in PKCS#12 or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Its status, field by field, and whether something in it needs a person [(22)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Its status, field by field, and whether something in it needs a person [(18)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A time, a number or a size of zero is the default, as if it were not given | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -290,21 +293,17 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 - **(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
 - **(6)** In C one not given is null. In Go it is "", so an empty one is `kmipkit.EmptyText`.
 - **(7)** In C and Go a zero is one not given, and none is sent.
-- **(8)** In C, Python, Go and Node.js a zero is one not given: what the connection says, as their guides say. In Python and Node.js the next major version can refuse it.
-- **(9)** In Python and Go the field itself is 0 for both, as since 1.3.0, and another beside it says that the 0 is there: `cryptographic_length_is_zero`, `CryptographicLengthIsZero`.
-- **(10)** In Go with `ValidateRequestOffline` and `PreviewRequestOffline`: `ValidateRequest` of a pool takes one of its connections, as in 1.3.0.
-- **(11)** In Rust a pool of size zero has one connection: `Pool::new` returns the pool and not a `Result`, and its page says "at least one". The next major version can refuse it.
-- **(12)** In Rust with `Pool::close`, since dropping the pool leaves the clients it lent working; in C with `kmip_pool_close`, and `kmip_pool_free` goes last, once each client was freed; in Go with `CloseAll`, since `Close` leaves them working, as its guide says since 1.3.0. Closing an asynchronous pool closes the clients taken from it and waits for the requests in flight; in Rust and C, where a pool is dropped or freed, a client that is still kept goes on working until it is given back.
-- **(13)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In C# it is one millisecond, as its guide says. No `delay`, the default, is no wait in every language, so another way of saying it would add nothing; the next major version can tell a zero from one not given.
-- **(14)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
-- **(15)** Rust: the program that cancels drops the future, and there is nobody left to tell; the trace tells of it. Java: a `CompletableFuture` is complete the moment `cancel` returns, before the library knows. Take what does not say as sent. In Go `Pending.Cancel` says it, and the error of a context does with `Options.CancelledError`. In Python it is the `__cause__` of the `CancelledError`.
-- **(16)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](csharp/platform-keys.md#ed25519).
-- **(17)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
-- **(18)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
-- **(19)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has.
-- **(20)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
-- **(21)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
-- **(22)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
+- **(8)** In C and Go a zero is one not given: what the connection says.
+- **(9)** In C and Go a zero is one not given: 30 seconds. No `delay`, the default, is no wait in every language, so another way of saying it would add nothing.
+- **(10)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
+- **(11)** Rust: the program that cancels drops the future, and there is nobody left to tell; the trace tells of it. Java: a `CompletableFuture` is complete the moment `cancel` returns, before the library knows. Take what does not say as sent. In Go `Pending.Cancel` says it, and so does the error of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
+- **(12)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](csharp/platform-keys.md#ed25519).
+- **(13)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
+- **(14)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
+- **(15)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has.
+- **(16)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
+- **(17)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
+- **(18)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 
 ## How it is known
 

@@ -1034,9 +1034,8 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         | "kmip_pool_in_use"
         | "kmip_async_pool_in_use"
         | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_from_poll_version" | "kmip_pool_close" => Some("1.5.0"),
-        "kmip_from_poll"
-        | "kmip_async_pool_copy_tls_details"
+        "kmip_from_poll" | "kmip_pool_close" => Some("1.5.0"),
+        "kmip_async_pool_copy_tls_details"
         | "kmip_async_pool_cancel"
         | "kmip_async_send_operation"
         | "kmip_batch_add_operation"
@@ -1840,7 +1839,12 @@ fn operation_method_code(
             .iter()
             .find(|field| field.name == *name)
             .ok_or("unreachable")?;
-        out.push_str(&declared(field, true)?);
+        let mut written = declared(field, true)?;
+        // Missing, it is an error, unless another field may stand for it.
+        if refused_if_missing(name, fields).is_some_and(|(_, instead)| instead.is_empty()) {
+            written = written.replace(" | None", "");
+        }
+        out.push_str(&written);
     }
     let keywords: Vec<&PayloadField> = fields
         .iter()
@@ -2034,13 +2038,6 @@ const BY_POSITION: &[(&str, &[&str])] = &[
     ("Certificate", &["certificate_type", "value"]),
 ];
 
-/// The fields that those classes left out with 0, as an enumeration, and
-/// that read 0 if absent.
-const ZERO_IS_NONE: &[(&str, &str)] = &[
-    ("KeyBlock", "cryptographic_length"),
-    ("CryptographicDomainParameters", "qlength"),
-];
-
 /// The name of a field of a structure: that of C, but for the one released
 /// with another.
 fn structure_field<'a>(class: &str, name: &'a str) -> &'a str {
@@ -2066,9 +2063,6 @@ fn structure_type(
         Kind::NestedList => return Ok(sequence(nested)),
         Kind::Enumerations => return Ok(sequence("int")),
         // The one a name has almost always: `Name("backups")`.
-        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => {
-            return Ok(("int".into(), Some("0")));
-        }
         Kind::Enumeration if class == "Name" => return Ok(("int".into(), Some("1"))),
         Kind::Enumeration => {
             return Ok(("int".into(), (!field.is_required()).then_some("0")));
@@ -2095,14 +2089,13 @@ fn structure_type(
 }
 
 /// How a field of a structure crosses, for `_convert.py`.
-fn structure_kind(class: &str, field: &c_abi::Field) -> String {
+fn structure_kind(field: &c_abi::Field) -> String {
     let crossing = c_abi::type_crossing(&field.rust_type);
     match crossing.function {
         "nested" | "optional_nested" | "nested_list" => {
             format!("{}:{}", crossing.function, c_abi::element(&field.rust_type))
         }
         "attributes_if_any" => "optional_attributes".into(),
-        _ if ZERO_IS_NONE.contains(&(class, field.name.as_str())) => "positive:int32_t".into(),
         function => field_kind(&PayloadField {
             name: String::new(),
             docs: Vec::new(),
@@ -2199,8 +2192,6 @@ fn structure_class(
     let mut docs = each.payload.docs.clone();
     docs.extend([String::new(), "Attributes:".into()]);
     let (mut kinds, mut renamed, mut lines) = (String::new(), String::new(), String::new());
-    // At the end: given by name alone, as what came later.
-    let mut told = String::new();
     if by_position.is_empty() {
         lines.push_str("    _: KW_ONLY\n");
     }
@@ -2220,18 +2211,10 @@ fn structure_class(
         let _ = writeln!(
             kinds,
             "        (\"{name}\", \"{}\"),",
-            structure_kind(class, field)
+            structure_kind(field)
         );
         if name != c_name {
             let _ = write!(renamed, "\"{name}\": \"{c_name}\"");
-        }
-        if ZERO_IS_NONE.contains(&(class, name)) {
-            docs.push(format!(
-                "    {name}_is_zero: Whether a 0 is there, and not left out."
-            ));
-            docs.push("        From 1.5.0 on; it needs kmipkit_c 1.4.0.".into());
-            let _ = writeln!(kinds, "        (\"{name}_is_zero\", \"is_zero:{c_name}\"),");
-            told.push_str(&format!("    {name}_is_zero: bool = False\n"));
         }
         let (python, mut default) = structure_type(class, field)?;
         // What follows one with a default, by position, has one too.
@@ -2269,7 +2252,7 @@ fn structure_class(
             "    _C_NAMES: ClassVar[dict[str, str]] = {{{renamed}}}"
         );
     }
-    let _ = write!(out, "\n{lines}{told}");
+    let _ = write!(out, "\n{lines}");
     Ok(())
 }
 
@@ -2380,7 +2363,13 @@ pub(crate) fn names_module(
     for declaration in declarations {
         match declaration {
             Declaration::Function(function) => {
-                if let Some(python) = package.function(&function.name) {
+                if let Some(mut python) = package.function(&function.name) {
+                    // What a constructor keeps for the property of its name.
+                    let property = function.name.rsplit('_').next().unwrap_or_default();
+                    let property = format!("{python}.{property}");
+                    if package.calls.contains_key(&property) {
+                        python = property;
+                    }
                     names.insert(function.name.clone(), python);
                 }
             }

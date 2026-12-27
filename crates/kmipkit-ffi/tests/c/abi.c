@@ -251,7 +251,6 @@ static void test_items(void)
     added &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
     added &= kmip_item_add(parameters, kmip_item_text(KMIP_TAG_NAME_VALUE, "héllo"));
     CHECK(added);
-    CHECK(!kmip_item_add(parameters, NULL));
     CHECK(!kmip_item_add(NULL, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 1)));
     CHECK(kmip_item_structure(0x12) == NULL);
 
@@ -661,7 +660,6 @@ static void test_key_lifecycle(void)
     kmip_attributes *raw = kmip_attributes_new();
     CHECK(kmip_attributes_add_item(checked, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
     CHECK(kmip_attributes_add_raw(raw, kmip_item_text(KMIP_TAG_CERTIFICATE_SUBJECT_DN, "x")));
-    CHECK(!kmip_attributes_add_raw(raw, NULL));
     CHECK(kmip_attributes_count(raw) == 1);
     later.attributes = checked;
     CHECK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &later, NULL, &error) ==
@@ -1309,6 +1307,18 @@ static void test_connection_errors(void)
     CHECK(kmip_connect(&untrusting, &client, &error) == KMIP_STATUS_TLS);
     CHECK(kmip_error_nothing_was_sent(error));
     CHECK(kmip_error_hint(error) != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    /* It may be in any of several files, and none of them is null. */
+    const char *authorities[] = {env("KMIP_TEST_CERT"), env("KMIP_TEST_CA"), NULL};
+    untrusting.ca_files.items = authorities;
+    untrusting.ca_files.count = 2;
+    OK(kmip_connect(&untrusting, &client, &error));
+    kmip_client_free(client);
+    client = NULL;
+    untrusting.ca_files.count = 3;
+    CHECK(kmip_connect(&untrusting, &client, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "ca_files") != NULL);
     kmip_error_free(error);
     error = NULL;
 
@@ -2189,7 +2199,7 @@ static void test_from_poll(void)
 
     kmip_error *error = NULL;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
-    CHECK(kmip_create_from_poll(&polled, &created, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_create_from_poll(&polled, KMIP_VERSION_2_1, &created, &error) == KMIP_STATUS_OK);
     CHECK(strcmp(created.unique_identifier.text, "made-1") == 0);
     CHECK(created.extensions.count == 1 && kmip_item_tag(created.extensions.items[0]) == 0x540001);
     CHECK(created.unread_attributes.count == 1);
@@ -2199,21 +2209,25 @@ static void test_from_poll(void)
 
     /* The answer of another operation, no operation, and no structures. */
     kmip_destroy_response got = KMIP_DESTROY_RESPONSE_INIT;
-    CHECK(kmip_destroy_from_poll(&polled, &got, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_destroy_from_poll(&polled, KMIP_VERSION_2_1, &got, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(strstr(kmip_error_message(error), "Object Type") != NULL);
     kmip_error_free(error);
-    CHECK(kmip_from_poll(&polled, 0x7777, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    /* With the version of the connection, only as that version writes it. */
+    CHECK(kmip_from_poll(&polled, 0x7777, KMIP_VERSION_2_1, &got, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    /* Only as the version of the connection writes it. */
     kmip_create_response again = KMIP_CREATE_RESPONSE_INIT;
-    OK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_2_1, &again, &error));
+    OK(kmip_from_poll(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_2_1, &again, &error));
     CHECK(strcmp(again.unique_identifier.text, "made-1") == 0 && again.extensions.count == 1);
     kmip_response_free(&again);
-    CHECK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_3_0, &again, NULL) ==
+    CHECK(kmip_from_poll(&polled, KMIP_OPERATION_CREATE, KMIP_VERSION_3_0, &again, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_from_poll_version(&polled, KMIP_OPERATION_CREATE, 7, &again, NULL) ==
+    CHECK(kmip_from_poll(&polled, KMIP_OPERATION_CREATE, 7, &again, NULL) ==
           KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_from_poll(NULL, KMIP_OPERATION_DESTROY, &got, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_from_poll(&polled, KMIP_OPERATION_GET, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll(NULL, KMIP_OPERATION_DESTROY, KMIP_VERSION_2_1, &got, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_from_poll(&polled, KMIP_OPERATION_GET, KMIP_VERSION_2_1, NULL, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
     kmip_item_free(id);
     kmip_item_free(of);
     kmip_item_free(of_a_vendor);
@@ -2332,7 +2346,9 @@ static void test_listener(void)
     listen.address = "127.0.0.1:0";
     listen.certificate_file = env("KMIP_TEST_SERVER_CERT");
     listen.key_file = env("KMIP_TEST_SERVER_KEY");
-    listen.ca_file = env("KMIP_TEST_CA");
+    const char *authorities[] = {env("KMIP_TEST_CA")};
+    listen.ca_files.items = authorities;
+    listen.ca_files.count = 1;
     listen.timeout_ms = 10000;
     OK(kmip_listener_bind(&listen, &listening.listener, &error));
     uint16_t port = kmip_listener_port(listening.listener);
@@ -5173,17 +5189,22 @@ static void test_nothing_sent_without_a_place_for_the_answer(void)
     kmip_attributes_free(attributes);
 }
 
-/* A program that looks at the answer of the function that adds, and adds
- * something else to the same list or structure, sends its request. */
-static void test_another_after_one_refused(void)
+/* What a list or a structure refused is in the error of the call that uses it,
+ * though something else was added after. */
+static void test_what_was_refused_is_not_sent(void)
 {
+    kmip_error *error = NULL;
     kmip_item *parameters = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
-    if (!kmip_item_add(parameters, NULL)) {
-        CHECK(kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16)));
-    }
+    CHECK(!kmip_item_add(parameters, NULL));
+    CHECK(kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16)));
+    CHECK(kmip_item_count(parameters) == 1);
     kmip_buffer bytes = KMIP_BUFFER_INIT;
-    OK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &bytes, &error));
-    kmip_buffer_free(&bytes);
+    CHECK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &bytes, &error) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "was not added to Cryptographic Parameters") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_item_free(parameters);
 
     kmip_options opts = options();
     kmip_client *client = NULL;
@@ -5191,11 +5212,15 @@ static void test_another_after_one_refused(void)
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request create = KMIP_CREATE_REQUEST_INIT;
     OK(kmip_create_request_set_aes_key(&create, attributes, 256, &error));
-    if (!kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9")) {
-        CHECK(kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "cafe"));
-    }
-    CHECK(kmip_attributes_add_item(attributes, parameters));
     OK(kmip_request_validate(client, KMIP_OPERATION_CREATE, &create, NULL, &error));
+    CHECK(!kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "caf\xe9"));
+    CHECK(kmip_attributes_add_text(attributes, KMIP_TAG_OBJECT_GROUP, "cafe"));
+    kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
+    CHECK(kmip_create(client, &create, &created, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(strstr(kmip_error_message(error), "Object Group was not added") != NULL);
+    CHECK(kmip_error_nothing_was_sent(error));
+    kmip_error_free(error);
+    error = NULL;
     kmip_attributes_free(attributes);
     kmip_client_free(client);
 }
@@ -6499,7 +6524,7 @@ int main(void)
     test_sizes_of_what_the_library_reads();
     test_async();
     test_nothing_sent_without_a_place_for_the_answer();
-    test_another_after_one_refused();
+    test_what_was_refused_is_not_sent();
     test_profiles_and_settings();
     test_profile_list_and_live_settings();
     test_unread_answer();

@@ -59,8 +59,7 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
     options.timeout_ms = timeout_option();
     options.connection = connection_option();
     if (version != 0) {
-        options.versions.items = &version;
-        options.versions.count = 1;
+        options.version = version;
     }
     if (t == TRANSPORT_TTLV_TLS) {
         options.port = port_option("tls-port", 5696);

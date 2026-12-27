@@ -50,6 +50,12 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
 
+### Changed
+
+- Breaking: the `kmip_options` of a store follow `kmipkit.h` 1.5.0: a `kmip_retry` of no
+  `attempts` with another field given is refused, and one version in `versions` is asked
+  of the server; `version` fixes one without asking.
+
 ### Fixed
 
 - `kmip_agility_steps_next`, told that a request failed, ends with the error the

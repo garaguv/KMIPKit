@@ -323,7 +323,7 @@ if (status == KMIP_STATUS_PENDING) {
     }
     if (status == KMIP_STATUS_OK) {
         /* The answer to Poll is that of the operation polled. */
-        status = kmip_create_from_poll(&polled, &created, &error);
+        status = kmip_create_from_poll(&polled, kmip_client_version(client), &created, &error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("created %s\n", created.unique_identifier.text);
@@ -354,9 +354,9 @@ start without waiting and `kmip_query_asynchronous_requests` lists what is
 pending.
 
 `kmip_poll_response` has the fields of the answer as items (`fields`).
-`kmip_<operation>_from_poll` (from 1.4.0 on) reads them as the response
-structure of the operation polled, which is freed as always, with
-`kmip_response_free`. For an operation known only when the program runs,
+`kmip_<operation>_from_poll` reads them, in the version of the connection
+(`kmip_client_version`), as the response structure of the operation polled, which is
+freed as always, with `kmip_response_free`. For an operation known only when the program runs,
 `kmip_from_poll` takes its number.
 
 For a whole batch the indicator is said on the batch, with

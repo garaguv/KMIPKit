@@ -45,6 +45,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | Field | Default | Meaning |
 |---|---|---|
 | `ca_file` | The system's authorities | A PEM file with the authorities that may have signed the server's certificate. |
+| `ca_files` | None | A list of more such files: the authorities of all of them are trusted. |
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |

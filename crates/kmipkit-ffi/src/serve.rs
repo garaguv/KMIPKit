@@ -22,7 +22,7 @@ use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
 use crate::generated::query::{kmip_query_request, kmip_query_response};
 use crate::item::{self, kmip_item, kmip_naming};
-use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_owner};
+use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
 use crate::operations::Structure;
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
@@ -446,6 +446,10 @@ pub struct kmip_listener_options {
     /// `cipher_suites` and `minimum_tls_version`, and says nothing
     /// (`kmip_library_version`).
     pub message_timeout_ms: i64,
+    /// More files with certificate authorities, in PEM: those of all of them, of
+    /// `ca_file` and of `ca_pem` are accepted. None by default. A null text in the
+    /// list is refused. From 1.5.0 on.
+    pub ca_files: kmip_list<*const c_char>,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -569,6 +573,10 @@ pub unsafe extern "C" fn kmip_listener_bind(
             config = config.key_passphrase(passphrase);
         }
         if let Some(path) = text(options.ca_file)? {
+            config = config.ca_file(path);
+        }
+        // SAFETY: that many pointers, each null or C text (kmipkit.h).
+        for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
             config = config.ca_file(path);
         }
         if let Some(pem) = bytes(options.ca_pem) {

@@ -71,8 +71,8 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
-- `kmip_from_poll_version`: `kmip_from_poll` in the KMIP version of the
-  connection and in no other.
+- `ca_files`, in `kmip_options` and in `kmip_listener_options`: more files of authorities, beside
+  `ca_file` ([settings](../../docs/c/options.md#server-address-and-client-identity)).
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
   `KMIP_ENVELOPE_MAX_REUSE_BYTES` and four more), and `kmip_envelope_key`, the
   identifier of the KMS key it seals with.
@@ -198,9 +198,14 @@ says so, and the heading of the release gives the new number.
 - Breaking: a `kmip_retry` of no `attempts` with another field given is refused when
   connecting (`KMIP_STATUS_INVALID_ARGUMENT`): it was no retry, with a warning in the
   logs. Leave the others at 0 for no retry.
-
-### Changed
-
+- Breaking: `kmip_<operation>_from_poll` takes the KMIP version of the connection after
+  the answer (`kmip_create_from_poll(&polled, kmip_client_version(client), &created,
+  &error)`), and reads the answer in that version and in no other. `kmip_from_poll`
+  takes the version too, before the answer.
+- Breaking: a call that is given a list of attributes, or a structure, that refused
+  something fails with `KMIP_STATUS_INVALID_ARGUMENT`, and says what was refused and
+  why: it was sent without it. A program that goes on after a `kmip_attributes_add_*`
+  or `kmip_item_add` that returned `false` makes another list or structure.
 A program that gave a wrong list sees this:
 
 - A *Rotate Name* given as an item is sent in the form of the connection's version,
@@ -213,6 +218,10 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+- Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
+  `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an
+  earlier header does not start with it. Compile it again with the headers of this
+  version.
 
 ## [1.3.0] - 2026-12-24
 

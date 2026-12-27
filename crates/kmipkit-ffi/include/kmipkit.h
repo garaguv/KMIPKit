@@ -1177,8 +1177,9 @@ kmip_item *kmip_item_text_of(uint32_t tag, uint32_t item_type, const char *text,
  * `child` would then be nested deeper than 128 levels, the most an item is
  * read with. (A message is sent with 64 at most: a request with more fails
  * before anything is sent.)
- * `parent` stays as it was, and is sent without `child`: look at the answer.
- * The logs say, as a warning, what was not added and why.
+ * `parent` stays as it was, but the call that uses it fails with
+ * `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added and why, as
+ * the logs do.
  */
 bool kmip_item_add(kmip_item *parent, kmip_item *child);
 
@@ -1506,7 +1507,7 @@ bool kmip_tag_in_version(uint32_t tag, uint32_t version);
  * the bindings refuse a library of another ABI. The rule is
  * docs/decisions/0021-versions-and-releases.md.
  */
-#define KMIP_ABI_VERSION 1u
+#define KMIP_ABI_VERSION 2u
 
 /**
  * The version of the binary interface of the library that is running:
@@ -2083,9 +2084,9 @@ void kmip_attributes_free(kmip_attributes *attributes);
  * Like every `kmip_attributes_add_*`, returns false if it adds nothing:
  * the list is null, `tag` is not a tag, a text is null or not UTF-8, the
  * bytes or an item are null, or an item is nested too deep
- * (`kmip_item_add`). The list stays as it was, and is sent without it: look
- * at the answer, of all of them once (`ok &= ...`). The logs say, as a
- * warning, what was not added and why.
+ * (`kmip_item_add`). The list stays as it was, but the call that uses it
+ * fails with `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added
+ * and why, as the logs do.
  */
 bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int32_t value);
 
@@ -2808,6 +2809,12 @@ typedef struct kmip_options {
      * From 1.5.0 on.
      */
     uint32_t version;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -4022,25 +4029,15 @@ kmip_status kmip_send_raw(
  * Reads the answer of a *Poll* as the response of the operation polled:
  * `polled` is the `kmip_poll_response` that `kmip_poll` filled,
  * `operation` the operation that was left pending (`KMIP_OPERATION_*`),
- * and `response` its response structure, filled as if the server had
- * answered at once and freed with `kmip_response_free`. `polled` is only
- * read, and is freed apart. Nothing is sent. An answer that is not one of
- * that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
- * `kmip_<operation>_from_poll` functions of the header call this.
+ * `version` that of the connection (`kmip_client_version`,
+ * `kmip_async_pool_version`), and `response` its response structure, filled as
+ * if the server had answered at once and freed with `kmip_response_free`.
+ * `polled` is only read, and is freed apart. Nothing is sent. An answer that
+ * is not one of that operation in that version is a
+ * `KMIP_STATUS_INVALID_ARGUMENT`. The typed `kmip_<operation>_from_poll`
+ * functions of the header call this. From 1.5.0 on.
  */
 kmip_status kmip_from_poll(
-    const void *polled,
-    uint32_t operation,
-    void *response,
-    kmip_error **error);
-
-/**
- * `kmip_from_poll`, for a program that knows the KMIP version of the
- * connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
- * in that version and no other, as the server's answer at once is.
- * `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
- */
-kmip_status kmip_from_poll_version(
     const void *polled,
     uint32_t operation,
     uint32_t version,
@@ -5207,6 +5204,12 @@ typedef struct kmip_listener_options {
      * (`kmip_library_version`).
      */
     int64_t message_timeout_ms;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are accepted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */

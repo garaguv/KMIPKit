@@ -521,6 +521,10 @@ pub struct kmip_options {
     /// 0: one of `versions` is agreed on. With this, `versions` does nothing.
     /// From 1.5.0 on.
     pub version: u32,
+    /// More files with certificate authorities, in PEM: those of all of them, of
+    /// `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
+    /// list is refused. From 1.5.0 on.
+    pub ca_files: kmip_list<*const c_char>,
 }
 
 /// KMIP 2.0.
@@ -1875,6 +1879,10 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
 
     let mut tls = TlsConfig::new();
     if let Some(path) = text(options.ca_file)? {
+        tls = tls.ca_file(path);
+    }
+    // SAFETY: that many pointers, each null or C text (kmipkit.h).
+    for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
         tls = tls.ca_file(path);
     }
     if let Some(pem) = bytes(options.ca_pem) {
