@@ -1,5 +1,6 @@
 package io.github.kmipkit.verify;
 
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import java.math.BigInteger;
@@ -64,7 +65,7 @@ public final class Options {
         new Flag("password", "TEXT", "Its password. Better in the environment than as a flag."),
         new Flag("vendor", "NAME",
             "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-                + "written by name in the flexible way, and the checks of its extensions run."),
+                + "written by name in the flexible way, and the suite vendor runs too."),
         new Flag("profile", "FILE",
             "A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible "
                 + "way is then its settings, at the newest version it lists, instead of every option "
@@ -243,9 +244,14 @@ public final class Options {
         List<String> names = optionList("suite");
         List<Catalogue.Place> asked = new ArrayList<>();
         List<String> known = Catalogue.SUITES.stream().map(Catalogue.Suite::key).toList();
-        for (String name : names != null ? names : List.of("kmip")) {
+        boolean hasVendor = option("vendor") != null;
+        if (names == null) {
+            names = hasVendor ? List.of("kmip", "vendor") : List.of("kmip");
+        }
+        for (String name : names) {
             if (name.equals("all")) {
-                known.forEach(key -> asked.add(new Catalogue.Place(key, null)));
+                known.stream().filter(key -> hasVendor || !key.equals("vendor"))
+                    .forEach(key -> asked.add(new Catalogue.Place(key, null)));
                 continue;
             }
             String[] of = name.split(":", 2);
@@ -257,13 +263,26 @@ public final class Options {
                 .orElseThrow(() -> new IllegalArgumentException(
                     "--suite " + name + ": it is one of " + String.join(", ", known) + ", or all"));
             List<String> parts = suite.parts().stream().map(Catalogue.Part::key).toList();
+            if (of[0].equals("vendor") && !hasVendor) {
+                throw new IllegalArgumentException("--suite " + name + " needs --vendor NAME: "
+                    + String.join(", ", parts.stream().filter(part -> !part.equals("cases")).toList()));
+            }
             if (of.length == 2 && !parts.contains(of[1])) {
                 throw new IllegalArgumentException(
                     "--suite " + name + ": the parts of " + of[0] + " are " + String.join(", ", parts));
             }
+            if (name.startsWith("vendor:") && !of[1].equals("cases") && !vendorIs(of[1])) {
+                throw new IllegalArgumentException("--suite " + name + " needs --vendor " + of[1]);
+            }
             asked.add(new Catalogue.Place(of[0], of.length == 2 ? of[1] : null));
         }
         return asked;
+    }
+
+    /** Whether --vendor names this product, which is a part of the suite vendor. */
+    static boolean vendorIs(String product) {
+        String vendor = option("vendor") == null ? null : Kmip.vendorProduct(option("vendor"));
+        return vendor != null && vendor.toLowerCase(Locale.ROOT).startsWith(product);
     }
 
     /** Whether the run is asked for something of this suite. */
@@ -273,6 +292,10 @@ public final class Options {
 
     /** Whether a row counts in this suite, in a part that the run asks for. */
     static boolean asksIn(String suite, Catalogue.Table table, String row) {
+        // Of the products, only the one the server is.
+        if (table.suite().equals("vendor") && !table.part().equals("cases") && !vendorIs(table.part())) {
+            return false;
+        }
         List<Catalogue.Place> asked = askedParts();
         return table.places(row).stream().filter(in -> in.suite().equals(suite))
             .anyMatch(in -> asked.contains(in) || asked.contains(new Catalogue.Place(suite, null)));
@@ -292,7 +315,8 @@ public final class Options {
     /** The text of --list-suites: that of verifications/suites.txt. */
     static String suitesText() {
         StringBuilder text = new StringBuilder("The suites of --suite LIST, separated by commas. SUITE:PART runs "
-            + "one part.\nThe default is kmip. all is every suite but load.\n");
+            + "one part.\nThe default is kmip, and vendor too with --vendor. all is every suite but load, and has\n"
+            + "vendor only with --vendor.\n");
         for (Catalogue.Suite suite : Catalogue.SUITES) {
             text.append('\n').append(suite.key()).append("\n  ").append(suite.tries())
                 .append("\n  Needs of the server: ").append(suite.needs()).append(".\n");

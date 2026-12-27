@@ -9,8 +9,8 @@ import java.util.List;
  * object type, an attribute) or a way of using it worth telling apart (an
  * algorithm with a mode, a key format).
  *
- * <p>The rows a product adds to KMIP are here too: a server that does not
- * have them refuses the check, and the report says so.
+ * <p>What a product adds to KMIP is of the suite {@code vendor}, and of no
+ * other.
  *
  * <p>The same suites, tables and rows as
  * verifications/rust/src/catalogue.rs: a claims file names them, and the
@@ -65,6 +65,11 @@ public final class Catalogue {
     /** The table of an area. */
     public static Table tableOf(Area area) {
         return TABLES.stream().filter(table -> table.area() == area).findFirst().orElseThrow();
+    }
+
+    /** The area of a row of KMIP, or that of the product if the row is one of what it adds. */
+    public static Area areaOf(String row, Area ofKmip) {
+        return VENDOR_COSMIAN_ROWS.contains(row) ? Area.VENDOR_COSMIAN : ofKmip;
     }
 
     /** Every suite but those that only the program of Rust has, in the order of the report. */
@@ -129,7 +134,12 @@ public final class Catalogue {
                 new Part("errors", "What an error says."),
                 new Part("calls", "Requests the program writes or shows, and retiring an object."),
                 new Part("listener", "What the server sends to the program at --listen."),
-                new Part("profile", "Whether KMIPKit has a profile for the server."))));
+                new Part("profile", "Whether KMIPKit has a profile for the server."))),
+        new Suite("vendor", "What a product adds to KMIP: the one that --vendor names, and no other.",
+            "to be that product", List.of(),
+            List.of(
+                new Part("cosmian", "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures."),
+                new Part("cases", "Requests and right answers in files, without code. Only the program in Rust."))));
 
     /**
      * The suites that only the program of Rust has: they measure the server, or
@@ -392,17 +402,13 @@ public final class Catalogue {
         "AES-OFB",
         "AES-CCM",
         "AES-XTS",
-        "AES-GCM-SIV",
         "AES Key Wrap (RFC 3394) as a mode of Encrypt",
         "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
         "ChaCha20-Poly1305",
         "ChaCha20",
         "3DES-CBC",
         "RSA-OAEP",
-        "RSA PKCS#1 v1.5",
-        "RSA-OAEP with AES-128-GCM (hybrid)",
-        "ECIES (NIST curves)",
-        "Salsa sealed box (X25519)");
+        "RSA PKCS#1 v1.5");
 
     private static final List<String> SIGNATURE_ROWS = List.of(
         "RSASSA-PSS, SHA-256",
@@ -435,8 +441,7 @@ public final class Catalogue {
         "HMAC-SHA3-256",
         "HMAC-SHA3-384",
         "HMAC-SHA3-512",
-        "AES-CMAC",
-        "AES-GMAC");
+        "AES-CMAC");
 
     private static final List<String> HASH_ROWS = List.of(
         "MD5",
@@ -474,10 +479,7 @@ public final class Catalogue {
         "AES-GCM",
         "RSA-OAEP",
         "RSA PKCS#1 v1.5",
-        "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
         "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-        "ECIES (NIST curves)",
-        "Salsa sealed box (X25519)",
         "Encoding Option: TTLV Encoding",
         "Wrapping Method: MAC/sign");
 
@@ -719,6 +721,21 @@ public final class Catalogue {
 
     private static final List<String> PROFILE_ROWS = List.of("Profile: the one that fits", "Profile: a key with it");
 
+    private static final List<String> VENDOR_COSMIAN_ROWS = List.of(
+        "Certify: the subject in its Certificate Attributes",
+        "Import: a PKCS#12 with its password in the link",
+        "Opaque Data Type: Vendor",
+        "Recommended Curve: Curve Ed25519 and Curve Ed448",
+        "AES-GCM-SIV",
+        "AES-GMAC, the IV before the tag",
+        "RSA-OAEP with AES-128-GCM (hybrid)",
+        "ECIES (NIST curves)",
+        "Salsa sealed box (X25519)",
+        "Key wrapping: AES-GCM, the IV inside the wrapped key",
+        "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)");
+
+    private static final List<String> VENDOR_CASES_ROWS = List.of("Those of the product", "Those of --vendor-cases");
+
     /** Every table, in the order of the report. */
     public static final List<Table> TABLES = List.of(
         new Table(Area.OPERATION, "kmip", "operations", "operations", "Operations by KMIP version", "Operation",
@@ -806,5 +823,9 @@ public final class Catalogue {
         new Table(Area.LISTENER, "client", "listener", "client-listener", "Client: requests of the server", "Function",
             LISTENER_ROWS),
         new Table(Area.PROFILE, "client", "profile", "client-profile", "Client: the profile of the server", "Function",
-            PROFILE_ROWS));
+            PROFILE_ROWS),
+        new Table(Area.VENDOR_COSMIAN, "vendor", "cosmian", "vendor-cosmian", "What Cosmian KMS adds to KMIP", "What it adds",
+            VENDOR_COSMIAN_ROWS),
+        new Table(Area.VENDOR_CASES, "vendor", "cases", "vendor-cases", "The cases in files", "Where they are",
+            VENDOR_CASES_ROWS));
 }

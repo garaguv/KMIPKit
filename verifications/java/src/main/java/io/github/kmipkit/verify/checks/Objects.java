@@ -106,7 +106,7 @@ public final class Objects {
         return bytes != null ? new BigInteger(1, bytes) : null;
     }
 
-    private static byte[] joined(byte[] first, byte[] second) {
+    static byte[] joined(byte[] first, byte[] second) {
         byte[] out = Arrays.copyOf(first, first.length + second.length);
         System.arraycopy(second, 0, out, first.length, second.length);
         return out;
@@ -1368,13 +1368,10 @@ public final class Objects {
                 + " to the secret); Get; Get Attributes (Link); Get of the certificate it links to, which must be the"
                 + " one of the archive",
             Objects::pkcs12Import);
-        // The way Cosmian KMS documents: only against it (--vendor cosmian).
-        if (s.serverIs("cosmian")) {
-            s.check(area, "Private Key: PKCS#12", "Import with the password in the link, as Cosmian documents",
-                "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
-                    + " the password itself); Get",
-                Objects::pkcs12ImportCosmian);
-        }
+        s.check(Area.VENDOR_COSMIAN, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
+            "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
+                + " the password itself); Get",
+            Objects::pkcs12ImportCosmian);
 
         // Verifying with the registered certificate shows the server reads
         // the key inside an X.509 certificate.
