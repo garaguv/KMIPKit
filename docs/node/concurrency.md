@@ -108,7 +108,10 @@ without a promise, on the requests that take a connection after them.
 `AsyncPool.over(transport, version)`, with the same `Transport` as a client
 ([connecting](connecting.md#custom-transports)). It has one connection. The
 `signal` that `exchange` receives is aborted when nobody waits for the answer
-any more.
+any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its
+call, which `limitNextExchange` is told before it. A `ConfigurationError` that
+`exchange` throws says that nothing was sent, and the transport stays for the
+next request.
 
 ## A pool that lends clients
 

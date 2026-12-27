@@ -3506,6 +3506,7 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_error_closed_here: '1.5.0',
   kmip_error_get_values: '1.4.0',
   kmip_item_text_of: '1.4.0',
   kmip_message_length: '1.4.0',
@@ -3518,6 +3519,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_type_free: '1.4.0',
   kmip_pool_in_use: '1.2.0',
   kmip_pool_close: '1.5.0',
+  kmip_reply_fail_unsent: '1.5.0',
+  kmip_tls_details_set: '1.5.0',
   kmip_vendor_tag_count: '1.4.0',
   kmip_vendor_tag_at: '1.4.0',
   kmip_vendor_value_count: '1.4.0',
@@ -3569,6 +3572,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_async_detect_profile: 'async',
   kmip_async_batch_new: 'async',
   kmip_async_batch_send: 'async',
+  kmip_respond_with: '1.5.0',
   kmip_listener_address: '1.4.0',
   kmip_listener_is_closed: '1.4.0',
   kmip_listener_options_verifies_clients: '1.4.0',
@@ -3577,6 +3581,8 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_incoming_handshake: '1.4.0',
   kmip_incoming_free: '1.4.0',
   kmip_connection_close: '1.2.0',
+  kmip_connection_receive: '1.5.0',
+  kmip_connection_reply: '1.5.0',
   kmip_envelope_new: '1.1.0',
   kmip_envelope_free: '1.1.0',
   kmip_envelope_key: '1.4.0',

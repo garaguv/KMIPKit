@@ -141,6 +141,13 @@ test('a run says what it asks, and its profile is one', async () => {
   assert.equal(profile.settings().maskNames, MaskNames.NUMBER);
 });
 
+test('the limits of the connection count', async () => {
+  const { options } = await probed('cosmian');
+  const connection = { ...options.connection, maxMessageSize: 40, maxDepth: 8 };
+  // No answer fits.
+  assert.equal((await run({ ...options, connection })).exit, ProbeExit.FAILED);
+});
+
 test('what cannot be is refused, before anything is sent', async () => {
   const { options, tls } = await probed('cosmian');
   await assert.rejects(run({ ...options, run: 'not a run' }), (error: Error) => {

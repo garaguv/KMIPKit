@@ -321,6 +321,17 @@ test('structures', () => {
   assert.throws(() => k.cryptographicParameters({ randomIv: 1 as never }), /randomIv/);
   assert.throws(() => k.revocationReason(0), RangeError);
   assert.throws(() => k.keyBlock({ ...block, keyMaterial: 'k' as never }), TypeError);
+  // A length of 0 is a 0, and one that is not given is not there.
+  const lengths = [0, undefined].map((cryptographicLength) =>
+    k
+      .keyBlock({ ...block, cryptographicLength })
+      .child(Tag.CRYPTOGRAPHIC_LENGTH)
+      ?.getInteger(),
+  );
+  assert.deepEqual(lengths, [0, undefined]);
+  const domain = k.cryptographicDomainParameters({ qlength: 0, recommendedCurve: 1 });
+  assert.equal(domain.child(Tag.QLENGTH)!.getInteger(), 0);
+  assert.equal(domain.child(Tag.RECOMMENDED_CURVE)!.getEnumeration(), 1);
 });
 
 test('identifiers', () => {

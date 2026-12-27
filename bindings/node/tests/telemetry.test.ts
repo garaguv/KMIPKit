@@ -28,6 +28,7 @@ import {
   Client,
   CryptographicUsageMask,
   Envelope,
+  libraryVersion,
   Pool,
   QueryRequest,
   Version,
@@ -48,6 +49,11 @@ function provider() {
   const meters = new MeterProvider({ readers: [reader] });
   return {
     meters,
+    scopes: () =>
+      exporter
+        .getMetrics()
+        .flatMap((resource) => resource.scopeMetrics)
+        .map(({ scope }) => scope.version),
     async points(name: string) {
       exporter.reset();
       await reader.forceFlush();
@@ -62,7 +68,7 @@ function provider() {
 }
 
 test('every call is a measure and a span', async () => {
-  const { meters, points } = provider();
+  const { meters, points, scopes } = provider();
   const spans = new InMemorySpanExporter();
   const tracers = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(spans)] });
   const telemetry = new Telemetry({ meterProvider: meters, tracerProvider: tracers });
@@ -102,6 +108,8 @@ test('every call is a measure and a span', async () => {
   assert.ok((await points('kmip.client.connection.wait_time'))[0]!.value.sum! > 0.01);
   const get = spans.getFinishedSpans().find(({ name }) => name === 'KMIP Get')!;
   assert.deepEqual(get.status, { code: 2, message: 'SERVER' });
+  assert.equal(get.instrumentationScope.version, libraryVersion());
+  assert.deepEqual(new Set(scopes()), new Set([libraryVersion()]));
   assert.ok(get.endTime[0] * 1e9 + get.endTime[1] > get.startTime[0] * 1e9 + get.startTime[1]);
 });
 

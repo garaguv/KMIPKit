@@ -15,23 +15,27 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `onMessageExtension` of the handler. It is
-called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), set `onMessageExtensions` of the handler. It is
+called once for each request that has any, before any request of the message is
+performed, with the operation, the array of its extensions (each a
 `MessageExtension`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or nothing.
-If not, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
-that extension is ignored, or the message refused if it is critical. Any other
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or nothing. If it does not
+understand one that is critical, it throws `Refusal` with
+`ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the
+same refusal when none is critical means that they are ignored. Any other
 refusal refuses the whole message.
 
 ```js
 const handler = {
-  onMessageExtension(operation, extension, version) {
-    if (extension.vendorIdentification !== 'acme') {
-      throw new Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+  onMessageExtensions(operation, extensions, version) {
+    for (const extension of extensions) {
+      if (extension.vendorIdentification === 'acme') {
+        console.log(extension.vendorExtension);
+      } else if (extension.criticalityIndicator) {
+        throw new Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+      }
     }
-    console.log(extension.vendorExtension);
   },
 };
 ```
@@ -102,7 +106,11 @@ for (;;) {
 - `serve(handler)` gives a `ServeEnd`: the server closed the connection
   (`CLOSED`), or gave the roles back (`ROLES_RESTORED`).
 - `listener.close()` ends the `accept` that waits, and releases the port. The
-  connections accepted before go on: `connection.close()` ends each.
+  connections accepted before go on: `connection.close()` ends each. Its
+  `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the
+  program closed the connection, it was not lost. A function of the handler may
+  call it for its own connection: it does not wait, and `serve` fails when that
+  function has ended.
   `listener.closed` and `connection.closed` say whether `close` was called.
 
 ## What a handler does
@@ -116,7 +124,7 @@ operation to answer:
 | `onNotify(request)` | a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes` | return | the same |
 | `onQuery(request, version, response)` | a `QueryRequest`, the KMIP version, and the library's answer | return nothing, or another `QueryResponse` | the same |
 | `onMessage(version)` | the KMIP version of each message, before the others | | nothing waits for it |
-| `onMessageExtension(operation, extension, version)` | each *Message Extension*, before the requests of the message | nothing, or the one to answer with | `throw new Refusal(reason, message)` |
+| `onMessageExtensions(operation, extensions, version)` | the *Message Extensions* of a request, before the requests of the message | nothing, or an array of those to answer with | `throw new Refusal(reason, message)` |
 
 - They may be asynchronous: the answer to the server waits for the promise.
 - A function that is not there is refused as not supported (*Put*, *Notify*)
@@ -129,7 +137,7 @@ operation to answer:
   Its own text is not sent, because it may tell the server what it should not
   know. It is a warning of the process (`KmipkitWarning`).
 - They cannot use the client or the connection that is serving: a
-  `StateError`.
+  `StateError`. They can close the connection.
 
 A batch of the server stops at the first request that fails, unless it asks
 to continue; one that asks to undo is refused whole.
@@ -147,7 +155,7 @@ to continue; one that asks to undo is refused whole.
 | `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
 | `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak |
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
-| `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again |
+| `acceptTimeoutMs` | 5 minutes | How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected |
 | `handshakeTimeoutMs` | `timeoutMs` | The longest a whole TLS handshake may take |
 | `messageTimeoutMs` | 120 seconds, or `timeoutMs` if that is longer; none if that is off | The longest a whole message may take, so that who sends a byte now and then cannot hold a connection |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
@@ -155,7 +163,8 @@ to continue; one that asks to undo is refused whole.
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
 
-A negative time is no limit. A time of 0 is one not given: its default.
+A negative time is no limit. A time of 0 is one not given, its default, but in
+`acceptTimeoutMs`.
 
 ## Answering on the client's connection
 
@@ -183,7 +192,31 @@ const described: Handler = {
 `respond(handler, message)` answers one request message (TTLV) and gives
 `response`, the message to send back, and `role`, the `EndpointRole` that the
 client has after it: for a program that receives the messages in its own way.
-It also serves to test a handler, without a network:
+A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the
+response in seconds since 1970 (not given: now), and `maxMessageSize` and
+`maxDepth`, the limits the request is read with (not given: 16 MiB and 64
+levels). A request over them is answered with *Invalid Message*.
+
+On a connection of a listener, `receive()` and `reply(response)` do what `serve`
+does, one message at a time: for a program that does something between two of
+them. `receive()` gives null when the server closed the connection. The times
+and the limits are those of the listener.
+
+```ts
+import { type AcceptedConnection, type Handler, respond } from 'kmipkit';
+
+async function serveByHand(connection: AcceptedConnection, handler: Handler) {
+  for (;;) {
+    const request = await connection.receive();
+    if (request === null) return;
+    await connection.reply((await respond(handler, request)).response);
+  }
+}
+```
+
+All of it is from 1.5.0 on.
+
+`respond` also serves to test a handler, without a network:
 
 <!-- node-example: bindings/node/tests/guide.ts#handler -->
 ```ts
