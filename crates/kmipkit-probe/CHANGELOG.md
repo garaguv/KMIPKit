@@ -15,6 +15,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
   `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the revocation lists of
   the server's certificate (docs/probe.md).
+- An encrypted key (`KMIPKIT_PROBE_KEY_PASSPHRASE`, only a variable), `--connect-timeout`,
+  `--exchange-timeout`, `--connection per-request` for a server that closes the connection after its
+  answer (`Options::per_request`), and the *Device* credential (`--device-serial-number`, `--device-password`,
+  `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier`).
 
 ### Fixed
 

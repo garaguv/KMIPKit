@@ -531,8 +531,12 @@ that is missing its value (a value that begins with `--` is given as
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). A name OpenSSL does not have is refused before the run. From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
+| `KMIPKIT_PROBE_KEY_PASSPHRASE` | The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |
+| `--connect-timeout`, `--exchange-timeout` | In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on. |
+| `--connection MODE` | `persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `--username`, `--password` | A *Username and Password* credential in every request. |
+| `--device-serial-number`, `--device-password`, `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier` | A *Device* credential in every request, instead of the former. Any of its fields but the password sends it. From 1.5.0 on. |
 | `--vendor NAME` | The product's [vendor tables](vendors.md), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured. |
 | `--product NAME`, `--product-version X.Y.Z`, `--product-vendor NAME` | What the profile says the product is, instead of what the server says. Required when [the server does not say it](#what-the-server-says-it-is). |
 | `--read-only` | Send nothing that creates or changes anything. |

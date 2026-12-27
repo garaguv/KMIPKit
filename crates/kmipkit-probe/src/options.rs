@@ -71,6 +71,11 @@ pub const FLAGS: &[Flag] = &[
     flag("cert", "FILE", "The client certificate (PEM), with --key."),
     flag("key", "FILE", "The client private key (PEM), with --cert."),
     flag(
+        "key-passphrase",
+        "",
+        "The passphrase of the private key, only in the environment.",
+    ),
+    flag(
         "pkcs12",
         "FILE",
         "The client certificate and key as a PKCS#12 archive.",
@@ -123,6 +128,22 @@ pub const FLAGS: &[Flag] = &[
         "How long to wait for the server in each read and write, at least 1. Default: 30.",
     ),
     flag(
+        "connect-timeout",
+        "SECONDS",
+        "How long to wait for the connection to open, at least 1. Default: that of --timeout.",
+    ),
+    flag(
+        "exchange-timeout",
+        "SECONDS",
+        "How long a request and its whole answer may take, at least 1. Default: 120.",
+    ),
+    flag(
+        "connection",
+        "persistent|per-request",
+        "per-request opens one for each request, for a server that closes it after its answer. \
+         Default: persistent.",
+    ),
+    flag(
         "username",
         "TEXT",
         "A Username and Password credential for every request.",
@@ -132,6 +153,20 @@ pub const FLAGS: &[Flag] = &[
         "TEXT",
         "Its password. Better in the environment than as a flag.",
     ),
+    flag(
+        "device-serial-number",
+        "TEXT",
+        "A Device credential for every request, instead of --username. Any of its fields sends it.",
+    ),
+    flag(
+        "device-password",
+        "TEXT",
+        "Its password. Better in the environment than as a flag.",
+    ),
+    flag("device-identifier", "TEXT", "Its device identifier."),
+    flag("network-identifier", "TEXT", "Its network identifier."),
+    flag("machine-identifier", "TEXT", "Its machine identifier."),
+    flag("media-identifier", "TEXT", "Its media identifier."),
     flag(
         "vendor",
         "NAME",
@@ -234,6 +269,9 @@ pub struct Cli {
 /// What the names of the variables of the command begin with.
 const VARIABLES: &str = "KMIPKIT_PROBE_";
 
+/// The one that is only a variable.
+const PASSPHRASE: &str = "key-passphrase";
+
 /// The variable of the option `name`.
 fn variable(name: &str) -> String {
     format!("{VARIABLES}{}", name.replace('-', "_").to_uppercase())
@@ -282,6 +320,12 @@ pub fn parse(
         let Some(flag) = FLAGS.iter().find(|flag| flag.name == name) else {
             return Err(format!("--{name}: no such option (--help lists them)"));
         };
+        if name == PASSPHRASE {
+            return Err(format!(
+                "--{name}: only in the environment, {}: the command line is seen by every user of the machine",
+                variable(name)
+            ));
+        }
         let value = if flag.value.is_empty() {
             if inline.is_some() {
                 return Err(format!("--{name} takes no value"));
@@ -378,15 +422,23 @@ pub fn parse(
     if let Some(path) = option("https-path") {
         options.https_path = path;
     }
-    let seconds = match option("timeout") {
-        Some(text) => text
-            .parse::<u64>()
-            .ok()
+    let seconds = |name: &str| match option(name) {
+        Some(text) => (text.parse::<u64>().ok())
             .filter(|seconds| *seconds != 0)
-            .ok_or_else(|| format!("--timeout {text}: a number of seconds, at least 1"))?,
-        None => 30,
+            .map(|seconds| Some(Duration::from_secs(seconds)))
+            .ok_or_else(|| format!("--{name} {text}: a number of seconds, at least 1")),
+        None => Ok(None),
     };
-    let mut tls = TlsConfig::new().timeout(Some(Duration::from_secs(seconds)));
+    let mut tls = TlsConfig::new();
+    if let Some(limit) = seconds("timeout")? {
+        tls = tls.timeout(Some(limit));
+    }
+    if let Some(limit) = seconds("connect-timeout")? {
+        tls = tls.connect_timeout(Some(limit));
+    }
+    if let Some(limit) = seconds("exchange-timeout")? {
+        tls = tls.exchange_timeout(Some(limit));
+    }
     if let Some(ca) = option("ca") {
         tls = tls.ca_file(ca);
     }
@@ -394,6 +446,9 @@ pub fn parse(
         (Some(certificate), Some(key)) => tls = tls.identity_files(certificate, key),
         (None, None) => {}
         _ => return Err("--cert and --key go together".into()),
+    }
+    if let Some(passphrase) = secret(PASSPHRASE) {
+        tls = tls.key_passphrase(passphrase.as_str());
     }
     if let Some(archive) = option("pkcs12") {
         let bytes =
@@ -411,11 +466,45 @@ pub fn parse(
         tls = tls.insecure_skip_verification();
     }
     options.tls = tls;
+    options.per_request = match option("connection").as_deref() {
+        None | Some("persistent") => false,
+        Some("per-request") => true,
+        Some(other) => {
+            return Err(format!("--connection {other}: persistent or per-request"));
+        }
+    };
     if let Some(username) = option("username") {
         options.credential = Some(Credential::UsernameAndPassword {
             username,
             password: secret("password"),
         });
+    }
+    let fields = [
+        "device-serial-number",
+        "device-identifier",
+        "network-identifier",
+        "machine-identifier",
+        "media-identifier",
+    ];
+    let [serial, device, network, machine, media] = fields.map(option);
+    let device = Credential::Device {
+        device_serial_number: serial,
+        password: secret("device-password"),
+        device_identifier: device,
+        network_identifier: network,
+        machine_identifier: machine,
+        media_identifier: media,
+    };
+    if fields.iter().any(|name| option(name).is_some()) {
+        // shortcut: one credential, as `Options` has; a list there if a server asks for both.
+        if options.credential.is_some() {
+            return Err("--username and the options of the device: one of the two".into());
+        }
+        options.credential = Some(device);
+    } else if option("device-password").is_some() {
+        return Err(
+            "--device-password needs --device-serial-number or another option of the device".into(),
+        );
     }
     if let Some(vendor) = option("vendor") {
         crate::vendor_table(&vendor).map_err(|error| format!("--{error}"))?;
@@ -584,7 +673,9 @@ pub fn usage() -> String {
          used.\n\n",
     );
     for flag in FLAGS {
-        let left = if flag.value.is_empty() {
+        let left = if flag.name == PASSPHRASE {
+            variable(flag.name)
+        } else if flag.value.is_empty() {
             format!("--{}", flag.name)
         } else {
             format!("--{} {}", flag.name, flag.value)
@@ -620,6 +711,42 @@ mod tests {
             cli.options.command,
             "kmipkit-probe --host kms --transports json-https,ttlv-tls --tls-port 15696 --vendor cosmian"
         );
+    }
+
+    #[test]
+    fn a_device_and_a_passphrase() {
+        let with = |text: &str| {
+            parse(args(&format!("--host kms {text}")), |name| {
+                (name == "KMIPKIT_PROBE_DEVICE_PASSWORD").then(|| "hunter2".to_string())
+            })
+        };
+        let Ok(Command::Probe(cli)) = with("--device-serial-number 1 --media-identifier m") else {
+            panic!("a probe");
+        };
+        let sent = cli.options.credential.unwrap();
+        let expected = Credential::Device {
+            device_serial_number: Some("1".into()),
+            password: Some("hunter2".into()),
+            device_identifier: None,
+            network_identifier: None,
+            machine_identifier: None,
+            media_identifier: Some("m".into()),
+        };
+        assert_eq!(sent, expected);
+        for (wrong, says) in [
+            ("", "--device-password needs"),
+            ("--username a --machine-identifier m", "one of the two"),
+            (
+                "--key-passphrase x",
+                "only in the environment, KMIPKIT_PROBE_KEY_PASSPHRASE",
+            ),
+            ("--connect-timeout 0", "--connect-timeout 0"),
+            ("--exchange-timeout no", "--exchange-timeout no"),
+            ("--connection none", "--connection none"),
+        ] {
+            let error = with(wrong).unwrap_err();
+            assert!(error.contains(says), "{error}");
+        }
     }
 
     /// A switch in the environment says which: `0` is not yes, and what is

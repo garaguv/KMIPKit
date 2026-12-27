@@ -1484,6 +1484,28 @@ fn an_answer_about_another_object() {
     assert_eq!(server.state.lock().unwrap().stored(), 0);
 }
 
+/// A server that closes the connection after each answer: with a connection for
+/// each request, nothing is measured as failed.
+#[test]
+fn a_server_that_closes_after_its_answer() {
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 1);
+    let mut options = Options::new(HOST);
+    options.tls_port = server.port;
+    options.channels = vec![kmipkit_probe::Channel::TtlvTls];
+    options.tls = tls(&certificates);
+    options.product = Some("Fake".into());
+    options.product_version = Some("1.0.0".into());
+    options.product_vendor = Some("KMIPKit".into());
+    let failed = |options: &Options| {
+        let report = kmipkit_probe::run(options).report;
+        report.matches("connection failed").count()
+    };
+    assert_ne!(failed(&options), 0);
+    options.per_request = true;
+    assert_eq!(failed(&options), 0);
+}
+
 /// The run is told to stop while the items of the vendor are measured: what
 /// was not measured is not said to fail, and no name is asked for after.
 #[test]
