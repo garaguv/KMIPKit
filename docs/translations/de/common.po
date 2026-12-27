@@ -4699,7 +4699,7 @@ msgstr "Die Antwort gibt keinen Aufschluss."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
-msgstr "Was herauszufinden ist"
+msgstr "Frage"
 
 #: docs/c/diagnostics.md
 msgid "Use"
@@ -6643,1328 +6643,1328 @@ msgstr "`Rewrap` liefert dieselben versiegelten Daten für einen anderen KMS-Sch
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
-msgstr ""
+msgstr "ASP.NET Core"
 
 #: docs/csharp/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). A pair of texts is its name wherever one is taken:"
-msgstr ""
+msgstr "Ein *Vendor Attribute* hat kein eigenes Tag: Es wird durch seine *Vendor Identification* und seinen *Attribute Name* benannt, beide genau verglichen ([vendors.md](1)). Wo immer ein Name angenommen wird, ist es ein Paar von Texten:"
 
 #: docs/csharp/vendors.md
 msgid "These convert into the value:"
-msgstr ""
+msgstr "Diese werden in den Wert umgewandelt:"
 
 #: docs/csharp/vendors.md
 msgid "The extensions of the answer that are not critical come in `MessageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.MessageExtensions` gives them to one request. `SendRaw` and `SendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Die nicht kritischen Erweiterungen der Antwort stehen in `MessageExtensions` der Antwort, damit das Programm sie ansehen kann. Die Bibliothek kennt keine, eine Antwort mit einer kritischen ist also ein Fehler, wie KMIP es sagt. In einem Batch gibt `Batch.MessageExtensions` sie einer einzelnen Anfrage mit. `SendRaw` und `SendOperation` senden sie und liefern nur das Payload der Antwort. Ab 1.5.0."
 
 #: docs/csharp/jwt.md
 msgid "`Sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`Sign` nimmt, was JWS signiert, `base64url(header) + \".\" + base64url(claims)`, und den *Unique Identifier* des privaten Schlüssels. Die Antwort ist der dritte Teil des Tokens, vor base64url:"
 
 #: docs/csharp/jwt.md
 msgid "From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "Von `Sign`: Die Signatur passt nicht zum öffentlichen Schlüssel. Der private Schlüssel gehört zu einem anderen Paar, oder der Server signiert auf andere Weise"
 
 #: docs/csharp/platform-keys.md
 msgid "Any"
-msgstr ""
+msgstr "Jedes"
 
 #: docs/csharp/byok.md
 msgid "`kekId` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "`kekId` fehlt für Azure oder ist für eine andere Cloud angegeben. Es wurde nichts gesendet"
 
 #: docs/csharp/byok.md
 msgid "The KMS refused a step, which the message names. `Hint` says what it lacks"
-msgstr ""
+msgstr "Das KMS hat einen Schritt abgelehnt, den die Meldung nennt. `Hint` sagt, was ihm fehlt"
 
 #: docs/csharp/byok.md
 msgid "A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "Ein `Client` ist für jeweils einen Aufruf; in einem Programm mit einem [Pool](1) verwenden Sie einen daraus. [Das Beispiel](2) erzeugt einen Schlüssel im KMS und schreibt die Datei für AWS:"
 
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
-msgstr ""
+msgstr "Beide Clients sind derselbe, oder es ist nur eine Kennung des Wrapping-Schlüssels angegeben. Es wurde nichts gesendet"
 
 #: docs/cpp.md
 msgid "[Installing and building](1)"
-msgstr ""
+msgstr "[Installieren und bauen](1)"
 
 #: docs/cpp/install.md
 msgid "Installing and building"
-msgstr ""
+msgstr "Installieren und bauen"
 
 #: docs/cpp/install.md
 msgid "Purpose"
-msgstr ""
+msgstr "Zweck"
 
 #: docs/cpp/install.md
 msgid "`ON` when top-level"
-msgstr ""
+msgstr "`ON` als Hauptprojekt"
 
 #: bindings/cpp/README.md
 msgid "Licence"
-msgstr ""
+msgstr "Lizenz"
 
 #: bindings/cpp/README.md
 msgid "Licensed under the Apache License, Version 2.0. See [`LICENSE`](1)."
-msgstr ""
+msgstr "Lizenziert unter der Apache License, Version 2.0. Siehe [`LICENSE`](1)."
 
 #: docs/cpp/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ConfigurationError` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "Die Namen sind die von OpenSSL, durch Doppelpunkte getrennt, der bevorzugte zuerst (`mldsa87` benötigt OpenSSL 3.5 oder neuer). Ein Name, den es nicht kennt, ist beim Verbinden ein `ConfigurationError`, und die Meldung sagt, welcher. Ein Server, dessen Zertifikat einen Schlüssel anderer Art hat, wird abgelehnt. TLS kündigt die Liste auch für die Signaturen der Zertifikate an, führen Sie also die der ganzen Kette auf. Die TLS-Details sagen nicht, welcher verwendet wurde. Ab 1.5.0."
 
 #: docs/cpp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, auch die der Wurzel. Mit einem Zertifikat, das widerrufen wurde, kommt keine Verbindung zustande (`TlsError`), und ebenso wenig mit einem, dessen Zertifizierungsstelle dort keine Liste hat oder nur eine, die veraltet oder von jemand anderem signiert ist. Alle TLS-Dateien werden dann für jede geöffnete Verbindung gelesen, eine neue Liste braucht also keinen Neustart; eine bereits offene Verbindung wird nicht noch einmal geprüft. Die Bibliothek lädt nie eine Liste herunter, und mit `insecure_skip_verification` wird nichts geprüft: [wie die Datei aktuell bleibt](1). Ab 1.5.0."
 
 #: docs/cpp/requests.md
 msgid "Every structure of KMIP by its fields"
-msgstr ""
+msgstr "Jede Struktur von KMIP mit ihren Feldern"
 
 #: docs/cpp/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `key_material`, the bytes of most formats; `key_material_structure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`."
-msgstr ""
+msgstr "**Der Schlüssel eines `KeyBlock` ist eines von dreien**: `key_material`, die Bytes der meisten Formate; `key_material_structure`, ein Item, das `TransparentRsaPrivateKey` und die anderen transparenten Formate erzeugen und lesen (und `SeedPrivateKey`); oder `wrapped_key_value`, mit `key_wrapping_data`."
 
 #: docs/cpp/requests.md
 msgid "`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.send_operation` nimmt ab 1.5.0 die Nummer einer KMIP-Operation und die Felder ihres *Request Payload*, wie Sie sie schreiben: für ein Feld, das die zugehörige Anfrage nicht hat. Das Payload der Antwort kommt als Item zurück, ungelesen:"
 
 #: docs/cpp/shortcuts.md
 msgid "Create"
-msgstr ""
+msgstr "Create"
 
 #: docs/cpp/shortcuts.md
 msgid "Register"
-msgstr ""
+msgstr "Register"
 
 #: docs/cpp/shortcuts.md
 msgid "Locate"
-msgstr ""
+msgstr "Locate"
 
 #: docs/cpp/shortcuts.md
 msgid "Get"
-msgstr ""
+msgstr "Get"
 
 #: docs/cpp/shortcuts.md
 msgid "Encrypt"
-msgstr ""
+msgstr "Encrypt"
 
 #: docs/cpp/shortcuts.md
 msgid "Decrypt"
-msgstr ""
+msgstr "Decrypt"
 
 #: docs/cpp/shortcuts.md
 msgid "*Encrypt*, *Decrypt*"
-msgstr ""
+msgstr "*Encrypt*, *Decrypt*"
 
 #: docs/cpp/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `KmipKey` says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "Geben Sie die Maske, ihren Hash und den Salt an und nicht nur das Padding: Für das, was fehlt, hat KMIP andere Werte, und die meisten Programme verifizieren diese Signatur nicht. Ein `KmipKey` gibt sie von selbst an ([Schlüssel der Plattform](1))."
 
 #: docs/cpp/settings.md
 msgid "The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "Dieselben Listen, im Speicher. Ist auch `crl_file` gesetzt, zählen die Listen von beiden. Sie ändern sich nicht, solange der Client oder der Pool lebt. Ab 1.5.0."
 
 #: docs/cpp/settings.md
 msgid "A *Username and Password* credential sent with every request."
-msgstr ""
+msgstr "*Username and Password*-Zugangsdaten, die mit jeder Anfrage gesendet werden."
 
 #: docs/cpp/settings.md
 msgid "one attempt"
-msgstr ""
+msgstr "ein Versuch"
 
 #: docs/cpp/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1)). `set_request_hook` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "Eine Funktion, die zu jeder Anfrage befragt wird, bevor sie gesendet wird: senden, ablehnen oder mit ergänzten Feldern senden ([Anfragen prüfen](1)). `set_request_hook` eines `Client` oder eines `AsyncPool` ändert sie später."
 
 #: docs/cpp/settings.md
 msgid "no profile"
-msgstr ""
+msgstr "kein Profil"
 
 #: docs/cpp/settings.md
 msgid "0: never"
-msgstr ""
+msgstr "0: nie"
 
 #: docs/cpp/settings.md
 msgid "Standard"
-msgstr ""
+msgstr "Standard"
 
 #: docs/cpp/settings.md
 msgid "nothing is kept"
-msgstr ""
+msgstr "nichts wird behalten"
 
 #: docs/cpp/settings.md
 msgid "none: TLS 1.2"
-msgstr ""
+msgstr "keiner: TLS 1.2"
 
 #: docs/cpp/settings.md
 msgid "none: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "keiner: Mozillas Liste „intermediate“ für Server (ECDHE und DHE mit AES-GCM oder ChaCha20-Poly1305); die drei Suiten von TLS 1.3"
 
 #: docs/cpp/settings.md
 msgid "Structures are written with their type."
-msgstr ""
+msgstr "Strukturen werden mit ihrem Typ geschrieben."
 
 #: docs/cpp/settings.md
 msgid "XML only: the root element is in KMIP's namespace."
-msgstr ""
+msgstr "Nur XML: Das Wurzelelement steht im Namensraum von KMIP."
 
 #: docs/cpp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "Ein Load-Balancer, der TLS durchreicht, kann in einem Header, den er vor dem TLS-Handshake sendet (dem PROXY-Protokoll), sagen, wer sich verbunden hat. Die Bibliothek liest diesen Header nicht. Ab 1.5.0 liefert `incoming.read_exactly(length)` dem Programm die nächsten Bytes der Verbindung, so viele, wie es verlangt, und keines darüber hinaus."
 
 #: docs/cpp/probe.md
 msgid "The report"
-msgstr ""
+msgstr "Der Bericht"
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "`kek_id` fehlt für Azure oder ist für eine andere Cloud angegeben. Es wurde nichts gesendet"
 
 #: docs/cpp/envelope.md
 msgid "`seal_file` and `open_file` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`seal_file` und `open_file` nehmen zwei Pfade. Das Ziel wird in eine neue Datei daneben geschrieben und erst am Ende umbenannt; beim Öffnen kann diese Datei nur ihr Eigentümer lesen (unter Unix), und ein Fehler entfernt sie und lässt das Ziel, wie es war. Ein Fehler kommt unter Unix später: die Umbenennung, die sich nicht auf den Datenträger schreiben lässt. Seine Meldung sagt, dass das Ziel ersetzt wurde ([mehr dazu](1))."
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`rewrap` liefert dieselben versiegelten Daten für einen anderen KMS-Schlüssel: Das KMS entschlüsselt den Datenschlüssel mit dem alten Schlüssel und verschlüsselt ihn mit dem neuen. Nur der Schlüsselteil ändert sich; die Daten werden kopiert, nicht entschlüsselt, und der Kontext wird nicht gebraucht. `rewrap_file` tut das für eine Datei (das Ziel darf die Quelle sein). Der alte Schlüssel muss einer sein, den der Envelope akzeptiert."
 
 #: docs/cpp/safety.md
 msgid "What is safe"
-msgstr ""
+msgstr "Was sicher ist"
 
 #: docs/cpp/stability.md
 msgid "Stability"
-msgstr ""
+msgstr "Stabilität"
 
 #: docs/python.md
 msgid "**Servers that are not strict**"
-msgstr ""
+msgstr "**Server, die nicht strikt sind**"
 
 #: docs/python.md
 msgid "Write a request and read a response: fields, identifiers, attributes, items, constants, `Call`"
-msgstr ""
+msgstr "Eine Anfrage schreiben und eine Antwort lesen: Felder, Kennungen, Attribute, Items, Konstanten, `Call`"
 
 #: docs/python/install.md
 msgid "In a clone of the repository:"
-msgstr ""
+msgstr "In einem Klon des Repositorys:"
 
 #: docs/python/install.md
 msgid "Works"
-msgstr ""
+msgstr "Funktioniert"
 
 #: docs/python/install.md
 msgid "The package and the library"
-msgstr ""
+msgstr "Das Paket und die Bibliothek"
 
 #: docs/python/install.md
 msgid "How the library is found"
-msgstr ""
+msgstr "Wie die Bibliothek gefunden wird"
 
 #: docs/python/install.md
 msgid "The path in the environment variable `KMIPKIT_LIBRARY`."
-msgstr ""
+msgstr "Der Pfad in der Umgebungsvariablen `KMIPKIT_LIBRARY`."
 
 #: docs/python/install.md
 msgid "Job"
-msgstr ""
+msgstr "Job"
 
 #: docs/python/install.md
 msgid "Linux, macOS, Windows"
-msgstr ""
+msgstr "Linux, macOS, Windows"
 
 #: bindings/python/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project."
-msgstr ""
+msgstr "Die erste Anfrage: verbinden, einen Schlüssel erzeugen, ihn zurücklesen, ihn vernichten. Eine Datei, die nichts aus den anderen verwendet, zum Kopieren als Anfang eines Projekts."
 
 #: bindings/python/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server.**"
-msgstr ""
+msgstr "Mit gegenseitigem TLS verbinden; den Server fragen, welche KMIP-Versionen, Operationen und Objekte er anbietet; die vereinbarte TLS-Version, Cipher-Suite und Schlüsselaustauschgruppe ausgeben. **Führen Sie dieses Beispiel gegen einen neuen Server zuerst aus.**"
 
 #: bindings/python/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
-msgstr ""
+msgstr "Mehrere Anfragen in einer Nachricht: einen Schlüssel erzeugen und ihn über einen Platzhalter holen; was eine fehlgeschlagene Anfrage mit den anderen macht."
 
 #: bindings/python/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr ""
+msgstr "Envelope-Verschlüsselung: Daten hier mit einem eigenen Schlüssel versiegeln, den ein KMS-Schlüssel schützt, sie öffnen und sehen, dass ein anderer Kontext abgelehnt wird ([die Anleitung](1)). Benötigt einen Server, der *Encrypt* mit AES-GCM authentifiziert: Die `--identity`-Ports des Testservers tun das."
 
 #: bindings/python/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "Eine Einstellung des Programms, die aus dem KMS kommt: ein Passwort, das beim Start des Programms über seinen Namen gelesen wird, und kein Start ohne es ([die Anleitung](1)). Ab 1.3.0."
 
 #: bindings/python/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
-msgstr ""
+msgstr "Zwei Server mit unterschiedlichen Anforderungen, mit demselben Code: einer, wie KMIP es sagt, einer mit seinem Serverprofil (Cosmian KMS 5.30.0); eine Anfrage mit einer eigenen Einstellung. Jeder Server wird gefragt, welches Produkt er ist und welches Profil es dafür gibt; das Programm gibt das nur aus."
 
 #: bindings/python/README.md
 msgid "[The examples](1): one complete program per task."
-msgstr ""
+msgstr "[Die Beispiele](1): ein vollständiges Programm pro Aufgabe."
 
 #: bindings/python/README.md
 msgid "Apache-2.0, as the rest of KMIPKit."
-msgstr ""
+msgstr "Apache-2.0, wie der Rest von KMIPKit."
 
 #: docs/python/connecting.md
 msgid "Trust the server's certificate"
-msgstr ""
+msgstr "Dem Zertifikat des Servers vertrauen"
 
 #: docs/python/connecting.md
 msgid "[The server's certificate](1)"
-msgstr ""
+msgstr "[Das Zertifikat des Servers](1)"
 
 #: docs/python/connecting.md
 msgid "Present a client certificate"
-msgstr ""
+msgstr "Ein Client-Zertifikat vorlegen"
 
 #: docs/python/connecting.md
 msgid "[Client certificates: mutual TLS](1)"
-msgstr ""
+msgstr "[Client-Zertifikate: gegenseitiges TLS](1)"
 
 #: docs/python/connecting.md
 msgid "Restrict TLS versions and suites"
-msgstr ""
+msgstr "TLS-Versionen und Suiten einschränken"
 
 #: docs/python/connecting.md
 msgid "[TLS versions and cipher suites](1)"
-msgstr ""
+msgstr "[TLS-Versionen und Cipher-Suites](1)"
 
 #: docs/python/connecting.md
 msgid "Use HTTPS, JSON or XML"
-msgstr ""
+msgstr "HTTPS, JSON oder XML verwenden"
 
 #: docs/python/connecting.md
 msgid "[HTTPS, JSON and XML](1)"
-msgstr ""
+msgstr "[HTTPS, JSON und XML](1)"
 
 #: docs/python/connecting.md
 msgid "[A server that is not strict: its profile](1)"
-msgstr ""
+msgstr "[Ein Server, der nicht strikt ist: sein Profil](1)"
 
 #: docs/python/connecting.md
 msgid "Send a user name and password"
-msgstr ""
+msgstr "Einen Benutzernamen und ein Passwort senden"
 
 #: docs/python/connecting.md
 msgid "Choose the KMIP version"
-msgstr ""
+msgstr "Die KMIP-Version wählen"
 
 #: docs/python/connecting.md
 msgid "Know what the server supports"
-msgstr ""
+msgstr "Wissen, was der Server unterstützt"
 
 #: docs/python/connecting.md
 msgid "Bound the waits; survive a lost connection"
-msgstr ""
+msgstr "Die Wartezeiten begrenzen; eine verlorene Verbindung überstehen"
 
 #: docs/python/connecting.md
 msgid "[Timeouts, retries and reconnection](1)"
-msgstr ""
+msgstr "[Timeouts, Wiederholungen und Wiederaufbau der Verbindung](1)"
 
 #: docs/python/connecting.md
 msgid "Carry KMIP over something else"
-msgstr ""
+msgstr "KMIP über etwas anderes übertragen"
 
 #: docs/python/connecting.md
 msgid "The client verifies the server's certificate against the authorities it is given, and that the certificate is for the host:"
-msgstr ""
+msgstr "Der Client prüft das Zertifikat des Servers gegen die ihm angegebenen Zertifizierungsstellen und auch, ob das Zertifikat für den Host gilt:"
 
 #: docs/python/connecting.md
 msgid "neither"
-msgstr ""
+msgstr "keine von beiden"
 
 #: docs/python/connecting.md
 msgid "No verification at all. Only for a test with throwaway certificates."
-msgstr ""
+msgstr "Überhaupt keine Prüfung. Nur für einen Test mit Wegwerfzertifikaten."
 
 #: docs/python/connecting.md
 msgid "Options"
-msgstr ""
+msgstr "Optionen"
 
 #: docs/python/connecting.md
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 #: docs/python/connecting.md
 msgid "`0`: TLS 1.2"
-msgstr ""
+msgstr "`0`: TLS 1.2"
 
 #: docs/python/connecting.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. KMIP allows nothing older than 1.2."
-msgstr ""
+msgstr "`TlsVersion.TLS_1_2` oder `TlsVersion.TLS_1_3`. KMIP erlaubt nichts Älteres als 1.2."
 
 #: docs/python/connecting.md
 msgid "A server that is not strict: its profile"
-msgstr ""
+msgstr "Ein Server, der nicht strikt ist: sein Profil"
 
 #: docs/python/connecting.md
 msgid "several (`[Version.V2_1, Version.V2_0]`)"
-msgstr ""
+msgstr "mehrere (`[Version.V2_1, Version.V2_0]`)"
 
 #: docs/python/connecting.md
 msgid "one (`[Version.V2_1]`)"
-msgstr ""
+msgstr "eine (`[Version.V2_1]`)"
 
 #: docs/python/connecting.md
 msgid "What a server says it supports and what it does are not always the same: the [verification battery](1) tries everything and writes what it found."
-msgstr ""
+msgstr "Was ein Server zu unterstützen angibt und was er tut, ist nicht immer dasselbe: Die [Verifikation](1) probiert alles aus und schreibt auf, was sie gefunden hat."
 
 #: docs/python/connecting.md
 msgid "A transport may have more than `exchange` and `close`. From 1.4.0 on."
-msgstr ""
+msgstr "Ein Transport kann mehr haben als `exchange` und `close`. Ab 1.4.0."
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`Encoding.JSON` oder `Encoding.XML`: `exchange` bekommt diesen Text, und was es zurückgibt, wird ebenso gelesen. Die Bibliothek übersetzt, mit den Namen und Einstellungen des Clients."
 
 #: docs/python/connecting.md
 msgid "`receive()` and `reply(response)`"
-msgstr ""
+msgstr "`receive()` und `reply(response)`"
 
 #: docs/python/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "Die größte Anfrage, die `receive` liefern darf, und ihre tiefste Verschachtelung. Eine größere beendet `serve`. Wird einmal gelesen, von `over`. Ab 1.5.0."
 
 #: docs/python/requests.md
 msgid "Know what type a field takes and gives"
-msgstr ""
+msgstr "Wissen, welchen Typ ein Feld annimmt und liefert"
 
 #: docs/python/requests.md
 msgid "[Fields](1)"
-msgstr ""
+msgstr "[Felder](1)"
 
 #: docs/python/requests.md
 msgid "Name an object"
-msgstr ""
+msgstr "Ein Objekt benennen"
 
 #: docs/python/requests.md
 msgid "[Identifiers](1)"
-msgstr ""
+msgstr "[Kennungen](1)"
 
 #: docs/python/requests.md
 msgid "Give an object its attributes, or read them"
-msgstr ""
+msgstr "Einem Objekt Attribute geben oder sie lesen"
 
 #: docs/python/requests.md
 msgid "Write or read any structure of KMIP"
-msgstr ""
+msgstr "Eine beliebige Struktur von KMIP schreiben oder lesen"
 
 #: docs/python/requests.md
 msgid "[Items](1)"
-msgstr ""
+msgstr "[Items](1)"
 
 #: docs/python/requests.md
 msgid "Find a tag, an enumeration value, a mask bit"
-msgstr ""
+msgstr "Ein Tag, einen Enumerationswert, ein Maskenbit finden"
 
 #: docs/python/requests.md
 msgid "[Constants](1)"
-msgstr ""
+msgstr "[Konstanten](1)"
 
 #: docs/python/requests.md
 msgid "[Requests as objects](1)"
-msgstr ""
+msgstr "[Anfragen als Objekte](1)"
 
 #: docs/python/requests.md
 msgid "Send a request with more than its fields"
-msgstr ""
+msgstr "Eine Anfrage mit mehr als ihren Feldern senden"
 
 #: docs/python/requests.md
 msgid "Check and see requests without a server"
-msgstr ""
+msgstr "Anfragen ohne Server prüfen und ansehen"
 
 #: docs/python/requests.md
 msgid "[Without a server](1)"
-msgstr ""
+msgstr "[Ohne Server](1)"
 
 #: docs/python/requests.md
 msgid "In a request"
-msgstr ""
+msgstr "In einer Anfrage"
 
 #: docs/python/requests.md
 msgid "In a response"
-msgstr ""
+msgstr "In einer Antwort"
 
 #: docs/python/requests.md
 msgid "A date"
-msgstr ""
+msgstr "Ein Datum"
 
 #: docs/python/requests.md
 msgid "Made with"
-msgstr ""
+msgstr "Erstellt mit"
 
 #: docs/python/requests.md
 msgid "ID Placeholder"
-msgstr ""
+msgstr "ID Placeholder"
 
 #: docs/python/requests.md
 msgid "Index"
-msgstr ""
+msgstr "Index"
 
 #: docs/python/requests.md
 msgid "a Byte String"
-msgstr ""
+msgstr "ein Byte String"
 
 #: docs/python/requests.md
 msgid "the attribute *Name* (an *Uninterpreted Text String* unless `NameType` says otherwise)"
-msgstr ""
+msgstr "das Attribut *Name* (ein *Uninterpreted Text String*, wenn `NameType` nichts anderes sagt)"
 
 #: docs/python/requests.md
 msgid "any item: a structure (*Cryptographic Parameters*, *Link*, a vendor's attribute) or a value built with `Item`"
-msgstr ""
+msgstr "ein beliebiges Item: eine Struktur (*Cryptographic Parameters*, *Link*, das Attribut eines Herstellers) oder ein mit `Item` aufgebauter Wert"
 
 #: docs/python/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and a property that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "Ab 1.4.0 hat jedes Attribut von KMIP außerdem eine Methode, die es hinzufügt, mit dem Typ seines Werts, und eine Eigenschaft, die es liest, sodass kein Tag nötig ist:"
 
 #: docs/python/requests.md
 msgid "Items"
-msgstr ""
+msgstr "Items"
 
 #: docs/python/requests.md
 msgid "To build"
-msgstr ""
+msgstr "Zum Aufbauen"
 
 #: docs/python/requests.md
 msgid "A structure, with copies of the items given"
-msgstr ""
+msgstr "Eine Struktur, mit Kopien der angegebenen Items"
 
 #: docs/python/requests.md
 msgid "Integer, Long Integer, Big Integer"
-msgstr ""
+msgstr "Integer, Long Integer, Big Integer"
 
 #: docs/python/requests.md
 msgid "Enumeration, mask, Boolean"
-msgstr ""
+msgstr "Enumeration, Maske, Boolean"
 
 #: docs/python/requests.md
 msgid "Text String, Byte String"
-msgstr ""
+msgstr "Text String, Byte String"
 
 #: docs/python/requests.md
 msgid "Date Time, Date Time Extended, Interval"
-msgstr ""
+msgstr "Date Time, Date Time Extended, Interval"
 
 #: docs/python/requests.md
 msgid "KMIP 3.0's Identifier, Reference, Name Reference"
-msgstr ""
+msgstr "Identifier, Reference und Name Reference von KMIP 3.0"
 
 #: docs/python/requests.md
 msgid "An item from TTLV, JSON or XML"
-msgstr ""
+msgstr "Ein Item aus TTLV, JSON oder XML"
 
 #: docs/python/requests.md
 msgid "The same, from data the program does not trust"
-msgstr ""
+msgstr "Dasselbe, aus Daten, denen das Programm nicht vertraut"
 
 #: docs/python/requests.md
 msgid "To read"
-msgstr ""
+msgstr "Zum Lesen"
 
 #: docs/python/requests.md
 msgid "Its tag and type"
-msgstr ""
+msgstr "Sein Tag und sein Typ"
 
 #: docs/python/requests.md
 msgid "A value"
-msgstr ""
+msgstr "Ein Wert"
 
 #: docs/python/requests.md
 msgid "What is inside a structure"
-msgstr ""
+msgstr "Was in einer Struktur steckt"
 
 #: docs/python/requests.md
 msgid "The key of an object"
-msgstr ""
+msgstr "Der Schlüssel eines Objekts"
 
 #: docs/python/requests.md
 msgid "It as text for a person"
-msgstr ""
+msgstr "Das Item als Text für Menschen"
 
 #: docs/python/requests.md
 msgid "It encoded"
-msgstr ""
+msgstr "Das Item kodiert"
 
 #: docs/python/requests.md
 msgid "Where it goes"
-msgstr ""
+msgstr "Wohin es gehört"
 
 #: docs/python/requests.md
 msgid "an attribute of Create Key Pair"
-msgstr ""
+msgstr "ein Attribut von Create Key Pair"
 
 #: docs/python/requests.md
 msgid "Add Attribute, Modify Attribute"
-msgstr ""
+msgstr "Add Attribute, Modify Attribute"
 
 #: docs/python/requests.md
 msgid "inside the objects below"
-msgstr ""
+msgstr "in den Objekten unten"
 
 #: docs/python/requests.md
 msgid "*Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on."
-msgstr ""
+msgstr "*Attribute Reference*, auf ein Attribut über sein Tag oder auf ein Herstellerattribut über seinen Namen. Ab 1.5.0."
 
 #: docs/python/requests.md
 msgid "Objects"
-msgstr ""
+msgstr "Objekte"
 
 #: docs/python/requests.md
 msgid "And the numbers of the library itself:"
-msgstr ""
+msgstr "Und die Zahlen der Bibliothek selbst:"
 
 #: docs/python/requests.md
 msgid "Members"
-msgstr ""
+msgstr "Mitglieder"
 
 #: docs/python/requests.md
 msgid "Used by"
-msgstr ""
+msgstr "Verwendet von"
 
 #: docs/python/requests.md
 msgid "Names at run time, from the library's tables:"
-msgstr ""
+msgstr "Namen zur Laufzeit, aus den Tabellen der Bibliothek:"
 
 #: docs/python/requests.md
 msgid "Requests as objects"
-msgstr ""
+msgstr "Anfragen als Objekte"
 
 #: docs/python/requests.md
 msgid "Method of `Client`"
-msgstr ""
+msgstr "Methode von `Client`"
 
 #: docs/python/requests.md
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([settings](1))."
-msgstr ""
+msgstr "Weitere Felder des Anfrage-Headers, etwa die *Maximum Response Size* ([Einstellungen](1))."
 
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
-msgstr ""
+msgstr "*Create* eines *Symmetric Key*"
 
 #: docs/python/shortcuts.md
 msgid "*Register*, the *Object Type* read from the object"
-msgstr ""
+msgstr "*Register*, der *Object Type* wird aus dem Objekt gelesen"
 
 #: docs/python/shortcuts.md
 msgid "the six cryptographic starts"
-msgstr ""
+msgstr "die sechs kryptografischen Anfänge"
 
 #: docs/python/shortcuts.md
 msgid "What a shortcut fills"
-msgstr ""
+msgstr "Was eine Kurzform ausfüllt"
 
 #: docs/python/keys.md
 msgid "Create, find, activate, rotate, revoke and destroy a key"
-msgstr ""
+msgstr "Einen Schlüssel erzeugen, finden, aktivieren, rotieren, widerrufen und vernichten"
 
 #: docs/python/keys.md
 msgid "Read, set, change and delete attributes"
-msgstr ""
+msgstr "Attribute lesen, setzen, ändern und löschen"
 
 #: docs/python/keys.md
 msgid "Find objects by what they are"
-msgstr ""
+msgstr "Objekte nach dem finden, was sie sind"
 
 #: docs/python/keys.md
 msgid "Read a password when the program starts"
-msgstr ""
+msgstr "Beim Start des Programms ein Passwort lesen"
 
 #: docs/python/keys.md
 msgid "Bring a key you have; take one out, in the clear or wrapped"
-msgstr ""
+msgstr "Einen vorhandenen Schlüssel hineinbringen; einen herausholen, im Klartext oder verpackt"
 
 #: docs/python/keys.md
 msgid "Have a key pair certified"
-msgstr ""
+msgstr "Ein Schlüsselpaar zertifizieren lassen"
 
 #: docs/python/keys.md
 msgid "The usage mask says what the key may do; the server refuses the rest."
-msgstr ""
+msgstr "Die Verwendungsmaske sagt, was der Schlüssel tun darf; alles andere lehnt der Server ab."
 
 #: docs/python/keys.md
 msgid "*Locate* finds the objects that have the attributes given:"
-msgstr ""
+msgstr "*Locate* findet die Objekte, die die angegebenen Attribute haben:"
 
 #: docs/python/keys.md
 msgid "Built with"
-msgstr ""
+msgstr "Aufgebaut mit"
 
 #: docs/python/keys.md
 msgid "*Symmetric Key*"
-msgstr ""
+msgstr "*Symmetric Key*"
 
 #: docs/python/keys.md
 msgid "*Private Key*"
-msgstr ""
+msgstr "*Private Key*"
 
 #: docs/python/keys.md
 msgid "*Public Key*"
-msgstr ""
+msgstr "*Public Key*"
 
 #: docs/python/keys.md
 msgid "`KeyFormatType.X_509` (SubjectPublicKeyInfo)"
-msgstr ""
+msgstr "`KeyFormatType.X_509` (SubjectPublicKeyInfo)"
 
 #: docs/python/keys.md
 msgid "*Secret Data*"
-msgstr ""
+msgstr "*Secret Data*"
 
 #: docs/python/keys.md
 msgid "*Certificate*"
-msgstr ""
+msgstr "*Certificate*"
 
 #: docs/python/keys.md
 msgid "DER"
-msgstr ""
+msgstr "DER"
 
 #: docs/python/cryptography.md
 msgid "AES in GCM mode, which authenticates as well as encrypts:"
-msgstr ""
+msgstr "AES im GCM-Modus, der nicht nur verschlüsselt, sondern auch authentifiziert:"
 
 #: docs/python/errors.md
 msgid "To know"
-msgstr ""
+msgstr "Frage"
 
 #: docs/python/errors.md
 msgid "Whether the server refused, or something failed before its answer"
-msgstr ""
+msgstr "Ob der Server abgelehnt hat oder etwas vor seiner Antwort fehlgeschlagen ist"
 
 #: docs/python/errors.md
 msgid "[The server's or the library's](1)"
-msgstr ""
+msgstr "[Vom Server oder von der Bibliothek](1)"
 
 #: docs/python/errors.md
 msgid "[What a `KmipError` says](1)"
-msgstr ""
+msgstr "[Was ein `KmipError` sagt](1)"
 
 #: docs/python/errors.md
 msgid "Whether the server may have done it"
-msgstr ""
+msgstr "Ob der Server es getan haben kann"
 
 #: docs/python/errors.md
 msgid "[Was anything sent?](1)"
-msgstr ""
+msgstr "[Wurde etwas gesendet?](1)"
 
 #: docs/python/errors.md
 msgid "How to see an answer that could not be read"
-msgstr ""
+msgstr "Wie man eine Antwort sieht, die nicht gelesen werden konnte"
 
 #: docs/python/errors.md
 msgid "[An answer that cannot be read](1)"
-msgstr ""
+msgstr "[Eine Antwort, die nicht gelesen werden kann](1)"
 
 #: docs/python/errors.md
 msgid "[The program's mistakes](1)"
-msgstr ""
+msgstr "[Die Fehler des Programms](1)"
 
 #: docs/python/errors.md
 msgid "What to catch"
-msgstr ""
+msgstr "Was abzufangen ist"
 
 #: docs/python/errors.md
 msgid "[What to catch](1)"
-msgstr ""
+msgstr "[Was abzufangen ist](1)"
 
 #: docs/python/errors.md
 msgid "Reached the server?"
-msgstr ""
+msgstr "Beim Server angekommen?"
 
 #: docs/python/errors.md
 msgid "Yes, and not done"
-msgstr ""
+msgstr "Ja, und nicht ausgeführt"
 
 #: docs/python/errors.md
 msgid "Only *Discover Versions*"
-msgstr ""
+msgstr "Nur *Discover Versions*"
 
 #: docs/python/errors.md
 msgid "Maybe"
-msgstr ""
+msgstr "Möglicherweise"
 
 #: docs/python/errors.md
 msgid "What a `KmipError` says"
-msgstr ""
+msgstr "Was ein `KmipError` sagt"
 
 #: docs/python/errors.md
 msgid "The `Status`."
-msgstr ""
+msgstr "Der `Status`."
 
 #: docs/python/errors.md
 msgid "The program's mistakes"
-msgstr ""
+msgstr "Die Fehler des Programms"
 
 #: docs/python/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building the library"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` beim Bauen der Bibliothek"
 
 #: docs/python/troubleshooting.md
 msgid "The library is not found"
-msgstr ""
+msgstr "Die Bibliothek wird nicht gefunden"
 
 #: docs/python/troubleshooting.md
 msgid "The server wants a client certificate"
-msgstr ""
+msgstr "Der Server verlangt ein Client-Zertifikat"
 
 #: docs/python/troubleshooting.md
 msgid "The certificate or key cannot be read"
-msgstr ""
+msgstr "Das Zertifikat oder der Schlüssel kann nicht gelesen werden"
 
 #: docs/python/troubleshooting.md
 msgid "A path that is not there:"
-msgstr ""
+msgstr "Ein Pfad, den es nicht gibt:"
 
 #: docs/python/troubleshooting.md
 msgid "Nothing answers, or the connection is closed"
-msgstr ""
+msgstr "Niemand antwortet, oder die Verbindung wird geschlossen"
 
 #: docs/python/troubleshooting.md
 msgid "Nothing listens at that port:"
-msgstr ""
+msgstr "Auf diesem Port lauscht niemand:"
 
 #: docs/python/troubleshooting.md
 msgid "A call that hangs"
-msgstr ""
+msgstr "Ein Aufruf, der hängt"
 
 #: docs/python/troubleshooting.md
 msgid "Still not working"
-msgstr ""
+msgstr "Es funktioniert immer noch nicht"
 
 #: docs/python/operations.md
 msgid "Arguments"
-msgstr ""
+msgstr "Argumente"
 
 #: docs/python/settings.md
 msgid "Server address and TLS"
-msgstr ""
+msgstr "Adresse des Servers und TLS"
 
 #: docs/python/settings.md
 msgid "Its private key, a PEM file."
-msgstr ""
+msgstr "Sein privater Schlüssel, eine PEM-Datei."
 
 #: docs/python/settings.md
 msgid "Do not verify the server's certificate. For tests only."
-msgstr ""
+msgstr "Das Zertifikat des Servers nicht prüfen. Nur für Tests."
 
 #: docs/python/settings.md
 msgid "The protocol"
-msgstr ""
+msgstr "Das Protokoll"
 
 #: docs/python/settings.md
 msgid "The response must name the object of the request."
-msgstr ""
+msgstr "Die Antwort muss das Objekt der Anfrage nennen."
 
 #: docs/python/settings.md
 msgid "Retry"
-msgstr ""
+msgstr "Wiederholung"
 
 #: docs/python/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused."
-msgstr ""
+msgstr "Womit die Wartezeit jedes Mal multipliziert wird; 1 wartet jedes Mal gleich lang. 0 wird abgelehnt."
 
 #: docs/python/settings.md
 msgid "The longest wait. 0: no wait."
-msgstr ""
+msgstr "Die längste Wartezeit. 0: kein Warten."
 
 #: docs/python/settings.md
 msgid "Vendor"
-msgstr ""
+msgstr "Hersteller"
 
 #: docs/python/settings.md
 msgid "Profile"
-msgstr ""
+msgstr "Profil"
 
 #: docs/python/settings.md
 msgid "Batch"
-msgstr ""
+msgstr "Batch"
 
 #: docs/python/settings.md
 msgid "The same, for the header of the batch. From 1.4.0 on."
-msgstr ""
+msgstr "Dasselbe, für den Header des Batches. Ab 1.4.0."
 
 #: docs/python/settings.md
 msgid "Lets the server perform the requests in any order ([batches](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Lässt den Server die Anfragen in beliebiger Reihenfolge ausführen ([Batches](1)). Ab 1.4.0."
 
 #: docs/python/batches.md
 msgid "Build, send and read a batch"
-msgstr ""
+msgstr "Einen Batch aufbauen, senden und lesen"
 
 #: docs/python/batches.md
 msgid "[Several requests in one message](1)"
-msgstr ""
+msgstr "[Mehrere Anfragen in einer Nachricht](1)"
 
 #: docs/python/batches.md
 msgid "Know what a failed request does to the others"
-msgstr ""
+msgstr "Wissen, was eine fehlgeschlagene Anfrage mit den anderen macht"
 
 #: docs/python/batches.md
 msgid "[Each request has its own outcome](1)"
-msgstr ""
+msgstr "[Jede Anfrage hat ihr eigenes Ergebnis](1)"
 
 #: docs/python/batches.md
 msgid "Use what one request made in the next"
-msgstr ""
+msgstr "Was eine Anfrage erzeugt hat, in der nächsten verwenden"
 
 #: docs/python/batches.md
 msgid "Let the server answer later"
-msgstr ""
+msgstr "Den Server später antworten lassen"
 
 #: docs/python/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `InvalidResponse`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Jede Antwort muss dann sagen, zu welcher Anfrage sie gehört (die *Unique Batch Item ID*). Tut es eine von mehreren nicht, ist das Senden des Batches ein `InvalidResponse`, auch mit `IdentifierCheck.OFF`: Die Reihenfolge der Antworten sagt hier nichts."
 
 #: docs/python/concurrency.md
 msgid "Whether a client can be shared between threads"
-msgstr ""
+msgstr "Ob sich mehrere Threads einen Client teilen können"
 
 #: docs/python/concurrency.md
 msgid "Changing the settings of a client"
-msgstr ""
+msgstr "Die Einstellungen eines Clients ändern"
 
 #: docs/python/server-requests.md
 msgid "Accept the connections a server opens"
-msgstr ""
+msgstr "Die Verbindungen annehmen, die ein Server öffnet"
 
 #: docs/python/server-requests.md
 msgid "[Running a listener](1)"
-msgstr ""
+msgstr "[Einen Listener betreiben](1)"
 
 #: docs/python/server-requests.md
 msgid "[What a handler does](1)"
-msgstr ""
+msgstr "[Was ein Handler tut](1)"
 
 #: docs/python/server-requests.md
 msgid "[What the listener accepts](1)"
-msgstr ""
+msgstr "[Was der Listener akzeptiert](1)"
 
 #: docs/python/server-requests.md
 msgid "Answer on the client's own connection"
-msgstr ""
+msgstr "Auf der eigenen Verbindung des Clients antworten"
 
 #: docs/python/server-requests.md
 msgid "Change the answer to *Query*"
-msgstr ""
+msgstr "Die Antwort auf *Query* ändern"
 
 #: docs/python/server-requests.md
 msgid "[Customising the Query answer](1)"
-msgstr ""
+msgstr "[Die Antwort auf Query anpassen](1)"
 
 #: docs/python/server-requests.md
 msgid "Answer messages carried some other way"
-msgstr ""
+msgstr "Nachrichten beantworten, die auf anderem Weg übertragen werden"
 
 #: docs/python/server-requests.md
 msgid "[Carrying the messages yourself](1)"
-msgstr ""
+msgstr "[Die Nachrichten selbst übertragen](1)"
 
 #: docs/python/server-requests.md
 msgid "Know what is not done"
-msgstr ""
+msgstr "Wissen, was nicht getan wird"
 
 #: docs/python/server-requests.md
 msgid "[Limits](1)"
-msgstr ""
+msgstr "[Grenzen](1)"
 
 #: docs/python/server-requests.md
 msgid "What a handler does"
-msgstr ""
+msgstr "Was ein Handler tut"
 
 #: docs/python/server-requests.md
 msgid "To accept"
-msgstr ""
+msgstr "Zum Annehmen"
 
 #: docs/python/server-requests.md
 msgid "To refuse"
-msgstr ""
+msgstr "Zum Ablehnen"
 
 #: docs/python/server-requests.md
 msgid "return"
-msgstr ""
+msgstr "zurückkehren"
 
 #: docs/python/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
-msgstr ""
+msgstr "Über HTTPS wählt jede Anfrage ihre Kodierung: `encoding` nennt die der zuletzt empfangenen, in der auch ihre Antwort gesendet wird, ebenso in einer Funktion des Handlers. Vor der ersten ist es TTLV."
 
 #: docs/python/vendors.md
 msgid "Sending and reading"
-msgstr ""
+msgstr "Senden und lesen"
 
 #: docs/python/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr ""
+msgstr "Die Namen in JSON und XML, der Text für Menschen und die Prüfung der Produktversion sind dann wie bei jedem anderen Produkt. Dieselbe Datei erneut zu laden ändert nichts. Eine, die nicht dem Format entspricht oder etwas anderes sagt als die Tabellen, die die Bibliothek zu diesem Produkt hat, wird mit dem Grund abgelehnt, und mit der Zeile dessen, was nicht dem Format entspricht: `InvalidArgument`. Die Herstellerattribute der Datei werden geprüft und nicht behalten: Sie brauchen keine Tabelle ([nach Hersteller und Name](1)). Ab 1.5.0. Damit die Konstanten des Produkts für alle in der Bibliothek stehen: [einen Hersteller hinzufügen](2)."
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
-msgstr ""
+msgstr "Außerdem im Ereignis"
 
 #: docs/python/diagnostics.md
 msgid "`message`: the message as text"
-msgstr ""
+msgstr "`message`: die Nachricht als Text"
 
 #: docs/python/diagnostics.md
 msgid "**Without touching the program**, `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only):"
-msgstr ""
+msgstr "**Ohne das Programm anzufassen**, schaltet `KMIPKIT_LOG` sie ein, auf die Standardfehlerausgabe oder in die Datei, die `KMIPKIT_LOG_FILE` nennt (es wird angehängt, und nur ihr Eigentümer kann sie lesen):"
 
 #: docs/python/diagnostics.md
 msgid "The versions in use"
-msgstr ""
+msgstr "Die verwendeten Versionen"
 
 #: docs/python/platform-keys.md
 msgid "RSA, 2048 bits or more"
-msgstr ""
+msgstr "RSA, 2048 Bit oder mehr"
 
 #: docs/python/byok.md
 msgid "`byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`byok.wrap` nimmt die Kennung des Schlüssels im KMS und den öffentlichen Schlüssel, den die Cloud ausgegeben hat (PEM oder DER), und liefert die Bytes der Datei, die die Cloud importiert:"
 
 #: docs/python/byok.md
 msgid "The KMS refused a step, which the message names. `hint` says what it lacks"
-msgstr ""
+msgstr "Das KMS hat einen Schritt abgelehnt, den die Meldung nennt. `hint` sagt, was ihm fehlt"
 
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
-msgstr ""
+msgstr "Ein anderer `KmipError`"
 
 #: docs/python/request-hook.md
 msgid "Where the client is made, in its `Options`; every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "Dort, wo der Client erstellt wird, in seinen `Options`; jeder Client eines damit erstellten `Pool` und auch ein `AsyncPool` fragt ihn ebenfalls:"
 
 #: docs/python/field-encryption.md
 msgid "Let the envelope reuse a data key and keep the opened ones ([what each setting costs](1)):"
-msgstr ""
+msgstr "Den Envelope einen Datenschlüssel wiederverwenden und die geöffneten behalten lassen ([was jede Einstellung kostet](1)):"
 
 #: docs/python/safety.md
 msgid "Native code"
-msgstr ""
+msgstr "Nativer Code"
 
 #: docs/python/safety.md
 msgid "Values"
-msgstr ""
+msgstr "Werte"
 
 #: docs/python/safety.md
 msgid "Refused"
-msgstr ""
+msgstr "Abgelehnt"
 
 #: docs/python/safety.md
 msgid "Bytes"
-msgstr ""
+msgstr "Bytes"
 
 #: docs/python/safety.md
 msgid "a number"
-msgstr ""
+msgstr "eine Zahl"
 
 #: docs/python/safety.md
 msgid "What is erased"
-msgstr ""
+msgstr "Was gelöscht wird"
 
 #: docs/python/stability.md
 msgid "The names of the operations and fields"
-msgstr ""
+msgstr "Die Namen der Operationen und Felder"
 
 #: docs/python/stability.md
 msgid "What KMIP says. What a particular server needs is a setting, off by default ([decision 0013](1))."
-msgstr ""
+msgstr "Was KMIP sagt. Was ein bestimmter Server braucht, ist eine Einstellung, standardmäßig ausgeschaltet ([Entscheidung 0013](1))."
 
 #: docs/python/stability.md
 msgid "The public interface"
-msgstr ""
+msgstr "Die öffentliche Schnittstelle"
 
 #: docs/python/stability.md
 msgid "The text of an error"
-msgstr ""
+msgstr "Der Text eines Fehlers"
 
 #: docs/python/stability.md
 msgid "A kind of event of the trace"
-msgstr ""
+msgstr "Eine Ereignisart des Trace"
 
 #: docs/go/install.md
 msgid "no"
-msgstr ""
+msgstr "nein"
 
 #: docs/go/install.md
 msgid "On Windows"
-msgstr ""
+msgstr "Unter Windows"
 
 #: docs/go/connecting.md
 msgid "Detecting the profile of a server"
-msgstr ""
+msgstr "Das Profil eines Servers ermitteln"
 
 #: docs/go/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch`."
-msgstr ""
+msgstr "Die *Server Version*, wenn sie die Form `major.minor.patch` hat."
 
 #: docs/go/connecting.md
 msgid "Loading a profile at run time"
-msgstr ""
+msgstr "Ein Profil zur Laufzeit laden"
 
 #: docs/go/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded without building the library again:"
-msgstr ""
+msgstr "Ein Server, für den die Bibliothek kein Profil hat, oder eine Version, die sie nicht gemessen hat, bekommt ein Profil als Datei, im Format der eingebauten ([profiles/format.md](1)), das geladen wird, ohne die Bibliothek neu zu bauen:"
 
 #: docs/go/troubleshooting.md
 msgid "It says"
-msgstr ""
+msgstr "Es meldet"
 
 #: docs/go/troubleshooting.md
 msgid "What it means"
-msgstr ""
+msgstr "Was es bedeutet"
 
 #: docs/go/settings.md
 msgid "Step"
-msgstr ""
+msgstr "Schritt"
 
 #: docs/go/settings.md
 msgid "The wait before the first repetition."
-msgstr ""
+msgstr "Die Wartezeit vor der ersten Wiederholung."
 
 #: docs/go/settings.md
 msgid "The longest wait, however much it has grown."
-msgstr ""
+msgstr "Die längste Wartezeit, wie sehr sie auch gewachsen ist."
 
 #: docs/go/settings.md
 msgid "\"\": Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "\"\": Mozillas Liste „intermediate“ für Server (ECDHE und DHE mit AES-GCM oder ChaCha20-Poly1305); die drei Suiten von TLS 1.3"
 
 #: docs/go/concurrency.md
 msgid "The asynchronous pool"
-msgstr ""
+msgstr "Der asynchrone Pool"
 
 #: docs/go/platform-keys.md
 msgid "Time"
-msgstr ""
+msgstr "Zeit"
 
 #: docs/node.md
 msgid "What does not work, and what to use then"
-msgstr ""
+msgstr "Was nicht funktioniert und was stattdessen zu verwenden ist"
 
 #: docs/node/install.md
 msgid "Import"
-msgstr ""
+msgstr "Import"
 
 #: bindings/node/examples/README.md
 msgid "Required"
-msgstr ""
+msgstr "Erforderlich"
 
 #: bindings/node/README.md
 msgid "Windows 10 or newer"
-msgstr ""
+msgstr "Windows 10 oder neuer"
 
 #: docs/node/settings.md
 msgid "Read by"
-msgstr ""
+msgstr "Gelesen von"
 
 #: docs/node/server-requests.md
 msgid "The oldest TLS accepted"
-msgstr ""
+msgstr "Das älteste akzeptierte TLS"
 
 #: docs/node/server-requests.md
 msgid "16 MiB, 64"
-msgstr ""
+msgstr "16 MiB, 64"
 
 #: docs/node/probe.md
 msgid "Off"
-msgstr ""
+msgstr "Aus"
 
 #: docs/node/diagnostics.md
 msgid "Level"
-msgstr ""
+msgstr "Level"
 
 #: docs/node/telemetry.md
 msgid "Metrics and traces"
-msgstr ""
+msgstr "Metriken und Traces"
 
 #: docs/node/envelope.md
 msgid "1 GiB"
-msgstr ""
+msgstr "1 GiB"
 
 #: docs/node/field-encryption.md
 msgid "Rotating the KMS key"
-msgstr ""
+msgstr "Den KMS-Schlüssel rotieren"
 
 #: docs/configuration.md
 msgid "verify"
-msgstr ""
+msgstr "wird geprüft"
 
 #: docs/configuration.md
 msgid "Per call"
-msgstr ""
+msgstr "Pro Aufruf"
 
 #: docs/configuration.md
 msgid "none: no signature asked for"
-msgstr ""
+msgstr "keiner: Es wird keine Signatur verlangt"
 
 #: docs/post-quantum.md
 msgid "KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0"
 
 #: docs/jwt.md
 msgid "What the program does"
-msgstr ""
+msgstr "Was das Programm tut"
 
 #: docs/byok.md
 msgid "Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0"
 
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9"
 
 #: docs/transfer.md
 msgid "State"
-msgstr ""
+msgstr "Zustand"
 
 #: docs/certificates.md
 msgid "The command line"
-msgstr ""
+msgstr "Die Kommandozeile"
 
 #: docs/certificates.md
 msgid "Nothing"
-msgstr ""
+msgstr "Nichts"
 
 #: docs/certificates.md
 msgid "What it does not do"
-msgstr ""
+msgstr "Was es nicht tut"
 
 #: docs/envelope.md
 msgid "From the terminal"
-msgstr ""
+msgstr "Im Terminal"
 
 #: docs/envelope/format.md
 msgid "Suite"
-msgstr ""
+msgstr "Suite"
 
 #: docs/blind-index.md
 msgid "The format"
-msgstr ""
+msgstr "Das Format"
 
 #: docs/agility.md
 msgid "Answer"
-msgstr ""
+msgstr "Antwort"
 
 #: docs/agility.md
 msgid "In each language"
-msgstr ""
+msgstr "In jeder Sprache"
 
 #: docs/agility.md
 msgid "Page"
-msgstr ""
+msgstr "Seite"
 
 #: docs/agility/policy-format.md
 msgid "Rules"
-msgstr ""
+msgstr "Regeln"
 
 #: docs/agility/samples.md
 msgid "The signature"
-msgstr ""
+msgstr "Die Signatur"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The rules"
-msgstr ""
+msgstr "Die Regeln"
 
 #: docs/agility/packs/ens.md
 msgid "Measure"
-msgstr ""
+msgstr "Maßnahme"
 
 #: docs/agility/packs/ens.md
 msgid "mp.info.3, electronic signature"
-msgstr ""
+msgstr "mp.info.3, elektronische Signatur"
 
 #: docs/agility/central-server.md
 msgid "Running it"
-msgstr ""
+msgstr "Ausführen"
 
 #: docs/agility/central-server.md
 msgid "Command"
-msgstr ""
+msgstr "Befehl"
 
 #: docs/agility/central-server.md
 msgid "Exit code"
-msgstr ""
+msgstr "Exit-Code"
 
 #: docs/agility/central-server.md
 msgid "Programs"
-msgstr ""
+msgstr "Programme"
 
 #: docs/agility/central-server.md
 msgid "Security"
-msgstr ""
+msgstr "Sicherheit"
 
 #: docs/agility/clients-format.md
 msgid "In Rust"
-msgstr ""
+msgstr "In Rust"
 
 #: crates/kmipkit-agility/README.md
 msgid "Licensed under Apache-2.0."
-msgstr ""
+msgstr "Lizenziert unter Apache-2.0."
 
 #: docs/cli.md
 msgid "The connection"
-msgstr ""
+msgstr "Die Verbindung"
 
 #: docs/cli.md
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
 #: docs/terraform.md
 msgid "Destroying"
-msgstr ""
+msgstr "Vernichten"
 
 #: docs/pkcs11.md
 msgid "The keys"
-msgstr ""
+msgstr "Die Schlüssel"
 
 #: docs/aws-external-key-store.md
 msgid "Load"
-msgstr ""
+msgstr "Last"
 
 #: docs/aws-external-key-store.md
 msgid "Run it"
-msgstr ""
+msgstr "Ausführen"
 
 #: docs/shortcuts.md
 msgid "A tag"
-msgstr ""
+msgstr "Ein Tag"
 
 #: docs/profiles.md
 msgid "Point"
-msgstr ""
+msgstr "Punkt"
 
 #: docs/probe.md
 msgid "[Running it](1)"
-msgstr ""
+msgstr "[Ausführen](1)"
 
 #: docs/probe.md
 msgid "[As a library](1)"
-msgstr ""
+msgstr "[Als Bibliothek](1)"
 
 #: docs/probe.md
 msgid "As a library"
-msgstr ""
+msgstr "Als Bibliothek"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.3"
-msgstr ""
+msgstr "Cipher-Suites für TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Key exchange groups"
-msgstr ""
+msgstr "Schlüsselaustauschgruppen"
 
 #: docs/client-profiles.md
 msgid "What the library does"
-msgstr ""
+msgstr "Was die Bibliothek tut"
 
 #: verifications/README.md
 msgid "Run"
-msgstr ""
+msgstr "Ausführung"
 
 #: docs/evaluating/security.md
 msgid "Secrets in memory"
-msgstr ""
+msgstr "Geheimnisse im Speicher"
 
 #: docs/evaluating/supply-chain.md
 msgid "Calls C with"
-msgstr ""
+msgstr "Ruft C auf mit"
 
 #: docs/evaluating/supply-chain.md
 msgid "Direct C ABI (`extern \"C\"` inside `.cpp` units)"
-msgstr ""
+msgstr "Direkte C-ABI (`extern \"C\"` in `.cpp`-Einheiten)"
