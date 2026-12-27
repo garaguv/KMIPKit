@@ -191,6 +191,25 @@ pub fn public_of(block: &KeyBlock) -> Checked<PKey<Public>> {
     }
 }
 
+/// The public key `id` of the server.
+fn public_key(s: &mut Session, id: &Identifier) -> Checked<PKey<Public>> {
+    let der = kit::public_key_info(s, id)?;
+    PKey::public_key_from_der(&der)
+        .map_err(|e| Fail::wrong(format!("OpenSSL cannot read the public key: {e}")))
+}
+
+/// KMIP says of *PKCS#8* that it is an encoded private key: a server that
+/// refuses to have a public key so does nothing wrong. The first time, the
+/// standard way, it may be refused for something else.
+fn of_private_keys(s: &Session, result: Checked) -> Checked {
+    match result {
+        Err(Fail(refused @ Outcome::Refused { .. })) if s.flexible() => Err(Fail(
+            Outcome::NotInVersion(format!("KMIP has PKCS#8 for private keys only ({refused})")),
+        )),
+        result => result,
+    }
+}
+
 fn expect_format(block: &KeyBlock, format: KeyFormatType) -> Checked {
     ensure(block.key_format_type == format, || {
         format!(
@@ -805,7 +824,7 @@ fn base_objects(s: &mut Session) {
         AREA,
         "Authenticated Encryption Additional Data",
         "AES-GCM with additional data",
-        "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt with the same Additional Data, then with other (must fail)",
+        "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; Decrypt with the same Additional Data, then with other (must fail)",
         |s| {
             let material = kit::bytes(26, 32);
             let id = kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
@@ -814,7 +833,7 @@ fn base_objects(s: &mut Session) {
             let parameters = || kit::mode(CryptographicAlgorithm::Aes, BlockCipherMode::Gcm, None);
             let encrypted = s.go("Encrypt", |c| {
                 c.encrypt(&id, &plaintext[..])
-                    .parameters(parameters())
+                    .parameters(kit::gcm())
                     .additional_data(aad.clone())
             })?;
             let ciphertext = encrypted.data.ok_or_else(|| Fail::wrong("no Data"))?;
@@ -1091,7 +1110,7 @@ fn transparent_keys(s: &mut Session) {
         AREA,
         "RSA Public Key",
         "Register in this structure and Get",
-        "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA Public Key)",
+        "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA Public Key)",
         |s| {
             let rsa = numbers(local::rsa());
             let material = KeyMaterial::TransparentRsaPublicKey {
@@ -1103,7 +1122,7 @@ fn transparent_keys(s: &mut Session) {
                 ManagedObject::PublicKey(kit::transparent_block(material, CryptographicAlgorithm::Rsa, 2048)),
                 kit::key_attributes(CryptographicAlgorithm::Rsa, 2048, VERIFY),
             )?;
-            same_key(&public_of(&kit::get_block(s, &id, Some(KeyFormatType::Pkcs8))?)?, local::rsa())?;
+            same_key(&public_key(s, &id)?, local::rsa())?;
             let transparent = kit::get_block(s, &id, Some(KeyFormatType::TransparentRsaPublicKey))?;
             expect_format(&transparent, KeyFormatType::TransparentRsaPublicKey)?;
             same_key(&public_of(&transparent)?, local::rsa())
@@ -1498,9 +1517,8 @@ fn fetch_in_format<T: HasPublic>(
     }
 }
 
-/// *Register* a key in `format` and *Get* it in PKCS#8. An EC public key that
-/// was not registered so is got in its default format: KMIP defines PKCS#8
-/// as a format of private keys.
+/// *Register* a key in `format` and *Get* it: a private key in PKCS#8, a
+/// public one in X.509.
 #[allow(clippy::too_many_arguments)]
 fn register_in_format<T: HasPublic>(
     s: &mut Session,
@@ -1518,19 +1536,12 @@ fn register_in_format<T: HasPublic>(
         (ManagedObject::PublicKey(block), VERIFY)
     };
     let id = kit::register(s, object, kit::key_attributes(algorithm, bits, usage))?;
-    let returned =
-        if !private && algorithm == CryptographicAlgorithm::Ec && format != KeyFormatType::Pkcs8 {
-            KeyFormatType::TransparentEcPublicKey
-        } else {
-            KeyFormatType::Pkcs8
-        };
-    let block = kit::get_block(s, &id, Some(returned))?;
-    expect_format(&block, returned)?;
-    if private {
-        same_key(&private_of(&block)?, expected)
-    } else {
-        same_key(&public_of(&block)?, expected)
+    if !private {
+        return same_key(&public_key(s, &id)?, expected);
     }
+    let block = kit::get_block(s, &id, Some(KeyFormatType::Pkcs8))?;
+    expect_format(&block, KeyFormatType::Pkcs8)?;
+    same_key(&private_of(&block)?, expected)
 }
 
 fn rsa_formats(s: &mut Session) {
@@ -1602,7 +1613,11 @@ fn rsa_formats(s: &mut Session) {
             &format!("Register (RSA public key, SubjectPublicKeyInfo); Get (Key Format Type {}); Export (the same)", Enumerated::Known(format)),
             |s| {
                 let (_private, public) = register_rsa(s)?;
-                fetch_in_format(s, &public, format, false, key)
+                let fetched = fetch_in_format(s, &public, format, false, key);
+                if format == KeyFormatType::Pkcs8 {
+                    return of_private_keys(s, fetched);
+                }
+                fetched
             },
         );
     }
@@ -1647,7 +1662,7 @@ fn rsa_formats(s: &mut Session) {
         AREA,
         "RSA Public Key: PKCS#1",
         "Register in the format and Get",
-        "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)",
+        "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)",
         |s| {
             let der = local::ok(numbers(key).public_key_to_der_pkcs1())?;
             register_in_format(
@@ -1665,10 +1680,10 @@ fn rsa_formats(s: &mut Session) {
         AREA,
         "RSA Public Key: PKCS#8",
         "Register in the format and Get",
-        "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+        "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
         |s| {
             let der = local::ok(key.public_key_to_der())?;
-            register_in_format(
+            let done = register_in_format(
                 s,
                 KeyFormatType::Pkcs8,
                 &der,
@@ -1676,14 +1691,15 @@ fn rsa_formats(s: &mut Session) {
                 2048,
                 false,
                 key,
-            )
+            );
+            of_private_keys(s, done)
         },
     );
     s.check(
         AREA,
         "RSA Public Key: X.509",
         "Register in the format and Get",
-        "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)",
+        "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)",
         |s| {
             let der = local::ok(key.public_key_to_der())?;
             register_in_format(
@@ -1765,7 +1781,11 @@ fn ec_formats(s: &mut Session) {
             &format!("Register (EC P-256 public key, SubjectPublicKeyInfo); Get (Key Format Type {}); Export (the same)", Enumerated::Known(format)),
             |s| {
                 let (_private, public) = register_ec(s, curve)?;
-                fetch_in_format(s, &public, format, false, key)
+                let fetched = fetch_in_format(s, &public, format, false, key);
+                if format == KeyFormatType::Pkcs8 {
+                    return of_private_keys(s, fetched);
+                }
+                fetched
             },
         );
     }
@@ -1810,10 +1830,10 @@ fn ec_formats(s: &mut Session) {
         AREA,
         "EC Public Key: PKCS#8",
         "Register in the format and Get",
-        "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+        "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
         |s| {
             let der = local::ok(key.public_key_to_der())?;
-            register_in_format(
+            let done = register_in_format(
                 s,
                 KeyFormatType::Pkcs8,
                 &der,
@@ -1821,14 +1841,15 @@ fn ec_formats(s: &mut Session) {
                 256,
                 false,
                 key,
-            )
+            );
+            of_private_keys(s, done)
         },
     );
     s.check(
         AREA,
         "EC Public Key: X.509",
         "Register in the format and Get",
-        "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC Public Key)",
+        "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)",
         |s| {
             let der = local::ok(key.public_key_to_der())?;
             register_in_format(

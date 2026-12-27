@@ -38,7 +38,7 @@ public final class Options {
             "The KMIP versions to verify, separated by commas: 2.0, 2.1, 3.0. Default: those of "
                 + "them the server lists in Discover Versions."),
         new Flag("tls-port", "PORT", "The port of KMIP over TLS. Default: 5696."),
-        new Flag("https-port", "PORT", "The port of KMIP over HTTPS. Default: 9998."),
+        new Flag("https-port", "PORT", "The port of KMIP over HTTPS. Default: 5696."),
         new Flag("https-path", "PATH", "The path of KMIP over HTTPS. Default: /kmip."),
         new Flag("ca", "FILE", "The CA certificates the server is verified with (PEM)."),
         new Flag("cert", "FILE", "The client certificate (PEM), with --key."),

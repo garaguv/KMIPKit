@@ -13,7 +13,7 @@ public enum Transport
 {
     /// <summary>TTLV straight over TLS (--tls-port, 5696).</summary>
     TtlvTls,
-    /// <summary>TTLV in HTTPS requests (--https-port, 9998).</summary>
+    /// <summary>TTLV in HTTPS requests (--https-port, 5696).</summary>
     TtlvHttps,
     /// <summary>JSON in HTTPS requests.</summary>
     JsonHttps,
@@ -130,7 +130,7 @@ public static class TransportExtensions
         {
             return $"port {Port("tls-port", 5696)}";
         }
-        return $"port {Port("https-port", 9998)}, path `{HttpsPath()}`";
+        return $"port {Port("https-port", 5696)}, path `{HttpsPath()}`";
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ public static class TransportExtensions
         }
         else
         {
-            options.WithPort(Port("https-port", 9998));
+            options.WithPort(Port("https-port", 5696));
             options.WithHttps(true);
             options.WithHttpsPath(HttpsPath());
         }

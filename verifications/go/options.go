@@ -31,7 +31,7 @@ var flags = []flag{
 		"The KMIP versions to verify, separated by commas: 2.0, 2.1, 3.0. Default: those of " +
 			"them the server lists in Discover Versions."},
 	{"tls-port", "PORT", "The port of KMIP over TLS. Default: 5696."},
-	{"https-port", "PORT", "The port of KMIP over HTTPS. Default: 9998."},
+	{"https-port", "PORT", "The port of KMIP over HTTPS. Default: 5696."},
 	{"https-path", "PATH", "The path of KMIP over HTTPS. Default: /kmip."},
 	{"ca", "FILE", "The CA certificates the server is verified with (PEM)."},
 	{"cert", "FILE", "The client certificate (PEM), with --key."},

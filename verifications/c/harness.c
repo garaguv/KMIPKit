@@ -99,7 +99,7 @@ char *transport_address(transport t)
     if (t == TRANSPORT_TTLV_TLS) {
         return format_text("port %u", (unsigned)port_option("tls-port", 5696));
     }
-    return format_text("port %u, path `%s`", (unsigned)port_option("https-port", 9998),
+    return format_text("port %u, path `%s`", (unsigned)port_option("https-port", 5696),
                        https_path());
 }
 
