@@ -695,7 +695,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
-msgstr ""
+msgstr "`kmip_profile_find(product, version, &profile, &error)`，或 `kmip_profile_check`"
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
-msgstr ""
+msgstr "`ttlv`、`json` 或 `xml`。"
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"

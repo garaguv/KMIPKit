@@ -60,6 +60,7 @@
 | approved (cryptography, FIPS) | 获批准的 |
 | argument | 参数 |
 | asynchronous | 异步 |
+| attestation | 证明（attestation） |
 | attacker | 攻击者 |
 | attribute | 属性 |
 | audit | 审计 |
@@ -94,6 +95,7 @@
 | connection | 连接 |
 | context (of the envelope) | 上下文 |
 | credential | 凭据 |
+| critical (a *Message Extension*) | 关键 |
 | crypto-agility | 密码敏捷性 |
 | cryptography, cryptographic | 密码学；固定搭配里是“密码”：密码模块、密码运算 |
 | data key | 数据密钥 |
@@ -175,6 +177,7 @@
 | passphrase (of a private key) | 口令 |
 | password | 密码 |
 | payload | 载荷 |
+| peer, the other end | 对端 |
 | policy | 策略 |
 | pool, asynchronous pool | 连接池、异步连接池 |
 | post-quantum | 后量子 |
@@ -224,6 +227,7 @@
 | test, test vector | 测试、测试向量 |
 | thread, thread-safe | 线程、线程安全 |
 | threat model | 威胁模型 |
+| throwaway certificates | 一次性证书 |
 | timeout | 超时；指时长时是“超时时间” |
 | token | 令牌 |
 | trace (of the library; of OpenTelemetry) | 跟踪；链路追踪 |

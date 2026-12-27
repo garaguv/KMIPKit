@@ -663,7 +663,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "`AsyncPool` 也有（`pool.tls_details()`，自 1.4.0 起）：最近使用的连接所商定的内容，从连接池创建之时起就可以得知。"
 
 #: docs/cpp/connecting.md
 msgid "`ClientOptions::check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -727,7 +727,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`Encoding::Json` 或 `Encoding::Xml`：传给 `exchange` 的是该格式的文本，它返回的内容也按该格式读取。由库负责转换，使用客户端的名称和设置。"
 
 #: docs/cpp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is."
@@ -1859,7 +1859,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "`Ttlv`, `Json` or `Xml`."
-msgstr ""
+msgstr "`Ttlv`、`Json` 或 `Xml`。"
 
 #: docs/cpp/settings.md
 msgid "The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one."
@@ -2219,7 +2219,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind::InvalidResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "此时，每个响应都必须说明它对应哪个请求（*Unique Batch Item ID*）。如果多个响应中有一个没有说明，发送批处理就会得到 `ErrorKind::InvalidResponse`，即使使用 `IdentifierCheck::Off` 也是如此：响应的顺序在这里不能说明任何问题。"
 
 #: docs/cpp/batches.md
 msgid "When a server defers long-running operations (such as key generation or approval-gated requests), say with `CallOptions::asynchronous` that it may answer later (`Optional`), must (`Mandatory`) or must not (`Prohibited`):"
@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr ""
+msgstr "要回放的会话记录，用来代替与服务器通信，并给出当时那次运行的 `run_id` 和 `date`。"
 
 #: docs/cpp/probe.md
 msgid "A function told the number and the text of each request before it is sent."
@@ -2703,7 +2703,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "`Item` with the tag `Tag::AttributeValue`"
-msgstr ""
+msgstr "带有标签 `Tag::AttributeValue` 的 `Item`"
 
 #: docs/cpp/vendors.md
 msgid "A `VendorAttributeName` views its texts: they have to live as long as it does. For a server that was given another vendor, write the pair: `{\"other\", cosmian::Attribute::Tag.attribute_name}`."
@@ -2727,7 +2727,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "The extensions of the answer that are not critical come in `info.message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "响应中非关键的扩展出现在响应的 `info.message_extensions` 中，供程序查看。库不认识任何扩展，因此按照 KMIP 的规定，带有关键扩展的响应是错误。在批处理中，`Batch::message_extensions` 把扩展交给其中一个请求。`send_raw` 和 `send_operation` 会发送它们，但只返回响应的载荷。自 1.5.0 起。"
 
 #: docs/cpp/vendors.md
 msgid "Runtime vendor lookup"
@@ -2975,7 +2975,7 @@ msgstr ""
 
 #: docs/cpp/byok.md
 msgid "`Byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`Byok::wrap` 接收密钥在 KMS 中的标识符以及云平台所给的公钥（PEM 或 DER），返回云平台所导入文件的字节："
 
 #: docs/cpp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version, as the fifth argument: `Byok::wrap(client, key, Cloud::Azure, wrapping_key, kek_id)`"
@@ -3051,7 +3051,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `Pool::get` gives them ([threads and pools](1))."
-msgstr ""
+msgstr "一个信封可由多个线程同时使用，每个线程使用自己的客户端：用 `Pool::get` 获取（[线程与连接池](1)）。"
 
 #: docs/cpp/envelope.md
 msgid "Seal the value before it is bound to the statement and open it after it is read, with the table and the column in the context, so that a value copied to another column does not open there. The sealed bytes go to a binary column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
@@ -3075,7 +3075,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**在重复使用或缓存数据密钥期间，已吊销的 KMS 密钥仍会继续起作用**，直到给定的时间过去。`envelope.clear_data_keys()`（自 1.3.0 起）会擦除保留的数据密钥，这样下一次调用就会询问 KMS。与设置不同，它不等待正在运行的调用。这些设置的其他代价以及如何选择数值，见 [envelope.md](1)。"
 
 #: docs/cpp/envelope.md
 msgid "`seal_stream` and `open_stream` read a `std::istream` to its end and write a `std::ostream`, a segment at a time. What a stream throws, or a stream that fails, the call throws. A stream can use neither the client of the call nor the settings of the envelope: a `LibraryError` of kind `InvalidArgument` (up to 1.3.0, a setting waited for the call for ever). So it is in a trace or a request hook of that client."

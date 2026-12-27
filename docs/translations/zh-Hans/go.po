@@ -819,7 +819,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "创建密钥，按名称查找，激活，轮换，最后用 `client.Retire` 让它退役（仅当状态为 Active 时先吊销，然后销毁）。"
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on, `kmipkit.NewEnvelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "自 1.1.0 起，`kmipkit.NewEnvelope` 在程序中用数据自己的密钥密封数据，该密钥由 KMS 密钥保护；轮换 KMS 密钥时无需重新加密数据（[信封加密](1)）。"
 
 #: bindings/go/README.md
 msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are in [`examples`](2); `go doc` has the reference of every type and function."
@@ -1071,7 +1071,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`CRLFile`](2) they are read for each connection."
-msgstr ""
+msgstr "客户端只在打开第一个连接时读取一次 CA 文件及其证书和密钥文件，并据此建立 OpenSSL 的上下文；此后打开的连接（断开后重新打开的、每个请求各用一个的、连接池中的其他连接）都使用这个上下文，不再读取这些文件，也不再读取系统的 CA（[性能](1)）。磁盘上续期后的证书，由之后才连接的客户端和连接池使用。设置了 [`CRLFile`](2) 时，每个连接都会读取这些文件。"
 
 #: docs/go/connecting.md
 msgid "Both lists are in OpenSSL's format, not `crypto/tls`'s constants. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -1083,23 +1083,23 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "`AsyncPool` 也有（`pool.TLSDetails()`，自 1.4.0 起）：最近使用的连接所商定的内容，从连接池创建之时起就可以得知。"
 
 #: docs/go/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `StatusConfiguration` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "名称采用 OpenSSL 的名称，用冒号分隔，排在最前的优先（`mldsa87` 需要 OpenSSL 3.5 或更高版本）。如果有 OpenSSL 不具备的名称，连接时会得到 `StatusConfiguration`，消息会指明是哪一个。如果服务器证书的密钥属于其他种类，会拒绝该服务器。TLS 宣告的这份列表也适用于证书上的签名，因此请列出整个证书链所用的算法。TLS 详细信息不说明实际使用了哪一个。自 1.5.0 起。"
 
 #: docs/go/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CRLFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "默认情况下，不会检查服务器证书是否已被吊销。`CRLFile` 是一个 PEM 文件，包含各 CA 的吊销列表（CRL），设置后就会开启这项检查："
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "该文件需要证书链中**每个** CA 的列表，包括根 CA 的。证书已被吊销时，不会建立连接（`StatusTLS`）；如果其 CA 在文件中没有列表，或者列表已过期或由他人签名，同样不会建立连接。此时每打开一个连接都会读取全部 TLS 文件，因此更新列表无需重启；已经打开的连接不会再次检查。库绝不会下载列表；使用 `InsecureSkipVerification` 时，不检查任何内容：[如何维护该文件](1)。自 1.5.0 起。"
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CRLPEM` 从内存中读取同样的列表，适用于没有磁盘可存放它们的程序。在客户端或连接池存在期间，这些列表不会改变；两个设置同时使用时，两者的列表都有效。"
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1283,7 +1283,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`EncodingJSON` 或 `EncodingXML`：传给 `Exchange` 的是该格式的文本，它返回的内容也按该格式读取。由库负责转换，使用客户端的名称和设置。"
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on."
-msgstr ""
+msgstr "`Receive` 可以返回的最大请求，以及请求的最大嵌套深度。超过时 `Serve` 会结束。由 `ClientOver` 询问一次。自 1.5.0 起。"
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -1755,11 +1755,11 @@ msgstr ""
 
 #: docs/go/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of most formats; `KeyMaterialStructure`, an item that `TransparentRSAPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`."
-msgstr ""
+msgstr "**`KeyBlock` 的密钥是以下三者之一**：`KeyMaterial`，即大多数格式的字节；`KeyMaterialStructure`，即由 `TransparentRSAPrivateKey` 和其他 transparent 格式（以及 `SeedPrivateKey`）构造和读取的条目；或 `WrappedKeyValue`，与 `KeyWrappingData` 一起使用。"
 
 #: docs/go/requests.md
 msgid "**Two of them have a `Tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `TagMACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RNGParameters` is *RNG Parameters* or, with `TagRandomNumberGenerator`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**其中两个类有 `Tag`**，因为它们的条目可能带有两种标签之一。`KeyInformation` 是 *Encryption Key Information*，使用 `TagMACSignatureKeyInformation` 时则是 *MAC/Signature Key Information*；`RNGParameters` 是 *RNG Parameters*，使用 `TagRandomNumberGenerator` 时则是 *Random Number Generator*。0 表示前一种。读取条目时会填写它，因此读到的内容会以同样的标签写出；位于另一个结构内部时，由所在字段决定。"
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
@@ -2111,7 +2111,7 @@ msgstr ""
 
 #: docs/go/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate`), which 2.0 and 2.1 do not have. `client.Retire` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无论原因是什么（§6.1.51）。要停止使用一个没有泄露的密钥，应使用 *Deactivate*（`client.Deactivate`），2.0 和 2.1 没有这个操作。`client.Retire` 会根据连接的版本发送应该使用的那一个。"
 
 #: docs/go/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
@@ -2319,7 +2319,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Method of `*Error`"
-msgstr ""
+msgstr "`*Error` 的方法"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
@@ -2355,7 +2355,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Method of `*UnreadAnswer`"
-msgstr ""
+msgstr "`*UnreadAnswer` 的方法"
 
 #: docs/go/errors.md
 msgid "The encoding it arrived in: `EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
@@ -3203,7 +3203,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
-msgstr ""
+msgstr "`EncodingTTLV`、`EncodingJSON` 或 `EncodingXML`。"
 
 #: docs/go/settings.md
 msgid "The size of a pool is the second argument of `NewPool(options, size)` and `NewAsyncPool(options, size)`."
@@ -3219,7 +3219,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "不询问服务器、直接使用的 KMIP 版本；此时 `Versions` 不起作用。自 1.5.0 起。"
 
 #: docs/go/settings.md
 msgid "The largest response read, in bytes. Negative is refused."
@@ -3243,7 +3243,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "同样的列表，保存在内存中。如果同时设置了 `CRLFile`，两者的列表都有效。在客户端或连接池存在期间，这些列表不会改变。自 1.5.0 起。"
 
 #: docs/go/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), which has the same names in every language: [in each language](3)). For every field of this table, 0 leaves it unset: the next level decides."
@@ -3679,7 +3679,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
-msgstr ""
+msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多久，无论其间的读写如何分布：超过这个时间，握手失败，连接关闭，这样偶尔发送一个字节的一方就无法一直占用连接。负数：除了每次读写的 `Timeout` 之外，没有其他上限。"
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -3847,7 +3847,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
-msgstr ""
+msgstr "**重试。** 连接断开后，只有当批处理中的每个请求都只读取数据，或者属于 `Retry` 所指明的操作（`Also`）时，才会重新发送该批处理（[connections.md](1)）。"
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
-msgstr ""
+msgstr "`0`，或 `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "透传 TLS 的负载均衡器可以在 TLS 握手之前发送一个头部，说明是谁发起了连接（PROXY 协议）。库不读取该头部。自 1.5.0 起，`incoming.ReadExactly(n)` 会把连接上接下来的字节交给程序：要多少给多少，绝不多读。"
 
 #: docs/go/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`HandshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with an error of kind `StatusTimeout`; if the other end closes the connection before, with one of kind `StatusConnection`. After either the connection is of no use: close it."
@@ -4575,7 +4575,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
-msgstr ""
+msgstr "要回放的会话记录，用来代替与服务器通信，并给出当时那次运行的 `Run` 和 `Date`。"
 
 #: docs/go/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The goroutine that called `Probe` calls it; a panic of it is dropped."
@@ -4595,39 +4595,39 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "Why it did not end with `ProbeExitDone`."
-msgstr ""
+msgstr "没有以 `ProbeExitDone` 结束的原因。"
 
 #: docs/go/probe.md
 msgid "A `ProbeLost` where it cannot know whether an object is there: `Names` and `Why`."
-msgstr ""
+msgstr "无法得知对象是否存在时，给出一个 `ProbeLost`：`Names` 和 `Why`。"
 
 #: docs/go/probe.md
 msgid "The profile, as text; `\"\"` if it could not be written."
-msgstr ""
+msgstr "profile 的文本；如果无法写出，则为 `\"\"`。"
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."
-msgstr ""
+msgstr "各次交互（如果 `Record` 要求保留）。"
 
 #: docs/go/probe.md
 msgid "`ProbeFinding` has the `Setting` by its name in a profile, the `Outcome`, `Text` (the outcome in words), `Evidence` (the numbers of the requests that show it in the report) and `Details` (what happened on each transport and version):"
-msgstr ""
+msgstr "`ProbeFinding` 包含：`Setting`，即 profile 中的设置名称；`Outcome`；`Text`，即用文字表述的结果；`Evidence`，即报告中能说明该结果的请求编号；以及 `Details`，即每种传输方式和每个版本上发生的情况："
 
 #: docs/go/probe.md
 msgid "The server needs `Value`."
-msgstr ""
+msgstr "服务器需要 `Value`。"
 
 #: docs/go/probe.md
 msgid "Not measured: `Why`."
-msgstr ""
+msgstr "未测量：`Why`。"
 
 #: docs/go/probe.md
 msgid "One transport or version needs what another refuses: `Why`."
-msgstr ""
+msgstr "某种传输方式或某个版本需要的，正是另一种所拒绝的：`Why`。"
 
 #: docs/go/probe.md
 msgid "`ProbeObservation` is [something else it looked at](1): the `Subject` by its name in KMIP (`Query Extension Map`), the `Transport` and the `Version` it was seen in, what was seen in `Text`, the requests that show it in `Evidence`, and the `Verdict`, a `ProbeVerdict`:"
-msgstr ""
+msgstr "`ProbeObservation` 是[它查看的其他事项](1)：`Subject` 是该事项在 KMIP 中的名称（`Query Extension Map`），`Transport` 和 `Version` 是观察时使用的传输方式和版本，`Text` 是观察到的内容，`Evidence` 是能说明它的请求，`Verdict` 则是一个 `ProbeVerdict`："
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
@@ -4719,7 +4719,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "`*Item` with the tag `TagAttributeValue`"
-msgstr ""
+msgstr "带有标签 `TagAttributeValue` 的 `*Item`"
 
 #: docs/go/vendors.md
 msgid "For a server that was given another vendor, write the pair, with `cosmian.AttributeTag.AttributeName` as its name."
@@ -4999,7 +4999,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
-msgstr ""
+msgstr "算法决定了各项大小，因此请求中没有长度，也不使用 `NewCreateKeyPairRequest(algorithm, length)`："
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
@@ -5015,7 +5015,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "A `JWSKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
-msgstr ""
+msgstr "`JWSKey` 是公钥，只用一次 *Get* 读取。它给出要放进令牌头部的内容，并负责签名："
 
 #: docs/go/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which in place of `\"\"`: `\"RS384\"`, `\"RS512\"`, `\"PS256\"`, `\"PS384\"` or `\"PS512\"`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JWSKey` has nothing to close, and many goroutines use one at once, each with a client of the [pool](1)."
@@ -5095,7 +5095,7 @@ msgstr ""
 
 #: docs/go/byok.md
 msgid "`BYOKWrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`BYOKWrap` 接收密钥在 KMS 中的标识符以及云平台所给的公钥（PEM 或 DER），返回云平台所导入文件的字节："
 
 #: docs/go/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kekID`, the `kid` of the key exchange key, with its version"
@@ -5107,7 +5107,7 @@ msgstr ""
 
 #: docs/go/byok.md
 msgid "`kekID` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "用于 Azure 时缺少 `kekID`，或用于其他平台时提供了它。没有发送任何内容"
 
 #: docs/go/byok.md
 msgid "`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"

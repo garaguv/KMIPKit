@@ -547,7 +547,7 @@ msgstr "[稳定性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How it is made and tested](1)"
-msgstr "[构建与测试方式](1)"
+msgstr "[实现与测试方式](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[C](1)"
@@ -983,7 +983,7 @@ msgstr "[安全策略](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How it is made](1)"
-msgstr "[内部实现](1)"
+msgstr "[实现方式](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Architecture](1)"
@@ -3651,7 +3651,7 @@ msgstr "用 ML-DSA 签名和验证"
 
 #: docs/rust/post-quantum.md
 msgid "An altered document is an answer, not an error: anything but *Valid* is a refusal."
-msgstr "文档被改动时，得到的是一个响应，而不是错误：只要不是 *Valid*，就是不通过。"
+msgstr "文档被改动时，得到的是一个响应，而不是错误：除 *Valid* 以外的任何结果都表示拒绝。"
 
 #: docs/rust/post-quantum.md
 msgid "Share a secret with ML-KEM"
@@ -4819,7 +4819,7 @@ msgstr "KMS 没有按要求包装密钥。不会返回该密钥"
 
 #: docs/c/transfer.md
 msgid "Secret material may pass through the memory of this process in clear"
-msgstr "机密材料可能以明文形式经过本进程的内存"
+msgstr "允许机密材料以明文形式经过本进程的内存"
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
@@ -6215,7 +6215,7 @@ msgstr "盲索引"
 
 #: docs/java/envelope.md
 msgid "From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted columns](2) use it with a database library."
-msgstr "自 1.3.0 起。`BlindIndex` 给出值的带密钥指纹，相同的值总是得到相同的指纹，用于第二列，以查找加密列中的行。**它会显示哪些行的值相等**：[它会泄露什么，以及何时不应使用](1)。[加密列](2)通过数据库库来使用它。"
+msgstr "自 1.3.0 起。`BlindIndex` 给出值的带密钥指纹，相同的值总是得到相同的指纹，用于第二列，以查找加密列中的行。**它会显示哪些行的值相等**：[它会泄露什么，以及何时不应使用](1)。[加密列](2)把它与数据库访问库配合使用。"
 
 #: docs/java/envelope.md
 msgid "Each returns the envelope, and waits for the calls running."
@@ -6319,7 +6319,7 @@ msgstr "`1.2` 或 `1.3`：接受的最旧 TLS 版本，以及提供的最新 TLS
 
 #: docs/java/spring-boot.md
 msgid "The cipher suites of TLS 1.2 and those of TLS 1.3, separated by colons ([lists of a policy](1)). From 1.5.0 on."
-msgstr "TLS 1.2 的密码套件和 TLS 1.3 的密码套件，用冒号分隔（[策略的清单](1)）。自 1.5.0 起。"
+msgstr "TLS 1.2 的密码套件和 TLS 1.3 的密码套件，用冒号分隔（[策略规定的清单](1)）。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
 msgid "The key exchange groups, the first preferred. From 1.5.0 on."
@@ -6503,7 +6503,7 @@ msgstr "释放时擦除（用零覆盖），具体见 [secrets.md](1) 中的列�
 
 #: docs/java/safety.md
 msgid "Keep the PEM, the archive and the password they were given for as long as they are reachable."
-msgstr "只要仍可访问，就会一直保留提供给它们的 PEM、归档和密码。"
+msgstr "只要这些对象仍然可达，就会一直保留提供给它们的 PEM、归档和密码。"
 
 #: docs/java/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
