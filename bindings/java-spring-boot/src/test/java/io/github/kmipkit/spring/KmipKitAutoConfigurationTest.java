@@ -204,13 +204,15 @@ class KmipKitAutoConfigurationTest {
                 }
             });
         for (String refused : new String[] {"signature-algorithms=rsa_pss_rsae_sha256", "maximum-tls-version=1.2",
-                "crl-file=" + TestServer.get().file("revoked.crl"), "cipher-list=NO-SUCH-NAME"}) {
+                "crl-file=" + TestServer.get().file("revoked.crl")}) {
             runner().withPropertyValues("kmipkit." + refused).run(context ->
                 assertThatThrownBy(context.getBean(Pool.class)::get).as(refused).isInstanceOf(KmipException.class));
         }
-        for (String wrong : new String[] {"minimum-tls-version=1.1", "maximum-tls-version=TLS1.3", "crl-file=no-such.crl"}) {
+        for (String wrong : new String[] {"minimum-tls-version=1.1", "maximum-tls-version=TLS1.3", "crl-file=no-such.crl",
+                "ca=no-such.pem", "ca=pom.xml", "cipher-list=NO-SUCH-NAME", "cipher-suites=NO-SUCH-NAME",
+                "groups=NO-SUCH-NAME", "signature-algorithms=NO-SUCH-NAME"}) {
             runner().withPropertyValues("kmipkit." + wrong).run(context ->
-                assertThat(context).getFailure().hasStackTraceContaining("kmipkit." + wrong.replace("=", ": ")));
+                assertThat(context).getFailure().hasStackTraceContaining("kmipkit." + wrong.replaceFirst("=.*", ": ")));
         }
     }
 

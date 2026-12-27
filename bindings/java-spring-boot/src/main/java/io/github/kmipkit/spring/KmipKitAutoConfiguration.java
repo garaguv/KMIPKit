@@ -4,6 +4,8 @@ import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.ConnectionMode;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.Envelope;
+import io.github.kmipkit.ErrorValues;
+import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.Profile;
@@ -305,6 +307,27 @@ public class KmipKitAutoConfiguration {
         if (properties.getCa() != null) {
             options.caFile(properties.getCa());
         }
+        if (properties.getServerName() != null) {
+            options.serverName(properties.getServerName());
+        }
+        options.minimumTlsVersion(tlsVersion("kmipkit.minimum-tls-version", properties.getMinimumTlsVersion()))
+            .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
+            .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
+            .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms());
+        if (properties.getCrlFile() != null) {
+            options.crlFile(properties.getCrlFile());
+        }
+        // Before the key is given: one in a device would be logged in to twice. The first connection says what is wrong with it.
+        try {
+            options.checkTls();
+        } catch (KmipException failure) {
+            String setting = failure.values().map(ErrorValues::setting).orElse(null);
+            if (setting == null) {
+                throw failure;
+            }
+            throw new IllegalStateException("kmipkit." + (setting.equals("ca_file") ? "ca" : setting.replace('_', '-'))
+                + ": " + failure.getMessage(), failure);
+        }
         if ((properties.getCert() == null) != (properties.getKey() == null)) {
             throw wrong(properties.getCert() == null ? "kmipkit.cert" : "kmipkit.key",
                 "not set: kmipkit.cert and kmipkit.key go together");
@@ -329,19 +352,6 @@ public class KmipKitAutoConfiguration {
             }
         } else if (properties.getPkcs12Password() != null) {
             throw wrong("kmipkit.pkcs12-password", "it needs kmipkit.pkcs12, which it opens");
-        }
-        if (properties.getServerName() != null) {
-            options.serverName(properties.getServerName());
-        }
-        options.minimumTlsVersion(tlsVersion("kmipkit.minimum-tls-version", properties.getMinimumTlsVersion()))
-            .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
-            .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
-            .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms());
-        if (properties.getCrlFile() != null) {
-            if (!Files.isReadable(properties.getCrlFile())) {
-                throw wrong("kmipkit.crl-file", properties.getCrlFile() + " cannot be read");
-            }
-            options.crlFile(properties.getCrlFile());
         }
         if (properties.getKmipVersion() != null) {
             String version = properties.getKmipVersion();
