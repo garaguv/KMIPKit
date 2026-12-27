@@ -76,9 +76,77 @@ pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv
             format!("document is larger than {} bytes", limits.size()),
         ));
     }
+    check_shape(text, limits.depth())?;
     let document = roxmltree::Document::parse(text)
         .map_err(|e| Error::new("", format!("invalid XML: {e}")))?;
     read_item(document.root_element(), 1, limits.depth(), "", names, false)
+}
+
+/// The most attributes an element may have, declarations of namespaces among
+/// them. KMIP writes four at most (`tag`, `name`, `type` and `value`): the rest
+/// is room for the namespaces of the document.
+const MAX_ATTRIBUTES: usize = 16;
+
+/// Looks at the depth and at the number of attributes of an XML before it is
+/// parsed.
+///
+/// It tells elements apart as the parser does, up to where the parser stops:
+/// in both, comments, processing instructions and CDATA end at their first
+/// mark, a value ends at its quote, and a DTD, which could bring elements in
+/// an entity, is refused by the parser. The test
+/// `what_is_looked_at_before_is_what_the_parser_reads` compares them.
+fn check_shape(text: &str, max_depth: usize) -> Result<(), Error> {
+    const SKIPPED: [(&str, &str); 4] = [
+        ("<!--", "-->"),
+        ("<![CDATA[", "]]>"),
+        ("<?", "?>"),
+        ("</", ">"),
+    ];
+    let (mut rest, mut open) = (text, 0_usize);
+    while let Some(at) = rest.find('<') {
+        rest = &rest[at..];
+        let skipped = SKIPPED.iter().find(|(start, _)| rest.starts_with(start));
+        if let Some((start, end)) = skipped {
+            if *start == "</" {
+                open = open.saturating_sub(1);
+            }
+            // With no end, the parser stops here too.
+            let Some((_, after)) = rest[start.len()..].split_once(end) else {
+                break;
+            };
+            rest = after;
+            continue;
+        }
+        // One more, for `read_item` to say which item is too deep.
+        if open > max_depth {
+            let why = format!("structures are nested deeper than {max_depth} levels");
+            return Err(Error::new("", why));
+        }
+        let (mut quote, mut attributes, mut last, mut length) = (None, 0, 0, rest.len());
+        for (at, byte) in rest.bytes().enumerate() {
+            match (quote, byte) {
+                (Some(open), _) if byte == open => quote = None,
+                (Some(_), _) => {}
+                (None, b'"' | b'\'') => quote = Some(byte),
+                (None, b'=') => attributes += 1,
+                (None, b'>') => {
+                    length = at + 1;
+                    break;
+                }
+                (None, _) => {}
+            }
+            last = byte;
+        }
+        if attributes > MAX_ATTRIBUTES {
+            let why = format!("an element has more than {MAX_ATTRIBUTES} attributes");
+            return Err(Error::new("", why));
+        }
+        if last != b'/' {
+            open += 1;
+        }
+        rest = &rest[length..];
+    }
+    Ok(())
 }
 
 // --- Encoding -------------------------------------------------------------------
@@ -299,5 +367,84 @@ fn join(parent: &str, name: &str) -> String {
         name.to_string()
     } else {
         format!("{parent}/{name}")
+    }
+}
+
+#[cfg(test)]
+mod shape_tests {
+    use super::{MAX_ATTRIBUTES, check_shape};
+
+    /// Every text of a few pieces that the parser reads: its depth and its
+    /// attributes are the same for both.
+    #[test]
+    fn what_is_looked_at_before_is_what_the_parser_reads() {
+        let sixteen: String = (0..MAX_ATTRIBUTES).map(|n| format!(" a{n}='='")).collect();
+        let (full, over) = (format!("<f{sixteen}>"), format!("<o{sixteen} xmlns:n='n'>"));
+        let pieces = [
+            "<a>",
+            "</a>",
+            "<b/>",
+            "<b />",
+            "<c d='/'>",
+            "</c>",
+            "<c d=\"'>/\" e='\">'/>",
+            "<!-- <a> -->",
+            "<!-->-->",
+            "<!--->",
+            "<![CDATA[<a>]]>",
+            "<![CDATA[]]]]>",
+            "<?p <a>?>",
+            "<?p?>",
+            "&lt;a&gt;",
+            "&#60;a>",
+            ">",
+            "/>",
+            "=\"'",
+            "]]",
+            "<",
+            "<?xml version='1.0'?>",
+            "<!DOCTYPE a>",
+            &full,
+            "</f>",
+            &over,
+            "</o>",
+        ];
+        // The next numbers of a fixed sequence: the same texts each time.
+        let mut state = 0x9E37_79B9_7F4A_7C15_u64;
+        let mut next = |below: usize| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            usize::try_from(state % below as u64).unwrap()
+        };
+        let (mut read, mut deepest) = (0, 0);
+        for _ in 0..200_000 {
+            // Half of them inside an element, or few would be a document.
+            let middle: String = (0..next(7)).map(|_| pieces[next(pieces.len())]).collect();
+            let text = match next(2) {
+                0 => middle,
+                _ => format!("<a>{middle}</a>"),
+            };
+            let Ok(document) = roxmltree::Document::parse(&text) else {
+                continue;
+            };
+            read += 1;
+            let elements = || document.descendants().filter(|node| node.is_element());
+            let level = |node: roxmltree::Node<'_, '_>| {
+                node.ancestors().filter(|node| node.is_element()).count()
+            };
+            let depth = elements().map(level).max().unwrap();
+            deepest = deepest.max(depth);
+            if elements().any(|node| node.tag_name().name() == "o") {
+                assert!(check_shape(&text, usize::MAX).is_err(), "{text}");
+                continue;
+            }
+            // `check_shape` lets one level more pass.
+            assert!(check_shape(&text, depth - 1).is_ok(), "{text}");
+            if depth > 1 {
+                assert!(check_shape(&text, depth - 2).is_err(), "{text}");
+            }
+        }
+        assert!(read > 10_000 && deepest >= 3, "{read} read, {deepest} deep");
     }
 }

@@ -21,6 +21,7 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
   millisecond is one millisecond. It was zero, which turns the setting off.
 - `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
