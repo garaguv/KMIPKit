@@ -25,6 +25,14 @@ namespace detail = kmipkit::agility::detail;
 const std::string kOrder = "order 1: 3 pens, and more than sixteen bytes";
 const std::vector<std::uint8_t> kShelf{'s', 'h', 'e', 'l', 'f', ' ', '7'};
 
+Item gcm() {
+    CryptographicParameters parameters{};
+    parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.tag_length = 16;
+    parameters.random_iv = true;
+    return parameters.to_item();
+}
+
 Policy policy(const std::string& length, const std::string& signature) {
     const std::string text = R"(format: 1
 name: payments
@@ -63,9 +71,10 @@ struct Payments : Connected {
     Encrypted encrypted(std::string_view name) {
         EncryptRequest encrypt{};
         encrypt.unique_identifier = Id::of(old("dek", name));
+        encrypt.cryptographic_parameters = gcm();
         encrypt.data = OperationData::of(kOrder);
         encrypt.authenticated_encryption_additional_data = kShelf;
-        Encrypted kept = Encrypted::of(client.send(encrypt), kShelf);
+        Encrypted kept = Encrypted::of(client.send(encrypt), kShelf, gcm());
         fails(Status::NotAsRecipe, [&] { (void)guard.reencrypt(client, "dek", name, kept); });
         KMIP_CHECK(guard.migrate(client, "dek", name).has_value());
         sent.clear();
@@ -76,6 +85,7 @@ struct Payments : Connected {
     void reads(const Encrypted& data) {
         DecryptRequest decrypt{};
         decrypt.unique_identifier = Id::of(data.unique_identifier);
+        decrypt.cryptographic_parameters = data.cryptographic_parameters;
         decrypt.data = OperationData::of(data.data);
         decrypt.iv_counter_nonce = data.iv_counter_nonce;
         decrypt.authenticated_encryption_tag = data.authenticated_encryption_tag;
@@ -195,13 +205,10 @@ void a_migration_stopped_at_each_request_goes_on() {
 void data_is_encrypted_again_inside_the_server() {
     Payments on;
     const Encrypted kept = on.encrypted("cpp-inside");
-    CryptographicParameters parameters{};
-    parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
-    const Item gcm = parameters.to_item();
     const Encrypted moved =
         on.guard
             .reencrypt(
-                on.client, "dek", "cpp-inside", kept, {.cryptographic_parameters = gcm})
+                on.client, "dek", "cpp-inside", kept, {.cryptographic_parameters = gcm()})
             .value();
     // Two requests, and four, in one message, which the hook saw once.
     std::vector<std::size_t> batches = on.items;
@@ -210,7 +217,7 @@ void data_is_encrypted_again_inside_the_server() {
     KMIP_CHECK_EQ(batches, (std::vector<std::size_t>{2, 2, 4}));
     KMIP_CHECK_EQ(moved.unique_identifier, on.guard.key(on.client, "cpp-inside"));
     KMIP_CHECK(moved.authenticated_encryption_additional_data == kShelf);
-    KMIP_CHECK(moved.cryptographic_parameters == gcm);
+    KMIP_CHECK(moved.cryptographic_parameters == gcm());
     KMIP_CHECK(!(moved == kept));
     on.reads(moved);
     // That key did it already.
@@ -222,7 +229,11 @@ void data_is_encrypted_again_inside_the_server() {
         bool thrown = false;
         try {
             (void)on.guard.reencrypt(
-                on.client, "dek", "cpp-inside", wrong, {.through_the_client = through});
+                on.client,
+                "dek",
+                "cpp-inside",
+                wrong,
+                {.through_the_client = through, .cryptographic_parameters = gcm()});
         } catch (const ServerError&) {
             thrown = true;
         }
@@ -236,10 +247,18 @@ void the_plaintext_comes_only_if_the_program_says_so() {
     Payments on(server().forgets_output_port);
     const Encrypted kept = on.encrypted("cpp-through");
     fails(Status::PlaintextNeeded,
-          [&] { (void)on.guard.reencrypt(on.client, "dek", "cpp-through", kept); });
+          [&] {
+              (void)on.guard.reencrypt(
+                  on.client, "dek", "cpp-through", kept, {.cryptographic_parameters = gcm()});
+          });
     on.reads(
         on.guard
-            .reencrypt(on.client, "dek", "cpp-through", kept, {.through_the_client = true})
+            .reencrypt(
+                on.client,
+                "dek",
+                "cpp-through",
+                kept,
+                {.through_the_client = true, .cryptographic_parameters = gcm()})
             .value());
 }
 
@@ -355,6 +374,8 @@ void a_serious_failure_ends_the_others_and_a_guard_closed_does_not() {
     task.recipe = "dek";
     task.name = "cpp-serious";
     task.encrypted = &data.c;
+    const auto parameters = detail::c_item(gcm());
+    task.cryptographic_parameters = detail::c_bytes(parameters);
     bool thrown = false;
     try {
         (void)run(on, sender, task);
@@ -396,7 +417,11 @@ void the_same_over_an_asynchronous_pool() {
 
     // Several requests in one message.
     const Encrypted moved =
-        on.guard.reencrypt_async(pool, "dek", "cpp-async-data", kept).get().value();
+        on.guard
+            .reencrypt_async(
+                pool, "dek", "cpp-async-data", kept, {.cryptographic_parameters = gcm()})
+            .get()
+            .value();
     KMIP_CHECK_EQ(moved.unique_identifier, on.guard.key(on.client, "cpp-async-data"));
     on.reads(moved);
 

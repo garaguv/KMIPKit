@@ -123,7 +123,7 @@ void a_pair_is_rotated_whole_and_marked_again() {
 }
 
 void each_kind_of_error() {
-    Orders on;
+    Orders on(server().forgets_output_port); // which takes a name twice
     const auto key = [&](std::string_view name) {
         return [&on, name] { (void)on.guard.key(on.client, name); };
     };
@@ -279,7 +279,7 @@ void a_serious_failure_is_not_taken_for_another() {
             }
             return through.send(request);
         };
-        on.make("dek", "cpp-serious-more");
+        on.make("dek", "cpp-serious-" + std::to_string(kind));
         bool thrown = false;
         try {
             (void)run(kind, inventory ? nullptr : "cpp-serious-nobody", second);
