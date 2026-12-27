@@ -201,7 +201,8 @@ The facts, checked in the code:
   compute on the program's side.
 - **Other packages compute too**, with OpenSSL as well:
   [crypto-agility](../agility.md) signs and verifies policies and hashes
-  them; the [PKCS#11 module](../pkcs11.md) hashes and verifies signatures;
+  them; the [PKCS#11 module](../pkcs11.md) hashes, verifies signatures and gives
+  random bytes;
   the [command line](../cli.md) seals and opens files with the envelope. The
   Java and C# packages hash with Java and .NET a message of more than 1 MiB that
   they [sign with a key of the KMS](../platform-keys.md).
