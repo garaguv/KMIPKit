@@ -247,10 +247,10 @@ int main() {
             KMIP_CHECK(!report.run_id.empty());
 
             // The largest message and the deepest nesting of the connection count: no answer fits.
-            auto small = opts;
-            small.connection.max_message_size = 40;
-            small.connection.max_depth = 8;
-            KMIP_CHECK(Probe::run(small).exit == ProbeExit::Failed);
+            auto narrow = opts;
+            narrow.connection.max_message_size = 40;
+            narrow.connection.max_depth = 8;
+            KMIP_CHECK(Probe::run(narrow).exit == ProbeExit::Failed);
 
             // A progress that lets go of itself is called to the end all the same.
             auto steps = std::make_shared<int>(0);

@@ -312,6 +312,8 @@ impl<'de> Visitor<'de> for Reader<'_> {
         Ok(Read::Text(text.to_owned().into()))
     }
 
+    // Not inlined, nor the next: each level of the message has the stack of both twice if they are.
+    #[inline(never)]
     fn visit_seq<A: SeqAccess<'de>>(self, mut array: A) -> Result<Read<'de>, A::Error> {
         let mut items = Vec::new();
         while let Some(read) = array.next_element_seed(self)? {
@@ -330,6 +332,7 @@ impl<'de> Visitor<'de> for Reader<'_> {
         Ok(Read::Items(Ok(items)))
     }
 
+    #[inline(never)]
     fn visit_map<A: MapAccess<'de>>(self, mut object: A) -> Result<Read<'de>, A::Error> {
         let mut members = Members::default();
         while let Some(key) = object.next_key::<String>()? {

@@ -424,7 +424,7 @@ def curve_text(key: Any) -> tuple[str, int]:
 
 # How the SubjectPublicKeyInfo of a key of RFC 8410 starts, by the algorithm its
 # key block says and the bytes of the key.
-_EDWARDS = {
+_EDWARDS: dict[tuple[int, int], str] = {
     (_A.ED25519, 32): "302A300506032B6570032100",
     (_A.ED448, 57): "3043300506032B6571033A00",
     (_A.ECDH, 32): "302A300506032B656E032100",
