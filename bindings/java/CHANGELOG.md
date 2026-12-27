@@ -21,6 +21,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero

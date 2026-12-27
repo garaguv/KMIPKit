@@ -21,6 +21,10 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.

@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
   counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
 - A header whose KMS key identifier has a zero byte is not sealed data

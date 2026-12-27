@@ -11,6 +11,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

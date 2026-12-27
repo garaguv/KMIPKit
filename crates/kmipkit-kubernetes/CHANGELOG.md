@@ -14,6 +14,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
   `"uint32"`, which Kubernetes does not know. What the resources take is the same.
 - When a server denies the destruction of an object over KMIP 3.0, the condition says to try

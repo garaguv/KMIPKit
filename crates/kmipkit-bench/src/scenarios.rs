@@ -154,6 +154,7 @@ fn gcm() -> CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
         random_iv: Some(true),
+        tag_length: Some(16),
         ..CryptographicParameters::default()
     }
 }

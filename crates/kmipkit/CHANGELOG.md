@@ -31,6 +31,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- Envelope encryption and the blind index, and the check of use of a transfer, tell the
+  server the *Tag Length* and the *IV Length* of AES-GCM, as KMIP 2.1 §4.16 says. A server
+  that held to it refused the request. What was sealed before opens as before.
 - A trace function that panics does not end the call: the panic is logged at
   `error`, and the call gives its answer. The answer was lost before, and with it the
   identifier of a key that the server had just made

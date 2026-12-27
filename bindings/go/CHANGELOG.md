@@ -27,6 +27,10 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
   refuse. It was no identifier: in a batch of KMIP 2.x, the ID Placeholder, so a *Destroy* of
   it could destroy the object an earlier request made.

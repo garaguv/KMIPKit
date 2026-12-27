@@ -45,6 +45,7 @@ use serde_json::{Value as Json, json};
 
 use crate::client::{CallOptions, UnreadableAttributes};
 use crate::codec::OneLine;
+use crate::envelope::gcm;
 use crate::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link,
     RevocationReason,
@@ -2399,27 +2400,23 @@ impl Run<'_> {
                     return skip("its Cryptographic Usage Mask is not for Encrypt and Decrypt");
                 }
                 // As the envelope does, which every server of docs/interop takes.
-                let parameters = CryptographicParameters {
-                    cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                    block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-                    ..Default::default()
-                };
                 let iv = data[20..].to_vec();
                 let sealed = (self.target.encrypt(new, &data[..]))
-                    .parameters(parameters.clone())
+                    .parameters(gcm(&iv))
                     .iv(iv.clone())
                     .send();
                 let sealed = match refused("target", sealed)? {
                     Ok(sealed) => sealed,
                     Err(why) => return fail(format!("{not_tried}: {why}")),
                 };
+                let iv = sealed.iv_counter_nonce.unwrap_or(iv);
                 let mut open = (self.source)
                     .decrypt(
                         old,
                         sealed.data.map(|data| data.to_vec()).unwrap_or_default(),
                     )
-                    .parameters(parameters)
-                    .iv(sealed.iv_counter_nonce.unwrap_or(iv));
+                    .parameters(gcm(&iv))
+                    .iv(iv);
                 if let Some(tag) = sealed.authenticated_encryption_tag {
                     open = open.tag(tag);
                 }

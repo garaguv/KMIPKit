@@ -781,7 +781,7 @@ impl Envelope {
         self.check_accepted(&header.key)?;
         let opened = client
             .decrypt(header.key.as_str(), header.wrapped.clone())
-            .parameters(gcm())
+            .parameters(gcm(&header.iv))
             .iv(header.iv.clone())
             .tag(header.tag.clone())
             .additional_data(header.fixed[..BOUND].to_vec())
@@ -865,11 +865,14 @@ fn described(header: Header, header_size: u64, sealed_size: u64) -> Result<Info,
     })
 }
 
-/// The KMS key's parameters: AES, GCM.
-fn gcm() -> CryptographicParameters {
+/// The KMS key's parameters: AES, GCM, and the lengths that KMIP 2.1 §4.16 has
+/// every request with GCM say (2.0 and 3.0, only that of the tag).
+pub(crate) fn gcm(iv: &[u8]) -> CryptographicParameters {
     CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        iv_length: Some(iv.len() as i32 * 8),
+        tag_length: Some(TAG as i32),
         ..CryptographicParameters::default()
     }
 }
@@ -900,7 +903,7 @@ fn wrap(
     openssl::rand::rand_bytes(&mut iv).map_err(|error| crypto(&error))?;
     let sealed = client
         .encrypt(kms_key, data_key)
-        .parameters(gcm())
+        .parameters(gcm(&iv))
         .iv(iv.clone())
         .additional_data(bound.to_vec())
         .send()?;

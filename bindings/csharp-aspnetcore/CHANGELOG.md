@@ -12,6 +12,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - `AddKmipSecrets` erases the bytes of a secret once it has its text.
 - A check of health that ends after its time was given up no longer raises
   `TaskScheduler.UnobservedTaskException` with what it failed with.

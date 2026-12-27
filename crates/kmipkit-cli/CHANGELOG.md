@@ -23,6 +23,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- Envelope encryption tells the server the *Tag Length* and the *IV Length* of
+  AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
+  held to it refused the request. What was sealed before opens as before.
 - `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,
