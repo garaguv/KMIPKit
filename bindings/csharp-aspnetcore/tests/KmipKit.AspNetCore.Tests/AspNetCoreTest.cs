@@ -170,6 +170,15 @@ public sealed class AspNetCoreTest
         }
     }
 
+    /// <summary>Whatever the reason, the words of the server may repeat the password.</summary>
+    [Fact]
+    public void TheHealthNeverHasTheWordsOfTheServer()
+    {
+        string said = KmipHealthCheck.Said(new KmipServerException(ErrorKind.Server, "no: hunter2"));
+        Assert.StartsWith("the server answered with an error", said);
+        Assert.DoesNotContain("hunter2", said);
+    }
+
     [Fact]
     public async Task AServerThatDoesNotAnswerIsWaitedForByOneCheck()
     {

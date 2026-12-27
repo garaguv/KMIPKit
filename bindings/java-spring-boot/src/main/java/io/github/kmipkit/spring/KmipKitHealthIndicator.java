@@ -8,6 +8,7 @@ import io.github.kmipkit.Pool;
 import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
+import io.github.kmipkit.spec.Tag;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -55,16 +56,22 @@ public class KmipKitHealthIndicator implements HealthIndicator {
         } catch (TimeoutException failure) {
             return Health.down().withDetail("error", "no answer in " + timeout).build();
         } catch (ExecutionException failure) {
-            // Without the words of the server, which may repeat what it was given.
-            String error = failure.getCause() instanceof KmipServerException refused
-                && refused.resultReason() == ResultReason.AUTHENTICATION_NOT_SUCCESSFUL
-                    ? "the server refused who the client is: look at its certificate, user name, password or device"
-                    : failure.getCause().toString();
-            return Health.down().withDetail("error", error).build();
+            return Health.down().withDetail("error", said(failure.getCause())).build();
         } catch (InterruptedException failure) {
             Thread.currentThread().interrupt();
             return Health.down().withDetail("error", "interrupted").build();
         }
+    }
+
+    /** Why the check failed, without the words of the server, which may repeat what it was given. */
+    static String said(Throwable failure) {
+        if (!(failure instanceof KmipServerException refused)) {
+            return failure.toString();
+        }
+        int reason = refused.resultReason();
+        return reason == ResultReason.AUTHENTICATION_NOT_SUCCESSFUL
+            ? "the server refused who the client is: look at its certificate, user name, password or device"
+            : "the server answered with an error: " + Kmip.valueName(Tag.RESULT_REASON, reason);
     }
 
     /**

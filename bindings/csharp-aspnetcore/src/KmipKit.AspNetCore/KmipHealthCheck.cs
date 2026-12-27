@@ -59,18 +59,20 @@ public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
             }
             return HealthCheckResult.Healthy(data: data);
         }
-        catch (KmipServerException failure) when (failure.ResultReason == ResultReason.AuthenticationNotSuccessful)
-        {
-            // Without the words of the server, which may repeat what it was given.
-            return new HealthCheckResult(
-                context.Registration.FailureStatus,
-                "the server refused who the client is: look at its certificate, user name, password or device");
-        }
         catch (KmipException failure)
         {
-            return new HealthCheckResult(context.Registration.FailureStatus, failure.Message);
+            return new HealthCheckResult(context.Registration.FailureStatus, Said(failure));
         }
     }
+
+    /// <summary>Why the check failed, without the words of the server, which may repeat what it was given.</summary>
+    internal static string Said(KmipException failure) => failure switch
+    {
+        KmipServerException { ResultReason: ResultReason.AuthenticationNotSuccessful } =>
+            "the server refused who the client is: look at its certificate, user name, password or device",
+        KmipServerException => $"the server answered with an error: {Kmip.ValueName(Tag.ResultReason, failure.ResultReason)}",
+        _ => failure.Message,
+    };
 
     /// <summary>
     /// The check under way, or a new one if none is: a server that does not answer is waited for by one
