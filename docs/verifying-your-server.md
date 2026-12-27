@@ -17,9 +17,6 @@ what KMIP defines, and what KMIPKit does with it, and write what came back.
 > - If at the end they are not those of before, the program says which there were, and ends
 >   with 1. It does not show a value that may say something of somebody: write yours down
 >   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
-> - The program of a language that does not know `--list-suites` yet **leaves the server
->   with none**, also if it had its own, and may lose its credential with *Re-Provision*. Its
->   README says so.
 
 ## Which suite
 
