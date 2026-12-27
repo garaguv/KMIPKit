@@ -2592,13 +2592,28 @@ export async function selfSigned(
   s: Session,
   commonName: string,
 ): Promise<[string, string, string] | null> {
+  // INTEROP (2026-12-27, Cosmian KMS 5.31.0)
+  // Change: the subject in the structure of the product, only the flexible way.
+  // Reason: it does not read the subject from the attributes of KMIP.
+  // Standard: KMIP 2.1, 4.9 (Certificate Attributes).
+  const ofCosmian = s.way === Way.FLEXIBLE && s.serverIs('cosmian');
+  if (ofCosmian) s.note('the subject is in the structure of the vendor');
+  return await certifiedWith(s, commonName, ofCosmian);
+}
+
+/** The same, with the subject as KMIP says or as Cosmian KMS does. */
+async function certifiedWith(
+  s: Session,
+  commonName: string,
+  ofCosmian: boolean,
+): Promise<[string, string, string] | null> {
   const pair = await certifyingPair(s);
   if (pair === null) {
     return null;
   }
   const [privateId, publicId] = pair;
   const attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
-  if (s.serverIs('cosmian')) {
+  if (ofCosmian) {
     const subject = cosmianSubject(commonName);
     if (subject === null) {
       s.failWrong("the library has no tag for Cosmian's Certificate Attributes");
@@ -2759,7 +2774,7 @@ async function certifyKmipSubject(s: Session): Promise<boolean> {
 
 async function certifyCosmianSubject(s: Session): Promise<boolean> {
   const commonName = s.newName();
-  const made = await selfSigned(s, commonName);
+  const made = await certifiedWith(s, commonName, true);
   if (made === null) {
     return false;
   }
@@ -3043,18 +3058,15 @@ async function certificates(s: Session): Promise<void> {
       'compare the subject and the key',
     certifyKmipSubject,
   );
-  // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-  if (s.serverIs('cosmian')) {
-    await s.check(
-      OP,
-      'Certify',
-      "a public key, subject in Cosmian's Certificate Attributes structure",
-      'Create Key Pair (RSA 2048); Certify (public key; subject inside a structure ' +
-        "with Cosmian's extension tag); Get of the certificate and of the public key; " +
-        'compare the subject and the key',
-      certifyCosmianSubject,
-    );
-  }
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Certify: the subject in its Certificate Attributes',
+    'a public key',
+    'Create Key Pair (RSA 2048); Certify (public key; subject inside a structure ' +
+      "with Cosmian's extension tag); Get of the certificate and of the public key; " +
+      'compare the subject and the key',
+    certifyCosmianSubject,
+  );
   await s.check(
     OP,
     'Certify',

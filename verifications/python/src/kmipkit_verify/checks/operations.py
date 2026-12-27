@@ -2218,12 +2218,24 @@ def certify(
 def self_signed(s: Session, common_name: str) -> tuple[str, str, str] | None:
     """Certify a new RSA public key, self-signed: (certificate, private key,
     public key)."""
+    # INTEROP (2026-12-27, Cosmian KMS 5.31.0)
+    # Change: the subject in the structure of the product, only the flexible way.
+    # Reason: it does not read the subject from the attributes of KMIP.
+    # Standard: KMIP 2.1, 4.9 (Certificate Attributes).
+    if s.way is Way.FLEXIBLE and s.server_is("cosmian"):
+        s.note("the subject is in the structure of the vendor")
+        return certified_with(s, common_name, True)
+    return certified_with(s, common_name, False)
+
+
+def certified_with(s: Session, common_name: str, of_cosmian: bool) -> tuple[str, str, str] | None:
+    """The same, with the subject as KMIP says or as Cosmian KMS does."""
     pair = certifying_pair(s)
     if pair is None:
         return None
     private_id, public_id = pair
     attributes = Attributes().add_enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
-    if s.server_is("cosmian"):
+    if of_cosmian:
         subject = cosmian_subject(common_name)
         if subject is None:
             s.fail_wrong("the library has no tag for Cosmian's Certificate Attributes")
@@ -2341,7 +2353,7 @@ def certify_kmip_subject(s: Session, argument: Any) -> bool:
 
 def certify_cosmian_subject(s: Session, argument: Any) -> bool:
     common_name = s.new_name()
-    made = self_signed(s, common_name)
+    made = certified_with(s, common_name, True)
     if made is None:
         return False
     certificate, _private_id, public_id = made
@@ -2602,17 +2614,15 @@ def certificates(s: Session) -> None:
         "and the key",
         certify_kmip_subject,
     )
-    # What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if s.server_is("cosmian"):
-        s.check(
-            OP,
-            "Certify",
-            "a public key, subject in Cosmian's Certificate Attributes structure",
-            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-            "Cosmian's extension tag); Get of the certificate and of the public key; compare "
-            "the subject and the key",
-            certify_cosmian_subject,
-        )
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "Certify: the subject in its Certificate Attributes",
+        "a public key",
+        "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+        "Cosmian's extension tag); Get of the certificate and of the public key; compare "
+        "the subject and the key",
+        certify_cosmian_subject,
+    )
     s.check(
         OP,
         "Certify",

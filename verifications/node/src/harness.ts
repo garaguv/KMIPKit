@@ -40,7 +40,7 @@ import {
 } from 'kmipkit';
 
 import type { Area } from './catalogue.ts';
-import { asks, asksRow, option, PROGRAM, profile } from './options.ts';
+import { asks, asksRow, option, PROGRAM, profile, vendorIs } from './options.ts';
 
 // ---- KMIP versions --------------------------------------------------------
 
@@ -459,10 +459,9 @@ export class Session {
     return this.config.version;
   }
 
-  /** Whether --vendor says the server is this product ("cosmian"): the checks of what a product adds to
-   * KMIP run only against it. */
+  /** Whether --vendor says the server is this product ("cosmian"). */
   serverIs(product: string): boolean {
-    return option('vendor')?.toLowerCase() === product.toLowerCase();
+    return vendorIs(product);
   }
 
   // ---- The connection ---------------------------------------------------

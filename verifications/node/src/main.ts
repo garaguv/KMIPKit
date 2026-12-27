@@ -52,6 +52,7 @@ import * as agility from './checks/agility.ts';
 import * as algorithms from './checks/algorithms.ts';
 import * as attributes from './checks/attributes.ts';
 import * as client from './checks/client.ts';
+import * as vendor from './checks/vendor.ts';
 import * as connection from './checks/connection.ts';
 import * as data from './checks/data.ts';
 import * as envelope from './checks/envelope.ts';
@@ -225,6 +226,7 @@ const CHECKS = [
   signing,
   transfer,
   client,
+  vendor,
 ];
 
 /** The result of a suite in a line. */

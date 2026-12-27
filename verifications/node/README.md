@@ -75,7 +75,7 @@ options, no connection), left objects on the server, or left it with other
 constraints or defaults.
 
 `--suite` chooses what is verified, and `--list-suites` shows what there is
-to choose; without it, the suite is `kmip`. The suites that only the program
+to choose; without it, the suite is `kmip`, and `vendor` too with `--vendor`. The suites that only the program
 of Rust has are named there, and refused here:
 
 ```sh
@@ -127,6 +127,7 @@ node src/main.ts --host kms.example.com \
 | `checks/signing.ts`      | The suite `signing`: the keys of tokens over a change, and a key of the KMS as a `KmipKey`. `node:tls` takes no such key: the TLS server is another process, with the PKCS#11 module that `--pkcs11-module` names, and is not run without it                                                                                                                                                                                                                               |                       | `checks/signing.rs`       |
 | `checks/transfer.ts`     | The suite `transfer`: keys wrapped for the clouds, and keys moved within the server and to that of `--to-host`                                                                                                                                                                                                                                                                                                                                                             |                       | `checks/transfer.rs`      |
 | `checks/client.ts`       | The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles                                                                                                                                                                                                                                                                                                                                                      |                       | `checks/client.rs`        |
+| `checks/vendor.ts`       | The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust                                                                                                                                                                                                                                                                                                          |                       | `checks/vendor.rs`        |
 
 A check is a function `body(s: Session, argument)` given to
 `Session.check()`, which resolves to whether it passed. Every step that can

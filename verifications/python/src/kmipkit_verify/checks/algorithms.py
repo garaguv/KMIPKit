@@ -877,10 +877,8 @@ def gcm_without_tag_length(s: Session, argument: None) -> bool:
 
 def symmetric_encryption(s: Session) -> None:
     for cipher in SYMMETRIC:
-        # KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
-        # KMS adds, tried only against it (`--vendor cosmian`).
-        if cipher.row == "AES-GCM-SIV" and not s.server_is("cosmian"):
-            continue
+        # KMIP has no Block Cipher Mode for GCM-SIV.
+        area = Area.VENDOR_COSMIAN if cipher.row == "AES-GCM-SIV" else Area.ENCRYPTION
         p = cipher.parameters
         sent = (
             f"Register ({s.enum_name(Tag.CRYPTOGRAPHIC_ALGORITHM, cipher.key_algorithm)} key of "
@@ -898,7 +896,7 @@ def symmetric_encryption(s: Session) -> None:
             f", IV/Counter/Nonce of {cipher.iv_bytes} bytes, {cipher.plaintext_bytes} bytes of "
             "data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext"
         )
-        s.check(Area.ENCRYPTION, cipher.row, cipher.variant, sent, symmetric_cipher, cipher)
+        s.check(area, cipher.row, cipher.variant, sent, symmetric_cipher, cipher)
     # What a server does then says something of it, and is no failure.
     s.check(
         Area.ENCRYPTION,
@@ -1122,21 +1120,19 @@ def asymmetric_encryption(s: Session) -> None:
         oaep_without_mask,
     )
 
-    # KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
-    # KMS adds, tried only against it (`--vendor cosmian`).
-    if s.server_is("cosmian"):
-        s.check(
-            Area.ENCRYPTION,
-            "RSA-OAEP with AES-128-GCM (hybrid)",
-            "an RSA key, Cryptographic Algorithm AES",
-            "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
-            "Algorithm AES); Decrypt with the private key",
-            rsa_hybrid,
-        )
-
+    # KMIP does not say how data is encrypted with these keys: each product
+    # has its own way.
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "RSA-OAEP with AES-128-GCM (hybrid)",
+        "an RSA key, Cryptographic Algorithm AES",
+        "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
+        "Algorithm AES); Decrypt with the private key",
+        rsa_hybrid,
+    )
     for pair in ECIES_PAIRS:
         s.check(
-            Area.ENCRYPTION,
+            Area.VENDOR_COSMIAN,
             "ECIES (NIST curves)",
             pair.variant,
             "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the "
@@ -1145,7 +1141,7 @@ def asymmetric_encryption(s: Session) -> None:
             pair,
         )
     s.check(
-        Area.ENCRYPTION,
+        Area.VENDOR_COSMIAN,
         "Salsa sealed box (X25519)",
         X25519_PAIR.variant,
         "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the "
@@ -1987,8 +1983,9 @@ def macs(s: Session) -> None:
         )
 
     s.check(
-        Area.MAC,
-        "AES-GMAC",
+        # The answer of MAC has no place for an IV: where it goes is its own.
+        Area.VENDOR_COSMIAN,
+        "AES-GMAC, the IV before the tag",
         "AES-256",
         "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "
         "Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
@@ -2422,7 +2419,11 @@ class WrapScheme(Enum):
 
     KEY_WRAP = 0
     KEY_WRAP_PADDED = 1
+    # The IV in Key Wrapping Data, "if required by the wrapping method" (KMIP
+    # 2.1, 3.3), and the tag after the ciphertext.
     GCM = 2
+    # The IV before the ciphertext, and nothing in Key Wrapping Data.
+    GCM_IV_INSIDE = 3
 
 
 def scheme_parameters(scheme: WrapScheme) -> CryptoParameters:
@@ -2452,11 +2453,11 @@ def scheme_unwrap(
         if out is None:
             s.fail_wrong("OpenSSL cannot unwrap the key with AES Key Wrap with Padding (RFC 5649)")
         return out
-    # KMIP has the IV in Key Wrapping Data; without it, the layout is the
-    # server's own.
-    iv = kit.child_bytes(data, Tag.IV_COUNTER_NONCE)
-    if iv is not None:
-        s.note("the IV is in Key Wrapping Data")
+    if scheme is WrapScheme.GCM:
+        iv = kit.child_bytes(data, Tag.IV_COUNTER_NONCE)
+        if iv is None:
+            s.fail_wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")
+            return None
         body = len(wrapped) - 16 if len(wrapped) > 16 else 0
         out = local.open_aead("aes-256-gcm", kek, iv, b"", wrapped[:body], wrapped[body:])
         if out is None:
@@ -2464,7 +2465,6 @@ def scheme_unwrap(
         return out
     if not s.ensure(len(wrapped) > 28, "the wrapped key is too short"):
         return None
-    s.note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || tag")
     out = local.open_aead(
         "aes-256-gcm", kek, wrapped[:12], b"", wrapped[12 : len(wrapped) - 16], wrapped[-16:]
     )
@@ -2473,15 +2473,20 @@ def scheme_unwrap(
     return out
 
 
-def scheme_wrap(s: Session, scheme: WrapScheme, kek: bytes, key: bytes) -> bytes | None:
-    """Wraps with OpenSSL, the way the server is expected to unwrap."""
-    if scheme is not WrapScheme.GCM:
-        return local.ok(s, local.aes_wrap(kek, key, scheme is WrapScheme.KEY_WRAP_PADDED))
+def scheme_wrap(
+    s: Session, scheme: WrapScheme, kek: bytes, key: bytes
+) -> tuple[bytes, bytes | None] | None:
+    """Wraps with OpenSSL, the way the server is expected to unwrap: the wrapped
+    key, and the IV that goes in Key Wrapping Data."""
+    if scheme in (WrapScheme.KEY_WRAP, WrapScheme.KEY_WRAP_PADDED):
+        wrapped = local.ok(s, local.aes_wrap(kek, key, scheme is WrapScheme.KEY_WRAP_PADDED))
+        return None if wrapped is None else (wrapped, None)
     iv = kit.kit_bytes(80, 12)
     sealed = local.ok(s, local.seal("aes-256-gcm", kek, iv, b"", key))
     if sealed is None:
         return None
-    return iv + sealed[0] + sealed[1]
+    body = sealed[0] + sealed[1]
+    return (body, iv) if scheme is WrapScheme.GCM else (iv + body, None)
 
 
 def wrapping_pair(s: Session) -> tuple[str, bytes, str, bytes] | None:
@@ -2609,10 +2614,11 @@ def register_wrapped(s: Session, scheme: WrapScheme) -> bool:
     if kek is None:
         return False
     key_material = kit.kit_bytes(84, 32)
-    wrapped = scheme_wrap(s, scheme, kek_material, key_material)
-    if wrapped is None:
+    made = scheme_wrap(s, scheme, kek_material, key_material)
+    if made is None:
         return False
-    item = wrapped_key(s, kek, scheme_parameters(scheme), wrapped, None)
+    wrapped, iv = made
+    item = wrapped_key(s, kek, scheme_parameters(scheme), wrapped, iv)
     identifier = kit.register(
         s, item, kit.key_attributes(CryptographicAlgorithm.AES, 256, CIPHER_USAGE)
     )
@@ -2645,11 +2651,12 @@ def import_wrapped(s: Session, scheme: WrapScheme) -> bool:
     if kek is None:
         return False
     key_material = kit.kit_bytes(86, 32)
-    wrapped = scheme_wrap(s, scheme, kek_material, key_material)
-    if wrapped is None:
+    made = scheme_wrap(s, scheme, kek_material, key_material)
+    if made is None:
         return False
+    wrapped, iv = made
     return import_unwrapping(
-        s, wrapped_key(s, kek, scheme_parameters(scheme), wrapped, None), key_material
+        s, wrapped_key(s, kek, scheme_parameters(scheme), wrapped, iv), key_material
     )
 
 
@@ -2746,6 +2753,7 @@ class RsaWrapping:
     row: str
     variant: str
     parameters: CryptoParameters
+    area: Area = Area.WRAPPING
 
 
 RSA_WRAPPING = (
@@ -2753,9 +2761,10 @@ RSA_WRAPPING = (
     RsaWrapping("RSA-OAEP", "SHA-1", oaep(_H.SHA_1)),
     RsaWrapping("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsa_padded(_P.PKCS1_V1_5, 0)),
     RsaWrapping(
-        "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
+        "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
         "Padding Method None, SHA-256",
         rsa_padded(_P.NONE, _H.SHA_256),
+        Area.VENDOR_COSMIAN,
     ),
 )
 
@@ -2961,13 +2970,18 @@ def get_with_mac(s: Session, argument: None) -> bool:
 
 
 def wrapping(s: Session) -> None:
-    for row, scheme in (
-        ("AES Key Wrap (RFC 3394)", WrapScheme.KEY_WRAP),
-        ("AES Key Wrap with Padding (RFC 5649)", WrapScheme.KEY_WRAP_PADDED),
-        ("AES-GCM", WrapScheme.GCM),
+    for area, row, scheme in (
+        (Area.WRAPPING, "AES Key Wrap (RFC 3394)", WrapScheme.KEY_WRAP),
+        (Area.WRAPPING, "AES Key Wrap with Padding (RFC 5649)", WrapScheme.KEY_WRAP_PADDED),
+        (Area.WRAPPING, "AES-GCM", WrapScheme.GCM),
+        (
+            Area.VENDOR_COSMIAN,
+            "Key wrapping: AES-GCM, the IV inside the wrapped key",
+            WrapScheme.GCM_IV_INSIDE,
+        ),
     ):
         s.check(
-            Area.WRAPPING,
+            area,
             row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
@@ -2980,7 +2994,7 @@ def wrapping(s: Session) -> None:
             s.also(Area.BASE_OBJECT, "Key Wrapping Data")
             s.also(Area.BASE_OBJECT, "Key Wrapping Specification")
         s.check(
-            Area.WRAPPING,
+            area,
             row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
@@ -2990,7 +3004,7 @@ def wrapping(s: Session) -> None:
             scheme,
         )
         s.check(
-            Area.WRAPPING,
+            area,
             row,
             "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
             "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the "
@@ -3000,7 +3014,7 @@ def wrapping(s: Session) -> None:
             scheme,
         )
         s.check(
-            Area.WRAPPING,
+            area,
             row,
             "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
             "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not "
@@ -3030,7 +3044,7 @@ def wrapping(s: Session) -> None:
 
     for rsa_wrapping in RSA_WRAPPING:
         s.check(
-            Area.WRAPPING,
+            rsa_wrapping.area,
             rsa_wrapping.row,
             f"Get wrapped ({rsa_wrapping.variant}); unwrap with OpenSSL",
             "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
@@ -3063,7 +3077,7 @@ def wrapping(s: Session) -> None:
         WrappingPairRow("Salsa sealed box (X25519)", "X25519", _A.ECDH, _C.CURVE25519),
     ):
         s.check(
-            Area.WRAPPING,
+            Area.VENDOR_COSMIAN,
             pair.row,
             f"Get wrapped with a {pair.variant} public key; Import it back with the private key",
             "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping "

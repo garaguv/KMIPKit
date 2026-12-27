@@ -284,6 +284,7 @@ def _run() -> int:
             checks.signing.run(session)
             checks.transfer.run(session)
             checks.client.run(session)
+            checks.vendor.run(session)
         finally:
             session.close()
         for suite in asked_suites():

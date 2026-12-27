@@ -56,7 +56,7 @@ from kmipkit.constants import (
 )
 
 from .catalogue import SUITES, Area, table_of
-from .options import PROGRAM, asks, asks_in, option, profile
+from .options import PROGRAM, asks, asks_in, option, profile, vendor_is
 
 _R = TypeVar("_R", bound=Response)
 
@@ -484,10 +484,8 @@ class Session:
         return self.config.version
 
     def server_is(self, product: str) -> bool:
-        """Whether --vendor says the server is this product ("cosmian"): the
-        checks of what a product adds to KMIP run only against it."""
-        vendor = option("vendor")
-        return vendor is not None and vendor.lower() == product.lower()
+        """Whether --vendor says the server is this product ("cosmian")."""
+        return vendor_is(product)
 
     # ---- The connection ---------------------------------------------------
 

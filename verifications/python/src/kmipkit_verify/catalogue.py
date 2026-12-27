@@ -3,8 +3,7 @@ order they are shown. A row is something KMIP defines (an operation, an
 object type, an attribute) or a way of using it worth telling apart (an
 algorithm with a mode, a key format).
 
-The rows a product adds to KMIP are here too: a server that does not have
-them refuses the check, and the report says so.
+What a product adds to KMIP is of the suite `vendor`, and of no other.
 
 The same tables and rows as verifications/rust/src/catalogue.rs and
 verifications/c/catalogue.c: a claims file names them, and the reports are
@@ -63,6 +62,8 @@ class Area(Enum):
     CALLS = "calls"
     LISTENER = "listener"
     PROFILE = "profile"
+    VENDOR_COSMIAN = "vendor_cosmian"
+    VENDOR_CASES = "vendor_cases"
 
 
 @dataclass(frozen=True)
@@ -216,6 +217,22 @@ SUITES = (
             ("calls", "Requests the program writes or shows, and retiring an object."),
             ("listener", "What the server sends to the program at --listen."),
             ("profile", "Whether KMIPKit has a profile for the server."),
+        ),
+    ),
+    Suite(
+        "vendor",
+        "What a product adds to KMIP: the one that --vendor names, and no other.",
+        "to be that product",
+        (),
+        (
+            (
+                "cosmian",
+                "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+            ),
+            (
+                "cases",
+                "Requests and right answers in files, without code. Only the program in Rust.",
+            ),
         ),
     ),
 )
@@ -480,7 +497,6 @@ ENCRYPTION_ROWS = (
     "AES-OFB",
     "AES-CCM",
     "AES-XTS",
-    "AES-GCM-SIV",
     "AES Key Wrap (RFC 3394) as a mode of Encrypt",
     "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
     "ChaCha20-Poly1305",
@@ -488,9 +504,6 @@ ENCRYPTION_ROWS = (
     "3DES-CBC",
     "RSA-OAEP",
     "RSA PKCS#1 v1.5",
-    "RSA-OAEP with AES-128-GCM (hybrid)",
-    "ECIES (NIST curves)",
-    "Salsa sealed box (X25519)",
 )
 
 SIGNATURE_ROWS = (
@@ -526,7 +539,6 @@ MAC_ROWS = (
     "HMAC-SHA3-384",
     "HMAC-SHA3-512",
     "AES-CMAC",
-    "AES-GMAC",
 )
 
 HASH_ROWS = (
@@ -567,10 +579,7 @@ WRAPPING_ROWS = (
     "AES-GCM",
     "RSA-OAEP",
     "RSA PKCS#1 v1.5",
-    "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
     "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-    "ECIES (NIST curves)",
-    "Salsa sealed box (X25519)",
     "Encoding Option: TTLV Encoding",
     "Wrapping Method: MAC/sign",
 )
@@ -834,6 +843,25 @@ CALLS_ROWS = (
 )
 
 LISTENER_ROWS = ("Listener: a Notify or a Put of the server",)
+
+VENDOR_COSMIAN_ROWS = (
+    "Certify: the subject in its Certificate Attributes",
+    "Import: a PKCS#12 with its password in the link",
+    "Opaque Data Type: Vendor",
+    "Recommended Curve: Curve Ed25519 and Curve Ed448",
+    "AES-GCM-SIV",
+    "AES-GMAC, the IV before the tag",
+    "RSA-OAEP with AES-128-GCM (hybrid)",
+    "ECIES (NIST curves)",
+    "Salsa sealed box (X25519)",
+    "Key wrapping: AES-GCM, the IV inside the wrapped key",
+    "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+)
+
+VENDOR_CASES_ROWS = (
+    "Those of the product",
+    "Those of --vendor-cases",
+)
 
 PROFILE_ROWS = (
     "Profile: the one that fits",
@@ -1206,6 +1234,24 @@ TABLES = (
         "Client: the profile of the server",
         "Function",
         PROFILE_ROWS,
+    ),
+    Table(
+        Area.VENDOR_COSMIAN,
+        "vendor",
+        "cosmian",
+        "vendor-cosmian",
+        "What Cosmian KMS adds to KMIP",
+        "What it adds",
+        VENDOR_COSMIAN_ROWS,
+    ),
+    Table(
+        Area.VENDOR_CASES,
+        "vendor",
+        "cases",
+        "vendor-cases",
+        "The cases in files",
+        "Where they are",
+        VENDOR_CASES_ROWS,
     ),
 )
 

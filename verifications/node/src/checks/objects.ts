@@ -2854,17 +2854,14 @@ async function otherFormats(s: Session): Promise<void> {
       'the certificate it links to, which must be the one of the archive',
     pkcs12Import,
   );
-  // The way Cosmian KMS documents: only against it (`--vendor cosmian`).
-  if (s.serverIs('cosmian')) {
-    await s.check(
-      area,
-      'Private Key: PKCS#12',
-      'Import with the password in the link, as Cosmian documents',
-      'Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose ' +
-        'Linked Object Identifier is the password itself); Get',
-      pkcs12ImportCosmian,
-    );
-  }
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Import: a PKCS#12 with its password in the link',
+    'an EC P-256 key',
+    'Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose ' +
+      'Linked Object Identifier is the password itself); Get',
+    pkcs12ImportCosmian,
+  );
 
   // Verifying with the registered certificate shows the server reads the
   // key inside an X.509 certificate.

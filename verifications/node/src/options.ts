@@ -6,7 +6,7 @@
 
 import { isIPv4, isIPv6 } from 'node:net';
 
-import { InvalidArgument, Profile } from 'kmipkit';
+import { InvalidArgument, Profile, vendorProduct } from 'kmipkit';
 
 import type { Area, Table } from './catalogue.ts';
 import { ONLY_RUST, places, SUITES, tableOf } from './catalogue.ts';
@@ -72,7 +72,7 @@ const FLAGS: readonly (readonly [name: string, value: string, help: string])[] =
     'vendor',
     'NAME',
     'The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are ' +
-      'written by name in the flexible way, and the checks of its extensions run.',
+      'written by name in the flexible way, and the suite vendor runs too.',
   ],
   [
     'profile',
@@ -238,8 +238,13 @@ type Asked = readonly [suite: string, part: string | null];
 let asked: readonly Asked[] = [];
 
 function askedSuites(): Asked[] {
-  return (optionList('suite') ?? ['kmip']).flatMap((name): Asked[] => {
-    if (name === 'all') return SUITES.map((suite) => [suite.key, null]);
+  const vendor = option('vendor') !== null;
+  const suites = optionList('suite') ?? (vendor ? ['kmip', 'vendor'] : ['kmip']);
+  return suites.flatMap((name): Asked[] => {
+    if (name === 'all') {
+      const all = SUITES.filter((suite) => vendor || suite.key !== 'vendor');
+      return all.map((suite) => [suite.key, null]);
+    }
     const colon = name.indexOf(':');
     const key = colon < 0 ? name : name.slice(0, colon);
     const part = colon < 0 ? null : name.slice(colon + 1);
@@ -254,11 +259,24 @@ function askedSuites(): Asked[] {
       throw new OptionError(`--suite ${name}: it is one of ${known}, or all`);
     }
     const parts = suite.parts.map(([known]) => known);
+    if (key === 'vendor' && !vendor) {
+      const products = parts.filter((known) => known !== 'cases').join(', ');
+      throw new OptionError(`--suite ${name} needs --vendor NAME: ${products}`);
+    }
     if (part !== null && !parts.includes(part)) {
       throw new OptionError(`--suite ${name}: the parts of ${key} are ${parts.join(', ')}`);
     }
+    if (key === 'vendor' && part !== null && part !== 'cases' && !vendorIs(part)) {
+      throw new OptionError(`--suite ${name} needs --vendor ${part}`);
+    }
     return [[key, part]];
   });
+}
+
+/** Whether --vendor names this product, which is a part of `vendor`. */
+export function vendorIs(product: string): boolean {
+  const known = vendorProduct(option('vendor') ?? '');
+  return known !== null && known.toLowerCase().startsWith(product);
 }
 
 /** Whether the run is asked for something of this suite. */
@@ -268,6 +286,8 @@ export function asksSuite(suite: string): boolean {
 
 /** Whether a row counts in this suite, in a part that the run asks for. */
 export function asksIn(suite: string, table: Table, row: string): boolean {
+  // Of the products, only the one the server is.
+  if (table.suite === 'vendor' && table.part !== 'cases' && !vendorIs(table.part)) return false;
   return places(table, row).some(
     ([key, part]) =>
       key === suite && asked.some(([of, only]) => of === key && (only === null || only === part)),
@@ -306,7 +326,8 @@ export function listenAddress(): { host: string; port: number } | null {
 export function suitesText(): string {
   const lines = [
     'The suites of --suite LIST, separated by commas. SUITE:PART runs one part.',
-    'The default is kmip. all is every suite but load.',
+    'The default is kmip, and vendor too with --vendor. all is every suite but load, and has',
+    'vendor only with --vendor.',
   ];
   for (const suite of SUITES) {
     lines.push('', suite.key, `  ${suite.tries}`, `  Needs of the server: ${suite.needs}.`);

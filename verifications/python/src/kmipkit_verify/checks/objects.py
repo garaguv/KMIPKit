@@ -2558,16 +2558,14 @@ def _other_formats(s: Session) -> None:
         "certificate it links to, which must be the one of the archive",
         _pkcs12_import,
     )
-    # The way Cosmian KMS documents: only against it (`--vendor cosmian`).
-    if s.server_is("cosmian"):
-        s.check(
-            area,
-            "Private Key: PKCS#12",
-            "Import with the password in the link, as Cosmian documents",
-            "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "
-            "Object Identifier is the password itself); Get",
-            _pkcs12_import_cosmian,
-        )
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "Import: a PKCS#12 with its password in the link",
+        "an EC P-256 key",
+        "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "
+        "Object Identifier is the password itself); Get",
+        _pkcs12_import_cosmian,
+    )
 
     # Verifying with the registered certificate shows the server reads the
     # key inside an X.509 certificate.

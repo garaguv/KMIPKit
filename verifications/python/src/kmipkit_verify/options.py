@@ -10,7 +10,7 @@ import os
 from functools import cache
 from ipaddress import IPv6Address, ip_address
 
-from kmipkit import InvalidArgument, Profile
+from kmipkit import InvalidArgument, Profile, vendor_product
 from kmipkit.errors import LIBRARY_PREFIX
 
 from .catalogue import ONLY_RUST, SUITES, Area, Table, places, table_of
@@ -83,7 +83,7 @@ FLAGS: tuple[tuple[str, str, str], ...] = (
         "vendor",
         "NAME",
         "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-        "written by name in the flexible way, and the checks of its extensions run.",
+        "written by name in the flexible way, and the suite vendor runs too.",
     ),
     (
         "profile",
@@ -278,9 +278,10 @@ def parse(arguments: list[str]) -> None:
 def _suites() -> tuple[tuple[str, str | None], ...]:
     """The suites --suite asks for, each with its part if it names one."""
     asked: list[tuple[str, str | None]] = []
-    for name in option_list("suite") or ["kmip"]:
+    vendor = option("vendor") is not None
+    for name in option_list("suite") or ["kmip", *(["vendor"] if vendor else [])]:
         if name == "all":
-            asked += [(suite.key, None) for suite in SUITES]
+            asked += [(suite.key, None) for suite in SUITES if vendor or suite.key != "vendor"]
             continue
         key, colon, part = name.partition(":")
         if key in ONLY_RUST:
@@ -292,10 +293,22 @@ def _suites() -> tuple[tuple[str, str | None], ...]:
             known = ", ".join(suite.key for suite in SUITES)
             raise OptionError(f"--suite {name}: it is one of {known}, or all")
         parts = [known for known, _ in suite.parts]
+        if key == "vendor" and not vendor:
+            products = ", ".join(known for known in parts if known != "cases")
+            raise OptionError(f"--suite {name} needs --vendor NAME: {products}")
         if colon and part not in parts:
             raise OptionError(f"--suite {name}: the parts of {key} are {', '.join(parts)}")
+        if key == "vendor" and part not in ("", "cases") and not vendor_is(part):
+            raise OptionError(f"--suite {name} needs --vendor {part}")
         asked.append((key, part if colon else None))
     return tuple(asked)
+
+
+def vendor_is(product: str) -> bool:
+    """Whether --vendor names this product, which is a part of `vendor`."""
+    vendor = option("vendor")
+    known = vendor_product(vendor) if vendor is not None else None
+    return known is not None and known.lower().startswith(product)
 
 
 def asks_suite(suite: str) -> bool:
@@ -305,6 +318,9 @@ def asks_suite(suite: str) -> bool:
 
 def asks_in(suite: str, table: Table, row: str) -> bool:
     """Whether a row counts in this suite, in a part that the run asks for."""
+    # Of the products, only the one the server is.
+    if table.suite == "vendor" and table.part != "cases" and not vendor_is(table.part):
+        return False
     return any(
         key == suite and any(asked in ((key, None), (key, part)) for asked in _suites())
         for key, part in places(table, row)
@@ -343,7 +359,8 @@ def suites_text() -> str:
     """The text of --list-suites: that of verifications/suites.txt."""
     lines = [
         "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.",
-        "The default is kmip. all is every suite but load.",
+        "The default is kmip, and vendor too with --vendor. all is every suite but load, and has",
+        "vendor only with --vendor.",
     ]
     for suite in SUITES:
         lines += ["", suite.key, f"  {suite.tries}", f"  Needs of the server: {suite.needs}."]

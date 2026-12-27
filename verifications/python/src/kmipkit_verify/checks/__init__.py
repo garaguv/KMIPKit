@@ -16,6 +16,7 @@ from . import (
     policy_places,
     signing,
     transfer,
+    vendor,
     versions,
 )
 
@@ -34,5 +35,6 @@ __all__ = [
     "policy_places",
     "signing",
     "transfer",
+    "vendor",
     "versions",
 ]
