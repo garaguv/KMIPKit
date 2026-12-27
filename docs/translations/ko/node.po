@@ -779,7 +779,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
-msgstr "`pkcs12`과 `pkcs12Password`"
+msgstr "`pkcs12`와 `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
@@ -1083,7 +1083,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`maxMessageSize` and `maxDepth`"
-msgstr "`maxMessageSize`과 `maxDepth`"
+msgstr "`maxMessageSize`와 `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."

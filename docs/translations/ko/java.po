@@ -915,7 +915,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ErrorKind.CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr "이름은 OpenSSL의 이름이며, 콜론으로 구분하고 앞에 있는 것을 먼저 선호합니다(`mldsa87`에는 OpenSSL 3.5 이상이 필요합니다). OpenSSL에 없는 이름이 있으면 연결할 때 `ErrorKind.CONFIGURATION`가 나고, 메시지에 그 이름이 있습니다. 인증서의 키가 다른 종류인 서버는 거부합니다. TLS는 이 목록이 인증서의 서명에도 적용된다고 알리므로, 체인 전체의 알고리즘을 나열하세요. TLS 정보에는 어떤 알고리즘이 사용되었는지 나오지 않습니다. 1.5.0부터."
+msgstr "이름은 OpenSSL의 이름이며, 콜론으로 구분하고 앞에 있는 것을 먼저 선호합니다(`mldsa87`에는 OpenSSL 3.5 이상이 필요합니다). OpenSSL에 없는 이름이 있으면 연결할 때 `ErrorKind.CONFIGURATION`이 나고, 메시지에 그 이름이 있습니다. 인증서의 키가 다른 종류인 서버는 거부합니다. TLS는 이 목록이 인증서의 서명에도 적용된다고 알리므로, 체인 전체의 알고리즘을 나열하세요. TLS 정보에는 어떤 알고리즘이 사용되었는지 나오지 않습니다. 1.5.0부터."
 
 #: docs/java/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -5431,7 +5431,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
-msgstr "`AsyncTransport.exchange`과 `close`"
+msgstr "`AsyncTransport.exchange`와 `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."

@@ -1135,7 +1135,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`max_message_size` and `max_depth`"
-msgstr "`max_message_size`과 `max_depth`"
+msgstr "`max_message_size`와 `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."

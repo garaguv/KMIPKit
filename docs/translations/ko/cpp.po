@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr "서버와 통신하는 대신 재생할 교환 기록. 그 실행의 `run_id`과 `date`를 함께 지정합니다."
+msgstr "서버와 통신하는 대신 재생할 교환 기록. 그 실행의 `run_id`와 `date`를 함께 지정합니다."
 
 #: docs/cpp/probe.md
 msgid "A function told the number and the text of each request before it is sent."
