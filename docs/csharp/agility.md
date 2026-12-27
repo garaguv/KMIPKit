@@ -519,7 +519,7 @@ if (moved is not null)
     // Here a program stores all of `moved`, and only then drops `kept`.
     byte[]? read = client.Send(new DecryptRequest
     {
-        UniqueIdentifier = moved.UniqueIdentifier,
+        UniqueIdentifier = moved.Id,
         Data = moved.Data,
         CryptographicParameters = gcm,
         IvCounterNonce = moved.IvCounterNonce,
@@ -535,7 +535,16 @@ Two signatures, and whether both are good:
 <!-- csharp-example: bindings/csharp-agility/examples/PolicyMigrateExample.cs#sign -->
 ```csharp
 byte[] contract = "contract 1"u8.ToArray();
-SignWith[] keys = [new("archive-rsa", rsa), new("archive-ed25519", ed25519)];
+// An RSA key has to be told how it signs; Ed25519 has one way.
+Item pss = new CryptographicParameters()
+    .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa)
+    .WithPaddingMethod(PaddingMethod.Pss)
+    .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+    .WithSaltLength(32) // that of the digest
+    .WithMaskGenerator(MaskGenerator.Mgf1)
+    .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
+    .ToItem();
+SignWith[] keys = [new("archive-rsa", rsa, pss), new("archive-ed25519", ed25519)];
 IReadOnlyList<KeySignature> signed = guard.SignDual(client, keys, contract);
 // It returns only if both are good.
 IReadOnlyList<SignatureCheck> checks = guard.VerifyDual(client, contract, signed);
@@ -735,27 +744,27 @@ await using AsyncPool pool = await AsyncPool.OpenAsync(Common.Options().WithRequ
 /// Asks the pool for the key the recipe says, which the guard writes: the request CreateKey sends on a client, here
 /// without blocking. Returns the identifier of the key.
 /// </summary>
-private static async Task<string> CreateKeyAsync(AsyncPool pool, Guard guard, string recipe, string name)
+private static async Task<Id> CreateKeyAsync(AsyncPool pool, Guard guard, string recipe, string name)
 {
     if (guard.KeyRequest(recipe, name, pool.Version) is not KeyRequest.Key key)
     {
         throw new ArgumentException($"{recipe} is the recipe of a pair", nameof(recipe));
     }
     CreateResponse created = await pool.SendAsync(key.Create);
-    return created.UniqueIdentifier!.Text!;
+    return created.UniqueIdentifier!;
 }
 ```
 
 <!-- csharp-example: bindings/csharp-agility/examples/PolicyAsyncExample.cs#async -->
 ```csharp
-string key = await CreateKeyAsync(pool, guard, "payments-dek", Common.UniqueName("async-dek"));
+Id key = await CreateKeyAsync(pool, guard, "payments-dek", Common.UniqueName("async-dek"));
 Console.WriteLine($"made {key} as the recipe payments-dek says");
 try
 {
     // Another request, on any connection of the pool: the same policy
     // refuses a DES key, and nothing is sent.
     CreateResponse made = await pool.CreateSymmetricKey(CryptographicAlgorithm.Des, 64).Send();
-    Console.Error.WriteLine($"the policy did not refuse {made.UniqueIdentifier!.Text}");
+    Console.Error.WriteLine($"the policy did not refuse {made.UniqueIdentifier}");
     return 1;
 }
 catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)

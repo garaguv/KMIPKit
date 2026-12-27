@@ -124,9 +124,9 @@ they could name.
 | C# | `client.Retire(id, reason).Send()` | `.WithState(State.Active)` |
 | C++ | `client.retire(id, reason)` | `spec::State::Active` as the third argument |
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
-| Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
+| Go | `client.Retire(ctx, id, reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
-| C | `kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
+| C | `kmip_retire(client, &id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java

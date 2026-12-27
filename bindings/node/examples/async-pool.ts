@@ -37,7 +37,7 @@ await main(async () => {
       name: uniqueName('async'),
       usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     });
-    const key = String(created.uniqueIdentifier);
+    const key = created.uniqueIdentifier;
     try {
       await pool.activate(key);
 

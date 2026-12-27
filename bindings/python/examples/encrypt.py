@@ -13,7 +13,7 @@ import sys
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Client, CryptographicParameters, Item, KmipError
+from kmipkit import Client, CryptographicParameters, Id, Item, KmipError
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -33,7 +33,7 @@ def gcm() -> Item:
     ).to_item()
 
 
-def example(client: Client, key: str) -> None:
+def example(client: Client, key: str | Id) -> None:
     parameters = gcm()
     plaintext = b"the invoice of March"
     # Data that is authenticated but not encrypted: decrypting with other

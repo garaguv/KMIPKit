@@ -170,7 +170,7 @@ export const reason = () => revocationReason(RevocationReasonCode.CESSATION_OF_O
 /** Removes an object from the server whatever state it is in. */
 export async function retire(client: Client, identifier: Identifier): Promise<void> {
   try {
-    await client.retire(String(identifier), reason());
+    await client.retire(identifier, reason());
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     console.error(`could not destroy ${String(identifier)}: ${error.message}`);

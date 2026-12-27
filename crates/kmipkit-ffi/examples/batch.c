@@ -26,7 +26,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, "batch");
-    char *key = NULL;
+    kmip_id key = {0};
 
     /*
      * 1. Two requests, one message. The requests are the structures of the
@@ -74,13 +74,13 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     kmip_get_response got = KMIP_GET_RESPONSE_INIT;
     status = kmip_batch_get_create(results, created, &made, error);
     if (status == KMIP_STATUS_OK) {
-        key = common_copy(made.unique_identifier.text);
+        key = common_copy_id(made.unique_identifier);
         status = kmip_batch_get_get(results, fetched, &got, error);
     }
     if (status == KMIP_STATUS_OK) {
         kmip_buffer bytes = KMIP_BUFFER_INIT;
         kmip_object_key_bytes(got.object, kmip_client_version(client), &bytes, NULL);
-        printf("one message created %s and returned its %zu bytes\n", key, bytes.len);
+        printf("one message created %s and returned its %zu bytes\n", key.text, bytes.len);
         kmip_buffer_free(&bytes);
     }
     /* The responses are freed apart from the results they came from. */
@@ -89,7 +89,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     kmip_batch_results_free(results);
     if (status != KMIP_STATUS_OK) {
         common_retire(client, key);
-        free(key);
+        common_free_id(key);
         return status;
     }
 
@@ -100,9 +100,9 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    first failure; Continue asks it to go on.
      */
     kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
-    destroy.unique_identifier.text = key;
+    destroy.unique_identifier = key;
     kmip_get_request get_again = KMIP_GET_REQUEST_INIT;
-    get_again.unique_identifier.text = key;
+    get_again.unique_identifier = key;
 
     batch = kmip_batch_new(client);
     results = NULL;
@@ -121,7 +121,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     kmip_batch_free(batch);
     if (status != KMIP_STATUS_OK) {
         common_retire(client, key);
-        free(key);
+        common_free_id(key);
         return status;
     }
 
@@ -139,7 +139,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     if (status != KMIP_STATUS_OK) {
         common_retire(client, key);
     }
-    free(key);
+    common_free_id(key);
     return status;
 }
 

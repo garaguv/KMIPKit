@@ -375,16 +375,16 @@ this one.
 ```python
 import asyncio
 
-from kmipkit import AsyncPool
+from kmipkit import AsyncPool, Id
 
 
-async def create_within(pool: AsyncPool, seconds: float) -> str | None:
+async def create_within(pool: AsyncPool, seconds: float) -> str | Id | None:
     try:
         created = await asyncio.wait_for(pool.create_aes_key(256, name="k"), seconds)
     except asyncio.TimeoutError:
         # The key may exist all the same: look for it by name before trying again.
         return None
-    return str(created.unique_identifier)
+    return created.unique_identifier
 ```
 
 (`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11;

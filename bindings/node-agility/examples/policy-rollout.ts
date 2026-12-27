@@ -5,6 +5,7 @@
 //
 //     node policy-rollout.ts
 
+import type { Identifier } from 'kmipkit';
 import { Client, CryptographicAlgorithm, Refused } from 'kmipkit';
 import type { Finding } from 'kmipkit-agility';
 import { FindingKind, Guard, Mode, Policy } from 'kmipkit-agility';
@@ -50,9 +51,9 @@ function report({ policy, rule, kind, enforced, message }: Finding): void {
 // [/report]
 
 /** An AES key of 128 bits: what the stricter policy retires. */
-async function shortKey(client: Client): Promise<string> {
+async function shortKey(client: Client): Promise<Identifier> {
   const made = await client.send(symmetricKey(CryptographicAlgorithm.AES, 128));
-  return String(made.uniqueIdentifier);
+  return made.uniqueIdentifier;
 }
 
 async function example(client: Client, guard: Guard): Promise<void> {
@@ -60,7 +61,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   // 1. Warn mode: the key is made, and the finding says what would be refused.
   guard.onFinding(report);
   const first = await shortKey(client);
-  console.log(`warn mode: made ${first}`);
+  console.log(`warn mode: made ${String(first)}`);
   await retire(client, first);
 
   // 2. Enforced: the same request is refused, and nothing is sent.
@@ -77,7 +78,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   //    from now on follow it.
   guard.setPolicy(Policy.fromYaml(RELAXED));
   const last = await shortKey(client);
-  console.log(`policy relaxed: made ${last}`);
+  console.log(`policy relaxed: made ${String(last)}`);
   await retire(client, last);
   // [/rollout]
 }

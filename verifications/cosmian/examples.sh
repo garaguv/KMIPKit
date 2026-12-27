@@ -22,7 +22,8 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
 export KMIP_HOST=localhost KMIP_PORT="${KMIP_PORT:-5696}"
 export KMIP_CA="$certs/ca.crt" KMIP_CERT="$certs/client.crt" KMIP_KEY="$certs/client.key"
-export KMIP_PROFILE="${KMIP_PROFILE:-Cosmian KMS 5.30.0}"
+export KMIP_PROFILE="${KMIP_PROFILE-Cosmian KMS 5.30.0}"
+[ -n "$KMIP_PROFILE" ] || unset KMIP_PROFILE # empty: standard KMIP
 target="${CARGO_TARGET_DIR:-$root/target}"
 export KMIPKIT_LIBRARY="$target/debug/libkmipkit_c.so"
 export PKG_CONFIG_PATH="$root/bindings/go/.pkgconfig"
@@ -32,6 +33,8 @@ trap 'rm -rf "$work"' EXIT
 
 names=(quickstart connect key_lifecycle encrypt sign config_secret wrap_export certificate pool async_pool
     batch profiles diagnostics request_hook jwt tls_key signing_key)
+# EXAMPLES names others, for another server (../check-examples.sh).
+[ -z "${EXAMPLES:-}" ] || read -ra names <<<"$EXAMPLES"
 failed=()
 ran=0
 # example LANGUAGE NAME COMMAND...: what it prints is shown if it fails.
@@ -86,7 +89,11 @@ for language in "$@"; do
         cpp) file=bindings/cpp/examples/$name.cpp command=("$(find "$target/examples-cpp" -name "example_$name" -type f)") ;;
         python)
             file=bindings/python/examples/$name.py
-            [ "$name" = jwt ] && file=bindings/python/examples/jwt_tokens.py
+            case $name in
+            jwt) file=bindings/python/examples/jwt_tokens.py ;;
+            byok) file=bindings/python/examples/byok_wrap.py ;;
+            transfer) file=bindings/python/examples/transfer_keys.py ;;
+            esac
             command=("${PYTHON:-bindings/python-agility/.venv/bin/python}" "$file")
             ;;
         go) file=bindings/go/examples/$name command=("$work/go/$name") ;;
@@ -95,6 +102,7 @@ for language in "$@"; do
         # Those that need a library of others, which nothing here installs.
         case "$language $name" in
         "c tls_key" | "java tls_key" | "java jwt" | "python jwt" | "go jwt") continue ;;
+        "rust telemetry" | "java telemetry" | "python telemetry" | "python field_encryption") continue ;;
         esac
         # Not every language has every example, and C++ builds that of the TLS
         # server only with the library it needs.

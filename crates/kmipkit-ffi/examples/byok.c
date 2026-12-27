@@ -51,14 +51,14 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     /* The key to take to the cloud; yours is there already. */
     char name[128];
     common_unique_name(name, sizeof name, "byok");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = common_create_aes_key(client, name,
                                                KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
                                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
                                                &key, error);
     if (status == KMIP_STATUS_OK) {
         kmip_buffer wrapped = KMIP_BUFFER_INIT;
-        status = kmip_byok_wrap(client, &(kmip_id){.text = key}, KMIP_CLOUD_AWS, wrapping_key,
+        status = kmip_byok_wrap(client, &key, KMIP_CLOUD_AWS, wrapping_key,
                                 length, NULL, &wrapped, error);
         if (status == KMIP_STATUS_OK) {
             write_wrapped(path, &wrapped);
@@ -66,7 +66,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         kmip_buffer_free(&wrapped);
     }
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 

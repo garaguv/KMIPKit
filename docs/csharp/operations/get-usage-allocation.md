@@ -42,17 +42,17 @@ encrypts on its own, so it asks the server once for each block and not once
 for each message. When the limit is spent, it needs another key.
 
 ```csharp
-static string CreateLimitedKey(Client client) =>
+static Id CreateLimitedKey(Client client) =>
     client.CreateAesKey(256)
         .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
         .WithAttribute(Item.Structure(Tag.UsageLimits,
             Item.LongInteger(Tag.UsageLimitsTotal, 10_000),
             Item.Enumeration(Tag.UsageLimitsUnit, UsageLimitsUnit.Object)))
         .WithAttribute(Item.DateTime(Tag.ActivationDate, DateTimeOffset.UtcNow))
-        .Send().UniqueIdentifier!.Text!;
+        .Send().UniqueIdentifier!;
 
 // How many more messages the key may encrypt: a block, or 0 if it is spent.
-static long ReserveBlock(Client client, string key)
+static long ReserveBlock(Client client, Id key)
 {
     const long block = 1000;
     try

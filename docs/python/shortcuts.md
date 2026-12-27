@@ -239,11 +239,11 @@ print(results.get(created).unique_identifier, results.get(activated).unique_iden
 `AsyncPool` has the same methods as coroutines ([asyncio](concurrency.md#asyncio-the-asynchronous-pool)):
 
 ```python
-async def rotate(name: str) -> str:
+async def rotate(name: str) -> str | Id:
     created = await async_pool.create_aes_key(256, name=name)
     await async_pool.activate(created.unique_identifier)
     replaced = await async_pool.re_key(created.unique_identifier)
-    return str(replaced.unique_identifier)
+    return replaced.unique_identifier
 ```
 
 ### Asynchronous operations

@@ -208,13 +208,13 @@ int main(void)
     }
     /* A key is made Pre-Active: the program activates it, once. */
     if (status == KMIP_STATUS_OK) {
-        status = common_activate(client, made.unique_identifier.text, &error);
+        status = common_activate(client, made.unique_identifier, &error);
     }
     if (status == KMIP_STATUS_OK) {
         status = example(client, guard, name, &rotated, &refused, &error);
     }
-    common_retire(client, rotated.unique_identifier.text);
-    common_retire(client, made.unique_identifier.text);
+    common_retire(client, rotated.unique_identifier);
+    common_retire(client, made.unique_identifier);
     kmip_agility_step_free(&rotated);
     kmip_agility_created_free(&made);
     kmip_client_free(client);

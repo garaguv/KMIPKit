@@ -204,11 +204,11 @@ reason).send()` too ([retiring](shortcuts.md#retiring-an-object)), and
 ```java
 static void createMany(ClientOptions options, CreateRequest request) {
     try (AsyncPool pool = AsyncPool.open(options, 4)) {
-        List<CompletableFuture<String>> created = new ArrayList<>();
+        List<CompletableFuture<Id>> created = new ArrayList<>();
         for (int i = 0; i < 100; i++) {
             created.add(pool.create(request)
                 .thenCompose(response -> pool.destroy(response.uniqueIdentifier()).send())
-                .thenApply(destroyed -> destroyed.uniqueIdentifier().text()));
+                .thenApply(DestroyResponse::uniqueIdentifier));
         }
         CompletableFuture.allOf(created.toArray(CompletableFuture[]::new)).join();
     }
@@ -374,9 +374,9 @@ the failure itself if it is not wrapped; it is empty for any other
 failure (an `IllegalStateException` of a closed pool, say):
 
 ```java
-static String createOrReport(AsyncPool pool, CreateRequest request) {
+static Id createOrReport(AsyncPool pool, CreateRequest request) {
     try {
-        return pool.create(request).join().uniqueIdentifier().text();
+        return pool.create(request).join().uniqueIdentifier();
     } catch (CompletionException failure) {
         KmipException error = KmipException.from(failure).orElseThrow(() -> failure);
         System.err.println(error.kind() + ": " + error.getMessage());
@@ -395,9 +395,9 @@ through a stage before them, and unwrapped when it does not:
 `KmipException.from` takes both.
 
 ```java
-static CompletableFuture<String> createOrNull(AsyncPool pool, CreateRequest request) {
+static CompletableFuture<Id> createOrNull(AsyncPool pool, CreateRequest request) {
     return pool.create(request)
-        .thenApply(created -> created.uniqueIdentifier().text())
+        .thenApply(CreateResponse::uniqueIdentifier)
         .exceptionally(failure -> {
             // A refusal of the server gives null; anything else fails the chain.
             KmipException error = KmipException.from(failure)

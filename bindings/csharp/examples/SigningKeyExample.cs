@@ -46,7 +46,7 @@ internal static class SigningKeyExample
     }
 
     private static KmipECDsa Key(Pool pool, CreateKeyPairResponse pair) =>
-        KmipECDsa.Read(pool, pair.PrivateKeyUniqueIdentifier!.Text!, pair.PublicKeyUniqueIdentifier!.Text!);
+        KmipECDsa.Read(pool, pair.PrivateKeyUniqueIdentifier!, pair.PublicKeyUniqueIdentifier!);
 
     private static void Example(Pool pool, CreateKeyPairResponse web, CreateKeyPairResponse authority)
     {

@@ -11,7 +11,7 @@
 //
 //     node reencrypt.ts
 
-import type { Client } from 'kmipkit';
+import type { Client, Identifier } from 'kmipkit';
 import {
   BlockCipherMode,
   cryptographicParameters,
@@ -22,7 +22,7 @@ import {
 
 import { createAesKey, retire, run, uniqueName } from './_common.ts';
 
-async function reencrypt(client: Client, old: string, fresh: string): Promise<void> {
+async function reencrypt(client: Client, old: Identifier, fresh: Identifier): Promise<void> {
   // 1. Data encrypted some time ago with the old key: what a program has
   //    stored.
   const plaintext = Buffer.from('the payroll of December');
@@ -77,7 +77,7 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
 
 await run(async (client) => {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const keys: string[] = [];
+  const keys: Identifier[] = [];
   try {
     for (const what of ['reencrypt-old', 'reencrypt-new']) {
       const key = await createAesKey(client, uniqueName(what), usage);

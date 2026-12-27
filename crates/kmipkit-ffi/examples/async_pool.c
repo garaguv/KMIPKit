@@ -71,7 +71,7 @@ static void on_done(void *user, kmip_status status, const void *response, const 
 /* The key of the example, as soon as the server has made it. */
 struct created {
     struct progress *progress;
-    char *key;
+    kmip_id key;
 };
 
 static void on_created(void *user, kmip_status status, const void *response,
@@ -82,7 +82,7 @@ static void on_created(void *user, kmip_status status, const void *response,
     const kmip_create_response *answer = response;
     if (status == KMIP_STATUS_OK) {
         /* It lives only during this call: what is kept is copied. */
-        created->key = common_copy(answer->unique_identifier.text);
+        created->key = common_copy_id(answer->unique_identifier);
     }
     arrived(created->progress, status, error);
 }
@@ -92,7 +92,7 @@ struct task {
     const kmip_async_pool *pool;
     struct progress *progress;
     const kmip_item *parameters;
-    const char *key;
+    kmip_id key;
     int number;
     int message;
 };
@@ -106,7 +106,7 @@ static void encrypt_next(struct task *task)
     char text[64];
     int length = snprintf(text, sizeof text, "message %d of task %d", task->message, task->number);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-    encrypt.unique_identifier.text = task->key;
+    encrypt.unique_identifier = task->key;
     encrypt.cryptographic_parameters = task->parameters;
     encrypt.data.data = (const uint8_t *)text;
     encrypt.data.len = (size_t)length;
@@ -189,7 +189,7 @@ static kmip_status example(struct progress *progress, kmip_error **error)
     }
 
     kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
-    activate.unique_identifier.text = created.key;
+    activate.unique_identifier = created.key;
     status = kmip_async_activate(pool, &activate, on_done, progress, error);
     if (status != KMIP_STATUS_OK) {
         goto retire;
@@ -226,8 +226,8 @@ retire:
      * Remove the key, whatever happened. Nothing is in flight here, so the
      * first failure, if there was one, is already noted and stays.
      */
-    if (created.key != NULL) {
-        if (kmip_async_retire(pool, &(kmip_id){.text = created.key}, reason, 0, on_done, progress,
+    if (created.key.text != NULL) {
+        if (kmip_async_retire(pool, &created.key, reason, 0, on_done, progress,
                               NULL) == KMIP_STATUS_OK) {
             expect(progress, 1);
             wait_for(progress);
@@ -240,7 +240,7 @@ done:
     kmip_item_free(parameters);
     kmip_item_free(reason);
     kmip_attributes_free(attributes);
-    free(created.key);
+    common_free_id(created.key);
     return status;
 }
 

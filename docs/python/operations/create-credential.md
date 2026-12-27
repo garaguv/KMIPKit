@@ -45,11 +45,11 @@ the certificate is public.
 import ssl
 from pathlib import Path
 
-from kmipkit import Attributes, Certificate, Item
+from kmipkit import Attributes, Certificate, Id, Item
 from kmipkit.constants import CertificateType, CredentialType, Tag
 
 
-def user_with_certificate(name: str, certificate_file: Path) -> str:
+def user_with_certificate(name: str, certificate_file: Path) -> str | Id:
     der = ssl.PEM_cert_to_DER_cert(certificate_file.read_text())
     credential = client.create_credential(
         credential_type=CredentialType.CERTIFICATE,
@@ -61,7 +61,7 @@ def user_with_certificate(name: str, certificate_file: Path) -> str:
         .add_name(name)
         .add_item(Item.reference(Tag.CREDENTIAL_LINK, str(credential.unique_identifier)))
     )
-    return str(user.unique_identifier)
+    return user.unique_identifier
 
 
 print("user:", user_with_certificate("backup-service", Path("backup-service.pem")))

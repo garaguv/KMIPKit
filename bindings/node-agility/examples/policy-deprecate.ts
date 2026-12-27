@@ -11,6 +11,7 @@
 
 import { setTimeout } from 'node:timers/promises';
 
+import type { Identifier } from 'kmipkit';
 import { Client } from 'kmipkit';
 import type { Change, Guard } from 'kmipkit-agility';
 import {
@@ -37,10 +38,10 @@ import {
 } from './_common.ts';
 
 /** A key as the recipe says, removed at once. */
-async function make(client: Client, guard: Guard): Promise<string> {
+async function make(client: Client, guard: Guard): Promise<Identifier> {
   const { uniqueIdentifier } = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
   await retire(client, uniqueIdentifier);
-  return String(uniqueIdentifier);
+  return uniqueIdentifier;
 }
 
 function told(change: Change): void {
@@ -58,7 +59,7 @@ await inFolder('deprecate', async (folder) => {
     client = await Client.connect(options(guard.hook));
     store.onChange((change) => changes.push(change));
     await waitListening(central);
-    console.log(`made ${await make(client, guard)} as the recipe payments-dek says`);
+    console.log(`made ${String(await make(client, guard))} as the recipe payments-dek says`);
 
     // [deprecate]
     // Deprecated: a new version of the file, serial raised, with deprecated:
@@ -80,7 +81,7 @@ await inFolder('deprecate', async (folder) => {
     // Restored: the next version, as it was.
     await restore(folder, 'payments');
     told(await expect(changes, ChangeKind.APPLIED));
-    console.log(`made ${await make(client, guard)} again`);
+    console.log(`made ${String(await make(client, guard))} again`);
     // [/deprecate]
   } finally {
     await client?.close();

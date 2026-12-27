@@ -99,16 +99,16 @@ After a failed *Create* or *Destroy*, what matters is whether the server may hav
 done it:
 
 ```cpp
-std::string create_once(
+kmipkit::Id create_once(
     kmipkit::Client& client, const kmipkit::CreateRequest& request, const std::string& name) {
     try {
-        return client.create(request).unique_identifier.text;
+        return client.create(request).unique_identifier;
     } catch (const kmipkit::Error& error) {
         if (!error.nothing_was_sent() && error.is_connection_failure()) {
             // The connection failed or timed out half way. Was it made? The name tells.
             const auto found = client.locate().name(name).send().unique_identifiers;
             if (!found.empty()) {
-                return found.front().text;
+                return found.front();
             }
         }
         throw;

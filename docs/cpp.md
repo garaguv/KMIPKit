@@ -170,8 +170,8 @@ void run() {
     // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its
     // identifier.
     const auto created = client.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send();
-    const std::string& key = created.unique_identifier.text;
-    std::cout << "created " << key << '\n';
+    const Id& key = created.unique_identifier;
+    std::cout << "created " << key.text << '\n';
 
     try {
         // Get returns the object. The bytes of the key are a Secret, which erases itself.
@@ -183,7 +183,7 @@ void run() {
         throw;
     }
     (void)client.destroy(key).send();
-    std::cout << "destroyed " << key << '\n';
+    std::cout << "destroyed " << key.text << '\n';
 }
 
 } // namespace

@@ -84,9 +84,9 @@ async function code(
 async function agree(
   sender: Client,
   receiver: Client,
-  publicKey: string,
-  privateKey: string,
-): Promise<[string, string]> {
+  publicKey: Identifier,
+  privateKey: Identifier,
+): Promise<[Identifier, Identifier]> {
   const made = await sender.encapsulate({
     uniqueIdentifier: publicKey,
     cryptographicParameters: KEM,
@@ -106,7 +106,7 @@ async function agree(
   if (one.length !== other.length || !timingSafeEqual(one, other)) {
     throw new Error('the two sides have different secrets');
   }
-  return [String(made.uniqueIdentifier), String(recovered.uniqueIdentifier)];
+  return [made.uniqueIdentifier, recovered.uniqueIdentifier];
 }
 ```
 

@@ -14,7 +14,7 @@
 #include "config_secret.h"
 
 /* Registers a password called `name`; `id` is for the caller to free. */
-static kmip_status register_password(kmip_client *client, const char *name, char **id,
+static kmip_status register_password(kmip_client *client, const char *name, kmip_id *id,
                                      kmip_error **error)
 {
     static const char password[] = "correct horse";
@@ -30,7 +30,7 @@ static kmip_status register_password(kmip_client *client, const char *name, char
         status = kmip_register(client, &request, &registered, error);
     }
     if (status == KMIP_STATUS_OK) {
-        *id = common_copy(registered.unique_identifier.text);
+        *id = common_copy_id(registered.unique_identifier);
     }
     kmip_response_free(&registered);
     kmip_attributes_free(attributes);
@@ -42,7 +42,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
 {
     char name[96], reference[160], why[256];
     common_unique_name(name, sizeof name, "database-password");
-    char *id = NULL;
+    kmip_id id = {0};
     kmip_status status = register_password(client, name, &id, error);
     if (status != KMIP_STATUS_OK) {
         return status;
@@ -66,7 +66,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     read = read && other == NULL;
     config_secret_free(other);
     common_retire(client, id);
-    free(id);
+    common_free_id(id);
     return read ? KMIP_STATUS_OK : KMIP_STATUS_INVALID_RESPONSE;
 }
 

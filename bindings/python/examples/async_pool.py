@@ -17,7 +17,7 @@ import time
 
 from _common import options, report, revocation_reason, unique_name
 
-from kmipkit import AsyncPool, CryptographicParameters, Item, KmipError, Retry
+from kmipkit import AsyncPool, CryptographicParameters, Id, Item, KmipError, Retry
 from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask
 
 TASKS = 8
@@ -25,7 +25,7 @@ CONNECTIONS = 3
 MESSAGES = 10
 
 
-async def task(pool: AsyncPool, key: str, parameters: Item, number: int) -> None:
+async def task(pool: AsyncPool, key: str | Id, parameters: Item, number: int) -> None:
     """A task: MESSAGES messages to encrypt, one after the other."""
     for message in range(MESSAGES):
         data = f"message {message} of task {number}".encode()
@@ -52,7 +52,7 @@ async def example() -> None:
             name=unique_name("async"),
             usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
         )
-        key = str(created.unique_identifier)
+        key = created.unique_identifier
         try:
             await pool.activate(key)
 

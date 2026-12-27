@@ -32,8 +32,7 @@ var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	RandomIV:               &randomIV,
 }.Item())
 
-func example(ctx context.Context, client *kmipkit.Client, key string) error {
-	id := kmipkit.TextID(key)
+func example(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
 	plaintext := []byte("the invoice of March")
 	// Data that is authenticated but not encrypted: decrypting with other
 	// additional data fails.

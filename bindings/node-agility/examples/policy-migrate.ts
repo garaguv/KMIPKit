@@ -6,7 +6,16 @@
 //     node policy-migrate.ts
 
 import type { Identifier } from 'kmipkit';
-import { BlockCipherMode, Client, CryptographicAlgorithm, cryptographicParameters } from 'kmipkit';
+import {
+  BlockCipherMode,
+  Client,
+  CryptographicAlgorithm,
+  cryptographicParameters,
+  HashingAlgorithm,
+  Id,
+  MaskGenerator,
+  PaddingMethod,
+} from 'kmipkit';
 import type { SignatureCheck } from 'kmipkit-agility';
 import {
   AgilityError,
@@ -114,7 +123,9 @@ async function data(name: string): Promise<void> {
     });
   if (moved !== null) {
     // Here a program stores all of `moved`, and only then drops `kept`.
-    const read = await client.decrypt(moved.uniqueIdentifier, moved.data, {
+    const { uniqueIdentifier } = moved;
+    const key = moved.reference ? Id.reference(uniqueIdentifier) : uniqueIdentifier;
+    const read = await client.decrypt(key, moved.data, {
       cryptographicParameters: gcm,
       ivCounterNonce: moved.ivCounterNonce,
       authenticatedEncryptionTag: moved.authenticatedEncryptionTag,
@@ -135,10 +146,19 @@ const shown = (checks: readonly SignatureCheck[]): string =>
 async function signatures(rsa: string, ed25519: string): Promise<void> {
   // [sign]
   const contract = Buffer.from('contract 1');
+  // An RSA key has to be told how it signs; Ed25519 has one way.
+  const pss = cryptographicParameters({
+    cryptographicAlgorithm: CryptographicAlgorithm.RSA,
+    paddingMethod: PaddingMethod.PSS,
+    hashingAlgorithm: HashingAlgorithm.SHA_256,
+    saltLength: 32, // that of the digest
+    maskGenerator: MaskGenerator.MGF1,
+    maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
+  });
   const signed = await guard.signDual(
     client,
     [
-      { recipe: 'archive-rsa', name: rsa },
+      { recipe: 'archive-rsa', name: rsa, cryptographicParameters: pss },
       { recipe: 'archive-ed25519', name: ed25519 },
     ],
     contract,

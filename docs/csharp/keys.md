@@ -41,23 +41,23 @@ after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key
 ```csharp
 // 1. Create. The server makes the key; it never has to leave it. The usage
 //    mask says what the key may do, and the server refuses the rest.
-string created = client.CreateAesKey(256)
+Id created = client.CreateAesKey(256)
     .WithName("backups-2026")
     .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
     .Send()
-    .UniqueIdentifier!.Text!;
+    .UniqueIdentifier!;
 
 // 2. Activate: from now on the key can be used.
 client.Activate(created).Send();
 
 // 3. Rotate: a new key with the same attributes replaces this one. The
 //    server links the two, so the old one can still decrypt old data.
-string rotated = client.ReKey(created).Send().UniqueIdentifier!.Text!;
+Id rotated = client.ReKey(created).Send().UniqueIdentifier!;
 
 // 4. Retire. Revoking says why, and puts the key in a state KMIP lets be
 //    destroyed.
 client.Revoke(created, Structures.RevocationReason(
-    RevocationReasonCode.CessationOfOperation, $"replaced by {rotated}")).Send();
+    RevocationReasonCode.CessationOfOperation, $"replaced by {rotated.Text}")).Send();
 client.Destroy(created).Send();
 ```
 
@@ -293,6 +293,9 @@ Console.WriteLine($"{value?.Length} bytes, wrapped");
 ```
 
 The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`.
+Its own *Cryptographic Parameters* have to be those that the request
+says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as
+[`WrapExport.cs`](../../bindings/csharp/examples/WrapExport.cs) does.
 
 **In.** *Register* imports key material into the server. `Structures` constructs
 the standard managed objects and `Register` infers *Object Type*:

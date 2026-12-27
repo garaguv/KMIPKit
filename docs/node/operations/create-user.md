@@ -23,15 +23,16 @@ Creates a user with a name, who enters with a credential the server already
 has ([Create Credential](create-credential.md)).
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import { Attributes, Item, Tag } from 'kmipkit';
 
-async function createUser(name: string, credentialId: string): Promise<string> {
+async function createUser(name: string, credentialId: string): Promise<Identifier> {
   const created = await client.createUser({
     attributes: new Attributes()
       .addName(name)
       .addItem(Item.reference(Tag.CREDENTIAL_LINK, credentialId)),
   });
-  return String(created.uniqueIdentifier);
+  return created.uniqueIdentifier;
 }
 ```
 
@@ -42,6 +43,7 @@ in which each one needs the one before. If a step fails, what was made is
 removed, so that no credential is left without an owner.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   CredentialType,
@@ -53,8 +55,8 @@ import {
 } from 'kmipkit';
 
 /** The user and the group. `password` comes from your store of secrets. */
-async function addService(name: string, password: string): Promise<[string, string]> {
-  const made: string[] = [];
+async function addService(name: string, password: string): Promise<[Identifier, Identifier]> {
+  const made: Identifier[] = [];
   try {
     const credential = (
       await client.createCredential({
@@ -65,12 +67,12 @@ async function addService(name: string, password: string): Promise<[string, stri
         ),
       })
     ).uniqueIdentifier;
-    made.push(String(credential));
+    made.push(credential);
 
     const group = await client.createGroup({
       attributes: new Attributes().addName(`${name}-group`),
     });
-    made.push(String(group.uniqueIdentifier));
+    made.push(group.uniqueIdentifier);
 
     const user = await client.createUser({
       attributes: new Attributes()
@@ -78,7 +80,7 @@ async function addService(name: string, password: string): Promise<[string, stri
         .addItem(Item.reference(Tag.CREDENTIAL_LINK, String(credential)))
         .addItem(Item.reference(Tag.GROUP_LINK, String(group.uniqueIdentifier))),
     });
-    return [String(user.uniqueIdentifier), String(group.uniqueIdentifier)];
+    return [user.uniqueIdentifier, group.uniqueIdentifier];
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
     const reason = revocationReason(
@@ -90,7 +92,7 @@ async function addService(name: string, password: string): Promise<[string, stri
         await client.retire(identifier, reason);
       } catch (error) {
         if (!(error instanceof KmipError)) throw error;
-        console.log(`remove ${identifier} by hand: ${error.message}`);
+        console.log(`remove ${String(identifier)} by hand: ${error.message}`);
       }
     }
     throw error;

@@ -15,7 +15,7 @@ import time
 
 from _common import retire, run
 
-from kmipkit import Attributes, Client, CryptographicParameters, Item
+from kmipkit import Attributes, Client, CryptographicParameters, Id, Item
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicAlgorithm,
@@ -31,8 +31,8 @@ from kmipkit.operations import CreateKeyPairRequest
 
 
 def active_pair(
-    client: Client, algorithm: int, private_usage: int, public_usage: int, made: list[str]
-) -> tuple[str, str]:
+    client: Client, algorithm: int, private_usage: int, public_usage: int, made: list[str | Id]
+) -> tuple[str | Id, str | Id]:
     """A new key pair, Active: its private key and its public key.
 
     The algorithm says the parameter set, which fixes the sizes: there is no
@@ -45,15 +45,15 @@ def active_pair(
             public_key_attributes=Attributes().add_usage(public_usage),
         )
     )
-    private_key = str(pair.private_key_unique_identifier)
-    public_key = str(pair.public_key_unique_identifier)
+    private_key = pair.private_key_unique_identifier
+    public_key = pair.public_key_unique_identifier
     made += [private_key, public_key]
     client.activate(private_key)
     client.activate(public_key)
     return private_key, public_key
 
 
-def signatures(client: Client, made: list[str]) -> None:
+def signatures(client: Client, made: list[str | Id]) -> None:
     """ML-DSA (FIPS 204): the private key signs, the public key verifies."""
     private_key, public_key = active_pair(
         client,
@@ -74,7 +74,7 @@ def signatures(client: Client, made: list[str]) -> None:
         print(f"{what}: valid = {str(valid).lower()}")
 
 
-def key_agreement(client: Client, made: list[str]) -> None:
+def key_agreement(client: Client, made: list[str | Id]) -> None:
     """ML-KEM (FIPS 203): the sender, with the public key, and the receiver,
     with the private key, end with the same secret, and an AES key from it.
     Here one program is both."""
@@ -97,7 +97,7 @@ def key_agreement(client: Client, made: list[str]) -> None:
     sent = client.encapsulate(
         unique_identifier=public_key, cryptographic_parameters=kem, attributes=attributes
     )
-    made.append(str(sent.unique_identifier))
+    made.append(sent.unique_identifier)
     print(f"ML-KEM-768: {len(sent.data)} bytes to send")
 
     # Only `sent.data` travels from one to the other.
@@ -107,10 +107,10 @@ def key_agreement(client: Client, made: list[str]) -> None:
         cryptographic_parameters=kem,
         attributes=attributes,
     )
-    made.append(str(received.unique_identifier))
+    made.append(received.unique_identifier)
 
-    sender_key = aes_key(client, str(sent.unique_identifier), made)
-    receiver_key = aes_key(client, str(received.unique_identifier), made)
+    sender_key = aes_key(client, sent.unique_identifier, made)
+    receiver_key = aes_key(client, received.unique_identifier, made)
 
     # AES-GCM decrypts only with the key it was encrypted with. That is also
     # the check that both have the same secret: ML-KEM gives no error, but
@@ -136,7 +136,7 @@ def key_agreement(client: Client, made: list[str]) -> None:
     print(f"the receiver reads: {decrypted.data.decode()}")
 
 
-def aes_key(client: Client, secret: str, made: list[str]) -> str:
+def aes_key(client: Client, secret: str | Id, made: list[str | Id]) -> str | Id:
     """An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the
     *Derivation Data* with the secret as its key. The same secret and the
     same data give the same key on both sides."""
@@ -155,13 +155,13 @@ def aes_key(client: Client, secret: str, made: list[str]) -> str:
         .add_usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
         .add_date_time(Tag.ACTIVATION_DATE, int(time.time())),
     )
-    made.append(str(derived.unique_identifier))
+    made.append(derived.unique_identifier)
     return made[-1]
 
 
 def example(client: Client) -> None:
     # What was made, to remove it at the end whatever happens.
-    made: list[str] = []
+    made: list[str | Id] = []
     try:
         signatures(client, made)
         key_agreement(client, made)

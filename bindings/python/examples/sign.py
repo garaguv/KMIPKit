@@ -10,7 +10,7 @@ import sys
 
 from _common import retire, run
 
-from kmipkit import Client, CryptographicParameters, Item
+from kmipkit import Client, CryptographicParameters, Id, Item
 from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
@@ -36,7 +36,7 @@ def pss() -> Item:
 
 
 def verify(
-    client: Client, public_key: str, parameters: Item, data: bytes, signature: bytes
+    client: Client, public_key: str | Id, parameters: Item, data: bytes, signature: bytes
 ) -> bool:
     """Whether `signature` is the signature of `data`, as the server says."""
     verified = client.signature_verify(
@@ -45,7 +45,7 @@ def verify(
     return verified.validity_indicator == ValidityIndicator.VALID
 
 
-def example(client: Client, private_key: str, public_key: str) -> None:
+def example(client: Client, private_key: str | Id, public_key: str | Id) -> None:
     client.activate(private_key)
     client.activate(public_key)
     parameters = pss()
@@ -74,8 +74,8 @@ def with_key_pair(client: Client) -> None:
         2048,
         usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
     )
-    private_key = str(pair.private_key_unique_identifier)
-    public_key = str(pair.public_key_unique_identifier)
+    private_key = pair.private_key_unique_identifier
+    public_key = pair.public_key_unique_identifier
     try:
         example(client, private_key, public_key)
     finally:

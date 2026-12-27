@@ -159,7 +159,20 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 func signatures(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, rsa, ed25519 string) error {
 	// [sign]
 	contract := []byte("contract 1")
-	keys := [2]agility.SignWith{{Recipe: "archive-rsa", Name: rsa}, {Recipe: "archive-ed25519", Name: ed25519}}
+	// An RSA key has to be told how it signs; Ed25519 has one way.
+	saltLength := int32(32) // that of the digest
+	pss := kmipkit.CryptographicParameters{
+		CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
+		PaddingMethod:                 kmipkit.PaddingMethodPSS,
+		HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+		SaltLength:                    &saltLength,
+		MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+		MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+	}.Item()
+	keys := [2]agility.SignWith{
+		{Recipe: "archive-rsa", Name: rsa, CryptographicParameters: pss},
+		{Recipe: "archive-ed25519", Name: ed25519},
+	}
 	signed, err := guard.SignDual(ctx, client, keys, contract)
 	if err != nil {
 		return err

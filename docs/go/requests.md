@@ -151,6 +151,10 @@ The other forms:
 | `kmipkit.ReferenceID(text)` | An object by a *Reference*. | 3.0 |
 | `kmipkit.NameID(text)` | An object by its *Name*. | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `ID` of the response, and not its `Text`; if
+you store the text, store its `Kind` with it.
+
 A form the connection's version does not have is refused before anything
 is sent. `ID.Kind` says which form
 an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`,
@@ -657,8 +661,8 @@ in the call or the connection, the attributes a typed response would put in
 ([profiles](../profiles.md#what-a-raw-send-gives)):
 
 ```go
-func whatTheServerSaid(ctx context.Context, client *kmipkit.Client, id string) error {
-	payload, err := client.SendRaw(ctx, &kmipkit.GetAttributesRequest{UniqueIdentifier: kmipkit.TextID(id)}, nil)
+func whatTheServerSaid(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
+	payload, err := client.SendRaw(ctx, &kmipkit.GetAttributesRequest{UniqueIdentifier: id}, nil)
 	if err != nil {
 		return err
 	}

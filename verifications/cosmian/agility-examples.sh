@@ -25,8 +25,9 @@ cd "$root"
 export KMIP_HOST=localhost KMIP_PORT="${KMIP_PORT:-5696}"
 export KMIP_CA="$certs/ca.crt" KMIP_CERT="$certs/client.crt" KMIP_KEY="$certs/client.key"
 export CENTRAL_CERT="$certs/server.crt" CENTRAL_KEY="$certs/server.key"
-export KMIPKIT_LIBRARY="$root/target/debug/libkmipkit_c.so"
-export KMIPKIT_AGILITY_LIBRARY="$root/target/debug/libkmipkit_agility_c.so"
+target="${CARGO_TARGET_DIR:-$root/target}"
+export KMIPKIT_LIBRARY="$target/debug/libkmipkit_c.so"
+export KMIPKIT_AGILITY_LIBRARY="$target/debug/libkmipkit_agility_c.so"
 export PKG_CONFIG_PATH="$root/bindings/go/.pkgconfig"
 unset KMIP_PROFILE KMIP_TRACE
 work=$(mktemp -d)
@@ -60,11 +61,11 @@ run() {
 cargo build -q -p kmipkit-agility --examples --all-features --locked || failed+=("rust: build")
 for example in policy policy_rollout policy_store policy_central policy_check policy_rotate policy_migrate \
     policy_async policy_deprecate policy_from_kmip policy_signed policy_tag policy_targeting certificate_expiry kms_cbom; do
-    run "rust: $example" target/debug/examples/"$example"
+    run "rust: $example" "$target"/debug/examples/"$example"
 done
 
 # C.
-make -s -C crates/kmipkit-agility-ffi/examples || failed+=("c: build")
+make -s -C crates/kmipkit-agility-ffi/examples KMIPKIT_LIB="$target/debug" || failed+=("c: build")
 run "c: policy" crates/kmipkit-agility-ffi/examples/policy
 run "c: policy_rollout" crates/kmipkit-agility-ffi/examples/policy_rollout
 run "c: store" crates/kmipkit-agility-ffi/examples/store
@@ -185,8 +186,8 @@ envelope() {
     grep -qi "another context: integrity" <<< "$said"
 }
 cargo build -q -p kmipkit --example envelope --locked || failed+=("rust: envelope, build")
-run "rust: envelope" envelope target/debug/examples/envelope
-make -s -C crates/kmipkit-ffi/examples || failed+=("c: envelope, build")
+run "rust: envelope" envelope "$target"/debug/examples/envelope
+make -s -C crates/kmipkit-ffi/examples KMIPKIT_LIB="$target/debug" || failed+=("c: envelope, build")
 run "c: envelope" envelope crates/kmipkit-ffi/examples/envelope
 run "java: EnvelopeExample" envelope java --enable-native-access=ALL-UNNAMED \
     -Dkmipkit.library.path="$KMIPKIT_LIBRARY" -cp "$path" bindings/java/examples/EnvelopeExample.java

@@ -36,14 +36,14 @@ public final class PostQuantumExample {
     private PostQuantumExample() {}
 
     /** What was made, the last first, to remove it at the end whatever happens. */
-    private static final Deque<String> MADE = new ArrayDeque<>();
+    private static final Deque<Id> MADE = new ArrayDeque<>();
 
     static byte[] utf8(String text) {
         return text.getBytes(StandardCharsets.UTF_8);
     }
 
     static Id made(Id id) {
-        MADE.push(id.text());
+        MADE.push(id);
         return id;
     }
 

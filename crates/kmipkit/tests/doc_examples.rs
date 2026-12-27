@@ -213,7 +213,7 @@ mod docs_envelope_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban")?;
         let opened = envelope.open(&mut client, &sealed, b"users.iban")?; // a Secret
         Ok(())
@@ -1305,7 +1305,7 @@ mod docs_rust_envelope_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed: Vec<u8> = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban.42")?;
         let opened = envelope.open(&mut client, &sealed, b"users.iban.42")?;
         assert_eq!(&opened[..], b"ES91 2100 0418 4502 0005 1332");
@@ -1323,7 +1323,7 @@ mod docs_rust_envelope_2 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let mut lent = pool.get()?;
         let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
         Ok(())
@@ -1379,7 +1379,7 @@ mod docs_rust_envelope_4 {
             iban.replace(' ', "").to_uppercase()
         }
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         // Once, and kept with the settings of every program that uses the column.
         let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
         // When the program starts, for each column: one Decrypt.
@@ -1410,7 +1410,7 @@ mod docs_rust_envelope_5 {
         use kmipkit::envelope::Envelope;
         use kmipkit::ErrorKind;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed = envelope.seal(&mut client, b"secret", b"here")?;
         match envelope.open(&mut client, &sealed, b"elsewhere") {
             Err(error) if error.kind() == ErrorKind::Integrity => println!("{error}"),
@@ -1431,8 +1431,8 @@ mod docs_rust_envelope_6 {
         use std::time::Duration;
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(new_key.to_string())
-            .accept(old_key.to_string())
+        let envelope = Envelope::new(&new_key)
+            .accept(&old_key)
             .reuse_data_key(500, Duration::from_secs(300))
             .reuse_data_key_bytes(64 * 1024 * 1024)
             .cache_data_keys(100, Duration::from_secs(300));
@@ -1450,7 +1450,7 @@ mod docs_rust_envelope_7 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         envelope.seal_file(&mut client, "report.pdf", "report.pdf.sealed", b"report")?;
         envelope.open_file(&mut client, "report.pdf.sealed", "report-copy.pdf", b"report")?;
         Ok(())
@@ -1469,10 +1469,10 @@ mod docs_rust_envelope_8 {
         let new_key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::{self, Envelope};
 
-        let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+        let envelope = Envelope::new(&new_key).accept(&old_key);
         let sealed: Vec<u8> = Vec::new(); // sealed with old_key, as stored
         if envelope::info(&sealed)?.key == old_key.to_string() {
-            let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key.to_string())?;
+            let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key)?;
         }
         Ok(())
     }
@@ -1490,7 +1490,7 @@ mod docs_rust_envelope_9 {
         let error: kmipkit::Error = todo!();
         use kmipkit::envelope::{Envelope, RewrapReport};
 
-        let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+        let envelope = Envelope::new(&new_key).accept(&old_key);
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
         let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);

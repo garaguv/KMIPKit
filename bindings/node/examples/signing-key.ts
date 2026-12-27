@@ -11,6 +11,7 @@
 
 import { verify } from 'node:crypto';
 
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   CryptographicAlgorithm,
@@ -24,7 +25,7 @@ import {
 
 import { main, options, retire } from './_common.ts';
 
-async function example(pool: Pool, made: string[]): Promise<void> {
+async function example(pool: Pool, made: Identifier[]): Promise<void> {
   // A real program has the identifiers of its key in its settings.
   const [privateKey, publicKey] = await pool.use(async (client) => {
     const curve = cryptographicDomainParameters({ recommendedCurve: RecommendedCurve.P_256 });
@@ -32,7 +33,7 @@ async function example(pool: Pool, made: string[]): Promise<void> {
       commonAttributes: new Attributes(curve),
       usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY],
     });
-    made.push(String(pair.privateKeyUniqueIdentifier), String(pair.publicKeyUniqueIdentifier));
+    made.push(pair.privateKeyUniqueIdentifier, pair.publicKeyUniqueIdentifier);
     await client.activate(made[0]!);
     return made as [string, string];
   });
@@ -55,7 +56,7 @@ async function example(pool: Pool, made: string[]): Promise<void> {
 
 await main(async () => {
   const pool = await Pool.connect(options(), 4);
-  const made: string[] = [];
+  const made: Identifier[] = [];
   try {
     await example(pool, made);
   } finally {

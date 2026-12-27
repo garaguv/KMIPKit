@@ -33,11 +33,11 @@ Puts the keys of an application in a group and lists its members. A key is
 in a group when it has a *Group Link* to it.
 
 ```python
-from kmipkit import Attributes, Item
+from kmipkit import Attributes, Id, Item
 from kmipkit.constants import ObjectType, Tag
 
 
-def group_keys(group_name: str, keys: list[str]) -> str:
+def group_keys(group_name: str, keys: list[str | Id]) -> str:
     created = client.create_group(attributes=Attributes().add_name(group_name))
     group = str(created.unique_identifier)
     for identifier in keys:
@@ -45,14 +45,13 @@ def group_keys(group_name: str, keys: list[str]) -> str:
     return group
 
 
-def members(group: str) -> list[str]:
+def members(group: str) -> list[str | Id]:
     wanted = (
         Attributes()
         .add_enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)
         .add_item(Item.reference(Tag.GROUP_LINK, group))
     )
-    found = client.locate(attributes=wanted).unique_identifiers or ()
-    return [str(identifier) for identifier in found]
+    return list(client.locate(attributes=wanted).unique_identifiers or ())
 
 
 payments = group_keys("payments", [key, wrapping_key])

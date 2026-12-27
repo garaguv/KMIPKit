@@ -6,6 +6,7 @@ import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.EncryptRequest;
 import io.github.kmipkit.EncryptResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.OperationData;
 import io.github.kmipkit.Receipt;
@@ -31,8 +32,8 @@ public final class ReencryptExample {
     private ReencryptExample() {}
 
     /** An active AES key that encrypts and decrypts. */
-    static String newKey(Client client, String what) {
-        String key = Common.createAesKey(client, Common.uniqueName(what),
+    static Id newKey(Client client, String what) {
+        Id key = Common.createAesKey(client, Common.uniqueName(what),
             CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
         try {
             client.activate(key).send();
@@ -44,8 +45,8 @@ public final class ReencryptExample {
     }
 
     static void example(Client client) {
-        String oldKey = newKey(client, "reencrypt-old");
-        String newKey = null;
+        Id oldKey = newKey(client, "reencrypt-old");
+        Id newKey = null;
         try {
             newKey = newKey(client, "reencrypt-new");
             reencrypt(client, oldKey, newKey);
@@ -55,7 +56,7 @@ public final class ReencryptExample {
         }
     }
 
-    static void reencrypt(Client client, String oldKey, String newKey) {
+    static void reencrypt(Client client, Id oldKey, Id newKey) {
         // 1. Data encrypted some time ago with the old key: what a program
         //    has stored.
         byte[] plaintext = "the payroll of December".getBytes(StandardCharsets.UTF_8);

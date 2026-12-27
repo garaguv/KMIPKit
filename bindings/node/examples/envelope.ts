@@ -14,12 +14,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { Client } from 'kmipkit';
+import type { Client, Identifier } from 'kmipkit';
 import { CryptographicUsageMask, Envelope, EventKind, Integrity, statusName } from 'kmipkit';
 
 import { createAesKey, retire, run, uniqueName } from './_common.ts';
 
-async function example(client: Client, key: string): Promise<void> {
+async function example(client: Client, key: Identifier): Promise<void> {
   const iban = Buffer.from('ES91 2100 0418 4502 0005 1332');
   const context = Buffer.from('table=users;column=iban');
   const envelope = new Envelope(key);
@@ -28,7 +28,7 @@ async function example(client: Client, key: string): Promise<void> {
     const sealed = await envelope.seal(client, iban, context);
     // What the sealed data says of itself, without the KMS.
     const info = Envelope.info(sealed);
-    const named = info.key === key ? 'created here' : info.key;
+    const named = info.key === String(key) ? 'created here' : info.key;
     console.log(
       `${String(iban.length)} bytes sealed to ${String(sealed.length)}, under the KMS key ${named}`,
     );
@@ -60,7 +60,7 @@ async function example(client: Client, key: string): Promise<void> {
 
 /** A program that seals many values: they share a data key for up to 1000 values, 16 MiB or 5 minutes,
  * and the keys it opened are kept as long. What that costs in safety is in docs/envelope.md. */
-async function manyValues(client: Client, key: string): Promise<void> {
+async function manyValues(client: Client, key: Identifier): Promise<void> {
   const minutes = 5 * 60_000;
   const envelope = new Envelope(key, {
     reuseDataKey: { messages: 1000, ms: minutes },
@@ -89,7 +89,7 @@ async function manyValues(client: Client, key: string): Promise<void> {
 
 /** After a rotation of the KMS key: sealed files move from the `old` key to the `fresh` one, in place.
  * Only the data keys are encrypted again. */
-async function rotateFiles(client: Client, old: string, fresh: string): Promise<void> {
+async function rotateFiles(client: Client, old: Identifier, fresh: Identifier): Promise<void> {
   const folder = await mkdtemp(join(tmpdir(), 'kmipkit-envelope-'));
   // The new key seals; the old one is still accepted, to open what it sealed.
   const [before, envelope] = [new Envelope(old), new Envelope(fresh, { accept: [old] })];
@@ -119,7 +119,7 @@ async function rotateFiles(client: Client, old: string, fresh: string): Promise<
 
 await run(async (client) => {
   const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-  const keys: string[] = [];
+  const keys: Identifier[] = [];
   try {
     // Two Active AES keys that may Encrypt and Decrypt: KMS keys.
     for (const what of ['envelope', 'envelope-new']) {

@@ -25,14 +25,14 @@ Creates a key asynchronously and asks for the result until it is there.
 not a failure.
 
 ```csharp
-static string CreateLater(Client client)
+static Id CreateLater(Client client)
 {
     byte[] correlation;
     try
     {
         return client.CreateAesKey(256)
             .WithAsynchronous(AsynchronousIndicator.Optional)
-            .Send().UniqueIdentifier!.Text!;        // the server answered at once
+            .Send().UniqueIdentifier!;              // the server answered at once
     }
     catch (KmipException pending) when (pending.Kind == ErrorKind.Pending)
     {
@@ -46,7 +46,7 @@ static string CreateLater(Client client)
             PollResponse done = client.Poll(new PollRequest()
                 .WithAsynchronousCorrelationValue(correlation));
             // The answer is that of Create.
-            return CreateResponse.FromPoll(done, client.Version).UniqueIdentifier!.Text!;
+            return CreateResponse.FromPoll(done, client.Version).UniqueIdentifier!;
         }
         catch (KmipException still) when (still.Kind == ErrorKind.Pending)
         {

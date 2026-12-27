@@ -115,6 +115,11 @@ kinds:
 | `KMIP_ID_REFERENCE` | A *Reference*. | `.text` | 3.0 |
 | `KMIP_ID_NAME` | A *Name Reference*: the *Name* of the object. | `.text` | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the whole `kmip_id` of the response, and
+keep its `.kind` with its text, as `common_copy_id` of
+[`common.h`](../../crates/kmipkit-ffi/examples/common.h) does.
+
 ```c
 kmip_get_request request = KMIP_GET_REQUEST_INIT;
 request.unique_identifier.kind = KMIP_ID_PLACEHOLDER;

@@ -46,6 +46,7 @@ the certificate is public.
 ```ts
 import { X509Certificate } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   certificate,
@@ -55,7 +56,7 @@ import {
   Tag,
 } from 'kmipkit';
 
-async function userWithCertificate(name: string, file: string): Promise<string> {
+async function userWithCertificate(name: string, file: string): Promise<Identifier> {
   // The certificate goes in DER; the file is in PEM.
   const der = new X509Certificate(await readFile(file)).raw;
   const credential = await client.createCredential({
@@ -67,7 +68,7 @@ async function userWithCertificate(name: string, file: string): Promise<string> 
   const user = await client.createUser({
     attributes: new Attributes().addName(name).addItem(link),
   });
-  return String(user.uniqueIdentifier);
+  return user.uniqueIdentifier;
 }
 
 console.log('user:', await userWithCertificate('backup-service', 'backup-service.pem'));

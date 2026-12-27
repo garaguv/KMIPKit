@@ -14,13 +14,13 @@
 #include <time.h>
 
 /* What was made, to remove it at the end whatever happens. */
-static char *made[8];
+static kmip_id made[8];
 static size_t made_count;
 
 /* Keeps a copy of the identifier of an object just made. */
-static const char *keep(kmip_id id)
+static kmip_id keep(kmip_id id)
 {
-    made[made_count] = common_copy(id.text);
+    made[made_count] = common_copy_id(id);
     return made[made_count++];
 }
 
@@ -60,8 +60,8 @@ static kmip_data data_of(const char *text)
  * one, is not used.
  */
 static kmip_status active_pair(kmip_client *client, uint32_t algorithm, uint32_t private_usage,
-                               uint32_t public_usage, const char **private_key,
-                               const char **public_key, kmip_error **error)
+                               uint32_t public_usage, kmip_id *private_key,
+                               kmip_id *public_key, kmip_error **error)
 {
     kmip_attributes *common = kmip_attributes_new();
     require(kmip_attributes_add_enumeration(common, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM, algorithm));
@@ -88,11 +88,11 @@ static kmip_status active_pair(kmip_client *client, uint32_t algorithm, uint32_t
     return status;
 }
 
-static kmip_status verify(kmip_client *client, const char *public_key, const char *what,
+static kmip_status verify(kmip_client *client, kmip_id public_key, const char *what,
                           const char *text, kmip_bytes signature, kmip_error **error)
 {
     kmip_signature_verify_request request = KMIP_SIGNATURE_VERIFY_REQUEST_INIT;
-    request.unique_identifier.text = public_key;
+    request.unique_identifier = public_key;
     request.data = data_of(text);
     request.signature_data = signature;
     kmip_signature_verify_response verified = KMIP_SIGNATURE_VERIFY_RESPONSE_INIT;
@@ -108,8 +108,8 @@ static kmip_status verify(kmip_client *client, const char *public_key, const cha
 /* ML-DSA (FIPS 204): the private key signs, the public key verifies. */
 static kmip_status signatures(kmip_client *client, kmip_error **error)
 {
-    const char *private_key = NULL;
-    const char *public_key = NULL;
+    kmip_id private_key = {0};
+    kmip_id public_key = {0};
     kmip_status status = active_pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65,
                                      KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN,
                                      KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY, &private_key,
@@ -118,7 +118,7 @@ static kmip_status signatures(kmip_client *client, kmip_error **error)
         return status;
     }
     kmip_sign_request request = KMIP_SIGN_REQUEST_INIT;
-    request.unique_identifier.text = private_key;
+    request.unique_identifier = private_key;
     request.data = data_of("pay 100 to Ana");
     kmip_sign_response with = KMIP_SIGN_RESPONSE_INIT;
     status = kmip_sign(client, &request, &with, error);
@@ -140,8 +140,7 @@ static kmip_status signatures(kmip_client *client, kmip_error **error)
  * *Derivation Data* with the secret as its key. The same secret and the same
  * data give the same key on both sides.
  */
-static kmip_status aes_key(kmip_client *client, const char *secret, const char **key,
-                           kmip_error **error)
+static kmip_status aes_key(kmip_client *client, kmip_id secret, kmip_id *key, kmip_error **error)
 {
     static const char label[] = "kmipkit example, messages";
     kmip_cryptographic_parameters sha256 = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
@@ -158,10 +157,9 @@ static kmip_status aes_key(kmip_client *client, const char *secret, const char *
     require(kmip_attributes_add_date_time(attributes, KMIP_TAG_ACTIVATION_DATE,
                                           (int64_t)time(NULL)));
 
-    const kmip_id base = {.text = secret};
     kmip_derive_key_request request = KMIP_DERIVE_KEY_REQUEST_INIT;
     request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
-    request.unique_identifiers.items = &base;
+    request.unique_identifiers.items = &secret;
     request.unique_identifiers.count = 1;
     request.derivation_method = KMIP_DERIVATION_METHOD_HMAC;
     request.derivation_parameters = parameters;
@@ -182,8 +180,8 @@ static kmip_status aes_key(kmip_client *client, const char *secret, const char *
  * the public key, and the one the receiver gets with the private key. Each is
  * a *Secret Data* object that other keys are derived from.
  */
-static kmip_status share(kmip_client *client, const char *private_key, const char *public_key,
-                         const char **sender, const char **receiver, kmip_error **error)
+static kmip_status share(kmip_client *client, kmip_id private_key, kmip_id public_key,
+                         kmip_id *sender, kmip_id *receiver, kmip_error **error)
 {
     kmip_cryptographic_parameters mlkem = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     mlkem.kem_algorithm = KMIP_KEM_ALGORITHM_MLKEM;
@@ -193,7 +191,7 @@ static kmip_status share(kmip_client *client, const char *private_key, const cha
                                           (int64_t)time(NULL)));
 
     kmip_encapsulate_request encapsulate = KMIP_ENCAPSULATE_REQUEST_INIT;
-    encapsulate.unique_identifier.text = public_key;
+    encapsulate.unique_identifier = public_key;
     encapsulate.cryptographic_parameters = kem;
     encapsulate.attributes = attributes;
     kmip_encapsulate_response sent = KMIP_ENCAPSULATE_RESPONSE_INIT;
@@ -204,7 +202,7 @@ static kmip_status share(kmip_client *client, const char *private_key, const cha
 
         /* Only `sent.data` travels from one to the other. */
         kmip_decapsulate_request decapsulate = KMIP_DECAPSULATE_REQUEST_INIT;
-        decapsulate.unique_identifier.text = private_key;
+        decapsulate.unique_identifier = private_key;
         decapsulate.cryptographic_parameters = kem;
         decapsulate.data = sent.data;
         decapsulate.attributes = attributes;
@@ -226,7 +224,7 @@ static kmip_status share(kmip_client *client, const char *private_key, const cha
  * check that both have the same secret: ML-KEM gives no error, but another
  * secret, when what was sent arrives changed.
  */
-static kmip_status talk(kmip_client *client, const char *sender_key, const char *receiver_key,
+static kmip_status talk(kmip_client *client, kmip_id sender_key, kmip_id receiver_key,
                         kmip_error **error)
 {
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
@@ -239,14 +237,14 @@ static kmip_status talk(kmip_client *client, const char *sender_key, const char 
     kmip_item *gcm = parameters_of(fields);
 
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-    encrypt.unique_identifier.text = sender_key;
+    encrypt.unique_identifier = sender_key;
     encrypt.cryptographic_parameters = gcm;
     encrypt.data = data_of("hello, receiver");
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     kmip_status status = kmip_encrypt(client, &encrypt, &encrypted, error);
     if (status == KMIP_STATUS_OK) {
         kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-        decrypt.unique_identifier.text = receiver_key;
+        decrypt.unique_identifier = receiver_key;
         decrypt.cryptographic_parameters = gcm;
         decrypt.data.data = encrypted.data.data;
         decrypt.data.len = encrypted.data.len;
@@ -272,10 +270,10 @@ static kmip_status talk(kmip_client *client, const char *sender_key, const char 
  */
 static kmip_status key_agreement(kmip_client *client, kmip_error **error)
 {
-    const char *private_key = NULL;
-    const char *public_key = NULL;
-    const char *secrets[2] = {NULL, NULL};
-    const char *keys[2] = {NULL, NULL};
+    kmip_id private_key = {0};
+    kmip_id public_key = {0};
+    kmip_id secrets[2] = {0};
+    kmip_id keys[2] = {0};
     kmip_status status = active_pair(client, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768,
                                      KMIP_CRYPTOGRAPHIC_USAGE_MASK_KEY_AGREEMENT,
                                      KMIP_CRYPTOGRAPHIC_USAGE_MASK_KEY_AGREEMENT, &private_key,
@@ -301,7 +299,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     while (made_count > 0) {
         made_count--;
         common_retire(client, made[made_count]);
-        free(made[made_count]);
+        common_free_id(made[made_count]);
     }
     return status;
 }

@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.EncryptRequest;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
@@ -33,7 +34,7 @@ public final class PoolExample {
 
     private PoolExample() {}
 
-    static void work(Pool pool, String key, int number) {
+    static void work(Pool pool, Id key, int number) {
         Item parameters = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
             .tagLength(16) // in bytes: GCM needs it
@@ -63,7 +64,7 @@ public final class PoolExample {
         // 400 ms.
         ClientOptions options = Common.options().retry(Retry.of(3, Duration.ofMillis(100)));
         try (Pool pool = Pool.open(options, CONNECTIONS)) {
-            String key = null;
+            Id key = null;
             try {
                 try (Client client = pool.get()) {
                     key = Common.createAesKey(client, Common.uniqueName("pool"),
@@ -80,7 +81,7 @@ public final class PoolExample {
                     List<Future<?>> done = new ArrayList<>();
                     for (int i = 0; i < THREADS; i++) {
                         int number = i;
-                        String shared = key;
+                        Id shared = key;
                         done.add(threads.submit(() -> work(pool, shared, number)));
                     }
                     for (Future<?> future : done) {

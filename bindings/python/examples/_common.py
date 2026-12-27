@@ -30,6 +30,7 @@ from collections.abc import Callable
 from kmipkit import (
     Client,
     Event,
+    Id,
     Item,
     KmipError,
     Options,
@@ -121,15 +122,15 @@ def revocation_reason(message: str | None = None) -> Item:
     return RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, message).to_item()
 
 
-def create_aes_key(client: Client, name: str, usage: int) -> str:
+def create_aes_key(client: Client, name: str, usage: int) -> str | Id:
     """Creates an AES key of 256 bits called `name` that may do what `usage`
     says (`CryptographicUsageMask`), and gives its identifier: the shortcut
     `client.create_aes_key`, as key_lifecycle.py explains."""
     created = client.create_aes_key(256, name=name, usage=usage)
-    return str(created.unique_identifier)
+    return created.unique_identifier
 
 
-def retire(client: Client, identifier: str | None) -> None:
+def retire(client: Client, identifier: str | Id | None) -> None:
     """Removes an object from the server whatever state it is in, so that an
     example leaves nothing behind: `client.retire` revokes it if it is
     Active, then destroys it. key_lifecycle.py shows it too. None is

@@ -60,6 +60,11 @@ forms:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the identifier as the response has it, a `string`
+or an `Id` (the type `Identifier`), and not its `String(...)`; if you store the text,
+store its `kind` with it.
+
 `null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
 (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a
 batch, the server takes the object of the request before. Write `Id.placeholder()` when it

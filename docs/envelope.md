@@ -49,7 +49,7 @@ Rust ([`envelope.rs`](../crates/kmipkit/examples/envelope.rs)):
 ```rust
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 let sealed = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban")?;
 let opened = envelope.open(&mut client, &sealed, b"users.iban")?; // a Secret
 ```
@@ -59,7 +59,7 @@ C ([`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c)):
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
-kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error);
+kmip_envelope_new(&key, &envelope, &error);
 kmip_envelope_seal(envelope, client, data, data_len, (const uint8_t *)"users.iban", 10,
                    &sealed, &error);
 kmip_envelope_open(envelope, client, sealed.data, sealed.len, (const uint8_t *)"users.iban",
@@ -102,7 +102,7 @@ opened = envelope.open(client, sealed, b"users.iban")
 Go ([`envelope`](../bindings/go/examples/envelope/main.go)):
 
 ```go
-envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+envelope, err := kmipkit.NewEnvelope(key)
 defer envelope.Close()
 sealed, err := envelope.Seal(client, data, []byte("users.iban"))
 opened, err := envelope.Open(client, sealed, []byte("users.iban"))

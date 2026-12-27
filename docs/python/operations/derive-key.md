@@ -29,7 +29,7 @@ Data* that the server already has ([*Register*](register.md)), Active and
 with the usage *Derive Key*.
 
 ```python
-from kmipkit import Attributes, CryptographicParameters, Item
+from kmipkit import Attributes, CryptographicParameters, Id, Item
 from kmipkit.constants import (
     CryptographicAlgorithm,
     DerivationMethod,
@@ -39,7 +39,7 @@ from kmipkit.constants import (
 )
 
 
-def key_from_password(password_id: str, salt: bytes) -> str:
+def key_from_password(password_id: str | Id, salt: bytes) -> str | Id:
     parameters = Item.structure(
         Tag.DERIVATION_PARAMETERS,
         CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item(),
@@ -55,7 +55,7 @@ def key_from_password(password_id: str, salt: bytes) -> str:
         .add_enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
         .add_integer(Tag.CRYPTOGRAPHIC_LENGTH, 256),
     )
-    return str(derived.unique_identifier)
+    return derived.unique_identifier
 ```
 
 Make the salt once, with `os.urandom(16)`, and keep it. It is not a secret,
@@ -68,7 +68,7 @@ keeps the keys, and the program has nothing to store: the name of the
 customer is enough to find the key or to make it.
 
 ```python
-from kmipkit import Attributes, CryptographicParameters, Item
+from kmipkit import Attributes, CryptographicParameters, Id, Item
 from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
@@ -79,11 +79,11 @@ from kmipkit.constants import (
 )
 
 
-def customer_key(master_id: str, customer: str) -> str:
+def customer_key(master_id: str | Id, customer: str) -> str | Id:
     name = f"customer-{customer}"
     found = client.locate(name=name).unique_identifiers
     if found:
-        return str(found[0])
+        return found[0]
     parameters = Item.structure(
         Tag.DERIVATION_PARAMETERS,
         CryptographicParameters(hashing_algorithm=HashingAlgorithm.SHA_256).to_item(),
@@ -102,7 +102,7 @@ def customer_key(master_id: str, customer: str) -> str:
         .add_usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT),
     )
     client.activate(derived.unique_identifier)
-    return str(derived.unique_identifier)
+    return derived.unique_identifier
 ```
 
 The master key needs the usage *Derive Key* and has to be Active. If the key

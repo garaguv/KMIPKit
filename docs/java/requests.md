@@ -97,6 +97,10 @@ An identifier is a text the server chose. Where KMIP allows other forms, an
 | `Id.reference(text)` | An object by a reference. | 3.0 |
 | `Id.name(text)` | An object by its *Name*. | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Id` of the response, and not its `text()`;
+if you store the text, store its `kind()` with it.
+
 An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with
 `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of("")`) is

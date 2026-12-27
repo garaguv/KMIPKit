@@ -143,10 +143,10 @@ fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error>
         ))
         .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
         .send()?;
-    let private = pair.private_key_unique_identifier.to_string();
-    let public = pair.public_key_unique_identifier.to_string();
-    made.extend([private.as_str().into(), public.as_str().into()]);
-    client.activate(private.as_str()).send()?;
+    let private = pair.private_key_unique_identifier;
+    let public = pair.public_key_unique_identifier;
+    made.extend([private.clone(), public.clone()]);
+    client.activate(&private).send()?;
 
     let key = Arc::new(SigningKey::read(client, &private, &public)?);
     let certificate = certificate(key.public_key_der());

@@ -287,14 +287,14 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         printf("the request carries the group %s, which the program did not write\n", GROUP);
     }
     kmip_string_free(preview);
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &create, &created, error);
     }
     if (status == KMIP_STATUS_OK) {
-        key = common_copy(created.unique_identifier.text);
-        printf("created %s\n", key);
+        key = common_copy_id(created.unique_identifier);
+        printf("created %s\n", key.text);
     }
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
@@ -317,7 +317,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         printf("refused: %s\n", kmip_error_message(why));
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "the rule let a Triple DES key through\n");
-        common_retire(client, refused.unique_identifier.text);
+        common_retire(client, refused.unique_identifier);
     } else {
         common_print_error(status, why);
     }
@@ -328,8 +328,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     /* 3. Without the rule, requests go as the program wrote them. */
     status = kmip_client_set_request_hook(client, NULL, NULL, error);
     common_retire(client, key);
-    printf("destroyed %s\n", key);
-    free(key);
+    printf("destroyed %s\n", key.text);
+    common_free_id(key);
     return status;
 }
 

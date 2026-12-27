@@ -7,12 +7,12 @@ support and what does not work are on the [page for every language](../byok.md).
 (PEM or DER), and gives the bytes of the file the cloud imports:
 
 ```go
-func forAWS(client *kmipkit.Client, key string) error {
+func forAWS(client *kmipkit.Client, key kmipkit.ID) error {
 	wrappingKey, err := os.ReadFile("WrappingPublicKey.bin")
 	if err != nil {
 		return err
 	}
-	wrapped, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), kmipkit.CloudAWS, wrappingKey, "")
+	wrapped, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, wrappingKey, "")
 	if err != nil {
 		return err
 	}

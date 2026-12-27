@@ -10,7 +10,7 @@ import sys
 from datetime import timedelta
 
 from _common import options
-from kmipkit import Client
+from kmipkit import Client, Id
 
 from kmipkit_agility import certificates, renew_certificate
 
@@ -33,7 +33,7 @@ def expiring(client: Client) -> None:
 
 
 # [renew]
-def renew(client: Client, identifier: str) -> None:
+def renew(client: Client, identifier: str | Id) -> None:
     # Of a new key: with its public_key, or a certificate_request.
     renewed = renew_certificate(client, identifier)
     print(f"renewed: {renewed.created.unique_identifier!r} replaces {identifier!r}")

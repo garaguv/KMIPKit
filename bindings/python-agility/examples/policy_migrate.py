@@ -13,7 +13,13 @@ from dataclasses import replace
 
 from _common import options, retire, unique_name
 from kmipkit import Client, CryptographicParameters, Id
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
+from kmipkit.constants import (
+    BlockCipherMode,
+    CryptographicAlgorithm,
+    HashingAlgorithm,
+    MaskGenerator,
+    PaddingMethod,
+)
 
 from kmipkit_agility import (
     NOT_VERIFIED,
@@ -125,7 +131,7 @@ def data(client: Client, guard: Guard, name: str, mine: list[str | Id]) -> None:
     if moved is not None:
         # Here a program stores all of `moved`, and only then drops `kept`.
         read = client.decrypt(
-            moved.unique_identifier,
+            Id.reference(moved.unique_identifier) if moved.reference else moved.unique_identifier,
             moved.data,
             cryptographic_parameters=gcm,
             iv_counter_nonce=moved.iv_counter_nonce,
@@ -143,7 +149,16 @@ def shown(checks: tuple[SignatureCheck, SignatureCheck]) -> str:
 def signatures(client: Client, guard: Guard, rsa: str, ed25519: str) -> None:
     # [sign]
     contract = b"contract 1"
-    keys = (SignWith("archive-rsa", rsa), SignWith("archive-ed25519", ed25519))
+    # An RSA key has to be told how it signs; Ed25519 has one way.
+    pss = CryptographicParameters(
+        cryptographic_algorithm=CryptographicAlgorithm.RSA,
+        padding_method=PaddingMethod.PSS,
+        hashing_algorithm=HashingAlgorithm.SHA_256,
+        salt_length=32,  # that of the digest
+        mask_generator=MaskGenerator.MGF1,
+        mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
+    ).to_item()
+    keys = (SignWith("archive-rsa", rsa, pss), SignWith("archive-ed25519", ed25519))
     signed = guard.sign_dual(client, keys, contract)
     # It returns only if both are good.
     checks = guard.verify_dual(client, contract, signed)

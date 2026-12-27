@@ -42,18 +42,18 @@ encrypts on its own, so it asks the server once for each block and not once
 for each message. When the limit is spent, it needs another key.
 
 ```java
-static String createLimitedKey(Client client) {
+static Id createLimitedKey(Client client) {
     return client.createAesKey(256)
         .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
         .attribute(Item.structure(Tag.USAGE_LIMITS,
             Item.longInteger(Tag.USAGE_LIMITS_TOTAL, 10_000),
             Item.enumeration(Tag.USAGE_LIMITS_UNIT, UsageLimitsUnit.OBJECT)))
         .attribute(Item.dateTime(Tag.ACTIVATION_DATE, System.currentTimeMillis() / 1000))
-        .send().uniqueIdentifier().text();
+        .send().uniqueIdentifier();
 }
 
 /** How many more messages the key may encrypt: a block, or 0 if it is spent. */
-static long reserveBlock(Client client, String key) {
+static long reserveBlock(Client client, Id key) {
     final long block = 1000;
     try {
         client.getUsageAllocation(new GetUsageAllocationRequest()

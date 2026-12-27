@@ -35,9 +35,10 @@ Puts the keys of an application in a group and lists its members. A key is
 in a group when it has a *Group Link* to it.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import { Attributes, Item, ObjectType, Tag } from 'kmipkit';
 
-async function groupKeys(groupName: string, keys: string[]): Promise<string> {
+async function groupKeys(groupName: string, keys: Identifier[]): Promise<string> {
   const created = await client.createGroup({
     attributes: new Attributes().addName(groupName),
   });
@@ -48,17 +49,16 @@ async function groupKeys(groupName: string, keys: string[]): Promise<string> {
   return group;
 }
 
-async function members(group: string): Promise<string[]> {
+async function members(group: string): Promise<readonly Identifier[]> {
   const wanted = new Attributes()
     .addEnumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)
     .addItem(Item.reference(Tag.GROUP_LINK, group));
-  const found = (await client.locate({ attributes: wanted })).uniqueIdentifiers ?? [];
-  return found.map((identifier) => String(identifier));
+  return (await client.locate({ attributes: wanted })).uniqueIdentifiers ?? [];
 }
 
 const payments = await groupKeys('payments', [key, wrappingKey]);
 for (const identifier of await members(payments)) {
-  console.log(identifier);
+  console.log(String(identifier));
 }
 ```
 

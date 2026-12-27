@@ -32,12 +32,12 @@ static kmip_item *pss(void)
 }
 
 /* Whether `signature` is the signature of `data`, as the server says. */
-static kmip_status verify(kmip_client *client, const char *public_key,
+static kmip_status verify(kmip_client *client, kmip_id public_key,
                           const kmip_item *parameters, const char *data, kmip_bytes signature,
                           bool *valid, kmip_error **error)
 {
     kmip_signature_verify_request request = KMIP_SIGNATURE_VERIFY_REQUEST_INIT;
-    request.unique_identifier.text = public_key;
+    request.unique_identifier = public_key;
     request.cryptographic_parameters = parameters;
     request.data.data = (const uint8_t *)data;
     request.data.len = strlen(data);
@@ -51,7 +51,7 @@ static kmip_status verify(kmip_client *client, const char *public_key,
     return status;
 }
 
-static kmip_status example(kmip_client *client, const char *private_key, const char *public_key,
+static kmip_status example(kmip_client *client, kmip_id private_key, kmip_id public_key,
                            kmip_error **error)
 {
     kmip_status status = common_activate(client, private_key, error);
@@ -66,7 +66,7 @@ static kmip_status example(kmip_client *client, const char *private_key, const c
     const char document[] = "pay 100 to Ana";
 
     kmip_sign_request sign = KMIP_SIGN_REQUEST_INIT;
-    sign.unique_identifier.text = private_key;
+    sign.unique_identifier = private_key;
     sign.cryptographic_parameters = parameters;
     sign.data.data = (const uint8_t *)document;
     sign.data.len = strlen(document);
@@ -141,8 +141,8 @@ static kmip_status with_key_pair(kmip_client *client, kmip_error **error)
         return status;
     }
     /* The identifiers live in the response: it is freed after their last use. */
-    const char *private_key = pair.private_key_unique_identifier.text;
-    const char *public_key = pair.public_key_unique_identifier.text;
+    kmip_id private_key = pair.private_key_unique_identifier;
+    kmip_id public_key = pair.public_key_unique_identifier;
 
     status = example(client, private_key, public_key, error);
     common_retire(client, private_key);

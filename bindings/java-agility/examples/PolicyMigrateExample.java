@@ -19,6 +19,9 @@ import io.github.kmipkit.agility.SignatureCheck;
 import io.github.kmipkit.agility.VerifyOptions;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
+import io.github.kmipkit.spec.HashingAlgorithm;
+import io.github.kmipkit.spec.MaskGenerator;
+import io.github.kmipkit.spec.PaddingMethod;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -130,7 +133,7 @@ public final class PolicyMigrateExample {
         if (moved != null) {
             // Here a program stores all of `moved`, and only then drops `kept`.
             byte[] read = client.send(new DecryptRequest()
-                .uniqueIdentifier(moved.uniqueIdentifier())
+                .uniqueIdentifier(moved.id())
                 .data(moved.data())
                 .cryptographicParameters(gcm)
                 .ivCounterNonce(moved.ivCounterNonce())
@@ -148,7 +151,17 @@ public final class PolicyMigrateExample {
     private static void signatures(Client client, Guard guard, String rsa, String ed25519) {
         // [sign]
         byte[] contract = bytes("contract 1");
-        List<SignWith> keys = List.of(new SignWith("archive-rsa", rsa), new SignWith("archive-ed25519", ed25519));
+        // An RSA key has to be told how it signs; Ed25519 has one way.
+        Item pss = new CryptographicParameters()
+            .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
+            .paddingMethod(PaddingMethod.PSS)
+            .hashingAlgorithm(HashingAlgorithm.SHA_256)
+            .saltLength(32) // that of the digest
+            .maskGenerator(MaskGenerator.MGF1)
+            .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
+            .item();
+        List<SignWith> keys = List.of(
+            new SignWith("archive-rsa", rsa, pss), new SignWith("archive-ed25519", ed25519));
         List<KeySignature> signed = guard.signDual(client, keys, contract);
         // It returns only if both are good.
         List<SignatureCheck> checks = guard.verifyDual(client, contract, signed);
@@ -161,7 +174,7 @@ public final class PolicyMigrateExample {
         byte[] wrong = first.signature().clone();
         wrong[0] ^= 1;
         List<KeySignature> altered = List.of(
-            new KeySignature(first.publicKey(), wrong, first.cryptographicParameters()), signed.get(1));
+            new KeySignature(first.id(), wrong, first.cryptographicParameters()), signed.get(1));
         try {
             guard.verifyDual(client, contract, altered);
         } catch (AgilityException why) {

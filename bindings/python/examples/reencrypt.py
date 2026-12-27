@@ -18,11 +18,11 @@ import sys
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Client, CryptographicParameters, DataSource
+from kmipkit import Client, CryptographicParameters, DataSource, Id
 from kmipkit.constants import BlockCipherMode, CryptographicUsageMask, Data
 
 
-def new_key(client: Client, what: str) -> str:
+def new_key(client: Client, what: str) -> str | Id:
     """An active AES key that encrypts and decrypts."""
     usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
     key = create_aes_key(client, unique_name(what), usage)
@@ -45,7 +45,7 @@ def example(client: Client) -> None:
         retire(client, new)
 
 
-def reencrypt(client: Client, old: str, new: str) -> None:
+def reencrypt(client: Client, old: str | Id, new: str | Id) -> None:
     # 1. Data encrypted some time ago with the old key: what a program has
     #    stored.
     plaintext = b"the payroll of December"

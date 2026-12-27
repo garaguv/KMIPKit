@@ -20,16 +20,15 @@ struct answer {
     kmip_status status;
     /* Copies: what a completion function is given lives only during it. */
     kmip_error *error;
-    char *id;
+    kmip_id id;
 };
 
-static void arrived(struct answer *answer, kmip_status status, const char *id,
-                    const kmip_error *error)
+static void arrived(struct answer *answer, kmip_status status, kmip_id id, const kmip_error *error)
 {
     pthread_mutex_lock(&answer->lock);
     answer->arrived = true;
     answer->status = status;
-    answer->id = id != NULL ? common_copy(id) : NULL;
+    answer->id = id.text != NULL ? common_copy_id(id) : id;
     answer->error = error != NULL ? kmip_error_clone(error) : NULL;
     pthread_cond_signal(&answer->changed);
     pthread_mutex_unlock(&answer->lock);
@@ -38,19 +37,21 @@ static void arrived(struct answer *answer, kmip_status status, const char *id,
 static void on_created(void *user, kmip_status status, const void *response, const kmip_error *error)
 {
     const kmip_create_response *created = response;
-    arrived(user, status, status == KMIP_STATUS_OK ? created->unique_identifier.text : NULL, error);
+    arrived(user, status, status == KMIP_STATUS_OK ? created->unique_identifier : (kmip_id){0},
+            error);
 }
 
 static void on_retired(void *user, kmip_status status, const void *response, const kmip_error *error)
 {
     (void)response;
-    arrived(user, status, NULL, error);
+    arrived(user, status, (kmip_id){0}, error);
 }
 
 /* Waits for the answer to what was sent, if `sent` says it was: the
  * identifier of the object made, if one was, and the error, are the
  * caller's to free. */
-static kmip_status wait_for(struct answer *answer, kmip_status sent, char **id, kmip_error **error)
+static kmip_status wait_for(struct answer *answer, kmip_status sent, kmip_id *id,
+                            kmip_error **error)
 {
     if (sent != KMIP_STATUS_OK) {
         return sent; /* the completion function is never called */
@@ -113,13 +114,13 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
     /* [async] */
     char name[96];
     common_unique_name(name, sizeof name, "async-dek");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = create_by_recipe(pool, guard, "payments-dek", name, answer, error);
     status = wait_for(answer, status, &key, error);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
-    printf("made %s as the recipe payments-dek says\n", key);
+    printf("made %s as the recipe payments-dek says\n", key.text);
 
     /* Another request, on any connection of the pool: the same policy
      * refuses a DES key, and nothing is sent. */
@@ -130,7 +131,7 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
     if (status == KMIP_STATUS_OK) {
         status = kmip_async_create(pool, &legacy, on_created, answer, error);
     }
-    char *made = NULL;
+    kmip_id made = {0};
     status = wait_for(answer, status, &made, error);
     if (status == KMIP_STATUS_REFUSED) {
         printf("refused: %s\n", kmip_error_message(*error));
@@ -138,7 +139,7 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
         *error = NULL;
         status = KMIP_STATUS_OK;
     } else if (status == KMIP_STATUS_OK) {
-        fprintf(stderr, "the policy did not refuse %s\n", made);
+        fprintf(stderr, "the policy did not refuse %s\n", made.text);
         status = KMIP_STATUS_INTERNAL;
     }
     /* [/async] */
@@ -146,20 +147,19 @@ static kmip_status example(const kmip_async_pool *pool, const kmip_agility_guard
 
     /* Both are removed, whatever happened. */
     kmip_item *reason = common_revocation_reason(NULL);
-    char *const left[] = {key, made};
+    const kmip_id left[] = {key, made};
     for (size_t index = 0; index < 2; index++) {
-        if (left[index] != NULL) {
-            char *none = NULL;
+        if (left[index].text != NULL) {
+            kmip_id none = {0};
             kmip_error *failure = NULL;
             kmip_status retired =
-                kmip_async_retire(pool, &(kmip_id){.text = left[index]}, reason, 0, on_retired,
-                                  answer, &failure);
+                kmip_async_retire(pool, &left[index], reason, 0, on_retired, answer, &failure);
             retired = wait_for(answer, retired, &none, &failure);
             if (retired != KMIP_STATUS_OK) {
                 common_print_error(retired, failure);
                 kmip_error_free(failure);
             }
-            free(left[index]);
+            common_free_id(left[index]);
         }
     }
     kmip_item_free(reason);

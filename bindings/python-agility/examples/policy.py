@@ -28,7 +28,7 @@ def example(client: Client, guard: Guard) -> int:
         # 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
         made = client.send(symmetric_key(CryptographicAlgorithm.DES, 64)).unique_identifier
         print("the policy did not refuse a DES key", file=sys.stderr)
-        retire(client, str(made))
+        retire(client, made)
         return 1
     except Refused as refused:
         print(f"refused, as the policy says: {refused.message}")

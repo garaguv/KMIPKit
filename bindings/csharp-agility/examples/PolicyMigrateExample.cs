@@ -120,7 +120,7 @@ internal static class PolicyMigrateExample
             // Here a program stores all of `moved`, and only then drops `kept`.
             byte[]? read = client.Send(new DecryptRequest
             {
-                UniqueIdentifier = moved.UniqueIdentifier,
+                UniqueIdentifier = moved.Id,
                 Data = moved.Data,
                 CryptographicParameters = gcm,
                 IvCounterNonce = moved.IvCounterNonce,
@@ -138,7 +138,16 @@ internal static class PolicyMigrateExample
     {
         // [sign]
         byte[] contract = "contract 1"u8.ToArray();
-        SignWith[] keys = [new("archive-rsa", rsa), new("archive-ed25519", ed25519)];
+        // An RSA key has to be told how it signs; Ed25519 has one way.
+        Item pss = new CryptographicParameters()
+            .WithCryptographicAlgorithm(CryptographicAlgorithm.Rsa)
+            .WithPaddingMethod(PaddingMethod.Pss)
+            .WithHashingAlgorithm(HashingAlgorithm.Sha256)
+            .WithSaltLength(32) // that of the digest
+            .WithMaskGenerator(MaskGenerator.Mgf1)
+            .WithMaskGeneratorHashingAlgorithm(HashingAlgorithm.Sha256)
+            .ToItem();
+        SignWith[] keys = [new("archive-rsa", rsa, pss), new("archive-ed25519", ed25519)];
         IReadOnlyList<KeySignature> signed = guard.SignDual(client, keys, contract);
         // It returns only if both are good.
         IReadOnlyList<SignatureCheck> checks = guard.VerifyDual(client, contract, signed);

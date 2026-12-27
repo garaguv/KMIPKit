@@ -10,6 +10,11 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- The snippet that encrypts in C takes the whole `kmip_id` of the key, and not its text: a server
+  of KMIP 3.0 may name it by a *Reference*, and take nothing else back.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

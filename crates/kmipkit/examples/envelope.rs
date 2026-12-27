@@ -29,11 +29,10 @@ use kmipkit::{Client, Error, ErrorKind};
 fn main() -> ExitCode {
     common::run(|client| {
         let key = kms_key(client, "envelope")?;
-        let result =
-            example(client, &key.to_string()).and_then(|()| many_values(client, &key.to_string()));
+        let result = example(client, &key).and_then(|()| many_values(client, &key));
         let result = result.and_then(|()| {
             let new = kms_key(client, "envelope-new")?;
-            let rotated = rotate_files(client, &key.to_string(), &new.to_string());
+            let rotated = rotate_files(client, &key, &new);
             common::retire(client, &new);
             rotated
         });
@@ -56,7 +55,7 @@ fn kms_key(client: &mut Client, what: &str) -> Result<Identifier, Error> {
 /// A program that seals many values: they share a data key for up to 1000
 /// values, 16 MiB or 5 minutes, and the keys it opened are kept as long. What
 /// that costs in safety is in docs/envelope.md.
-fn many_values(client: &mut Client, key: &str) -> Result<(), Error> {
+fn many_values(client: &mut Client, key: &Identifier) -> Result<(), Error> {
     let minutes = Duration::from_secs(300);
     let envelope = Envelope::new(key)
         .reuse_data_key(1000, minutes)
@@ -86,7 +85,7 @@ fn many_values(client: &mut Client, key: &str) -> Result<(), Error> {
 
 /// After a rotation of the KMS key: sealed files move from the `old` key to
 /// the `new` one, in place. Only the data keys are encrypted again.
-fn rotate_files(client: &mut Client, old: &str, new: &str) -> Result<(), Error> {
+fn rotate_files(client: &mut Client, old: &Identifier, new: &Identifier) -> Result<(), Error> {
     let folder = std::env::temp_dir().join(common::unique_name("envelope-files"));
     fs::create_dir_all(&folder).expect("a temporary folder");
     let mut files = Vec::new();
@@ -115,7 +114,7 @@ fn rotate_files(client: &mut Client, old: &str, new: &str) -> Result<(), Error> 
     Ok(())
 }
 
-fn example(client: &mut Client, key: &str) -> Result<(), Error> {
+fn example(client: &mut Client, key: &Identifier) -> Result<(), Error> {
     let envelope = Envelope::new(key);
     let iban = b"ES91 2100 0418 4502 0005 1332";
     let context = b"table=users;column=iban";
@@ -124,7 +123,7 @@ fn example(client: &mut Client, key: &str) -> Result<(), Error> {
     let sealed = envelope.seal(client, iban, context)?;
     // What the sealed data says of itself, without the KMS.
     let info = envelope::info(&sealed)?;
-    let named = if info.key == key {
+    let named = if info.key == key.to_string() {
         "created here"
     } else {
         &info.key

@@ -77,7 +77,7 @@ await inFolder('central', async (folder) => {
 
     try {
       const made = await client.send(symmetricKey(CryptographicAlgorithm.CHACHA20, 256));
-      await retire(client, String(made.uniqueIdentifier));
+      await retire(client, made.uniqueIdentifier);
       throw new Error('the new version did not refuse ChaCha20');
     } catch (error) {
       if (!(error instanceof Refused)) throw error;

@@ -51,7 +51,7 @@ Go has no overloading, and the methods named after the operations
   *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the
   reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](../shortcuts.md#retiring-an-object)).
   `Client`, `Pool` and `AsyncPool` have it:
-  `client.Retire(ctx, kmipkit.TextID(key), reason.Item())`, with
+  `client.Retire(ctx, key, reason.Item())`, with
   `kmipkit.WithState(state)`, a `RetireOption`, for a state the program
   knows. `AsyncPool.Retire` waits for the answer as the pool's other
   methods do; the pool sends the requests one after the other on one of

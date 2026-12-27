@@ -544,7 +544,7 @@ try {
 if (moved) {
     // Here a program stores all of `moved`, and only then drops `kept`.
     DecryptRequest decrypt{};
-    decrypt.unique_identifier = Id::of(moved->unique_identifier);
+    decrypt.unique_identifier = moved->id();
     decrypt.data = OperationData::of(moved->data);
     decrypt.cryptographic_parameters = gcm;
     decrypt.iv_counter_nonce = moved->iv_counter_nonce;
@@ -561,8 +561,17 @@ Two signatures, and whether both are good:
 <!-- cpp-example: bindings/cpp-agility/examples/policy_migrate.cpp#sign -->
 ```cpp
 const std::vector<std::uint8_t> contract{'c', 'o', 'n', 't', 'r', 'a', 'c', 't', ' ', '1'};
+// An RSA key has to be told how it signs; Ed25519 has one way.
+CryptographicParameters pss{};
+pss.cryptographic_algorithm = spec::CryptographicAlgorithm::RSA;
+pss.padding_method = spec::PaddingMethod::PSS;
+pss.hashing_algorithm = spec::HashingAlgorithm::SHA256;
+pss.salt_length = 32; // that of the digest
+pss.mask_generator = spec::MaskGenerator::MGF1;
+pss.mask_generator_hashing_algorithm = spec::HashingAlgorithm::SHA256;
 const std::array<agility::SignWith, 2> keys{
-    agility::SignWith{.recipe = "archive-rsa", .name = rsa},
+    agility::SignWith{
+        .recipe = "archive-rsa", .name = rsa, .cryptographic_parameters = pss.to_item()},
     agility::SignWith{.recipe = "archive-ed25519", .name = ed25519},
 };
 const auto signed_by_both = guard.sign_dual(client, keys, contract);
@@ -780,8 +789,8 @@ static std::future<CreateResponse> create_key_async(
 ```cpp
 auto creating = create_key_async(pool, guard, "payments-dek", examples::unique_name("async-dek"));
 // The thread is free until the answer is asked for.
-const std::string key = creating.get().unique_identifier.text;
-std::cout << "made " << examples::escaped(key) << " as the recipe payments-dek says\n";
+const Id key = creating.get().unique_identifier;
+std::cout << "made " << examples::escaped(key.text) << " as the recipe payments-dek says\n";
 int outcome = 1;
 try {
     // Another request, on any connection of the pool: the same policy refuses a DES key, and

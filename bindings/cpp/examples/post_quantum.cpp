@@ -26,7 +26,7 @@ std::vector<std::uint8_t> bytes(std::string_view text) {
 /// What was made, to remove it at the end whatever happens.
 struct Made {
     Client& client;
-    std::vector<std::string> ids{};
+    std::vector<Id> ids{};
 
     explicit Made(Client& owner) : client(owner) {}
     Made(const Made&) = delete;
@@ -36,21 +36,21 @@ struct Made {
             try {
                 client.retire(*id, examples::revocation_reason());
             } catch (const std::exception& error) {
-                std::cerr << "could not destroy " << examples::escaped(*id) << ": "
+                std::cerr << "could not destroy " << examples::escaped(id->text) << ": "
                           << examples::escaped(error.what()) << '\n';
             }
         }
     }
-    std::string keep(const Id& id) {
-        ids.push_back(id.text);
-        return id.text;
+    Id keep(const Id& id) {
+        ids.push_back(id);
+        return id;
     }
 };
 
 /// A new key pair, Active: its private key and its public key. The algorithm says the parameter
 /// set, which fixes the sizes: there is no Cryptographic Length to give, so the request is written
 /// with its fields, and not with client.create_key_pair(algorithm, length).
-std::pair<std::string, std::string> active_pair(
+std::pair<Id, Id> active_pair(
     Client& client, Made& made, spec::CryptographicAlgorithm algorithm, Mask private_usage, Mask public_usage) {
     CreateKeyPairRequest request{};
     request.common_attributes = Attributes{}.cryptographic_algorithm(algorithm);
@@ -82,10 +82,10 @@ void signatures(Client& client, Made& made) {
 
 /// An AES-256 key derived from a shared secret: the HMAC-SHA-256 of the Derivation Data with the
 /// secret as its key. The same secret and the same data give the same key on both sides.
-std::string aes_key(Client& client, Made& made, const std::string& secret) {
+Id aes_key(Client& client, Made& made, const Id& secret) {
     DeriveKeyRequest request{};
     request.object_type = spec::ObjectType::SymmetricKey;
-    request.unique_identifiers = {Id::of(secret)};
+    request.unique_identifiers = {secret};
     request.derivation_method = spec::DerivationMethod::HMAC;
     CryptographicParameters sha256{};
     sha256.hashing_algorithm = spec::HashingAlgorithm::SHA256;
@@ -114,7 +114,7 @@ void key_agreement(Client& client, Made& made) {
         Attributes{}.usage(Mask::DeriveKey).activation_date(std::chrono::system_clock::now());
 
     EncapsulateRequest encapsulate{};
-    encapsulate.unique_identifier = Id::of(public_key);
+    encapsulate.unique_identifier = public_key;
     encapsulate.cryptographic_parameters = Structures::cryptographic_parameters(kem);
     encapsulate.attributes = attributes;
     const auto sent = client.encapsulate(encapsulate);
@@ -123,7 +123,7 @@ void key_agreement(Client& client, Made& made) {
 
     // Only sent.data travels from one to the other.
     DecapsulateRequest decapsulate{};
-    decapsulate.unique_identifier = Id::of(private_key);
+    decapsulate.unique_identifier = private_key;
     decapsulate.cryptographic_parameters = Structures::cryptographic_parameters(kem);
     decapsulate.data = sent.data;
     decapsulate.attributes = attributes;

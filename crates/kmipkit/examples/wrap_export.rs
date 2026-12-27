@@ -13,7 +13,7 @@ mod common;
 use std::process::ExitCode;
 
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::{KeyInformation, KeyValue};
 use kmipkit::protocol::operations::KeyWrappingSpecification;
 use kmipkit::spec::{
@@ -28,6 +28,7 @@ fn main() -> ExitCode {
             .create_aes_key(256)
             .name(common::unique_name("wrapping"))
             .usage(CryptographicUsageMask::WRAP_KEY | CryptographicUsageMask::UNWRAP_KEY)
+            .attribute(Attribute::CryptographicParameters(key_wrap()))
             .send()?
             .unique_identifier;
         // The key to take out.
@@ -45,6 +46,17 @@ fn main() -> ExitCode {
     })
 }
 
+/// AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server
+/// wraps only as the *Cryptographic Parameters* of the wrapping key say (KMIP
+/// 2.1, *Key Wrapping Specification*), so the key is made with them.
+fn key_wrap() -> CryptographicParameters {
+    CryptographicParameters {
+        cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
+        block_cipher_mode: Some(BlockCipherMode::NISTKeyWrap.into()),
+        ..CryptographicParameters::default()
+    }
+}
+
 fn example(
     client: &mut Client,
     wrapping_key: &Identifier,
@@ -53,17 +65,12 @@ fn example(
     client.activate(wrapping_key).send()?;
     client.activate(data_key).send()?;
 
-    // How to wrap: encrypt the key bytes with the wrapping key, using AES
-    // Key Wrap (RFC 3394), the algorithm made for this.
+    // How to wrap: encrypt the key bytes with the wrapping key.
     let specification = KeyWrappingSpecification {
         wrapping_method: WrappingMethod::Encrypt.into(),
         encryption_key_information: Some(KeyInformation {
             unique_identifier: wrapping_key.clone(),
-            cryptographic_parameters: Some(CryptographicParameters {
-                cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
-                block_cipher_mode: Some(BlockCipherMode::NISTKeyWrap.into()),
-                ..CryptographicParameters::default()
-            }),
+            cryptographic_parameters: Some(key_wrap()),
         }),
         mac_signature_key_information: None,
         attribute_names: Vec::new(),

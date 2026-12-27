@@ -102,6 +102,10 @@ provides static factories:
 | `Id.Reference(text)` | A KMIP 3.0 Reference (`IdKind.Reference`). | 3.0 |
 | `Id.Name(text)` | A KMIP 3.0 Name Reference (`IdKind.Name`). | 3.0 |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Id` of the response, and not its `Text`; if
+you store the text, store its `Kind` with it.
+
 An identifier that is missing (`null`) is refused by the shortcuts: it is never
 taken for the placeholder, which is said with `Id.Placeholder()`. An empty text
 (`""`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before

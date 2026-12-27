@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CryptographicParameters;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -25,24 +26,31 @@ public final class WrapExport {
     private WrapExport() {}
 
     /**
-     * How to wrap: encrypt the key bytes with the wrapping key, using AES Key
-     * Wrap (RFC 3394), the algorithm made for this.
+     * AES Key Wrap (RFC 3394), the algorithm made for wrapping keys. A server
+     * wraps only as the <em>Cryptographic Parameters</em> of the wrapping key
+     * say (KMIP 2.1, <em>Key Wrapping Specification</em>), so the key is made
+     * with them.
      */
-    static Item specification(String wrappingKey) {
+    static CryptographicParameters keyWrap() {
+        return new CryptographicParameters()
+            .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
+            .cryptographicAlgorithm(CryptographicAlgorithm.AES);
+    }
+
+    /** How to wrap: encrypt the key bytes with the wrapping key. */
+    static Item specification(Id wrappingKey) {
         return new KeyWrappingSpecification()
             .wrappingMethod(WrappingMethod.ENCRYPT)
             .encryptionKeyInformation(new KeyInformation()
                 .uniqueIdentifier(wrappingKey)
-                .cryptographicParameters(new CryptographicParameters()
-                    .blockCipherMode(BlockCipherMode.NISTKEYWRAP)
-                    .cryptographicAlgorithm(CryptographicAlgorithm.AES)))
+                .cryptographicParameters(keyWrap()))
             // Wrap the key bytes alone, not a TTLV structure around them: what
             // any other implementation of RFC 3394 unwraps.
             .encodingOption(EncodingOption.NO_ENCODING)
             .item();
     }
 
-    static void example(Client client, String wrappingKey, String dataKey) {
+    static void example(Client client, Id wrappingKey, Id dataKey) {
         client.activate(wrappingKey).send();
         client.activate(dataKey).send();
 
@@ -69,12 +77,15 @@ public final class WrapExport {
     }
 
     static void withKeys(Client client) {
-        String wrappingKey = null;
-        String dataKey = null;
+        Id wrappingKey = null;
+        Id dataKey = null;
         try {
             // The wrapping key: it may wrap and unwrap other keys, nothing else.
-            wrappingKey = Common.createAesKey(client, Common.uniqueName("wrapping"),
-                CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY);
+            wrappingKey = client.createAesKey(256)
+                .name(Common.uniqueName("wrapping"))
+                .usage(CryptographicUsageMask.WRAP_KEY | CryptographicUsageMask.UNWRAP_KEY)
+                .attribute(keyWrap().item())
+                .send().uniqueIdentifier();
             // The key to take out.
             dataKey = Common.createAesKey(client, Common.uniqueName("data"),
                 CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);

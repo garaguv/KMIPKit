@@ -41,11 +41,11 @@ it. The second method goes from an old key to the one that replaced it, with
 the link the server leaves.
 
 ```java
-static String prepareNext(Client client, String key) {
+static Id prepareNext(Client client, Id key) {
     return client.reKey(new ReKeyRequest()
         .uniqueIdentifier(key)
         .offset((int) Duration.ofDays(1).toSeconds()))
-        .uniqueIdentifier().text();
+        .uniqueIdentifier();
 }
 
 /** The key that replaced this one, or empty if it is the last. */

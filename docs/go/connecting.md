@@ -520,7 +520,7 @@ func use(ctx context.Context, client *kmipkit.Client) error {
 	// the attributes of the answer it cannot read, instead of failing
 	// (UnreadableAttributesKeep), whatever the server's profile says.
 	var got kmipkit.GetResponse
-	err = client.SendWith(ctx, kmipkit.NewGetRequest(kmipkit.TextID(key), kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw)),
+	err = client.SendWith(ctx, kmipkit.NewGetRequest(key, kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw)),
 		&got, &kmipkit.CallOptions{UnreadableAttributes: kmipkit.UnreadableAttributesKeep})
 	if err != nil {
 		return err

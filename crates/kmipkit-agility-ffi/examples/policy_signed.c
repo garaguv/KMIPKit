@@ -65,7 +65,7 @@ static kmip_status short_key(kmip_client *client, kmip_error **error)
         status = kmip_create(client, &request, &created, error);
     }
     if (status == KMIP_STATUS_OK) {
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
     }
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
@@ -116,7 +116,7 @@ static int run(const char *folder, const char *path, const char *first,
         status = kmip_agility_create_key(client, guard, "payments-dek", name, &key, &problem, &error);
         if (status == KMIP_STATUS_OK) {
             printf("made %s as the signed recipe says\n", key.unique_identifier.text);
-            common_retire(client, key.unique_identifier.text);
+            common_retire(client, key.unique_identifier);
         }
         kmip_agility_created_free(&key);
     }

@@ -18,7 +18,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurvePrivateKey
 
-from kmipkit import Attributes, Client, CryptographicDomainParameters, Pool
+from kmipkit import Attributes, Client, CryptographicDomainParameters, Id, Pool
 from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve
 from kmipkit.cryptography import private_key
 
@@ -57,7 +57,7 @@ def certify(web: EllipticCurvePrivateKey, authority: EllipticCurvePrivateKey) ->
 
 
 def example(client: Client) -> None:
-    made: list[str] = []
+    made: list[str | Id] = []
     try:
         with Pool(options(), 2) as pool:
             keys = []
@@ -70,8 +70,8 @@ def example(client: Client) -> None:
                     common_attributes=Attributes(curve.to_item()),
                     usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
                 )
-                private = str(pair.private_key_unique_identifier)
-                public = str(pair.public_key_unique_identifier)
+                private = pair.private_key_unique_identifier
+                public = pair.public_key_unique_identifier
                 made += [private, public]
                 client.activate(private)
                 key = private_key(pool, private, public)

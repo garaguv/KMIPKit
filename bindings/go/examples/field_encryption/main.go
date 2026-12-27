@@ -93,7 +93,7 @@ func run(ctx context.Context) error {
 	if err := common.Activate(ctx, client, key); err != nil {
 		return err
 	}
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return err
 	}

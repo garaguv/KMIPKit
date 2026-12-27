@@ -1,6 +1,7 @@
 import io.github.kmipkit.Byok;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Cloud;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,11 +20,11 @@ import java.nio.file.Path;
 public final class ByokExample {
     private ByokExample() {}
 
-    private static void example(Client client, String key, Path file) {
+    private static void example(Client client, Id key, Path file) {
         try {
             byte[] wrappingKey = Files.readAllBytes(file);
 
-            byte[] wrapped = Byok.wrap(client, key, Cloud.AWS, wrappingKey);
+            byte[] wrapped = Byok.wrap(client, key, Cloud.AWS, wrappingKey, null);
 
             Files.write(file.resolveSibling("EncryptedKeyMaterial.bin"), wrapped);
             System.out.println("wrote " + wrapped.length + " bytes for AWS KMS");
@@ -41,7 +42,7 @@ public final class ByokExample {
         }
         System.exit(Common.run(client -> {
             // The key to take to the cloud; yours is there already.
-            String key = Common.createAesKey(client, Common.uniqueName("byok"),
+            Id key = Common.createAesKey(client, Common.uniqueName("byok"),
                 CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
             try {
                 example(client, key, Path.of(file));

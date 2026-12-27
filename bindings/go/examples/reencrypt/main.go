@@ -32,11 +32,11 @@ var (
 	}.Item()
 )
 
-func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey string) error {
+func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID) error {
 	// 1. Data encrypted some time ago with the old key: what a program has
 	//    stored.
 	plaintext := []byte("the payroll of December")
-	stored, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(oldKey), plaintext, kmipkit.WithParameters(gcm)))
+	stored, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(oldKey, plaintext, kmipkit.WithParameters(gcm)))
 	if err != nil {
 		return err
 	}
@@ -50,13 +50,13 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(oldKey), stored.Data, kmipkit.WithParameters(gcm),
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
 	if err != nil {
 		return err
 	}
 	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
-		UniqueIdentifier:        kmipkit.TextID(newKey),
+		UniqueIdentifier:        newKey,
 		CryptographicParameters: gcm,
 		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt),
 	}, &encrypted)
@@ -85,7 +85,7 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 
 	// 3. The new ciphertext opens with the new key; the old key can now be
 	//    retired.
-	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(newKey), encrypted.Data, kmipkit.WithParameters(gcm),
+	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(newKey, encrypted.Data, kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(encrypted.IVCounterNonce), kmipkit.WithTag(encrypted.AuthenticatedEncryptionTag)))
 	if err != nil {
 		return err
@@ -99,15 +99,15 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 }
 
 // newKey is an active AES key that encrypts and decrypts.
-func newKey(ctx context.Context, client *kmipkit.Client, what string) (string, error) {
+func newKey(ctx context.Context, client *kmipkit.Client, what string) (kmipkit.ID, error) {
 	key, err := common.CreateAESKey(ctx, client, common.UniqueName(what),
 		kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	if err := common.Activate(ctx, client, key); err != nil {
 		common.Retire(ctx, client, key)
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	return key, nil
 }

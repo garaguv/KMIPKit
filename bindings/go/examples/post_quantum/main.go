@@ -47,8 +47,8 @@ func (p *party) activePair(ctx context.Context, algorithm kmipkit.CryptographicA
 	}
 	privateKey, publicKey = pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
 	p.made = append(p.made, privateKey, publicKey)
-	if err = common.Activate(ctx, p.client, privateKey.Text); err == nil {
-		err = common.Activate(ctx, p.client, publicKey.Text)
+	if err = common.Activate(ctx, p.client, privateKey); err == nil {
+		err = common.Activate(ctx, p.client, publicKey)
 	}
 	return privateKey, publicKey, err
 }
@@ -176,7 +176,7 @@ func main() {
 		p := &party{client: client}
 		defer func() {
 			for i := len(p.made) - 1; i >= 0; i-- {
-				common.Retire(ctx, client, p.made[i].Text)
+				common.Retire(ctx, client, p.made[i])
 			}
 		}()
 		if err := p.signatures(ctx); err != nil {

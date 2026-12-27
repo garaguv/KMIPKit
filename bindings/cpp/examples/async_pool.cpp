@@ -27,7 +27,7 @@ constexpr int kTasks = 8;
 constexpr std::size_t kConnections = 3;
 constexpr int kMessages = 10;
 
-void encrypt_all(AsyncPool& pool, const std::string& key) {
+void encrypt_all(AsyncPool& pool, const Id& key) {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
     parameters.tag_length = 16; // in bytes: GCM needs it
@@ -73,12 +73,12 @@ void example() {
     auto pool = AsyncPool::open(options, kConnections);
 
     // The methods of the pool are those of the client; `get` waits for the answer.
-    const std::string key = pool.create_aes_key(256)
+    const Id key = pool.create_aes_key(256)
                                 .name(examples::unique_name("async"))
                                 .usage(Mask::Encrypt | Mask::Decrypt)
                                 .send()
                                 .get()
-                                .unique_identifier.text;
+                                .unique_identifier;
     try {
         (void)pool.activate(key).send().get();
         encrypt_all(pool, key);
