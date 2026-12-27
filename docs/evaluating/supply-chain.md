@@ -372,7 +372,7 @@ protection is a setting of each environment, not of a file
 |---|---|---|
 | `crates-io` | None: crates.io's trusted publishing. Only for the first publish of a new crate, `CARGO_REGISTRY_TOKEN` | [To be deleted](../releases.md#what-is-set-up) |
 | `pypi` | None: PyPI's trusted publishing | |
-| `npm` | None: npm's trusted publishing, [to be set up](../releases.md#what-is-set-up): 1.3.0 was published by hand | |
+| `npm` | None: npm's trusted publishing; 1.3.0 was published by hand | |
 | `maven-central` | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE` | Yes |
 | `nuget` | None: NuGet's trusted publishing | |
 | `marketplaces` | `VSCE_PAT`, `OVSX_PAT`, `JETBRAINS_MARKETPLACE_TOKEN` | No: nothing is published there |
