@@ -1024,6 +1024,7 @@ NAMES: dict[str, str] = {
     "kmip_ticket": "kmipkit.structures.Ticket",
     "kmip_ticket.ticket_type": "kmipkit.structures.Ticket.ticket_type",
     "kmip_ticket.ticket_value": "kmipkit.structures.Ticket.ticket_value",
+    "kmip_tls_details": "TlsDetails",
     "kmip_transparent_dh_private_key": "kmipkit.structures.TransparentDhPrivateKey",
     "kmip_transparent_dh_private_key.g": "kmipkit.structures.TransparentDhPrivateKey.g",
     "kmip_transparent_dh_private_key.j": "kmipkit.structures.TransparentDhPrivateKey.j",

@@ -2090,6 +2090,7 @@ kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.OnMessage()
 kmip_handler.on_message_extension	Handler.OnMessageExtension()
+kmip_handler.on_message_extensions	Handler.OnMessageExtension()
 kmip_handler.on_notify	Handler.OnNotify()
 kmip_handler.on_put	Handler.OnPut()
 kmip_handler.on_query	Handler.OnQuery()
@@ -2418,6 +2419,7 @@ kmip_register_response	RegisterResponse
 kmip_request_preview	Client.PreviewRequest()
 kmip_request_validate	Client.ValidateRequest()
 kmip_respond	Kmip.Respond()
+kmip_respond_with	Kmip.Respond()
 kmip_retire	Client.Retire()
 kmip_retry	Retry
 kmip_retry.also	Retry.Also

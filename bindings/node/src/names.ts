@@ -1016,6 +1016,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_ticket': 'types.ticket',
   'kmip_ticket.ticket_type': 'types.Ticket.ticketType',
   'kmip_ticket.ticket_value': 'types.Ticket.ticketValue',
+  'kmip_tls_details': 'TlsDetails',
   'kmip_transparent_dh_private_key': 'types.transparentDhPrivateKey',
   'kmip_transparent_dh_private_key.g': 'types.TransparentDhPrivateKey.g',
   'kmip_transparent_dh_private_key.j': 'types.TransparentDhPrivateKey.j',

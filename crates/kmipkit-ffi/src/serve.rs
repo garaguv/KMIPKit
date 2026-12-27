@@ -12,11 +12,11 @@ use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, Que
 use kmipkit::protocol::{self, Enumerated, Item};
 use kmipkit::s2c::{self, End, Handler, Refusal};
 use kmipkit::spec::{Enumeration, Operation, ResultReason, Tag};
+use kmipkit::transport::Responder;
 use kmipkit::transport::listener::{Closer, Connection, Incoming, Listener, ListenerConfig};
 use kmipkit::transport::tls::TlsVersion;
-use kmipkit::ttlv::Limits;
 
-use crate::client::{self, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
+use crate::client::{self, KMIP_NO_WAIT, KMIP_TLS_1_2, KMIP_TLS_1_3, kmip_client};
 use crate::convert::Context;
 use crate::generated::notify::kmip_notify_request;
 use crate::generated::put::kmip_put_request;
@@ -101,7 +101,9 @@ pub struct kmip_handler {
     /// understand it, which ignores it, or refuses the whole message if it
     /// is critical, as KMIP asks. Any other reason refuses the whole
     /// message: nothing of it is performed. Null: none is understood. Since
-    /// 1.4.0: an older library does not call it.
+    /// 1.4.0: an older library does not call it. It cannot see the others of
+    /// the request: `on_message_extensions` does, and this one is not called
+    /// if that one is there.
     pub on_message_extension: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -109,6 +111,33 @@ pub struct kmip_handler {
             *const kmip_item,
             u32,
             *mut *mut kmip_item,
+            *mut kmip_refusal,
+        ) -> u32,
+    >,
+    /// The *Message Extensions* of a request, all at once: called for each
+    /// request that has any, before any request of the message is performed.
+    /// It is given the operation of the request (`KMIP_OPERATION_*`), a
+    /// structure whose items are the extensions, in their order
+    /// (`kmip_item_count` and `kmip_item_at`, and
+    /// `kmip_message_extension_from_item` for each), the version of KMIP of the
+    /// message, and an empty structure for the *Message Extensions* to put in
+    /// the response, added with `kmip_item_add`. Both structures are the
+    /// library's.
+    ///
+    /// It returns 0 if it understood every one that is critical. It returns
+    /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
+    /// understands none: they are ignored if none is critical, and the whole
+    /// message is refused if one is, as KMIP asks. Any other reason refuses
+    /// the whole message: nothing of it is performed. Null:
+    /// `on_message_extension`, if it is there. From 1.5.0 on: an older library
+    /// does not call it.
+    pub on_message_extensions: Option<
+        unsafe extern "C" fn(
+            *mut c_void,
+            u32,
+            *const kmip_item,
+            u32,
+            *mut kmip_item,
             *mut kmip_refusal,
         ) -> u32,
     >,
@@ -209,11 +238,51 @@ impl Handler for Foreign {
         extensions: &[MessageExtension],
         version: Version,
     ) -> Result<Vec<MessageExtension>, Refusal> {
+        let unwritable =
+            |error: protocol::Error| Refusal::new(ResultReason::GeneralFailure, error.to_string());
+        if let Some(function) = self.handler.on_message_extensions {
+            let given = extensions
+                .iter()
+                .map(|extension| extension.encode(Tag::MessageExtension, version))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(unwritable)?;
+            let given = kmip_item::structure(Tag::BatchItem, given);
+            let mut answers = kmip_item::structure(Tag::BatchItem, Vec::new());
+            let mut refusal = kmip_refusal::default();
+            // SAFETY: the function the caller gave, with the user it gave.
+            let reason = unsafe {
+                function(
+                    self.handler.user,
+                    operation.value(),
+                    &given,
+                    client::version_number(version),
+                    &mut answers,
+                    &mut refusal,
+                )
+            };
+            if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none()
+            {
+                return s2c::default_message_extensions(extensions);
+            }
+            if reason == ResultReason::UnknownMessageExtension.value()
+                && !extensions
+                    .iter()
+                    .any(|extension| extension.criticality_indicator)
+            {
+                return Ok(Vec::new());
+            }
+            refused(reason, refusal)?;
+            return item::required(&answers)
+                .map_err(self::unwritable)?
+                .children()
+                .iter()
+                .map(|answer| MessageExtension::decode(answer, Tag::MessageExtension, version))
+                .collect::<Result<_, _>>()
+                .map_err(unwritable);
+        }
         let Some(function) = self.handler.on_message_extension else {
             return s2c::default_message_extensions(extensions);
         };
-        let unwritable =
-            |error: protocol::Error| Refusal::new(ResultReason::GeneralFailure, error.to_string());
         let mut answers = Vec::new();
         for extension in extensions {
             let item = extension
@@ -328,6 +397,38 @@ pub unsafe extern "C" fn kmip_respond(
     role: *mut u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
+    // SAFETY: the caller's promise, which is the same.
+    unsafe {
+        kmip_respond_with(
+            handler_pointer,
+            request,
+            std::ptr::null(),
+            0,
+            0,
+            reply,
+            role,
+            error,
+        )
+    }
+}
+
+/// `kmip_respond`, with a time and limits of the caller's own. `time_stamp` is
+/// the *Time Stamp* of the response, in seconds since 1970; null is the time
+/// of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
+/// the largest request and the deepest nesting read; 0 is the default, 16 MiB
+/// and 64 levels. A request over them is answered with an *Invalid Message*
+/// failure. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_respond_with(
+    handler_pointer: *const kmip_handler,
+    request: kmip_bytes,
+    time_stamp: *const i64,
+    max_message_size: usize,
+    max_depth: usize,
+    reply: *mut kmip_buffer,
+    role: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
     guard(error, || {
         let mut handler = handler(handler_pointer, Version::LATEST)?;
         // Erased when dropped, as `kmip_connection_serve` does: a Put
@@ -342,9 +443,10 @@ pub unsafe extern "C" fn kmip_respond(
         // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
         unsafe { memory::check_size(reply, size_of::<kmip_buffer>()) }
             .map_err(|failure| failure.at("reply"))?;
-        // The request is read within the default limits: it arrives
-        // here without a connection that has others.
-        let answered = s2c::respond_with(&mut handler, &request, now(), &Limits::default());
+        // SAFETY: null or a number of the caller (kmipkit.h).
+        let time_stamp = unsafe { time_stamp.as_ref() }.copied().unwrap_or_else(now);
+        let limits = client::limits(max_message_size, max_depth);
+        let answered = s2c::respond_with(&mut handler, &request, time_stamp, &limits);
         // SAFETY: as above, and `role` is null or a place for a number.
         unsafe {
             kmip_buffer::give(reply, answered.message)?;
@@ -408,8 +510,9 @@ pub struct kmip_listener_options {
     /// How long `kmip_listener_accept` waits for a server to connect, in
     /// milliseconds, before it returns `KMIP_STATUS_TIMEOUT`, after which
     /// the listener is still usable: accept again. 0: the default, 5
-    /// minutes; negative: for as long as it takes. `kmip_listener_close`
-    /// interrupts the wait either way.
+    /// minutes; `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and takes who
+    /// has already connected; another negative: for as long as it takes.
+    /// `kmip_listener_close` interrupts the wait either way.
     pub accept_timeout_ms: i64,
     /// How the responses are written in JSON and XML, how strictly the
     /// requests are read, and which products' names are understood
@@ -609,6 +712,7 @@ pub unsafe extern "C" fn kmip_listener_bind(
         };
         config = match options.accept_timeout_ms {
             0 => config,
+            KMIP_NO_WAIT => config.accept_timeout(Some(std::time::Duration::ZERO)),
             negative if negative < 0 => config.accept_timeout(None),
             positive => {
                 config.accept_timeout(Some(std::time::Duration::from_millis(positive as u64)))
@@ -630,16 +734,7 @@ pub unsafe extern "C" fn kmip_listener_bind(
                 ));
             }
         };
-        if options.max_message_size != 0 || options.max_depth != 0 {
-            let mut limits = Limits::default();
-            if options.max_message_size != 0 {
-                limits.max_message_size = options.max_message_size;
-            }
-            if options.max_depth != 0 {
-                limits.max_depth = options.max_depth;
-            }
-            config = config.limits(limits);
-        }
+        config = config.limits(client::limits(options.max_message_size, options.max_depth));
         let bound = Listener::bind(address.as_str(), &config)?;
         let made = kmip_listener(Arc::new(Listening {
             listener: bound,
@@ -899,11 +994,11 @@ fn connection<'a>(connection: *mut kmip_connection) -> Result<&'a mut Connection
 
 /// Ends the connection from any thread, without freeing it: a
 /// `kmip_connection_serve` under way in another thread returns
-/// `KMIP_STATUS_CONNECTION` at once, or within a second on Windows ("the
-/// connection was closed by this program"), and so does every one after it.
+/// `KMIP_STATUS_CONNECTION` at once, or within a second on Windows, and so
+/// does every one after it: `kmip_error_closed_here` is true of its error.
 /// A function of the handler
 /// that is running is not interrupted: its answer is what is no longer
-/// sent. It is how a server stops within a limit: close the listener, close
+/// sent. It may call this itself. It is how a server stops within a limit: close the listener, close
 /// each connection, wait for the threads that serve them, and free. The
 /// connection must not be freed while this runs. Closing twice does
 /// nothing; null is accepted.
@@ -985,6 +1080,58 @@ pub unsafe extern "C" fn kmip_connection_serve(
     })
 }
 
+/// Waits for the next request of the server, for a program that answers them
+/// one by one instead of with `kmip_connection_serve`: with `kmip_respond_with`
+/// and `kmip_connection_reply`. `request` (from `KMIP_BUFFER_INIT`, to free with
+/// `kmip_buffer_free`) receives the message, in TTLV whatever the encoding of
+/// the connection; its `data` is null if the server closed the connection.
+///
+/// The times and the limits are those of the listener's options. After an
+/// error the connection is of no more use. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_connection_receive(
+    connection_pointer: *mut kmip_connection,
+    request: *mut kmip_buffer,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let connection = connection(connection_pointer)?;
+        if request.is_null() {
+            return Err(Failure::argument("request is required"));
+        }
+        // No request is taken for a buffer that cannot hold it.
+        // SAFETY: the caller gave a buffer (from KMIP_BUFFER_INIT).
+        unsafe { memory::check_size(request, size_of::<kmip_buffer>()) }
+            .map_err(|failure| failure.at("request"))?;
+        // SAFETY: as above.
+        unsafe {
+            match connection.receive()? {
+                Some(message) => kmip_buffer::give(request, message),
+                None => memory::write_sized(request, &kmip_buffer::EMPTY),
+            }
+        }
+    })
+}
+
+/// Sends the response to the request `kmip_connection_receive` gave: `response`
+/// is the message in TTLV, written in the encoding of the connection. What
+/// `role` of `kmip_respond_with` says after it is for the program to follow:
+/// with `KMIP_ENDPOINT_ROLE_CLIENT` the server sends no more. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_connection_reply(
+    connection_pointer: *mut kmip_connection,
+    response: kmip_bytes,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let connection = connection(connection_pointer)?;
+        // SAFETY: bytes of the caller (kmipkit.h).
+        let response =
+            unsafe { response.lent() }.ok_or_else(|| Failure::argument("response is required"))?;
+        Ok(connection.reply(response)?)
+    })
+}
+
 /// Closes the connection. Null is accepted.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_connection_free(connection: *mut kmip_connection) {
@@ -1030,6 +1177,7 @@ mod tests {
                 on_query: None,
                 on_message: None,
                 on_message_extension: None,
+                on_message_extensions: None,
             },
             version: Version::V2_1,
         };
@@ -1104,6 +1252,7 @@ mod tests {
                 on_query: None,
                 on_message: None,
                 on_message_extension: Some(bottomless),
+                on_message_extensions: None,
             },
             version: Version::V2_1,
         };

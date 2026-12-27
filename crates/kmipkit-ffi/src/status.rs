@@ -56,6 +56,7 @@ pub struct kmip_error {
     correlation_value: Vec<u8>,
     nothing_was_sent: bool,
     connection_failure: bool,
+    closed_here: bool,
     not_in_version: bool,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
@@ -615,6 +616,7 @@ impl kmip_error {
             correlation_value: Vec::new(),
             nothing_was_sent: false,
             connection_failure: false,
+            closed_here: false,
             not_in_version: false,
             unread_answer: None,
             fields: None,
@@ -628,6 +630,10 @@ impl kmip_error {
         details.detail = error.detail().map(|detail| memory::c_string(&detail));
         details.nothing_was_sent = error.nothing_was_sent();
         details.connection_failure = error.is_connection_failure();
+        details.closed_here = matches!(
+            error.cause(),
+            Error::Transport(error) if transport::listener::is_closed_here(error)
+        );
         details.not_in_version = matches!(
             error.cause(),
             Error::InvalidRequest(protocol::Error::NotInVersion { .. })
@@ -1012,6 +1018,16 @@ pub unsafe extern "C" fn kmip_error_nothing_was_sent(error: *const kmip_error) -
 pub unsafe extern "C" fn kmip_error_is_connection_failure(error: *const kmip_error) -> bool {
     guard_value(false, || {
         details(error).is_some_and(|error| error.connection_failure)
+    })
+}
+
+/// Whether the connection of a listener ended because the program closed it
+/// (`kmip_connection_close`), and not because it was lost: the end that was
+/// asked for. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_closed_here(error: *const kmip_error) -> bool {
+    guard_value(false, || {
+        details(error).is_some_and(|error| error.closed_here)
     })
 }
 

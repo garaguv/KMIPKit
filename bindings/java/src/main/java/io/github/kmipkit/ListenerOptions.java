@@ -241,15 +241,15 @@ public final class ListenerOptions {
      * it throws a {@link KmipException} of kind {@link ErrorKind#TIMEOUT}
      * (no other failure of {@code accept} has that kind); the listener is
      * still usable: a loop that serves accepts again. Null, the default: 5
-     * minutes. Negative: for as long as it takes. Zero is refused. Either
-     * way {@link Listener#close} interrupts the wait.
+     * minutes. Zero: it does not wait, and takes who has already connected.
+     * Negative: for as long as it takes. Either way {@link Listener#close}
+     * interrupts the wait.
      *
      * @param timeout the time
      * @return these options
-     * @throws IllegalArgumentException if it is zero
      */
     public ListenerOptions acceptTimeout(Duration timeout) {
-        this.acceptTimeout = ClientOptions.notZero(timeout, "acceptTimeout");
+        this.acceptTimeout = timeout;
         return this;
     }
 
@@ -403,7 +403,13 @@ public final class ListenerOptions {
         o.set(JAVA_LONG, TIMEOUT, millis(timeout));
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
-        o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
+        if (acceptTimeout != null && acceptTimeout.isZero()) {
+            Library.needs150("wait for ever with an acceptTimeout of zero");
+            // KMIP_NO_WAIT
+            o.set(JAVA_LONG, ACCEPT_TIMEOUT, Long.MIN_VALUE);
+        } else {
+            o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
+        }
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
         if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {

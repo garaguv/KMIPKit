@@ -3446,6 +3446,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_ticket.ticket_value", "Ticket.TicketValue"},
 	{"kmip_ticket_from_item", "Ticket.FromItem"},
 	{"kmip_ticket_to_item", "Ticket.ToItem"},
+	{"kmip_tls_details", "TLSDetails"},
 	{"kmip_transfer", "Transfer"},
 	{"kmip_transfer_options", "TransferOptions"},
 	{"kmip_transfer_options.allow_clear_material", "TransferOptions.AllowClearMaterial"},

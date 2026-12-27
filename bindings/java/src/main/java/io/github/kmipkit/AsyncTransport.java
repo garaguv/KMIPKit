@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletionStage;
 
@@ -26,6 +27,13 @@ public interface AsyncTransport {
      * {@link #close} returns: copy what is to be kept after it (and erasing
      * that copy is then the program's). The array the stage gives is the
      * program's; the binding erases its own copy of it.
+     *
+     * <p>If it finds, before it writes anything, that it cannot send, what it
+     * throws, or its stage fails with, is a {@link KmipException} of kind
+     * {@link ErrorKind#CONFIGURATION}: the request fails with that kind,
+     * {@link KmipException#nothingWasSent()} is true, and the transport is kept
+     * for the next one. From 1.5.0 on; an older kmipkit_c takes it as any
+     * other exception.
      *
      * <p>An exchange that is not answered in 120 seconds, or in the
      * {@link Call#exchangeTimeout} of its request, fails with
@@ -63,13 +71,25 @@ public interface AsyncTransport {
 
     /**
      * What TLS agreed on for the connection the messages travel on, for
-     * {@link AsyncPool#tlsDetails()}, if this transport opened one. Asked once,
-     * by {@link AsyncPool#over}. Empty by default: not TLS, or not said.
-     * From 1.4.0 on; an older kmipkit_c does not keep it.
+     * {@link AsyncPool#tlsDetails()}, if this transport opened one. Asked each
+     * time that is while no request is under way, on its thread, and once by
+     * {@link AsyncPool#over}. Empty by default: not TLS, or not said. From
+     * 1.4.0 on; before 1.5.0 kmipkit_c asked it only by {@code over}.
      *
      * @return the details, or empty
      */
     default Optional<TlsDetails> tlsDetails() {
         return Optional.empty();
     }
+
+    /**
+     * Told, before {@link #exchange} of a call with a time limit of its own
+     * ({@link Call#exchangeTimeout}), what that exchange may take. For a
+     * transport that passes it on: the pool ends the exchange by itself when
+     * the time is over. It runs on the pool's thread and must not block. By
+     * default nothing. From 1.5.0 on: an older kmipkit_c does not call it.
+     *
+     * @param timeout the time; negative is no limit
+     */
+    default void limitNextExchange(Duration timeout) {}
 }

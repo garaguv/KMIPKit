@@ -14,6 +14,7 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.MessageExtension;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -379,11 +380,73 @@ class ServeTest {
             KmipException closed = serving.get(15, TimeUnit.SECONDS);
             assertTrue(System.nanoTime() - closing < 15_000_000_000L);
             assertEquals(ErrorKind.CONNECTION, closed.kind());
+            assertTrue(closed.closedHere());
             assertTrue(closed.getMessage().contains("closed by this program"), closed.getMessage());
             assertTrue(closed.hint().contains("Connection.close()"), closed.hint());
             connection.close();
             assertTrue(connection.peer().startsWith("127.0.0.1:"), connection.peer());
         }
+    }
+
+    /** A program that answers one by one: receive, respond and reply. */
+    @Test
+    void receiveAndReplyOneByOne() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(listening(test))) {
+            Client client = connected(test, listener, listener.port(), accepted);
+            Connection connection = accepted.get();
+            CompletableFuture<Integer> answering = CompletableFuture.supplyAsync(() -> {
+                int answered = 0;
+                for (byte[] request; (request = connection.receive()) != null; answered++) {
+                    connection.reply(Kmip.respond(new Received().handler(), request).reply());
+                }
+                return answered;
+            });
+            QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
+            assertEquals("java", client.query(query).vendorIdentification());
+            assertEquals("java", client.query(query).vendorIdentification());
+            client.close();
+            assertEquals(2, answering.get(30, TimeUnit.SECONDS));
+            assertEquals(null, connection.receive());
+            connection.close();
+        }
+    }
+
+    /** A handler's function closes the connection it is called for: serve ends when it returns. */
+    @Test
+    void aHandlerClosesItsConnection() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(listening(test));
+             Client client = connected(test, listener, listener.port(), accepted)) {
+            Connection connection = accepted.get();
+            CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
+                () -> assertThrows(KmipException.class, () -> connection.serve(new Handler().onMessage(version -> {
+                    assertThrows(IllegalStateException.class, connection::receive);
+                    connection.close();
+                    assertTrue(connection.isClosed());
+                }))));
+            assertThrows(KmipException.class, () -> client.query(new QueryRequest()
+                .queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS))));
+            assertTrue(serving.get(30, TimeUnit.SECONDS).closedHere());
+            assertThrows(IllegalStateException.class, connection::receive);
+            connection.close();
+        }
+    }
+
+    /** The time and the limits of respond. */
+    @Test
+    void respondWithATimeAndLimits() {
+        byte[] request = extended("acme", false);
+        java.time.Instant time = java.time.Instant.ofEpochSecond(1_700_000_000L);
+        Item header = Item.decode(Encoding.TTLV, Kmip.respond(new Handler(), request, time, 0, 0).reply())
+            .child(Tag.RESPONSE_HEADER);
+        assertEquals(1_700_000_000L, header.child(Tag.TIME_STAMP).dateTimeValue());
+        Item small = Item.decode(Encoding.TTLV, Kmip.respond(new Handler(), request, null, 40, 0).reply());
+        assertRefused(ResultReason.INVALID_MESSAGE, small.child(Tag.BATCH_ITEM));
+        assertThrows(IllegalArgumentException.class, () -> Kmip.respond(new Handler(), request, null, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> Kmip.respond(new Handler(), request, null, 0, -1));
     }
 
     /** The Client Correlation Value of a call, and of a batch, is in what is sent. */
@@ -468,8 +531,13 @@ class ServeTest {
         KmipException locked = assertThrows(KmipException.class, () -> Listener.bind(options));
         assertEquals(ErrorKind.CONFIGURATION, locked.kind());
         assertTrue(locked.hint().contains("ListenerOptions.keyPassphrase"), locked.hint());
-        assertThrows(IllegalArgumentException.class, () -> options.acceptTimeout(java.time.Duration.ZERO));
-        options.keyPassphrase("kmipkit test passphrase").acceptTimeout(java.time.Duration.ofMillis(100));
+        options.keyPassphrase("kmipkit test passphrase").acceptTimeout(java.time.Duration.ZERO);
+        try (Listener listener = Listener.bind(options)) {
+            long started = System.nanoTime();
+            assertEquals(ErrorKind.TIMEOUT, assertThrows(KmipException.class, listener::accept).kind());
+            assertTrue(System.nanoTime() - started < 5_000_000_000L);
+        }
+        options.acceptTimeout(java.time.Duration.ofMillis(100));
         assertTrue(!options.toString().contains("kmipkit test passphrase"), options.toString());
         try (Listener listener = Listener.bind(options)) {
             for (int attempt = 0; attempt < 2; attempt++) {
@@ -517,21 +585,23 @@ class ServeTest {
     @Test
     void messageExtensionsOfTheServer() {
         AtomicInteger asked = new AtomicInteger();
-        Handler acme = new Handler().onMessageExtension((operation, extension, version) -> {
+        Handler acme = new Handler().onMessageExtensions((operation, extensions, version) -> {
             assertEquals(Operation.DISCOVER_VERSIONS, operation);
             assertEquals(KmipVersion.V2_1, version);
+            assertEquals(2, extensions.size());
             asked.incrementAndGet();
-            String vendor = extension.vendorIdentification();
-            if ("broken".equals(vendor)) {
+            MessageExtension last = extensions.get(1);
+            if ("broken".equals(last.vendorIdentification())) {
                 throw new IllegalStateException("a secret of the program");
             }
-            if (!"acme".equals(vendor)) {
+            if (last.criticalityIndicator()) {
                 throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
             }
-            return extension;
+            return extensions.subList(0, 1);
         });
         Item answer = answered(acme, "other", false);
-        assertEquals(2, asked.get());
+        // Once for the request, with both.
+        assertEquals(1, asked.get());
         assertEquals(null, answer.child(Tag.RESULT_REASON));
         assertEquals(List.of(extension("acme", true)), answer.childrenWith(Tag.MESSAGE_EXTENSION));
         // One it does not understand and is critical refuses the message; so does a failure.

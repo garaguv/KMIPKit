@@ -47,6 +47,8 @@ from typing import Any
 
 # kmip_reply: an opaque handle, a c_void_p.
 
+# kmip_tls_details: an opaque handle, a c_void_p.
+
 # kmip_batch: an opaque handle, a c_void_p.
 
 # kmip_batch_results: an opaque handle, a c_void_p.
@@ -452,6 +454,9 @@ class kmip_transport(Structure):
         ("limit_next_exchange", CFUNCTYPE(c_bool, c_void_p, c_int64)),
         ("receive", CFUNCTYPE(None, c_void_p, c_void_p)),
         ("reply", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, c_void_p)),
+        ("tls_details", CFUNCTYPE(None, c_void_p, c_void_p)),
+        ("max_message_size", c_size_t),
+        ("max_depth", c_size_t),
     ]
 
 
@@ -510,6 +515,8 @@ class kmip_async_transport(Structure):
         ("tls_version", c_char_p),
         ("tls_cipher_suite", c_char_p),
         ("tls_group", c_char_p),
+        ("tls_details", CFUNCTYPE(None, c_void_p, c_void_p)),
+        ("limit_next_exchange", CFUNCTYPE(None, c_void_p, c_int64)),
     ]
 
 
@@ -2829,6 +2836,7 @@ class kmip_handler(Structure):
         ("on_query", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_query_request), c_uint32, POINTER(kmip_query_response), c_void_p)),
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
         ("on_message_extension", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_void_p), c_void_p)),
+        ("on_message_extensions", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_void_p)),
     ]
 
 
@@ -2992,6 +3000,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_correlation_value": (kmip_bytes, (c_void_p,)),
     "kmip_error_nothing_was_sent": (c_bool, (c_void_p,)),
     "kmip_error_is_connection_failure": (c_bool, (c_void_p,)),
+    "kmip_error_closed_here": (c_bool, (c_void_p,)),
     "kmip_error_is_not_in_version": (c_bool, (c_void_p,)),
     "kmip_error_unread_answer": (kmip_bytes, (c_void_p,)),
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
@@ -3140,6 +3149,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_pool_free": (None, (c_void_p,)),
     "kmip_reply_set": (None, (c_void_p, c_void_p, c_size_t)),
     "kmip_reply_fail": (None, (c_void_p, c_char_p)),
+    "kmip_reply_fail_unsent": (None, (c_void_p, c_char_p)),
+    "kmip_tls_details_set": (None, (c_void_p, c_char_p, c_char_p, c_char_p)),
     "kmip_client_over": (c_uint32, (POINTER(kmip_transport), c_uint32, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_vendor_product": (c_char_p, (c_char_p,)),
     "kmip_vendor_product_count": (c_size_t, ()),
@@ -3202,6 +3213,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_client_free": (None, (c_void_p,)),
     "kmip_async_reply_set": (None, (c_void_p, c_void_p, c_size_t)),
     "kmip_async_reply_fail": (None, (c_void_p, c_char_p)),
+    "kmip_async_reply_fail_unsent": (None, (c_void_p, c_char_p)),
     "kmip_async_pool_over": (c_uint32, (POINTER(kmip_async_transport), c_uint32, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_async_send": (c_uint32, (c_void_p, c_uint32, c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_send_with": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
@@ -3217,6 +3229,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_refusal_set_message": (None, (c_void_p, c_char_p)),
     "kmip_client_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
     "kmip_respond": (c_uint32, (POINTER(kmip_handler), kmip_bytes, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
+    "kmip_respond_with": (c_uint32, (POINTER(kmip_handler), kmip_bytes, c_void_p, c_size_t, c_size_t, POINTER(kmip_buffer), c_void_p, POINTER(c_void_p))),
     "kmip_listener_bind": (c_uint32, (POINTER(kmip_listener_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_listener_port": (c_uint16, (c_void_p,)),
     "kmip_listener_address": (c_void_p, (c_void_p,)),
@@ -3233,6 +3246,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_connection_peer": (c_void_p, (c_void_p,)),
     "kmip_connection_peer_certificate": (None, (c_void_p, POINTER(kmip_buffer))),
     "kmip_connection_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
+    "kmip_connection_receive": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_connection_reply": (c_uint32, (c_void_p, kmip_bytes, POINTER(c_void_p))),
     "kmip_connection_free": (None, (c_void_p,)),
     "kmip_create_request_set_symmetric_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_uint32, c_int32, POINTER(c_void_p))),
     "kmip_create_request_set_aes_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_int32, POINTER(c_void_p))),
@@ -3395,6 +3410,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_async_client_free": "async 1.5.0",
     "kmip_async_reply_set": "async",
     "kmip_async_reply_fail": "async",
+    "kmip_async_reply_fail_unsent": "async",
     "kmip_async_pool_over": "async",
     "kmip_async_send": "async",
     "kmip_async_send_with": "async",

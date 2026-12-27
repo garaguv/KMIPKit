@@ -1862,6 +1862,26 @@ static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *ex
     return 0;
 }
 
+/* The same, of all those of the request at once: two answers to "acme". */
+static uint32_t on_extensions(void *user, uint32_t operation, const kmip_item *extensions,
+                              uint32_t version, kmip_item *answers, kmip_refusal *refusal)
+{
+    int *asked = user;
+    (*asked)++;
+    CHECK(operation == KMIP_OPERATION_DISCOVER_VERSIONS && version == KMIP_VERSION_2_1);
+    CHECK(kmip_item_count(extensions) == 2 && kmip_item_count(answers) == 0);
+    kmip_item *answer = NULL;
+    uint32_t reason =
+        on_extension(&(int){0}, operation, kmip_item_at(extensions, 1), version, &answer, refusal);
+    kmip_item_free(answer);
+    if (reason != 0) {
+        return reason;
+    }
+    CHECK(kmip_item_add(answers, new_extension("acme", false)));
+    CHECK(kmip_item_add(answers, new_extension("acme", false)));
+    return 0;
+}
+
 /* The reason of the answer to a Discover Versions with an extension of
  * "acme" and one of `vendor`, and how many extensions the answer has. */
 static uint32_t extended(const kmip_handler *handler, const char *vendor, bool critical,
@@ -1924,6 +1944,20 @@ static void test_message_extensions(void)
     CHECK(extended(&handler, "forbidden", false, &extensions) ==
           KMIP_RESULT_REASON_PERMISSION_DENIED);
     CHECK(extensions == 0);
+
+    /* All at once: the other function is not called. */
+    int whole = 0;
+    asked = 0;
+    handler.user = &whole;
+    handler.on_message_extensions = on_extensions;
+    CHECK(extended(&handler, "acme", false, &extensions) == 0);
+    CHECK(extensions == 2 && whole == 1 && asked == 0);
+    /* The one of "acme" is critical, so what is not understood refuses. */
+    CHECK(extended(&handler, "other", false, &extensions) ==
+          KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
+    CHECK(extended(&handler, "forbidden", false, &extensions) ==
+          KMIP_RESULT_REASON_PERMISSION_DENIED);
+    CHECK(extensions == 0 && whole == 3);
 }
 
 static void test_transport_in_text(void)
@@ -2028,6 +2062,102 @@ static void test_transport_in_text(void)
     kmip_client *client = NULL;
     REFUSED(kmip_client_over(&unknown, KMIP_VERSION_2_1, &client, &error));
     CHECK(closed == before);
+}
+
+/* A transport that may find, before it writes, that it cannot send. */
+struct careful {
+    kmip_handler handler;
+    bool unready;
+    int details;
+};
+
+static void careful_exchange(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    struct careful *careful = user;
+    if (careful->unready) {
+        kmip_reply_fail_unsent(reply, "no ticket yet");
+        return;
+    }
+    loop_back(&careful->handler, request, len, reply);
+}
+
+static void careful_tls(void *user, kmip_tls_details *details)
+{
+    struct careful *careful = user;
+    if (careful->details++ > 0) {
+        kmip_tls_details_set(details, "TLSv1.3", "TLS_AES_256_GCM_SHA384", NULL);
+    }
+}
+
+/* More than the limits of the transport. */
+static void careful_receive(void *user, kmip_reply *reply)
+{
+    static const uint8_t request[200] = {0x42, 0x00, 0x78, 0x01, 0, 0, 0, 192};
+    (void)user;
+    kmip_reply_set(reply, request, sizeof request);
+}
+
+static void careful_reply(void *user, const uint8_t *response, size_t len, kmip_reply *failure)
+{
+    (void)response;
+    (void)len;
+    (void)failure;
+    CHECK(user == NULL);
+}
+
+static void test_transport_nothing_sent(void)
+{
+    struct received received = {0};
+    struct careful careful = {.handler = handler_for(&received), .unready = true};
+    const int before = closed;
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &careful;
+    transport.exchange = careful_exchange;
+    transport.close = count_close;
+    /* The function, and not the text, is what is said. */
+    transport.tls_version = "TLSv1.2";
+    transport.tls_details = careful_tls;
+    kmip_client *client = NULL;
+    kmip_error *error = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_SERVER_INFORMATION};
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
+    kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+    CHECK(kmip_query(client, &query, &answer, &error) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_error_nothing_was_sent(error));
+    CHECK(strstr(kmip_error_message(error), "no ticket yet") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    /* The same client goes on. */
+    CHECK(closed == before);
+    careful.unready = false;
+    OK(kmip_query(client, &query, &answer, &error));
+    kmip_response_free(&answer);
+
+    /* The TLS details are those of now, each time. */
+    CHECK(kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_VERSION) == NULL);
+    char *version = kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_VERSION);
+    CHECK(version != NULL && strcmp(version, "TLSv1.3") == 0);
+    kmip_string_free(version);
+    CHECK(kmip_client_copy_tls_detail(client, KMIP_TLS_DETAIL_GROUP) == NULL);
+    kmip_client_free(client);
+    CHECK(closed == before + 1);
+
+    /* The requests of the server are read within the limits it says. */
+    transport.receive = careful_receive;
+    transport.reply = careful_reply;
+    transport.max_message_size = 100;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    CHECK(kmip_client_serve(client, &careful.handler, NULL, &error) ==
+          KMIP_STATUS_INVALID_RESPONSE);
+    const kmip_error_values *values = kmip_error_get_values(error);
+    CHECK(values->ttlv_problem == KMIP_TTLV_PROBLEM_TOO_LARGE);
+    kmip_error_free(error);
+    kmip_client_free(client);
+    kmip_reply_fail_unsent(NULL, NULL);
+    kmip_tls_details_set(NULL, "TLSv1.3", NULL, NULL);
 }
 
 /* A response made by hand, in `user`. */
@@ -2321,6 +2451,9 @@ static void test_incoming(void)
     close(silent);
 }
 
+static double seconds_now(void);
+static kmip_listener_options listener_options(void);
+
 static void test_listener(void)
 {
     struct listening listening = {0};
@@ -2388,6 +2521,99 @@ static void test_listener(void)
     CHECK(kmip_listener_accept(waiting, &nobody, &error) == KMIP_STATUS_TIMEOUT);
     kmip_error_free(error);
     kmip_listener_free(waiting);
+
+    /* Without waiting: nobody is there, and it says so at once. */
+    timed.accept_timeout_ms = KMIP_NO_WAIT;
+    OK(kmip_listener_bind(&timed, &waiting, &error));
+    double started = seconds_now();
+    CHECK(kmip_listener_accept(waiting, &nobody, &error) == KMIP_STATUS_TIMEOUT);
+    CHECK(seconds_now() - started < 5);
+    kmip_error_free(error);
+    kmip_listener_free(waiting);
+}
+
+/* A program that answers the requests of a connection one by one. */
+static void *answer_one_by_one(void *argument)
+{
+    struct listening *listening = argument;
+    kmip_connection *connection = NULL;
+    kmip_error *error = NULL;
+    OK(kmip_listener_accept(listening->listener, &connection, &error));
+    kmip_handler handler = handler_for(&listening->received);
+    const int64_t noon = 1700000000;
+    for (;;) {
+        kmip_buffer request = KMIP_BUFFER_INIT, response = KMIP_BUFFER_INIT;
+        listening->status = kmip_connection_receive(connection, &request, &error);
+        if (listening->status != KMIP_STATUS_OK || request.data == NULL) {
+            break;
+        }
+        kmip_bytes message = {request.data, request.len};
+        OK(kmip_respond_with(&handler, message, &noon, 0, 0, &response, NULL, &error));
+        kmip_item *decoded = NULL;
+        OK(kmip_item_decode(KMIP_ENCODING_TTLV, response.data, response.len, &decoded, &error));
+        int64_t said = 0;
+        CHECK(kmip_item_get_date_time(
+            kmip_item_child(kmip_item_child(decoded, KMIP_TAG_RESPONSE_HEADER),
+                            KMIP_TAG_TIME_STAMP),
+            &said));
+        CHECK(said == noon);
+        kmip_item_free(decoded);
+        kmip_bytes answer = {response.data, response.len};
+        OK(kmip_connection_reply(connection, answer, &error));
+        kmip_buffer_free(&request);
+        kmip_buffer_free(&response);
+        listening->how++;
+    }
+    CHECK(kmip_connection_receive(connection, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_connection_reply(connection, (kmip_bytes){0}, NULL) ==
+          KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_connection_close(connection);
+    kmip_buffer none = KMIP_BUFFER_INIT;
+    CHECK(kmip_connection_receive(connection, &none, &error) == KMIP_STATUS_CONNECTION);
+    CHECK(kmip_error_closed_here(error) && !kmip_error_closed_here(NULL));
+    kmip_error_free(error);
+    kmip_connection_free(connection);
+    return NULL;
+}
+
+static void test_one_by_one(void)
+{
+    struct listening listening = {0};
+    kmip_listener_options listen = listener_options();
+    listen.timeout_ms = 10000;
+    OK(kmip_listener_bind(&listen, &listening.listener, &error));
+    pthread_t thread;
+    pthread_create(&thread, NULL, answer_one_by_one, &listening);
+    kmip_options opts = options();
+    opts.port = kmip_listener_port(listening.listener);
+    const uint32_t versions[] = {KMIP_VERSION_2_1};
+    opts.versions.items = versions;
+    opts.versions.count = 1;
+    kmip_client *server = NULL;
+    OK(kmip_connect(&opts, &server, &error));
+    if (server != NULL) {
+        send_as_server(server, &listening.received);
+        kmip_client_free(server);
+    }
+    pthread_join(thread, NULL);
+    CHECK(listening.status == KMIP_STATUS_OK && listening.how >= 3);
+    kmip_listener_free(listening.listener);
+
+    /* A request over the limits given is answered as one that is not KMIP. */
+    kmip_handler handler = handler_for(&listening.received);
+    const uint8_t request[16] = {0x42, 0x00, 0x78, 0x01, 0, 0, 0, 8};
+    const kmip_bytes message = {request, sizeof request};
+    kmip_buffer response = KMIP_BUFFER_INIT;
+    OK(kmip_respond_with(&handler, message, NULL, 8, 0, &response, NULL, &error));
+    kmip_item *decoded = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, response.data, response.len, &decoded, &error));
+    uint32_t reason = 0;
+    CHECK(kmip_item_get_enumeration(kmip_item_child(kmip_item_child(decoded, KMIP_TAG_BATCH_ITEM),
+                                                    KMIP_TAG_RESULT_REASON),
+                                    &reason));
+    CHECK(reason == KMIP_RESULT_REASON_INVALID_MESSAGE);
+    kmip_item_free(decoded);
+    kmip_buffer_free(&response);
 }
 
 /* --- Closing a listener -------------------------------------------------------- */
@@ -2648,6 +2874,8 @@ static kmip_listener_options listener_options(void)
 
 /* One connection served on a thread of its own, which another ends. */
 struct served {
+    bool closed_here;
+    void (*on_message)(void *, uint32_t);
     kmip_connection *connection;
     kmip_listener *listener;
     kmip_status status;
@@ -2661,9 +2889,13 @@ static void *serve_connection(void *argument)
 {
     struct served *served = argument;
     kmip_handler handler = handler_for(&served->received);
+    if (served->on_message != NULL) {
+        handler.on_message = served->on_message;
+    }
     kmip_error *error = NULL;
     served->status = kmip_connection_serve(served->connection, &handler, NULL, &error);
     served->returned = seconds_now();
+    served->closed_here = kmip_error_closed_here(error);
     if (error != NULL) {
         snprintf(served->message, sizeof served->message, "%s", kmip_error_message(error));
         snprintf(served->hint, sizeof served->hint, "%s",
@@ -2678,6 +2910,14 @@ static void *accept_connection(void *argument)
     struct served *served = argument;
     OK(kmip_listener_accept(served->listener, &served->connection, &error));
     return NULL;
+}
+
+/* The connection of the handler that closes it. */
+static void close_own(void *user, uint32_t version)
+{
+    (void)user;
+    (void)version;
+    kmip_connection_close(serving);
 }
 
 /* A client and the connection of a listener with `listen` it made, through
@@ -2755,14 +2995,14 @@ static void test_connection_close(void)
     struct relay relay;
     struct served served;
     kmip_client *client = connect_through(listen, &relay, &served);
-    pthread_t serving;
-    pthread_create(&serving, NULL, serve_connection, &served);
+    pthread_t thread;
+    pthread_create(&thread, NULL, serve_connection, &served);
     pause_ms(200);
     double closed_at = seconds_now();
     kmip_connection_close(served.connection);
-    pthread_join(serving, NULL);
+    pthread_join(thread, NULL);
     CHECK(served.returned - closed_at < 5);
-    CHECK(served.status == KMIP_STATUS_CONNECTION);
+    CHECK(served.status == KMIP_STATUS_CONNECTION && served.closed_here);
     CHECK(strstr(served.message, "the connection was closed by this program") != NULL);
     CHECK(strstr(served.hint, "`kmip_connection_close`") != NULL);
 
@@ -2771,6 +3011,24 @@ static void test_connection_close(void)
     kmip_connection_close(NULL);
     serve_connection(&served);
     CHECK(served.status == KMIP_STATUS_CONNECTION);
+    kmip_connection_free(served.connection);
+    kmip_listener_free(served.listener);
+    kmip_client_free(client);
+    relay_end(&relay);
+
+    /* A function of its handler closes it too: the answer is not sent. */
+    client = connect_through(listen, &relay, &served);
+    served.on_message = close_own;
+    serving = served.connection;
+    pthread_create(&thread, NULL, serve_connection, &served);
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_SERVER_INFORMATION};
+    kmip_query_request query = KMIP_QUERY_REQUEST_INIT;
+    query.query_functions.items = functions;
+    query.query_functions.count = 1;
+    kmip_query_response answer = KMIP_QUERY_RESPONSE_INIT;
+    CHECK(kmip_query(client, &query, &answer, NULL) != KMIP_STATUS_OK);
+    pthread_join(thread, NULL);
+    CHECK(served.status == KMIP_STATUS_CONNECTION && served.closed_here);
     kmip_connection_free(served.connection);
     kmip_listener_free(served.listener);
     kmip_client_free(client);
@@ -3994,7 +4252,7 @@ static void test_async_pool_changed_by_threads(void)
     free_judge(shared.judge);
 }
 
-enum answers { AT_ONCE, LATER, FAILING, HELD };
+enum answers { AT_ONCE, LATER, FAILING, NOT_READY, HELD };
 
 /* A transport of the test, over a handler in memory. */
 struct tunnel {
@@ -4005,6 +4263,8 @@ struct tunnel {
     int asked;
     int closed;
     bool eva;
+    int64_t limit;
+    int details;
     /* The reply of HELD, and the response that goes in it. */
     kmip_async_reply *reply;
     kmip_buffer response;
@@ -4070,6 +4330,10 @@ static void tunnel_exchange(void *user, const uint8_t *request, size_t len,
     case LATER:
         pthread_create(&tunnel->thread, NULL, answer_later, tunnel);
         break;
+    case NOT_READY:
+        kmip_async_reply_fail_unsent(reply, "no ticket yet");
+        kmip_buffer_free(&tunnel->response);
+        break;
     case FAILING:
         kmip_async_reply_fail(reply, "the tunnel is down");
         kmip_buffer_free(&tunnel->response);
@@ -4099,6 +4363,24 @@ static void wait_asked(struct tunnel *tunnel, int asked)
         wait_for(&tunnel->changed, &tunnel->lock);
     }
     pthread_mutex_unlock(&tunnel->lock);
+}
+
+static void tunnel_limit(void *user, int64_t timeout_ms)
+{
+    struct tunnel *tunnel = user;
+    pthread_mutex_lock(&tunnel->lock);
+    tunnel->limit = timeout_ms;
+    pthread_mutex_unlock(&tunnel->lock);
+}
+
+/* Another version each time it is asked. */
+static void tunnel_tls(void *user, kmip_tls_details *details)
+{
+    struct tunnel *tunnel = user;
+    pthread_mutex_lock(&tunnel->lock);
+    const bool first = tunnel->details++ == 0;
+    pthread_mutex_unlock(&tunnel->lock);
+    kmip_tls_details_set(details, first ? "TLSv1.2" : "TLSv1.3", NULL, NULL);
 }
 
 static kmip_async_transport tunnel_transport(struct tunnel *tunnel)
@@ -4645,8 +4927,33 @@ static void test_async_transport(void)
     CHECK(tunnel.closed == 1);
     tunnel_end(&tunnel);
 
-    /* So it does when the version cannot be agreed, or is not one. */
+    /* One that sent nothing keeps it, and the next request goes through. */
     kmip_async_transport transport = tunnel_transport(&tunnel);
+    transport.tls_details = tunnel_tls;
+    transport.limit_next_exchange = tunnel_limit;
+    outcomes_end(&outcomes);
+    outcomes_start(&outcomes);
+    tunnel_start(&tunnel, NOT_READY);
+    OK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, &error));
+    ask_versions(pool, NULL, &outcomes);
+    CHECK(outcome(&outcomes, 1) == KMIP_STATUS_CONFIGURATION);
+    CHECK(tunnel.closed == 0 && tunnel.limit == 0);
+    tunnel.how = AT_ONCE;
+    kmip_call limited = KMIP_CALL_INIT;
+    limited.exchange_timeout_ms = 1500;
+    ask_versions(pool, &limited, &outcomes);
+    CHECK(outcome(&outcomes, 2) == KMIP_STATUS_OK);
+    CHECK(tunnel.closed == 0 && tunnel.limit == 1500);
+    /* Its TLS details are asked each time: once when it was made. */
+    char *tls = NULL;
+    CHECK(kmip_async_pool_copy_tls_details(pool, &tls, NULL, NULL));
+    CHECK(tls != NULL && strcmp(tls, "TLSv1.3") == 0);
+    kmip_string_free(tls);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+
+    /* So it does when the version cannot be agreed, or is not one. */
+    transport = tunnel_transport(&tunnel);
     tunnel_start(&tunnel, FAILING);
     pool = NULL;
     CHECK(kmip_async_pool_over(&transport, 0, &pool, &error) == KMIP_STATUS_CONNECTION);
@@ -5842,7 +6149,10 @@ static void test_attribute_names(void)
               OK(type##_from_item(item, &given, &error)); kmip_item_free(item);      \
               OK(kmip_attributes_add_##snake(list, &given, &error));                 \
               OK(kmip_attributes_get_##snake(list, &read, &found, &error));          \
-              CHECK(found); kmip_attributes *again = kmip_attributes_new();          \
+              CHECK(found);                                                          \
+              REFUSED(kmip_attributes_get_##snake(list, &given, NULL, &error));      \
+              REFUSED(kmip_attributes_get_##snake(list, NULL, &found, &error));      \
+              kmip_attributes *again = kmip_attributes_new();                        \
               OK(kmip_attributes_add_##snake(again, &read, &error));                 \
               CHECK(one_attribute_is(again, hex)); kmip_attributes_free(again);      \
               type##_free(&given); type##_free(&read);)
@@ -6479,6 +6789,7 @@ int main(void)
     test_connection_errors();
     test_transport_and_handler();
     test_transport_in_text();
+    test_transport_nothing_sent();
     test_answer_too_large();
     test_message_length();
     test_message_extensions();
@@ -6487,6 +6798,7 @@ int main(void)
     test_pending();
     test_from_poll();
     test_listener();
+    test_one_by_one();
     test_incoming();
     test_listener_close();
     test_listener_handshake_timeout();

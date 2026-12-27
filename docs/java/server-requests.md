@@ -24,22 +24,26 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `onMessageExtension` of the `Handler`. It is
-called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is
+called once for each request that has any, before any request of the message is
+performed, with the operation, the list of its extensions (each a
 `MessageExtension`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or null. If
-not, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`:
-that extension is ignored, or the message refused if it is critical. Any other
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or null for none. If it does
+not understand one that is critical, it throws `KmipRefusal` with
+`ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused;
+the same refusal when none is critical means that they are ignored. Any other
 refusal refuses the whole message.
 
 ```java
-handler.onMessageExtension((operation, extension, version) -> {
-    if (!"acme".equals(extension.vendorIdentification())) {
-        throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
+handler.onMessageExtensions((operation, extensions, version) -> {
+    for (MessageExtension extension : extensions) {
+        if ("acme".equals(extension.vendorIdentification())) {
+            System.out.println(extension.vendorExtension());
+        } else if (Boolean.TRUE.equals(extension.criticalityIndicator())) {
+            throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
+        }
     }
-    System.out.println(extension.vendorExtension());
     return null; // no extension in the response
 });
 ```
@@ -131,6 +135,8 @@ the response and returns when the server closes the connection.
 `ListenerOptions.acceptTimeout` says otherwise, and then throws a
 `KmipException` of kind `TIMEOUT`, whose hint says "accept again": nothing
 is wrong and the listener is still usable, so a loop that serves goes on.
+With `Duration.ZERO` it does not wait: it takes a server that has already
+connected, or throws `TIMEOUT` at once.
 A server that is not accepted is the kind `TLS`
 ([below](#what-the-listener-accepts)), and a listener closed by another
 thread is `LISTENER_CLOSED`, the end of the loop ([stopping](#stopping)).
@@ -307,7 +313,10 @@ and `listener.isClosed()` is true from then on.
 The connections already accepted are not touched: `connection.close()`,
 from another thread, ends its `serve`, which throws a `KmipException` of the
 kind `CONNECTION` at once (or when the handler's function it is in returns),
-and waits for that. With a native library older than 1.2.0 it waits for the
+and waits for that. A handler's function may call it for its own connection:
+it returns at once, and `serve` throws when that function has returned.
+`closedHere()` of the exception is true in both cases: the program closed the
+connection, it was not lost. With a native library older than 1.2.0 it waits for the
 server to close the connection, or for the `timeout`.
 
 ```java
@@ -394,6 +403,27 @@ static byte[] answer(Handler handler, byte[] requestMessage) {
     return reply.reply();
 }
 ```
+
+`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)`
+says the *Time Stamp* of the response (null: now) and the limits the request is
+read with (0: 16 MiB and 64 levels). A request over them is answered with
+*Invalid Message*.
+
+On a connection of a listener, `receive()` and `reply(response)` do what
+`serve` does, one message at a time: for a program that does something
+between two of them. `receive()` returns null when the server closed the
+connection. The times and the limits are those of the listener.
+
+```java
+static void serveByHand(Connection connection, Handler handler) {
+    byte[] request;
+    while ((request = connection.receive()) != null) {
+        connection.reply(Kmip.respond(handler, request).reply());
+    }
+}
+```
+
+All of it is from 1.5.0 on.
 
 ## Limits
 

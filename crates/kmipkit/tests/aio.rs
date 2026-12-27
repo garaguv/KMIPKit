@@ -819,6 +819,56 @@ async fn a_raw_send_gives_the_payload_whole_whatever_the_settings_say() {
     ));
 }
 
+/// Never answers, and keeps what it is told of the time.
+struct Silent {
+    usual: Option<std::time::Duration>,
+    told: Arc<std::sync::Mutex<Vec<Option<std::time::Duration>>>>,
+}
+
+impl kmipkit::aio::AsyncTransport for Silent {
+    fn exchange_keeping_text<'a>(&'a mut self, _request: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
+        Box::pin(std::future::pending())
+    }
+
+    fn limit_next_exchange(&mut self, limit: Option<std::time::Duration>) {
+        self.told.lock().unwrap().push(limit);
+    }
+
+    fn exchange_timeout(&self) -> Option<std::time::Duration> {
+        self.usual
+    }
+}
+
+#[tokio::test]
+async fn a_transport_of_the_program_that_does_not_answer_is_a_timeout() {
+    use kmipkit::aio::AsyncTransport;
+    use std::time::Duration;
+
+    // What it says if it says nothing.
+    assert_eq!(
+        Canned(Vec::new()).exchange_timeout(),
+        Some(Duration::from_secs(120))
+    );
+    let soon = Duration::from_millis(50);
+    let told = Arc::default();
+    let silent = |usual| Silent {
+        usual,
+        told: Arc::clone(&told),
+    };
+    let mut client = Client::over(silent(Some(soon)), Version::V2_1);
+    let late = client.ping().send().await.unwrap_err();
+    assert_eq!(late.kind(), kmipkit::ErrorKind::Timeout);
+    assert!(told.lock().unwrap().is_empty());
+    // The transport is gone, as after any timeout.
+    let gone = client.ping().send().await.unwrap_err();
+    assert_eq!(gone.kind(), kmipkit::ErrorKind::Connection);
+    // What the call says goes first, and the transport is told it.
+    let mut client = Client::over(silent(None), Version::V2_1);
+    let late = client.ping().timeout(Some(soon)).send().await.unwrap_err();
+    assert_eq!(late.kind(), kmipkit::ErrorKind::Timeout);
+    assert_eq!(*told.lock().unwrap(), [Some(soon)]);
+}
+
 #[tokio::test]
 async fn a_raw_send_goes_through_a_pool_over_tls() {
     use kmipkit::client::CallOptions;
