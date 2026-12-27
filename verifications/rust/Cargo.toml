@@ -17,6 +17,8 @@ publish = false
 kmipkit = { path = "../../crates/kmipkit", features = ["profile-files", "tokio"] }
 # The table of crypto-agility tries the package of policies too.
 kmipkit-agility = { path = "../../crates/kmipkit-agility", features = ["tokio"] }
+# The suite `oasis`.
+kmipkit-oasis-player = { path = "../../crates/kmipkit-oasis-player" }
 # `KMIPKIT_LOG`: the logger that writes the library's logs.
 log = "0.4"
 openssl = "0.10"
