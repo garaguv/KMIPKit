@@ -57,7 +57,7 @@ fn is_changed(error: &Error) -> bool {
 #[test]
 fn the_server_is_told_the_lengths_of_gcm() {
     let (mut client, shared) = connected();
-    let envelope = Envelope::new(&kms_key(&mut client));
+    let envelope = Envelope::new(kms_key(&mut client));
     let sealed = envelope.seal(&mut client, b"value", CONTEXT).unwrap();
     envelope.open(&mut client, &sealed, CONTEXT).unwrap();
     let server = shared.0.lock().unwrap();
