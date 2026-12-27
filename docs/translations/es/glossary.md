@@ -189,3 +189,21 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | workflow | workflow |
 | wrap, unwrap, wrapped key | envolver, desenvolver, clave envuelta |
 | wrapping key | clave de envoltura |
+| request form (as opposed to a shortcut) | la forma con petición |
+| refinements (of a shortcut) | variantes |
+| to preview (a request) | verla antes de enviarla |
+| harmless | inofensivo |
+| compromise (the reason of a *Revoke*) | compromiso |
+| in flight | en curso |
+| idle (a connection) | sin uso |
+| to drop (a value, in Rust) | soltar: «al soltarlo» |
+| arm (of a `match`) | rama |
+| raw tree, raw message; raw send | sin tratar; envío sin leer |
+| to accept (a listener) | aceptar conexiones |
+| ledger (of the probe) | registro de lo creado |
+| run (of the probe; of a transfer) | ejecución; proceso |
+| rehearsal | ensayo |
+| to rewrap | volver a envolver |
+| to overwrite, to erase (a secret) | sobrescribir, borrar |
+| flag (that a program sets) | marca |
+| throwaway certificates | certificados de usar y tirar |
