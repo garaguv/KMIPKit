@@ -27,7 +27,7 @@ use crate::yaml::MAX_BYTES;
 const HELD: Duration = Duration::from_secs(60);
 
 /// The store, unless it is closed or gone.
-fn live(shared: &Weak<Shared>) -> Option<Arc<Shared>> {
+pub(crate) fn live(shared: &Weak<Shared>) -> Option<Arc<Shared>> {
     let shared = shared.upgrade()?;
     (!shared.closed.load(Ordering::SeqCst)).then_some(shared)
 }

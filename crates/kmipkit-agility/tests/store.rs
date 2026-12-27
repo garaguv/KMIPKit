@@ -262,6 +262,57 @@ fn a_store_closed_leaves_its_guards_the_policies_they_have() {
     assert!(!refused(&guard, CryptographicAlgorithm::TripleDes));
 }
 
+/// What was being read when the store was closed is not put in force.
+#[test]
+fn a_store_closed_while_it_reads_puts_nothing_in_force() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, Barrier};
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let port = server.port;
+    let tls = certificates.config();
+    let builder = move || {
+        Client::builder("localhost")
+            .port(port)
+            .tls(tls.clone())
+            .version(Version::V2_1)
+    };
+    let mut admin = builder().connect().unwrap();
+    let mut put = |deny: &str| {
+        let made = admin.register(opaque(&policy(deny))).name("payments");
+        made.send().unwrap().unique_identifier
+    };
+    let first = put("DES");
+    let (stops, met) = (Arc::new(AtomicBool::new(false)), Arc::new(Barrier::new(2)));
+    let (stop, meets) = (Arc::clone(&stops), Arc::clone(&met));
+    let connect = move || {
+        let (stop, meets) = (Arc::clone(&stop), Arc::clone(&meets));
+        let hook = move |_: &RequestMessage| {
+            if stop.swap(false, Ordering::SeqCst) {
+                meets.wait();
+                meets.wait();
+            }
+            Verdict::Send
+        };
+        builder().request_hook(hook).connect()
+    };
+    let store = Store::builder(Source::kmip(connect, ["payments"]))
+        .every(Duration::from_millis(10))
+        .build();
+    let guard = store.guard(Mode::Enforce).unwrap();
+    stops.store(true, Ordering::SeqCst);
+    met.wait();
+    server.state.lock().unwrap().repeats_names = true;
+    put("DES, 3DES");
+    admin.destroy(&first).send().unwrap();
+    let closing = std::thread::spawn(move || store.close());
+    std::thread::sleep(Duration::from_millis(100));
+    met.wait();
+    closing.join().unwrap();
+    assert!(refused(&guard, CryptographicAlgorithm::Des));
+    assert!(!refused(&guard, CryptographicAlgorithm::TripleDes));
+}
+
 #[test]
 fn an_option_at_zero_is_one_not_given() {
     let made = |builder: kmipkit_agility::StoreBuilder| format!("{builder:?}");
@@ -516,6 +567,11 @@ fn a_store_closed_by_its_own_listener_ends_quietly() {
         let _ = told.send(());
     });
     write(&folder, "payments", &policy("DES, 3DES"));
+    write(
+        &folder,
+        "other",
+        &common::policy("other", "DES, 3DES", "AES"),
+    );
     done.recv_timeout(Duration::from_secs(5)).unwrap();
     assert!(held.lock().unwrap().is_none());
 }
