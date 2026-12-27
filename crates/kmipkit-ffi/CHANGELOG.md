@@ -21,9 +21,9 @@ says so, and the heading of the release gives the new number.
 
 ### Changed
 
-- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a
-  listener. A path without `https` was ignored, and the
-  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
 
 ### Fixed
 

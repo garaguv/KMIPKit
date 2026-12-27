@@ -22,8 +22,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 ### Changed
 
 - `Id` is `Serializable`, as an exception that has one must be.
-- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust, in a client. A path without `https(true)` was ignored, and the
-  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust.
+  A path without `https(true)` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
 
 ### Fixed
 

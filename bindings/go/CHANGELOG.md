@@ -24,9 +24,9 @@ its shared library: the notes of each release say which release of
   write `kmipkit.TextID("kek")`. Two empty texts, as two settings that nobody filled
   in, were taken as "no wrapping key", and with `AllowClearMaterial` the keys went in
   clear: now they are refused, as in the other languages. The zero `ID` is no key.
-- Breaking: `HTTPSPath` turns HTTPS on by itself, as in Rust, in a client and in a
-  listener. A path without `HTTPS` was ignored, and the
-  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
+- Breaking: `HTTPSPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `HTTPS` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
 
 ### Deprecated
 
