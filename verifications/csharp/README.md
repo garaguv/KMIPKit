@@ -104,7 +104,7 @@ In `KmipKit.Verify/`:
 | `Session.cs`, `Outcome.cs`, `Fail.cs`, `Record.cs`, `Transport.cs`, `Config.cs`, `Way.cs`, `Area.cs`, `Reach.cs` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `Kit.cs` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `Local.cs`, `Ec.cs`, `Der.cs` | Cryptography on this side | `local.rs` |
-| `Files.cs` | A folder for the files of a check, and the data of the common tests | `local.rs` |
+| `Files.cs` | A folder for the files of a check, the data of the common tests and the post-quantum keys to register | `local.rs` |
 | `Report.cs` | The report | `report.rs` |
 | `Checks/Operations.cs` | One check or more for every operation | `checks/operations.rs` |
 | `Checks/Messages.cs` | Batches, the Asynchronous Indicator, the Maximum Response Size and the Client Correlation Value | `checks/messages.rs` |

@@ -57,7 +57,7 @@ public static class Agility
         public DecryptRequest Decrypt(string id)
         {
             DecryptRequest request = new DecryptRequest().WithUniqueIdentifier(id).WithData(Data)
-                .WithCryptographicParameters(Operations.GcmRandomIv());
+                .WithCryptographicParameters(Kit.Gcm());
             if (Iv is not null)
             {
                 request.WithIvCounterNonce(Iv);
@@ -71,7 +71,7 @@ public static class Agility
     }
 
     private static EncryptRequest EncryptOf(string id) => new EncryptRequest().WithUniqueIdentifier(id)
-        .WithCryptographicParameters(Operations.GcmRandomIv()).WithData(Plaintext);
+        .WithCryptographicParameters(Kit.Gcm()).WithData(Plaintext);
 
     /// <summary>An Active AES key and what it encrypted.</summary>
     private static (string Id, Sealed Sealed) KeyWithCiphertext(Session s, int bits)
@@ -229,7 +229,7 @@ public static class Agility
             {
                 decrypted = batch.Add(what.Decrypt(old));
                 encrypted = batch.Add(new EncryptRequest().WithUniqueIdentifier(created)
-                    .WithCryptographicParameters(Operations.GcmRandomIv())
+                    .WithCryptographicParameters(Kit.Gcm())
                     .WithData(OperationData.OutputOf(Data.Decrypt)));
                 batch.Ephemeral(decrypted);
                 results = batch.Send();

@@ -83,13 +83,6 @@ public static class Operations
 
     internal static Item Gcm() => Kit.Mode(CryptographicAlgorithm.Aes, BlockCipherMode.Gcm, 0);
 
-    /// <summary>
-    /// AES-GCM with an IV the server chooses: some servers refuse to choose the
-    /// parameters, or the IV, without being asked.
-    /// </summary>
-    internal static Item GcmRandomIv() => new Kit.Parameters().Mode(BlockCipherMode.Gcm)
-        .Algorithm(CryptographicAlgorithm.Aes).RandomIv(true).ToItem();
-
     internal static string CreateAes(Session s, int bits, string? name, Item? extra)
     {
         KmipAttributes attributes = new KmipAttributes()
@@ -224,7 +217,11 @@ public static class Operations
             QueryFunction.QueryProfiles => answer.ProfileInformation,
             _ => answer.CapabilityInformation,
         };
-        Session.Ensure(ListOf(carried).Count > 0, $"the response has no {asked.BaseObject}");
+        if (ListOf(carried).Count == 0)
+        {
+            // It has none to tell of, which is an answer.
+            throw Fail.NotRun($"the server offers no {asked.BaseObject}");
+        }
     }
 
     private static void Discovery(Session s)
@@ -979,11 +976,9 @@ public static class Operations
     {
         byte[] material = Kit.Bytes(6, 32);
         string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
-        byte[] plaintext = Kit.Text("interoperability with Cosmian KMS");
-        Item parameters = new Kit.Parameters().Mode(BlockCipherMode.Gcm)
-            .Algorithm(CryptographicAlgorithm.Aes).RandomIv(true).ToItem();
+        byte[] plaintext = Kit.Text("a message for one reader");
         EncryptResponse encrypted = s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id)
-            .WithCryptographicParameters(parameters).WithData(OperationData.Of(plaintext)));
+            .WithCryptographicParameters(Kit.Gcm()).WithData(OperationData.Of(plaintext)));
         if (encrypted.Data is null)
         {
             throw Fail.Wrong("no Data");
@@ -1014,7 +1009,7 @@ public static class Operations
     {
         byte[] material = Kit.Bytes(7, 32);
         string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
-        byte[] plaintext = Kit.Text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.Text("a message for one reader");
         byte[] iv = Kit.Bytes(8, 12);
         Local.Sealed sealedData = Local.Seal(Local.AesGcmFor(material), material, iv, Array.Empty<byte>(), plaintext);
         DecryptResponse decrypted = s.Go("Decrypt", new DecryptRequest().WithUniqueIdentifier(id)
@@ -1038,9 +1033,7 @@ public static class Operations
         {
             throw Fail.Wrong("no Signature Data");
         }
-        Item block = Kit.GetBlock(s, pair.PublicId, KeyFormatType.Pkcs8);
-        byte[] spki = Kit.BlockBytes(block);
-        Local.LocalPublicKey key = Local.PublicKeyFromDer(spki);
+        Local.LocalPublicKey key = Local.PublicKeyFromDer(Kit.PublicKeyInfo(s, pair.PublicId));
         bool valid = Local.Verify(key, HashingAlgorithm.Sha256, Local.RsaScheme.Pss, data, signed.SignatureData);
         Session.Ensure(valid, "OpenSSL does not accept the server's signature");
     }

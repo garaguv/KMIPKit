@@ -33,7 +33,7 @@ internal sealed class Folder : IDisposable
     }
 }
 
-/// <summary>What the common tests of the libraries have (tests/common/cases.txt), which is in this program.</summary>
+/// <summary>What this program carries: the data of the common tests (tests/common/cases.txt) and the keys to register.</summary>
 internal static class Common
 {
     /// <summary>The fields of each <c>data</c> line of a case.</summary>
@@ -47,6 +47,15 @@ internal static class Common
             .Where(line => line.StartsWith("data ", StringComparison.Ordinal))
             .Select(line => line["data ".Length..].Split(' ')).ToList();
         return found.Count > 0 ? found : throw new InvalidOperationException($"no data of {name}");
+    }
+
+    /// <summary>A key of verifications/post-quantum, which is in this program.</summary>
+    public static byte[] PostQuantum(string file)
+    {
+        using Stream key = Assembly.GetExecutingAssembly().GetManifestResourceStream(file)!;
+        using var bytes = new MemoryStream();
+        key.CopyTo(bytes);
+        return bytes.ToArray();
     }
 
     /// <summary>The bytes a line has in hexadecimal; <c>-</c> is none.</summary>
