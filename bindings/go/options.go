@@ -461,6 +461,12 @@ type Options struct {
 	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on;
 	// an older C library refuses it.
 	CRLFile string
+	// CRLPEM is the same as CRLFile, in memory: one list or several, one after
+	// another. With both, the lists of both count. nil: none; an empty one is
+	// refused. They are those of the client, or of the pool, for as long as it
+	// lives: with new ones the program makes another. From 1.5.0 on; an older C
+	// library refuses it.
+	CRLPEM []byte
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
 	// MaximumTLSVersion is the newest TLS offered, to see whether a server
@@ -670,6 +676,31 @@ func (a *arena) vendor(vendor Vendor) C.kmip_vendor {
 	}
 }
 
+// CheckTLS checks the settings of TLS without connecting: it reads the files
+// and gives everything to OpenSSL, as Connect would, and keeps nothing. Nothing
+// is sent and no name is looked up: Host is not needed. nil, or an error of
+// kind StatusConfiguration whose Values.Setting says which cannot be used.
+// Whether the server accepts them only connecting says. A private key that
+// OpenSSL reads from a device, with a provider of its own, is asked for: its module
+// is loaded, and may log in. From 1.5.0 on.
+func (o *Options) CheckTLS() error {
+	if C.kmipkit_go_client_exchange_present() == 0 {
+		return olderThan("1.5.0", "Options.CheckTLS")
+	}
+	a := newArena()
+	defer a.free()
+	c, handles := a.options(o)
+	defer handles.delete()
+	if a.err != nil {
+		return a.err
+	}
+	var failure *C.kmip_error
+	if status := C.kmipkit_go_options_check_tls(c, &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
+	}
+	return nil
+}
+
 // WithC calls use with the options as the library takes them, a
 // *C.kmip_options that is erased and freed when use returns: the other
 // modules of KMIPKit make a connection of their own of them. It is not for
@@ -715,18 +746,21 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
-	if (options.SignatureAlgorithms != "" || options.CRLFile != "" || len(options.CAFiles) != 0) &&
+	if (options.SignatureAlgorithms != "" || options.CRLFile != "" ||
+		options.CRLPEM != nil || len(options.CAFiles) != 0) &&
 		C.kmipkit_go_connection_close_present() == 0 {
 		// It passes over what it does not know, and says nothing.
 		a.fail(&Error{
 			Kind: StatusConfiguration,
 			Message: libraryPrefix + "the C library is older than Options.SignatureAlgorithms, " +
-				"Options.CRLFile and Options.CAFiles, and would ignore them: use kmipkit_c 1.5.0 or later",
+				"Options.CRLFile, Options.CRLPEM and Options.CAFiles, and would ignore them: " +
+				"use kmipkit_c 1.5.0 or later",
 			NothingWasSent: true,
 		})
 	}
 	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
+	c.crl_pem = a.bytes(options.CRLPEM)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
 	c.maximum_tls_version = C.uint32_t(options.MaximumTLSVersion)
 	c.https = C.bool(options.HTTPS)

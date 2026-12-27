@@ -182,6 +182,13 @@ its shared library: the notes of each release say which release of
 - `NoWait`: with it `Options.PoolWait` does not wait for a connection.
 - `Options.CAFiles` and `ListenerOptions.CAFiles`: more files of authorities, beside
   `CAFile` ([settings](../../docs/go/settings.md)). They need `kmipkit_c` 1.5.0.
+- `Options.CRLPEM`: the revocation lists in memory, beside `CRLFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `Options.CheckTLS`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
