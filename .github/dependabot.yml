@@ -28,6 +28,11 @@ updates:
     groups:
       cargo:
         patterns: ['*']
+    ignore:
+      # It gives the pointers of the types of `openssl`, so it has to be the
+      # version that `openssl` uses: with another, kmipkit does not compile.
+      - dependency-name: foreign-types
+        versions: ['>=0.4']
     labels: [dependencies, 'pkg: rust']
 
   # The actions of the workflows, which are pinned by commit: Dependabot
