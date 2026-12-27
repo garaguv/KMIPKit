@@ -876,6 +876,10 @@ mod shared {
         ] {
             assert_eq!(json::decode(text).unwrap_err().path, path, "{text}");
         }
+        // A second tag would say of the value what it is.
+        let twice = r#"{"tag":"BatchItem","value":[{"tag":"NameValue","type":"Integer","value":"hunter2"}],"tag":"CredentialValue"}"#;
+        let error = json::decode(twice).unwrap_err();
+        assert_eq!(error.message, "unexpected member \"tag\"");
         // A text that is no JSON is said to be so, whatever else is wrong.
         let error = json::decode(r#"{"tag":"NoSuchTag","value":[1,}"#).unwrap_err();
         assert!(error.message.starts_with("invalid JSON"), "{error}");

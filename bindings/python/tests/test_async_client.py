@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import gc
+import threading
 
 import pytest
 
@@ -40,6 +41,49 @@ async def all_back(pool: AsyncPool) -> None:
     assert pool.in_use == 0
     for client in [await pool.acquire() for _ in range(pool.size)]:
         client.close()
+
+
+def test_closing_a_client_leaves_the_loop_to_others(servers: Servers) -> None:
+    """Its hook, on another thread, may wait for something of the loop."""
+    asked, go_on = threading.Event(), threading.Event()
+
+    def hook(message: Item) -> kmipkit.Send:
+        asked.set()
+        assert go_on.wait(20)
+        return kmipkit.Send()
+
+    async def main() -> None:
+        async with await AsyncPool.connect(options(servers), 1) as pool:
+            client = await pool.acquire()
+            client.set_request_hook(hook)
+            checking = asyncio.ensure_future(
+                asyncio.to_thread(lambda: asyncio.run(client.validate_request(QUERY)))
+            )
+            while not asked.is_set():
+                await asyncio.sleep(0.01)
+            asyncio.get_running_loop().call_later(0.1, go_on.set)
+            await asyncio.wait_for(client.aclose(), 10)
+            await checking
+            assert client.closed
+
+    asyncio.run(main())
+
+
+def test_a_batch_goes_only_to_its_pool(servers: Servers) -> None:
+    async def main() -> None:
+        async with (
+            await AsyncPool.connect(options(servers), 1) as pool,
+            await AsyncPool.connect(options(servers), 1) as other,
+        ):
+            batch = pool.batch()
+            asked = batch.add(QUERY)
+            with pytest.raises(kmipkit.InvalidArgument, match="another pool") as refused:
+                await other.send_batch(batch)
+            assert refused.value.nothing_was_sent
+            async with await pool.acquire() as client:
+                assert (await client.send_batch(batch)).get(asked).operations
+
+    asyncio.run(main())
 
 
 def test_one_connection_for_several_requests(servers: Servers) -> None:

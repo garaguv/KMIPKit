@@ -589,7 +589,11 @@ test('receive and reply, one by one', { timeout: 30_000 }, async () => {
   const serving = (async () => {
     let answered = 0;
     for (let request; (request = await connection.receive()) !== null; answered += 1) {
-      await connection.reply((await k.respond({}, request)).response);
+      const { response } = await k.respond({}, request);
+      const sent = connection.reply(response);
+      // It was copied: the program may erase it at once.
+      response.fill(0);
+      await sent;
     }
     return answered;
   })();

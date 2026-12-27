@@ -5108,8 +5108,9 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
  * cannot be changed.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
- * batch as it was if it was made for a client (`kmip_batch_new`) or for a
- * pool that speaks another version of KMIP; and with
+ * batch as it was if it was made for a client (`kmip_batch_new`) or for
+ * another pool, whose server may be another (a client taken from a pool and the pool
+ * are one); and with
  * `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
  */
 kmip_status kmip_async_batch_send(

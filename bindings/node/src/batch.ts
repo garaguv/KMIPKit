@@ -191,7 +191,7 @@ export class Batch extends Operations<'batch'> {
         const call = callToC({ valuesAsGiven }, keep);
         attempt(keep, (error) => lib().kmip_batch_set_call(this.#c.handle, call, error));
       }
-      const receipt = keep.cell('z');
+      const receipt = keep.cell('U');
       attempt(keep, (error) => add(keep, receipt.address, error));
       this.#sent.push({ receipt: receipt.get('value'), operation, response });
     });
@@ -387,7 +387,7 @@ export class BatchResults {
 
 /** A request that was given to C: its number there, and how its response is read. */
 interface Added {
-  readonly receipt: number;
+  readonly receipt: bigint;
   readonly operation: number;
   /** Null for an operation of a vendor, whose payload is given as it is. */
   readonly response: (new (values: ResponseValues) => Response) | null;
@@ -429,7 +429,7 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
 }
 
 /** The payload of an answer, as an item. */
-function readPayload(results: Pointer, receipt: number, keep: Keep): Item | KmipError {
+function readPayload(results: Pointer, receipt: bigint, keep: Keep): Item | KmipError {
   const payload = keep.cell('p');
   try {
     attempt(keep, (error) =>

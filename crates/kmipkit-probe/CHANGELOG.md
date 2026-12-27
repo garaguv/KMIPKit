@@ -34,6 +34,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `--pkcs12` with `--cert` and `--key` is refused: the archive was used, and the others left out
+  without a word.
 - The probe measures the names of a vendor's extensions also on a server that makes its key
   pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
   up there, and left that setting unmeasured.

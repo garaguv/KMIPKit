@@ -107,10 +107,46 @@ async fn a_pool_connects_when_it_is_made() {
     let nobody = Client::builder("localhost").port(1);
     let error = nobody.clone().pool_async(1).await.unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Connection);
-    for builder in [nobody.clone().port(0), nobody.clone()] {
-        let error = builder.pool_async(0).await.unwrap_err();
+    for (builder, size) in [
+        (nobody.clone().port(0), 0),
+        (nobody.clone(), 0),
+        (nobody.clone(), usize::MAX),
+    ] {
+        let error = builder.pool_async(size).await.unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Configuration);
     }
+}
+
+/// Closed by its own trace, as a task that waited is given its connection: it
+/// opens no other.
+#[tokio::test]
+async fn a_pool_closed_as_it_lends_opens_nothing() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let to_close: Arc<Mutex<Option<Pool>>> = Arc::default();
+    let closing = Arc::clone(&to_close);
+    let pool = builder(&certificates, &server)
+        .trace(move |event| {
+            if let kmipkit::client::Event::PoolWaited { .. } = event
+                && let Some(pool) = closing.lock().unwrap().take()
+            {
+                pool.close();
+            }
+        })
+        .pool_async(1)
+        .await
+        .unwrap();
+    let lent = pool.get().await.unwrap();
+    let waits = tokio::spawn({
+        let pool = pool.clone();
+        async move { pool.get().await.map(drop) }
+    });
+    tokio::task::yield_now().await;
+    *to_close.lock().unwrap() = Some(pool.clone());
+    drop(lent);
+    let error = waits.await.unwrap().unwrap_err();
+    assert!(matches!(error, kmipkit::Error::PoolClosed), "{error}");
+    assert_eq!(server.connections.load(Ordering::SeqCst), 1);
 }
 
 /// Closing a pool closes the clients it lent, and wakes who waits for one.

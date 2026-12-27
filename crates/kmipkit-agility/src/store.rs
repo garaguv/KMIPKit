@@ -420,9 +420,12 @@ pub(crate) fn value_fingerprint(id: &str, bytes: &[u8]) -> Result<String, String
 
 /// What tells one text from another. Not `openssl::sha::sha256`, which does
 /// not say when OpenSSL fails: a new version would pass for the old one.
+/// What a failure of [`sha256`] says, which is not of the bytes.
+pub(crate) const NO_DIGEST: &str = "OpenSSL cannot make a SHA-256";
+
 pub(crate) fn sha256(bytes: &[u8]) -> Result<[u8; 32], String> {
-    let digest = hash(MessageDigest::sha256(), bytes)
-        .map_err(|error| format!("OpenSSL cannot make a SHA-256: {error}"))?;
+    let digest =
+        hash(MessageDigest::sha256(), bytes).map_err(|error| format!("{NO_DIGEST}: {error}"))?;
     Ok(std::array::from_fn(|at| digest[at]))
 }
 
@@ -1437,8 +1440,17 @@ impl Shared {
             self.refresh();
             return Ok(());
         }
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(Pushed::Invalid("the store was closed".into()));
+        }
         let before = set.before();
         let change = self.apply(&mut set, name, Ok(Fetched::New(fingerprint, text)));
+        // Refused for a reason said before, which is told once and is one still.
+        if change.is_none()
+            && let Some((_, why)) = set.reported.get(name)
+        {
+            return Err(Pushed::Invalid(why.clone()));
+        }
         let mut changes: Vec<Change> = change.into_iter().collect();
         if !changes.is_empty() {
             self.retry(&mut set, &mut changes);
@@ -1470,11 +1482,13 @@ impl Shared {
             set.held()
         };
         let listing = self.source.fetch(&held);
-        if self.closed.load(Ordering::SeqCst) {
-            self.source.disconnect();
-        }
         let changes = {
             let mut set = lock(&self.set);
+            // Closed while it was read: the guards keep what they have.
+            if self.closed.load(Ordering::SeqCst) {
+                self.source.disconnect();
+                return Vec::new();
+            }
             self.update(&mut set, listing, false).unwrap_or_default()
         };
         drop(reading);
@@ -1695,7 +1709,11 @@ pub(crate) struct Running {
 
 impl Running {
     fn end(&self) {
-        self.shared.closed.store(true, Ordering::SeqCst);
+        {
+            // Not while a refresh puts in force what it read, nor before it looks.
+            let _set = lock(&self.shared.set);
+            self.shared.closed.store(true, Ordering::SeqCst);
+        }
         // The thread of a central server's connection is not waited for: it
         // may be waiting for the server, and it ends by itself.
         drop(lock(&self.channel).take());

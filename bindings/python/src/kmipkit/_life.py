@@ -211,6 +211,15 @@ class Life:
                 self._state.notify_all()
         return True
 
+    def busy(self) -> bool:
+        """Whether `close` would wait now."""
+        with self._state:
+            return bool(self._freer is not None or self._calls or self._held)
+
+    def refuse_inside(self) -> None:
+        """Raises in a function that a call on it calls."""
+        self._outside(threading.get_ident())
+
     def _outside(self, me: int) -> None:
         with self._state:
             if me in self._threads:

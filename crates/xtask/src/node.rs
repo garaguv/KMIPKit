@@ -637,6 +637,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                         'p' | 's' => "Memory",
                         'b' => "boolean",
                         'l' | 'U' => "bigint",
+                        // The receipt of a batch may be above 2^53.
+                        'z' => "number | bigint",
                         _ => "number",
                     };
                     // A word of the language with `_` after it, as Python has it.

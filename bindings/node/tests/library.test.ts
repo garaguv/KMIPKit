@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { ROOT, without } from './server.ts';
 import * as kmipkit from '../src/index.ts';
-import { abiProblem, addon, library, openLibrary } from '../src/native.ts';
+import { abiProblem, addon, lib, library, openLibrary } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
@@ -215,4 +215,10 @@ test('the package can be loaded twice in a process', async () => {
   const other = (await import(again)) as { addon: typeof addon };
   assert.notEqual(other.addon(), addon());
   assert.deepEqual(other.addon().functions(), addon().functions());
+});
+
+test('a receipt above 2^53 is a number of C as any other', () => {
+  // Of no batch: the library refuses it, and not the way to it.
+  assert.notEqual(lib().kmip_batch_set_ephemeral(null, 2n ** 60n, null), 0);
+  assert.throws(() => lib().kmip_batch_set_ephemeral(null, 2n ** 64n, null), /argument 2/);
 });

@@ -24,6 +24,7 @@ transfer, signed policies.
 | A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js | Not given: the default | Refused; a wait for a pool of 0 is no wait | Leave it out, also in the connection given to the probe. |
 | A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has | Passed over without a word | Refused by its name, before connecting | Correct it, or take it out of the list. |
 | A batch, after it was sent | Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again | An error | Make another. |
+| A batch of an asynchronous pool, sent through another pool of the same version of KMIP | Sent | An error, and nothing is sent | Make it with the pool that sends it, or with a client taken from it. |
 | A request that the version of KMIP does not have, in a batch (not Rust) | An error when the batch is sent | An error when it is added | Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it. |
 | The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)` | The result in that place | An error | Keep what adding the request gave. |
 | `Transfer` with no list in `Only`, in Go | Moved every object | Moves nothing | Set `Everything: true` to move all. |

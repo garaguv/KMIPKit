@@ -44,7 +44,7 @@ use crate::admin;
 use crate::clients::Clients;
 use crate::policy::Policy;
 use crate::signature::TrustedKey;
-use crate::store::{hex, or_default, sha256};
+use crate::store::{NO_DIGEST, hex, or_default, sha256};
 use crate::yaml::MAX_BYTES;
 
 use checks::{Asked, Question};
@@ -698,7 +698,10 @@ impl State {
                 );
                 log::warn!(target: LOG_TARGET, "{line}");
                 lock(&self.problems).insert(name.to_string(), line);
-                lock(&self.rejected).insert(name.to_string(), hex(&digest));
+                // Tried again, if what failed was not the file.
+                if !why.contains(NO_DIGEST) {
+                    lock(&self.rejected).insert(name.to_string(), hex(&digest));
+                }
                 return None;
             }
         };

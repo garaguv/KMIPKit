@@ -47,7 +47,7 @@ export function trace(event: Event): void {
 export function options(): Options {
   const settings: Options = {
     host: variable('KMIP_HOST') ?? 'localhost',
-    port: Number(variable('KMIP_PORT') ?? 0),
+    port: Number(variable('KMIP_PORT') ?? 5696),
     caFile: variable('KMIP_CA'),
     certificateFile: variable('KMIP_CERT'),
     keyFile: variable('KMIP_KEY'),

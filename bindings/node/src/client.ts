@@ -653,12 +653,13 @@ export class Client extends Operations<'client'> {
   async exchange(message: Uint8Array, call?: Call | null): Promise<Buffer> {
     const given = bytes(message, 'message');
     return await keeping(async (keep) => {
-      const c = keep.bytes(given);
+      // The length of the copy: the view may be of a buffer that changes its size.
+      const [c, size] = [keep.bytes(given), given.length];
       const of = callToC(call, keep);
       return await this.#call(async (handle) => {
         const answer = keep.struct(ffi.kmip_buffer);
         await attemptOff(keep, (error) =>
-          off().kmip_client_exchange(handle, c, given.length, of, answer.address, error),
+          off().kmip_client_exchange(handle, c, size, of, answer.address, error),
         );
         return takeBuffer(answer);
       });

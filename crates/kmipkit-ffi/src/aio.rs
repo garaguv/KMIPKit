@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::ffi::{c_char, c_void};
 use std::future::poll_fn;
 use std::pin::{Pin, pin};
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::task::Poll;
 use std::thread;
@@ -70,10 +70,22 @@ pub type kmip_async_client_completion = Option<
 >;
 
 /// The requests in flight, and a way to wait until there is none.
-#[derive(Default)]
 struct InFlight {
+    /// The number of the pool, which no other has: from 1 on.
+    pool: usize,
     requests: Mutex<Requests>,
     none: Condvar,
+}
+
+impl Default for InFlight {
+    fn default() -> InFlight {
+        static LAST: AtomicUsize = AtomicUsize::new(0);
+        InFlight {
+            pool: LAST.fetch_add(1, Ordering::Relaxed) + 1,
+            requests: Mutex::default(),
+            none: Condvar::new(),
+        }
+    }
 }
 
 /// By a number of their own: the address of the `user` each was given with,
@@ -1680,10 +1692,11 @@ pub unsafe extern "C" fn kmip_async_batch_new(
     pool_pointer: *const kmip_async_pool,
 ) -> *mut kmip_batch {
     guard_value(std::ptr::null_mut(), || match pool(pool_pointer) {
-        Ok(pool) => Box::into_raw(Box::new(kmip_batch::new(
-            std::ptr::null_mut(),
-            pool.context,
-        ))),
+        Ok(pool) => {
+            let mut batch = kmip_batch::new(std::ptr::null_mut(), pool.context);
+            batch.pool = pool.in_flight.pool;
+            Box::into_raw(Box::new(batch))
+        }
         Err(_) => std::ptr::null_mut(),
     })
 }
@@ -1698,8 +1711,9 @@ type BatchCallback =
 /// cannot be changed.
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
-/// batch as it was if it was made for a client (`kmip_batch_new`) or for a
-/// pool that speaks another version of KMIP; and with
+/// batch as it was if it was made for a client (`kmip_batch_new`) or for
+/// another pool, whose server may be another (a client taken from a pool and the pool
+/// are one); and with
 /// `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_batch_send(
@@ -1724,6 +1738,12 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 "the batch was made for a pool of KMIP {}, and this one speaks {}",
                 batch.context.version, pool.context.version
             )));
+        }
+        if batch.pool != pool.in_flight.pool {
+            return Err(Failure::argument(
+                "the batch was made for another pool: send it with that one, or with a client \
+                 taken from it",
+            ));
         }
         batch.can_be_sent()?;
         let mut sending = batch.sending()?;
@@ -1797,8 +1817,8 @@ mod tests {
         assert!(matches!(failure, Failure::Panicked), "{failure:?}");
     }
 
-    /// Only a batch made for a pool of the same version is sent: what it has
-    /// was read by the rules of that version.
+    /// Only a batch made for the pool is sent: another may be of another
+    /// server, and of another version, by whose rules what it has was read.
     #[test]
     fn a_batch_of_another_is_refused_and_kept() {
         unsafe extern "C" fn never(
@@ -1814,6 +1834,7 @@ mod tests {
         for (client, version, why) in [
             (std::ptr::dangling_mut(), Version::V3_0, "kmip_batch_send"),
             (null, Version::V2_1, "KMIP 2.1"),
+            (null, Version::V3_0, "another pool"),
         ] {
             let mut batch = kmip_batch::new(client, Context { version });
             let mut error = std::ptr::null_mut();

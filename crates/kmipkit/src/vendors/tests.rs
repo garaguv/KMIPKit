@@ -256,3 +256,20 @@ fn a_name_that_starts_with_x_is_read() {
     let read = xml::decode_naming(text, &Limits::default(), &names).unwrap();
     assert_eq!(read.tag, TAGS[0].id());
 }
+
+/// What the tables are generated from is read at run time too, as the same.
+#[cfg(feature = "profile-files")]
+#[test]
+fn the_file_of_a_vendor_the_library_has_is_that_vendor() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../vendors");
+    let mut read = 0;
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path().join("vendor.yaml");
+        if path.is_file() {
+            let vendor = super::load_file(&path).unwrap();
+            assert!(ALL.iter().any(|known| std::ptr::eq(*known, vendor)));
+            read += 1;
+        }
+    }
+    assert_eq!(read, ALL.len());
+}

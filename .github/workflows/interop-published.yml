@@ -102,7 +102,7 @@ jobs:
           certs="$RUNNER_TEMP/certs"
           cargo xtask verify --published ${VERSION:+"$VERSION"} --wait 120 --output "$RUNNER_TEMP/verify" \
             --host 127.0.0.1 --server-name localhost --ca "$certs/ca.crt" --cert "$certs/client.crt" --key "$certs/client.key" \
-            --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --vendor cosmian --name cosmian-kms-5.31.0
+            --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 --vendor cosmian --name cosmian-kms-5.31.0
       - name: What was run
         if: always()
         run: |

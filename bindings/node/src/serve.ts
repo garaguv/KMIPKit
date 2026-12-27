@@ -492,17 +492,18 @@ export class AcceptedConnection {
    * connection. What `respond` says of the roles is for the program to follow. From 1.5.0 on. */
   reply(response: Uint8Array): Promise<void> {
     const given = bytes(response, 'response');
-    return this.#life.use((handle) =>
-      this.#turns.take(() =>
-        keeping(async (keep) => {
-          const at = keep
-            .struct(ffi.kmip_bytes)
-            .set('data', keep.bytes(given))
-            .set('len', given.length);
+    // Copied now, and not when its turn comes.
+    return keeping((keep) => {
+      const at = keep
+        .struct(ffi.kmip_bytes)
+        .set('data', keep.bytes(given))
+        .set('len', given.length);
+      return this.#life.use((handle) =>
+        this.#turns.take(async () => {
           await attemptOff(keep, (error) => off().kmip_connection_reply(handle, at.address, error));
         }),
-      ),
-    );
+      );
+    });
   }
 
   /** Closes the connection. A `serve` in progress, whatever it waits for, fails with a

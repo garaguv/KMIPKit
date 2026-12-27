@@ -258,7 +258,7 @@ struct Members<'de> {
     name: Option<Read<'de>>,
     item_type: Option<Read<'de>>,
     value: Option<Read<'de>>,
-    /// The first that no item has.
+    /// The first that no item has, or a second tag.
     unexpected: Option<String>,
 }
 
@@ -355,6 +355,12 @@ impl<'de> Visitor<'de> for Reader<'_> {
                     continue;
                 }
             };
+            // Another tag would say of a value already read what it is.
+            if key == "tag" && member.is_some() {
+                members.unexpected.get_or_insert(key);
+                object.next_value::<IgnoredAny>()?;
+                continue;
+            }
             *member = Some(object.next_value_seed(Reader {
                 depth: self.depth + 1,
                 inside,
