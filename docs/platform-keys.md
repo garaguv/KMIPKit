@@ -71,6 +71,9 @@ which is read once with one *Get*. The private key has to be *Active*, with *Sig
 in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and
 should be, *Sensitive* and not *Extractable*.
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the
+identifier as the server gave it, which every language takes from 1.5.0 on.
+
 A certificate is not needed to make the key. To have one, sign a request
 (PKCS#10) with it and send that to your authority, or have
 [the KMS issue it](certificates.md#renewing-one).

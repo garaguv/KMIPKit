@@ -290,6 +290,56 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonRequestWithAnEmptyText()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            foreach (Call call in (Call[])[new Call().WithClientCorrelationValue(""), new Call()])
+            {
+                Fails(ErrorKind.Server, () => client.Send(new DestroyRequest().WithUniqueIdentifier("a-key"), call));
+            }
+        }
+        Item? given = sent[0].Child(Tag.RequestHeader)!.Child(Tag.ClientCorrelationValue);
+        Assert.Equal("", given!.TextValue);
+        Assert.Null(sent[1].Child(Tag.RequestHeader)!.Child(Tag.ClientCorrelationValue));
+    }
+
+    [Fact]
+    public void CommonRequestWithLimitsOfZero()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            var size = new HeaderFields { MaximumResponseSize = 0 };
+            Assert.ThrowsAny<ArgumentException>(() => client.Send(
+                new DestroyRequest().WithUniqueIdentifier("a-key"), new Call().WithHeaderFields(size)));
+            Assert.ThrowsAny<ArgumentException>(() => client.Send(
+                new DestroyRequest().WithUniqueIdentifier("a-key"), new Call().WithExchangeTimeout(TimeSpan.Zero)));
+        }
+        Assert.Empty(sent);
+    }
+
+    [Fact]
+    public void CommonStructureWithAZero()
+    {
+        foreach (int? length in (int?[])[0, null])
+        {
+            Item block = new KeyBlock
+            {
+                KeyFormatType = KeyFormatType.Raw,
+                KeyMaterial = [1],
+                CryptographicLength = length,
+            }.ToItem();
+            Assert.Equal(length is null, block.Child(Tag.CryptographicLength) is null);
+            Assert.Equal(length, KeyBlock.Of(block).CryptographicLength);
+            Item domain = new CryptographicDomainParameters { Qlength = length }.ToItem();
+            Assert.Equal(length is null, domain.Child(Tag.Qlength) is null);
+            Assert.Equal(length, CryptographicDomainParameters.Of(domain).Qlength);
+        }
+    }
+
+    [Fact]
     public void CommonRequestWithAZeroInAText()
     {
         (Client client, List<Item> sent) = Connected();

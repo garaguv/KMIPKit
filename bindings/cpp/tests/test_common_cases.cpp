@@ -292,6 +292,48 @@ int main() {
             (void)batch.send();
             KMIP_CHECK((on.identifiers() == std::vector<std::optional<std::string>>{"", std::nullopt}));
         }},
+        {"common_request_with_an_empty_text", [] {
+            Connected on;
+            CallOptions empty{};
+            empty.client_correlation_value = "";
+            for (const CallOptions& call : {empty, CallOptions{}}) {
+                (void)error_of<ServerError>(
+                    [&] { (void)on.client.send(destroy("a-key"), call); }, ErrorKind::Server);
+            }
+            KMIP_CHECK_EQ(on.sent->size(), 2u);
+            const auto value = [&](std::size_t at) {
+                return on.sent->at(at).child(Tag::RequestHeader)->child(Tag::ClientCorrelationValue);
+            };
+            KMIP_CHECK(value(0) != nullptr && value(0)->as_text() == "");
+            KMIP_CHECK(value(1) == nullptr);
+        }},
+        {"common_request_with_limits_of_zero", [] {
+            Connected on;
+            CallOptions size{};
+            size.header_fields.emplace().maximum_response_size = 0;
+            CallOptions time{};
+            time.exchange_timeout = std::chrono::milliseconds(0);
+            for (const CallOptions& call : {size, time}) {
+                (void)error_of([&] { (void)on.client.send(destroy("a-key"), call); });
+            }
+            KMIP_CHECK(on.sent->empty());
+        }},
+        {"common_structure_with_a_zero", [] {
+            for (const std::optional<std::int32_t> length : {std::optional<std::int32_t>(0), std::optional<std::int32_t>()}) {
+                types::KeyBlock block{};
+                block.key_format_type = spec::KeyFormatType::Raw;
+                block.key_material = Secret("k");
+                block.cryptographic_length = length;
+                const Item item = block.to_item();
+                KMIP_CHECK((item.child(Tag::CryptographicLength) != nullptr) == length.has_value());
+                KMIP_CHECK(types::KeyBlock::from_item(item).cryptographic_length == length);
+                types::CryptographicDomainParameters domain{};
+                domain.qlength = length;
+                const Item parameters = domain.to_item();
+                KMIP_CHECK((parameters.child(Tag::Qlength) != nullptr) == length.has_value());
+                KMIP_CHECK(types::CryptographicDomainParameters::from_item(parameters).qlength == length);
+            }
+        }},
         {"common_request_with_a_zero_in_a_text", [] {
             Connected on;
             (void)error_of([&] { (void)on.client.destroy(std::string("a\0b", 3)).send(); });

@@ -430,7 +430,9 @@ fn a_listener_needs_a_certificate_and_an_authority() {
     assert!(bind(identity()).contains("certificate authority"));
     assert!(bind(identity().ca_pem("not PEM")).starts_with("the CA "));
     // Accepting anyone has to be asked for.
-    let open = Listener::bind("127.0.0.1:0", &identity().insecure_accept_anyone()).unwrap();
+    let anyone = identity().insecure_accept_anyone();
+    assert!(identity().verifies_clients() && !anyone.verifies_clients());
+    let open = Listener::bind("127.0.0.1:0", &anyone).unwrap();
     assert!(format!("{open:?}").contains("127.0.0.1"));
     assert!(!format!("{:?}", identity()).contains("PRIVATE"));
 }
@@ -1378,6 +1380,29 @@ fn a_connection_is_closed_from_another_thread() {
         // The other end sees it too.
         assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
     }
+}
+
+/// Its own handler too: the answer is not sent, and the error says who closed it.
+#[test]
+fn a_connection_is_closed_from_its_own_handler() {
+    struct Closing(listener::Closer);
+    impl Handler for Closing {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            self.0.close();
+            Ok(())
+        }
+    }
+    let certificates = Certificates::new();
+    let (mut connection, mut peer) = connected(&certificates, &listener_config(&certificates));
+    peer.write_all(&notify_message(false)).unwrap();
+    let mut handler = Closing(connection.closer());
+    let error = s2c::serve(&mut connection, &mut handler).unwrap_err();
+    assert!(listener::is_closed_here(&error), "{error:?}");
+    assert!(!matches!(peer.read(&mut [0; 16]), Ok(read) if read > 0));
 }
 
 /// Nor does an answer that nobody takes keep it from being closed.

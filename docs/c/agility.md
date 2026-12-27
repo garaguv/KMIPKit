@@ -393,6 +393,10 @@ procedure, and the identifier of the new key is not lost. Before that, a
 request with no answer ends it: `kmip_agility_steps_next` fails with
 `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has.
 
+To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give
+its error to the steps as any other failure: with no new key, the procedure ends there; with
+one, go on until the last step, whose result has its identifier.
+
 ## Certificates that expire, and their renewal
 
 From 1.2.0 on. What each does, what the server is asked and what to do with each

@@ -177,7 +177,7 @@ func TestAListenerSaysItsAddressAfterClosing(t *testing.T) {
 	expect(t, port != 0 && listener.Port() == port && strings.HasSuffix(listener.Address(), fmt.Sprint(":", port)), "after closing")
 }
 
-func TestAZeroIsToldFromAbsent(t *testing.T) {
+func TestCommonStructureWithAZero(t *testing.T) {
 	block := kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeRaw, KeyMaterial: []byte{1}}
 	expect(t, block.Item().Find(kmipkit.TagCryptographicLength) == nil, "absent")
 	block.CryptographicLength = new(int32)
@@ -193,4 +193,6 @@ func TestAZeroIsToldFromAbsent(t *testing.T) {
 	expect(t, length != nil && length.Number == 0, "zero")
 	var back kmipkit.CryptographicDomainParameters
 	expect(t, back.FromItem(item) == nil && back.QLength != nil && *back.QLength == 0, "read back")
+	none := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}
+	expect(t, none.Item().Find(kmipkit.TagQlength) == nil, "absent")
 }

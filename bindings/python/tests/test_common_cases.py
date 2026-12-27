@@ -18,15 +18,18 @@ import kmipkit
 from kmipkit import (
     AsyncPool,
     Attributes,
+    Call,
     Client,
     ConnectionFailure,
     Envelope,
+    HeaderFields,
     InvalidArgument,
     InvalidRequest,
     InvalidResponse,
     Item,
     KeyBlock,
     KmipError,
+    KmipServerError,
     Name,
     Options,
     Pool,
@@ -256,6 +259,31 @@ def test_common_request_with_an_empty_identifier() -> None:
     with client:
         client.send_batch(batch)
     assert identifiers(sent[0]) == ["", None]
+
+
+def test_common_request_with_an_empty_text() -> None:
+    client, sent = in_memory()
+    with client:
+        for call in (Call(client_correlation_value=""), Call()):
+            with pytest.raises(KmipServerError):
+                client.destroy("a-key", call=call)
+    values = []
+    for message in sent:
+        header = message.child(Tag.REQUEST_HEADER)
+        assert header is not None
+        found = header.child(Tag.CLIENT_CORRELATION_VALUE)
+        values.append(None if found is None else found.value)
+    assert values == ["", None]
+
+
+def test_common_request_with_limits_of_zero() -> None:
+    client, sent = in_memory()
+    size = HeaderFields(maximum_response_size=0)
+    with client:
+        for call in (Call(header_fields=size), Call(exchange_timeout_ms=0)):
+            with pytest.raises(ValueError):
+                client.destroy("a-key", call=call)
+    assert not sent
 
 
 def test_common_request_with_a_zero_in_a_text() -> None:

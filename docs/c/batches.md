@@ -106,6 +106,10 @@ returns for that request.
 | `KMIP_STATUS_INVALID_RESPONSE` | The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared): `identifier_check` of the `kmip_call` given with `kmip_batch_set_call` ([options](options.md#a-response-about-another-object)). |
 | `KMIP_STATUS_PENDING` | The server will perform it later ([below](#asynchronous-operations)). |
 
+`kmip_batch_get_payload(results, receipt, &payload, &error)` gives the payload of the answer
+as the server sent it, an item with every field it has, also when the typed function cannot
+read it. Free it with `kmip_item_free`.
+
 What the server does with the rest of a batch when a request fails is
 said on the batch, before sending it:
 

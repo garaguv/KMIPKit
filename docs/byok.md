@@ -133,6 +133,9 @@ key. After importing a symmetric key, make it the primary version with
    by the AES key.
 5. *Revoke* and *Destroy* of what was made, **also after an error**.
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the
+identifier as the server gave it, which every language takes from 1.5.0 on.
+
 Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they
 can be found if the program is killed halfway.
 

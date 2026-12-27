@@ -164,6 +164,9 @@ verified.
 
 ## What the KMS is asked, and what is checked
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the
+identifier as the server gave it, which every language takes from 1.5.0 on.
+
 - **The KMS gets the whole text that is signed**, not its digest, and hashes it.
   *Digested Data* exists in KMIP, but of the three servers in
   [the reports](interop/README.md) one hashes the digest again (E5 of Utimaco

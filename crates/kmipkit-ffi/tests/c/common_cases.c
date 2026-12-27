@@ -83,12 +83,17 @@ static void exchange(void *user, const uint8_t *request, size_t len, kmip_reply 
     kmip_buffer_free(&answer);
 }
 
-static void open_in_memory(struct in_memory *on)
+static void open_in(struct in_memory *on, uint32_t version)
 {
     kmip_transport transport = KMIP_TRANSPORT_INIT;
     transport.user = on;
     transport.exchange = exchange;
-    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &on->client, &error));
+    OK(kmip_client_over(&transport, version, &on->client, &error));
+}
+
+static void open_in_memory(struct in_memory *on)
+{
+    open_in(on, KMIP_VERSION_2_1);
 }
 
 static void close_in_memory(struct in_memory *on)
@@ -556,6 +561,89 @@ static void common_request_with_an_empty_identifier(void)
     close_in_memory(&on);
 }
 
+/* The Client Correlation Value and the Maximum Response Size of the header of
+ * the last message sent. */
+static const kmip_item *header_field(const struct in_memory *on, uint32_t tag)
+{
+    return kmip_item_child(kmip_item_child(on->first, KMIP_TAG_REQUEST_HEADER), tag);
+}
+
+/* A Destroy sent with `call`, which this server does not know. */
+static void destroy_with(struct in_memory *on, const kmip_call *call)
+{
+    open_in_memory(on);
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "a-key";
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    CHECK(kmip_send_with(on->client, KMIP_OPERATION_DESTROY, &request, call, &response, NULL) ==
+          KMIP_STATUS_SERVER);
+    CHECK(on->sent == 1);
+}
+
+static void common_request_with_an_empty_text(void)
+{
+    kmip_call call = KMIP_CALL_INIT;
+    call.client_correlation_value = "";
+    struct in_memory on = {0};
+    destroy_with(&on, &call);
+    const kmip_item *value = header_field(&on, KMIP_TAG_CLIENT_CORRELATION_VALUE);
+    CHECK(value != NULL && kmip_item_get_text(value).len == 0);
+    close_in_memory(&on);
+
+    call.client_correlation_value = NULL;
+    struct in_memory none = {0};
+    destroy_with(&none, &call);
+    CHECK(header_field(&none, KMIP_TAG_CLIENT_CORRELATION_VALUE) == NULL);
+    close_in_memory(&none);
+}
+
+/* A zero is one not given here. */
+static void common_request_with_limits_of_zero(void)
+{
+    kmip_header_fields fields = KMIP_HEADER_FIELDS_INIT;
+    fields.maximum_response_size = 0;
+    kmip_call call = KMIP_CALL_INIT;
+    call.header_fields = &fields;
+    call.exchange_timeout_ms = 0;
+    struct in_memory on = {0};
+    destroy_with(&on, &call);
+    CHECK(header_field(&on, KMIP_TAG_MAXIMUM_RESPONSE_SIZE) == NULL);
+    close_in_memory(&on);
+}
+
+static void common_structure_with_a_zero(void)
+{
+    static const int32_t zero = 0;
+    for (int given = 0; given < 2; given++) {
+        kmip_key_block block = KMIP_KEY_BLOCK_INIT;
+        block.key_format_type = KMIP_KEY_FORMAT_TYPE_RAW;
+        block.key_material = (kmip_bytes){(const uint8_t *)"k", 1};
+        block.cryptographic_length = given ? &zero : NULL;
+        kmip_item *item = NULL;
+        OK(kmip_key_block_to_item(&block, &item, &error));
+        int32_t length = -1;
+        CHECK(kmip_item_get_integer(kmip_item_child(item, KMIP_TAG_CRYPTOGRAPHIC_LENGTH), &length) ==
+              (given == 1));
+        CHECK(length == (given ? 0 : -1));
+        kmip_key_block read = KMIP_KEY_BLOCK_INIT;
+        OK(kmip_key_block_from_item(item, &read, &error));
+        CHECK(given ? read.cryptographic_length != NULL && *read.cryptographic_length == 0
+                    : read.cryptographic_length == NULL);
+        kmip_key_block_free(&read);
+        kmip_item_free(item);
+
+        kmip_cryptographic_domain_parameters domain = KMIP_CRYPTOGRAPHIC_DOMAIN_PARAMETERS_INIT;
+        domain.qlength = given ? &zero : NULL;
+        OK(kmip_cryptographic_domain_parameters_to_item(&domain, &item, &error));
+        CHECK((kmip_item_child(item, KMIP_TAG_QLENGTH) != NULL) == (given == 1));
+        kmip_cryptographic_domain_parameters back = KMIP_CRYPTOGRAPHIC_DOMAIN_PARAMETERS_INIT;
+        OK(kmip_cryptographic_domain_parameters_from_item(item, &back, &error));
+        CHECK(given ? back.qlength != NULL && *back.qlength == 0 : back.qlength == NULL);
+        kmip_cryptographic_domain_parameters_free(&back);
+        kmip_item_free(item);
+    }
+}
+
 /* A `const char *` ends at its zero: the text whole is an item. */
 static void common_request_with_a_zero_in_a_text(void)
 {
@@ -960,8 +1048,29 @@ static void common_jwt_vectors(void)
     kmip_client_free(client);
 }
 
+/* Of no case: that C gives a *Reference* of KMIP 3.0 to the helpers as it is. */
+static void helpers_take_a_reference(void)
+{
+    const kmip_id key = {.text = "k1", .kind = KMIP_ID_REFERENCE};
+    struct in_memory on = {0};
+    open_in(&on, KMIP_VERSION_3_0);
+    kmip_item *reason = kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, NULL);
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    CHECK(kmip_retire(on.client, &key, reason, KMIP_STATE_DEACTIVATED, &response, NULL) != KMIP_STATUS_OK);
+    const kmip_item *sent = kmip_item_find(on.first, KMIP_TAG_UNIQUE_IDENTIFIER);
+    CHECK(sent != NULL && kmip_item_type(sent) == KMIP_ITEM_TYPE_REFERENCE);
+    kmip_item_free(reason);
+    close_in_memory(&on);
+
+    kmip_envelope *envelope = NULL;
+    OK(kmip_envelope_new(&key, &envelope, &error));
+    CHECK(kmip_envelope_key(envelope)->kind == KMIP_ID_REFERENCE);
+    kmip_envelope_free(envelope);
+}
+
 int main(void)
 {
+    helpers_take_a_reference();
     common_item_written_and_read();
     common_item_read_within_limits();
     common_item_text_that_is_no_text();
@@ -970,6 +1079,9 @@ int main(void)
     common_message_extensions();
     common_vendor_of_the_program();
     common_request_with_an_empty_identifier();
+    common_request_with_an_empty_text();
+    common_request_with_limits_of_zero();
+    common_structure_with_a_zero();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();
     common_transport_that_throws();

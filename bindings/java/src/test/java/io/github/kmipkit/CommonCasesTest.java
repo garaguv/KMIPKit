@@ -18,6 +18,8 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
+import io.github.kmipkit.types.CryptographicDomainParameters;
+import io.github.kmipkit.types.KeyBlock;
 import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
 import java.io.IOException;
@@ -270,6 +272,38 @@ class CommonCasesTest {
             batch.add(new DestroyRequest());
             batch.send();
             assertEquals(Arrays.asList("", null), on.identifiers());
+        }
+    }
+
+    @Test
+    void commonRequestWithAnEmptyText() {
+        try (InMemory on = new InMemory()) {
+            for (Call call : List.of(new Call().clientCorrelationValue(""), new Call())) {
+                fails(ErrorKind.SERVER, () -> on.client.send(new DestroyRequest().uniqueIdentifier("a-key"), call));
+            }
+            Item given = on.sent.get(0).child(Tag.REQUEST_HEADER).child(Tag.CLIENT_CORRELATION_VALUE);
+            assertEquals("", given.textValue());
+            assertNull(on.sent.get(1).child(Tag.REQUEST_HEADER).child(Tag.CLIENT_CORRELATION_VALUE));
+        }
+    }
+
+    @Test
+    void commonRequestWithLimitsOfZero() {
+        // Refused as it is set: there is no call to send.
+        assertThrows(IllegalArgumentException.class, () -> new HeaderFields().maximumResponseSize(0));
+        assertThrows(IllegalArgumentException.class, () -> new Call().exchangeTimeout(Duration.ZERO));
+    }
+
+    @Test
+    void commonStructureWithAZero() {
+        for (Integer length : new Integer[] {0, null}) {
+            Item block = new KeyBlock().keyFormatType(KeyFormatType.RAW).keyMaterial(new byte[] {1})
+                .cryptographicLength(length).item();
+            assertEquals(length == null, block.child(Tag.CRYPTOGRAPHIC_LENGTH) == null);
+            assertEquals(length, KeyBlock.of(block).cryptographicLength());
+            Item domain = new CryptographicDomainParameters().qlength(length).item();
+            assertEquals(length == null, domain.child(Tag.QLENGTH) == null);
+            assertEquals(length, CryptographicDomainParameters.of(domain).qlength());
         }
     }
 

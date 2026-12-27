@@ -330,9 +330,13 @@ These hold these rows; what the others say, each language tests in its own way.
 - A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`.
 - A batch is sent once: `batch_is_sent_once`.
 - An identifier that is an empty text is sent: `request_with_an_empty_identifier`.
+- An optional text that is given and empty is sent empty: `request_with_an_empty_text`.
+- A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
+- A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
 - The same with no limit given: `item_read_within_limits`.
+- A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - Checking and showing a request without sending it: `secrets_are_not_shown`.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
@@ -378,7 +382,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client.
 - **(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](go/shortcuts.md)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
 - **(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does.
-- **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which made a batch up to 17 % slower.
+- **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which takes longer.
 - **(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
 - **(6)** In C one not given is null. In Go it is "" in the options and in the header, so an empty one there is `kmipkit.EmptyText`; in the fields of a request that are a `*string`, one not given is nil.
 - **(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the one of the connection, or none.
@@ -403,6 +407,8 @@ These hold these rows; what the others say, each language tests in its own way.
 
 Checked whole on 2026-12-24 against the code of `main` (`a15f260f`), not against the
 documentation. What changed after was checked in the pull request that changed its row.
+On 2026-12-27 a second reader followed the rows that 1.5.0 added or changed, half of the others
+and every note to the function, its test and its page in each language.
 
 - **The operations, their fields, the tags and the values**: a script took them
   from the tables of [`spec/`](../spec/README.md) and from the Rust types, and
