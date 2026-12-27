@@ -1,8 +1,11 @@
 package kmipkit_test
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -48,7 +51,96 @@ type whole struct {
 	toCome  int
 	replies int
 	broken  error
+	largest int
 }
+
+// tunnel sends nothing while it is down, and says so.
+type tunnel struct {
+	loopBack
+	down   atomic.Bool
+	agreed atomic.Pointer[kmipkit.TLSDetails]
+	closed atomic.Bool
+	limit  atomic.Int64
+}
+
+func (u *tunnel) Exchange(request []byte) ([]byte, error) {
+	if u.down.Load() {
+		return nil, fmt.Errorf("the transport: %w",
+			&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: "the tunnel is not up yet"})
+	}
+	return u.loopBack.Exchange(request)
+}
+
+func (u *tunnel) TLSDetails() (kmipkit.TLSDetails, bool) {
+	if agreed := u.agreed.Load(); agreed != nil {
+		return *agreed, true
+	}
+	return kmipkit.TLSDetails{}, false
+}
+
+func (u *tunnel) LimitNextExchange(timeout time.Duration) bool {
+	u.limit.Store(int64(timeout))
+	return true
+}
+
+func (u *tunnel) Close() error {
+	u.closed.Store(true)
+	return nil
+}
+
+// overTunnel is what a client and an asynchronous pool over a tunnel do.
+type overTunnel interface {
+	Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error
+	TLSDetails() (kmipkit.TLSDetails, bool)
+}
+
+func keepsATunnel(t *testing.T, down *tunnel, over overTunnel) {
+	t.Helper()
+	down.down.Store(true)
+	err := over.Send(ctx, serverQuery, nil)
+	failure := new(kmipkit.Error)
+	expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusConfiguration && failure.NothingWasSent &&
+		strings.Contains(err.Error(), "the tunnel is not up yet"), fmt.Sprint("unsent: ", err))
+	expect(t, !down.closed.Load(), "it is kept")
+	down.down.Store(false)
+	err = over.Send(ctx, serverQuery, nil)
+	expect(t, err == nil, fmt.Sprint("then it is up: ", err))
+	// Asked each time what TLS agreed on.
+	_, known := over.TLSDetails()
+	expect(t, !known, "no TLS yet")
+	down.agreed.Store(&overTLS)
+	details, known := over.TLSDetails()
+	expect(t, known && details == overTLS, fmt.Sprint(details))
+}
+
+func TestATransportThatSentNothingIsKept(t *testing.T) {
+	down := &tunnel{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	client, err := kmipkit.ClientOver(down, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	keepsATunnel(t, down, client)
+}
+
+func TestATransportSaysTheLargestMessageItReceives(t *testing.T) {
+	small := &whole{written: written{encoding: kmipkit.EncodingTTLV}, toCome: 1, largest: 40}
+	client, err := kmipkit.ClientOver(small, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	if err := client.Send(ctx, serverQuery, nil); err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.Serve(&kmipkit.Handler{})
+	expect(t, err != nil && small.replies == 0, fmt.Sprint(err))
+	small.largest = -1
+	_, err = kmipkit.ClientOver(small, kmipkit.Version21)
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a negative: ", err))
+}
+
+func (w *whole) MaxMessageSize() int { return w.largest }
 
 func (w *whole) LimitNextExchange(timeout time.Duration) bool {
 	w.limits = append(w.limits, timeout)
@@ -144,4 +236,119 @@ func TestMessageLength(t *testing.T) {
 	header[3] = 2
 	_, err = kmipkit.MessageLength(header, 0)
 	expect(t, err != nil, "no structure")
+}
+
+func TestRespondWithATimeAndLimits(t *testing.T) {
+	request, err := kmipkit.Encode(kmipkit.Structure(kmipkit.TagRequestMessage,
+		kmipkit.Structure(kmipkit.TagRequestHeader,
+			kmipkit.Structure(kmipkit.TagProtocolVersion,
+				kmipkit.Integer(kmipkit.TagProtocolVersionMajor, 2),
+				kmipkit.Integer(kmipkit.TagProtocolVersionMinor, 1)),
+			kmipkit.Integer(kmipkit.TagBatchCount, 1)),
+		kmipkit.Structure(kmipkit.TagBatchItem,
+			kmipkit.Enumeration(kmipkit.TagOperation, kmipkit.OperationDiscoverVersions),
+			kmipkit.Structure(kmipkit.TagRequestPayload))), kmipkit.EncodingTTLV)
+	if err != nil {
+		t.Fatal(err)
+	}
+	respond := func(options *kmipkit.RespondOptions) *kmipkit.Item {
+		t.Helper()
+		reply, _, err := kmipkit.RespondWith(&kmipkit.Handler{}, request, options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		item, err := kmipkit.Decode(kmipkit.EncodingTTLV, reply)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item
+	}
+	at := time.Unix(1_700_000_000, 0)
+	stamp, _ := respond(&kmipkit.RespondOptions{TimeStamp: at}).Find(kmipkit.TagTimeStamp).AsDateTime()
+	expect(t, stamp.Equal(at), fmt.Sprint(stamp))
+	for _, small := range []*kmipkit.RespondOptions{{MaxMessageSize: 40}, {MaxDepth: 1}} {
+		reason, _ := respond(small).Find(kmipkit.TagResultReason).AsEnumeration()
+		expect(t, reason == uint32(kmipkit.ResultReasonInvalidMessage), fmt.Sprint(reason))
+	}
+	_, _, err = kmipkit.RespondWith(&kmipkit.Handler{}, request, &kmipkit.RespondOptions{MaxDepth: -1})
+	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a negative: ", err))
+}
+
+func TestAnAcceptThatDoesNotWait(t *testing.T) {
+	listener, err := kmipkit.Listen(listening(needServer(t), kmipkit.NoWait))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	started := time.Now()
+	_, err = listener.Accept()
+	expect(t, errors.Is(err, kmipkit.StatusTimeout) && time.Since(started) < 5*time.Second, fmt.Sprint(err))
+}
+
+func TestReceiveAndReplyOneByOne(t *testing.T) {
+	s := needServer(t)
+	listener, err := kmipkit.Listen(listening(s, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	client, connection := connected(t, s, listener, listener.Port())
+	defer connection.Close()
+	answered := make(chan int, 1)
+	go func() {
+		count := 0
+		defer func() { answered <- count }()
+		for {
+			request, err := connection.Receive()
+			if err != nil {
+				t.Error(err)
+			}
+			if request == nil {
+				return
+			}
+			response, _, err := kmipkit.Respond(&kmipkit.Handler{}, request)
+			if err := errors.Join(err, connection.Reply(response)); err != nil {
+				t.Error(err)
+				return
+			}
+			count++
+		}
+	}()
+	for range 2 {
+		if err := client.Send(ctx, serverQuery, nil); err != nil {
+			t.Error(err)
+		}
+	}
+	client.Close()
+	count := <-answered
+	expect(t, count == 2, fmt.Sprint(count, " answered"))
+}
+
+func TestAHandlerClosesItsConnection(t *testing.T) {
+	s := needServer(t)
+	listener, err := kmipkit.Listen(listening(s, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	client, connection := connected(t, s, listener, listener.Port())
+	listener.Close() // the client cannot connect again
+	served := make(chan error, 1)
+	var used, closed error
+	go func() {
+		_, err := connection.Serve(&kmipkit.Handler{OnMessage: func(kmipkit.Version) {
+			_, used = connection.Receive()
+			closed = errors.Join(connection.Close(), connection.Close())
+		}})
+		served <- err
+	}()
+	expect(t, client.Send(ctx, serverQuery, nil) != nil, "it is not answered")
+	err = <-served
+	failure := new(kmipkit.Error)
+	expect(t, errors.As(err, &failure) && failure.Kind == kmipkit.StatusConnection && failure.ClosedHere,
+		fmt.Sprint("the end: ", err))
+	expect(t, used != nil && closed == nil && connection.Closed(), fmt.Sprint(used, closed))
+	_, err = connection.Receive()
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
+	expect(t, connection.Close() == nil, "close again")
 }
