@@ -9,6 +9,7 @@ import { test } from 'node:test';
 
 import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
+import './server.ts'; // names the library
 
 const { Client, Item, Operation, Tag, Version } = k;
 

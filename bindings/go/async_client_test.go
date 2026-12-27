@@ -80,7 +80,8 @@ func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
 	_, err = client.Acquire(ctx)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
 
-	expect(t, client.Close() == nil && client.Close() == nil && client.Closed(), "closed")
+	expect(t, client.Close() == nil, "closed")
+	expect(t, client.Close() == nil && client.Closed(), "closed again")
 	err = client.Send(ctx, serverQuery, nil)
 	expect(t, errors.Is(err, kmipkit.ErrClosed) && strings.Contains(err.Error(), "client"), fmt.Sprint(err))
 	before := traced.Load()

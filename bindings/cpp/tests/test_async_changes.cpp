@@ -407,7 +407,7 @@ int main() {
             const Count hook = count();
             ClientOptions options{};
             options.host = "localhost";
-            options.port = 1;
+            options.port = std::uint16_t{1};
             options.trace = counting(trace);
             options.request_hook = judge(asked, Verdict::send(), hook);
             bool failed = false;

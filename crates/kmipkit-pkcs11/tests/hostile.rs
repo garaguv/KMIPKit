@@ -552,6 +552,8 @@ fn random_bytes_are_written_where_there_is_room_for_them() {
     for (session, to, length, answer) in [
         (session + 1, to, 300, CKR_SESSION_HANDLE_INVALID),
         (session, null_mut(), 300, CKR_ARGUMENTS_BAD),
+        // On Windows a CK_ULONG has 32 bits: 4 GB, that a caller may have.
+        #[cfg(not(windows))]
         (session, to, CK_ULONG::MAX, CKR_ARGUMENTS_BAD),
         (session, null_mut(), 0, CKR_OK),
         (session, to, 0, CKR_OK),

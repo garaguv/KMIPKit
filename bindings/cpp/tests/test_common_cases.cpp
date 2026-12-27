@@ -112,7 +112,7 @@ std::string value_of(const std::string& type, const Item& item) {
 ClientOptions nobody() {
     ClientOptions options{};
     options.host = "127.0.0.1";
-    options.port = 1;
+    options.port = std::uint16_t{1};
     options.version = Version::V2_1;
     return options;
 }

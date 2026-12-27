@@ -96,6 +96,16 @@ func newAsyncPool(pool *C.kmip_async_pool, handles optionHandles) *AsyncPool {
 	return p
 }
 
+// NewBatch is an empty batch, for SendBatch and GoBatch. If the pool is closed,
+// using the batch says it (ErrClosed).
+func (p *AsyncPool) NewBatch() *Batch {
+	held := &batchHeld{}
+	return held.made(p.with(func(pool *C.kmip_async_pool) error {
+		held.batch = C.kmip_async_batch_new(pool)
+		return nil
+	}))
+}
+
 func (p *AsyncPool) hold(held *asyncHeld) {
 	p.held, p.version = held, Version(C.kmip_async_pool_version(held.pool))
 	p.self = p

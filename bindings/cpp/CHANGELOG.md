@@ -96,8 +96,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `Client::version`, `AsyncPool::version`, `Listener::port` and `Listener::address` are given after
-  closing too.
 - Breaking: `Attributes::custom(vendor, name, text)` is
   `Attributes::vendor_attribute({vendor, name}, value)`,
   `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and
@@ -131,7 +129,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breaking: `CancelledError` is not a `TimeoutError`: catch it, or `LibraryError`, where
   a stop is expected.
 - Breaking: `ClientOptions::port` is a `std::optional`, and a port 0 is refused. A
-  program that reads it writes `options.port.value_or(5696)`.
+  program that reads it writes `options.port.value_or(5696)`. With `/W4`, Visual C++ warns
+  of `options.port = 5696`: write `std::uint16_t{5696}`.
 - Breaking: `ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` of `ClientOptions` and
   `ListenerOptions` are `std::optional`, and empty bytes are an error: they were one not
   set, and a file that could not be read left the client with the authorities of the

@@ -447,7 +447,7 @@ int main() {
             // Nobody listens there.
             ClientOptions options;
             options.host = "localhost";
-            options.port = 1;
+            options.port = std::uint16_t{1};
             options.versions = {Version::V2_0, Version::V2_1};
             int asked = 0;
             options.request_hook = [&](const Item&) {
@@ -776,7 +776,7 @@ int main() {
                 refused(options);
             }
             options = server.tls_options();
-            options.port = 0;
+            options.port = std::uint16_t{0};
             refused(options);
             options = server.tls_options();
             options.keep_unread_answer = -1;

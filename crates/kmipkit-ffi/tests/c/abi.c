@@ -2642,7 +2642,7 @@ static void *post(void *argument)
     struct sockaddr_in address = {0};
     address.sin_family = AF_INET;
     address.sin_port = htons((uint16_t)atoi(env("KMIP_TEST_POSTING_PORT")));
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    address.sin_addr.s_addr = inet_addr("127.0.0.1");
     CHECK(connect(fd, (struct sockaddr *)&address, sizeof address) == 0);
     char line[64];
     int length = snprintf(line, sizeof line, "%d %s\n", posting->port, posting->what);

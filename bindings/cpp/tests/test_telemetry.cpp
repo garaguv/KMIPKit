@@ -157,7 +157,7 @@ std::int64_t value(
 kmip_options in_c(const ClientOptions& given, kmip_otel* telemetry) {
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = given.host.c_str();
-    options.port = given.port;
+    options.port = given.port.value();
     options.server_name = given.server_name->c_str();
     options.ca_file = given.ca_file->c_str();
     options.certificate_file = given.certificate_file->c_str();
