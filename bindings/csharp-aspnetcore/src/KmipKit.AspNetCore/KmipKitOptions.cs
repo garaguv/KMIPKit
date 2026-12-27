@@ -12,7 +12,7 @@ public sealed class KmipKitOptions
     /// <summary>The server. Required.</summary>
     public string? Host { get; set; }
 
-    /// <summary>Its port. Default: 5696, or 9998 over HTTPS.</summary>
+    /// <summary>Its port. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.</summary>
     public int? Port { get; set; }
 
     /// <summary>The CA certificates (PEM) the server is verified with. Default: the system's.</summary>

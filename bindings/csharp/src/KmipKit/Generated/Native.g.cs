@@ -806,6 +806,9 @@ internal static unsafe partial class Native
     internal static partial nint kmip_incoming_peer(nint incoming);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_incoming_read_exactly(nint incoming, nint data, nuint length, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_incoming_handshake(nint incoming, nint connection, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1420,6 +1423,7 @@ internal static unsafe partial class Native
         "kmip_listener_options_verifies_clients",
         "kmip_listener_incoming",
         "kmip_incoming_peer",
+        "kmip_incoming_read_exactly",
         "kmip_incoming_handshake",
         "kmip_incoming_free",
         "kmip_listener_accept",

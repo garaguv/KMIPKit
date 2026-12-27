@@ -372,6 +372,53 @@ func serveNext(listener *kmipkit.Listener, handler *kmipkit.Handler) error {
 `*Incoming` whose handshake was not made closes its connection, and `Closed()`
 says whether the handshake can no longer be made.
 
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```go
+// balanced is the next server that came through the balancer.
+func balanced(listener *kmipkit.Listener) (*kmipkit.Connection, error) {
+	incoming, err := listener.Incoming()
+	if err != nil {
+		return nil, err
+	}
+	defer incoming.Close()
+	start, err := incoming.ReadExactly(16)
+	if err != nil {
+		return nil, err
+	}
+	length := int(start[14])<<8 | int(start[15])
+	if string(start[:12]) != "\r\n\r\n\x00\r\nQUIT\n" || length > 512 {
+		return nil, errors.New("it did not come through the balancer")
+	}
+	// The addresses are in what this gives.
+	if _, err := incoming.ReadExactly(length); err != nil {
+		return nil, err
+	}
+	return incoming.Handshake()
+}
+```
+
+The first of these reads starts the time of the handshake (`HandshakeTimeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with an
+error of kind `StatusTimeout`; if the other end closes the connection before, with
+one of kind
+`StatusConnection`. After either the connection is of no use: close it.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
 ### Stopping
 
 `listener.Close()`, from any goroutine, stops a loop that accepts: an

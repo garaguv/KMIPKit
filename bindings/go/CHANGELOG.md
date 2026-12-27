@@ -20,6 +20,16 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
   refuse. It was no identifier: in a batch of KMIP 2.x, the ID Placeholder, so a *Destroy* of
   it could destroy the object an earlier request made.
@@ -111,6 +121,7 @@ its shared library: the notes of each release say which release of
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
   Content Too Large` to a body over the limit, before it closes the connection: it was
   closed with no answer.
@@ -233,6 +244,9 @@ its shared library: the notes of each release say which release of
   HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
   Both need `kmipkit_c` 1.5.0.
+- `Incoming.ReadExactly`: reads what comes before the TLS handshake of a server that
+  connected, the header of a balancer that says who it is, within the time of the handshake
+  ([docs/go/server-requests.md](../../docs/go/server-requests.md#behind-a-balancer)).
 - `Options.CRLPEM`: the revocation lists in memory, beside `CRLFile`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `Options.CheckTLS`: checks the settings of TLS without connecting. It reads the files and
@@ -249,6 +263,13 @@ its shared library: the notes of each release say which release of
   `kmipkit.CosmianTagCertificateAttributes`, `kmipkit.CosmianCryptographicAlgorithmCovercrypt` and
   `kmipkit.CosmianCertificateAttributes`. `cosmian.Product` is the name of the product
   ([vendors](../../docs/go/vendors.md)).
+- Breaking: `NewCreateKeyPairRequest` takes `WithKeyPairName(private, public)`, a name for
+  each key, and no longer `WithName`, which returns a `NameOption`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `HTTPSPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 - A batch with no request fails with `StatusInvalidRequest`, as in the other
   languages, and the trace tells it. `errors.Is` still says that it is a
   `StatusInvalidArgument` too. With `AsyncPool.GoBatch` it is the error of the
@@ -588,7 +609,6 @@ ABI.
   2.1 are as they were ([retiring an object](../../docs/shortcuts.md#retiring-an-object)).
 - *Check*: the library refused the answer that denies the use, because KMIP
   leaves the *Unique Identifier* out of it. `UniqueIdentifier` of `CheckResponse` is the zero `ID` then.
-
 
 ### Added
 

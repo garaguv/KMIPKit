@@ -82,7 +82,7 @@ name where the system's loader looks, then in `java.library.path`, then
 | `Mode` | `OFF`, `WARN` (only report), `ENFORCE`; `OTHER`, one of a later library this package does not know (a guard refuses it). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default; its namespace is `Guard.TAG_NAMESPACE`), `VENDOR_ATTRIBUTE` (of the vendor `Guard.TAG_VENDOR`, named `Guard.TAG_ATTRIBUTE`), `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `OTHER`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `OTHER`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id.reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text()` is its text. The name of the public key of a pair is that of the private one and `Guard.PUBLIC_SUFFIX`. |
+| `Created`, `KeyRequest` | The key `createKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id.reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text()` is its text. To compare one with a text, compare `id.text()`: `id.equals("...")` compiles, and is always false. The name of the public key of a pair is that of the private one and `Guard.PUBLIC_SUFFIX`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -215,11 +215,13 @@ Id key = guard.key(client, name);
 byte[] order = "order 1: 3 pens".getBytes(StandardCharsets.UTF_8);
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16) // in bytes: GCM needs it
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
 // To encrypt, the server makes the IV, and returns it.
 Item gcmRandomIv = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16) // in bytes: GCM needs it
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .randomIv(true)
     .item();

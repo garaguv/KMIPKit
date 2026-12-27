@@ -366,6 +366,7 @@ pub(super) fn file(
         ("kmip_listener_address", "Listener.Address"),
         ("kmip_listener_incoming", "Listener.Incoming"),
         ("kmip_incoming_peer", "Incoming.Peer"),
+        ("kmip_incoming_read_exactly", "Incoming.ReadExactly"),
         ("kmip_incoming_handshake", "Incoming.Handshake"),
         ("kmip_incoming_free", "Incoming.Close"),
         ("kmip_error_get_values", "Error.Values"),

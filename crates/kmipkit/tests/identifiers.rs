@@ -10,9 +10,10 @@ mod servers;
 use fake::{AboutAnotherObject, Shared, another};
 use kmipkit::client::{CallOptions, IdentifierCheck, Settings};
 use kmipkit::protocol::Identifier;
+use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::message::{RequestMessage, ResponseMessage};
 use kmipkit::protocol::operations::EncryptRequest;
-use kmipkit::spec::Tag;
+use kmipkit::spec::{RevocationReasonCode, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
@@ -81,6 +82,8 @@ fn a_response_about_the_same_object_is_read() {
     client.get(&id).send().unwrap();
     // Re-key, Create, Register... name a new object: never compared. The
     // fake server answers Create about the new key.
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    client.revoke(&id, ended).send().unwrap();
     client.destroy(&id).send().unwrap();
 }
 

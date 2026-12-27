@@ -219,7 +219,8 @@ module is loaded and may log in. From 1.5.0 on.
 ## HTTPS, JSON and XML
 
 KMIP travels in two ways, each usually on its own port of the server:
-straight over TLS (the default, port 5696) or as HTTPS `POST` requests.
+straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it
+is not said, for both; Cosmian KMS has HTTPS on 9998.
 And in three encodings: TTLV (the default, which every KMIP server has),
 JSON or XML.
 

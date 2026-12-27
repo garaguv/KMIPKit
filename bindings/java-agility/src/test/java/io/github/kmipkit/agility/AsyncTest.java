@@ -122,7 +122,8 @@ class AsyncTest {
 
                 // Several requests in one message.
                 Encrypted moved = given(
-                    guard.reencryptAsync(pool, "dek", "java-async-data", kept, new ReencryptOptions()));
+                    guard.reencryptAsync(pool, "dek", "java-async-data", kept,
+                        new ReencryptOptions().cryptographicParameters(MigrationTest.gcm())));
                 assertEquals(guard.key(on.client, "java-async-data"), moved.id());
                 on.reads(moved);
 

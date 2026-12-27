@@ -43,9 +43,8 @@ own, so that a program can find the one it needs with [Locate](locate.md).
 ```csharp
 CreateKeyPairResponse ec = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
     .WithAttribute(Structures.CryptographicDomainParameters(RecommendedCurve.P256, 0))
+    .WithName("invoices-signing", "invoices-verifying")
     .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
-    .WithPrivateKeyAttribute(Structures.Name("invoices-signing"))
-    .WithPublicKeyAttribute(Structures.Name("invoices-verifying"))
     .Send();
 
 // Both keys are Pre-Active, and each is activated apart.

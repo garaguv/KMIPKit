@@ -391,6 +391,7 @@ dependencies = [
  "roxmltree",
  "rustls",
  "saphyr-parser",
+ "serde_core",
  "serde_json",
  "tokio",
  "tokio-openssl",
@@ -505,6 +506,7 @@ dependencies = [
 name = "kmipkit-verify"
 version = "0.1.0"
 dependencies = [
+ "cryptoki",
  "kmipkit",
  "kmipkit-agility",
  "kmipkit-oasis-player",

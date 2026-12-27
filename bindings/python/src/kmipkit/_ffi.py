@@ -3311,6 +3311,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_listener_options_verifies_clients": (c_bool, (POINTER(kmip_listener_options),)),
     "kmip_listener_incoming": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_incoming_peer": (c_void_p, (c_void_p,)),
+    "kmip_incoming_read_exactly": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_incoming_handshake": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_incoming_free": (None, (c_void_p,)),
     "kmip_listener_accept": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),

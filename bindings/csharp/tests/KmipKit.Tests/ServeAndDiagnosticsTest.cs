@@ -257,7 +257,7 @@ public sealed class ServeAndDiagnosticsTest
     [InlineData("unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", false)]
     [InlineData("head", "400:text/plain", false)]
     [InlineData("large", "413:text/plain", false)]
-    public async Task WhatCannotBeReadOverHttps(string what, string answers, bool handOver)
+    public async Task CommonListenerThatReadsWhatItCannot(string what, string answers, bool handOver)
     {
         var server = TestServer.Get();
         using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithHandOverUnreadable(handOver));
@@ -294,6 +294,43 @@ public sealed class ServeAndDiagnosticsTest
         Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
         connection.Dispose();
         Assert.Throws<ObjectDisposedException>(() => connection.Encoding);
+    }
+
+    /// <summary>The header of a balancer, before the TLS handshake.</summary>
+    [Theory]
+    [InlineData("balanced", "200:application/octet-stream", null)]
+    [InlineData("cut", "closed", ErrorKind.Connection)]
+    [InlineData("slow", "closed", ErrorKind.Timeout)]
+    public async Task CommonListenerBehindABalancer(string what, string answers, ErrorKind? failure)
+    {
+        var server = TestServer.Get();
+        var options = Listening(server, 10, 10).WithHttps();
+        if (what == "slow")
+        {
+            options.WithHandshakeTimeout(TimeSpan.FromMilliseconds(300));
+        }
+        using var listener = Listener.Bind(options);
+        string command = $"posts {listener.Port} {what}";
+        var posting = Task.Run(() => server.Ask(command));
+        using var incoming = listener.Incoming();
+        Assert.Empty(incoming.ReadExactly(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => incoming.ReadExactly(-1));
+        if (failure is null)
+        {
+            byte[] start = incoming.ReadExactly(16);
+            Assert.Equal("0D0A0D0A000D0A515549540A2111000C", Convert.ToHexString(start));
+            byte[] rest = incoming.ReadExactly((start[14] << 8) | start[15]);
+            Assert.Equal("C0000207C00002019D781640", Convert.ToHexString(rest));
+            using var connection = incoming.Handshake();
+            Assert.Equal(ServeEnd.Closed, connection.Serve(new Handler()));
+        }
+        else
+        {
+            Assert.Equal(failure, Assert.ThrowsAny<KmipException>(() => incoming.ReadExactly(16)).Kind);
+            incoming.Dispose();
+        }
+        Assert.Throws<ObjectDisposedException>(() => incoming.ReadExactly(1));
+        Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
     /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>

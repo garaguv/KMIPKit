@@ -84,7 +84,8 @@ it. The key never leaves the server:
 
 ```rust
 use kmipkit::Client;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::transport::tls::TlsConfig;
 
 // The server is verified with ca.pem; the client proves who it is with a
@@ -102,7 +103,11 @@ let key = client
     .unique_identifier;
 client.activate(&key).send()?;
 
-let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
+let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```
 
 No tags, no TTLV, no batch items: every operation of the specification has
@@ -186,6 +191,7 @@ From there:
 | Manage the keys of a KMS as infrastructure | [Terraform](docs/terraform.md): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server |
 | Give pods keys and secrets of a KMS, or declare its keys in a cluster | [Kubernetes](docs/kubernetes.md): an operator, and a provider for the Secrets Store CSI Driver |
 | Have OpenSSL, nginx, SSH or Java use the keys of a KMS | [PKCS#11](docs/pkcs11.md): a module that turns PKCS#11 into KMIP; the keys never leave the KMS |
+| Keep the root key of your data in AWS in your own KMIP server | [An external key store of AWS KMS](docs/aws-external-key-store.md), with the sample proxy of AWS and the PKCS#11 module |
 | Write policies and code with help in the editor | [Editors](docs/editors.md): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs |
 | Take a password, a token or a certificate of the configuration from the KMS | [Secrets in a program's configuration](docs/config-secrets.md): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run` |
 | Manage keys, encrypt files or check policies from a terminal or a script | [`kmipkit`](docs/cli.md), the command line: `kmipkit key create --name k --activate`, `--json` for scripts |

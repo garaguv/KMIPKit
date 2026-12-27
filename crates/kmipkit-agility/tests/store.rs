@@ -318,7 +318,9 @@ fn a_policy_from_a_kmip_server_is_an_opaque_object_found_by_name() {
     assert!(refused(&guard, CryptographicAlgorithm::Des));
     assert_eq!(kinds(&store), []);
 
-    // A second object of the same name: which one is meant is unknown.
+    // A second object of the same name, which a server that is not strict lets
+    // there be: which one is meant is unknown.
+    server.state.lock().unwrap().repeats_names = true;
     let second = admin
         .register(opaque(&policy("DES, 3DES")))
         .name("payments")

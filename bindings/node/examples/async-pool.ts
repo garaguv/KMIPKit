@@ -29,6 +29,8 @@ await main(async () => {
   try {
     const gcm = cryptographicParameters({
       blockCipherMode: BlockCipherMode.GCM,
+      tagLength: 16, // in bytes: GCM needs it
+      randomIv: true, // the server makes the IV
       cryptographicAlgorithm: CryptographicAlgorithm.AES,
     });
     const created = await pool.createAesKey(256, {

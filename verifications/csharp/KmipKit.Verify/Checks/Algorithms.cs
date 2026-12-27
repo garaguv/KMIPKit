@@ -443,7 +443,7 @@ public static class Algorithms
         uint Mode, uint Padding, int IvBytes, int PlaintextBytes, Local.Ciphers? LocalCipher, bool Pads, bool Aead,
         Area Area = Area.Encryption)
     {
-        public Item Parameters() => new Kit.Parameters().Mode(Mode).Padding(Padding).Algorithm(Algorithm).ToItem();
+        public Item Parameters() => Kit.Mode(Algorithm, Mode, Padding);
     }
 
     private const uint AesAlg = CryptographicAlgorithm.Aes;
@@ -707,8 +707,12 @@ public static class Algorithms
     ];
 
     /// <summary>The Cryptographic Parameters of a padding with SHA-256 and nothing of its mask.</summary>
-    private static Item Maskless(uint padding) => new Kit.Parameters().Padding(padding).Hash(HashingAlgorithm.Sha256)
-        .Algorithm(CryptographicAlgorithm.Rsa).ToItem();
+    private static Item Maskless(uint padding)
+    {
+        Kit.Parameters parameters = new Kit.Parameters().Padding(padding).Hash(HashingAlgorithm.Sha256)
+            .Algorithm(CryptographicAlgorithm.Rsa);
+        return (padding == PaddingMethod.Pss ? parameters.SaltLength(32) : parameters).ToItem();
+    }
 
     /// <summary>
     /// A check whose request leaves out the Mask Generator Hashing Algorithm, with SHA-256 for
@@ -976,7 +980,7 @@ public static class Algorithms
         new SignatureCase("RSASSA-PSS, SHA-256", PssAndHash, null,
             RsaPadded(PaddingMethod.Pss, HashingAlgorithm.Sha256), HashingAlgorithm.Sha256, Local.RsaScheme.Pss),
         new SignatureCase("RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", null,
-            new Kit.Parameters().Hash(HashingAlgorithm.Sha256).Signature(DigitalSignatureAlgorithm.RsassaPss)
+            new Kit.Parameters().Hash(HashingAlgorithm.Sha256).Signature(DigitalSignatureAlgorithm.RsassaPss).SaltLength(32)
                 .MaskGenerator(MaskGenerator.Mgf1).MaskGeneratorHash(HashingAlgorithm.Sha256).ToItem(),
             HashingAlgorithm.Sha256, Local.RsaScheme.Pss),
         new SignatureCase("RSASSA-PSS, SHA-384", PssAndHash, null,

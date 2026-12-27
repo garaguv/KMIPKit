@@ -150,7 +150,9 @@ pub trait Responder {
     /// connection instead of sending one.
     fn receive(&mut self) -> Result<Option<Vec<u8>>, Error>;
 
-    /// Sends the response to the request just received.
+    /// Sends the response to the request just received. After
+    /// [`Error::Encoding`] nothing was sent, and another can be: XML has no way
+    /// to write some characters.
     fn reply(&mut self, response: &[u8]) -> Result<(), Error>;
 
     /// The limits the requests received are read within: those the
@@ -418,6 +420,9 @@ fn io_summary(error: &io::Error) -> String {
     }
     if listener::is_message_too_slow(error) {
         return "a message did not pass whole in time".to_string();
+    }
+    if listener::is_not_before_tls(error) {
+        return "what comes before the TLS handshake did not arrive whole".to_string();
     }
     if listener::is_accept_timeout_io(error) {
         return "no server connected to the listener in time".to_string();

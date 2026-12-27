@@ -133,7 +133,8 @@ test('a pair is rotated whole, and marked again', async () => {
 });
 
 test('each kind of error', async () => {
-  const { guard, client } = await connected(server, POLICY);
+  // A server which takes a name twice.
+  const { guard, client } = await connected(server, POLICY, server.forgetsOutput);
   await failed(() => guard.key(client, 'node-nobody'), AgilityStatus.NOT_FOUND);
   await make(guard, client, 'dek', 'node-twice');
   await make(guard, client, 'dek', 'node-twice');

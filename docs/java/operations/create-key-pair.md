@@ -43,9 +43,8 @@ own, so that a program can find the one it needs with [Locate](locate.md).
 ```java
 CreateKeyPairResponse ec = client.createKeyPair(CryptographicAlgorithm.EC, 256)
     .attribute(Structures.cryptographicDomainParameters(RecommendedCurve.P_256, 0))
+    .name("invoices-signing", "invoices-verifying")
     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
-    .privateKeyAttribute(Structures.name("invoices-signing"))
-    .publicKeyAttribute(Structures.name("invoices-verifying"))
     .send();
 
 // Both keys are Pre-Active, and each is activated apart.

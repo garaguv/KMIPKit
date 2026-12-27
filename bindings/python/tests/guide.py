@@ -72,8 +72,10 @@ from kmipkit.constants import (
     CryptographicUsageMask,
     Encoding,
     EventKind,
+    HashingAlgorithm,
     ItemType,
     KeyFormatType,
+    MaskGenerator,
     MaskNames,
     ObjectType,
     Operation,
@@ -184,7 +186,10 @@ def _items() -> None:
     parameters = Item.structure(
         Tag.CRYPTOGRAPHIC_PARAMETERS,
         Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
+        Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
         Item.integer(Tag.SALT_LENGTH, 32),
+        Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+        Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
     )
     salt = parameters.child(Tag.SALT_LENGTH)
     print(salt.get_integer() if salt is not None else None)  # 32
@@ -202,7 +207,7 @@ def _items() -> None:
 def _structures() -> None:
     # [structures]
     from kmipkit import RevocationReason
-    from kmipkit.constants import HashingAlgorithm, RevocationReasonCode
+    from kmipkit.constants import HashingAlgorithm, MaskGenerator, RevocationReasonCode
 
     # The structures built most, from named fields: each gives the item a
     # request takes, the one Item.structure would make by hand.
@@ -210,6 +215,8 @@ def _structures() -> None:
         padding_method=PaddingMethod.PSS,
         hashing_algorithm=HashingAlgorithm.SHA_256,
         salt_length=32,
+        mask_generator=MaskGenerator.MGF1,
+        mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
     )
     print(parameters.to_item().describe())
     reason = RevocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost")
@@ -295,7 +302,11 @@ def _offline() -> None:
     # A client over a transport that sends nothing: every request can be
     # validated and previewed in the version given, without a server.
     client = Client.over(Recorder(), Version.V2_1)
-    parameters = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    parameters = CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
+    ).to_item()
     encrypt = operations.EncryptRequest(
         unique_identifier="key-1",
         cryptographic_parameters=parameters,

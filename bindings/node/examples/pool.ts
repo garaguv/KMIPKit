@@ -26,6 +26,8 @@ const MESSAGES = 10;
 async function work(pool: Pool, key: string, number: number): Promise<void> {
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   });
   for (let message = 0; message < MESSAGES; message += 1) {

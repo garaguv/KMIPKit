@@ -17,7 +17,7 @@ import io.github.kmipkit.spec.Tag;
  *
  * @param <T> what {@link #send()} returns: {@link RegisterResponse}, or its future
  */
-public final class RegisterCall<T> extends AttributesCall<RegisterRequest, T, RegisterCall<T>> {
+public final class RegisterCall<T> extends NamedCall<RegisterRequest, T, RegisterCall<T>> {
     RegisterCall(RegisterRequest request, Via<RegisterRequest, T> via) {
         super(request, via, RegisterRequest::attributes, RegisterRequest::attributes);
     }

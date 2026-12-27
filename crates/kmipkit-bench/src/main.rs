@@ -66,7 +66,7 @@ Options of local and run:
 Options of run:
   --host HOST        the server (required)
   --tls-port PORT    TTLV over TLS (default 5696)
-  --https-port PORT  HTTPS (default 9998)
+  --https-port PORT  HTTPS (default 5696)
   --https-path PATH  (default /kmip)
   --ca FILE          the authority of the server's certificate (PEM)
   --cert FILE        the client certificate (PEM), with --key
@@ -202,7 +202,7 @@ fn serve(arguments: &[String]) -> Result<(), String> {
         &certificates,
         options.get("listen").unwrap_or("0.0.0.0"),
         options.port("tls-port", 5696)?,
-        options.port("https-port", 9998)?,
+        options.port("https-port", 5696)?,
     );
     println!("ready {} {}", ports.tls, ports.https);
     loop {
@@ -319,7 +319,7 @@ fn server(arguments: &[String], local: bool) -> Result<(), String> {
         let target = Target {
             host,
             tls_port: options.port("tls-port", 5696)?,
-            https_port: options.port("https-port", 9998)?,
+            https_port: options.port("https-port", 5696)?,
             https_path: options.get("https-path").unwrap_or("/kmip").to_string(),
             tls,
             profile,

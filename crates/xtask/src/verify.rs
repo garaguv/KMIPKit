@@ -659,12 +659,12 @@ pub(crate) fn tool(name: &str, default: &str) -> PathBuf {
     env::var_os(name).map_or_else(|| default.into(), PathBuf::from)
 }
 
-/// How many compilers at once: with no number, `cmake --parallel` starts one per file with some
-/// generators, and the machine runs out of memory.
+/// How many compilers at once: what CMake's own variable says, or cargo's. With no number,
+/// `cmake --parallel` starts one per file with some generators, and the machine runs out of memory.
 pub(crate) fn jobs() -> String {
-    env::var("CARGO_BUILD_JOBS")
-        .ok()
-        .and_then(|jobs| jobs.parse().ok())
+    ["CMAKE_BUILD_PARALLEL_LEVEL", "CARGO_BUILD_JOBS"]
+        .iter()
+        .find_map(|name| env::var(name).ok()?.parse().ok())
         .or_else(|| std::thread::available_parallelism().ok())
         .map_or(1, NonZeroUsize::get)
         .to_string()

@@ -150,7 +150,7 @@ func TestEveryClientOfAPoolAsksTheHook(t *testing.T) {
 	}
 	defer pool.Close()
 	var group sync.WaitGroup
-	for range 4 {
+	for number := range 4 {
 		group.Add(1)
 		go func() {
 			defer group.Done()
@@ -160,7 +160,7 @@ func TestEveryClientOfAPoolAsksTheHook(t *testing.T) {
 				return
 			}
 			defer client.Close()
-			created, err := client.Create(ctx, aesKey("go-hook-pool"))
+			created, err := client.Create(ctx, aesKey(fmt.Sprint("go-hook-pool-", number)))
 			if err != nil {
 				t.Errorf("create: %v", err)
 				return

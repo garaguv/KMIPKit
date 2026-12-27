@@ -27,7 +27,7 @@ use kmipkit::protocol::operations::{
     ActivateRequest, CertifyRequest, CreateKeyPairRequest, GetRequest,
 };
 use kmipkit::spec::{
-    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, ObjectType, Tag,
+    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, ObjectType, ResultReason, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::vendors::{Vendor, cosmian};
@@ -287,10 +287,11 @@ fn key_pair(session: &mut Session, place: Place, ledger: &mut Ledger) -> Result<
             false,
         );
         if let Err(error) = result {
-            return Err(format!(
-                "Activate (#{number}): {}",
-                answer_of(&error).describe()
-            ));
+            let answer = answer_of(&error);
+            // A key just made that is not Pre-Active was made Active.
+            if !answer.reason_is(ResultReason::WrongKeyLifecycleState) {
+                return Err(format!("Activate (#{number}): {}", answer.describe()));
+            }
         }
     }
     Ok(public)

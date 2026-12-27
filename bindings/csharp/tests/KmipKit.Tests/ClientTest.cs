@@ -454,8 +454,9 @@ public sealed class ClientTest
             var (decrypted, encrypted) = Fill(batch);
             Check(await batch.SendAsync(), decrypted, encrypted);
         }
-        client.Destroy(old).Send();
-        client.Destroy(fresh).Send();
+        Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
+        client.Retire(old, reason).Send();
+        client.Retire(fresh, reason).Send();
     }
 
     /// <summary>Checking and previewing with a pool need no connection: nobody listens there.</summary>

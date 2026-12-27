@@ -115,7 +115,7 @@ impl Token {
     }
 
     /// Closes the connections, erases the credentials and forgets the objects:
-    /// the token itself is never freed (`process.rs`).
+    /// a call that is running may have the token itself still (`process.rs`).
     pub fn close(&self) {
         let mut access = lock(&self.access);
         (access.builder, access.pool) = (None, None);

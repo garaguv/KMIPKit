@@ -101,7 +101,7 @@ public sealed class RotationTest
     [Fact]
     public void EachKindOfError()
     {
-        using Connected on = On();
+        using Connected on = On(TestServer.Get().Forgets); // which takes a name twice
         Fails(AgilityStatus.NotFound, () => on.Guard.Key(on.Client, "csharp-nobody"));
         on.Make("dek", "csharp-twice");
         on.Make("dek", "csharp-twice");

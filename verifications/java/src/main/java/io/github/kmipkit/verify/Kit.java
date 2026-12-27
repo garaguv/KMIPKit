@@ -21,6 +21,7 @@ import io.github.kmipkit.RevokeRequest;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.HashingAlgorithm;
 import io.github.kmipkit.spec.ItemType;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.LinkType;
@@ -509,14 +510,23 @@ public final class Kit {
      * Cryptographic parameters naming an algorithm, a padding and a hash (0:
      * not given). The paddings with a mask, OAEP and PSS, name its hash too,
      * the same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out,
-     * whatever the other is.
+     * whatever the other is. PSS has its Salt Length too, that of the digest:
+     * one left out is the block size.
      */
     public static Item padded(int algorithm, int padding, int hash) {
         Parameters parameters = new Parameters().padding(padding).hash(hash).algorithm(algorithm);
+        if (hash != 0 && padding == PaddingMethod.PSS) {
+            parameters.saltLength(saltOf(hash));
+        }
         if (hash != 0 && (padding == PaddingMethod.OAEP || padding == PaddingMethod.PSS)) {
             parameters.maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(hash);
         }
         return parameters.item();
+    }
+
+    /** The bytes of a digest, for the Salt Length of PSS. */
+    public static int saltOf(int hash) {
+        return hash == HashingAlgorithm.SHA_512 ? 64 : hash == HashingAlgorithm.SHA_384 ? 48 : 32;
     }
 
     /** The attributes for registering a key: Cryptographic Algorithm, Length and Usage Mask. */

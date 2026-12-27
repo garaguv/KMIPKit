@@ -52,6 +52,9 @@ static byte[] signFile(Client client, String privateKey, Path file)
         .cryptographicAlgorithm(CryptographicAlgorithm.RSA)
         .paddingMethod(PaddingMethod.PSS)
         .hashingAlgorithm(HashingAlgorithm.SHA_256)
+        .saltLength(32) // that of the digest
+        .maskGenerator(MaskGenerator.MGF1)
+        .maskGeneratorHashingAlgorithm(HashingAlgorithm.SHA_256)
         .item();
     return client.sign(new SignRequest()
         .uniqueIdentifier(privateKey)
@@ -86,6 +89,7 @@ static byte[] signFile(Client client, String privateKey, Path file)
 
 - **The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*.
 - **Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else.
+- **PSS with only its padding and its hash**: KMIP then has SHA-1 for the mask and a salt of 64 bytes, and most programs expect the hash of the data and a salt as long as its digest. Say the *Mask Generator*, the *Mask Generator Hashing Algorithm* and the *Salt Length* too.
 - **The verifier uses other parameters**: PSS and PKCS#1 v1.5 do not verify each other. Say which one in the request.
 
 ## Related

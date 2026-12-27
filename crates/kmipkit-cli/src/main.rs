@@ -290,7 +290,7 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
     (
         "port",
         "PORT",
-        "Its port. Default: 5696, or 9998 over HTTPS. Variable KMIP_PORT.",
+        "Its port. Default: 5696, also over HTTPS. Variable KMIP_PORT.",
     ),
     (
         "ca",

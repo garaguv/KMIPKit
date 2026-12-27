@@ -13,13 +13,18 @@ import (
 	"github.com/garaguv/KMIPKit/bindings/go/examples/internal/common"
 )
 
+var saltLength = int32(32) // that of the digest
+
 // pss is RSASSA-PSS with SHA-256. Saying it in every request, instead of
 // relying on what the server does by default, gives the same signature
 // scheme on every server.
 var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
-	PaddingMethod:          kmipkit.PaddingMethodPSS,
-	HashingAlgorithm:       kmipkit.HashingAlgorithmSHA256,
-	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA,
+	PaddingMethod:                 kmipkit.PaddingMethodPSS,
+	HashingAlgorithm:              kmipkit.HashingAlgorithmSHA256,
+	SaltLength:                    &saltLength,
+	MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
+	MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
+	CryptographicAlgorithm:        kmipkit.CryptographicAlgorithmRSA,
 }.Item())
 
 // verify says whether signature is the signature of data, as the server says.

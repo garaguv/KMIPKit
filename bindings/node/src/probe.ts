@@ -56,7 +56,7 @@ export interface ProbeOptions {
   connection: Options;
   /** The port of KMIP over TLS. 0: 5696. */
   tlsPort?: number | undefined;
-  /** The port of KMIP over HTTPS. 0: 9998. */
+  /** The port of KMIP over HTTPS. 0: 5696. */
   httpsPort?: number | undefined;
   /** The ways of talking to the server to measure. None of them: the four. Keep one in TTLV: JSON and
    * XML are compared with it. */

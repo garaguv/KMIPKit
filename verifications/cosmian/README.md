@@ -10,6 +10,7 @@ HTTPS on port 9998, both with client certificates.
 | `start.sh DIR` | Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has). |
 | `certs.sh DIR` | A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh. |
 | `kms.toml` | The server's settings. |
+| `examples.sh DIR [LANGUAGE...]` | The examples of the core package of every language, or of those named. |
 | `agility-examples.sh DIR` | The examples of crypto-agility of every language (a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration, the certificates that expire), and of [envelope encryption](../../docs/envelope.md), against the started server, with the certificates of `DIR`; the central server's certificate is the KMS's. Built first as its header says. |
 
 ```bash
@@ -22,8 +23,9 @@ cargo xtask verify --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cer
 docker rm -f cosmian-kms
 ```
 
-The workflow `interop.yml` runs that every night, and in another job
-`agility-examples.sh`: every example must end well. The eight programs must
+The workflow `interop.yml` runs that every night, then the suites that try what
+KMIPKit does with the server, and in another job
+`examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must
 say the same of every check, and the summary of the Rust report must be
 the published one. When a change is meant to move it (a check added, a
 fix of the library), the report is made again in the same commit, and

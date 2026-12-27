@@ -7,7 +7,8 @@ certificates and secrets, without writing the protocol.
 
 ```rust
 use kmipkit::Client;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::transport::tls::TlsConfig;
 
 // Whom to trust, and who the client is.
@@ -25,7 +26,11 @@ let key = client
 client.activate(&key).send()?;
 
 // The server encrypts with it.
-let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
+let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```
 
 Every operation is a call of that shape: a method of `Client` starts it,
@@ -88,8 +93,8 @@ clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.
 | `profile-files` | off | Loading server profiles and the tables of vendors from YAML files at run time (`Profile::from_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 | `opentelemetry` | off | Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`. |
 
-By default it depends on five crates: `openssl`, `zeroize`, `serde_json`,
-`roxmltree` and `log`, the facade its logs are written to.
+By default it depends on six crates: `openssl`, `zeroize`, `serde_json`,
+`serde_core`, `roxmltree` and `log`, the facade its logs are written to.
 
 ```rust
 // With the feature `tokio`: the same client, with `.await`.

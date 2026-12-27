@@ -5,17 +5,23 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::{env, fs};
 
+use kmipkit::codec::Naming;
+use kmipkit::transport::https::{DEFAULT_PATH, HttpsTransport};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport};
+use kmipkit::transport::{Encoding, Transport};
 use kmipkit_oasis_player::{Case, case_files, play};
 
 const USAGE: &str = "\
 usage: kmipkit-oasis-player --host HOST --cases FOLDER [options]
 
 Plays the OASIS KMIP test cases of a folder against a server, in TTLV over
-TLS, on a connection for each case, and says which pass.
+TLS or over HTTPS, on a connection for each case, and says which pass.
 
   --host HOST         the server (required)
   --port PORT         its port (default 5696)
+  --https             over HTTPS
+  --https-path PATH   over HTTPS, on this path (default /kmip)
+  --encoding ENCODING ttlv, json or xml; the last two are over HTTPS
   --ca FILE           the authority of the server's certificate (PEM)
   --cert FILE         the client certificate (PEM), with --key
   --key FILE          its key (PEM)
@@ -29,9 +35,12 @@ The status is 0 when every case chosen passes or is in --expect-fail, 1 when
 one fails or a case of --expect-fail passes, and 2 when nothing was played.
 ";
 
-const OPTIONS: [&str; 9] = [
+const OPTIONS: [&str; 12] = [
     "host",
     "port",
+    "https",
+    "https-path",
+    "encoding",
     "ca",
     "cert",
     "key",
@@ -57,6 +66,23 @@ fn main() -> ExitCode {
     }
 }
 
+/// A connection in TTLV over TLS or, with a path and an encoding, over HTTPS.
+/// There an answer is read only in the forms the Profiles define.
+fn connect(
+    host: &str,
+    port: u16,
+    https: Option<(&str, Encoding)>,
+    tls: &TlsConfig,
+) -> Result<Box<dyn Transport>, kmipkit::transport::Error> {
+    let Some((path, encoding)) = https else {
+        return Ok(Box::new(TlsTransport::connect(host, port, tls)?));
+    };
+    let mut naming = Naming::default();
+    naming.strict_reading = true;
+    let server = HttpsTransport::connect(host, port, tls)?.with_path(path);
+    Ok(Box::new(server.with_encoding(encoding).with_naming(naming)))
+}
+
 /// Plays the cases the options choose. `Ok(true)` when the status is 0.
 fn run(arguments: &[String]) -> Result<bool, String> {
     let mut options: Vec<(&str, &str)> = Vec::new();
@@ -66,9 +92,12 @@ fn run(arguments: &[String]) -> Result<bool, String> {
             .strip_prefix("--")
             .filter(|name| OPTIONS.contains(name))
             .ok_or_else(|| format!("unknown option {argument}\n\n{USAGE}"))?;
-        let value = arguments
-            .next()
-            .ok_or_else(|| format!("--{name} needs a value"))?;
+        let value = match name {
+            "https" => "",
+            _ => arguments
+                .next()
+                .ok_or_else(|| format!("--{name} needs a value"))?,
+        };
         options.push((name, value));
     }
     let all = |name: &'static str| options.iter().filter(move |o| o.0 == name).map(|o| o.1);
@@ -79,6 +108,20 @@ fn run(arguments: &[String]) -> Result<bool, String> {
     let port: u16 = match get("port") {
         Some(port) => port.parse().map_err(|_| format!("not a port: {port}"))?,
         None => 5696,
+    };
+    let encoding = match get("encoding") {
+        None | Some("ttlv") => Encoding::Ttlv,
+        Some("json") => Encoding::Json,
+        Some("xml") => Encoding::Xml,
+        Some(other) => return Err(format!("--encoding is ttlv, json or xml, and not {other}")),
+    };
+    let https = match (get("https-path"), get("https")) {
+        (Some(path), _) => Some((path, encoding)),
+        (None, Some(_)) => Some((DEFAULT_PATH, encoding)),
+        (None, None) if encoding != Encoding::Ttlv => {
+            return Err("--encoding json and xml go with --https".to_string());
+        }
+        (None, None) => None,
     };
     let mut tls = TlsConfig::new();
     if let Some(ca) = get("ca") {
@@ -111,12 +154,12 @@ fn run(arguments: &[String]) -> Result<bool, String> {
         let result = Case::load(file)
             .map_err(|error| format!("the case cannot be read: {error}"))
             .and_then(|case| {
-                let mut server = TlsTransport::connect(host, port, &tls).map_err(|error| {
+                let mut server = connect(host, port, https, &tls).map_err(|error| {
                     // Not the failure the file knows: the case was not played.
                     reason = None;
                     format!("no connection: {error}")
                 })?;
-                play(&case, &mut server)
+                play(&case, &mut *server)
             });
         let (count, line) = match (result, reason) {
             (Ok(()), None) => (0, format!("PASS {name}")),

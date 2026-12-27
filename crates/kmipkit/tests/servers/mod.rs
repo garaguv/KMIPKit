@@ -29,6 +29,8 @@ use crate::fake::FakeServer;
 pub struct Server {
     pub port: u16,
     pub state: Arc<Mutex<FakeServer>>,
+    /// What the client [`OTHER_CLIENT`] has, if it is not that.
+    pub others: Arc<Mutex<Option<FakeServer>>>,
     /// How many connections it has accepted.
     pub connections: Arc<AtomicUsize>,
     /// How many of them it has closed.
@@ -122,17 +124,22 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
 
 /// Two servers, of every version, that do as much as this one can and for
 /// real where it can: what the programs of `verifications/` run against, the
-/// second as the one keys are moved to.
+/// second as the one keys are moved to. Each has the certificate `authority`,
+/// for `--issuer`.
 pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
     let server = || {
         let server = serve(certificates, 0);
         let mut state = server.state.lock().unwrap();
         state.versions = vec![Version::V3_0, Version::V2_1, Version::V2_0];
         (state.signs_tokens, state.signs, state.authenticates) = (true, true, true);
-        (state.issues, state.unique_names, state.computes) = (true, true, true);
+        (state.issues, state.computes) = (true, true);
         state.moves = crate::fake::moving::Moves::ExportAndImport;
         state.sends_unreadable_attribute = false;
+        state.stock_authority();
         drop(state);
+        let mut own = FakeServer::new(&[Version::V3_0, Version::V2_1, Version::V2_0]);
+        own.computes = true;
+        *server.others.lock().unwrap() = Some(own);
         server
     };
     [server(), server()]
@@ -246,6 +253,17 @@ pub fn serve_talkative(certificates: &Certificates) -> Server {
     })
 }
 
+/// The name in the certificate of a second client.
+pub const OTHER_CLIENT: &str = "other";
+
+fn is_other(stream: &SslStream<TcpStream>) -> bool {
+    let certificate = stream.ssl().peer_certificate();
+    certificate.is_some_and(|certificate| {
+        let mut names = certificate.subject_name().entries();
+        names.any(|name| name.data().as_slice() == OTHER_CLIENT.as_bytes())
+    })
+}
+
 /// A server as [`serve`] makes, whose every answer `rewrite` changes, given
 /// the request it answers.
 fn serve_rewriting(
@@ -263,6 +281,8 @@ fn serve_rewriting(
     let (closing, to_lose) = (Arc::clone(&closed), Arc::clone(&losing));
     let giving = Arc::<AtomicUsize>::default();
     let to_give = Arc::clone(&giving);
+    let others = Arc::<Mutex<Option<FakeServer>>>::default();
+    let of_others = Arc::clone(&others);
     thread::spawn(move || {
         for connection in listener.incoming() {
             let Ok(connection) = connection else {
@@ -277,17 +297,26 @@ fn serve_rewriting(
             let state = Arc::clone(&shared);
             let (closing, to_lose) = (Arc::clone(&closing), Arc::clone(&to_lose));
             let to_give = Arc::clone(&to_give);
+            let of_others = Arc::clone(&of_others);
             thread::spawn(move || {
                 let mut served = 0;
+                let other = is_other(&stream);
+                let answer = |request: &[u8]| match of_others.lock().unwrap().as_mut() {
+                    Some(own) if other => own.handle(request),
+                    _ => state.lock().unwrap().handle(request),
+                };
                 while let Some(request) = read_message(&mut stream) {
-                    let response = rewrite(&request, state.lock().unwrap().handle(&request));
+                    let response = rewrite(&request, answer(&request));
                     if to_give.load(Ordering::SeqCst) > 0 {
                         to_give.fetch_sub(1, Ordering::SeqCst);
                     } else if to_lose.load(Ordering::SeqCst) > 0 {
                         to_lose.fetch_sub(1, Ordering::SeqCst);
                         break;
                     }
-                    stream.write_all(&response).unwrap();
+                    // A client that stopped waiting is no longer there.
+                    if stream.write_all(&response).is_err() {
+                        break;
+                    }
                     served += 1;
                     if served == requests_per_connection {
                         break;
@@ -303,6 +332,7 @@ fn serve_rewriting(
     Server {
         port,
         state,
+        others,
         connections,
         closed,
         losing,
@@ -440,31 +470,37 @@ pub fn serve_https_as(
                     request.content_type
                 );
                 let stream = stream.get_mut();
-                stream.write_all(head.as_bytes()).unwrap();
-                match reply {
-                    Reply::KeepAlive | Reply::Close | Reply::Idle => {
-                        let close = matches!(reply, Reply::Close);
-                        let connection = if close { "Connection: close\r\n" } else { "" };
-                        let head = format!("Content-Length: {}\r\n{connection}\r\n", body.len());
-                        stream.write_all(head.as_bytes()).unwrap();
-                        stream.write_all(&body).unwrap();
-                    }
-                    Reply::Abrupt => {
-                        stream.write_all(b"\r\n").unwrap();
-                        stream.write_all(&body).unwrap();
-                    }
-                    Reply::Chunked => {
-                        stream
-                            .write_all(b"Transfer-Encoding: chunked\r\n\r\n")
-                            .unwrap();
-                        for chunk in body.chunks(100) {
-                            write!(stream, "{:x}\r\n", chunk.len()).unwrap();
-                            stream.write_all(chunk).unwrap();
-                            stream.write_all(b"\r\n").unwrap();
+                let send = |stream: &mut SslStream<TcpStream>| -> std::io::Result<()> {
+                    stream.write_all(head.as_bytes())?;
+                    match reply {
+                        Reply::KeepAlive | Reply::Close | Reply::Idle => {
+                            let close = matches!(reply, Reply::Close);
+                            let connection = if close { "Connection: close\r\n" } else { "" };
+                            let head =
+                                format!("Content-Length: {}\r\n{connection}\r\n", body.len());
+                            stream.write_all(head.as_bytes())?;
+                            stream.write_all(&body)?;
                         }
-                        stream.write_all(b"0\r\n\r\n").unwrap();
+                        Reply::Abrupt => {
+                            stream.write_all(b"\r\n")?;
+                            stream.write_all(&body)?;
+                        }
+                        Reply::Chunked => {
+                            stream.write_all(b"Transfer-Encoding: chunked\r\n\r\n")?;
+                            for chunk in body.chunks(100) {
+                                write!(stream, "{:x}\r\n", chunk.len())?;
+                                stream.write_all(chunk)?;
+                                stream.write_all(b"\r\n")?;
+                            }
+                            stream.write_all(b"0\r\n\r\n")?;
+                        }
+                        Reply::Lost => unreachable!("it has no answer"),
                     }
-                    Reply::Lost => unreachable!("it has no answer"),
+                    Ok(())
+                };
+                // A client that hung up wants no answer.
+                if send(stream).is_err() {
+                    break;
                 }
                 idle = matches!(reply, Reply::Idle);
                 if idle || matches!(reply, Reply::Close | Reply::Abrupt) {
@@ -483,11 +519,19 @@ pub fn serve_https_as(
     (port, seen)
 }
 
+/// The header of version 2 of the PROXY protocol: from 192.0.2.7:40312 to 192.0.2.1:5696.
+/// Its first 16 bytes end with the length of the rest, 12.
+pub const PROXY_HEADER: [u8; 28] = *b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c\
+    \xc0\0\x02\x07\xc0\0\x02\x01\x9d\x78\x16\x40";
+
 /// Posts to a listener over HTTPS on `port` what `what` says, one request after the
 /// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
 /// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
 /// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
-/// request of more bytes than anything may have. What every language tests its listener with.
+/// request of more bytes than anything may have. `balanced`: the *Query* in TTLV, over a
+/// connection that starts, before the TLS, with the header of a balancer ([`PROXY_HEADER`]);
+/// `cut`: four bytes of that header, and the end; `slow`: that header, a byte each 50
+/// milliseconds. The two are `closed`. What every language tests its listener with.
 pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
     let post = |media: &str, body: &[u8]| {
         let head = format!(
@@ -514,16 +558,34 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             );
             vec![head.into_bytes()]
         }
-        _ => panic!("unreadable, head or large, not {what}"),
+        "balanced" => vec![post("application/octet-stream", &query)],
+        "cut" | "slow" => {
+            let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+            if what == "cut" {
+                tcp.write_all(&PROXY_HEADER[..4]).unwrap();
+            } else {
+                for byte in PROXY_HEADER {
+                    if tcp.write_all(&[byte]).is_err() {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(50));
+                }
+            }
+            return "closed".into();
+        }
+        _ => panic!("unreadable, head, large, balanced, cut or slow, not {what}"),
     };
     let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
     tls.set_verify(SslVerifyMode::NONE);
     tls.set_certificate(&certificates.client.certificate)
         .unwrap();
     tls.set_private_key(&certificates.client.key).unwrap();
-    let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
     tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
         .unwrap();
+    if what == "balanced" {
+        tcp.write_all(&PROXY_HEADER).unwrap();
+    }
     let mut stream = BufReader::new(tls.build().connect("localhost", tcp).unwrap());
     let mut answers = Vec::new();
     for request in requests {
@@ -617,7 +679,9 @@ pub fn serve_text(certificates: &Certificates, encoding: Encoding) -> u16 {
                 if let Some(request) = to_ttlv(encoding, &received) {
                     let mut response = from_ttlv(encoding, server.handle(&request));
                     response.push(b'\n');
-                    stream.write_all(&response).unwrap();
+                    if stream.write_all(&response).is_err() {
+                        break;
+                    }
                     received.clear();
                 }
             }

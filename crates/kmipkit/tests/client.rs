@@ -136,8 +136,8 @@ fn create_get_destroy_in_every_version() {
                 ..
             }) => {
                 assert_eq!(status, ResultStatus::OperationFailed);
-                assert_eq!(reason.unwrap(), ResultReason::ItemNotFound);
-                assert_eq!(message.as_deref(), Some("no object fake-1"));
+                assert_eq!(reason.unwrap(), ResultReason::ObjectDestroyed);
+                assert_eq!(message.as_deref(), Some("fake-1 is destroyed"));
             }
             other => panic!("{other:?}"),
         }

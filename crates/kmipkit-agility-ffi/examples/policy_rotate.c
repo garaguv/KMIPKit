@@ -89,6 +89,8 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    fields.tag_length = &tag_length;
     kmip_item *gcm = kmip_item_cryptographic_parameters(&fields);
     /* To encrypt, the server makes the IV, and returns it. */
     const bool yes = true;

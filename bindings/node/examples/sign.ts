@@ -9,6 +9,7 @@ import {
   cryptographicParameters,
   CryptographicUsageMask,
   HashingAlgorithm,
+  MaskGenerator,
   PaddingMethod,
   ValidityIndicator,
 } from 'kmipkit';
@@ -24,6 +25,9 @@ async function example(client: Client, privateKey: Identifier, publicKey: Identi
   const pss = cryptographicParameters({
     paddingMethod: PaddingMethod.PSS,
     hashingAlgorithm: HashingAlgorithm.SHA_256,
+    saltLength: 32, // that of the digest
+    maskGenerator: MaskGenerator.MGF1,
+    maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
     cryptographicAlgorithm: CryptographicAlgorithm.RSA,
   });
   const document = Buffer.from('pay 100 to Ana');

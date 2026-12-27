@@ -326,7 +326,7 @@ func TestReceiveAndReplyOneByOne(t *testing.T) {
 
 // What a listener over HTTPS answers to requests that cannot be read, and what
 // the program is told.
-func TestWhatCannotBeReadOverHTTPS(t *testing.T) {
+func TestCommonListenerThatReadsWhatItCannot(t *testing.T) {
 	s := needServer(t)
 	for _, each := range []struct {
 		what, answers string
@@ -388,6 +388,64 @@ func TestWhatCannotBeReadOverHTTPS(t *testing.T) {
 		connection.Close()
 		_, err = connection.Encoding()
 		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
+		listener.Close()
+	}
+}
+
+// The header of a balancer, before the TLS handshake.
+func TestCommonListenerBehindABalancer(t *testing.T) {
+	s := needServer(t)
+	for _, each := range []struct {
+		what, answers string
+		failure       error
+	}{
+		{"balanced", "200:application/octet-stream", nil},
+		{"cut", "closed", kmipkit.StatusConnection},
+		{"slow", "closed", kmipkit.StatusTimeout},
+	} {
+		options := listening(s, 0)
+		options.HTTPS = true
+		if each.what == "slow" {
+			options.HandshakeTimeout = 300 * time.Millisecond
+		}
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		posting := make(chan string, 1)
+		go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", each.what)) }()
+		incoming, err := listener.Incoming()
+		if err != nil {
+			t.Fatal(err)
+		}
+		none, err := incoming.ReadExactly(0)
+		expect(t, len(none) == 0 && err == nil, fmt.Sprint("nothing: ", err))
+		_, err = incoming.ReadExactly(-1)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a negative number: ", err))
+		start, err := incoming.ReadExactly(16)
+		if each.failure == nil {
+			if err != nil {
+				t.Fatal(err)
+			}
+			rest, err := incoming.ReadExactly(int(start[14])<<8 | int(start[15]))
+			header := fmt.Sprintf("%x%x", start, rest)
+			expect(t, err == nil && header == "0d0a0d0a000d0a515549540a2111000cc0000207c00002019d781640",
+				fmt.Sprint(header, err))
+			connection, err := incoming.Handshake()
+			if err != nil {
+				t.Fatal(err)
+			}
+			how, err := connection.Serve(&kmipkit.Handler{})
+			expect(t, err == nil && how == kmipkit.ServeEndClosed, fmt.Sprint(how, err))
+			connection.Close()
+		} else {
+			expect(t, errors.Is(err, each.failure), fmt.Sprint(each, ": ", err))
+			incoming.Close()
+		}
+		_, err = incoming.ReadExactly(1)
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
+		answers := <-posting
+		expect(t, answers == "posts "+each.answers, answers)
 		listener.Close()
 	}
 }

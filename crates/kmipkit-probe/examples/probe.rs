@@ -9,7 +9,7 @@
 //!
 //! The server is the one `KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT` and
 //! `KMIP_KEY` name, as in the examples of `kmipkit`, and the same over HTTPS
-//! at `KMIP_HTTPS_PORT` (9998 if not set). `KMIP_PROBE_VENDOR` names the
+//! at `KMIP_HTTPS_PORT` (5696 if not set). `KMIP_PROBE_VENDOR` names the
 //! vendor tables of the product (`cosmian`), `KMIP_PROBE_READ_ONLY` makes it
 //! send nothing that creates an object. `KMIP_PROBE_PRODUCT`,
 //! `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR` say what a

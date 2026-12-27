@@ -9,7 +9,7 @@ needs only the C++20 standard library and `kmipkit_c`.
 ```cpp
 #include <kmipkit/kmipkit.hpp>
 
-kmipkit::Secret encrypt_with_new_key(
+kmipkit::EncryptResponse encrypt_with_new_key(
     const kmipkit::ClientOptions& options,
     std::span<const std::uint8_t> data)
 {
@@ -21,7 +21,12 @@ kmipkit::Secret encrypt_with_new_key(
         .send()
         .unique_identifier;
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
-    return client.encrypt(key, data).send().data.value();
+    CryptographicParameters gcm{};
+    gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
+    gcm.tag_length = 16;  // in bytes: GCM needs it
+    gcm.random_iv = true; // the server makes the IV
+    // The ciphertext, and the IV and the tag that decrypting it needs.
+    return client.encrypt(key, data).cryptographic_parameters(gcm).send();
 }
 ```
 

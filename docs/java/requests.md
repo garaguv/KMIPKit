@@ -61,6 +61,8 @@ of each request and response says what each one is.
 ```java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16) // in bytes: GCM needs it
+    .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
 EncryptResponse encrypted = client.encrypt(new EncryptRequest()
@@ -186,7 +188,10 @@ returns null if the item is not of that type.
 ```java
 Item pss = Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS,
     Item.enumeration(Tag.PADDING_METHOD, PaddingMethod.PSS),
-    Item.integer(Tag.SALT_LENGTH, 32));
+    Item.enumeration(Tag.HASHING_ALGORITHM, HashingAlgorithm.SHA_256),
+    Item.integer(Tag.SALT_LENGTH, 32),
+    Item.enumeration(Tag.MASK_GENERATOR, MaskGenerator.MGF1),
+    Item.enumeration(Tag.MASK_GENERATOR_HASHING_ALGORITHM, HashingAlgorithm.SHA_256));
 Item salt = pss.child(Tag.SALT_LENGTH);
 System.out.println(salt.integerValue() + " " + (salt.type() == ItemType.INTEGER));
 for (Item child : pss.children()) {

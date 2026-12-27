@@ -111,8 +111,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         .retry(again)
         .pool_wait(server::seconds("", "pool-wait", get).map_err(told)?);
     // The port that is used, so that to write the usual one changes no token.
-    let https = get("transport").is_some_and(|transport| transport != "ttlv-tls");
-    let port = server::port("", https, get).map_err(told)?;
+    let port = server::port("", get).map_err(told)?;
     let mut asks_for = get("username");
     if asks_for.is_none() && get("password-file").is_some() {
         return Err("password-file needs username".into());

@@ -17,6 +17,7 @@ from kmipkit import Attributes, Item, KmipError, Request, tag_in_version, tag_na
 from kmipkit.constants import (
     BlockCipherMode,
     CryptographicUsageMask,
+    HashingAlgorithm,
     ItemType,
     KeyFormatType,
     MaskGenerator,
@@ -360,15 +361,25 @@ def mode(algorithm: int, block_cipher_mode: int, padding: int = 0) -> Item:
     return make_parameters(mode_fields(algorithm, block_cipher_mode, padding))
 
 
+# The bytes of each digest, for the Salt Length of PSS.
+SALT_LENGTHS: dict[int, int] = {
+    HashingAlgorithm.SHA_256: 32,
+    HashingAlgorithm.SHA_384: 48,
+    HashingAlgorithm.SHA_512: 64,
+}
+
+
 def padded_fields(algorithm: int, padding: int, hashing: int = 0) -> CryptoParameters:
     """Cryptographic parameters naming an algorithm, a padding and a hash (0:
     not given). The paddings with a mask, OAEP and PSS, name its hash too, the
     same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out, whatever the
-    other is."""
+    other is. PSS has its Salt Length too, that of the digest: one left out is the
+    block size."""
     masked = hashing != 0 and padding in (PaddingMethod.OAEP, PaddingMethod.PSS)
     return CryptoParameters(
         padding_method=padding,
         hashing_algorithm=hashing,
+        salt_length=SALT_LENGTHS.get(hashing) if padding == PaddingMethod.PSS else None,
         mask_generator=MaskGenerator.MGF1 if masked else 0,
         mask_generator_hashing_algorithm=hashing if masked else 0,
         cryptographic_algorithm=algorithm,

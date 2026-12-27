@@ -45,7 +45,7 @@
 //! thread too, with its [`Closer`].
 
 use std::fmt;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,7 +56,7 @@ use openssl::ssl::{SslAcceptor, SslMethod, SslStream, SslVerifyMode};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::https::{DEFAULT_PATH, Rest, is_too_large, read_line};
+use super::https::{Body, DEFAULT_PATH, Head, Rest, is_too_large, read_line};
 use super::tls::{
     HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
     handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
@@ -575,7 +575,8 @@ impl Listener {
         unless_refused(tcp.set_write_timeout(self.config.timeout))?;
         unless_refused(tcp.set_nodelay(true))?;
         Ok(Incoming {
-            tcp,
+            socket: super::tls::Socket::new(tcp),
+            started: false,
             acceptor: self.acceptor.clone(),
             handshake_timeout: self.config.handshake_timeout.unwrap_or(self.config.timeout),
             message_timeout: self.config.message_limit(),
@@ -682,6 +683,40 @@ pub(crate) fn is_message_too_slow(error: &std::io::Error) -> bool {
         .is_some_and(|inner| inner.is::<MessageTooSlow>())
 }
 
+/// What [`Incoming::read_exact`] fails with, and why: the inner error of its
+/// [`Error::Io`].
+#[derive(Debug)]
+struct NotBeforeTls(std::io::Error);
+
+impl fmt::Display for NotBeforeTls {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl std::error::Error for NotBeforeTls {}
+
+/// The error of [`Incoming::read_exact`].
+fn not_before_tls(error: std::io::Error) -> Error {
+    let kind = match error.kind() {
+        // What some systems say of a read that timed out.
+        std::io::ErrorKind::WouldBlock => std::io::ErrorKind::TimedOut,
+        kind => kind,
+    };
+    let why = match kind {
+        std::io::ErrorKind::TimedOut => kind.into(),
+        _ => error,
+    };
+    Error::Io(std::io::Error::new(kind, NotBeforeTls(why)))
+}
+
+/// Whether an I/O error is of [`Incoming::read_exact`].
+pub(crate) fn is_not_before_tls(error: &std::io::Error) -> bool {
+    error
+        .get_ref()
+        .is_some_and(|inner| inner.is::<NotBeforeTls>())
+}
+
 /// What a [`Connection`] fails with once its [`Closer`] closed it: the inner
 /// error of its [`Error::Io`].
 #[derive(Debug)]
@@ -714,8 +749,9 @@ fn message_too_slow(limit: Option<Duration>) -> Error {
 /// The errors only a [`Connection`] gives, for the tests of `kmipkit-ffi`,
 /// which list every hint. Not part of the API.
 #[doc(hidden)]
-pub fn errors_of_a_connection() -> [Error; 2] {
+pub fn errors_of_a_connection() -> [Error; 3] {
     [
+        not_before_tls(std::io::ErrorKind::TimedOut.into()),
         closed_here(),
         message_too_slow(Some(DEFAULT_MESSAGE_TIMEOUT)),
     ]
@@ -784,7 +820,9 @@ impl fmt::Debug for Listener {
 /// A server that connected to a [`Listener`], before the TLS handshake
 /// ([`Listener::incoming`]). Dropping it closes the connection.
 pub struct Incoming {
-    tcp: TcpStream,
+    socket: super::tls::Socket,
+    /// Whether the time of the handshake is running.
+    started: bool,
     acceptor: SslAcceptor,
     handshake_timeout: Option<Duration>,
     message_timeout: Option<Duration>,
@@ -797,17 +835,72 @@ pub struct Incoming {
 impl Incoming {
     /// Where the server connected from.
     pub fn peer_addr(&self) -> Option<SocketAddr> {
-        self.tcp.peer_addr().ok()
+        self.socket.peer_addr().ok()
+    }
+
+    /// Fills `bytes` with what comes before the TLS handshake: the header by
+    /// which a balancer tells who connected (the PROXY protocol). It takes from
+    /// the connection as many bytes as `bytes` has, and none beyond. Call it as
+    /// many times as the header needs, and ask for no byte that is not of it:
+    /// ONE BYTE TOO MANY AND THE HANDSHAKE FAILS.
+    ///
+    /// The first of these reads starts the time of the handshake
+    /// ([`handshake_timeout`](ListenerConfig::handshake_timeout)), which is for
+    /// all of them and the handshake together. If the bytes do not come in it, or
+    /// the other end closes the connection before, it is an [`Error::Io`], of kind
+    /// `TimedOut` or `UnexpectedEof`: drop the connection. From 1.5.0 on.
+    ///
+    /// ```no_run
+    /// # use kmipkit::transport::Error;
+    /// # use kmipkit::transport::listener::Listener;
+    /// # fn example(listener: &Listener) -> Result<(), Error> {
+    /// let mut incoming = listener.incoming()?;
+    /// // Version 2 of the PROXY protocol: 16 bytes, whose last two are the
+    /// // length of the rest.
+    /// let mut start = [0; 16];
+    /// incoming.read_exact(&mut start)?;
+    /// let length = usize::from(u16::from_be_bytes([start[14], start[15]]));
+    /// if start[..12] != *b"\r\n\r\n\0\r\nQUIT\n" || length > 512 {
+    ///     return Ok(()); // not the balancer: the connection is closed
+    /// }
+    /// let mut rest = vec![0; length];
+    /// incoming.read_exact(&mut rest)?;
+    /// let connection = incoming.handshake()?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    pub fn read_exact(&mut self, bytes: &mut [u8]) -> Result<(), Error> {
+        if bytes.is_empty() {
+            return Ok(());
+        }
+        self.start()?;
+        self.socket.read_exact(bytes).map_err(not_before_tls)
+    }
+
+    /// Starts the time of the handshake, if it is not running.
+    fn start(&mut self) -> Result<(), Error> {
+        if !std::mem::replace(&mut self.started, true) {
+            self.socket.set_deadline(deadline(self.handshake_timeout))?;
+        }
+        Ok(())
+    }
+
+    /// The connection itself, for what comes before the TLS, if
+    /// [`read_exact`](Incoming::read_exact) is not enough. Read no
+    /// byte beyond that, or the handshake lacks it. Whoever sets another
+    /// timeout on it puts back the one it had, which is that of the whole
+    /// connection ([`timeout`](ListenerConfig::timeout)).
+    pub fn stream(&self) -> &TcpStream {
+        &self.socket
     }
 
     /// Makes the TLS handshake, within the
     /// [`handshake_timeout`](ListenerConfig::handshake_timeout) all told. A
     /// server that is not accepted, or not in time, is
     /// [`Error::Handshake`].
-    pub fn handshake(self) -> Result<Connection, Error> {
-        let mut socket = super::tls::Socket::new(self.tcp);
-        socket.set_deadline(deadline(self.handshake_timeout))?;
-        let mut stream = self.acceptor.accept(socket).map_err(|e| {
+    pub fn handshake(mut self) -> Result<Connection, Error> {
+        self.start()?;
+        let mut stream = self.acceptor.accept(self.socket).map_err(|e| {
             // Not the timeout of `accept`: a server did connect.
             Error::Handshake(match handshake_timed_out(&e) {
                 true => HANDSHAKE_IN_TIME.into(),
@@ -1021,7 +1114,7 @@ impl Connection {
     fn receive_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         while self.open {
             self.expect_message()?;
-            let (method, target, rest) = match self.read_http() {
+            let (accepted, rest) = match self.read_http(path) {
                 Ok(Some(request)) => request,
                 Ok(None) => break,
                 Err(error) => {
@@ -1038,9 +1131,8 @@ impl Connection {
                     return Err(error);
                 }
             };
-            let encoding = encoding_of(&rest.content_type);
-            let refusal = match (method.as_str(), target == path, encoding) {
-                ("POST", true, Some(encoding)) => {
+            let refusal = match accepted {
+                Ok(encoding) => {
                     self.encoding = encoding;
                     match encoding.read(rest.body, &self.limits, &self.names) {
                         Err(_) if !self.hand_over_unreadable => "400 Bad Request",
@@ -1050,18 +1142,21 @@ impl Connection {
                         }
                     }
                 }
-                (_, false, _) => "404 Not Found",
-                ("POST", true, None) => "415 Unsupported Media Type",
-                _ => "405 Method Not Allowed",
+                Err(status) => status,
             };
             self.refuse_http(refusal, rest.keep_alive)?;
         }
         Ok(None)
     }
 
-    /// Reads one HTTP request: its method, its target and what follows them.
-    /// `None` when the other end closed the connection before it.
-    fn read_http(&mut self) -> Result<Option<(String, String, Rest)>, Error> {
+    /// Reads one HTTP request to `path`: the encoding its head says, or the
+    /// status that refuses it, and what follows its first line. `None` when
+    /// the other end closed the connection before it.
+    #[expect(clippy::type_complexity, reason = "one caller, which takes it apart")]
+    fn read_http(
+        &mut self,
+        path: &str,
+    ) -> Result<Option<(Result<Encoding, &'static str>, Rest)>, Error> {
         let mut reader = self.ahead.over(&mut self.stream);
         match reader.fill_buf() {
             Ok([]) => return Ok(None),
@@ -1077,8 +1172,32 @@ impl Connection {
                 "not an HTTP request: {request_line:?}"
             )));
         };
-        let rest = Rest::read(&mut reader, version, false, &self.limits)?;
-        Ok(Some((method.to_string(), target.to_string(), rest)))
+        let mut head = Head::read(&mut reader, version)?;
+        let ends = head.body(false, &self.limits)?;
+        let accepted = match (method, target == path, encoding_of(&head.content_type)) {
+            ("POST", true, Some(encoding)) => Ok(encoding),
+            (_, false, _) => Err("404 Not Found"),
+            ("POST", true, None) => Err("415 Unsupported Media Type"),
+            _ => Err("405 Method Not Allowed"),
+        };
+        // The other end sends the body once it is told to go on. If it is
+        // refused instead, whether the body comes is not known: the answer is
+        // the last of the connection.
+        if head.waits && !matches!(ends, Body::Empty) {
+            if accepted.is_err() {
+                let rest = Rest {
+                    body: Zeroizing::default(),
+                    keep_alive: false,
+                    cut: false,
+                };
+                return Ok(Some((accepted, rest)));
+            }
+            self.stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n")?;
+            self.stream.flush()?;
+            reader = self.ahead.over(&mut self.stream);
+        }
+        let rest = Rest::read_body(&mut reader, head, &ends, &self.limits)?;
+        Ok(Some((accepted, rest)))
     }
 
     /// Answers a request that carries no KMIP message to answer.
@@ -1094,14 +1213,16 @@ impl Connection {
 
     /// Writes the answer to the request just received, as it arrived.
     fn write_reply(&mut self, response: &[u8]) -> Result<(), Error> {
-        match (&self.framing, self.pending.take()) {
+        match (&self.framing, self.pending) {
             (Framing::Tls(encoding), _) => {
                 let response = encoding.write(response, &self.names)?;
                 self.stream.write_all(&response)?;
                 Ok(self.stream.flush()?)
             }
             (Framing::Https(_), Some((encoding, keep_alive))) => {
+                // One that cannot be written leaves the request to answer.
                 let body = encoding.write(response, &self.names)?;
+                self.pending = None;
                 self.write_http("200 OK", encoding.content_type(), &body, keep_alive)
             }
             (Framing::Https(_), None) => Err(Error::Http("there is no request to answer".into())),

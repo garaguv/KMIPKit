@@ -1,4 +1,4 @@
-server locate-ignores-names,active-keys,keeps-records lose-create
+server locate-ignores-names,active-keys lose-create
 expect
 exit	1
 stopped	no

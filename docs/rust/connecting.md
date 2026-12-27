@@ -245,7 +245,8 @@ module is loaded and may log in. From 1.5.0 on.
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
 TTLV. Each is one line on the builder, and nothing else in the program
-changes:
+changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```rust
 use kmipkit::transport::Encoding;

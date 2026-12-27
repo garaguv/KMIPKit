@@ -76,6 +76,8 @@ fn example() -> Result<(), Error> {
                         cryptographic_parameters: Some(CryptographicParameters {
                             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+                            tag_length: Some(16),  // in bytes: GCM needs it
+                            random_iv: Some(true), // the server makes the IV
                             ..CryptographicParameters::default()
                         }),
                         data: Some(text.into_bytes().into()),

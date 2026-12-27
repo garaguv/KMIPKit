@@ -301,7 +301,8 @@ module is loaded and may log in. From 1.5.0 on.
 ## HTTPS, JSON and XML
 
 A server may take messages as HTTPS requests, and in JSON or XML instead of
-TTLV. Each is one field, and nothing else in the program changes:
+TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS;
+Cosmian KMS has HTTPS on 9998, as here:
 
 ```go
 func overHTTPS() *kmipkit.Options {

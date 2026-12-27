@@ -337,6 +337,7 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_listener_accept` | Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`. |
 | `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
+| `kmip_incoming_read_exactly` | The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](#behind-a-balancer)). From 1.5.0 on. |
 | `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other. |
 | `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
@@ -359,7 +360,56 @@ failure of the listener itself**, such as no file descriptors left
 a loop that ignores it spins. Say what happened and leave the loop, or wait
 before calling again.
 
-**Stopping.** `kmip_listener_close` stops a thread that accepts: the
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `kmip_incoming_read_exactly` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```c
+#include <string.h>
+
+/* The next server, or null if it did not come through the balancer. */
+static kmip_connection *balanced(const kmip_listener *listener, kmip_error **error)
+{
+    kmip_incoming *incoming = NULL;
+    if (kmip_listener_incoming(listener, &incoming, error) != KMIP_STATUS_OK) {
+        return NULL;
+    }
+    uint8_t start[16], rest[512];
+    if (kmip_incoming_read_exactly(incoming, start, sizeof start, error) == KMIP_STATUS_OK) {
+        size_t length = (size_t)start[14] << 8 | start[15];
+        if (memcmp(start, "\r\n\r\n\0\r\nQUIT\n", 12) == 0 && length <= sizeof rest &&
+            kmip_incoming_read_exactly(incoming, rest, length, error) == KMIP_STATUS_OK) {
+            /* The addresses are in `rest`. The handshake takes `incoming`. */
+            kmip_connection *connection = NULL;
+            kmip_incoming_handshake(incoming, &connection, error);
+            return connection;
+        }
+    }
+    kmip_incoming_free(incoming);
+    return NULL;
+}
+```
+
+The first of these reads starts the time of the handshake (`handshake_timeout_ms`),
+which is for all of them and the handshake together. Past it, the read fails
+with `KMIP_STATUS_TIMEOUT`; if the other end closes the connection before, with
+`KMIP_STATUS_CONNECTION`. After either the connection is of no use: `kmip_incoming_free`.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
+### Stopping
+
+`kmip_listener_close` stops a thread that accepts: the
 call that waits returns `KMIP_STATUS_LISTENER_CLOSED` within a few
 milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms`
 says, and so does every call after it. The thread ends its loop there; the

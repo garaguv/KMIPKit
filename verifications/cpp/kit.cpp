@@ -203,6 +203,12 @@ CryptographicParameters padded_parameters(
         parameters.mask_generator = MaskGenerator::MGF1;
         parameters.mask_generator_hashing_algorithm = hash;
     }
+    // Its Salt Length, that of the digest: one left out is the block size.
+    if (given(hash) && padding == PaddingMethod::PSS) {
+        parameters.salt_length = hash == HashingAlgorithm::SHA512   ? 64
+                                 : hash == HashingAlgorithm::SHA384 ? 48
+                                                                    : 32;
+    }
     return parameters;
 }
 

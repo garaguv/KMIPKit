@@ -464,8 +464,9 @@ Sealing and opening are calls of the client like any other, so the
 them. What a policy must allow for an envelope to work:
 
 - *Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm*
-  AES, *Block Cipher Mode* GCM, an *IV/Counter/Nonce* of 12 bytes chosen
-  by the client, and *Authenticated Encryption Additional Data*.
+  AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an
+  *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated
+  Encryption Additional Data*.
 - No rule that fills *Random IV* in those requests: the envelope gives its
   own IV.
 - The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt]
@@ -479,7 +480,8 @@ suite](#the-two-suites) is the envelope's setting, and a policy neither sees it 
 ## Servers
 
 The data key is wrapped by *Encrypt* with AES-GCM and additional data,
-and the IV chosen by the client: Utimaco ESKM 8.54.9 and PQCToday KMIP
+and the IV chosen by the client, and with the *Tag Length* and the *IV
+Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP
 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes
 either ([the interop reports](interop.md)). AES Key Wrap is not offered:
 no server measured needs it. Each language's example is the check to run

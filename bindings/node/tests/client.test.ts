@@ -90,6 +90,19 @@ test('the life of a key', async () => {
   await assert.rejects(client.get(uniqueIdentifier), k.ServerError);
 });
 
+// A pair is two objects, and in KMIP a name is of one object only.
+test('each key of a pair has a name of its own', async () => {
+  const pairs = closing(await Client.connect(server.options({ port: server.identity[0]! })));
+  const rsa = k.CryptographicAlgorithm.RSA;
+  const pair = await pairs.createKeyPair(rsa, 2048, { name: ['signing', 'verifying'] });
+  const found = await pairs.locate({ attributes: new k.Attributes().addName('signing') });
+  assert.deepEqual(found.uniqueIdentifiers, [pair.privateKeyUniqueIdentifier]);
+  const other = await pairs.locate({ attributes: new k.Attributes().addName('verifying') });
+  assert.deepEqual(other.uniqueIdentifiers, [pair.publicKeyUniqueIdentifier]);
+  const one = 'pair' as unknown as [string, string];
+  await assert.rejects(async () => pairs.createKeyPair(rsa, 2048, { name: one }), /\['signing'/);
+});
+
 // The program was told by the exception, and the list stays as it was.
 test('a list can be used after an attribute was refused', async () => {
   const attributes = new k.Attributes()

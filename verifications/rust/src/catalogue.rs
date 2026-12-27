@@ -247,8 +247,8 @@ pub const SUITES: &[Suite] = &[
     Suite {
         key: "security",
         tries: "What a server must refuse, and that it goes on attending. What it finds goes to the maker of the server first, in private.",
-        needs: "a client certificate",
-        options: &["other-cert", "other-key"],
+        needs: "a client certificate. It may stop: not a server that others use",
+        options: &["other-cert", "other-key", "ended-cert", "ended-key"],
         parts: &[
             (
                 "tls",
@@ -1311,6 +1311,131 @@ pub const TABLES: &[Table] = &[
             "TC-WRAP",
         ],
     },
+    Table {
+        area: Area::SecurityTls,
+        suite: "security",
+        part: "tls",
+        key: "security-tls",
+        title: "Security: who is let in",
+        heading: "What",
+        rows: &[
+            "TLS 1.0 is refused",
+            "TLS 1.1 is refused",
+            "A client without a certificate is refused",
+            "A certificate of another authority is refused",
+            "A certificate that has ended is refused",
+        ],
+    },
+    Table {
+        area: Area::SecurityClients,
+        suite: "security",
+        part: "clients",
+        key: "security-clients",
+        title: "Security: a second client and a key of the first",
+        heading: "What it is refused",
+        rows: &[
+            "Locate",
+            "Get",
+            "Get Attributes",
+            "Encrypt",
+            "Add Attribute",
+            "Revoke",
+            "Destroy",
+        ],
+    },
+    Table {
+        area: Area::SecurityMessages,
+        suite: "security",
+        part: "messages",
+        key: "security-messages",
+        title: "Security: messages that are wrong",
+        heading: "The message",
+        rows: &[
+            "Cut: its first four bytes",
+            "Cut: half of it",
+            "Too long: it says that it has 2 GB",
+            "Too long: a text of 8 MB",
+            "Too deep: 10,000 structures",
+            "Wrong length: an item longer than its structure",
+            "Wrong length: an Integer of 8 bytes",
+            "Wrong length: a negative one",
+        ],
+    },
+    Table {
+        area: Area::LoadOperations,
+        suite: "load",
+        part: "operations",
+        key: "load-operations",
+        title: "Load: each operation, over one connection",
+        heading: "Operation",
+        rows: &[
+            "Query",
+            "Get",
+            "Get Attributes",
+            "Locate",
+            "Encrypt",
+            "Create and Destroy",
+        ],
+    },
+    Table {
+        area: Area::LoadConnections,
+        suite: "load",
+        part: "connections",
+        key: "load-connections",
+        title: "Load: more connections at once",
+        heading: "Operation",
+        rows: &["Get"],
+    },
+    Table {
+        area: Area::ToolsCli,
+        suite: "tools",
+        part: "cli",
+        key: "tools-cli",
+        title: "The command line, kmipkit",
+        heading: "Command",
+        rows: &[
+            "info",
+            "key create, list, revoke and destroy",
+            "encrypt and decrypt",
+            "run, with a secret of the server",
+        ],
+    },
+    Table {
+        area: Area::ToolsProbe,
+        suite: "tools",
+        part: "probe",
+        key: "tools-probe",
+        title: "The probe, kmipkit-probe",
+        heading: "Run",
+        rows: &["Read only", "A whole run"],
+    },
+    Table {
+        area: Area::ToolsPkcs11,
+        suite: "tools",
+        part: "pkcs11",
+        key: "tools-pkcs11",
+        title: "The PKCS#11 module",
+        heading: "What",
+        rows: &["Signing", "Encrypting"],
+    },
+    Table {
+        area: Area::ToolsTerraform,
+        suite: "tools",
+        part: "terraform",
+        key: "tools-terraform",
+        title: "The Terraform provider",
+        heading: "What",
+        rows: &["apply, plan and destroy"],
+    },
+    Table {
+        area: Area::ToolsKubernetes,
+        suite: "tools",
+        part: "kubernetes",
+        key: "tools-kubernetes",
+        title: "The operator of Kubernetes",
+        heading: "What",
+        rows: &["A KmipObject, made and destroyed"],
+    },
 ];
 
 /// The suites and parts a row counts in: its own, and `post-quantum` if it is
@@ -1358,9 +1483,7 @@ mod tests {
             }
         }
         assert_eq!(viewed.len(), VIEWS.len(), "a view of a row no table has");
-        // Those that run something else, and record what it did.
-        let others = ["security", "load", "tools"];
-        for suite in SUITES.iter().filter(|s| !others.contains(&s.key)) {
+        for suite in SUITES {
             for (part, _) in suite.parts {
                 let own = TABLES
                     .iter()

@@ -417,12 +417,24 @@ static const revoked_get GET_DEACTIVATED = {KMIP_REVOCATION_REASON_CODE_CESSATIO
 static const revoked_get GET_COMPROMISED = {KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE,
                                             KMIP_STATE_COMPROMISED};
 
+/* Leaves the key as `how` says: KMIP 3.0 has Deactivate for what is no compromise. */
+static bool stop_key(session *s, const char *id, const revoked_get *how)
+{
+    if (how->state != KMIP_STATE_DEACTIVATED || session_version(s) < KMIP_VERSION_3_0) {
+        return kit_revoke(s, id, how->reason);
+    }
+    kmip_deactivate_request request = KMIP_DEACTIVATE_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    kmip_deactivate_response answer = KMIP_DEACTIVATE_RESPONSE_INIT;
+    return GO(s, "Deactivate", kmip_deactivate, &request, &answer);
+}
+
 static bool get_revoked(session *s, const void *argument)
 {
     const revoked_get *how = argument;
     const char *id = NULL;
     kmip_bytes key;
-    if (!kit_active_aes(s, 256, CIPHER_USAGE, &id) || !kit_revoke(s, id, how->reason) ||
+    if (!kit_active_aes(s, 256, CIPHER_USAGE, &id) || !stop_key(s, id, how) ||
         !kit_expect_state(s, id, how->state) || !kit_get_bytes(s, id, &key)) {
         return false;
     }
@@ -443,7 +455,10 @@ static bool revoke_cessation(session *s, const void *argument)
     const char *id = NULL;
     return kit_active_aes(s, 256, CIPHER_USAGE, &id) &&
            kit_revoke(s, id, KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION) &&
-           kit_expect_state(s, id, KMIP_STATE_DEACTIVATED);
+           /* KMIP 3.0 (6.1.51): Compromised, whatever the reason is. */
+           kit_expect_state(s, id,
+                            session_version(s) >= KMIP_VERSION_3_0 ? KMIP_STATE_COMPROMISED
+                                                                   : KMIP_STATE_DEACTIVATED);
 }
 
 static bool revoke_compromise_date(session *s, const void *argument)
@@ -796,7 +811,7 @@ static void life_cycle(session *s)
           create_aes_256, NULL);
 
     check(s, OP, "Get", "a Deactivated key",
-          "Create; Activate; Revoke (Cessation of Operation); Get", get_revoked,
+          "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get", get_revoked,
           &GET_DEACTIVATED);
     check(s, OP, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
           get_revoked, &GET_COMPROMISED);

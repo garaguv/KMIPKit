@@ -92,7 +92,8 @@ func TestMigrationOverAPool(t *testing.T) {
 		t.Fatalf("migrated again: %+v", again)
 	}
 	// Several requests in one message.
-	moved := must(on.guard.ReencryptAsync(on.ctx, pool, "dek", "go-async-data", kept, nil))
+	moved := must(on.guard.ReencryptAsync(on.ctx, pool, "dek", "go-async-data", kept,
+		&agility.ReencryptOptions{CryptographicParameters: gcm()}))
 	if moved == nil || moved.ID() != on.key("go-async-data") {
 		t.Fatalf("moved %+v", moved)
 	}

@@ -410,13 +410,24 @@ func kitMode(algorithm kmipkit.CryptographicAlgorithm, mode kmipkit.BlockCipherM
 // paddedParameters is cryptographic parameters naming an algorithm, a padding
 // and a hash (0: not given). The paddings with a mask, OAEP and PSS, name its
 // hash too, the same one: KMIP 2.1 (4.16) says SHA-1 for one that is left out,
-// whatever the other is.
+// whatever the other is. PSS has its Salt Length too, that of the digest: one
+// left out is the block size.
 func paddedParameters(algorithm kmipkit.CryptographicAlgorithm, padding kmipkit.PaddingMethod,
 	hash kmipkit.HashingAlgorithm) cryptoParameters {
 	parameters := cryptoParameters{PaddingMethod: padding, HashingAlgorithm: hash, CryptographicAlgorithm: algorithm}
 	if hash != 0 && (padding == kmipkit.PaddingMethodOAEP || padding == kmipkit.PaddingMethodPSS) {
 		parameters.MaskGenerator = kmipkit.MaskGeneratorMGF1
 		parameters.MaskGeneratorHashingAlgorithm = hash
+	}
+	if hash != 0 && padding == kmipkit.PaddingMethodPSS {
+		salt := int32(32)
+		switch hash {
+		case kmipkit.HashingAlgorithmSHA384:
+			salt = 48
+		case kmipkit.HashingAlgorithmSHA512:
+			salt = 64
+		}
+		parameters.SaltLength = &salt
 	}
 	return parameters
 }

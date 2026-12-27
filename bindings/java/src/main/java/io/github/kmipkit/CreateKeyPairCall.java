@@ -5,14 +5,14 @@ import java.util.Objects;
 
 /**
  * The shortcut of <em>Create Key Pair</em>: what
- * {@code createKeyPair(algorithm, length)} returns. {@link #name(String)} and
- * {@link #attribute(Item)} go to the <em>Common Attributes</em> (both keys);
+ * {@code createKeyPair(algorithm, length)} returns. {@link #attribute(Item)} goes to the
+ * <em>Common Attributes</em> (both keys);
  * {@link #privateKeyAttribute(Item)} and {@link #publicKeyAttribute(Item)} to
  * one key. Rust: {@code Call<CreateKeyPairRequest>}.
  *
  * <pre>{@code
  * CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
- *     .name("signing")
+ *     .name("signing", "verifying")
  *     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
  *     .send();
  * }</pre>
@@ -52,6 +52,22 @@ public final class CreateKeyPairCall<T> extends AttributesCall<CreateKeyPairRequ
     public CreateKeyPairCall<T> publicKeyAttribute(Item attribute) {
         Objects.requireNonNull(attribute, "attribute");
         publicKey().addItem(attribute);
+        return this;
+    }
+
+    /**
+     * Gives each key a name: a <em>Name</em> in the <em>Private Key
+     * Attributes</em> and one in the <em>Public Key Attributes</em>. In KMIP a
+     * name is of one object only, so the two are different.
+     * Rust: {@code .name(private, public)}.
+     *
+     * @param privateName the name of the private key
+     * @param publicName the name of the public key
+     * @return this shortcut
+     */
+    public CreateKeyPairCall<T> name(String privateName, String publicName) {
+        privateKey().addName(privateName);
+        publicKey().addName(publicName);
         return this;
     }
 

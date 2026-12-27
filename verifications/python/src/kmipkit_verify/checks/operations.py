@@ -47,6 +47,7 @@ from kmipkit.constants import (
     Tag,
     UsageLimitsUnit,
     ValidityIndicator,
+    Version,
 )
 from kmipkit.operations import (
     AddAttributeRequest,
@@ -57,6 +58,7 @@ from kmipkit.operations import (
     CheckRequest,
     CreateRequest,
     CreateSplitKeyRequest,
+    DeactivateRequest,
     DecryptRequest,
     DelegatedLoginRequest,
     DeleteAttributeRequest,
@@ -445,11 +447,11 @@ GET_COMPROMISED = RevokedGet(RevocationReasonCode.KEY_COMPROMISE, State.COMPROMI
 
 def get_revoked(s: Session, how: RevokedGet) -> bool:
     identifier = kit.active_aes(s, 256, CIPHER_USAGE)
-    if (
-        identifier is None
-        or not kit.revoke(s, identifier, how.reason)
-        or not kit.expect_state(s, identifier, how.state)
-    ):
+    if identifier is not None and how.state == State.DEACTIVATED and s.version >= Version.V3_0:
+        stopped = s.go("Deactivate", DeactivateRequest(unique_identifier=identifier)) is not None
+    else:
+        stopped = identifier is not None and kit.revoke(s, identifier, how.reason)
+    if identifier is None or not stopped or not kit.expect_state(s, identifier, how.state):
         return False
     key = kit.get_bytes(s, identifier)
     if key is None:
@@ -468,10 +470,12 @@ def activate_pre_active(s: Session, argument: Any) -> bool:
 
 def revoke_cessation(s: Session, argument: Any) -> bool:
     identifier = kit.active_aes(s, 256, CIPHER_USAGE)
+    # KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+    state = State.COMPROMISED if s.version >= Version.V3_0 else State.DEACTIVATED
     return (
         identifier is not None
         and kit.revoke(s, identifier, RevocationReasonCode.CESSATION_OF_OPERATION)
-        and kit.expect_state(s, identifier, State.DEACTIVATED)
+        and kit.expect_state(s, identifier, state)
     )
 
 
@@ -782,7 +786,7 @@ def life_cycle(s: Session) -> None:
         OP,
         "Get",
         "a Deactivated key",
-        "Create; Activate; Revoke (Cessation of Operation); Get",
+        "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
         get_revoked,
         GET_DEACTIVATED,
     )

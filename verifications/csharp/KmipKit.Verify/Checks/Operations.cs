@@ -267,7 +267,14 @@ public static class Operations
     private static void GetRevoked(Session s, uint reason, uint state)
     {
         string id = Kit.ActiveAes(s, 256, Kit.CipherUsage);
-        Kit.Revoke(s, id, reason);
+        if (state == State.Deactivated && s.Version >= KmipVersion.V3_0)
+        {
+            s.Go("Deactivate", new DeactivateRequest().WithUniqueIdentifier(id));
+        }
+        else
+        {
+            Kit.Revoke(s, id, reason);
+        }
         Kit.ExpectState(s, id, state);
         byte[] key = Kit.GetBytes(s, id);
         Session.Ensure(key.Length == 32, () => $"the key has {key.Length} bytes");
@@ -284,7 +291,8 @@ public static class Operations
     {
         string id = Kit.ActiveAes(s, 256, Kit.CipherUsage);
         Kit.Revoke(s, id, RevocationReasonCode.CessationOfOperation);
-        Kit.ExpectState(s, id, State.Deactivated);
+        // KMIP 3.0 (6.1.51): Compromised, whatever the reason is.
+        Kit.ExpectState(s, id, s.Version >= KmipVersion.V3_0 ? State.Compromised : State.Deactivated);
     }
 
     private static void RevokeCompromiseDate(Session s)
@@ -517,7 +525,7 @@ public static class Operations
             "Create (Symmetric Key, AES, 256, Encrypt|Decrypt, Name); Get; Get Attributes (State)",
             CreateAes256);
 
-        s.Check(Op, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation); Get",
+        s.Check(Op, "Get", "a Deactivated key", "Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
             x => GetRevoked(x, RevocationReasonCode.CessationOfOperation, State.Deactivated));
         s.Check(Op, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
             x => GetRevoked(x, RevocationReasonCode.KeyCompromise, State.Compromised));

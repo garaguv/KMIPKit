@@ -423,6 +423,13 @@ impl<C> Call<'_, CreateKeyPairRequest, C> {
         self
     }
 
+    /// Gives each key a name. In KMIP a name is of one object only, so the
+    /// two are different, and one name for both is not taken.
+    pub fn name(self, private: impl Into<String>, public: impl Into<String>) -> Self {
+        self.private_key_attribute(Attribute::Name(Name::new(private)))
+            .public_key_attribute(Attribute::Name(Name::new(public)))
+    }
+
     /// Says what each key may be used for: for example,
     /// `CryptographicUsageMask::SIGN` and `CryptographicUsageMask::VERIFY`.
     pub fn usage(self, private: CryptographicUsageMask, public: CryptographicUsageMask) -> Self {

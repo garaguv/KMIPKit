@@ -203,6 +203,48 @@ limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the
 connection is closed. The wait for the next message is not in it: that is
 `lopts.timeout`.
 
+### Behind a balancer
+
+A balancer that passes the TLS on can say who connected, in a header that it
+sends before the TLS handshake (the PROXY protocol). The library does not read
+that header. From 1.5.0 on, `incoming.read_exactly(length)` gives the program the next bytes of the
+connection, as many as it asks for and none beyond.
+
+**Ask for no byte that is not of the header: one too many, and the handshake
+fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes:
+12 that are always the same, 2 that say what follows, and the length of the rest
+in the last 2. The second is of the rest. That length comes from outside, so the
+program puts a bound on it before it asks for that many:
+
+```cpp
+#include <algorithm>
+#include <optional>
+#include <string_view>
+
+using namespace std::string_view_literals;
+
+/// The next server, or nothing if it did not come through the balancer.
+std::optional<kmipkit::Connection> balanced(const kmipkit::Listener& from) {
+    auto came = from.incoming();
+    const auto start = came.read_exactly(16);
+    const std::size_t length = start[14] * 256U + start[15];
+    if (!std::ranges::equal("\r\n\r\n\0\r\nQUIT\n"sv, std::span(start).first(12)) ||
+        length > 512) {
+        return std::nullopt;
+    }
+    const auto rest = came.read_exactly(length); // the addresses are here
+    return came.handshake();
+}
+```
+
+The first of these reads starts the time of the handshake (`lopts.handshake_timeout`),
+which is for all of them and the handshake together. Past it, the read fails
+with `kmipkit::TimeoutError`; if the other end closes the connection before, with
+`kmipkit::ConnectionError`. After either the connection is of no use: let it go.
+
+Believe that header only if nobody but the balancer can reach the port: whoever
+can reach it writes there the address they want.
+
 ## Answering on the client's connection
 
 When a KMIP server expects to initiate operations on an already-open client

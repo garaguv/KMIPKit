@@ -348,7 +348,11 @@ func createAES256(s *session) bool {
 func getRevoked(reason kmipkit.RevocationReasonCode, state kmipkit.State) checkBody {
 	return func(s *session) bool {
 		id, ok := s.activeAES(256, cipherUsage)
-		if !ok || !s.revoke(id, reason) || !s.expectState(id, state) {
+		stop := func() bool { return s.revoke(id, reason) }
+		if state == kmipkit.StateDeactivated && s.version() >= kmipkit.Version30 {
+			stop = func() bool { return s.deactivate(id, nil) }
+		}
+		if !ok || !stop() || !s.expectState(id, state) {
 			return false
 		}
 		key, ok := s.getBytes(id)
@@ -366,8 +370,12 @@ func activatePreActive(s *session) bool {
 
 func revokeCessation(s *session) bool {
 	id, ok := s.activeAES(256, cipherUsage)
+	state := kmipkit.StateDeactivated
+	if s.version() >= kmipkit.Version30 {
+		state = kmipkit.StateCompromised // 6.1.51: whatever the reason is
+	}
 	return ok && s.revoke(id, kmipkit.RevocationReasonCodeCessationOfOperation) &&
-		s.expectState(id, kmipkit.StateDeactivated)
+		s.expectState(id, state)
 }
 
 func revokeCompromiseDate(s *session) bool {
@@ -675,7 +683,7 @@ func lifeCycle(s *session) {
 		createAES256)
 
 	s.check(areaOperation, "Get", "a Deactivated key",
-		"Create; Activate; Revoke (Cessation of Operation); Get",
+		"Create; Activate; Revoke (Cessation of Operation), or Deactivate in KMIP 3.0; Get",
 		getRevoked(kmipkit.RevocationReasonCodeCessationOfOperation, kmipkit.StateDeactivated))
 	s.check(areaOperation, "Get", "a Compromised key", "Create; Activate; Revoke (Key Compromise); Get",
 		getRevoked(kmipkit.RevocationReasonCodeKeyCompromise, kmipkit.StateCompromised))

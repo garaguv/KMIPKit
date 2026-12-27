@@ -32,6 +32,10 @@ static void *work(void *argument)
 
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    gcm.tag_length = &tag_length;
+    const bool random_iv = true; /* the server makes the IV */
+    gcm.random_iv = &random_iv;
     gcm.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 

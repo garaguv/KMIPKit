@@ -745,8 +745,9 @@ public final class Algorithms {
 
     /** RSA parameters with a padding and SHA-256, and nothing of the mask. */
     private static Item maskless(int padding) {
-        return new Kit.Parameters().padding(padding).hash(HashingAlgorithm.SHA_256)
-            .algorithm(CryptographicAlgorithm.RSA).item();
+        Kit.Parameters parameters = new Kit.Parameters().padding(padding).hash(HashingAlgorithm.SHA_256)
+            .algorithm(CryptographicAlgorithm.RSA);
+        return (padding == PaddingMethod.PSS ? parameters.saltLength(32) : parameters).item();
     }
 
     /** What a check does with the hash of the mask that the server may have taken. */
@@ -1034,7 +1035,7 @@ public final class Algorithms {
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_256), HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", null,
             new Kit.Parameters().hash(HashingAlgorithm.SHA_256).signature(DigitalSignatureAlgorithm.RSASSA_PSS)
-                .maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(HashingAlgorithm.SHA_256).item(),
+                .saltLength(32).maskGenerator(MaskGenerator.MGF1).maskGeneratorHash(HashingAlgorithm.SHA_256).item(),
             HashingAlgorithm.SHA_256, Local.RsaScheme.PSS),
         new SignatureCase("RSASSA-PSS, SHA-384", PSS_AND_HASH, null,
             rsaPadded(PaddingMethod.PSS, HashingAlgorithm.SHA_384), HashingAlgorithm.SHA_384, Local.RsaScheme.PSS),

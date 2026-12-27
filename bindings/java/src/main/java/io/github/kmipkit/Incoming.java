@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_BYTE;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
@@ -12,6 +13,8 @@ import java.lang.ref.Reference;
  */
 public final class Incoming implements AutoCloseable {
     private final Handle handle;
+    /** Held while the library reads: it is not freed, nor its handshake made, meanwhile. */
+    private final Object reading = new Object();
     private final Listener listener;
     private final String peer;
 
@@ -34,6 +37,43 @@ public final class Incoming implements AutoCloseable {
     }
 
     /**
+     * Reads the next {@code length} bytes of what comes before the TLS
+     * handshake: the header by which a balancer tells who connected (the PROXY
+     * protocol). It takes that many from the connection, and none beyond. Call
+     * it as many times as the header needs, and ask for no byte that is not of
+     * it: <strong>one byte too many and the handshake fails</strong>. A length
+     * that comes in the header is of whoever sent it: put a bound on it first.
+     *
+     * <p>The first of these reads starts the time of the handshake
+     * ({@link ListenerOptions#handshakeTimeout}), which is for all of them and
+     * the handshake together. After an exception of the library the connection
+     * is of no use: close it. A {@link #close} in another thread waits for the
+     * read. From 1.5.0 on.
+     *
+     * @param length how many bytes; 0 reads nothing
+     * @return the bytes, as many as {@code length}
+     * @throws KmipException of kind {@link ErrorKind#TIMEOUT} if they do not
+     *     come in time, and {@link ErrorKind#CONNECTION} if the other end
+     *     closes the connection before
+     * @throws IllegalArgumentException if {@code length} is negative
+     * @throws IllegalStateException if this is closed, or its handshake was made
+     */
+    public byte[] readExactly(int length) {
+        Marshal.size(length, "length");
+        synchronized (reading) {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment data = marshal.arena().allocate(length);
+                MemorySegment error = marshal.pointer();
+                KmipException.check(
+                    Native.kmip_incoming_read_exactly(handle.get("incoming connection"), data, length, error), error);
+                return data.toArray(JAVA_BYTE);
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        }
+    }
+
+    /**
      * Makes the TLS handshake, within the
      * {@link ListenerOptions#handshakeTimeout handshake timeout} of the
      * listener, which may be closed meanwhile. This is closed from then on,
@@ -48,8 +88,11 @@ public final class Incoming implements AutoCloseable {
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(
-                Native.kmip_incoming_handshake(handle.take("incoming connection"), out, error), error);
+            MemorySegment incoming;
+            synchronized (reading) {
+                incoming = handle.take("incoming connection");
+            }
+            KmipException.check(Native.kmip_incoming_handshake(incoming, out, error), error);
             return new Connection(out.get(ADDRESS, 0), listener);
         }
     }
@@ -66,6 +109,8 @@ public final class Incoming implements AutoCloseable {
     /** Closes the connection if its handshake was not made; nothing otherwise. */
     @Override
     public void close() {
-        handle.close();
+        synchronized (reading) {
+            handle.close();
+        }
     }
 }

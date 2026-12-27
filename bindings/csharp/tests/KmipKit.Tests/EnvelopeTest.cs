@@ -406,7 +406,7 @@ public sealed class EnvelopeTest
         Assert.Equal(KeyPart(first), KeyPart(second));
         Assert.NotEqual(KeyPart(first), KeyPart(third));
         envelope.Open(client, first, Context);
-        client.Destroy(key).Send();
+        client.Retire(key, Structures.RevocationReason(RevocationReasonCode.CessationOfOperation)).Send();
         // The window docs/envelope.md warns of: until it is cleared.
         Assert.Equal(Bytes(10), envelope.Open(client, second, Context));
         envelope.ClearDataKeys();

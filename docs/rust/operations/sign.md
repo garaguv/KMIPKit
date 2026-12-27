@@ -46,7 +46,7 @@ use std::io::Read;
 
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::SignRequest;
-use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, PaddingMethod};
+use kmipkit::spec::{CryptographicAlgorithm, HashingAlgorithm, MaskGenerator, PaddingMethod};
 use openssl::sha::Sha256;
 
 let mut file = File::open("release.tar.gz")?;
@@ -66,7 +66,10 @@ let request = SignRequest {
         CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Rsa)
             .padding_method(PaddingMethod::Pss)
-            .hashing_algorithm(HashingAlgorithm::Sha256),
+            .hashing_algorithm(HashingAlgorithm::Sha256)
+            .salt_length(32) // that of the digest
+            .mask_generator(MaskGenerator::Mgf1)
+            .mask_generator_hashing_algorithm(HashingAlgorithm::Sha256),
     ),
     digested_data: Some(hasher.finish().to_vec()),
     ..SignRequest::default()
@@ -103,6 +106,7 @@ The *Hashing Algorithm* must be the one that made the digest.
 
 - **The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*.
 - **Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else.
+- **PSS with only its padding and its hash**: KMIP then has SHA-1 for the mask and a salt of 64 bytes, and most programs expect the hash of the data and a salt as long as its digest. Say the *Mask Generator*, the *Mask Generator Hashing Algorithm* and the *Salt Length* too.
 - **The verifier uses other parameters**: PSS and PKCS#1 v1.5 do not verify each other. Say which one in the request.
 
 ## Related

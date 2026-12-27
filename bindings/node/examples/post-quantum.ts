@@ -116,6 +116,7 @@ async function keyAgreement(client: Client, made: Identifier[]): Promise<void> {
   const gcm = cryptographicParameters({
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
     blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
     randomIv: true, // the server makes the IV
   });
   const encrypted = await client.encrypt(senderKey, Buffer.from('hello, receiver'), {

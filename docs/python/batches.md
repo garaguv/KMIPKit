@@ -89,7 +89,7 @@ Against the test server of the repository:
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
 | To | Read |
@@ -239,10 +239,11 @@ batch = client.batch()
 decrypted = batch.decrypt(
     old,
     stored.data,
+    cryptographic_parameters=gcm,
     iv_counter_nonce=stored.iv_counter_nonce,
     authenticated_encryption_tag=stored.authenticated_encryption_tag,
 )
-encrypted = batch.encrypt(new, DataSource.output_of(Data.DECRYPT))
+encrypted = batch.encrypt(new, DataSource.output_of(Data.DECRYPT), cryptographic_parameters=gcm)
 # The plaintext stays on the server: the answer to the decrypt has no
 # data.
 batch.ephemeral(decrypted)
@@ -251,7 +252,9 @@ results = client.send_batch(batch)
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is
-kept with its own: without them neither opens.
+kept with its own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added; a receipt
   of another batch is a `ValueError`. KMIP 2.0 and 2.1 write it as the

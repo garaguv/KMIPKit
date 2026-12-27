@@ -2120,6 +2120,7 @@ kmip_import_request	ImportRequest
 kmip_import_response	ImportResponse
 kmip_incoming_handshake	Incoming.Handshake()
 kmip_incoming_peer	Incoming.Peer
+kmip_incoming_read_exactly	Incoming.ReadExactly()
 kmip_interop	Client.Interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse

@@ -27,7 +27,7 @@ internal sealed class TestServer
     private TestServer()
     {
         var start = new ProcessStartInfo(Program()) { RedirectStandardInput = true, RedirectStandardOutput = true };
-        foreach (string argument in new[] { _folder, "--identity", "a vendor||" })
+        foreach (string argument in new[] { _folder, "--identity", "a vendor||", "--forgets-output" })
         {
             start.ArgumentList.Add(argument);
         }
@@ -42,9 +42,15 @@ internal sealed class TestServer
         string? identity = process.StandardOutput.ReadLine();
         Assert.StartsWith("identity ", identity);
         Port = int.Parse(identity!.Split(' ')[1], CultureInfo.InvariantCulture);
+        string? forgets = process.StandardOutput.ReadLine();
+        Assert.StartsWith("forgets-output ", forgets);
+        Repeats = int.Parse(forgets!.Split(' ')[1], CultureInfo.InvariantCulture);
     }
 
     internal int Port { get; }
+
+    /// <summary>The port of the server that takes a name that another object has.</summary>
+    internal int Repeats { get; }
 
     /// <summary>A file the server wrote: a certificate, a key or a revocation list.</summary>
     internal string PathOf(string name) => Path.Combine(_folder, name);

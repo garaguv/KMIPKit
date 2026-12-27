@@ -16,6 +16,17 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption and the blind index, and the check of use of a transfer, tell the
+  server the *Tag Length* and the *IV Length* of AES-GCM, as KMIP 2.1 §4.16 says. A server
+  that held to it refused the request. What was sealed before opens as before.
+- Breaking: `.name(...)` of `create_key_pair` takes a name for each key:
+  `.name("signing", "verifying")`. Before, with the trait `WithAttributes`, it took one for both.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+
 - Breaking: `Batch::send`, of the client and of the asynchronous one, takes `&mut self`:
   write `let mut batch`. The batch is still sent once, and a second `send` is
   `Error::InvalidRequest`. If nothing was sent (`Error::nothing_was_sent`), it stays as
@@ -137,6 +148,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
   with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
   program does not hear of it.
+- `listener::Incoming::read_exact`: reads what comes before the TLS handshake, the header of
+  a balancer that says who connected, within the time of the handshake. `Incoming::stream`
+  is the connection itself, for a program that needs more
+  ([docs/rust/server-requests.md](../../docs/rust/server-requests.md#behind-a-balancer)).
 - The example `config_secret`: a function to copy that reads a password of the program's
   settings from the KMS when it starts
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
@@ -232,6 +247,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
   reads and in the requests a listener reads.
+- The depth and the number of attributes of an XML are looked at before it is parsed.
+- JSON is read straight into the items of the message, with no tree of the JSON in between:
+  reading takes the memory of the message, a few times that of the text at most.
+- A listener over HTTPS answers `100 Continue` to a client that asks for it before it sends
+  the body (`Expect: 100-continue`), or the status that refuses the request, without
+  reading the body.
+- A listener over HTTPS can answer a request again when its first answer could not be written
+  in the encoding (`Error::Encoding`): the second was refused.
 - A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
   The panic went up through it once the server had answered, and the answer was lost: the
   identifier of a key just created, for one. It is logged at `error`, and the call goes on,

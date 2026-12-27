@@ -2,9 +2,9 @@
 //! program: what the tests of every binding (Java, C#, C++, Python, Go) run against.
 //! KMIP 2.1 over TLS, and KMIP 3.0 (and 2.1) over HTTPS; the same ones
 //! `crates/kmipkit-ffi/tests/c.rs` runs the C program of the C ABI against.
-//! What they answer, and how (objects in memory, no rule of the states but
-//! an Active key to encrypt with, an Encrypt that is a XOR with the key),
-//! is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
+//! What they answer, and how (objects in memory, the rules of KMIP about the
+//! states, the names and the parameters of a cipher, an Encrypt that is a XOR
+//! with the key), is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
 //! Register, Get, Get Attributes, Locate, Activate, Revoke, Destroy, Add,
 //! Set, Modify and Delete Attribute, Re-key, Encrypt, Decrypt, Discover
 //! Versions and Query.
@@ -14,7 +14,8 @@
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
 //! its certificate, in server.p12; and two revocation lists of the authority,
-//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate),
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate;
+//! and of two more clients, other.pem, and ended.pem, which ended yesterday),
 //! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
 //! its standard input with `stored <n>`: how many objects the TLS server
@@ -62,8 +63,8 @@
 //!
 //! `kmipkit-test-server <directory> --forgets-output` (with or without the
 //! others) also starts a server like those, which does not say who it is and
-//! encrypts the name of the output of another request in place of it, as
-//! Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
+//! encrypts the name of the output of another request in place of it, and
+//! takes a *Name* that another object has, as Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
 //! `forgets-output <port>`, last: what the tests of re-encrypting through
 //! the client send to.
 //!
@@ -72,11 +73,11 @@
 //! encoding of the request (`servers::serve_deep`), and is answered with
 //! `deep <port>`: what the tests of the stack of the caller's thread ask.
 //!
-//! The line `garbles <tag>...` has the servers of `--identity` answer *Get
-//! Attributes* with a value of another type in those attributes, by their
-//! names in XML (`ObjectType`), until the next such line (none after the space: as
-//! they were), and is answered with `garbles`: what the tests of the secrets in
-//! the configuration ask.
+//! The line `garbles <tag>...` has the servers of `--identity` and
+//! `--forgets-output` answer *Get Attributes* with a value of another type in
+//! those attributes, by their names in XML (`ObjectType`), until the next such
+//! line (none after the space: as they were), and is answered with `garbles`:
+//! what the tests of the secrets in the configuration ask.
 //!
 //! The line `refuses <operation>...` has the server of `signing`, which it starts
 //! if it was not, refuse those operations (*Permission Denied*), by their names in
@@ -134,7 +135,9 @@
 //! The line `suites` starts two new servers each time, of every version of
 //! KMIP, that do as much as this one can (`servers::serve_suites`), and is
 //! answered with `suites <port> <port of the second>`: what the programs of
-//! `verifications/` run against, the second one for `--to-host`.
+//! `verifications/` run against, the second one for `--to-host`. Both have the
+//! certificate of an authority that signs, for `--issuer authority`. The client of
+//! other.pem has objects of its own, and no other sees them: for `--other-cert`.
 //!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
@@ -166,7 +169,8 @@
 //!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
-//! `large`, `servers::post_to`), and is answered, once the listener has answered
+//! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
+//! `slow`, `servers::post_to`), and is answered, once the listener has answered
 //! or closed the connection, with `posts <status>:<Content-Type>...`.
 //!
 //! Three more lines on its standard input are for the tests of the probe
@@ -235,6 +239,12 @@ fn main() {
     write("ca.pem", certificates.authority.certificate_pem());
     write("client.pem", certificates.client.certificate_pem());
     write("client.key", certificates.client.key_pem());
+    let second = certificates::identity(servers::OTHER_CLIENT, Some(&certificates.authority), None);
+    write("other.pem", second.certificate_pem());
+    write("other.key", second.key_pem());
+    let ended = certificates::ended("ended", &certificates.authority);
+    write("ended.pem", ended.certificate_pem());
+    write("ended.key", ended.key_pem());
     write(
         "client-encrypted.key",
         certificates.client.encrypted_key_pem(),
@@ -276,7 +286,6 @@ fn main() {
         let server = servers::serve(&certificates, 0);
         let mut state = server.state.lock().unwrap();
         (state.certifies, state.signs, state.authenticates) = (true, true, true);
-        state.unique_names = true;
         drop(state);
         server
     };
@@ -296,7 +305,9 @@ fn main() {
     }
     let forgetful = forgets.then(complete);
     if let Some(server) = &forgetful {
-        server.state.lock().unwrap().encrypts_names = true;
+        let mut state = server.state.lock().unwrap();
+        (state.encrypts_names, state.repeats_names) = (true, true);
+        drop(state);
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
     let mut post_quantum = None;
@@ -333,7 +344,7 @@ fn main() {
                         Tag::from_wire_name(name).unwrap_or_else(|| panic!("not a tag: {name}"))
                     })
                     .collect();
-                for server in &identified {
+                for server in identified.iter().chain(&forgetful) {
                     server.state.lock().unwrap().garbles.clone_from(&garbled);
                 }
                 "garbles".to_string()

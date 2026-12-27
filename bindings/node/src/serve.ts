@@ -27,7 +27,7 @@ import type { Naming } from './item.ts';
 import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
 import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
-import { callbacks, lib, off, readSized, Struct, writeBytes } from './native.ts';
+import { callbacks, lib, off, readBytes, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
 import { scalarsToC, textsToC } from './options.ts';
 import { messageExtension, type MessageExtension } from './types.ts';
@@ -646,6 +646,10 @@ export class Listener {
  * 1.4.0 on. */
 export class Incoming {
   readonly #owned: Owned;
+  /** The reads, and the handshake after them. */
+  readonly #turns = new Turns();
+  #reading = 0;
+  #closed = false;
   /** The address of the server (`'192.0.2.1:40312'`), if it can be known. */
   readonly peer: string | null;
 
@@ -662,13 +666,55 @@ export class Incoming {
     this.peer = takeText(lib().kmip_incoming_peer(handle));
   }
 
+  /** The next `length` bytes of what comes before the TLS handshake: the header by which a balancer
+   * tells who connected (the PROXY protocol). It takes that many from the connection, and none
+   * beyond. Call it as many times as the header needs, and ask for no byte that is not of it: ONE
+   * BYTE TOO MANY AND THE HANDSHAKE FAILS. A length that comes in the header is of whoever sent it:
+   * put a bound on it first.
+   *
+   * The first of these reads starts the time of the handshake
+   * (`ListenerOptions.handshakeTimeoutMs`), which is for all of them and the handshake together:
+   * past it, this fails with a `TimeoutFailure`. If the other end closes the connection before, it
+   * is a `ConnectionFailure`. After either the connection is of no use: close it. From 1.5.0 on. */
+  async readExactly(length: number): Promise<Buffer> {
+    const size = number(length, 'size_t', 'length');
+    this.#reading += 1;
+    try {
+      return await this.#turns.take(() =>
+        keeping(async (keep) => {
+          const handle = this.#open();
+          const data = keep.bytes(Buffer.alloc(size));
+          await attemptOff(keep, (error) =>
+            off().kmip_incoming_read_exactly(handle, data, size, error),
+          );
+          return readBytes(data, size)!;
+        }),
+      );
+    } finally {
+      this.#reading -= 1;
+      if (this.#closed && this.#reading === 0) this.#owned.dispose();
+    }
+  }
+
+  /** The handle, if this is not closed, not even during a read. */
+  #open(): Pointer {
+    if (this.#closed) throw new StateError('the incoming connection is closed');
+    return this.#owned.handle;
+  }
+
   /** Makes the TLS handshake, within `ListenerOptions.handshakeTimeoutMs`; the listener may be
    * closed meanwhile. It can be made once, whether it fails or not. A server that is not accepted,
    * or not in time, is a `TlsError`. */
-  async handshake(): Promise<AcceptedConnection> {
+  handshake(): Promise<AcceptedConnection> {
+    if (this.#reading === 0) return this.#handshake();
+    return this.#turns.take(() => this.#handshake());
+  }
+
+  async #handshake(): Promise<AcceptedConnection> {
     return await keeping(async (keep) => {
       const out = keep.cell('p');
       await attemptOff(keep, async (error) => {
+        this.#open();
         const handle = this.#owned.take();
         try {
           return await off().kmip_incoming_handshake(handle, out.address, error);
@@ -682,14 +728,16 @@ export class Incoming {
     });
   }
 
-  /** Closes the connection if its handshake was not made; nothing otherwise. */
+  /** Closes the connection if its handshake was not made; nothing otherwise. During a read, it is
+   * closed when that ends. */
   close(): void {
-    this.#owned.dispose();
+    this.#closed = true;
+    if (this.#reading === 0) this.#owned.dispose();
   }
 
   /** Whether its handshake can no longer be made: it was made, or `close` was called. */
   get closed(): boolean {
-    return this.#owned.gone;
+    return this.#closed || this.#owned.gone;
   }
 
   [Symbol.dispose](): void {

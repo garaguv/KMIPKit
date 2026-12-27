@@ -20,6 +20,16 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
+- Envelope encryption, and with it the blind index and the encrypted fields, tells the server
+  the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
+  KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before
+  opens as before.
 - `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
   the program took only a part of what it was given and said so, as that of an
   unbuffered file, a pipe or a socket can: it is called again with the rest until it has
@@ -104,6 +114,7 @@ of the package (docs/releases.md).
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
   Content Too Large` to a body over the limit, before it closes the connection: it was
   closed with no answer.
@@ -214,6 +225,10 @@ of the package (docs/releases.md).
   HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
   told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
   `reply`. Both need `kmipkit_c` 1.5.0.
+- `Incoming.read_exactly(length)`: reads what comes before the TLS handshake of a server
+  that connected, the header of a balancer that says who it is, within the time of the
+  handshake
+  ([docs/python/server-requests.md](../../docs/python/server-requests.md#behind-a-balancer)).
 - `Options.crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `Options.check_tls`: checks the settings of TLS without connecting. It reads the files and
@@ -225,6 +240,14 @@ of the package (docs/releases.md).
   it and has it back at the end.
 
 ### Changed
+
+- Breaking: `name=` of `create_key_pair` is a name for each key:
+  `name=("signing", "verifying")`. One text is a `TypeError` that says so.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
+- Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
+  9998 for Cosmian KMS.
+  KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
 
 - What a trace raises is logged on `kmipkit` too, as `a trace failed; the call goes
   on`, and not only given to `sys.unraisablehook`.

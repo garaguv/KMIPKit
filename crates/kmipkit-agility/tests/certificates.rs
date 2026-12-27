@@ -34,7 +34,6 @@ fn connected(version: Version) -> (Client, Shared) {
     let shared = Shared::new(&[version]);
     let mut server = shared.0.lock().unwrap();
     server.issues = true;
-    server.unique_names = true;
     server.stock_certificates(version);
     drop(server);
     (Client::over(shared.clone(), version), shared)
@@ -509,10 +508,9 @@ fn one_whose_replacement_is_out_of_use_warns_and_is_renewed() {
                 .expiring
         };
         assert_eq!(expiring(&mut client, 30), Some(false));
+        revoke(&mut client, &new);
         if destroyed {
             client.destroy(&new).send().unwrap();
-        } else {
-            revoke(&mut client, &new);
         }
         assert_eq!(expiring(&mut client, 30), Some(true));
         assert_eq!(expiring(&mut client, 9), Some(false));
@@ -946,7 +944,7 @@ fn a_renewal_goes_on_whatever_the_order_of_the_names() {
 #[test]
 fn a_name_that_both_have_is_taken_from_the_old_one() {
     let (mut client, shared) = connected(Version::V2_1);
-    shared.0.lock().unwrap().unique_names = false;
+    shared.0.lock().unwrap().repeats_names = true;
     let old = id_of(&mut client, "web");
     let options = RenewOptions::default();
     let first = renew_certificate(&mut client, &old, &options).unwrap();
@@ -1110,7 +1108,7 @@ fn only_a_certificate_is_gone_on_with() {
 
     // A key with the name of a renewal that stopped.
     let (mut client, shared) = connected(Version::V2_1);
-    shared.0.lock().unwrap().unique_names = false;
+    shared.0.lock().unwrap().repeats_names = true;
     let old = id_of(&mut client, "web");
     let other = new_pair(&mut client);
     add(
@@ -1123,7 +1121,7 @@ fn only_a_certificate_is_gone_on_with() {
     is_in_place(&mut client, &renewed, &old, "web");
     assert_eq!(names(&mut client, &other), ["web-renewing"]);
 
-    // A certificate of the new key that was destroyed.
+    // A certificate of the new key that was destroyed: its record says so.
     let (mut client, _) = connected(Version::V2_1);
     let old = id_of(&mut client, "web");
     let public = new_pair(&mut client);
@@ -1131,6 +1129,20 @@ fn only_a_certificate_is_gone_on_with() {
     let gone = register(&mut client, "gone", b"any".to_vec());
     add(&mut client, &public, link(LinkType::CertificateLink, &gone));
     client.destroy(&gone).send().unwrap();
+    let renewed = renew_certificate(&mut client, &old, &options).unwrap();
+    is_in_place(&mut client, &renewed, &old, "web");
+
+    // One that the server knows nothing of.
+    let (mut client, _) = connected(Version::V2_1);
+    let old = id_of(&mut client, "web");
+    let public = new_pair(&mut client);
+    let options = RenewOptions::default().public_key(public.clone());
+    let unknown = "unknown".into();
+    add(
+        &mut client,
+        &public,
+        link(LinkType::CertificateLink, &unknown),
+    );
     let why = renew_certificate(&mut client, &old, &options).unwrap_err();
     assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
     assert!(why.to_string().contains("Certificate Link"), "{why}");
@@ -1192,7 +1204,7 @@ fn the_name_the_old_one_was_left_with_stays() {
 fn what_has_the_name_of_a_renewal_is_not_guessed() {
     let waiting = || Attribute::Name(Name::new("web-renewing"));
     let left = |client: &mut Client, shared: &Shared| {
-        shared.0.lock().unwrap().unique_names = false;
+        shared.0.lock().unwrap().repeats_names = true;
         let old = id_of(client, "web");
         for _ in 0..2 {
             let key = new_pair(client);

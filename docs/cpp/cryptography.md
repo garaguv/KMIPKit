@@ -38,20 +38,30 @@ erased from memory automatically when `dec` leaves scope.
 ## Sign and verify
 
 ```cpp
-kmipkit::CryptographicParameters sig_params{};
-sig_params.hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256;
+// RSASSA-PSS with SHA-256, with its mask and its salt.
+kmipkit::CryptographicParameters pss{};
+pss.padding_method = kmipkit::spec::PaddingMethod::PSS;
+pss.hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256;
+pss.salt_length = 32; // that of the digest
+pss.mask_generator = kmipkit::spec::MaskGenerator::MGF1;
+pss.mask_generator_hashing_algorithm = kmipkit::spec::HashingAlgorithm::SHA256;
 
 auto sig = client.sign(private_key, message)
-    .cryptographic_parameters(sig_params)
+    .cryptographic_parameters(pss)
     .send();
 
 auto check = client.signature_verify(public_key, message, sig.signature_data.value())
-    .cryptographic_parameters(sig_params)
+    .cryptographic_parameters(pss)
     .send();
 
 bool valid = check.validity_indicator
     && *check.validity_indicator == kmipkit::spec::ValidityIndicator::Valid;
 ```
+
+Say the mask, its hash and the salt, and not only the padding: KMIP has other
+values for what is left out, and most programs do not verify that signature.
+A `KmipKey` says them by itself
+([keys of the platform](platform-keys.md)).
 
 ## MAC, hash and random bytes
 

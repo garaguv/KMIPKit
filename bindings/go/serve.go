@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unsafe"
 )
 
 // Handler answers what a server sends to the client: Put, Notify and
@@ -462,7 +463,10 @@ func (l *Listener) Incoming() (*Incoming, error) {
 // handshake (Listener.Incoming). Any goroutine may make the handshake, not
 // only the one that accepted it.
 type Incoming struct {
-	self     *Incoming
+	self *Incoming
+	// Held while the library reads: it is not freed, nor its handshake made,
+	// meanwhile.
+	reading  sync.Mutex
 	mu       sync.Mutex
 	incoming *C.kmip_incoming
 	cleanup  runtime.Cleanup
@@ -472,6 +476,42 @@ type Incoming struct {
 // Peer is the address of the server ("192.0.2.1:40312"), or "" if it cannot
 // be known. It answers also once this is closed.
 func (i *Incoming) Peer() string { return original(i.self, i).peer }
+
+// ReadExactly reads the next n bytes of what comes before the TLS handshake:
+// the header by which a balancer tells who connected (the PROXY protocol). It
+// takes that many from the connection, and none beyond. Call it as many times
+// as the header needs, and ask for no byte that is not of it: ONE BYTE TOO MANY
+// AND THE HANDSHAKE FAILS. A length that comes in the header is of whoever sent
+// it: put a bound on it first.
+//
+// The first of these reads starts the time of the handshake
+// (ListenerOptions.HandshakeTimeout), which is for all of them and the
+// handshake together: past it, the error is of kind StatusTimeout. If the other
+// end closes the connection before, it is of kind StatusConnection. After
+// either the connection is of no use: close it. A Close in another goroutine
+// waits for the read. From 1.5.0 on.
+func (i *Incoming) ReadExactly(n int) ([]byte, error) {
+	i = original(i.self, i)
+	if n < 0 {
+		return nil, argumentError("the number of bytes is negative: %d", n)
+	}
+	i.reading.Lock()
+	defer i.reading.Unlock()
+	i.mu.Lock()
+	incoming := i.incoming
+	i.mu.Unlock()
+	if incoming == nil {
+		return nil, errClosed("incoming connection")
+	}
+	data := make([]byte, n)
+	var failure *C.kmip_error
+	status := C.kmip_incoming_read_exactly(incoming, (*C.uint8_t)(unsafe.SliceData(data)), C.size_t(n), &failure)
+	runtime.KeepAlive(i)
+	if status != C.KMIP_STATUS_OK {
+		return nil, newError(status, failure)
+	}
+	return data, nil
+}
 
 // Handshake makes the TLS handshake, within ListenerOptions.HandshakeTimeout;
 // the listener may be closed meanwhile. This is closed from then on, whether
@@ -510,6 +550,8 @@ func (i *Incoming) Closed() bool {
 
 // take is the pointer, of whoever takes it from now on; nil if it was taken.
 func (i *Incoming) take() *C.kmip_incoming {
+	i.reading.Lock()
+	defer i.reading.Unlock()
 	i.mu.Lock()
 	defer i.mu.Unlock()
 	taken := i.incoming

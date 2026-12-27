@@ -667,7 +667,8 @@ struct Ground {
     other_identifier: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
-    /// The one that posts to the listener of the program what cannot be read.
+    /// The one that posts to the listener of the program what cannot be read, or
+    /// what comes after the header of a balancer.
     posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
@@ -1001,10 +1002,7 @@ fn the_abi_works_from_a_c_program() {
 #[test]
 fn envelope_encryption_works_from_c() {
     let ground = Ground::new("c-envelope");
-    {
-        let mut state = ground.server.state.lock().unwrap();
-        (state.authenticates, state.unique_names) = (true, true);
-    }
+    ground.server.state.lock().unwrap().authenticates = true;
     let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/envelope/vectors");
     let of_vectors = servers::serve_envelope_vectors(&ground.certificates);
     let printed = ground.run_test_program_with(
@@ -1376,6 +1374,7 @@ fn a_secret_of_the_configuration_is_read_from_c() {
         "a password of 13 characters\nwithout the secret, the program would not start\n"
     );
     assert_eq!(ground.stored(), 0);
+    ground.server.state.lock().unwrap().repeats_names = true; // for "two"
     assert_eq!(
         ground.run_test_program("config_secret"),
         "contraseña\n\

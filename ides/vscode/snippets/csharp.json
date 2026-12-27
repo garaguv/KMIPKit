@@ -26,6 +26,7 @@
     "body": [
       "CryptographicParameters parameters = new CryptographicParameters()",
       "    .WithBlockCipherMode(BlockCipherMode.Gcm)",
+      "    .WithTagLength(16) // in bytes: GCM needs it",
       "    .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)",
       "    .WithRandomIv(true); // the server makes the IV",
       "EncryptResponse encrypted = client.Encrypt(${1:key}, ${2:plaintext})",

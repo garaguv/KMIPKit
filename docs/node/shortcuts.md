@@ -79,7 +79,8 @@ The other operations take only the object with their fields:
 
 | Rust | On | Node.js |
 |---|---|---|
-| `.name(text)` | `create*`, `createKeyPair`, `register`, `locate`, `reKey`, `certify` | `name: 'backups'`; a pair gets it on both keys, which [Utimaco ESKM 8.54.9 refuses](../shortcuts.md) |
+| `.name(text)` | `create*`, `register`, `locate`, `reKey`, `certify` | `name: 'backups'` |
+| `.name(private, public)` | `createKeyPair` | `name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only |
 | `.usage(mask)` | `create*`, `register` | `usage: CryptographicUsageMask.ENCRYPT` |
 | `.usage(private, public)` | `createKeyPair` | `usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY]` |
 | `.attribute(attribute)` | the same as `.name` | `attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair |

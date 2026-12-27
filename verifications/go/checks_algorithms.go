@@ -1105,6 +1105,7 @@ var rsaSignatures = []signatureCase{
 	{"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", "",
 		cryptoParameters{HashingAlgorithm: kmipkit.HashingAlgorithmSHA256,
 			DigitalSignatureAlgorithm:     kmipkit.DigitalSignatureAlgorithmRSASSAPSS,
+			SaltLength:                    ptr(int32(32)),
 			MaskGenerator:                 kmipkit.MaskGeneratorMGF1,
 			MaskGeneratorHashingAlgorithm: kmipkit.HashingAlgorithmSHA256},
 		kmipkit.HashingAlgorithmSHA256, rsaPSS},
