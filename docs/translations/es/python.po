@@ -27,7 +27,7 @@ msgstr "Un `Client` bloqueante, que se cierra con un bloque `with`. Un `Pool` pa
 
 #: docs/python.md
 msgid "The Rust library of this project behind its [C ABI](1), called through `ctypes`. The package is pure Python: no compiled extension, nothing to build at install time."
-msgstr "La biblioteca de Rust de este proyecto detrás de su [C ABI](1), a la que se llama con `ctypes`. El paquete es Python puro: no hay ninguna extensión compilada ni nada que compilar al instalarlo."
+msgstr "La biblioteca de Rust de este proyecto detrás de su [ABI de C](1), a la que se llama con `ctypes`. El paquete es Python puro: no hay ninguna extensión compilada ni nada que compilar al instalarlo."
 
 #: docs/python.md
 msgid "Python 3.10 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](1)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](2)) and links to the system's OpenSSL 3."
@@ -287,7 +287,7 @@ msgstr "Un programa que quiera poder cambiar de biblioteca deja `kmipkit` detrá
 
 #: docs/python/install.md
 msgid "The package `kmipkit` is pure Python; what it calls is a native library, `kmipkit_c`, which is the Rust library of this project behind its C ABI. Both are on PyPI: `pip install kmipkit` takes the wheel of the platform, which carries the library ([from PyPI](1)). Elsewhere pip takes the sdist, which has no library, and the library is installed apart. A clone of the repository is the way to a commit that is not released."
-msgstr "El paquete `kmipkit` es Python puro; lo que llama es una biblioteca nativa, `kmipkit_c`, que es la biblioteca de Rust de este proyecto detrás de su C ABI. Las dos cosas están en PyPI: `pip install kmipkit` descarga la wheel de la plataforma, que lleva la biblioteca ([desde PyPI](1)). En lo demás, pip descarga la sdist, que no la lleva, y la biblioteca se instala aparte. Para un commit que no se ha publicado, el camino es un clon del repositorio."
+msgstr "El paquete `kmipkit` es Python puro; lo que llama es una biblioteca nativa, `kmipkit_c`, que es la biblioteca de Rust de este proyecto detrás de su ABI de C. Las dos cosas están en PyPI: `pip install kmipkit` descarga la wheel de la plataforma, que lleva la biblioteca ([desde PyPI](1)). En lo demás, pip descarga la sdist, que no la lleva, y la biblioteca se instala aparte. Para un commit que no se ha publicado, el camino es un clon del repositorio."
 
 #: docs/python/install.md
 msgid "Know what is needed"
@@ -499,7 +499,7 @@ msgstr "La misma dirección con la etiqueta de una versión, `...KMIPKit@python-
 
 #: docs/python/install.md
 msgid "expected"
-msgstr "debería funcionar"
+msgstr "se espera que funcione"
 
 #: docs/python/install.md
 msgid "Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release."
@@ -887,7 +887,7 @@ msgstr "Una lista que OpenSSL no acepta es un `ConfigurationError` al crear el c
 
 #: docs/python/connecting.md
 msgid "`client.tls_details` is a `TlsDetails`, with `version`, `cipher_suite` and `group`, or `None` when no connection is open. (`kmipkit.constants.TlsDetail` numbers the three as the C ABI asks for them; a program has no use for it.)"
-msgstr "`client.tls_details` es un `TlsDetails`, con `version`, `cipher_suite` y `group`, o `None` cuando no hay ninguna conexión abierta. (`kmipkit.constants.TlsDetail` numera los tres como los pide la C ABI; a un programa no le sirve de nada.)"
+msgstr "`client.tls_details` es un `TlsDetails`, con `version`, `cipher_suite` y `group`, o `None` cuando no hay ninguna conexión abierta. (`kmipkit.constants.TlsDetail` numera los tres como los pide la ABI de C; a un programa no le sirve de nada.)"
 
 #: docs/python/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is a `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version=TlsVersion.TLS_1_3`), and check the group agreed on (`client.tls_details`)."
