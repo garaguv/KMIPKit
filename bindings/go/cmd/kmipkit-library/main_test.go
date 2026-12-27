@@ -147,8 +147,10 @@ func TestRefused(t *testing.T) {
 		{"no checksum", good, func([]byte) string { return "nothing" }, "no SHA-256"},
 		{"a path out", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/../../evil", content: "x", kind: tar.TypeReg}}, sha, "outside"},
 		{"an absolute path", []entry{{name: "/tmp/evil", content: "x", kind: tar.TypeReg}}, sha, "outside"},
-		{"a link out", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/lib", link: "../../..", kind: tar.TypeSymlink}}, sha, "outside its directory"},
-		{"an absolute link", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/x", link: "/etc/passwd", kind: tar.TypeSymlink}}, sha, "outside its directory"},
+		{"a link out", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/lib", link: "../../..", kind: tar.TypeSymlink}}, sha, "not to a file beside it"},
+		{"a link above", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/lib", link: "..", kind: tar.TypeSymlink}}, sha, "not to a file beside it"},
+		{"a link below", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/x", link: "lib/x", kind: tar.TypeSymlink}}, sha, "not to a file beside it"},
+		{"an absolute link", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/x", link: "/etc/passwd", kind: tar.TypeSymlink}}, sha, "not to a file beside it"},
 		{"a hard link", []entry{{name: "kmipkit_c-1.1.0-linux-x86_64/x", link: "/etc/passwd", kind: tar.TypeLink}}, sha, "refused"},
 		{"a file twice", append(append([]entry{}, good...), good[1]), sha, "exists"},
 	} {

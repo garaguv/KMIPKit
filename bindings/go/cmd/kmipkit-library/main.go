@@ -290,12 +290,10 @@ func untar(data []byte, root string) error {
 		case tar.TypeReg:
 			err = write(where, entries, header.FileInfo().Mode().Perm()&0o755)
 		case tar.TypeSymlink:
-			// Only a link to a file beside it or below (libkmipkit_c.so to
-			// libkmipkit_c.so.1): never out of the directory.
-			target := header.Linkname
-			if _, err := inside(root, path.Join(path.Dir(header.Name), target)); err != nil || path.IsAbs(target) ||
-				strings.Contains(target, "..") {
-				return fmt.Errorf("the link %q points to %q, outside its directory: refused", header.Name, target)
+			// Only a link to a file beside it (libkmipkit_c.so to libkmipkit_c.so.1).
+			target := path.Base(header.Linkname)
+			if target != header.Linkname || strings.Trim(target, ".") == "" || strings.ContainsAny(target, `\:`) {
+				return fmt.Errorf("the link %q points to %q, and not to a file beside it: refused", header.Name, header.Linkname)
 			}
 			if err = os.MkdirAll(filepath.Dir(where), 0o755); err == nil {
 				err = os.Symlink(target, where)
