@@ -5603,215 +5603,215 @@ msgstr "セキュリティ上の問題は、公開の場で報告しないでく
 
 #: docs/java/operations.md
 msgid "Attributes of an object"
-msgstr ""
+msgstr "オブジェクトの属性"
 
 #: docs/java/settings.md
 msgid "Every setting"
-msgstr ""
+msgstr "すべての設定"
 
 #: docs/java/settings.md
 msgid "A program that sets nothing but the host and the certificates gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
-msgstr ""
+msgstr "ホストと証明書だけを設定したプログラムは、次の設定になります。ポート 5696、TLS 1.2 以降で直接送る TTLV、双方が対応するもののうちサーバーが優先する KMIP バージョン、開いたままにして失われたら開き直す接続、30 秒のタイムアウト、読み取るだけのリクエストの 1 回の再試行。"
 
 #: docs/java/settings.md
 msgid "none: it is required"
-msgstr ""
+msgstr "なし: 必須"
 
 #: docs/java/settings.md
 msgid "The server's port."
-msgstr ""
+msgstr "サーバーのポート。"
 
 #: docs/java/settings.md
 msgid "the authorities OpenSSL finds on the system"
-msgstr ""
+msgstr "OpenSSL がシステムで見つける認証局"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr ""
+msgstr "サーバーの証明書に署名してよい認証局の PEM ファイル。指定すると、それらだけを信頼します。1 つの PEM に、複数を続けて入れられます。"
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "同様のファイルの追加。すべてのファイルの認証局を信頼します。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "The same, in memory."
-msgstr ""
+msgstr "同じものをメモリで渡します。"
 
 #: docs/java/settings.md
 msgid "the host, an IPv6 address without its zone"
-msgstr ""
+msgstr "ホスト。IPv6 アドレスの場合はゾーンを除いたもの"
 
 #: docs/java/settings.md
 msgid "The name the server's certificate must have."
-msgstr ""
+msgstr "サーバーの証明書が持っていなければならない名前。"
 
 #: docs/java/settings.md
 msgid "false: verify"
-msgstr ""
+msgstr "false: 検証する"
 
 #: docs/java/settings.md
 msgid "Whether the server's certificate is checked at all. Only for tests."
-msgstr ""
+msgstr "サーバーの証明書を確認するかどうか。無効にするのはテストだけにしてください。"
 
 #: docs/java/settings.md
 msgid "How to use each: [Connecting](1)."
-msgstr ""
+msgstr "それぞれの使い方: [接続](1)。"
 
 #: docs/java/settings.md
 msgid "the timeout"
-msgstr ""
+msgstr "タイムアウトの値"
 
 #: docs/java/settings.md
 msgid "120 seconds"
-msgstr ""
+msgstr "120 秒"
 
 #: docs/java/settings.md
 msgid "for as long as it takes"
-msgstr ""
+msgstr "必要なだけ待つ"
 
 #: docs/java/settings.md
 msgid "The default."
-msgstr ""
+msgstr "デフォルト。"
 
 #: docs/java/settings.md
 msgid "Zero"
-msgstr ""
+msgstr "ゼロ"
 
 #: docs/java/settings.md
 msgid "Does not wait."
-msgstr ""
+msgstr "待ちません。"
 
 #: docs/java/settings.md
 msgid "One millisecond."
-msgstr ""
+msgstr "1 ミリ秒。"
 
 #: docs/java/settings.md
 msgid "Retries"
-msgstr ""
+msgstr "再試行"
 
 #: docs/java/settings.md
 msgid "once, at once, the requests that only read"
-msgstr ""
+msgstr "読み取るだけのリクエストを、すぐに 1 回"
 
 #: docs/java/settings.md
 msgid "Fields of the header of every request, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "*Maximum Response Size* など、すべてのリクエストのヘッダーのフィールド（[下記](1)）。1.4.0 以降。"
 
 #: docs/java/settings.md
 msgid "false: straight over TLS"
-msgstr ""
+msgstr "false: TLS で直接"
 
 #: docs/java/settings.md
 msgid "Whether messages travel as HTTPS `POST` requests."
-msgstr ""
+msgstr "メッセージを HTTPS の `POST` リクエストとして送るかどうか。"
 
 #: docs/java/settings.md
 msgid "one of `versions` is agreed on"
-msgstr ""
+msgstr "`versions` のどれかで合意する"
 
 #: docs/java/settings.md
 msgid "The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "サーバーに問い合わせずに使う KMIP バージョン。指定すると `versions` は効果を持ちません。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "TLS 1.2 の暗号スイート。OpenSSL の形式で書きます。"
 
 #: docs/java/settings.md
 msgid "The TLS 1.3 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "TLS 1.3 の暗号スイート。OpenSSL の形式で書きます。"
 
 #: docs/java/settings.md
 msgid "The signature algorithms of the handshake, by OpenSSL's names (`\"ecdsa_secp384r1_sha384\"`), of the server and of this client ([signature algorithms](1)). From 1.5.0 on."
-msgstr ""
+msgstr "サーバーとこのクライアントの、ハンドシェイクの署名アルゴリズム。OpenSSL の名前（`\"ecdsa_secp384r1_sha384\"`）で書きます（[署名アルゴリズム](1)）。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](1)). From 1.5.0 on."
-msgstr ""
+msgstr "サーバーの証明書チェーンにあるすべての認証局の失効リストを収めた PEM ファイル。失効した証明書、または確認できない証明書では接続しません（[失効した証明書](1)）。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "同じリストをメモリで渡します。`crlFile` も指定すると、両方のリストが有効です。クライアントまたはプールが存続する間、リストは変わりません。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "none: the standard"
-msgstr ""
+msgstr "なし: 標準のとおり"
 
 #: docs/java/settings.md
 msgid "none, or the profile's"
-msgstr ""
+msgstr "なし、またはプロファイルの値"
 
 #: docs/java/settings.md
 msgid "Settings as one value"
-msgstr ""
+msgstr "1 つの値としての設定"
 
 #: docs/java/settings.md
 msgid "What a profile sets."
-msgstr ""
+msgstr "プロファイルが設定するもの。"
 
 #: docs/java/settings.md
 msgid "nothing"
-msgstr ""
+msgstr "何もしない"
 
 #: docs/java/settings.md
 msgid "Keeps"
-msgstr ""
+msgstr "保持するもの"
 
 #: docs/java/settings.md
 msgid "One more credential sent with every request from now on."
-msgstr ""
+msgstr "以後、すべてのリクエストと一緒に送る認証情報を 1 つ追加します。"
 
 #: docs/java/settings.md
 msgid "A call"
-msgstr ""
+msgstr "呼び出し"
 
 #: docs/java/settings.md
 msgid "0: not said, which a server takes as prohibited"
-msgstr ""
+msgstr "0: 指定なし（サーバーは禁止とみなす）"
 
 #: docs/java/settings.md
 msgid "false: checked"
-msgstr ""
+msgstr "false: 確認する"
 
 #: docs/java/settings.md
 msgid "Sends enumeration values as the numbers given, without checking that the connection's KMIP version defines them. Everything else is checked as always. For what a server accepts and KMIP does not say, and for testing servers."
-msgstr ""
+msgstr "接続の KMIP バージョンが定義しているかどうかを確認せずに、列挙型の値を渡された数値のまま送ります。ほかのすべては、いつものとおり確認します。KMIP の定めにないものを受け付けるサーバーのため、およびサーバーのテストのためのものです。"
 
 #: docs/java/settings.md
 msgid "The same."
-msgstr ""
+msgstr "同じです。"
 
 #: docs/java/settings.md
 msgid "A batch"
-msgstr ""
+msgstr "バッチ"
 
 #: docs/java/settings.md
 msgid "A listener"
-msgstr ""
+msgstr "リスナー"
 
 #: docs/java/settings.md
 msgid "none: required, in one of the three forms"
-msgstr ""
+msgstr "なし: 3 つの形式のどれかで必須"
 
 #: docs/java/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted."
-msgstr ""
+msgstr "PEM の秘密鍵が暗号化されている場合のパスフレーズ。"
 
 #: docs/java/settings.md
 msgid "none: required, in one of the two forms"
-msgstr ""
+msgstr "なし: 2 つの形式のどちらかで必須"
 
 #: docs/java/settings.md
 msgid "The authorities whose servers are accepted, a PEM file."
-msgstr ""
+msgstr "受け入れるサーバーの認証局の PEM ファイル。"
 
 #: docs/java/settings.md
 msgid "More such files. From 1.5.0 on."
-msgstr ""
+msgstr "同様のファイルの追加。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "5 minutes"
-msgstr ""
+msgstr "5 分"
 
 #: docs/java/settings.md
 msgid "120 seconds, or `timeout` if that is longer; none if that is off"
@@ -5819,1019 +5819,1019 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "null: TLS 1.2"
-msgstr ""
+msgstr "null: TLS 1.2"
 
 #: docs/java/settings.md
 msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](1)). From 1.5.0 on."
-msgstr ""
+msgstr "HTTPS で、JSON または XML を読み取れないリクエストに `400 Bad Request` を返す代わりに、プログラムに伝えて応答を任せるかどうか（[1 度に 1 つのメッセージ](1)）。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "The largest request read."
-msgstr ""
+msgstr "読み取るリクエストの最大の大きさ。"
 
 #: docs/java/settings.md
 msgid "The most deeply nested request read. At most 128."
-msgstr ""
+msgstr "読み取るリクエストの最も深いネスト。最大 128 です。"
 
 #: docs/java/settings.md
 msgid "Naming"
-msgstr ""
+msgstr "名前の書き方"
 
 #: docs/java/settings.md
 msgid "false: lenient"
-msgstr ""
+msgstr "false: 寛容"
 
 #: docs/java/batches.md
 msgid "The settings of a batch"
-msgstr ""
+msgstr "バッチの設定"
 
 #: docs/java/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.get` throws for them. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**レスポンスに *Data* が必須の操作**（*RNG Retrieve*、*Encapsulate*）は、それがないと読み取れません。`results.get` が例外をスローします。これは、別のリクエストが受け取る出力を持つ操作に使ってください。"
 
 #: docs/java/concurrency.md
 msgid "Threads, pools and futures"
-msgstr ""
+msgstr "スレッド、プール、future"
 
 #: docs/java/concurrency.md
 msgid "You have"
-msgstr ""
+msgstr "状況"
 
 #: docs/java/concurrency.md
 msgid "A request cannot be interrupted"
-msgstr ""
+msgstr "リクエストは中断できない"
 
 #: docs/java/concurrency.md
 msgid "Several threads: a pool"
-msgstr ""
+msgstr "複数のスレッド: プール"
 
 #: docs/java/concurrency.md
 msgid "A client whose connection fails is not thrown away: it reconnects by itself when next used."
-msgstr ""
+msgstr "接続に失敗したクライアントは捨てられません。次に使うときに、自動的に再接続します。"
 
 #: docs/java/concurrency.md
 msgid "Without blocking: the asynchronous pool"
-msgstr ""
+msgstr "ブロックせずに使う: 非同期プール"
 
 #: docs/java/concurrency.md
 msgid "**It is an `AsyncPool` of one connection**, with every method of a pool. Its requests go one after the other, however many you send at once."
-msgstr ""
+msgstr "**接続が 1 つの `AsyncPool` です**。プールのすべてのメソッドを持ちます。一度にいくつ送っても、リクエストは 1 つずつ順に処理されます。"
 
 #: docs/java/concurrency.md
 msgid "**What you change on it is its own** (a credential, the settings, the trace, the request hook) and ends when it is closed."
-msgstr ""
+msgstr "**変更したことは、それ自身だけのものです**（認証情報、設定、トレース、リクエストフック）。閉じると終わります。"
 
 #: docs/java/concurrency.md
 msgid "**If its connection is lost**, or a request of it is cancelled half way, the next one opens another, as in a pool. What the server kept of the first is gone."
-msgstr ""
+msgstr "**接続が失われた場合**、またはそのリクエストが途中で取り消された場合は、プールと同じように、次のリクエストが別の接続を開きます。サーバーが最初の接続のために保持していたものは失われます。"
 
 #: docs/java/concurrency.md
 msgid "Changing the asynchronous pool"
-msgstr ""
+msgstr "非同期プールの変更"
 
 #: docs/java/concurrency.md
 msgid "A change holds for the requests that take a connection after it, whoever sends them. A request already on a connection keeps what it had."
-msgstr ""
+msgstr "変更は、誰が送るかにかかわらず、その後に接続を取得するリクエストに適用されます。すでに接続を使っているリクエストは、元の設定のままです。"
 
 #: docs/java/concurrency.md
 msgid "The asynchronous pool over a transport of your own"
-msgstr ""
+msgstr "独自のトランスポートを使う非同期プール"
 
 #: docs/java/concurrency.md
 msgid "Which thread runs your functions"
-msgstr ""
+msgstr "自分の関数を実行するスレッド"
 
 #: docs/java/concurrency.md
 msgid "Runs on"
-msgstr ""
+msgstr "実行するスレッド"
 
 #: docs/java/concurrency.md
 msgid "A trace of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のトレース"
 
 #: docs/java/concurrency.md
 msgid "A request hook of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のリクエストフック"
 
 #: docs/java/server-requests.md
 msgid "What a handler's function does"
-msgstr ""
+msgstr "ハンドラーの関数の動作"
 
 #: docs/java/server-requests.md
 msgid "The server is answered"
-msgstr ""
+msgstr "サーバーへの応答"
 
 #: docs/java/server-requests.md
 msgid "Success."
-msgstr ""
+msgstr "成功。"
 
 #: docs/java/server-requests.md
 msgid "throws `new KmipRefusal(reason, message)`"
-msgstr ""
+msgstr "`new KmipRefusal(reason, message)` をスローする"
 
 #: docs/java/server-requests.md
 msgid "*Put* and *Notify*: *Operation Not Supported*. *Query*: the library's own answer."
-msgstr ""
+msgstr "*Put* と *Notify*: *Operation Not Supported*。*Query*: ライブラリ自身のレスポンス。"
 
 #: docs/java/server-requests.md
 msgid "The forms of JSON and XML"
-msgstr ""
+msgstr "JSON と XML の形式"
 
 #: docs/java/server-requests.md
 msgid "The handshake apart"
-msgstr ""
+msgstr "ハンドシェイクの分離"
 
 #: docs/java/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.readExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "TLS をそのまま通すロードバランサーは、接続してきた相手を、TLS ハンドシェイクの前に送るヘッダーで伝えられます（PROXY プロトコル）。ライブラリはそのヘッダーを読み取りません。1.5.0 以降、`incoming.readExactly(length)` は、接続の次のバイトを、求めた数だけプログラムに渡します。それより先は読み取りません。"
 
 #: docs/java/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `encoding()` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
-msgstr ""
+msgstr "HTTPS では、リクエストごとにエンコーディングが選ばれます。`encoding()` は、最後に受信したリクエストのエンコーディングを示し、そのレスポンスも同じエンコーディングになります。ハンドラーの関数の中でも同じです。最初のリクエストより前は TTLV です。"
 
 #: docs/java/server-requests.md
 msgid "All of it is from 1.5.0 on."
-msgstr ""
+msgstr "これらはすべて 1.5.0 以降です。"
 
 #: docs/java/server-requests.md
 msgid "**Blocking only.** `AsyncPool` does not answer the server's requests."
-msgstr ""
+msgstr "**ブロッキングだけです。** `AsyncPool` は、サーバーのリクエストに応答しません。"
 
 #: docs/java/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS on the loopback interface."
-msgstr ""
+msgstr "**実際のサーバーではテストしていません。** これらのリクエストを送るサーバーは手元にありませんでした。テストでは、ライブラリ自身のクライアントがサーバーの役を務め、ループバックインターフェイス上の実際の TLS を使います。"
 
 #: docs/java/probe.md
 msgid "Its [options](1), its files, its output and its exit codes are those of the command of every other language: all of it is in the library. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "[オプション](1)、ファイル、出力、終了コードは、ほかのすべての言語のコマンドと同じです。すべてライブラリの中にあるからです。パスワードは、ほかのユーザーに見えない環境変数（`KMIPKIT_PROBE_PASSWORD`、`KMIPKIT_PROBE_PKCS12_PASSWORD`）で渡してください。"
 
 #: docs/java/probe.md
 msgid "Why it did not end with `DONE`."
-msgstr ""
+msgstr "`DONE` で終わらなかった理由。"
 
 #: docs/java/probe.md
 msgid "A `ProbeFinding` for each setting."
-msgstr ""
+msgstr "設定ごとの `ProbeFinding`。"
 
 #: docs/java/probe.md
 msgid "A `ProbeObservation` for each thing it saw that no setting changes."
-msgstr ""
+msgstr "どの設定でも変わらないことを見つけるごとに 1 つの `ProbeObservation`。"
 
 #: docs/java/probe.md
 msgid "A `ProbeObject` for each object it made."
-msgstr ""
+msgstr "作成したオブジェクトごとの `ProbeObject`。"
 
 #: docs/java/probe.md
 msgid "A `ProbeLost` where it cannot know whether an object is there: `names` and `why`."
-msgstr ""
+msgstr "オブジェクトが存在するかどうかがわからない場合の `ProbeLost`。`names` と `why` を持ちます。"
 
 #: docs/java/probe.md
 msgid "`ProbeFinding` has the `setting` by its name in a profile, the `outcome`, `text` (the outcome in words), `evidence` (the numbers of the requests that show it in the report) and `details` (what happened on each transport and version):"
-msgstr ""
+msgstr "`ProbeFinding` には、プロファイルでの名前を示す `setting`、`outcome`、`text`（結果を文章にしたもの）、`evidence`（根拠となるリクエストのレポート内の番号）、`details`（トランスポートとバージョンごとの結果）があります。"
 
 #: docs/java/probe.md
 msgid "`ProbeObservation` is [something else it looked at](1): the `subject` by its name in KMIP (`Query Extension Map`), the `transport` and the `version` it was seen in, what was seen in `text`, the requests that show it in `evidence`, and the `verdict`, a `ProbeVerdict`:"
-msgstr ""
+msgstr "`ProbeObservation` は、[プローブが確認したその他のこと](1)です。KMIP での名前を示す `subject`（`Query Extension Map`）、それを見つけた `transport` と `version`、見つけた内容の `text`、根拠となるリクエストの `evidence`、そして `ProbeVerdict` 型の `verdict` があります。"
 
 #: docs/java/vendors.md
 msgid "\"The server is this product\", in any version or in that one."
-msgstr ""
+msgstr "「サーバーはこの製品です」。バージョンを問わない場合と、そのバージョンに限る場合があります。"
 
 #: docs/java/vendors.md
 msgid "A vendor's attribute, sent among the others."
-msgstr ""
+msgstr "ほかの属性と一緒に送る、ベンダーの属性。"
 
 #: docs/java/vendors.md
 msgid "A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](1))."
-msgstr ""
+msgstr "*Attribute Reference* で取得または削除する、ベンダーの属性（[下記](1)）。"
 
 #: docs/java/vendors.md
 msgid "The same, for one request of a batch."
-msgstr ""
+msgstr "バッチの 1 つのリクエストについて、同じことをします。"
 
 #: docs/java/vendors.md
 msgid "The vendor's fields of a response, as items."
-msgstr ""
+msgstr "レスポンスに含まれるベンダーのフィールド。アイテムとして返します。"
 
 #: docs/java/vendors.md
 msgid "Reading and writing an item in JSON or XML with a vendor's names."
-msgstr ""
+msgstr "ベンダーの名前を使った、JSON または XML でのアイテムの読み書き。"
 
 #: docs/java/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). Its name is a `VendorAttributeName`:"
-msgstr ""
+msgstr "*Vendor Attribute* には固有のタグがありません。*Vendor Identification* と *Attribute Name* で指定し、どちらも完全に一致するかどうかで比較します（[vendors.md](1)）。その名前は `VendorAttributeName` です。"
 
 #: docs/java/vendors.md
 msgid "The value is one of these; anything else is refused:"
-msgstr ""
+msgstr "値は次のどれかです。ほかのものは拒否されます。"
 
 #: docs/java/vendors.md
 msgid "`Item` with the tag `Tag.ATTRIBUTE_VALUE`"
-msgstr ""
+msgstr "タグが `Tag.ATTRIBUTE_VALUE` の `Item`"
 
 #: docs/java/vendors.md
 msgid "that of the item"
-msgstr ""
+msgstr "そのアイテムの型"
 
 #: docs/java/vendors.md
 msgid "Cosmian KMS: Certificate Attributes"
-msgstr ""
+msgstr "Cosmian KMS: Certificate Attributes"
 
 #: docs/java/vendors.md
 msgid "A client that is told checks what the product's version has before sending, and reads the product's names in JSON and XML (writing them is [a setting of its own](1)) ([the version of the product](2)):"
-msgstr ""
+msgstr "製品を伝えられたクライアントは、送信前に、製品のそのバージョンに何があるかを確認し、JSON と XML で製品の名前を読み取ります（書くには[別の設定](1)があります）（[製品のバージョン](2)）。"
 
 #: docs/java/vendors.md
 msgid "Names at run time"
-msgstr ""
+msgstr "実行時の名前"
 
 #: docs/java/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "KMIP が定義していない操作は、番号が `0x80000000` から `0x8FFFFFFF` で、その番号と *Request Payload* のフィールドを `Client.sendOperation`（または `AsyncPool.sendOperation`）に渡して要求します。返るのは、サーバーが送ったとおりの *Response Payload* です。"
 
 #: docs/java/diagnostics.md
 msgid "Whether the server refused, or there was no answer to act on"
-msgstr ""
+msgstr "サーバーが拒否したのか、判断に使えるレスポンスがなかったのか"
 
 #: docs/java/diagnostics.md
 msgid "What sort of failure it is, and what to do"
-msgstr ""
+msgstr "どの種類の失敗で、何をするべきか"
 
 #: docs/java/diagnostics.md
 msgid "What OpenSSL or the system said"
-msgstr ""
+msgstr "OpenSSL またはシステムが伝えた内容"
 
 #: docs/java/diagnostics.md
 msgid "Whether a request is valid, and what would be sent, without a server"
-msgstr ""
+msgstr "サーバーなしで、リクエストが正しいかどうかと、送信される内容"
 
 #: docs/java/diagnostics.md
 msgid "What the library did: connections, pools, profiles, each request in short"
-msgstr ""
+msgstr "ライブラリの動作: 接続、プール、プロファイル、各リクエストの要約"
 
 #: docs/java/diagnostics.md
 msgid "The failures met first, with what each looks like, are in [troubleshooting](1)."
-msgstr ""
+msgstr "最初に出会う失敗と、それぞれの現れ方は、[トラブルシューティング](1)にあります。"
 
 #: docs/java/diagnostics.md
 msgid "Also in the `Event`"
-msgstr ""
+msgstr "`Event` にもあるもの"
 
 #: docs/java/diagnostics.md
 msgid "A request message is sent."
-msgstr ""
+msgstr "リクエストメッセージを送信しました。"
 
 #: docs/java/diagnostics.md
 msgid "A response message arrived."
-msgstr ""
+msgstr "レスポンスメッセージが届きました。"
 
 #: docs/java/diagnostics.md
 msgid "The connection is opened again."
-msgstr ""
+msgstr "接続を開き直します。"
 
 #: docs/java/diagnostics.md
 msgid "A call ended, once, retries included ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "呼び出しが終わりました。再試行を含めて 1 回だけです（[メトリクスとトレース](1)）。1.2.0 以降。"
 
 #: docs/java/diagnostics.md
 msgid "**Secrets.** Every Byte String and Big Integer is shown as its size, and passwords are hidden. Identifiers, names and the server's messages are shown ([what a trace never shows](1))."
-msgstr ""
+msgstr "**シークレット。** Byte String と Big Integer は、どれも大きさだけを表示し、パスワードは伏せます。識別子、名前、サーバーのメッセージは表示します（[トレースに決して表示されないもの](1)）。"
 
 #: docs/java/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. The logs are off by default, and cost nothing then."
-msgstr ""
+msgstr "ライブラリは、自分の動作をログに残せます。接続の開始と終了、プール、プロファイル、リスナー、各リクエストとレスポンスの要約、シークレットを除いた各メッセージです。ログはデフォルトで無効で、無効のときはコストがかかりません。"
 
 #: docs/java/diagnostics.md
 msgid "Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
-msgstr ""
+msgstr "どの行も `conn=N call=M` で始まります。これは、その行がどの接続とどの呼び出しについてのものかを示します。プールの中で、あるリクエストの行を別のリクエストの行と区別できます。"
 
 #: docs/java/diagnostics.md
 msgid "A line never carries a secret: keys, passwords, plaintext and ciphertext are left out, as in a trace. It does carry host names, names and identifiers of objects: the logs are for developing and diagnosing, and a program in production leaves them off or at `error`."
-msgstr ""
+msgstr "行にシークレットが含まれることは決してありません。鍵、パスワード、平文、暗号文は、トレースと同じように省かれます。ただし、ホスト名と、オブジェクトの名前と識別子は含まれます。ログは開発と診断のためのものです。本番のプログラムでは、無効のままにするか、`error` にします。"
 
 #: docs/java/diagnostics.md
 msgid "A trace is the program's, for one client, as events it can read field by field; the logs are the library's, for every client, as lines for a person. The same in every language: [the library's logs](1)."
-msgstr ""
+msgstr "トレースはプログラムのもので、1 つのクライアントについて、フィールドごとに読めるイベントとして届きます。ログはライブラリのもので、すべてのクライアントについて、人が読む行として書かれます。すべての言語で同じです: [ライブラリのログ](1)。"
 
 #: docs/java/diagnostics.md
 msgid "Without a server"
-msgstr ""
+msgstr "サーバーなし"
 
 #: docs/java/telemetry.md
 msgid "Spring Boot"
-msgstr ""
+msgstr "Spring Boot"
 
 #: docs/java/telemetry.md
 msgid "An example"
-msgstr ""
+msgstr "例"
 
 #: docs/java/telemetry.md
 msgid "This example keeps the metrics in memory and prints them; a program uses the exporter of its backend instead:"
-msgstr ""
+msgstr "この例では、メトリクスをメモリに保持して表示します。実際のプログラムでは、代わりに自分のバックエンドのエクスポーターを使います。"
 
 #: docs/java/jwt.md
 msgid "A `JwsKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
-msgstr ""
+msgstr "`JwsKey` は公開鍵で、1 回の *Get* で一度だけ読み取ります。トークンのヘッダーに入れるものを返し、署名もします。"
 
 #: docs/java/jwt.md
 msgid "With another library, or none"
-msgstr ""
+msgstr "ほかのライブラリと使う、またはライブラリなし"
 
 #: docs/java/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published."
-msgstr ""
+msgstr "プログラムが `/.well-known/jwks.json` で返すもの。署名に使う鍵と、まだ公開している鍵、またはすでに公開しているほかの鍵です。"
 
 #: docs/java/jwt.md
 msgid "A `KmipException`, of these [kinds](1) besides those of any request:"
-msgstr ""
+msgstr "すべてのリクエストに共通の種類に加えて、次の[種類](1)の `KmipException` です。"
 
 #: docs/java/platform-keys.md
 msgid "Ed25519"
-msgstr ""
+msgstr "Ed25519"
 
 #: docs/java/byok.md
 msgid "The KMS refused a step, which the message names. `hint()` says what it lacks"
-msgstr ""
+msgstr "KMS がある手順を拒否しました。どの手順かはメッセージが示します。`hint()` は、何が足りないかを示します"
 
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
-msgstr ""
+msgstr "それぞれのサーバーでの識別子"
 
 #: docs/java/transfer.md
 msgid "Its *Object Type*, by its name in KMIP, and its first *Name*"
-msgstr ""
+msgstr "KMIP での名前で示した *Object Type* と、最初の *Name*"
 
 #: docs/java/transfer.md
 msgid "A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
-msgstr ""
+msgstr "`TransferOutcome`: `MOVED`、`ALREADY_THERE`、`WOULD_MOVE`、`DIFFERS`、または `NOT_MOVED`"
 
 #: docs/java/transfer.md
 msgid "Why it was not moved, or differs"
-msgstr ""
+msgstr "移されなかった理由、または違いの理由"
 
 #: docs/java/transfer.md
 msgid "What the target does not have of it, each with its reason"
-msgstr ""
+msgstr "そのオブジェクトについて移送先にないもの。それぞれに理由があります"
 
 #: docs/java/transfer.md
 msgid "Both clients are the same one. Nothing was sent"
-msgstr ""
+msgstr "両方のクライアントが同じものです。何も送信されていません"
 
 #: docs/java/request-hook.md
 msgid "It returns"
-msgstr ""
+msgstr "戻り値"
 
 #: docs/java/request-hook.md
 msgid "This hook refuses every *Destroy*:"
-msgstr ""
+msgstr "このフックは、すべての *Destroy* を拒否します。"
 
 #: docs/java/request-hook.md
 msgid "Where the client is made, in its `ClientOptions`; every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "クライアントを作るところの `ClientOptions` で指定します。これを使って作った `Pool` のすべてのクライアントと `AsyncPool` も、フックに問い合わせます。"
 
 #: docs/java/request-hook.md
 msgid "**It runs in the thread that makes the call**, inside it: every client of a `Pool`, perhaps several at once, so it must be safe for threads."
-msgstr ""
+msgstr "**呼び出しを行うスレッドの中で、その呼び出しの一部として実行されます**。`Pool` ではすべてのクライアントが、場合によっては複数同時に実行するので、スレッドセーフでなければなりません。"
 
 #: docs/java/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: the bytes it was read from are erased when the hook returns, but the `Item` stays in memory until it is collected."
-msgstr ""
+msgstr "**メッセージはリクエストの値を保持しています**。*Register* の場合は鍵マテリアルも含みます。読み取り元のバイト列はフックが戻るときに消去されますが、`Item` は回収されるまでメモリに残ります。"
 
 #: docs/java/agility.md
 msgid "Without blocking a thread"
-msgstr ""
+msgstr "スレッドをブロックせずに使う"
 
 #: docs/java/agility.md
 msgid "Setting"
-msgstr ""
+msgstr "設定"
 
 #: docs/java/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `pool.get()` gives them ([threads and pools](1))."
-msgstr ""
+msgstr "エンベロープは、それぞれが自分のクライアントを使えば、多数のスレッドから同時に使えます。クライアントは `pool.get()` が渡します（[スレッドとプール](1)）。"
 
 #: docs/java/envelope.md
 msgid "A blind index"
-msgstr ""
+msgstr "ブラインドインデックス"
 
 #: docs/java/envelope.md
 msgid "From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted columns](2) use it with a database library."
-msgstr ""
+msgstr "1.3.0 以降。`BlindIndex` は、値の鍵付きフィンガープリントを返します。同じ値に対しては常に同じになります。これを 2 つ目の列に入れて、暗号化列の行を検索します。**どの行の値が等しいかがわかってしまいます**: [何が明らかになるか、どんなときに使うべきでないか](1)。[暗号化列](2)では、データベースライブラリと一緒に使います。"
 
 #: docs/java/envelope.md
 msgid "Each returns the envelope, and waits for the calls running."
-msgstr ""
+msgstr "どれもエンベロープを返し、実行中の呼び出しを待ちます。"
 
 #: docs/java/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too."
-msgstr ""
+msgstr "シールするものの暗号化方法。1 または 2 です（[2 つのスイート](1)）。読み取りは両方できます。1.5.0 以降で、C ライブラリも同じです。"
 
 #: docs/java/field-encryption.md
 msgid "Marking a column"
-msgstr ""
+msgstr "列の指定"
 
 #: docs/java/field-encryption.md
 msgid "Adding it to a column with data, or changing its key"
-msgstr ""
+msgstr "データのある列への追加、または鍵の変更"
 
 #: docs/java/field-encryption.md
 msgid "Fewer calls to the KMS"
-msgstr ""
+msgstr "KMS の呼び出しを減らす"
 
 #: docs/java/field-encryption.md
 msgid "After a rotation of the KMS key"
-msgstr ""
+msgstr "KMS の鍵をローテーションした後"
 
 #: docs/java/field-encryption.md
 msgid "What you see"
-msgstr ""
+msgstr "症状"
 
 #: docs/java/field-encryption.md
 msgid "The string has half a surrogate pair, which UTF-8 cannot hold."
-msgstr ""
+msgstr "文字列にサロゲートペアの片方だけがあり、UTF-8 で表せません。"
 
 #: docs/java/field-encryption.md
 msgid "The text column holds something that is not sealed, such as a value in clear."
-msgstr ""
+msgstr "テキスト列に、平文の値など、シールされていないものが入っています。"
 
 #: docs/java/field-encryption.md
 msgid "The value was changed, or belongs to another column."
-msgstr ""
+msgstr "値が変更されたか、別の列のものです。"
 
 #: docs/java/field-encryption.md
 msgid "A query by the column finds nothing"
-msgstr ""
+msgstr "列によるクエリで何も見つからない"
 
 #: docs/java/field-encryption.md
 msgid "[Sealed values cannot be compared](1): [compare its fingerprint](2)."
-msgstr ""
+msgstr "[シールした値は比較できません](1)。[フィンガープリントを比較してください](2)。"
 
 #: docs/java/field-encryption.md
 msgid "A query by the fingerprint finds nothing"
-msgstr ""
+msgstr "フィンガープリントによるクエリで何も見つからない"
 
 #: docs/java/field-encryption.md
 msgid "The value is written in another way, the key or the context is another, or the row was written [without its fingerprint](1)."
-msgstr ""
+msgstr "値の書き方が違うか、鍵またはコンテキストが違うか、行が[フィンガープリントなし](1)で書き込まれました。"
 
 #: docs/java/spring-boot.md
 msgid "The smallest application"
-msgstr ""
+msgstr "最小のアプリケーション"
 
 #: docs/java/spring-boot.md
 msgid "5696, also over HTTPS, which Cosmian KMS has on 9998"
-msgstr ""
+msgstr "5696。HTTPS でも同じですが、Cosmian KMS の HTTPS は 9998 です"
 
 #: docs/java/spring-boot.md
 msgid "Its port."
-msgstr ""
+msgstr "そのポート。"
 
 #: docs/java/spring-boot.md
 msgid "the system's"
-msgstr ""
+msgstr "システムのもの"
 
 #: docs/java/spring-boot.md
 msgid "The CA certificates (PEM) the server is verified with."
-msgstr ""
+msgstr "サーバーを検証する CA 証明書（PEM）。"
 
 #: docs/java/spring-boot.md
 msgid "The client certificate and its key (PEM), together."
-msgstr ""
+msgstr "クライアント証明書とその鍵（PEM）。両方を一緒に指定します。"
 
 #: docs/java/spring-boot.md
 msgid "The passphrase of the key, when it is encrypted. From 1.5.0 on."
-msgstr ""
+msgstr "鍵が暗号化されている場合のパスフレーズ。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "the host"
-msgstr ""
+msgstr "ホスト"
 
 #: docs/java/spring-boot.md
 msgid "The name the server's certificate is checked against."
-msgstr ""
+msgstr "サーバーの証明書と照合する名前。"
 
 #: docs/java/spring-boot.md
 msgid "1.2; the newest there is"
-msgstr ""
+msgstr "1.2、利用できる最新のもの"
 
 #: docs/java/spring-boot.md
 msgid "`1.2` or `1.3`: the oldest TLS accepted and the newest offered. From 1.5.0 on."
-msgstr ""
+msgstr "`1.2` または `1.3`。受け入れる最も古い TLS と、提示する最も新しい TLS です。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The cipher suites of TLS 1.2 and those of TLS 1.3, separated by colons ([lists of a policy](1)). From 1.5.0 on."
-msgstr ""
+msgstr "TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイート。コロンで区切ります（[ポリシーのリスト](1)）。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The key exchange groups, the first preferred. From 1.5.0 on."
-msgstr ""
+msgstr "鍵交換グループ。優先するものを先に書きます。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The signature algorithms of the handshake. From 1.5.0 on."
-msgstr ""
+msgstr "ハンドシェイクの署名アルゴリズム。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "サーバーの証明書とそのチェーンを照合する[失効リスト](1)（PEM）。接続ごとに読み直します。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "negotiated"
-msgstr ""
+msgstr "ネゴシエートする"
 
 #: docs/java/spring-boot.md
 msgid "`2.0`, `2.1` or `3.0`."
-msgstr ""
+msgstr "`2.0`、`2.1`、または `3.0`。"
 
 #: docs/java/spring-boot.md
 msgid "standard KMIP"
-msgstr ""
+msgstr "標準の KMIP"
 
 #: docs/java/spring-boot.md
 msgid "The server's [profile](1), product and version: `Cosmian KMS 5.30.0`."
-msgstr ""
+msgstr "サーバーの[プロファイル](1)。製品とバージョンで指定します: `Cosmian KMS 5.30.0`。"
 
 #: docs/java/spring-boot.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`."
-msgstr ""
+msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、または `xml-https`。"
 
 #: docs/java/spring-boot.md
 msgid "The path of the requests over HTTPS. From 1.5.0 on."
-msgstr ""
+msgstr "HTTPS でのリクエストのパス。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "the library's, 30 seconds"
-msgstr ""
+msgstr "ライブラリの値、30 秒"
 
 #: docs/java/spring-boot.md
 msgid "the library's, 120 seconds"
-msgstr ""
+msgstr "ライブラリの値、120 秒"
 
 #: docs/java/spring-boot.md
 msgid "The longest that a request and its whole answer may take. From 1.5.0 on."
-msgstr ""
+msgstr "リクエストとそのレスポンス全体にかけられる最長の時間。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "`per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
-msgstr ""
+msgstr "`per-request`: リクエストごとに 1 つの接続を使います。レスポンスの後で接続を閉じるサーバー向けです。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "A user name and password sent with every request, together."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送るユーザー名とパスワード。両方を一緒に指定します。"
 
 #: docs/java/spring-boot.md
 msgid "A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る *Device* の認証情報。これでクライアントを識別するサーバー向けです。パスワード以外のフィールドを 1 つでも指定すると送られます。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The most connections at once."
-msgstr ""
+msgstr "同時に開く接続の最大数。"
 
 #: docs/java/spring-boot.md
 msgid "The [suite](1) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it."
-msgstr ""
+msgstr "シールするものの[スイート](1)。`2` は、承認された暗号を使わなければならないプログラムのためのものです。1.5.0 より前のバージョンでは開けません。"
 
 #: docs/java/spring-boot.md
 msgid "Secrets from the KMS"
-msgstr ""
+msgstr "KMS から取得するシークレット"
 
 #: docs/java/spring-boot.md
 msgid "Health"
-msgstr ""
+msgstr "ヘルスチェック"
 
 #: docs/java/spring-boot.md
 msgid "What the server answers"
-msgstr ""
+msgstr "サーバーのレスポンス"
 
 #: docs/java/spring-boot.md
 msgid "The *Query*"
-msgstr ""
+msgstr "*Query* のレスポンス"
 
 #: docs/java/spring-boot.md
 msgid "*Permission Denied* or *Operation Not Supported*"
-msgstr ""
+msgstr "*Permission Denied* または *Operation Not Supported*"
 
 #: docs/java/spring-boot.md
 msgid "The same, and `query`, which of the two"
-msgstr ""
+msgstr "同じものと、どちらだったかを示す `query`"
 
 #: docs/java/spring-boot.md
 msgid "Another error"
-msgstr ""
+msgstr "その他のエラー"
 
 #: docs/java/spring-boot.md
 msgid "Nothing in time, or no connection"
-msgstr ""
+msgstr "時間内に何も届かない、または接続できない"
 
 #: docs/java/spring-boot.md
 msgid "Tokens signed by the KMS"
-msgstr ""
+msgstr "KMS が署名するトークン"
 
 #: docs/java/spring-boot.md
 msgid "Tests of your application"
-msgstr ""
+msgstr "自分のアプリケーションのテスト"
 
 #: docs/java/spring-boot.md
 msgid "That setting is missing or wrong: the message names it and says why."
-msgstr ""
+msgstr "その設定がないか、間違っています。メッセージが、設定の名前と理由を示します。"
 
 #: docs/java/spring-boot.md
 msgid "The server cannot be reached, or the TLS settings are wrong, and you asked to know at the start."
-msgstr ""
+msgstr "サーバーに到達できないか、TLS の設定が間違っています。起動時に確認するよう設定したため、ここでわかります。"
 
 #: docs/java/spring-boot.md
 msgid "The server does not take the certificate, the user name, the password or the device of the settings."
-msgstr ""
+msgstr "サーバーが、設定の証明書、ユーザー名、パスワード、またはデバイスを受け入れません。"
 
 #: bindings/java-spring-boot/README.md
 msgid "From a clone of the repository:"
-msgstr ""
+msgstr "リポジトリのクローンから実行します。"
 
 #: docs/java/safety.md
 msgid "What is safe: closing, callbacks, native code, secrets"
-msgstr ""
+msgstr "何が安全か: 終了処理、コールバック、ネイティブコード、シークレット"
 
 #: docs/java/safety.md
 msgid "Here"
-msgstr ""
+msgstr "KMIPKit では"
 
 #: docs/java/safety.md
 msgid "Memory"
-msgstr ""
+msgstr "メモリ"
 
 #: docs/java/safety.md
 msgid "Waits for"
-msgstr ""
+msgstr "待つもの"
 
 #: docs/java/safety.md
 msgid "`AsyncClient`, taken from an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` から取得した `AsyncClient`"
 
 #: docs/java/safety.md
 msgid "Frees the envelope and erases the data keys it kept."
-msgstr ""
+msgstr "エンベロープを解放し、保持していたデータ鍵を消去します。"
 
 #: docs/java/safety.md
 msgid "The calls running with it."
-msgstr ""
+msgstr "それを使って実行中の呼び出し。"
 
 #: docs/java/safety.md
 msgid "Frees the index and erases its key."
-msgstr ""
+msgstr "インデックスを解放し、その鍵を消去します。"
 
 #: docs/java/safety.md
 msgid "Rules for all of them:"
-msgstr ""
+msgstr "すべてに共通の規則は次のとおりです。"
 
 #: docs/java/safety.md
 msgid "When native code fails"
-msgstr ""
+msgstr "ネイティブコードが失敗した場合"
 
 #: docs/java/safety.md
 msgid "**In memory.**"
-msgstr ""
+msgstr "**メモリの中。**"
 
 #: docs/java/safety.md
 msgid "What happens to a secret there"
-msgstr ""
+msgstr "そこでシークレットに起こること"
 
 #: docs/java/safety.md
 msgid "The library's own memory"
-msgstr ""
+msgstr "ライブラリ自身のメモリ"
 
 #: docs/java/safety.md
 msgid "Erased (overwritten with zeros) when freed, as [secrets.md](1) lists."
-msgstr ""
+msgstr "解放するときに消去します（ゼロで上書きします）。詳しくは [secrets.md](1) の一覧にあります。"
 
 #: docs/java/safety.md
 msgid "Keep the PEM, the archive and the password they were given for as long as they are reachable."
-msgstr ""
+msgstr "渡された PEM、アーカイブ、パスワードを、到達可能である間ずっと保持します。"
 
 #: docs/java/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
-msgstr ""
+msgstr "すべてのバイト列と多倍長整数は大きさだけを表示し、パスワードは伏せます。名前と識別子は表示します。"
 
 #: docs/java/safety.md
 msgid "The library's logs, at any level ([diagnostics](1))"
-msgstr ""
+msgstr "ライブラリのログ。どのレベルでも同じです（[診断](1)）"
 
 #: docs/java/safety.md
 msgid "No key, password or data: a message as a trace shows it. Hosts, names and identifiers are shown: keep their file as the program's other logs."
-msgstr ""
+msgstr "鍵、パスワード、データは含まれません。メッセージはトレースと同じように表示されます。ホスト、名前、識別子は表示されるので、ログのファイルはプログラムのほかのログと同じように管理してください。"
 
 #: docs/java/safety.md
 msgid "**Everything**: that is what encoding is."
-msgstr ""
+msgstr "**すべて**: エンコードとはそういうものです。"
 
 #: docs/java/safety.md
 msgid "**Everything.**"
-msgstr ""
+msgstr "**すべて。**"
 
 #: docs/java/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1))."
-msgstr ""
+msgstr "番号と同じく、インターフェイスの一部です（[決定 0032](1)）。"
 
 #: docs/java/stability.md
 msgid "What a program does about it"
-msgstr ""
+msgstr "プログラムの対応"
 
 #: docs/java/stability.md
 msgid "A value of an enumeration of KMIP, or a vendor's"
-msgstr ""
+msgstr "KMIP またはベンダーの列挙型の値"
 
 #: docs/java/stability.md
 msgid "A kind of error"
-msgstr ""
+msgstr "エラーの種類"
 
 #: docs/java/stability.md
 msgid "An event of the trace"
-msgstr ""
+msgstr "トレースのイベント"
 
 #: docs/java/stability.md
 msgid "A setting"
-msgstr ""
+msgstr "設定"
 
 #: docs/java/stability.md
 msgid "Raising the minimum"
-msgstr ""
+msgstr "最低バージョンの引き上げ"
 
 #: docs/java/stability.md
 msgid "Upgrading from one release to another"
-msgstr ""
+msgstr "リリース間のアップグレード"
 
 #: docs/java/stability.md
 msgid "The changelog says what each release changed or removed, and how to move."
-msgstr ""
+msgstr "変更履歴には、各リリースで何が変更または削除され、どう移行するかが書かれています。"
 
 #: docs/java/stability.md
 msgid "A program that keeps the binding behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "バインディングを独自のインターフェイスの背後に置いたプログラムなら、変更する場所は 1 か所で済みます（[方法](1)）。"
 
 #: docs/csharp.md
 msgid "The identifier is whatever the server chose; `fake-1` is what the test server answers."
-msgstr ""
+msgstr "識別子はサーバーが決めた値になります。`fake-1` は、テストサーバーが返す値です。"
 
 #: docs/csharp/install.md
 msgid "The native library"
-msgstr ""
+msgstr "ネイティブライブラリ"
 
 #: bindings/csharp/examples/README.md
 msgid "`5696` (Cosmian KMS: `9998`)"
-msgstr ""
+msgstr "`5696`（Cosmian KMS: `9998`）"
 
 #: bindings/csharp/examples/README.md
 msgid "what the server says"
-msgstr ""
+msgstr "サーバーが伝える内容"
 
 #: docs/csharp/connecting.md
 msgid "`SignatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
-msgstr ""
+msgstr "`SignatureAlgorithms` は、サーバーが TLS ハンドシェイクの署名に使ってもよいアルゴリズムを指定します。証明書を持つ場合は、このクライアントにも適用されます。デフォルトは OpenSSL のリストです。"
 
 #: docs/csharp/connecting.md
 msgid "Member"
-msgstr ""
+msgstr "メンバー"
 
 #: docs/csharp/requests.md
 msgid "Property"
-msgstr ""
+msgstr "プロパティ"
 
 #: docs/csharp/requests.md
 msgid "`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.SendOperation` は、1.5.0 以降、KMIP の操作の番号と、自分で書いた *Request Payload* のフィールドを受け取ります。操作自身のリクエストにないフィールドを送るためのものです。レスポンスのペイロードは、読み取らずにアイテムとして返ります。"
 
 #: docs/csharp/requests.md
 msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.Exchange` は、プログラムが TTLV でエンコードしたリクエストメッセージ全体を、クライアントの接続で送り、レスポンスを TTLV で返します。保存しておいたメッセージをもう一度送るときや、正しくないメッセージをサーバーがどう扱うかを調べるときに使います。1.5.0 以降。"
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
-msgstr ""
+msgstr "PKCS#12 アーカイブまたは暗号化された鍵の **`is protected with an algorithm that the OpenSSL in use does not have`**。OpenSSL の FIPS プロバイダーを使う場合: PBMAC1 のないアーカイブ、または `Proc-Type: 4,ENCRYPTED` の付いた鍵です。使わない場合: RC2 または DES を使った古いアーカイブまたは鍵です。[書き直す方法](1)。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Symptom"
-msgstr ""
+msgstr "症状"
 
 #: docs/csharp/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る、任意の型の認証情報の追加。*Credential* 構造体です（[方法](1)）。1.4.0 以降。"
 
 #: docs/csharp/settings.md
 msgid "30 s"
-msgstr ""
+msgstr "30 秒"
 
 #: docs/csharp/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "ペイロードとは別に、リクエストについてクライアントが伝えられるようベンダーが定めたもの（[vendors.md](1)）。バッチでは拒否されます。`Batch.MessageExtensions` を使うと、1 つのリクエストに付けられます。1.5.0 以降。"
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "古いトレースは、`SetTrace` が戻る前に送られたリクエストに応答があるまで、まだ呼び出されることがあります。その後で解放されます。古いリクエストフックも同じです。変更のために、リクエストが検査されずに送られることはありません。"
 
 #: docs/csharp/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
-msgstr ""
+msgstr "HTTPS では、リクエストごとにエンコーディングが選ばれます。`Encoding` は、最後に受信したリクエストのエンコーディングを示し、そのレスポンスも同じエンコーディングになります。ハンドラーの関数の中でも同じです。最初のリクエストより前は TTLV です。"
 
 #: docs/csharp/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**データ鍵を再利用またはキャッシュしている間は、失効した KMS の鍵も機能し続けます**。指定した時間が過ぎるまで続きます。`envelope.ClearDataKeys()`（1.3.0 以降）は、保持しているデータ鍵を消去するので、次の呼び出しは KMS に問い合わせます。設定とは異なり、実行中の呼び出しを待ちません。これらの設定のほかの代償と、数値の選び方は、[envelope.md](1) にあります。"
 
 #: docs/csharp/envelope.md
 msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`SealFile` と `OpenFile` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/csharp/envelope.md
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`Rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`RewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。"
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
-msgstr ""
+msgstr "ASP.NET Core"
 
 #: docs/csharp/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). A pair of texts is its name wherever one is taken:"
-msgstr ""
+msgstr "*Vendor Attribute* には固有のタグがありません。*Vendor Identification* と *Attribute Name* で指定し、どちらも完全に一致するかどうかで比較します（[vendors.md](1)）。名前を受け取るところではどこでも、テキストの組がその名前になります。"
 
 #: docs/csharp/vendors.md
 msgid "These convert into the value:"
-msgstr ""
+msgstr "次の型は、値に変換されます。"
 
 #: docs/csharp/vendors.md
 msgid "The extensions of the answer that are not critical come in `MessageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.MessageExtensions` gives them to one request. `SendRaw` and `SendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "レスポンスの拡張のうちクリティカルでないものは、プログラムが確認できるように、レスポンスの `MessageExtensions` に入ります。ライブラリはどの拡張も知らないので、クリティカルな拡張を含むレスポンスは、KMIP の定めるとおりエラーになります。バッチでは、`Batch.MessageExtensions` が 1 つのリクエストに付けます。`SendRaw` と `SendOperation` は拡張を送りますが、返すのはレスポンスのペイロードだけです。1.5.0 以降。"
 
 #: docs/csharp/jwt.md
 msgid "`Sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`Sign` は、JWS が署名する `base64url(header) + \".\" + base64url(claims)` と、秘密鍵の *Unique Identifier* を受け取ります。レスポンスは、base64url にする前の、トークンの 3 番目の部分です。"
 
 #: docs/csharp/jwt.md
 msgid "From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "`Sign` から: 署名が公開鍵に対して正しくありません。秘密鍵が別のペアのものか、サーバーが別の方法で署名しています"
 
 #: docs/csharp/platform-keys.md
 msgid "Any"
-msgstr ""
+msgstr "すべて"
 
 #: docs/csharp/byok.md
 msgid "`kekId` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "Azure で `kekId` が指定されていないか、ほかのクラウドで指定されています。何も送信されていません"
 
 #: docs/csharp/byok.md
 msgid "The KMS refused a step, which the message names. `Hint` says what it lacks"
-msgstr ""
+msgstr "KMS がある手順を拒否しました。どの手順かはメッセージが示します。`Hint` は、何が足りないかを示します"
 
 #: docs/csharp/byok.md
 msgid "A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "`Client` は、一度に 1 つの呼び出しのためのものです。[プール](1)のあるプログラムでは、プールのクライアントを使ってください。[サンプル](2)は、KMS で鍵を作成し、AWS 用のファイルを書き出します。"
 
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
-msgstr ""
+msgstr "両方のクライアントが同じものか、ラッピング鍵の識別子が片方しか指定されていません。何も送信されていません"
 
 #: docs/cpp.md
 msgid "[Installing and building](1)"
-msgstr ""
+msgstr "[インストールとビルド](1)"
 
 #: docs/cpp/install.md
 msgid "Installing and building"
-msgstr ""
+msgstr "インストールとビルド"
 
 #: docs/cpp/install.md
 msgid "Purpose"
-msgstr ""
+msgstr "目的"
 
 #: docs/cpp/install.md
 msgid "`ON` when top-level"
-msgstr ""
+msgstr "最上位のプロジェクトなら `ON`"
 
 #: bindings/cpp/README.md
 msgid "Licence"
-msgstr ""
+msgstr "ライセンス"
 
 #: bindings/cpp/README.md
 msgid "Licensed under the Apache License, Version 2.0. See [`LICENSE`](1)."
-msgstr ""
+msgstr "Apache License, Version 2.0 の下でライセンスされています。[`LICENSE`](1) を参照してください。"
 
 #: docs/cpp/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ConfigurationError` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "名前は OpenSSL のもので、コロンで区切り、優先するものを先に書きます（`mldsa87` には OpenSSL 3.5 以降が必要です）。OpenSSL にない名前は、接続時に `ConfigurationError` になり、どの名前かをメッセージが示します。証明書の鍵が別の種類のサーバーは拒否されます。TLS は、このリストを証明書の署名にも適用されるものとして通知するので、チェーン全体のアルゴリズムを列挙してください。TLS の詳細は、どれが使われたかを示しません。1.5.0 以降。"
 
 #: docs/cpp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "ファイルには、ルートも含め、チェーンの**すべて**の認証局のリストが必要です。失効した証明書では接続しません（`TlsError`）。そのファイルに認証局のリストがない証明書、リストが期限切れの証明書、リストの署名者が別の者である証明書でも接続しません。この場合、TLS のすべてのファイルは、接続を開くたびに読み取られます。そのため、新しいリストのために再起動する必要はありません。すでに開いている接続は、改めて確認されません。ライブラリがリストをダウンロードすることは決してありません。`insecure_skip_verification` を指定すると、何も確認されません: [ファイルを最新に保つ方法](1)。1.5.0 以降。"
 
 #: docs/cpp/requests.md
 msgid "Every structure of KMIP by its fields"
-msgstr ""
+msgstr "フィールドで指定する KMIP のすべての構造体"
 
 #: docs/cpp/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `key_material`, the bytes of most formats; `key_material_structure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`."
-msgstr ""
+msgstr "**`KeyBlock` の鍵は 3 つのどれかです**: ほとんどの形式で使うバイト列の `key_material`、`TransparentRsaPrivateKey` などの透過的な形式（と `SeedPrivateKey`）が作成し読み取るアイテムの `key_material_structure`、または `key_wrapping_data` と一緒に使う `wrapped_key_value`。"
 
 #: docs/cpp/requests.md
 msgid "`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.send_operation` は、1.5.0 以降、KMIP の操作の番号と、自分で書いた *Request Payload* のフィールドを受け取ります。操作自身のリクエストにないフィールドを送るためのものです。レスポンスのペイロードは、読み取らずにアイテムとして返ります。"
 
 #: docs/cpp/shortcuts.md
 msgid "Create"
-msgstr ""
+msgstr "Create"
 
 #: docs/cpp/shortcuts.md
 msgid "Register"
-msgstr ""
+msgstr "Register"
 
 #: docs/cpp/shortcuts.md
 msgid "Locate"
-msgstr ""
+msgstr "Locate"
 
 #: docs/cpp/shortcuts.md
 msgid "Get"
-msgstr ""
+msgstr "Get"
 
 #: docs/cpp/shortcuts.md
 msgid "Encrypt"
-msgstr ""
+msgstr "Encrypt"
 
 #: docs/cpp/shortcuts.md
 msgid "Decrypt"
-msgstr ""
+msgstr "Decrypt"
 
 #: docs/cpp/shortcuts.md
 msgid "*Encrypt*, *Decrypt*"
-msgstr ""
+msgstr "*Encrypt*、*Decrypt*"
 
 #: docs/cpp/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `KmipKey` says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "パディングだけでなく、マスク、そのハッシュ、ソルトも指定してください。省略したものには KMIP の別の値が使われ、ほとんどのプログラムはその署名を検証できません。`KmipKey` は、これらを自動的に指定します（[プラットフォームの鍵](1)）。"
 
 #: docs/cpp/settings.md
 msgid "The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "同じリストをメモリで渡します。`crl_file` も指定すると、両方のリストが有効です。クライアントまたはプールが存続する間、リストは変わりません。1.5.0 以降。"
 
 #: docs/cpp/settings.md
 msgid "A *Username and Password* credential sent with every request."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る *Username and Password* の認証情報。"
 
 #: docs/cpp/settings.md
 msgid "one attempt"
-msgstr ""
+msgstr "1 回の試行"
 
 #: docs/cpp/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1)). `set_request_hook` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "すべてのリクエストについて、送信前に問い合わせる関数。送る、拒否する、またはフィールドを追加して送る、のどれかを決めます（[リクエストの検査](1)）。`Client` または `AsyncPool` の `set_request_hook` で、後から変更できます。"
 
 #: docs/cpp/settings.md
 msgid "no profile"
-msgstr ""
+msgstr "プロファイルなし"
 
 #: docs/cpp/settings.md
 msgid "0: never"
-msgstr ""
+msgstr "0: 決して再試行しない"
 
 #: docs/cpp/settings.md
 msgid "Standard"
-msgstr ""
+msgstr "標準"
 
 #: docs/cpp/settings.md
 msgid "nothing is kept"
-msgstr ""
+msgstr "何も保持しない"
 
 #: docs/cpp/settings.md
 msgid "none: TLS 1.2"
-msgstr ""
+msgstr "なし: TLS 1.2"
 
 #: docs/cpp/settings.md
 msgid "none: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "なし: Mozilla のサーバー向け「intermediate」リスト（ECDHE と DHE、AES-GCM または ChaCha20-Poly1305）、TLS 1.3 の 3 つのスイート"
 
 #: docs/cpp/settings.md
 msgid "Structures are written with their type."
-msgstr ""
+msgstr "構造体を、その型を付けて書きます。"
 
 #: docs/cpp/settings.md
 msgid "XML only: the root element is in KMIP's namespace."
-msgstr ""
+msgstr "XML だけ: ルート要素が KMIP の名前空間に入ります。"
 
 #: docs/cpp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "TLS をそのまま通すロードバランサーは、接続してきた相手を、TLS ハンドシェイクの前に送るヘッダーで伝えられます（PROXY プロトコル）。ライブラリはそのヘッダーを読み取りません。1.5.0 以降、`incoming.read_exactly(length)` は、接続の次のバイトを、求めた数だけプログラムに渡します。それより先は読み取りません。"
 
 #: docs/cpp/probe.md
 msgid "The report"
-msgstr ""
+msgstr "レポート"
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "Azure で `kek_id` が指定されていないか、ほかのクラウドで指定されています。何も送信されていません"
 
 #: docs/cpp/envelope.md
 msgid "`seal_file` and `open_file` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`seal_file` と `open_file` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。"
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrap_file` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。"
 
 #: docs/cpp/safety.md
 msgid "What is safe"
-msgstr ""
+msgstr "何が安全か"
 
 #: docs/cpp/stability.md
 msgid "Stability"
