@@ -162,6 +162,72 @@ async fn a_connection() {
     assert!(message.contains("kmipkit-secrets"), "{message}");
 }
 
+/// Each setting of TLS as what the connection is: the fake server has a key of
+/// a curve and TLS 1.3 alone.
+#[tokio::test]
+async fn the_settings_of_tls_reach_the_connection() {
+    let lab = Lab::new();
+    let of = &lab.certificates;
+    let list = |revoked: &[_]| of.authority.revocation_list(revoked, 7);
+    let text = |list: Vec<u8>| String::from_utf8(list).unwrap();
+    let revoked = list(&[&of.server]);
+    let tried = async |spec: Value, reason: &str, says: &str| {
+        lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap();
+        let (_, said, message) = lab.ready("kmipconnections", "kms");
+        assert_eq!(said, reason, "{spec}: {message}");
+        assert!(message.contains(says), "{spec}: {message}");
+    };
+    let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",
+        "signatureAlgorithms": "ecdsa_secp256r1_sha256", "crl": text(list(&[]))});
+    tried(good, "Connected", "").await;
+    tried(json!({"crl": text(revoked.clone())}), "KmipTls", "revoked").await;
+    // That of the Secret, if the connection has none.
+    let mut values = lab.identity();
+    values.push(("ca.crl", revoked));
+    lab.secret("team", "kms-client", &values);
+    tried(json!({"crl": null}), "KmipTls", "revoked").await;
+    let none = json!({"data": {"ca.crl": null}});
+    lab.apply("secrets", "team", "kms-client", none);
+    tried(json!({}), "Connected", "").await;
+    let other = json!({"signatureAlgorithms": "rsa_pss_rsae_sha256"});
+    tried(other, "KmipTls", "").await;
+    let old =
+        json!({"signatureAlgorithms": null, "minimumTlsVersion": null, "maximumTlsVersion": "1.2"});
+    tried(old, "KmipTls", "").await;
+    // One that OpenSSL does not have is said by what it is.
+    for (setting, says) in [
+        ("cipherList", "cipher list"),
+        ("cipherSuites", "cipher suites"),
+        ("groups", "groups"),
+        ("signatureAlgorithms", "signature algorithm"),
+    ] {
+        tried(
+            json!({(setting): "NO-SUCH-NAME"}),
+            "KmipConfiguration",
+            says,
+        )
+        .await;
+        tried(
+            json!({(setting): null, "maximumTlsVersion": null}),
+            "Connected",
+            "",
+        )
+        .await;
+    }
+    tried(
+        json!({"minimumTlsVersion": "1.1"}),
+        "InvalidSpec",
+        "minimumTlsVersion",
+    )
+    .await;
+    let mine = format!("kmipkit-{}-", std::process::id());
+    let left = std::fs::read_dir(std::env::temp_dir()).unwrap().flatten();
+    let left = left.filter(|file| file.file_name().to_string_lossy().starts_with(&mine));
+    assert_eq!(left.count(), 0, "the lists are not left behind");
+}
+
 #[tokio::test]
 async fn a_key_is_made_once_and_kept() {
     let lab = Lab::new();
@@ -788,7 +854,7 @@ fn the_manifests() {
         "manifests/crds.yaml is old: cargo run -- crds > manifests/crds.yaml"
     );
     assert!(!crds.contains("format: uint"), "kubectl warns of it");
-    // What `kms::connect` refuses, the API server refuses first.
+    // What `kms::with` refuses, the API server refuses first.
     assert!(crds.contains("                enum:\n                - \"2.0\"\n                - \"2.1\"\n                - \"3.0\"\n"));
     let version = format!(
         "ghcr.io/garaguv/kmipkit-kubernetes:{}\n",

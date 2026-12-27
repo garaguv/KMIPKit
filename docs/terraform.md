@@ -115,6 +115,10 @@ object: changing one **replaces** the object, with a warning.
 > ([E30](interop/utimaco-eskm-8.54.9.md#e30-modify-attribute-of-a-name-may-leave-the-old-one)). Terraform says nothing: the name wanted is there. The old one
 > still finds the object, and no other object can have it.
 
+From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](tls-recipes.md): `minimum_tls_version`,
+`maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the
+[revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection.
+
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
 KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`.
 The provider changes and removes only the ones the configuration has, or had.

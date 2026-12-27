@@ -1823,3 +1823,72 @@ fn a_stop_at_any_moment() {
     let (_server, options, _certificates) = started(&[Deviation::ReadableAttributes]);
     assert!(!kmipkit_probe::run(&options).stopped);
 }
+
+/// The options of TLS as what the connection is, and a wrong one refused by
+/// its name before the run.
+#[test]
+fn the_options_of_tls_reach_the_connection() {
+    use kmipkit::transport::tls::TlsTransport;
+    use kmipkit_probe::options::{self, Command as Asked};
+    let certificates = Certificates::new();
+    let server = servers::serve(&certificates, 0);
+    let directory = Directory::new("tls");
+    let write = |name: &str, contents: Vec<u8>| {
+        let path = directory.0.join(name);
+        fs::write(&path, contents).unwrap();
+        path.display().to_string()
+    };
+    let ca = write("ca.pem", certificates.authority.certificate_pem());
+    let list = |revoked: &[_]| certificates.authority.revocation_list(revoked, 7);
+    let (none, revoked) = (
+        write("ca.crl", list(&[])),
+        write("revoked.crl", list(&[&certificates.server])),
+    );
+    let read = |given: &[&str]| {
+        let all = [&["--host", "localhost", "--ca", &ca], given].concat();
+        options::parse(all.into_iter().map(str::to_string), |_| None)
+    };
+    let connect = |given: &[&str]| {
+        let Ok(Asked::Probe(cli)) = read(given) else {
+            panic!("{given:?} is not a probe");
+        };
+        TlsTransport::connect("localhost", server.port, &cli.options.tls)
+    };
+    let agreed = connect(&[
+        "--minimum-tls-version",
+        "1.3",
+        "--cipher-suites",
+        "TLS_AES_128_GCM_SHA256",
+        "--groups",
+        "secp384r1",
+        "--signature-algorithms",
+        "ecdsa_secp256r1_sha256",
+        "--crl-file",
+        &none,
+    ]);
+    let agreed = agreed.unwrap().details();
+    assert_eq!(
+        agreed.cipher_suite.as_deref(),
+        Some("TLS_AES_128_GCM_SHA256")
+    );
+    assert_eq!(agreed.group.as_deref(), Some("secp384r1"));
+    for refused in [
+        ["--signature-algorithms", "rsa_pss_rsae_sha256"],
+        ["--maximum-tls-version", "1.2"],
+        ["--crl-file", &revoked],
+    ] {
+        assert!(connect(&refused).is_err(), "{refused:?}");
+    }
+    for [name, value] in [
+        ["--minimum-tls-version", "1.1"],
+        ["--maximum-tls-version", "tls13"],
+        ["--cipher-list", "NO-SUCH-NAME"],
+        ["--cipher-suites", "NO-SUCH-NAME"],
+        ["--groups", "NO-SUCH-NAME"],
+        ["--signature-algorithms", "NO-SUCH-NAME"],
+        ["--crl-file", "no-such.crl"],
+    ] {
+        let error = read(&[name, value]).unwrap_err();
+        assert!(error.starts_with(&format!("{name} {value}")), "{error}");
+    }
+}

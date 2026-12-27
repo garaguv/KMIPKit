@@ -89,6 +89,12 @@ configuration file. The first that says it wins.
 | `--ca FILE` | `KMIP_CA` | `ca` | The CA certificates (PEM) the server is verified with. Default: the system's. |
 | `--cert FILE`, `--key FILE` | `KMIP_CERT`, `KMIP_KEY` | `cert`, `key` | The client certificate and its key (PEM), together. |
 | `--server-name NAME` | `KMIP_SERVER_NAME` | `server-name` | The name the server's certificate is checked against, when it is not the host. |
+| `--minimum-tls-version`, `--maximum-tls-version` | `KMIP_MINIMUM_TLS_VERSION`, `KMIP_MAXIMUM_TLS_VERSION` | `minimum-tls-version`, `maximum-tls-version` | `1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is). |
+| `--cipher-list LIST` | `KMIP_CIPHER_LIST` | `cipher-list` | The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](tls-recipes.md)). |
+| `--cipher-suites LIST` | `KMIP_CIPHER_SUITES` | `cipher-suites` | Those of TLS 1.3. |
+| `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
+| `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
+| `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
@@ -104,6 +110,9 @@ file, which must be readable by its owner only (`chmod 600`; the tool refuses
 it otherwise), else it is asked on the terminal without echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
 and without those, no password is sent.
+
+The settings of TLS from `--minimum-tls-version` to `--crl-file` are from 1.5.0 on. A list with a name
+that OpenSSL does not have is refused before connecting, by the name of its setting.
 
 ### The configuration file
 
@@ -143,8 +152,8 @@ editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
 
 ### `kmipkit config check`
 
-Says where each setting came from, then connects and says what it found. On
-a failure it says what to check.
+Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0
+on) and what it found. On a failure it says what to check.
 
 ```text
 $ kmipkit config check --server lab --port 1
@@ -623,7 +632,7 @@ later version; none is removed or changed (a MAJOR version would).
 | Command | Shape |
 |---|---|
 | `info` | `{"versions": ["2.1", ...], "version": "2.1", "vendor", "server_name", "product_name", "server_version", "operations": [...], "object_types": [...], "profile": "Cosmian KMS 5.30.0" or null, "profile_exact": bool}` |
-| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "server": (as info), "error": {"kind", "message", "hint"}}` |
+| `config check` | `{"ok": bool, "settings": {"host": {"value", "from": "flag"/"variable"/"file"}, ...}, "tls": {"version", "cipher_suite", "group"} (from 1.5.0 on), "server": (as info), "error": {"kind", "message", "hint"}}` |
 | `key create` | `{"id", "activated"}`, or for a pair `{"private_key", "public_key", "activated"}` |
 | `key list` | `{"keys": [KEY, ...], "more": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{"id", "error"}` |
 | `key show` | `KEY`: `{"id", "type", "names": [...], "state", "algorithm", "length", "usage": [...], "group"}`, null where the server does not say |

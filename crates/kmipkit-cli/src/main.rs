@@ -313,6 +313,41 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "The name the server certificate is checked against. Variable KMIP_SERVER_NAME.",
     ),
     (
+        "minimum-tls-version",
+        "1.2|1.3",
+        "The oldest TLS accepted. Default: 1.2. Variable KMIP_MINIMUM_TLS_VERSION.",
+    ),
+    (
+        "maximum-tls-version",
+        "1.2|1.3",
+        "The newest TLS offered. Default: the newest of OpenSSL. Variable KMIP_MAXIMUM_TLS_VERSION.",
+    ),
+    (
+        "cipher-list",
+        "LIST",
+        "The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. Variable KMIP_CIPHER_LIST.",
+    ),
+    (
+        "cipher-suites",
+        "LIST",
+        "Those of TLS 1.3. Variable KMIP_CIPHER_SUITES.",
+    ),
+    (
+        "groups",
+        "LIST",
+        "The key exchange groups of TLS, the first preferred. Variable KMIP_GROUPS.",
+    ),
+    (
+        "signature-algorithms",
+        "LIST",
+        "The signature algorithms of the TLS handshake. Variable KMIP_SIGNATURE_ALGORITHMS.",
+    ),
+    (
+        "crl-file",
+        "FILE",
+        "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
+    ),
+    (
         "kmip-version",
         "X.Y",
         "The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. Variable KMIP_VERSION.",
@@ -520,7 +555,7 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
 ];
 
 /// The global flags: every command takes them.
-pub const GLOBAL: usize = 19;
+pub const GLOBAL: usize = 26;
 
 /// The flags that take no value.
 const SWITCHES: &[&str] = &[

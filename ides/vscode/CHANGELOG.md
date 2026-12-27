@@ -10,6 +10,12 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The settings of TLS of the command line's configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms` and
+  `crl-file`.
+
 ### Changed
 
 - The snippet that encrypts asks the server to make the IV (*Random IV*): some

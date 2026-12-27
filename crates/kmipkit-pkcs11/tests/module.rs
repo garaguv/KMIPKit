@@ -42,12 +42,14 @@ struct World {
     young: Kms,
     /// `garbled`: one whose *State* cannot be read.
     garbled: Kms,
+    /// `listed`: one with a revocation list, `list.crl`.
+    listed: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links, young, garbled) = (
+        let (kms, again, user, moody, links, young, garbled, listed) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
@@ -55,12 +57,14 @@ fn world() -> &'static World {
             Kms::new("module-links"),
             Kms::new("module-young"),
             Kms::new("module-garbled"),
+            Kms::new("module-listed"),
         );
         young.server.state.lock().unwrap().active_keys = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
+        revoke_the_server(&listed, true);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -69,6 +73,8 @@ fn world() -> &'static World {
             links.settings(links.server.port),
             young.settings(young.server.port),
             garbled.settings(garbled.server.port),
+            listed.settings(listed.server.port),
+            listed.directory.join("list.crl").display(),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -90,8 +96,20 @@ fn world() -> &'static World {
             links,
             young,
             garbled,
+            listed,
         }
     })
+}
+
+/// Writes `list.crl`, with the certificate of the KMS in it or not.
+fn revoke_the_server(kms: &Kms, revoked: bool) {
+    let revoked: &[_] = if revoked {
+        &[&kms.certificates.server]
+    } else {
+        &[]
+    };
+    let list = kms.certificates.authority.revocation_list(revoked, 30);
+    std::fs::write(kms.directory.join("list.crl"), list).unwrap();
 }
 
 fn log_file(kms: &Kms) -> std::path::PathBuf {
@@ -181,6 +199,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("down", false),
         ("garbled", false),
         ("links", false),
+        ("listed", false),
         ("moody", false),
         ("user", true),
         ("young", false),
@@ -709,6 +728,18 @@ fn the_pin_is_the_password() {
         code(session.login(UserType::So, Some(&AuthPin::new("s3cret".into())))),
         RvError::UserTypeInvalid
     );
+}
+
+/// The settings of TLS reach the connection, and a new list needs no restart.
+#[test]
+fn a_revocation_list_is_read_for_each_connection() {
+    let world = world();
+    world.listed.aes("listed", 256);
+    let session = world.session("listed");
+    let label = [Attribute::Label(b"listed".to_vec())];
+    assert_eq!(code(session.find_objects(&label)), RvError::DeviceError);
+    revoke_the_server(&world.listed, false);
+    assert_eq!(session.find_objects(&label).unwrap().len(), 1);
 }
 
 #[test]

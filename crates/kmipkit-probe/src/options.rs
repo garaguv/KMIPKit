@@ -9,8 +9,10 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use kmipkit::protocol::credential::Credential;
-use kmipkit::transport::tls::TlsConfig;
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::{Secret, Version};
+use openssl::error::ErrorStack;
+use openssl::ssl::{SslContext, SslContextBuilder, SslMethod};
 
 use crate::ledger::{RUN_ID_RULE, is_run_id};
 use crate::{Channel, Options};
@@ -87,6 +89,32 @@ pub const FLAGS: &[Flag] = &[
         "cipher-list",
         "LIST",
         "The TLS 1.2 cipher suites, as OpenSSL names them.",
+    ),
+    flag("cipher-suites", "LIST", "The TLS 1.3 cipher suites."),
+    flag(
+        "groups",
+        "LIST",
+        "The key exchange groups of TLS, separated by colons, the first preferred.",
+    ),
+    flag(
+        "signature-algorithms",
+        "LIST",
+        "The signature algorithms of the TLS handshake, separated by colons.",
+    ),
+    flag(
+        "minimum-tls-version",
+        "1.2|1.3",
+        "The oldest TLS accepted. Default: 1.2.",
+    ),
+    flag(
+        "maximum-tls-version",
+        "1.2|1.3",
+        "The newest TLS offered. Default: the newest of OpenSSL.",
+    ),
+    flag(
+        "crl-file",
+        "FILE",
+        "The revocation lists (PEM) the server certificate and its chain are looked for in.",
     ),
     flag("insecure", "", "Do not verify the server certificate."),
     flag(
@@ -378,9 +406,7 @@ pub fn parse(
     if let Some(name) = option("server-name") {
         tls = tls.server_name(name);
     }
-    if let Some(ciphers) = option("cipher-list") {
-        tls = tls.cipher_list(ciphers);
-    }
+    tls = algorithms(tls, option)?;
     if switch("insecure")? {
         tls = tls.insecure_skip_verification();
     }
@@ -442,6 +468,69 @@ pub fn parse(
         );
     }
     Ok(Command::Probe(cli))
+}
+
+/// The TLS versions, algorithms and revocation lists. Each list is given to
+/// OpenSSL here once, so that a wrong one is refused before the run, by the
+/// name of its option, and not found as a server that does not answer.
+fn algorithms(
+    mut tls: TlsConfig,
+    option: impl Fn(&str) -> Option<String>,
+) -> Result<TlsConfig, String> {
+    let version = |name: &str| match option(name).as_deref() {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(other) => Err(format!("--{name} {other}: 1.2 or 1.3")),
+    };
+    let minimum = version("minimum-tls-version")?;
+    let maximum = version("maximum-tls-version")?;
+    if let Some(maximum) = maximum {
+        if minimum > Some(maximum) {
+            return Err("--maximum-tls-version is older than --minimum-tls-version".into());
+        }
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(minimum) = minimum {
+        tls = tls.minimum_version(minimum);
+    }
+    type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
+    let lists: [(&str, Try, fn(TlsConfig, String) -> TlsConfig); 4] = [
+        (
+            "cipher-list",
+            SslContextBuilder::set_cipher_list,
+            TlsConfig::cipher_list,
+        ),
+        (
+            "cipher-suites",
+            SslContextBuilder::set_ciphersuites,
+            TlsConfig::cipher_suites,
+        ),
+        (
+            "groups",
+            SslContextBuilder::set_groups_list,
+            TlsConfig::groups,
+        ),
+        (
+            "signature-algorithms",
+            SslContextBuilder::set_sigalgs_list,
+            TlsConfig::signature_algorithms,
+        ),
+    ];
+    for (name, attempt, set) in lists {
+        let Some(list) = option(name) else { continue };
+        SslContext::builder(SslMethod::tls_client())
+            .and_then(|mut context| attempt(&mut context, &list))
+            .map_err(|_| {
+                format!("--{name} {list}: this OpenSSL does not have it, or not all of it")
+            })?;
+        tls = set(tls, list);
+    }
+    if let Some(path) = option("crl-file") {
+        std::fs::File::open(&path).map_err(|error| format!("--crl-file {path}: {error}"))?;
+        tls = tls.crl_file(path);
+    }
+    Ok(tls)
 }
 
 /// The options that say what was measured, as a command line: no files and

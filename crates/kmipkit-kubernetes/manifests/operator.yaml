@@ -110,5 +110,14 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
-              # Its logs, which the node rotates: it writes no other file.
+              # Its logs, which the node rotates. Its other file is in /tmp.
               ephemeral-storage: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        # The revocation lists of a connection, while it is open.
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi

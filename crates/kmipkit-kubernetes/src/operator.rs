@@ -121,7 +121,7 @@ pub async fn with_kms<T: Send + 'static>(
     who: Credentials,
     work: impl FnOnce(&mut kmipkit::Client) -> Result<T, Failure> + Send + 'static,
 ) -> Result<T, Failure> {
-    tokio::task::spawn_blocking(move || work(&mut kms::connect(&connection.spec, who)?))
+    tokio::task::spawn_blocking(move || kms::with(&connection.spec, who, work))
         .await
         .unwrap_or_else(|_| {
             Err(Failure::new(

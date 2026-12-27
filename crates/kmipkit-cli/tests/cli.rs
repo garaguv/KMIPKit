@@ -1131,6 +1131,88 @@ fn configuration_file_and_precedence() {
 }
 
 /// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.
+/// Each setting of TLS as what the connection is, not only as what was read.
+#[test]
+fn the_settings_of_tls_reach_the_connection() {
+    let lab = Lab::with("tls", |certificates| {
+        let revoked = |list: &[_]| certificates.authority.revocation_list(list, 7);
+        let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("cli-tls");
+        std::fs::write(dir.join("ca.crl"), revoked(&[])).unwrap();
+        std::fs::write(dir.join("revoked.crl"), revoked(&[&certificates.server])).unwrap();
+        servers::serve(certificates, 0)
+    });
+    let (list, revoked) = (lab.path("ca.crl"), lab.path("revoked.crl"));
+    let check = |settings: &[&str]| lab.run(&[&["config", "check", "--json"], settings].concat());
+    let agreed = check(&[
+        "--minimum-tls-version",
+        "1.3",
+        "--cipher-suites",
+        "TLS_AES_128_GCM_SHA256",
+        "--groups",
+        "secp384r1",
+        "--signature-algorithms",
+        "ecdsa_secp256r1_sha256",
+        "--crl-file",
+        &list,
+    ]);
+    assert_eq!(agreed.code, 0, "{}", agreed.out);
+    assert_eq!(
+        agreed.json()["tls"],
+        serde_json::json!({"version": "TLSv1.3", "cipher_suite": "TLS_AES_128_GCM_SHA256", "group": "secp384r1"})
+    );
+    // The server has a key of a curve, TLS 1.3 alone, and is in that list.
+    for (setting, value, said) in [
+        ("--signature-algorithms", "rsa_pss_rsae_sha256", "handshake"),
+        ("--maximum-tls-version", "1.2", "TLS"),
+        ("--crl-file", &revoked, "revoked"),
+    ] {
+        let refused = check(&[setting, value]);
+        assert_eq!(refused.code, 1, "{setting}: {}", refused.out);
+        let error = &refused.json()["error"];
+        assert_ne!(error["kind"], "usage", "{setting}: {error}");
+        assert!(error.to_string().contains(said), "{setting}: {error}");
+    }
+    // Refused before anything is sent, by its name.
+    for (setting, value) in [
+        ("minimum-tls-version", "1.1"),
+        ("maximum-tls-version", "TLS1.3"),
+        ("cipher-list", "NO-SUCH-NAME"),
+        ("cipher-suites", "NO-SUCH-NAME"),
+        ("groups", "x25519:NO-SUCH-NAME"),
+        ("signature-algorithms", "NO-SUCH-NAME"),
+        ("crl-file", "no-such.crl"),
+    ] {
+        let flag = format!("--{setting}");
+        let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &flag, value], &[]);
+        assert_ne!(wrong.code, 0);
+        assert!(
+            wrong.err.contains(&format!("{flag} {value}")),
+            "{}",
+            wrong.err
+        );
+    }
+    // The suites of TLS 1.2 are offered, whatever the server has.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let hello = std::thread::spawn(move || {
+        let (mut client, _) = listener.accept().unwrap();
+        let mut hello = vec![0; 4096];
+        let read = std::io::Read::read(&mut client, &mut hello).unwrap();
+        hello.truncate(read);
+        hello
+    });
+    let flags = ["info", "--host", "127.0.0.1", "--port", &port];
+    let variables = [
+        ("KMIP_MAXIMUM_TLS_VERSION", "1.2"),
+        ("KMIP_CIPHER_LIST", "ECDHE-ECDSA-AES256-GCM-SHA384"),
+    ];
+    assert_eq!(lab.bare(&flags, &variables).code, 1);
+    let hello = hello.join().unwrap();
+    // That one alone: two bytes of length, and it.
+    let suites = [0, 2, 0xC0, 0x2C];
+    assert!(hello.windows(4).any(|of| of == suites), "{hello:02x?}");
+}
+
 fn run_program(lab: &Lab, env: &[(&str, &str)], script: &str) -> Ran {
     let port = lab.server.port.to_string();
     let (ca, cert, key) = (

@@ -4,6 +4,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+use std::io::Write as _;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::Enumerated;
@@ -18,7 +21,7 @@ use kmipkit::spec::{
     RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
 };
 use kmipkit::transport::Encoding;
-use kmipkit::transport::tls::TlsConfig;
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::vendors::{self, Product};
 use kmipkit::{Client, Error, Secret, Version, profiles};
 
@@ -66,11 +69,12 @@ impl From<Error> for Failure {
 pub struct Credentials {
     identity: Option<(Vec<u8>, Secret<Vec<u8>>)>,
     ca: Option<Vec<u8>>,
+    crl: Option<Vec<u8>>,
     user: Option<(String, Option<Secret<String>>)>,
 }
 
 impl Credentials {
-    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `username` and `password` out of
+    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `ca.crl`, `username` and `password` out of
     /// the contents of a Secret, and erases the rest.
     pub fn new(data: BTreeMap<String, Vec<u8>>) -> Result<Credentials, Failure> {
         let mut data: BTreeMap<String, Secret<Vec<u8>>> = data
@@ -113,6 +117,7 @@ impl Credentials {
         Ok(Credentials {
             identity,
             ca: data.get("ca.crt").map(|ca| ca.to_vec()),
+            crl: data.get("ca.crl").map(|crl| crl.to_vec()),
             user,
         })
     }
@@ -170,8 +175,67 @@ fn invalid(message: impl Into<String>) -> Failure {
     Failure::new("InvalidSpec", message)
 }
 
-/// Connects as `spec` says.
-pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Failure> {
+/// A file for the library, which takes the revocation lists from one alone. It
+/// goes when this is dropped.
+struct Passing(PathBuf);
+
+impl Passing {
+    fn new(contents: &[u8]) -> std::io::Result<Passing> {
+        static NUMBER: AtomicU64 = AtomicU64::new(0);
+        let number = NUMBER.fetch_add(1, Ordering::Relaxed);
+        let name = format!("kmipkit-{}-{number}.crl", std::process::id());
+        let path = std::env::temp_dir().join(name);
+        // One that is there is of an earlier process with this number, or of
+        // somebody else: it goes, and is never written through.
+        let _ = std::fs::remove_file(&path);
+        let mut file = std::fs::File::create_new(&path)?;
+        let passing = Passing(path);
+        file.write_all(contents)?;
+        Ok(passing)
+    }
+}
+
+impl Drop for Passing {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+fn tls_version(name: &str, text: Option<&str>) -> Result<Option<TlsVersion>, Failure> {
+    match text {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(other) => Err(invalid(format!("{name} {other:?}: 1.2 or 1.3"))),
+    }
+}
+
+/// Runs `work` with a client connected as `spec` says, and closes it.
+pub fn with<T>(
+    spec: &KmipConnectionSpec,
+    mut who: Credentials,
+    work: impl FnOnce(&mut Client) -> Result<T, Failure>,
+) -> Result<T, Failure> {
+    let lists = spec.crl.clone().map(String::into_bytes).or(who.crl.take());
+    // Until the end: the client may have to connect again.
+    let lists = (lists.map(|lists| Passing::new(&lists)).transpose()).map_err(|error| {
+        let folder = std::env::temp_dir();
+        Failure::new(
+            "NoTemporaryFile",
+            format!(
+                "the revocation lists cannot be written in {}: {error}",
+                folder.display()
+            ),
+        )
+    })?;
+    work(&mut connect(spec, who, lists.as_ref())?)
+}
+
+fn connect(
+    spec: &KmipConnectionSpec,
+    who: Credentials,
+    lists: Option<&Passing>,
+) -> Result<Client, Failure> {
     let ca = spec
         .ca
         .as_ref()
@@ -187,6 +251,27 @@ pub fn connect(spec: &KmipConnectionSpec, who: Credentials) -> Result<Client, Fa
     }
     if let Some(name) = &spec.server_name {
         tls = tls.server_name(name);
+    }
+    if let Some(version) = tls_version("minimumTlsVersion", spec.minimum_tls_version.as_deref())? {
+        tls = tls.minimum_version(version);
+    }
+    if let Some(version) = tls_version("maximumTlsVersion", spec.maximum_tls_version.as_deref())? {
+        tls = tls.maximum_version(version);
+    }
+    if let Some(list) = &spec.cipher_list {
+        tls = tls.cipher_list(list);
+    }
+    if let Some(suites) = &spec.cipher_suites {
+        tls = tls.cipher_suites(suites);
+    }
+    if let Some(groups) = &spec.groups {
+        tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = &spec.signature_algorithms {
+        tls = tls.signature_algorithms(algorithms);
+    }
+    if let Some(Passing(path)) = lists {
+        tls = tls.crl_file(path);
     }
     let mut builder = Client::builder(&spec.host).tls(tls);
     builder = match spec.transport {

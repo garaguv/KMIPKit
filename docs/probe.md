@@ -513,7 +513,7 @@ differ. To try yours all the same, give it another name with `--product`.
 
 ## Options
 
-Those of the connection are the ones of `kmipkit-verify`. Each can be given
+Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given
 in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag
 wins. The variable of an option without a value is `1`, `true`, `yes` or
 `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or
@@ -529,6 +529,8 @@ that is missing its value (a value that begins with `--` is given as
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: all. |
 | `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
+| `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). A name OpenSSL does not have is refused before the run. From 1.5.0 on. |
+| `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |
 | `--username`, `--password` | A *Username and Password* credential in every request. |
 | `--vendor NAME` | The product's [vendor tables](vendors.md), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured. |

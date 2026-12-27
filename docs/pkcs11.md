@@ -85,6 +85,11 @@ start. Every setting of the command line works here, `profile`,
 | `pool` | 8 | The most connections to that server at once. Another thread waits for one |
 | `timeout` | [That of the library](configuration.md) | Seconds that a read, a write or a connection may take |
 
+The certificates and the key are read once, when the module starts. The file of `crl-file`, the
+[revocation lists](tls-recipes.md#revoked-certificates) (from 1.5.0 on), is read again for each
+connection, so a new list needs no restart. The user the program runs as **then** has to be able to read
+it: nginx starts as root and works as another.
+
 The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing
 here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what
 `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know

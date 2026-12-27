@@ -8,8 +8,10 @@ use std::path::{Path, PathBuf};
 
 use kmipkit::client::ClientBuilder;
 use kmipkit::transport::Encoding;
-use kmipkit::transport::tls::TlsConfig;
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::{Client, Version, profiles};
+use openssl::error::ErrorStack;
+use openssl::ssl::{SslContext, SslContextBuilder, SslMethod};
 
 /// The settings of a connection, by flag name, and their variables.
 pub const SETTINGS: &[(&str, &str)] = &[
@@ -19,6 +21,13 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("cert", "KMIP_CERT"),
     ("key", "KMIP_KEY"),
     ("server-name", "KMIP_SERVER_NAME"),
+    ("minimum-tls-version", "KMIP_MINIMUM_TLS_VERSION"),
+    ("maximum-tls-version", "KMIP_MAXIMUM_TLS_VERSION"),
+    ("cipher-list", "KMIP_CIPHER_LIST"),
+    ("cipher-suites", "KMIP_CIPHER_SUITES"),
+    ("groups", "KMIP_GROUPS"),
+    ("signature-algorithms", "KMIP_SIGNATURE_ALGORITHMS"),
+    ("crl-file", "KMIP_CRL_FILE"),
     ("kmip-version", "KMIP_VERSION"),
     ("profile", "KMIP_PROFILE"),
     ("profile-file", "KMIP_PROFILE_FILE"),
@@ -248,6 +257,80 @@ pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Re
     }
 }
 
+/// The TLS versions, algorithms and revocation lists of a server. Each list
+/// is given to OpenSSL here once, so that a wrong one is refused at the start,
+/// by the name of its setting. The file of the revocation lists is not kept with
+/// `hold_files`: it is read again for each connection, because it changes.
+fn algorithms(
+    mut tls: TlsConfig,
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<TlsConfig, Problem> {
+    let version = |name: &str| match get(name).as_deref() {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(other) => Err(Problem::usage(format!("{flag}{name} {other}: 1.2 or 1.3"))),
+    };
+    let (minimum, maximum) = (
+        version("minimum-tls-version")?,
+        version("maximum-tls-version")?,
+    );
+    if let Some(maximum) = maximum {
+        if minimum > Some(maximum) {
+            return Err(Problem::usage(format!(
+                "{flag}maximum-tls-version is older than {flag}minimum-tls-version"
+            )));
+        }
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(minimum) = minimum {
+        tls = tls.minimum_version(minimum);
+    }
+    type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
+    let lists: [(&str, Try, fn(TlsConfig, String) -> TlsConfig); 4] = [
+        (
+            "cipher-list",
+            SslContextBuilder::set_cipher_list,
+            TlsConfig::cipher_list,
+        ),
+        (
+            "cipher-suites",
+            SslContextBuilder::set_ciphersuites,
+            TlsConfig::cipher_suites,
+        ),
+        (
+            "groups",
+            SslContextBuilder::set_groups_list,
+            TlsConfig::groups,
+        ),
+        (
+            "signature-algorithms",
+            SslContextBuilder::set_sigalgs_list,
+            TlsConfig::signature_algorithms,
+        ),
+    ];
+    for (name, attempt, set) in lists {
+        let Some(list) = get(name) else { continue };
+        SslContext::builder(SslMethod::tls_client())
+            .and_then(|mut context| attempt(&mut context, &list))
+            .map_err(|_| {
+                Problem::usage(format!(
+                    "{flag}{name} {list}: this OpenSSL does not have it, or not all of it"
+                ))
+            })?;
+        tls = set(tls, list);
+    }
+    if let Some(path) = get("crl-file") {
+        std::fs::File::open(&path)
+            .map_err(|error| Problem::new(format!("{flag}crl-file {path}: {error}"), CRL_HINT))?;
+        tls = tls.crl_file(path);
+    }
+    Ok(tls)
+}
+
+const CRL_HINT: &str = "it must be a PEM file with the revocation lists of every authority of the chain (docs/tls-recipes.md#revoked-certificates)";
+
 /// The client of a server, but for its credentials. `get` gives each of
 /// [`SETTINGS`], and `flag` is what goes before their names in a problem. With
 /// `hold_files` the certificates and the key are read now and kept in memory,
@@ -292,6 +375,7 @@ pub fn builder(
     if insecure {
         tls = tls.insecure_skip_verification();
     }
+    tls = algorithms(tls, flag, &get)?;
     let mut builder = Client::builder(host).tls(tls);
     let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
         "ttlv-tls" => false,

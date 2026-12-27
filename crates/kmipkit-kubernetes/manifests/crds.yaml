@@ -43,6 +43,31 @@ spec:
                   Default: `ca.crt` of the Secret. One of the two is needed.
                 nullable: true
                 type: string
+              cipherList:
+                description: |-
+                  The cipher suites of TLS 1.2, as OpenSSL names them, separated by
+                  colons. Default: OpenSSL's.
+                nullable: true
+                type: string
+              cipherSuites:
+                description: |-
+                  The cipher suites of TLS 1.3, separated by colons:
+                  `TLS_AES_256_GCM_SHA384`. Default: OpenSSL's.
+                nullable: true
+                type: string
+              crl:
+                description: |-
+                  The revocation lists (CRL) that the certificate of the server and its
+                  chain are looked for in, in PEM: that of every authority of the chain.
+                  Default: `ca.crl` of the Secret. Without either, nothing is checked.
+                nullable: true
+                type: string
+              groups:
+                description: |-
+                  The key exchange groups of TLS, separated by colons, the first
+                  preferred: `X25519MLKEM768:x25519`. Default: OpenSSL's.
+                nullable: true
+                type: string
               host:
                 description: "The server: a host name or an address."
                 maxLength: 253
@@ -56,6 +81,18 @@ spec:
                 - "2.0"
                 - "2.1"
                 - "3.0"
+                type: string
+              maximumTlsVersion:
+                description: "The newest TLS offered: `1.2` or `1.3`. Default: the newest there is."
+                enum:
+                - "1.2"
+                - "1.3"
+                type: string
+              minimumTlsVersion:
+                description: "The oldest TLS accepted: `1.2` or `1.3`. Default: `1.2`."
+                enum:
+                - "1.2"
+                - "1.3"
                 type: string
               port:
                 description: "Its port. Default: 5696, or 9998 over HTTPS."
@@ -86,6 +123,12 @@ spec:
                 type: string
               serverName:
                 description: The name the certificate of the server has, if it is not `host`.
+                nullable: true
+                type: string
+              signatureAlgorithms:
+                description: |-
+                  The signature algorithms of the TLS handshake, of both sides, separated
+                  by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
                 nullable: true
                 type: string
               transport:

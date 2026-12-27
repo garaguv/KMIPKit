@@ -12,18 +12,26 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
-### Fixed
+### Added
 
-- `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
-  `"uint32"`, which Kubernetes does not know. What the resources take is the same.
-- When a server denies the destruction of an object over KMIP 3.0, the condition says to try
-  `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
+- What TLS offers and accepts can be set in a `KmipConnection`: `minimumTlsVersion`,
+  `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups`, `signatureAlgorithms`, and `crl`, the
+  revocation lists of the server's certificate, or `ca.crl` in the Secret (docs/kubernetes.md).
 
 ### Changed
 
 - The manifests are, in a release of GitHub, `kmipkit-kubernetes-X.Y.Z-crds.yaml`,
   `-operator.yaml` and `-csi-provider.yaml`: from KMIPKit 1.4.0 on there is
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- The manifests mount an empty `/tmp` in memory in the two programs, where they write the
+  revocation lists of a connection. Apply `crds.yaml` and the two manifests again.
+
+### Fixed
+
+- `kubectl apply -f crds.yaml` no longer warns of `unrecognized format "uint16"` and
+  `"uint32"`, which Kubernetes does not know. What the resources take is the same.
+- When a server denies the destruction of an object over KMIP 3.0, the condition says to try
+  `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
 
 ## [1.3.0] - 2026-12-24
 

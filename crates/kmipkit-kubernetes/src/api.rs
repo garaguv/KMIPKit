@@ -29,6 +29,11 @@ fn versions(_: &mut SchemaGenerator) -> Schema {
     json_schema!({"type": "string", "enum": versions})
 }
 
+/// The versions of TLS that KMIP allows.
+fn tls_versions(_: &mut SchemaGenerator) -> Schema {
+    json_schema!({"type": "string", "enum": ["1.2", "1.3"]})
+}
+
 /// The names of the bits of the *Cryptographic Usage Mask*, a set.
 fn usages(_: &mut SchemaGenerator) -> Schema {
     let names: Vec<&str> = CryptographicUsageMask::FLAGS
@@ -114,6 +119,30 @@ pub struct KmipConnectionSpec {
     /// The authority that signed the certificate of the server, in PEM.
     /// Default: `ca.crt` of the Secret. One of the two is needed.
     pub ca: Option<String>,
+    /// The revocation lists (CRL) that the certificate of the server and its
+    /// chain are looked for in, in PEM: that of every authority of the chain.
+    /// Default: `ca.crl` of the Secret. Without either, nothing is checked.
+    pub crl: Option<String>,
+    /// The oldest TLS accepted: `1.2` or `1.3`. Default: `1.2`.
+    #[serde(default)]
+    #[schemars(schema_with = "tls_versions")]
+    pub minimum_tls_version: Option<String>,
+    /// The newest TLS offered: `1.2` or `1.3`. Default: the newest there is.
+    #[serde(default)]
+    #[schemars(schema_with = "tls_versions")]
+    pub maximum_tls_version: Option<String>,
+    /// The cipher suites of TLS 1.2, as OpenSSL names them, separated by
+    /// colons. Default: OpenSSL's.
+    pub cipher_list: Option<String>,
+    /// The cipher suites of TLS 1.3, separated by colons:
+    /// `TLS_AES_256_GCM_SHA384`. Default: OpenSSL's.
+    pub cipher_suites: Option<String>,
+    /// The key exchange groups of TLS, separated by colons, the first
+    /// preferred: `X25519MLKEM768:x25519`. Default: OpenSSL's.
+    pub groups: Option<String>,
+    /// The signature algorithms of the TLS handshake, of both sides, separated
+    /// by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
+    pub signature_algorithms: Option<String>,
     /// The KMIP version to speak: `2.0`, `2.1` or `3.0`. Default: what the
     /// server and KMIPKit agree on.
     #[serde(default)]

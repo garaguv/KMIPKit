@@ -78,13 +78,19 @@ at the KMS reads the Secret again.
 |---|---|
 | `tls.crt`, `tls.key` | The certificate of the client and its private key, in PEM, without a passphrase |
 | `ca.crt` | The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself |
+| `ca.crl` | Optional, from 1.5.0 on: the [revocation lists](tls-recipes.md#revoked-certificates) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked |
 | `username`, `password` | Optional, for a server that asks for them |
+
+A new list is used from the next look on, as a new certificate is. The program passes the lists to the library in
+a file of `/tmp`, which the manifests of 1.5.0 mount in memory: apply them again when you update. With older ones, a
+connection with lists says `NoTemporaryFile`.
 
 The rest of a connection, each with the default of the library
 ([configuration](configuration.md)): `port`, `transport` (`ttlv-tls`,
 `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`,
 and `profile` for a server with habits of its own, as in
-`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)).
+`profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)). From 1.5.0 on, those of TLS for who has [a list to follow](tls-recipes.md):
+`minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`.
 `kubectl explain kmipconnection.spec` describes each, as for every resource here.
 
 A connection serves its own namespace and no other. No resource can name one of
