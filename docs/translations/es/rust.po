@@ -2287,7 +2287,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Entonces cada respuesta tiene que decir de qué petición es (el *Unique Batch Item ID*). Si una de varias no lo dice, enviar el lote es un `Error::UnexpectedResponse`, también con `IdentifierCheck::Off`: aquí el orden de las respuestas no dice nada."
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "Programa: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "Un balanceador que deja pasar el TLS puede decir quién se ha conectado, en una cabecera que envía antes de la negociación TLS (el protocolo PROXY). La biblioteca no lee esa cabecera. Desde la 1.5.0, `incoming.read_exact` da al programa los siguientes bytes de la conexión, tantos como pida y ninguno más."
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
@@ -2815,7 +2815,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
-msgstr ""
+msgstr "Por qué no terminó con `Done`."
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
@@ -2835,7 +2835,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
-msgstr ""
+msgstr "Un `Lost` donde no puede saber si hay un objeto: `names` y `why`."
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
@@ -2967,7 +2967,7 @@ msgstr ""
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Las extensiones de la respuesta que no son críticas llegan en `message_extensions` de la respuesta, para que las mire el programa. La biblioteca no conoce ninguna, así que una respuesta con una crítica es un error, como dice KMIP. En un lote, `Batch::message_extensions` se las da a una sola petición. `send_raw` y `send_operation` las envían y dan solo el contenido de la respuesta. Desde la 1.5.0."
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
@@ -3191,7 +3191,7 @@ msgstr ""
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`byok::wrap` recibe el identificador de la clave en el KMS y la clave pública que dio la nube (PEM o DER), y da los bytes del fichero que importa la nube:"
 
 #: docs/rust/byok.md
 msgid "Cloud"

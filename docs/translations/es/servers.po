@@ -695,7 +695,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
-msgstr ""
+msgstr "`kmip_profile_find(product, version, &profile, &error)`, o `kmip_profile_check`"
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
@@ -823,7 +823,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
-msgstr ""
+msgstr "`naming` de `kmip_listener_options`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
@@ -1947,7 +1947,7 @@ msgstr ""
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
-msgstr ""
+msgstr "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
-msgstr ""
+msgstr "`ttlv`, `json` o `xml`."
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
@@ -5447,7 +5447,7 @@ msgstr ""
 
 #: docs/verifying-your-server.md
 msgid "`kmip`, the default"
-msgstr ""
+msgstr "`kmip`, por defecto"
 
 #: docs/verifying-your-server.md
 msgid "Whether it is ready for post-quantum keys"

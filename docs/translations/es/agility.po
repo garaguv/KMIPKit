@@ -2527,7 +2527,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "`-Werror` or `/WX`."
-msgstr ""
+msgstr "`-Werror` o `/WX`."
 
 #: docs/cpp/agility.md
 msgid "When the program runs, the system must find both C libraries, as it finds the core's ([where](1))."
@@ -5523,7 +5523,7 @@ msgstr ""
 
 #: docs/agility/policy-format.md
 msgid "`true` or `false`"
-msgstr ""
+msgstr "`true` o `false`"
 
 #: docs/agility/policy-format.md
 msgid "a text"

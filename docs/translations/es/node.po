@@ -71,7 +71,7 @@ msgstr ""
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "Un programa completo: conecta, pide al servidor que cree una clave, la lee y la destruye. Es [`examples/quickstart.ts`](1); no usa nada de los otros ejemplos, así que se puede copiar como primer fichero de un proyecto nuevo."
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
@@ -543,11 +543,11 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
-msgstr ""
+msgstr "Trazar los mensajes, comprobar una petición y verla antes de enviarla, distinguir los errores del servidor de los de la biblioteca, leer la pista y el detalle de un error, activar los logs de la biblioteca (`KMIPKIT_LOG=debug`, o `KMIP_LOG_TO_CONSOLE` para usar `enableLogging`). Está escrito con la forma con petición (`CreateRequest`); es el único ejemplo que la usa."
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "Una regla, en un solo sitio, para las claves que el programa pide crear al servidor: una función que ve cada petición antes de que salga rechaza un *Create* que no sea de AES y todos los *Create Key Pair*, y mete en un grupo la clave de un *Create*. *Register*, *Import*, *Derive Key* y las demás operaciones que crean claves pasan (`Options.requestHook`, [la guía](1))."
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
@@ -591,19 +591,19 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "El producto y la versión del perfil del servidor, `Cosmian KMS 5.30.0` para ese servidor ([perfiles](1)): todos los ejemplos se conectan con él, y `certificate.ts` envía entonces el sujeto en la estructura propia de Cosmian. Para `profiles.ts`: el perfil del segundo servidor; el primero no tiene ninguno."
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "ninguno, KMIP estándar (`profiles.ts`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Para `profiles.ts`: el puerto del segundo servidor, en `KMIP_HOST`, y si habla HTTPS (entonces, en JSON)."
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Para `profiles.ts`: un perfil que se carga antes que nada, desde su fichero ([cargar un perfil](1)), y que `KMIP_PROFILE` puede nombrar después."
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
@@ -623,7 +623,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "Para `listener.ts`: la dirección en la que se escucha. `KMIP_CERT` y `KMIP_KEY` son entonces el certificado y la clave del listener, y `KMIP_CA`, la autoridad de los servidores que acepta (los tres son obligatorios)."
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -631,7 +631,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.ts`](1) tiene lo que comparten (leer esas variables, informar de un error, crear una clave, borrar un objeto); no es un ejemplo."
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
@@ -763,7 +763,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`certificateFile` and `keyFile`"
-msgstr ""
+msgstr "`certificateFile` y `keyFile`"
 
 #: docs/node/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key"
@@ -771,7 +771,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`certificatePem` and `keyPem`"
-msgstr ""
+msgstr "`certificatePem` y `keyPem`"
 
 #: docs/node/connecting.md
 msgid "The same, in memory"
@@ -779,7 +779,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
-msgstr ""
+msgstr "`pkcs12` y `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
@@ -831,11 +831,11 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "El fichero necesita la lista de **todas** las autoridades de la cadena, también la de la raíz. Un certificado revocado no conecta (`TlsError`), y tampoco uno cuya autoridad no tiene allí su lista, o la tiene caducada o firmada por otro. Entonces todos los ficheros de TLS se leen en cada conexión que se abre, así que una lista nueva no necesita reiniciar nada; una conexión ya abierta no se vuelve a comprobar. La biblioteca no descarga nunca una lista, y con `insecureSkipVerification` no se comprueba nada: [cómo mantener el fichero](1). Desde la 1.5.0."
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`checkTls` lee los ficheros y se lo da todo a OpenSSL, como al conectar, y no guarda nada. No se envía nada ni se resuelve ningún nombre, así que un programa puede decir al arrancar qué está mal en su configuración:"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
@@ -851,7 +851,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`"
-msgstr ""
+msgstr "`Encoding.JSON` o `Encoding.XML`"
 
 #: docs/node/connecting.md
 msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -1063,7 +1063,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
-msgstr ""
+msgstr "Un `TlsDetails`: lo que acordó TLS en la conexión que abrió el transporte, para `client.tlsDetails()`. Se lee cada vez que se lee este."
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
@@ -1083,11 +1083,11 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`maxMessageSize` and `maxDepth`"
-msgstr ""
+msgstr "`maxMessageSize` y `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Un transporte sobre un flujo lee los 8 primeros bytes de la respuesta, pregunta a `messageLength(header)` cuánto mide el mensaje entero, y lee el resto. Falla si lo que ha llegado no es el comienzo de un mensaje KMIP, o si el mensaje es más grande que el límite que se le da (16 MiB si no se le da ninguno). Desde la 1.4.0."
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."
@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
-msgstr ""
+msgstr "[Más que los campos: `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`string` (un `Id` solo en las formas que no son texto)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
@@ -1131,7 +1131,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`number` or `bigint`"
-msgstr ""
+msgstr "`number` o `bigint`"
 
 #: docs/node/requests.md
 msgid "A Boolean"
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.dateTime` (segundos), `Item.dateTimeExtended` (microsegundos), `Item.interval` (segundos)"
 
 #: docs/node/requests.md
 msgid "*Link*"
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "`cryptographicParameters` de Encrypt, Sign, MAC...; un atributo"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
@@ -1335,7 +1335,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
-msgstr ""
+msgstr "`register` ([claves](1))"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind` ([diagnóstico](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
@@ -1483,7 +1483,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
-msgstr ""
+msgstr "Más que los campos: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
@@ -1539,7 +1539,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.sendOperation` recibe el número de una operación de KMIP, desde la 1.5.0, y los campos de su *Request Payload* tal como los escribas: para un campo que le falta a la petición propia de esa operación. El contenido de la respuesta vuelve como un item, sin leer:"
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
@@ -1607,7 +1607,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name: ['signing', 'verifying']`; un solo nombre para las dos es un `TypeError`: en KMIP un nombre es de un solo objeto"
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
@@ -1619,11 +1619,11 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes: new Attributes().addVendorAttribute(name, value)`: el nombre de un [atributo de fabricante](1) y su valor"
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"
-msgstr ""
+msgstr "`keyWrappingSpecification` ([claves](1))"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`"
-msgstr ""
+msgstr "`TlsVersion.TLS_1_2` o `TlsVersion.TLS_1_3`"
 
 #: docs/node/settings.md
 msgid "The newest TLS offered"
@@ -2383,7 +2383,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
-msgstr ""
+msgstr "`Encoding.TTLV`, `Encoding.JSON` o `Encoding.XML`"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
@@ -2639,7 +2639,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Lo que un fabricante permite que un cliente diga de una petición aparte de su contenido ([vendors.md](1)). Un lote las rechaza: `batch.messageExtensions` se las da a una sola petición. Desde la 1.5.0."
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
@@ -2659,7 +2659,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: cuántos bytes de TTLV puede recibir el programa como máximo. Un servidor que respondería con más rechaza la petición (`ResultReason.RESPONSE_TOO_LARGE`). Nunca se toma de `Options.maxMessageSize`, que es lo que lee la biblioteca. 0 se rechaza."
 
 #: docs/node/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`."
@@ -2863,7 +2863,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
-msgstr ""
+msgstr "Un `Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
@@ -2871,7 +2871,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
-msgstr ""
+msgstr "Un `Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
@@ -3175,7 +3175,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
-msgstr ""
+msgstr "`certificateFile` y `keyFile`, o `certificatePem` y `keyPem`, o `pkcs12` y `pkcs12Password`"
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
@@ -3215,7 +3215,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
-msgstr ""
+msgstr "120 segundos, o `timeoutMs` si es más largo; ninguno si ese está desactivado"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
@@ -3371,7 +3371,7 @@ msgstr ""
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
-msgstr ""
+msgstr "`ProbeExit.DONE`, `ProbeExit.FAILED` o `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Las extensiones de la respuesta que no son críticas llegan en `messageExtensions` de la respuesta, para que las mire el programa. La biblioteca no conoce ninguna, así que una respuesta con una crítica es un error, como dice KMIP. En un lote, `Batch.messageExtensions` se las da a una sola petición. `sendRaw` y `sendOperation` las envían y dan solo el contenido de la respuesta. Desde la 1.5.0."
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
@@ -4107,7 +4107,7 @@ msgstr ""
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "`IMPORT` o `REGISTER`"
 
 #: docs/node/transfer.md
 msgid "`WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
@@ -4139,7 +4139,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
-msgstr ""
+msgstr "`await object.close()`, o `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
@@ -4223,7 +4223,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "A `string`"
-msgstr ""
+msgstr "Un `string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
