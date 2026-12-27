@@ -168,6 +168,10 @@ let config = ListenerConfig::new()
     .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
 ```
 
+Every connection makes a whole handshake: the listener keeps no TLS session
+and gives no ticket for one, so the certificate, its dates and its authority
+are looked at each time.
+
 A server that is not accepted makes `listener.accept()` return
 `transport::Error::Handshake`; the listener is still usable, and the
 example goes on to the next connection. `connection.peer_addr()` and

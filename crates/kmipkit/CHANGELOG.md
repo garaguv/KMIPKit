@@ -36,6 +36,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 - A listener over HTTPS can answer a request again when its first answer could not be written
   in the encoding (`Error::Encoding`): the second was refused.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content

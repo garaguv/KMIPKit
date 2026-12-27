@@ -1090,6 +1090,74 @@ fn what_comes_before_the_tls_can_be_read() {
     assert_eq!(connection.receive().unwrap(), Some(sent));
 }
 
+/// A client that comes back with the TLS session of its first connection is
+/// let in, by a whole handshake: its certificate is looked at each time.
+#[test]
+fn a_client_that_comes_back_makes_a_whole_handshake() {
+    use rustls::client::{Resumption, Tls12Resumption};
+    use rustls::version::{TLS12, TLS13};
+
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let listener = Arc::new(listener);
+    let presented = certificates.client.certificate.to_der().unwrap();
+    let message = notify_message(false);
+    let mut went = Vec::new();
+    for (session, version, of_tls12) in [
+        ("a ticket of TLS 1.3", &TLS13, Tls12Resumption::Disabled),
+        (
+            "a ticket of TLS 1.2",
+            &TLS12,
+            Tls12Resumption::SessionIdOrTickets,
+        ),
+        ("an id of TLS 1.2", &TLS12, Tls12Resumption::SessionIdOnly),
+    ] {
+        let mut roots = rustls::RootCertStore::empty();
+        let authority = certificates.authority.certificate.to_der().unwrap();
+        roots.add(authority.into()).unwrap();
+        let key = certificates.client.key.private_key_to_pkcs8().unwrap();
+        let key = rustls::pki_types::PrivateKeyDer::Pkcs8(key.into());
+        #[expect(deprecated, reason = "nothing here is for post-quantum algorithms")]
+        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let mut client = rustls::ClientConfig::builder_with_provider(provider)
+            .with_protocol_versions(&[version])
+            .unwrap()
+            .with_root_certificates(roots)
+            .with_client_auth_cert(vec![presented.clone().into()], key)
+            .unwrap();
+        client.resumption = Resumption::in_memory_sessions(8).tls12_resumption(of_tls12);
+        let client = Arc::new(client);
+        for time in ["first", "second"] {
+            let accepting = thread::spawn({
+                let listener = Arc::clone(&listener);
+                move || {
+                    let mut connection = listener.accept()?;
+                    let request = connection.receive()?.unwrap_or_default();
+                    connection.reply(&request)?;
+                    Ok::<_, transport::Error>(connection.peer_certificate())
+                }
+            });
+            let mut tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            let name = "localhost".try_into().unwrap();
+            let mut tls = rustls::ClientConnection::new(Arc::clone(&client), name).unwrap();
+            let mut stream = rustls::Stream::new(&mut tls, &mut tcp);
+            // A ticket comes with the answer.
+            let mut answer = vec![0; message.len()];
+            let asked = stream.write_all(&message);
+            let answered = asked.and_then(|()| stream.read_exact(&mut answer));
+            let resumed = tls.handshake_kind() == Some(rustls::HandshakeKind::Resumed);
+            let accepted = accepting.join().unwrap();
+            let accepted = accepted.map_err(|error| error.to_string());
+            let same = accepted.map(|certificate| certificate.as_ref() == Some(&presented));
+            went.push((session, time, same, answered.is_ok(), resumed));
+        }
+    }
+    let good = |(_, _, same, answered, resumed): &(_, _, Result<bool, String>, bool, bool)| {
+        *same == Ok(true) && *answered && !*resumed
+    };
+    assert!(went.iter().all(good), "{went:#?}");
+}
+
 /// A connection to a listener with `config`, from both ends.
 fn connected(
     certificates: &Certificates,

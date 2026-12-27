@@ -52,7 +52,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
-use openssl::ssl::{SslAcceptor, SslMethod, SslStream, SslVerifyMode};
+use openssl::ssl::{
+    SslAcceptor, SslMethod, SslOptions, SslSessionCacheMode, SslStream, SslVerifyMode,
+};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
@@ -423,6 +425,14 @@ impl ListenerConfig {
             builder.set_cert_store(trust_store(&self.authorities)?);
             builder.set_verify(SslVerifyMode::PEER | SslVerifyMode::FAIL_IF_NO_PEER_CERT);
         }
+        // Every connection makes a whole handshake: no session is kept and no
+        // ticket given for one. In a session that is taken up again the
+        // certificate is looked at against neither the authorities nor its
+        // dates; and OpenSSL refuses who comes with a ticket and a certificate,
+        // unless it is told what the session is for.
+        builder.set_options(SslOptions::NO_TICKET);
+        builder.set_num_tickets(0).map_err(invalid)?;
+        builder.set_session_cache_mode(SslSessionCacheMode::OFF);
         Ok(builder.build())
     }
 }
