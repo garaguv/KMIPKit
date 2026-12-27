@@ -727,7 +727,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`Encoding::Json` 또는 `Encoding::Xml`. `exchange`는 그 텍스트를 받고, 반환하는 것도 그 형식으로 읽습니다. 변환은 클라이언트의 이름과 설정에 따라 라이브러리가 합니다."
 
 #: docs/cpp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is."
@@ -1859,7 +1859,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "`Ttlv`, `Json` or `Xml`."
-msgstr ""
+msgstr "`Ttlv`, `Json` 또는 `Xml`."
 
 #: docs/cpp/settings.md
 msgid "The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one."
@@ -2219,7 +2219,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind::InvalidResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "그러면 응답마다 어떤 요청의 응답인지 밝혀야 합니다(*Unique Batch Item ID*). 여러 응답 중 하나라도 밝히지 않으면 배치를 보낼 때 `ErrorKind::InvalidResponse`가 납니다. `IdentifierCheck::Off`여도 마찬가지입니다. 이 경우에는 응답의 순서가 아무 의미도 없기 때문입니다."
 
 #: docs/cpp/batches.md
 msgid "When a server defers long-running operations (such as key generation or approval-gated requests), say with `CallOptions::asynchronous` that it may answer later (`Optional`), must (`Mandatory`) or must not (`Prohibited`):"
@@ -2703,7 +2703,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "`Item` with the tag `Tag::AttributeValue`"
-msgstr ""
+msgstr "태그가 `Tag::AttributeValue`인 `Item`"
 
 #: docs/cpp/vendors.md
 msgid "A `VendorAttributeName` views its texts: they have to live as long as it does. For a server that was given another vendor, write the pair: `{\"other\", cosmian::Attribute::Tag.attribute_name}`."
@@ -2727,7 +2727,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "The extensions of the answer that are not critical come in `info.message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 살펴볼 수 있도록 응답의 `info.message_extensions`에 들어옵니다. 라이브러리는 어떤 확장도 알지 못하므로, 필수 확장이 있는 응답은 KMIP의 규정대로 오류입니다. 배치에서는 `Batch::message_extensions`로 요청 하나에 지정합니다. `send_raw`와 `send_operation`은 확장을 보내지만 응답의 페이로드만 돌려줍니다. 1.5.0부터."
 
 #: docs/cpp/vendors.md
 msgid "Runtime vendor lookup"
@@ -2975,7 +2975,7 @@ msgstr ""
 
 #: docs/cpp/byok.md
 msgid "`Byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`Byok::wrap`은 KMS에 있는 키의 식별자와 클라우드가 준 공개 키(PEM 또는 DER)를 받고, 클라우드가 가져올 파일의 바이트를 돌려줍니다:"
 
 #: docs/cpp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version, as the fifth argument: `Byok::wrap(client, key, Cloud::Azure, wrapping_key, kek_id)`"
@@ -3051,7 +3051,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `Pool::get` gives them ([threads and pools](1))."
-msgstr ""
+msgstr "봉투 하나를 여러 스레드가 동시에 사용하며, 클라이언트는 스레드마다 따로 씁니다. 클라이언트는 `Pool::get`이 제공합니다([스레드와 풀](1))."
 
 #: docs/cpp/envelope.md
 msgid "Seal the value before it is bound to the statement and open it after it is read, with the table and the column in the context, so that a value copied to another column does not open there. The sealed bytes go to a binary column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
@@ -3075,7 +3075,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**데이터 키를 재사용하거나 캐시하는 동안에는 폐기된 KMS 키도 계속 동작합니다.** 지정한 시간이 지날 때까지 그렇습니다. `envelope.clear_data_keys()`(1.3.0부터)는 보관하던 데이터 키를 지워서, 다음 호출이 KMS에 묻게 합니다. 설정과 달리 실행 중인 호출을 기다리지 않습니다. 이 설정들의 다른 대가와 숫자를 고르는 방법은 [envelope.md](1)에 있습니다."
 
 #: docs/cpp/envelope.md
 msgid "`seal_stream` and `open_stream` read a `std::istream` to its end and write a `std::ostream`, a segment at a time. What a stream throws, or a stream that fails, the call throws. A stream can use neither the client of the call nor the settings of the envelope: a `LibraryError` of kind `InvalidArgument` (up to 1.3.0, a setting waited for the call for ever). So it is in a trace or a request hook of that client."

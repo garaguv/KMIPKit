@@ -795,7 +795,7 @@ msgstr ""
 
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "이 파일에는 루트를 포함해 체인에 있는 **모든** 인증 기관의 목록이 있어야 합니다. 폐기된 인증서로는 연결되지 않습니다(`ErrorKind::Tls`). 인증 기관의 목록이 파일에 없거나, 목록이 기한이 지났거나, 다른 곳이 서명한 목록이어도 연결되지 않습니다. 이때 TLS 파일은 연결을 열 때마다 모두 다시 읽으므로, 새 목록을 적용할 때 다시 시작할 필요가 없습니다. 이미 열려 있는 연결은 다시 확인하지 않습니다. 라이브러리가 목록을 내려받는 일은 절대 없으며, `insecure_skip_verification`을 사용하면 아무것도 확인하지 않습니다: [파일을 관리하는 방법](1). 1.5.0부터."
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1051,7 +1051,7 @@ msgstr ""
 
 #: docs/rust/requests.md
 msgid "`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`Client::send_operation`은 1.5.0부터 KMIP 작업의 번호와, 직접 작성한 *Request Payload*의 필드를 받습니다. 그 작업의 요청에 없는 필드가 필요할 때 사용합니다. 응답의 페이로드는 읽지 않은 항목으로 돌아옵니다:"
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
@@ -1455,7 +1455,7 @@ msgstr ""
 
 #: docs/rust/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `SigningKey` says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "패딩만이 아니라 마스크와 그 해시, 솔트도 지정하세요. 지정하지 않은 것에는 KMIP의 다른 값이 적용되며, 대부분의 프로그램은 그 서명을 검증하지 못합니다. `SigningKey`는 이것들을 알아서 지정합니다([플랫폼의 키](1))."
 
 #: docs/rust/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `Invalid`. Check it. The private key needs `CryptographicUsageMask::SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with `get` and used locally."
@@ -2287,7 +2287,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "그러면 응답마다 어떤 요청의 응답인지 밝혀야 합니다(*Unique Batch Item ID*). 여러 응답 중 하나라도 밝히지 않으면 배치를 보낼 때 `Error::UnexpectedResponse`가 납니다. `IdentifierCheck::Off`여도 마찬가지입니다. 이 경우에는 응답의 순서가 아무 의미도 없기 때문입니다."
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "TLS를 그대로 전달하는 로드 밸런서는 TLS 핸드셰이크 전에 보내는 헤더로 누가 연결했는지 알려 줄 수 있습니다(PROXY 프로토콜). 라이브러리는 이 헤더를 읽지 않습니다. 1.5.0부터 `incoming.read_exact`가 연결의 다음 바이트를 프로그램에 돌려줍니다. 요청한 만큼만 읽고 그 뒤는 읽지 않습니다."
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
@@ -2815,7 +2815,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
-msgstr ""
+msgstr "`Done`으로 끝나지 않은 이유."
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
@@ -2835,7 +2835,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
-msgstr ""
+msgstr "객체가 있는지 알 수 없을 때 `Lost`: `names`와 `why`."
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
@@ -2967,7 +2967,7 @@ msgstr ""
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 살펴볼 수 있도록 응답의 `message_extensions`에 들어옵니다. 라이브러리는 어떤 확장도 알지 못하므로, 필수 확장이 있는 응답은 KMIP의 규정대로 오류입니다. 배치에서는 `Batch::message_extensions`로 요청 하나에 지정합니다. `send_raw`와 `send_operation`은 확장을 보내지만 응답의 페이로드만 돌려줍니다. 1.5.0부터."
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
@@ -3191,7 +3191,7 @@ msgstr ""
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`byok::wrap`은 KMS에 있는 키의 식별자와 클라우드가 준 공개 키(PEM 또는 DER)를 받고, 클라우드가 가져올 파일의 바이트를 돌려줍니다:"
 
 #: docs/rust/byok.md
 msgid "Cloud"

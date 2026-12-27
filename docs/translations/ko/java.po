@@ -915,11 +915,11 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ErrorKind.CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "이름은 OpenSSL의 이름이며, 콜론으로 구분하고 앞에 있는 것을 먼저 선호합니다(`mldsa87`에는 OpenSSL 3.5 이상이 필요합니다). OpenSSL에 없는 이름이 있으면 연결할 때 `ErrorKind.CONFIGURATION`가 나고, 메시지에 그 이름이 있습니다. 인증서의 키가 다른 종류인 서버는 거부합니다. TLS는 이 목록을 인증서의 서명에도 적용된다고 알리므로, 체인 전체의 알고리즘을 나열하세요. TLS 정보에는 어떤 알고리즘이 사용되었는지 나오지 않습니다. 1.5.0부터."
 
 #: docs/java/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "이 파일에는 루트를 포함해 체인에 있는 **모든** 인증 기관의 목록이 있어야 합니다. 폐기된 인증서로는 연결되지 않습니다(`ErrorKind.TLS`). 인증 기관의 목록이 파일에 없거나, 목록이 기한이 지났거나, 다른 곳이 서명한 목록이어도 연결되지 않습니다. 이때 TLS 파일은 연결을 열 때마다 모두 다시 읽으므로, 새 목록을 적용할 때 다시 시작할 필요가 없습니다. 이미 열려 있는 연결은 다시 확인하지 않습니다. 라이브러리가 목록을 내려받는 일은 절대 없으며, `insecureSkipVerification`을 사용하면 아무것도 확인하지 않습니다: [파일을 관리하는 방법](1). 1.5.0부터."
 
 #: docs/java/connecting.md
 msgid "`ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1087,7 +1087,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`JSON` 또는 `XML`. `exchange`는 그 텍스트를 받고, 반환하는 것도 그 형식으로 읽습니다. 변환은 클라이언트의 이름과 설정에 따라 라이브러리가 합니다."
 
 #: docs/java/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked each time that is."
@@ -1455,7 +1455,7 @@ msgstr ""
 
 #: docs/java/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**`KeyBlock`의 키는 셋 중 하나입니다.** `keyMaterial`은 대부분의 형식에서 쓰는 바이트입니다. `keyMaterialStructure`는 `TransparentRsaPrivateKey`를 비롯한 transparent 형식(그리고 `SeedPrivateKey`)이 만들고 읽는 항목입니다. `wrappedKeyValue`는 `keyWrappingData`와 함께 사용합니다."
 
 #: docs/java/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.credential` or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -2063,7 +2063,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "The `ErrorKind`."
-msgstr ""
+msgstr "`ErrorKind` 값."
 
 #: docs/java/errors.md
 msgid "`Origin.SERVER` or `Origin.LIBRARY` ([above](1))."
@@ -2963,7 +2963,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
-msgstr ""
+msgstr "`TTLV`, `JSON` 또는 `XML`."
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "그러면 응답마다 어떤 요청의 응답인지 밝혀야 합니다(*Unique Batch Item ID*). 여러 응답 중 하나라도 밝히지 않으면 배치를 보낼 때 `ErrorKind.INVALID_RESPONSE`가 납니다. `IdentifierCheck.OFF`여도 마찬가지입니다. 이 경우에는 응답의 순서가 아무 의미도 없기 때문입니다."
 
 #: docs/java/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with a [`Call`](1), or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a [shortcut](2):"
@@ -3767,7 +3767,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "`setTrace`가 반환되기 전에 보낸 요청은 응답을 받을 때까지 이전 트레이스를 계속 호출할 수 있습니다. 그다음 이전 트레이스를 놓아줍니다. 이전 요청 훅도 마찬가지입니다. 변경 때문에 훅의 판단을 받지 않고 전송되는 요청은 없습니다."
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: `exchange` starts sending the message and returns the `CompletionStage` of the answer."
@@ -4271,7 +4271,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "응답의 확장 중 필수(critical)가 아닌 것은 프로그램이 살펴볼 수 있도록 응답의 `messageExtensions()`에 들어옵니다. 라이브러리는 어떤 확장도 알지 못하므로, 필수 확장이 있는 응답은 KMIP의 규정대로 오류입니다. 배치에서는 `Batch.messageExtensions`로 요청 하나에 지정합니다. `sendRaw`와 `sendOperation`은 확장을 보내지만 응답의 페이로드만 돌려줍니다. 1.5.0부터."
 
 #: docs/java/vendors.md
 msgid "Those of [vendors.md](1). In Java, also: the constants of a vendor are plain `int`s, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/java/jwt.md
 msgid "From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "`sign`에서 발생: 서명이 공개 키와 맞지 않습니다. 개인 키가 다른 쌍의 것이거나, 서버가 다른 방식으로 서명합니다"
 
 #: docs/java/jwt.md
 msgid "[`JwtExample.java`](1) signs with Nimbus, verifies with it and changes the key. It needs `com.nimbusds:nimbus-jose-jwt` on the class path; how to run it is in the [README of the examples](2)."
@@ -4639,7 +4639,7 @@ msgstr ""
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`Byok.wrap`은 KMS에 있는 키의 식별자와 클라우드가 준 공개 키(PEM 또는 DER)를 받고, 클라우드가 가져올 파일의 바이트를 돌려줍니다:"
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
@@ -4759,7 +4759,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**데이터 키를 재사용하거나 캐시하는 동안에는 폐기된 KMS 키도 계속 동작합니다.** 지정한 시간이 지날 때까지 그렇습니다. `envelope.clearDataKeys()`(1.3.0부터)는 보관하던 데이터 키를 지워서, 다음 호출이 KMS에 묻게 합니다. 설정과 달리 실행 중인 호출을 기다리지 않습니다. 이 설정들의 다른 대가와 숫자를 고르는 방법은 [envelope.md](1)에 있습니다."
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
@@ -4775,7 +4775,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`rewrap`은 같은 봉인된 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `rewrapFile`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -5003,7 +5003,7 @@ msgstr ""
 
 #: docs/java/spring-boot.md
 msgid "`enforce`, `warn` or `off`."
-msgstr ""
+msgstr "`enforce`, `warn` 또는 `off`."
 
 #: docs/java/spring-boot.md
 msgid "`true`: [metrics and spans](1) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on."
