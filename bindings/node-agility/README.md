@@ -8,9 +8,9 @@ listed, and policies kept up to date from a folder, a KMS or a
 
 ```ts
 import { Client } from 'kmipkit';
-import { Guard, Policy } from 'kmipkit-agility';
+import { Guard, Mode, Policy } from 'kmipkit-agility';
 
-const guard = new Guard(Policy.fromFile('payments.yaml'));
+const guard = new Guard(Policy.fromFile('payments.yaml'), Mode.ENFORCE);
 const client = await Client.connect({ host: 'kms.example.com', requestHook: guard.hook });
 const key = await guard.createKey(client, 'payments-dek', 'orders-2026');
 ```

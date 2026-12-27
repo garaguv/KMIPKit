@@ -62,7 +62,8 @@ public sealed class ClientTest
     public void ConnectsHttpsKmip30AcrossAllEncodings(Encoding encoding)
     {
         var server = TestServer.Get();
-        using var client = Client.Connect(server.HttpsOptions(encoding));
+        using var client = Client.Connect(
+            server.HttpsOptions(encoding).WithHttps(false).WithHttpsPath("/kmip")); // The path turns it on.
         Assert.Equal(KmipVersion.V3_0, client.Version);
 
         var query = client.Query(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));

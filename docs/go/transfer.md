@@ -9,8 +9,8 @@ the file of the journal and the options, and gives a report:
 ```go
 func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 	options := &kmipkit.TransferOptions{
-		WrappingKeyInSource: "kek-in-old",
-		WrappingKeyInTarget: "kek-in-new",
+		WrappingKeyInSource: kmipkit.TextID("kek-in-old"),
+		WrappingKeyInTarget: kmipkit.TextID("kek-in-new"),
 		DryRun:              true, // A rehearsal: it writes nothing.
 	}
 	rehearsal, err := kmipkit.Transfer(oldKMS, newKMS, "old-kms", "old-kms.journal", options)
@@ -41,7 +41,7 @@ func moveKeys(oldKMS, newKMS *kmipkit.Client) error {
 | `DryRun` | `false` | A rehearsal: nothing is written in either server, nor in the journal |
 | `Only` | `nil`: all the client can see | Only these objects, by their identifier in the source. An empty list that is not `nil` moves none, but a slice nothing was appended to is `nil` |
 | `OnlyThese` | `false` | `Only` is the whole list, even if it is empty: `nil` moves none. Set it whenever the list is found or filtered. From 1.4.0 on |
-| `WrappingKeyInSource`, `WrappingKeyInTarget` | `""` | The AES key, in both servers, that wraps the others on the way |
+| `WrappingKeyInSource`, `WrappingKeyInTarget` | `ID{}` | The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not "no key" |
 | `AllowClearMaterial` | `false` | Secret material may pass through the memory of this process in clear |
 | `RegisterOnly` | `false` | *Register* also where the target has *Import* |
 | `CheckUse` | `false` | Uses each key: the target encrypts or signs, the key of the source decrypts or verifies |

@@ -166,7 +166,7 @@ internal static class Common
     }
 
     /// <summary>Removes an object from the server whatever state it is in.</summary>
-    internal static void Retire(Client client, string identifier)
+    internal static void Retire(Client client, Id identifier)
     {
         try
         {

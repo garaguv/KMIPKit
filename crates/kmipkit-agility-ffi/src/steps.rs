@@ -19,7 +19,7 @@ use kmipkit::{Secret, Version};
 use kmipkit_agility::{
     Asked, Encrypted, InventoryOptions, KeyError, KeySignature, Next, ReencryptOptions,
     RenewOptions, RotateOptions, RotationProblemKind, SendAnswer, SignWith, SignatureCheck, Step,
-    Steps, StepsError, VerifyOptions,
+    Steps, StepsError, VerifyOptions, identifier_kind,
 };
 use zeroize::Zeroizing;
 
@@ -217,8 +217,8 @@ pub struct kmip_agility_owner {
     signatures: Vec<kmip_agility_signature>,
     texts: Vec<CString>,
     bytes: Vec<Vec<u8>>,
-    /// Of a request: whether its identifier is a *Reference* of KMIP 3.0.
-    reference: bool,
+    /// What the `unique_identifier` and the `public_key` of the step are.
+    kinds: [u32; 2],
 }
 
 impl kmip_agility_owner {
@@ -301,7 +301,7 @@ impl kmip_agility_step {
         self.unique_identifier = owned(request.unique_identifier);
         if request.reference {
             let owner = kmip_agility_owner {
-                reference: true,
+                kinds: [1, 0],
                 ..Default::default()
             };
             self.owner = Box::into_raw(Box::new(owner));
@@ -386,18 +386,19 @@ impl Answer {
 /// What an error says besides its text.
 #[derive(Default)]
 pub(crate) struct Found {
-    named: Option<CString>,
-    replaced: Vec<CString>,
-    waiting: Vec<CString>,
+    named: Option<(CString, u32)>,
+    replaced: Vec<(CString, u32)>,
+    waiting: Vec<(CString, u32)>,
     checks: Option<[(u32, CString); 2]>,
 }
 
 impl Found {
     fn of(error: KeyError) -> Result<Option<Box<Found>>, Failure> {
-        let texts = |ids: Vec<Identifier>| ids.iter().map(identifier).collect::<Result<_, _>>();
+        let told = |id: &Identifier| Ok::<_, Failure>((identifier(id)?, identifier_kind(id)));
+        let texts = |ids: Vec<Identifier>| ids.iter().map(told).collect::<Result<_, _>>();
         let found = match error {
             KeyError::Unfinished(unfinished) => Found {
-                named: unfinished.named.as_ref().map(identifier).transpose()?,
+                named: unfinished.named.as_ref().map(told).transpose()?,
                 replaced: texts(unfinished.replaced)?,
                 waiting: texts(unfinished.waiting)?,
                 checks: None,
@@ -480,7 +481,7 @@ pub unsafe extern "C" fn kmip_agility_error_named(
     error: *const kmip_agility_error,
 ) -> *const c_char {
     // SAFETY: the caller's contract, passed on.
-    unsafe { found(error, ptr::null(), |it| Some(it.named.as_ref()?.as_ptr())) }
+    unsafe { found(error, ptr::null(), |it| Some(it.named.as_ref()?.0.as_ptr())) }
 }
 
 /// Of an unfinished migration, the keys the new ones replace.
@@ -492,7 +493,7 @@ pub unsafe extern "C" fn kmip_agility_error_replaced(
     // SAFETY: the caller's contract, passed on.
     unsafe {
         found(error, ptr::null(), |it| {
-            Some(it.replaced.get(index)?.as_ptr())
+            Some(it.replaced.get(index)?.0.as_ptr())
         })
     }
 }
@@ -506,9 +507,36 @@ pub unsafe extern "C" fn kmip_agility_error_waiting(
     // SAFETY: the caller's contract, passed on.
     unsafe {
         found(error, ptr::null(), |it| {
-            Some(it.waiting.get(index)?.as_ptr())
+            Some(it.waiting.get(index)?.0.as_ptr())
         })
     }
+}
+
+/// What [`kmip_agility_error_named`] gives is (`KMIP_ID_*`).
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_named_kind(error: *const kmip_agility_error) -> u32 {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, 0, |it| Some(it.named.as_ref()?.1)) }
+}
+
+/// What [`kmip_agility_error_replaced`] gives at `index` is.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_replaced_kind(
+    error: *const kmip_agility_error,
+    index: usize,
+) -> u32 {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, 0, |it| Some(it.replaced.get(index)?.1)) }
+}
+
+/// What [`kmip_agility_error_waiting`] gives at `index` is.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_error_waiting_kind(
+    error: *const kmip_agility_error,
+    index: usize,
+) -> u32 {
+    // SAFETY: the caller's contract, passed on.
+    unsafe { found(error, 0, |it| Some(it.waiting.get(index)?.1)) }
 }
 
 /// Of two signatures that were not verified, what each is.
@@ -962,12 +990,16 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                 }
             }
             Next::Done(done) => {
+                let mut owner = kmip_agility_owner::default();
+                if let Some(key) = &done.key {
+                    let public = key.public_key.as_ref().map_or(0, identifier_kind);
+                    owner.kinds = [identifier_kind(&key.unique_identifier), public];
+                }
                 let key = done.key.map(|key| {
                     let public_key = key.public_key.as_ref().map(identifier).transpose()?;
                     Ok::<_, Failure>((identifier(&key.unique_identifier)?, public_key))
                 });
                 let key = key.transpose()?;
-                let mut owner = kmip_agility_owner::default();
                 if let Some(encrypted) = done.encrypted {
                     let parameters = encrypted.cryptographic_parameters;
                     let (identifier_kind, size) = kind_of::<kmip_agility_encrypted>(
@@ -1015,7 +1047,7 @@ pub unsafe extern "C" fn kmip_agility_steps_next(
                     step.unique_identifier = unique_identifier.into_raw();
                     step.public_key = public_key.map_or(ptr::null_mut(), CString::into_raw);
                 }
-                if owner.texts.is_empty() {
+                if owner.texts.is_empty() && owner.kinds == [0, 0] {
                     return Ok(()); // of a task that gives none of these
                 }
                 let owner = Box::into_raw(Box::new(owner));
@@ -1074,16 +1106,26 @@ pub unsafe extern "C" fn kmip_agility_step_free(step: *mut kmip_agility_step) {
     })
 }
 
-/// What the `unique_identifier` of a request is: `KMIP_ID_REFERENCE` or
-/// `KMIP_ID_TEXT`. A function and not a field: the structure of a program that
-/// was built before would have no room for it.
+/// What the `unique_identifier` of a step is (`KMIP_ID_*`). A function and not
+/// a field: the structure of a program that was built before would have no room
+/// for it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_step_identifier_kind(step: *const kmip_agility_step) -> u32 {
-    guard_value(0, || {
-        // SAFETY: null or a step of this library, whose owner is null or its.
-        let owner = unsafe { step.as_ref().and_then(|step| step.owner.as_ref()) };
-        owner.map_or(0, |owner| u32::from(owner.reference))
-    })
+    // SAFETY: the caller's contract, passed on.
+    guard_value(0, || unsafe { kind_in(step, 0) })
+}
+
+/// What the `public_key` of a step is, in the same way.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_step_public_key_kind(step: *const kmip_agility_step) -> u32 {
+    // SAFETY: the caller's contract, passed on.
+    guard_value(0, || unsafe { kind_in(step, 1) })
+}
+
+unsafe fn kind_in(step: *const kmip_agility_step, which: usize) -> u32 {
+    // SAFETY: null or a step of this library, whose owner is null or its.
+    let owner = unsafe { step.as_ref().and_then(|step| step.owner.as_ref()) };
+    owner.map_or(0, |owner| owner.kinds[which])
 }
 
 /// Frees a task under way, ended or not. Null is accepted.

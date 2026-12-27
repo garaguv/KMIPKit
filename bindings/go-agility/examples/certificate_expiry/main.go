@@ -38,7 +38,7 @@ func expiring(ctx context.Context, client *kmipkit.Client) error {
 	return nil
 }
 
-func renew(ctx context.Context, client *kmipkit.Client, id string) error {
+func renew(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
 	// [renew]
 	// Of a new key: the PublicKey or the CertificateRequest of its options.
 	renewed, err := agility.RenewCertificate(ctx, client, id, nil)
@@ -61,7 +61,7 @@ func main() {
 	common.Exit(err)
 	defer client.Close()
 	if len(os.Args) > 1 {
-		err = renew(ctx, client, os.Args[1])
+		err = renew(ctx, client, kmipkit.TextID(os.Args[1]))
 	} else {
 		err = expiring(ctx, client)
 	}

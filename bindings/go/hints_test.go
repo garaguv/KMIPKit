@@ -67,16 +67,14 @@ func TestPoolTimeoutHintSaysGoNames(t *testing.T) {
 	expect(t, !strings.Contains(failure.Hint, "kmip_"), "no C name left: "+failure.Hint)
 }
 
-// A path for HTTPS is only used with HTTPS: without it the client speaks
-// TTLV over TLS.
+// A path for HTTPS turns HTTPS on.
 func TestHTTPSPathWithoutHTTPS(t *testing.T) {
 	s := needServer(t)
 	options := s.options()
-	options.HTTPS = false
-	options.HTTPSPath = "/kmip"
+	options.Port, options.HTTPS, options.HTTPSPath = s.httpsPort, false, "/kmip"
 	client := s.connect(t, options)
 	if _, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{}); err != nil {
-		t.Fatalf("TTLV over TLS with an HTTPS path set: %v", err)
+		t.Fatalf("HTTPS with only its path: %v", err)
 	}
 }
 

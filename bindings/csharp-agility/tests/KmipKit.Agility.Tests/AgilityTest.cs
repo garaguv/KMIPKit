@@ -273,7 +273,7 @@ public sealed class AgilityTest
     }
 
     /// <summary>Whether the object <paramref name="id"/> has the mark of the policies.</summary>
-    private static bool Marked(Client client, string id)
+    private static bool Marked(Client client, Id id)
     {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes? attributes = client.Send(
@@ -877,11 +877,31 @@ public sealed class AgilityTest
             {
                 said.Enqueue(store.Refresh().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => store.OnChange(null)).Status);
-                said.Enqueue(Assert.Throws<InvalidOperationException>(store.Dispose).Message);
+                store.Dispose();
+                said.Enqueue(Assert.Throws<ObjectDisposedException>(() => store.Refresh()).Message);
             });
             store.Guard(Mode.Enforce).Dispose();
         }
-        Assert.Equal([0, AgilityStatus.InvalidArgument, "the store cannot be closed by its own listener"], said);
+        Assert.Equal([0, AgilityStatus.InvalidArgument, "the Store is closed"], said);
+    }
+
+    /// <summary>On the thread of the store too, where no call of the program is under way.</summary>
+    [Fact]
+    public void AStoreIsClosedByItsOwnListener()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("payments.yaml"), Yaml);
+        using var closed = new ManualResetEventSlim();
+        var store = new Store(Source.Folder(folder.Path), new StoreOptions { Every = TimeSpan.FromMilliseconds(20) });
+        using Guard guard = store.Guard(Mode.Enforce);
+        store.OnChange(change =>
+        {
+            store.Dispose();
+            closed.Set();
+        });
+        File.WriteAllText(folder.At("payments.yaml"), Yaml + "# changed\n");
+        Assert.True(closed.Wait(10_000));
+        Assert.Single(guard.Policies());
     }
 
     /// <summary>Another thread that changes the listener, or disposes the guard, while it runs: neither waits for ever.</summary>
@@ -976,15 +996,15 @@ public sealed class AgilityTest
         inside.Wait(10_000);
     }
 
-    /// <summary>A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text.</summary>
+    /// <summary>A name, as KMIP 3.0 has, will lead to another key: data is not kept with it.</summary>
     [Fact]
-    public void ANameOrAReferenceIsNotAnIdentifier()
+    public void DataIsKeptWithAnIdentifierOrAReference()
     {
-        Assert.Equal("k", Guard.Assigned(Id.Of("k")));
-        foreach (Id? id in new[] { null, Id.Of(""), Id.Name("k"), Id.Reference("k"), Id.Placeholder(), Id.Index(0) })
+        static Encrypted Kept(Id? id) => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null));
+        Assert.All([Id.Of("k"), Id.Reference("k")], id => Assert.Equal(id, Kept(id).Id));
+        foreach (Id? id in new[] { null, Id.Of(""), Id.Reference(""), Id.Name("k"), Id.Placeholder(), Id.Index(0) })
         {
-            Assert.Null(Guard.Assigned(id));
-            Assert.Throws<ArgumentException>(() => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null)));
+            Assert.Throws<ArgumentException>(() => Kept(id));
         }
     }
 

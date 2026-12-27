@@ -131,7 +131,7 @@ What is sent again and what is not:
 |---|---|---|
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | `.connection`. The other is `KMIP_CONNECTION_PER_REQUEST`. |
 | `https` | `false`: straight over TLS | `.https` |
-| `https_path` | `/kmip` | `.https_path`. Ignored without `https`. |
+| `https_path` | `/kmip` | `.https_path`. It turns `https` on by itself. |
 | `encoding` | `KMIP_ENCODING_TTLV` | `.encoding`. The others are `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML`. |
 | The size of a pool | No pool | The second argument of `kmip_pool_new` and `kmip_async_pool_new` ([pools](pools.md)). |
 
@@ -468,7 +468,7 @@ Given to `kmip_listener_bind`
 | `ca_file`, `ca_pem` | none: required, unless `insecure_accept_anyone` |
 | `insecure_accept_anyone` | `false` |
 | `encoding` | `KMIP_ENCODING_TTLV` |
-| `https`, `https_path` | `false`; `/kmip` |
+| `https`, `https_path` | `false`; `/kmip`. A path turns `https` on by itself |
 | `timeout_ms` | 30 seconds |
 | `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |

@@ -55,6 +55,9 @@ std::exception_ptr cancelled_error();
 // ---- C -> C++ value conversions ----
 
 inline Id get_id(kmip_id c) {
+    if (c.kind == KMIP_ID_TEXT && c.text != nullptr) {
+        return Id::of(c.text);
+    }
     Id out{};
     out.kind = static_cast<IdKind>(c.kind);
     out.number = c.number;

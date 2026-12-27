@@ -546,9 +546,9 @@ fn a_store_read_without_listening_is_served_too() {
 }
 
 #[test]
-fn a_dropped_store_closes_its_connection() {
+fn a_closed_store_closes_its_connection() {
     let certificates = Certificates::new();
-    let folder = folder("dropped");
+    let folder = folder("closed-store");
     write(&folder, "payments", &policy("payments", "DES", "AES"));
     let server = server(&certificates, &folder);
     let store = store(&certificates, &server).build();
@@ -560,7 +560,7 @@ fn a_dropped_store_closes_its_connection() {
             .find(|client| client.listening)
             .map(|client| client.number)
     });
-    drop(store);
+    store.close();
     eventually("the connection ends", || {
         server
             .clients()

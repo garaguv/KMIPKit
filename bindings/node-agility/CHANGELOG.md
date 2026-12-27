@@ -8,6 +8,28 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an identifier of a result is an `Id.reference`, and not a `string`, if a server
+  of KMIP 3.0 names its keys with a *Reference*: in `Created`, `Rotated`, `InventoryKey`,
+  `InventoryCertificate`, `Unfinished`, and what `guard.key` gives. Before, such a server
+  made `createKey` fail with the key made, and the other results did not say that it was
+  one. With any other server they are a `string`, as before. The type is `Identifier`: the
+  requests and `renewCertificate` take it, and in TypeScript `String(identifier)` is needed
+  where a `string` is.
+- `encryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `reference`: it refused it.
+- Breaking: `new Guard(policy, mode)` and `store.guard(mode)` ask for the mode, as in
+  the other languages: whether a policy is enforced or only reported is said where it
+  is put in force. Before, they enforced without it: write `Mode.ENFORCE`.
+- Breaking: `CentralServer.status` gives the JSON of the `status.json` as a text, and
+  `CentralStatus.of(json)`, which is new, reads it and the text of a `status.json`, as
+  in Java, C# and C++: `policies`, `clients`, `problems` and `hasTrouble`. Each
+  `serial` is a `bigint` with all its digits. Before, it gave an object:
+  `(await central.status()).policies` is now
+  `CentralStatus.of(await central.status()).policies`.
+- Breaking: `statusHasTrouble` is gone: write `CentralStatus.of(json).hasTrouble`.
+
 ### Added
 
 - Every task takes an `AsyncPool` where it took a `Client`, and keeps no thread while it waits:

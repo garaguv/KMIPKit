@@ -91,10 +91,12 @@ type Finding struct {
 }
 
 // Created is the key CreateKey or Rotate made: its Unique Identifier (of a pair, the
-// private key's) and, of a pair, the public key's.
+// private key's) and, of a pair, the public key's; otherwise that is the zero
+// ID. Each is as the server wrote it: a kmipkit.ReferenceID if as a Reference
+// of KMIP 3.0.
 type Created struct {
-	UniqueIdentifier string
-	PublicKey        string
+	UniqueIdentifier kmipkit.ID
+	PublicKey        kmipkit.ID
 }
 
 // KeyRequest is the request CreateKey sends: Create (a key) or CreateKeyPair
@@ -457,14 +459,14 @@ func (g *Guard) createKeyWith(ctx context.Context, client sender, recipe, name s
 	return Created{UniqueIdentifier: private, PublicKey: public}, nil
 }
 
-// made is the text of the identifier of a key made; one that is not a text
-// (a reference, a name, what only a request has), or is empty, is an error.
-func made(id kmipkit.ID) (string, error) {
-	if id.Kind != kmipkit.IDText || id.Text == "" {
-		return "", &Error{Kind: StatusInternal, Message: fmt.Sprintf(
+// made is the identifier of a key made, as the server wrote it; one that is no
+// text (what only a request has) is an error.
+func made(id kmipkit.ID) (kmipkit.ID, error) {
+	if id.Text == "" {
+		return kmipkit.ID{}, &Error{Kind: StatusInternal, Message: fmt.Sprintf(
 			"kmipkit-agility: the server named the key it made with %v, which is no identifier", id)}
 	}
-	return id.Text, nil
+	return id, nil
 }
 
 // Close frees it, once the calls in progress on it end; its listener is

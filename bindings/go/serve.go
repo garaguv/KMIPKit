@@ -284,7 +284,8 @@ type ListenerOptions struct {
 	Encoding Encoding
 	// HTTPS expects the messages in HTTPS POST requests.
 	HTTPS bool
-	// HTTPSPath is the path of those requests. "": /kmip.
+	// HTTPSPath is the path of those requests: it turns HTTPS on by itself.
+	// "": /kmip.
 	HTTPSPath string
 	// Timeout is how long to wait for a server to speak. 0: the default;
 	// negative: for ever.

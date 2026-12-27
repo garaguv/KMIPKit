@@ -93,7 +93,7 @@ core's ([where](install.md#runtime-library-path)).
 | `Mode` | `Off`, `Warn` (only report), `Enforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding` | What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. |
+| `Created`, `KeyRequest` | The key `create_key` made; the request it sends, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id::reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text` is its text. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `certificates`, `renew_certificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `StoreOptions`, `Change`, `Stored` | Policies kept outside the program, kept up to date. |
@@ -158,7 +158,7 @@ static int example(Client& client, const agility::Guard& guard) {
     // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt and decrypt. The
     //    program names no algorithm.
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the recipe payments-dek says\n";
     int outcome = 1;
     try {
@@ -166,7 +166,7 @@ static int example(Client& client, const agility::Guard& guard) {
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::DES, 64));
         std::cerr << "the policy did not refuse a DES key\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
     } catch (const RefusedError& refused) {
         std::cout << "refused, as the policy says: " << refused.what() << '\n';
         outcome = 0;
@@ -236,7 +236,7 @@ client.activate(mine.front()).send();
 
 // The key in use, by its name. What is kept is the identifier of the key with the data, not
 // the name: the name will lead to another key.
-const std::string key = guard.key(client, name);
+const Id key = guard.key(client, name);
 const Secret order("order 1: 3 pens");
 CryptographicParameters gcm{};
 gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
@@ -256,7 +256,7 @@ if (due) {
 
 // New material now, whatever its age.
 const auto rotated = guard.rotate(client, "orders-dek", name);
-const std::string& made = rotated.created.unique_identifier;
+const Id& made = rotated.created.unique_identifier;
 mine.push_back(made);
 std::cout << "rotated: the new key is " << shown(rotated.state) << ", the old one "
           << shown(rotated.replaced_state) << '\n';
@@ -343,15 +343,16 @@ The hook of the pool sees each request.
 ```cpp
 std::future<agility::Rotated> rotation = guard.rotate_async(pool, "orders-dek", "orders");
 // The program does something else, and asks for the result when it needs it.
-std::cout << "the new key is " << rotation.get().created.unique_identifier << "\n";
+std::cout << "the new key is " << rotation.get().created.unique_identifier.text << "\n";
 ```
 
-A stop is looked at before each request, and the one under way is waited for:
-the future then throws a `CancelledError` (a `TimeoutError`). If the server had
-already made the new key, or the new certificate, it does not throw, and gives
-it, with what was left to do in its `problems`. If it is that request that fails
-in a task that makes one, the future throws its error: the server may have made
-it. `policy.check_async`, whose one request makes nothing, does not wait for it.
+Once it is asked to stop, a task sends nothing more, and its future throws a
+`CancelledError` (a `TimeoutError`). What only reads, encrypts, signs or verifies
+does not wait for the request under way. `create_key_async`, `rotate_async`,
+`rotate_if_due_async`, `migrate_async` and `renew_certificate_async` wait for it: if
+the server had already made the new key, or the new certificate, the future does
+not throw, and gives it, with what was left to do in its `problems`. If it is that
+request that fails, the future throws its error: the server may have made it.
 
 ## Certificates that expire, and their renewal
 
@@ -391,7 +392,7 @@ void expiring(Client& client) {
         std::cout << "the server did not give every certificate it says it has\n";
     }
     for (const auto& one : found.certificates) {
-        const std::string id = examples::escaped(one.unique_identifier);
+        const std::string id = examples::escaped(one.unique_identifier.text);
         if (!one.expiring) {
             // Not a no: somebody has to look at it.
             std::cout << "not known: " << id << ": " << examples::escaped(one.error.value_or(""))
@@ -406,11 +407,11 @@ void expiring(Client& client) {
 
 <!-- cpp-example: bindings/cpp-agility/examples/certificate_expiry.cpp#renew -->
 ```cpp
-void renew(Client& client, const std::string& id) {
+void renew(Client& client, const Id& id) {
     // Of a new key: the `public_key` or the `certificate_request` of its options.
     const auto renewed = agility::renew_certificate(client, id);
-    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier)
-              << " replaces " << id << '\n';
+    std::cout << "renewed: " << examples::escaped(renewed.created.unique_identifier.text)
+              << " replaces " << examples::escaped(id.text) << '\n';
     for (const auto& problem : renewed.problems) {
         std::cout << "look at it before you install it: " << to_string(problem.kind) << ": "
                   << examples::escaped(problem.message) << '\n';
@@ -444,7 +445,7 @@ std::string cbom(Client& client) {
     const auto keys = agility::inventory(client);
     for (const auto& key : keys.keys) {
         if (key.error) {
-            std::cerr << "not read: " << examples::escaped(key.unique_identifier) << ": "
+            std::cerr << "not read: " << examples::escaped(key.unique_identifier.text) << ": "
                       << examples::escaped(*key.error) << '\n';
         }
     }
@@ -464,7 +465,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `std::nullopt` if that key had encrypted it already. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
 | `KeySignature` | `public_key`, `signature` and `cryptographic_parameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference` says so, and `id()` is the key as a request takes it. An `Encrypted` has the same two. |
 | `SignatureCheck` | The `state` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `why`. What a later library says and this package does not know is `Unknown`. |
@@ -610,7 +611,7 @@ version ([`policy_rollout.cpp`](../../bindings/cpp-agility/examples/policy_rollo
 // 1. Warn mode: the key is made, and the finding says what would be refused.
 guard.on_finding(report);
 const auto first = short_key(client);
-std::cout << "warn mode: made " << examples::escaped(first) << '\n';
+std::cout << "warn mode: made " << examples::escaped(first.text) << '\n';
 examples::retire(client, first);
 
 // 2. Enforced: the same request is refused, and nothing is sent.
@@ -628,7 +629,7 @@ try {
 //    it.
 guard.set_policy(agility::Policy::from_yaml(relaxed));
 const auto last = short_key(client);
-std::cout << "policy relaxed: made " << examples::escaped(last) << '\n';
+std::cout << "policy relaxed: made " << examples::escaped(last.text) << '\n';
 examples::retire(client, last);
 return 0;
 ```
@@ -691,7 +692,7 @@ Reading the mark:
 ```cpp
 /// The mark of a key, as the server keeps it; none if it has none. A key may have several
 /// Application Specific Information, each of a namespace: the guard's is one.
-static std::optional<std::string> mark(Client& client, const std::string& key) {
+static std::optional<std::string> mark(Client& client, const Id& key) {
     const auto answer =
         client.get_attributes(key).attribute(Tag::ApplicationSpecificInformation).send();
     for (const Item* information : answer.attributes.all(Tag::ApplicationSpecificInformation)) {
@@ -720,8 +721,8 @@ const auto found =
         .send()
         .unique_identifiers;
 const bool among =
-    std::any_of(found.begin(), found.end(), [&](const Id& id) { return id.text == key; });
-std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key)
+    std::find(found.begin(), found.end(), key) != found.end();
+std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key.text)
           << " among them: " << (among ? "true" : "false") << '\n';
 ```
 
@@ -982,7 +983,7 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- cpp-example: bindings/cpp-agility/examples/policy_from_kmip.cpp#publish -->
 ```cpp
 /// Keeps `text` on the server as an Opaque Object named `name`: its identifier.
-static std::string publish(Client& admin, const std::string& name, const std::string& text) {
+static Id publish(Client& admin, const std::string& name, const std::string& text) {
     return admin
         .register_object(Item::structure(
             Tag::OpaqueObject,
@@ -991,16 +992,16 @@ static std::string publish(Client& admin, const std::string& name, const std::st
                  Tag::OpaqueDataValue, std::vector<std::uint8_t>(text.begin(), text.end()))}))
         .name(name)
         .send()
-        .unique_identifier.text;
+        .unique_identifier;
 }
 
 /// Removes the object `id`, once its Get Attributes says it is named `name`: never an object of
 /// someone else's.
-static void retire_policy(Client& admin, const std::string& id, const std::string& name) {
+static void retire_policy(Client& admin, const Id& id, const std::string& name) {
     if (admin.get_attributes(id).attribute(Tag::Name).send().attributes.name() == name) {
         examples::retire(admin, id);
     } else {
-        std::cerr << examples::escaped(id) << " is not named \"" << name << "\": left as it is\n";
+        std::cerr << examples::escaped(id.text) << " is not named \"" << name << "\": left as it is\n";
     }
 }
 ```
@@ -1024,7 +1025,7 @@ try {
     const auto made =
         client.send(examples::symmetric_key(spec::CryptographicAlgorithm::ChaCha20, 256));
     std::cerr << "the new version did not refuse ChaCha20\n";
-    examples::retire(client, made.unique_identifier.text);
+    examples::retire(client, made.unique_identifier);
     return 1;
 } catch (const RefusedError& refused) {
     std::cout << "refused, as the new version says: " << examples::escaped(refused.what())
@@ -1069,7 +1070,7 @@ auto options = examples::options();
 options.request_hook = guard.hook();
 auto client = Client::connect(options);
 const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-std::cout << "made " << examples::escaped(key.unique_identifier)
+std::cout << "made " << examples::escaped(key.unique_identifier.text)
           << " as the signed recipe says\n";
 examples::retire(client, key.unique_identifier);
 
@@ -1087,7 +1088,7 @@ try {
     const auto made =
         client.send(examples::symmetric_key(spec::CryptographicAlgorithm::AES, 128));
     std::cerr << "an unsigned change was put in force\n";
-    examples::retire(client, made.unique_identifier.text);
+    examples::retire(client, made.unique_identifier);
     return 1;
 } catch (const RefusedError&) {
     std::cout << "AES-128 is still refused\n";

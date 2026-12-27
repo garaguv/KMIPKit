@@ -274,7 +274,7 @@ static bool expect_name(session *s, const kmip_agility_guard *guard, const char 
     kmip_agility_error *said = NULL;
     char *found = NULL;
     const kmip_status status =
-        kmip_agility_key(s->client, guard, name, &found, &said, &s->error);
+        kmip_agility_key(s->client, guard, name, &found, NULL, &said, &s->error);
     if (!agility_settle(s, "the key by its name", status, said)) {
         return false;
     }

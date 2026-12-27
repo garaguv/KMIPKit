@@ -18,6 +18,12 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https=True` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+
 ### Deprecated
 
 - `None` as the identifier of a shortcut, and as its data unless the call gives a

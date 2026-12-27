@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
-import type { Client, Options, RequestHook } from 'kmipkit';
+import type { Client, Identifier, Options, RequestHook } from 'kmipkit';
 import {
   Attributes,
   CreateRequest,
@@ -28,7 +28,7 @@ import {
   Tag,
 } from 'kmipkit';
 import type { Change } from 'kmipkit-agility';
-import { CentralServer, ChangeKind, Source } from 'kmipkit-agility';
+import { CentralServer, CentralStatus, ChangeKind, Source } from 'kmipkit-agility';
 
 /** The sample policy. */
 export const SAMPLE = join(import.meta.dirname, '../../../docs/agility/samples/payments.yaml');
@@ -127,7 +127,7 @@ export function centralSource(central: CentralServer): Source {
 /** Waits until the program listens to the server. */
 export async function waitListening(central: CentralServer): Promise<void> {
   for (let tries = 0; tries < 100; tries += 1) {
-    const clients = (await central.status())['clients'] as { connected: boolean }[];
+    const { clients } = CentralStatus.of(await central.status());
     if (clients.some(({ connected }) => connected)) return;
     await setTimeout(100);
   }
@@ -168,11 +168,11 @@ export function symmetricKey(algorithm: number, length: number): CreateRequest {
 export const reason = () => revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
 
 /** Removes an object from the server whatever state it is in. */
-export async function retire(client: Client, identifier: string): Promise<void> {
+export async function retire(client: Client, identifier: Identifier): Promise<void> {
   try {
-    await client.retire(identifier, reason());
+    await client.retire(String(identifier), reason());
   } catch (error) {
     if (!(error instanceof KmipError)) throw error;
-    console.error(`could not destroy ${identifier}: ${error.message}`);
+    console.error(`could not destroy ${String(identifier)}: ${error.message}`);
   }
 }

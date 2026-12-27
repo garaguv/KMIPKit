@@ -1,4 +1,5 @@
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.LocateResponse;
 import io.github.kmipkit.UnreadableAttributes;
@@ -20,7 +21,7 @@ public final class PolicyTagExample {
 
     // [read]
     /** The mark of a key, as the server keeps it; null if it has none. */
-    static String mark(Client client, String key) {
+    static String mark(Client client, Id key) {
         // A key may have several, each of a namespace: the guard's is one.
         for (Item information : client.getAttributes(key).attribute(Tag.APPLICATION_SPECIFIC_INFORMATION)
                 .send().attributes().all(Tag.APPLICATION_SPECIFIC_INFORMATION)) {
@@ -35,7 +36,7 @@ public final class PolicyTagExample {
     // [/read]
 
     static void example(Client client, Guard guard) {
-        String key = guard.createKey(client, "payments-dek", Common.uniqueName("dek")).uniqueIdentifier();
+        Id key = guard.createKey(client, "payments-dek", Common.uniqueName("dek")).uniqueIdentifier();
         try {
             String mark = mark(client, key);
             if (mark == null) {
@@ -50,7 +51,7 @@ public final class PolicyTagExample {
                     Item.text(Tag.APPLICATION_DATA, mark)))
                 .send();
             System.out.println("a Locate by it finds " + found.uniqueIdentifiers().size() + " key(s), " + key
-                + " among them: " + found.uniqueIdentifiers().stream().anyMatch(id -> key.equals(id.text())));
+                + " among them: " + found.uniqueIdentifiers().contains(key));
             // [/locate]
         } finally {
             Common.retire(client, key);

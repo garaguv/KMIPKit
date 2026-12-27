@@ -18,9 +18,9 @@ namespace KmipKit.Agility.Examples;
 internal static class PolicyDeprecateExample
 {
     /// <summary>A key as the recipe says, removed at once.</summary>
-    private static string Make(Client client, Guard guard)
+    private static Id Make(Client client, Guard guard)
     {
-        string key = guard.CreateKey(client, "payments-dek", Common.UniqueName("dek")).UniqueIdentifier;
+        Id key = guard.CreateKey(client, "payments-dek", Common.UniqueName("dek")).UniqueIdentifier;
         Common.Retire(client, key);
         return key;
     }

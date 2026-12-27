@@ -1,4 +1,5 @@
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.agility.Admin;
 import io.github.kmipkit.agility.AgilityException;
 import io.github.kmipkit.agility.CentralServer;
@@ -26,8 +27,8 @@ public final class PolicyDeprecateExample {
     private PolicyDeprecateExample() {}
 
     /** A key as the recipe says, removed at once. */
-    static String make(Client client, Guard guard) {
-        String key = guard.createKey(client, "payments-dek", Common.uniqueName("dek")).uniqueIdentifier();
+    static Id make(Client client, Guard guard) {
+        Id key = guard.createKey(client, "payments-dek", Common.uniqueName("dek")).uniqueIdentifier();
         Common.retire(client, key);
         return key;
     }

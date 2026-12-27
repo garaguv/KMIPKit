@@ -142,7 +142,7 @@
 //! `envelope <port>`: what every language opens those vectors through.
 //!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
-//! by *Reference* what a *Locate* finds and wants it back so
+//! every object by a *Reference* and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.

@@ -1,9 +1,11 @@
 // What goes wrong in a call of kmipkit-agility.
 
+import type { Identifier } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
 import { constantName, readText } from 'kmipkit/internal';
 
-import { lib } from './library.ts';
+import { lib, library } from './library.ts';
+import { identifierFromC, identifierIn } from './migration.ts';
 
 /** What kind of failure an `AgilityError` is: the same numbers in every language. */
 export const AgilityStatus = {
@@ -52,15 +54,16 @@ export const AgilityStatus = {
 } as const;
 export type AgilityStatus = (typeof AgilityStatus)[keyof typeof AgilityStatus] | (number & {});
 
-/** The keys of a migration that `Guard.migrate` does not go on with. */
+/** The keys of a migration that `Guard.migrate` does not go on with. Each is as the server wrote it: an
+ * `Id.reference` if as a *Reference* of KMIP 3.0. */
 export interface Unfinished {
   /** The *Active* one that has the name; null if none has it. */
-  readonly named: string | null;
+  readonly named: Identifier | null;
   /** Those the new ones replace, which **have the data and are not to be destroyed**; empty if they
    * are not known. */
-  readonly replaced: readonly string[];
+  readonly replaced: readonly Identifier[];
   /** The new ones, which wait for the name. */
-  readonly waiting: readonly string[];
+  readonly waiting: readonly Identifier[];
 }
 
 /** What a signature is. Only `VALID` is good. */
@@ -157,13 +160,19 @@ export function checksOf(
 function errorOf(status: number, error: Pointer | null): AgilityError {
   if (error === null) return new AgilityError(status, `kmipkit-agility: status ${status}`);
   const c = lib();
-  const keys = (read: (error: Pointer, index: number) => Pointer | null): string[] => {
-    const found: string[] = [];
+  const says = library().has('1.5.0');
+  const keys = (
+    read: (error: Pointer, index: number) => Pointer | null,
+    kind: (error: Pointer, index: number) => number,
+  ): Identifier[] => {
+    const found: Identifier[] = [];
     for (let at = read(error, 0); at !== null; at = read(error, found.length)) {
-      found.push(readText(at) ?? '');
+      const its = says ? kind(error, found.length) : undefined;
+      found.push(identifierFromC(readText(at) ?? '', its));
     }
     return found;
   };
+  const named = readText(c.kmip_agility_error_named(error));
   const numbers = [c.kmip_agility_error_check(error, 0), c.kmip_agility_error_check(error, 1)] as [
     number,
     number,
@@ -175,9 +184,9 @@ function errorOf(status: number, error: Pointer | null): AgilityError {
     unfinished:
       status === AgilityStatus.UNFINISHED
         ? {
-            named: readText(c.kmip_agility_error_named(error)),
-            replaced: keys(c.kmip_agility_error_replaced),
-            waiting: keys(c.kmip_agility_error_waiting),
+            named: identifierIn(named, says ? c.kmip_agility_error_named_kind(error) : null),
+            replaced: keys(c.kmip_agility_error_replaced, c.kmip_agility_error_replaced_kind),
+            waiting: keys(c.kmip_agility_error_waiting, c.kmip_agility_error_waiting_kind),
           }
         : null,
     checks: numbers.some((number) => number !== 0)

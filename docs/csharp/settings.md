@@ -102,7 +102,7 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `Connection` / `WithConnection(ConnectionMode?)` | `ConnectionMode.Persistent` | Reuse the connection across requests (`Persistent`) or open/close per request (`PerRequest`). |
 | `Https` / `WithHttps(bool)` | `false` (raw TLS) | Send KMIP messages in HTTPS `POST` requests. |
-| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path when `Https` is `true`. |
+| `HttpsPath` / `WithHttpsPath(string?)` | `"/kmip"` | Request path. It turns `Https` on by itself. |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding: `Encoding.Ttlv`, `Encoding.Json`, or `Encoding.Xml`. |
 
 Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
@@ -308,7 +308,7 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `CaFile` / `WithCaFile`, `CaPem` / `WithCaPem` | required (one form) | Trusted CA certificates for verifying connecting servers. |
 | `InsecureAcceptAnyone` / `WithInsecureAcceptAnyone(bool)` | `false` | Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `Encoding` / `WithEncoding(Encoding?)` | `Encoding.Ttlv` | Wire encoding over raw TLS. |
-| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). |
+| `Https`, `HttpsPath` / `WithHttps(string? path = null)` | raw TLS | Accept HTTPS `POST` requests (default path `"/kmip"`). A path turns `Https` on by itself. |
 | `Timeout` / `WithTimeout(TimeSpan?)` | 30 seconds | Read/write timeout on accepted connections (`TimeSpan.Zero` refused). |
 | `HandshakeTimeout` / `WithHandshakeTimeout(TimeSpan?)` | `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. |
 | `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |

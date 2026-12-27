@@ -6,6 +6,7 @@ mod keys;
 
 use keys::{fake::Shared, turns};
 use kmipkit::client::CallOptions;
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link};
 use kmipkit::protocol::operations::{self, Payload};
 use kmipkit::spec::{LinkType, Operation, State, Tag};
@@ -264,6 +265,44 @@ fn a_reference_stays_one() {
         .find(|field| field.tag == Tag::UniqueIdentifier);
     assert!(matches!(reference.unwrap().value, Value::Reference(_)));
     assert_eq!(by_reference(true), native);
+}
+
+/// And what a procedure gives says so of each, a request at a time too: in the
+/// JSON, as the `KMIP_ID_*` of the C library (1: a reference).
+#[test]
+fn what_is_given_says_that_it_is_a_reference() {
+    let refers = |id: &Identifier| matches!(id, Identifier::Reference(_));
+    let (mut client, shared, guard) = with_key("signing", Version::V3_0);
+    shared.0.lock().unwrap().refers = true;
+    let made = guard.create_key(&mut client, "signing", "other").unwrap();
+    assert!(refers(&made.unique_identifier) && refers(&made.public_key.unwrap()));
+    assert!(refers(&guard.key(&mut client, "k").unwrap()));
+    let found = guard
+        .inventory(&mut client, InventoryOptions::default())
+        .unwrap();
+    assert!(found.keys.iter().all(|key| refers(&key.unique_identifier)));
+
+    // Not a pair: the public key is known by a link, which is not how it is named.
+    let (mut client, shared, guard) = with_key("dek", Version::V3_0);
+    shared.0.lock().unwrap().refers = true;
+    let done = run(&guard, &mut client, rotation("dek", false), usize::MAX)
+        .0
+        .unwrap();
+    assert!(refers(&done.key.unwrap().unique_identifier));
+    let json: serde_json::Value = serde_json::from_str(&done.json.unwrap()).unwrap();
+    for which in ["created", "replaced"] {
+        assert_eq!(json[which]["unique_identifier_kind"], 1, "{json}");
+    }
+    assert_eq!(json["problems"], serde_json::json!([]));
+    let done = run(
+        &guard,
+        &mut client,
+        Asked::Inventory(Default::default()),
+        usize::MAX,
+    );
+    let json: serde_json::Value = serde_json::from_str(&done.0.unwrap().json.unwrap()).unwrap();
+    let keys = json["keys"].as_array().unwrap();
+    assert!(!keys.is_empty() && keys.iter().all(|key| key["unique_identifier_kind"] == 1));
 }
 
 fn received(shared: &Shared) -> Vec<Operation> {

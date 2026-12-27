@@ -7,6 +7,12 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+
 ### Added
 
 - `valuesAsGiven` of `BatchOptions`: that of a `Call`, for every request of a

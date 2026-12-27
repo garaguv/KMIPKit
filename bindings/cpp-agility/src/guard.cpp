@@ -46,10 +46,6 @@ Verdict decide(const GuardState& state, const Item& message) {
         std::span(decision.value.message, decision.value.message_len));
 }
 
-/// Whether `id` is an identifier a server gave: a name or a reference, sent back as a text, could
-/// lead to another object.
-bool assigned(const Id& id) noexcept { return id.kind == IdKind::Text && !id.text.empty(); }
-
 /// The state of a guard that was not moved from.
 const std::shared_ptr<GuardState>& live(const std::shared_ptr<GuardState>& state) {
     if (state == nullptr) {
@@ -216,14 +212,17 @@ std::string_view to_string(Mode mode) noexcept {
 Encrypted Encrypted::of(
     const EncryptResponse& answer, std::optional<std::vector<std::uint8_t>> additional_data,
     std::optional<Item> cryptographic_parameters) {
-    if (!answer.unique_identifier || !detail::assigned(*answer.unique_identifier) ||
-        !answer.data) {
-        detail::fail(Status::InvalidArgument, "the answer does not name the key, or has no data");
+    const auto& key = answer.unique_identifier;
+    if (!key || (key->kind != IdKind::Text && key->kind != IdKind::Reference) ||
+        key->text.empty() || !answer.data) {
+        detail::fail(Status::InvalidArgument,
+            "the answer does not name the key with an identifier or a reference, or has no data");
     }
     return Encrypted{
-        answer.unique_identifier->text,    answer.data->bytes(),
+        key->text,                         answer.data->bytes(),
         answer.iv_counter_nonce,           answer.authenticated_encryption_tag,
-        std::move(additional_data),        std::move(cryptographic_parameters)};
+        std::move(additional_data),        std::move(cryptographic_parameters),
+        key->kind == IdKind::Reference};
 }
 
 Guard::Guard(std::shared_ptr<detail::GuardState> state) noexcept : state_(std::move(state)) {}
@@ -329,14 +328,14 @@ KeyRequest Guard::key_request(
 
 namespace {
 
-/// The text of the identifier of a key made; what is no identifier the server gave is refused.
-std::string made(const Id& id) {
-    if (!detail::assigned(id)) {
+/// The identifier of a key made, as the server wrote it; one that has no text is refused.
+Id made(const Id& id) {
+    if (id.text.empty()) {
         detail::fail(
             Status::Internal,
             "kmipkit-agility: the server named the key it made with what is no identifier");
     }
-    return id.text;
+    return id;
 }
 
 Created created(const CreateResponse& response) {
@@ -483,11 +482,11 @@ auto verify_dual_by(
 
 } // namespace
 
-std::string Guard::key(Client& client, std::string_view name) const {
+Id Guard::key(Client& client, std::string_view name) const {
     return key_by(state_, detail::Now{client}, name);
 }
 
-std::future<std::string> Guard::key_async(
+std::future<Id> Guard::key_async(
     AsyncPool& pool, std::string_view name, std::stop_token stop) const {
     return detail::later([&] {
         return key_by(state_, detail::Later{pool, std::move(stop)}, name);

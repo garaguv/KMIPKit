@@ -427,7 +427,7 @@ pub struct kmip_listener_options {
     pub encoding: u32,
     /// Expect the messages in HTTPS POST requests.
     pub https: bool,
-    /// The path of those requests; without `https`, nothing. Null: `/kmip`.
+    /// The path of those requests: it turns `https` on by itself. Null: `/kmip`.
     pub https_path: *const c_char,
     /// How long to wait for a server to speak, in milliseconds, and for its
     /// whole TLS handshake. 0: the default, 30 seconds; negative: for ever.
@@ -658,13 +658,12 @@ pub unsafe extern "C" fn kmip_listener_bind(
         // SAFETY: null or a `kmip_naming` of the caller (kmipkit.h).
         let names = unsafe { item::naming(options.naming) }.map_err(|f| f.at("naming"))?;
         config = config.naming(names);
-        // The path is of the HTTPS requests: without `https` there are none.
-        if options.https {
-            config = match text(options.https_path)? {
-                Some(path) => config.https_path(path),
-                None => config.https(),
-            };
-        }
+        // A path is of HTTPS requests: it turns them on, as in Rust.
+        config = match text(options.https_path)? {
+            Some(path) => config.https_path(path),
+            None if options.https => config.https(),
+            None => config,
+        };
         config = match options.timeout_ms {
             0 => config,
             negative if negative < 0 => config.timeout(None),

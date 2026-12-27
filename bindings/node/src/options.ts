@@ -177,7 +177,7 @@ export interface Options extends Settings {
   maximumTlsVersion?: TlsVersion | undefined;
   /** Send the messages in HTTPS POST requests instead of over TLS. */
   https?: boolean | undefined;
-  /** The path of those requests. Not given: `/kmip`. Only used when `https` is true. */
+  /** The path of those requests. Not given: `/kmip`. It turns `https` on by itself. */
   httpsPath?: string | null | undefined;
   /** `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV. */
   encoding?: Encoding | undefined;

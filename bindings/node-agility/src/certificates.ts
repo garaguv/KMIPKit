@@ -9,7 +9,7 @@ import { fields, list, milliseconds, number, present } from 'kmipkit/internal';
 import { written } from './checks.ts';
 import * as ffi from './ffi.ts';
 import { lib } from './library.ts';
-import { lendBytes, namedToC } from './migration.ts';
+import { bare, identifierFromC, identifierIn, lendBytes, namedToC } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
 import { problemsOf, runSteps } from './rotation.ts';
 
@@ -20,7 +20,9 @@ export const RENEWING_SUFFIX = '-renewing';
 /** A certificate of a server: its attributes, and what its X.509 value says. What is not known is
  * null. Its texts come from the server: escape them before a terminal sees them. */
 export interface InventoryCertificate {
-  readonly uniqueIdentifier: string;
+  /** As the server wrote it, as `publicKey` and `replacedBy`: an `Id.reference` if as a *Reference* of
+   * KMIP 3.0. */
+  readonly uniqueIdentifier: Identifier;
   /** Empty in one that was renewed. */
   readonly names: readonly string[];
   /** `null` if the server does not say it, or if it cannot be read, which `error` says. */
@@ -35,9 +37,9 @@ export interface InventoryCertificate {
   /** The date in the certificate, not the *Deactivation Date* of the object. */
   readonly notAfter: Date | null;
   /** The identifier of its public key. */
-  readonly publicKey: string | null;
+  readonly publicKey: Identifier | null;
   /** The identifier of the one that replaces it. */
-  readonly replacedBy: string | null;
+  readonly replacedBy: Identifier | null;
   /** Whether it ends within the time asked, or has ended: false if it is not in use, and null if it is
    * not known, which is not a no. */
   readonly expiring: boolean | null;
@@ -189,6 +191,7 @@ export async function renewCertificate(
 
 interface CertificateJson {
   unique_identifier: string;
+  unique_identifier_kind?: number;
   names: string[];
   state: number | null;
   subject: string | null;
@@ -198,7 +201,9 @@ interface CertificateJson {
   not_before: number | null;
   not_after: number | null;
   public_key: string | null;
+  public_key_kind?: number | null;
   replaced_by: string | null;
+  replaced_by_kind?: number | null;
   expiring: boolean | null;
   error: string | null;
   signature_algorithm?: string | null;
@@ -212,7 +217,7 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
   return written({
     complete,
     certificates: certificates.map((its): CertificateJson => ({
-      unique_identifier: its.uniqueIdentifier,
+      unique_identifier: bare(its.uniqueIdentifier),
       names: [...its.names],
       state: its.state,
       subject: its.subject,
@@ -221,8 +226,8 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
       serial_number: its.serialNumber,
       not_before: seconds(its.notBefore),
       not_after: seconds(its.notAfter),
-      public_key: its.publicKey,
-      replaced_by: its.replacedBy,
+      public_key: its.publicKey === null ? null : bare(its.publicKey),
+      replaced_by: its.replacedBy === null ? null : bare(its.replacedBy),
       expiring: its.expiring,
       error: its.error,
       signature_algorithm: its.signatureAlgorithm ?? null,
@@ -235,7 +240,7 @@ export function certificatesJson({ certificates, complete }: CertificateInventor
 function certificateOf(value: CertificateJson): InventoryCertificate {
   const date = (seconds: number | null) => (seconds === null ? null : new Date(seconds * 1000));
   return {
-    uniqueIdentifier: value.unique_identifier,
+    uniqueIdentifier: identifierFromC(value.unique_identifier, value.unique_identifier_kind),
     names: value.names,
     state: value.state,
     subject: value.subject,
@@ -244,8 +249,8 @@ function certificateOf(value: CertificateJson): InventoryCertificate {
     serialNumber: value.serial_number,
     notBefore: date(value.not_before),
     notAfter: date(value.not_after),
-    publicKey: value.public_key,
-    replacedBy: value.replaced_by,
+    publicKey: identifierIn(value.public_key, value.public_key_kind),
+    replacedBy: identifierIn(value.replaced_by, value.replaced_by_kind),
     expiring: value.expiring,
     error: value.error,
     signatureAlgorithm: value.signature_algorithm ?? null,

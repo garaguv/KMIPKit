@@ -382,8 +382,8 @@ class ListenerOptions:
             certificate. For tests.
         encoding: `Encoding`. 0: TTLV.
         https: Expect the messages in HTTPS POST requests.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         timeout_ms: How long to wait for a server to speak, in milliseconds,
             and for its whole TLS handshake. 0: the default, 30 seconds;
             negative: for ever.

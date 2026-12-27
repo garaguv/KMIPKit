@@ -87,7 +87,7 @@ public enum AgilityStatus : uint
 /// <param name="Named">The <i>Active</i> key with the name; null if none has it.</param>
 /// <param name="Replaced">Those that <b>have the data, and are not to be destroyed</b>; empty if they are not known.</param>
 /// <param name="Waiting">The new ones, which wait for the name.</param>
-public sealed record Unfinished(string? Named, IReadOnlyList<string> Replaced, IReadOnlyList<string> Waiting);
+public sealed record Unfinished(Id? Named, IReadOnlyList<Id> Replaced, IReadOnlyList<Id> Waiting);
 
 /// <summary>
 /// What went wrong in a call of kmipkit-agility: its <see cref="Status"/> and, for a policy that cannot be read, where
@@ -115,9 +115,11 @@ public sealed class AgilityException : Exception
         if (status == AgilityStatus.Unfinished)
         {
             Unfinished = new Unfinished(
-                NativeRead.Text(AgilityNative.kmip_agility_error_named(error)),
-                Keys(AgilityNative.kmip_agility_error_replaced, error),
-                Keys(AgilityNative.kmip_agility_error_waiting, error));
+                AgilityNative.Named(
+                    NativeRead.Text(AgilityNative.kmip_agility_error_named(error)),
+                    AgilityNative.SaysKinds.Value ? AgilityNative.kmip_agility_error_named_kind(error) : 0),
+                Keys(AgilityNative.kmip_agility_error_replaced, AgilityNative.kmip_agility_error_replaced_kind, error),
+                Keys(AgilityNative.kmip_agility_error_waiting, AgilityNative.kmip_agility_error_waiting_kind, error));
         }
         uint one = AgilityNative.kmip_agility_error_check(error, 0);
         uint other = AgilityNative.kmip_agility_error_check(error, 1);
@@ -170,12 +172,12 @@ public sealed class AgilityException : Exception
     }
 
     /// <summary>The identifiers <paramref name="at"/> gives of <paramref name="error"/>, up to its null.</summary>
-    private static IReadOnlyList<string> Keys(Func<nint, nuint, nint> at, nint error)
+    private static IReadOnlyList<Id> Keys(Func<nint, nuint, nint> at, Func<nint, nuint, uint> kind, nint error)
     {
-        var keys = new List<string>();
+        var keys = new List<Id>();
         while (NativeRead.Text(at(error, (nuint)keys.Count)) is { } key)
         {
-            keys.Add(key);
+            keys.Add(AgilityNative.Named(key, AgilityNative.SaysKinds.Value ? kind(error, (nuint)keys.Count) : 0)!);
         }
         return keys.AsReadOnly();
     }

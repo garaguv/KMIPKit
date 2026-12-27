@@ -535,8 +535,8 @@ public sealed unsafe class Store : NativeObject
     /// Calls <paramref name="listener"/> with every change from now on, on the thread that read the policy: the store's,
     /// the program's (<see cref="Refresh"/>, the first <see cref="Guard"/>), or the connection to a central server, maybe
     /// two at once. Null stops it; once this returns, or once the store is freed, the old listener is called no more. It
-    /// may use its store (a refresh tells its changes on the same thread), but not change any listener, its own or another's
-    /// (<see cref="AgilityStatus.InvalidArgument"/>) nor dispose the store; what it throws is traced.
+    /// may use its store (a refresh tells its changes on the same thread) and dispose it, but not change any listener, its own
+    /// or another's (<see cref="AgilityStatus.InvalidArgument"/>); what it throws is traced.
     /// </summary>
     public void OnChange(Action<Change>? listener)
     {
@@ -549,14 +549,14 @@ public sealed unsafe class Store : NativeObject
     }
 
     /// <summary>
-    /// Stops its thread (once a refresh in progress ends); its guards keep the policies they have. Its own listener cannot.
+    /// Stops its thread (once a refresh in progress ends); its guards keep the policies they have. Its own listener
+    /// may dispose it, from 1.5.0 on: nothing is waited for there.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// Its listener called it, or the function that gives one of its connections.
+    /// The function that gives one of its connections called it.
     /// </exception>
     public override void Dispose()
     {
-        _listening.ThrowIfInside("store");
         if (_checks.Inside.Value > 0)
         {
             throw new InvalidOperationException("the store cannot be closed by the function that gives its connection");

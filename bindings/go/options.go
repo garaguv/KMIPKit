@@ -467,7 +467,8 @@ type Options struct {
 	MaximumTLSVersion TLSVersion
 	// HTTPS sends the messages in HTTPS POST requests instead of over TLS.
 	HTTPS bool
-	// HTTPSPath is the path of those requests, used only with HTTPS. "": /kmip.
+	// HTTPSPath is the path of those requests: it turns HTTPS on by itself.
+	// "": /kmip.
 	HTTPSPath string
 	// Encoding is TTLV, JSON or XML. 0: TTLV.
 	Encoding Encoding

@@ -334,7 +334,7 @@ export interface ListenerOptions {
   encoding?: Encoding | undefined;
   /** Expect the messages in HTTPS POST requests. */
   https?: boolean | undefined;
-  /** The path of those requests. Not given: `/kmip`. Only used when `https` is true. */
+  /** The path of those requests. Not given: `/kmip`. It turns `https` on by itself. */
   httpsPath?: string | null | undefined;
   /** How long to wait for a server to speak, in milliseconds, and for its whole TLS handshake. 0: the
    * default, 30 seconds; negative: for ever. */

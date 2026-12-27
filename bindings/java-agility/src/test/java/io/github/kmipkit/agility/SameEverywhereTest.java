@@ -10,6 +10,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.EventKind;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -73,11 +74,25 @@ class SameEverywhereTest {
                 """);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
-            String made = guard.createKey(client, "dek", "orders").uniqueIdentifier();
-            client.activate(made).send();
-            assertEquals(made, guard.key(client, "orders"));
+            Id key = guard.createKey(client, "dek", "orders").uniqueIdentifier();
+            assertEquals(IdKind.REFERENCE, key.kind());
+            client.activate(key).send();
+            assertEquals(key, guard.key(client, "orders"));
+            Encrypted kept = Encrypted.of(client.encrypt(key, new byte[] {1}).send(), null, null);
+            assertEquals(key, kept.id());
+            Rotated rotated = guard.rotate(client, "dek", "orders");
+            assertEquals(key, rotated.replaced().uniqueIdentifier());
+            assertEquals(guard.key(client, "orders"), rotated.created().uniqueIdentifier());
+            assertTrue(guard.inventory(client).keys().stream()
+                .allMatch(one -> one.uniqueIdentifier().kind() == IdKind.REFERENCE));
+            Id web = Certificates.list(client, Duration.ZERO).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            Renewed renewed = Certificates.renew(client, web, new RenewOptions());
+            assertEquals(web, renewed.replaced().uniqueIdentifier());
+            assertEquals(IdKind.REFERENCE, renewed.created().uniqueIdentifier().kind());
             // A key the program names so arrives so: the server wants no other.
-            String other = guard.createKey(client, "dek", "others").uniqueIdentifier();
+            String made = key.text();
+            String other = guard.createKey(client, "dek", "others").uniqueIdentifier().text();
             Function<Function<String, Id>, String> refused = name -> {
                 AgilityException why = assertThrows(AgilityException.class, () -> guard.verifyDual(client,
                     new byte[] {1}, List.of(new KeySignature(name.apply(made), new byte[] {1}, null),
@@ -151,14 +166,16 @@ class SameEverywhereTest {
     /** Cancels a rotation of {@code name} while the request that {@code at} chooses is on its way. */
     private static CompletableFuture<Rotated> cancelled(RotationTest.Connected on, String name, IntPredicate at)
             throws Exception {
-        return cancelled(TestServer.get().port, on.guard.hook(), at,
+        return cancelled(TestServer.get().port, on.guard.hook(), at, true,
             pool -> on.guard.rotateAsync(pool, "dek", name, null));
     }
 
-    /** Cancels what {@code start} begins while the request that {@code at} chooses is on its way. */
-    private static <T> CompletableFuture<T> cancelled(
-            int port, RequestHook hook, IntPredicate at, Function<AsyncPool, CompletableFuture<T>> start)
-            throws Exception {
+    /**
+     * Cancels what {@code start} begins while the request that {@code at} chooses is on its way,
+     * which is waited for if it {@code makes} an object, and only then.
+     */
+    private static <T> CompletableFuture<T> cancelled(int port, RequestHook hook, IntPredicate at, boolean makes,
+            Function<AsyncPool, CompletableFuture<T>> start) throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
         AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).requestHook(message -> {
@@ -175,8 +192,8 @@ class SameEverywhereTest {
         try (pool) {
             CompletableFuture<T> task = start.apply(pool);
             assertTrue(reached.await(20, TimeUnit.SECONDS));
-            assertFalse(task.cancel(true));
-            assertFalse(task.isDone());
+            assertEquals(!makes, task.cancel(true));
+            assertEquals(!makes, task.isDone());
             go.countDown();
             task.handle((given, why) -> null).get(30, TimeUnit.SECONDS);
             return task;
@@ -197,25 +214,21 @@ class SameEverywhereTest {
             on.make("dek", "java-cancelled-read");
             RequestHook hook = on.guard.hook();
             IntPredicate reading = asked -> asked == Operation.GET_ATTRIBUTES;
-            assertTrue(cancelled(port, hook, reading, pool -> on.guard.inventoryAsync(pool, 0)).isCancelled());
-            assertTrue(cancelled(port, hook, reading, pool -> Inventory.readAsync(pool, 0)).isCancelled());
-            assertTrue(cancelled(TestServer.get().certificates(), hook, reading,
+            assertTrue(cancelled(port, hook, reading, false, pool -> on.guard.inventoryAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(port, hook, reading, false, pool -> Inventory.readAsync(pool, 0)).isCancelled());
+            assertTrue(cancelled(TestServer.get().certificates(), hook, reading, false,
                 pool -> Certificates.listAsync(pool, Duration.ZERO, 0)).isCancelled());
-            assertTrue(cancelled(port, hook, nth(1, Operation.LOCATE),
+            assertTrue(cancelled(port, hook, nth(1, Operation.LOCATE), false,
                 pool -> on.guard.keyAsync(pool, "java-nobody")).isCancelled());
             // Whatever the request on its way fails with: here it is the second Locate, which only says more.
-            for (Function<AsyncPool, CompletableFuture<?>> task : List.<Function<AsyncPool, CompletableFuture<?>>>of(
-                    pool -> on.guard.keyAsync(pool, "java-nobody"),
-                    pool -> on.guard.rotateAsync(pool, "dek", "java-nobody", null))) {
-                AtomicInteger asked = new AtomicInteger();
-                CompletableFuture<?> ended = cancelled(port, message -> {
-                    if (asked.incrementAndGet() == 2) {
-                        throw new IllegalStateException("the hook failed");
-                    }
-                    return hook.check(message);
-                }, nth(2, Operation.LOCATE), task::apply);
-                assertTrue(ended.isCancelled());
-            }
+            AtomicInteger asked = new AtomicInteger();
+            assertTrue(cancelled(port, message -> {
+                if (asked.incrementAndGet() == 2) {
+                    throw new IllegalStateException("the hook failed");
+                }
+                return hook.check(message);
+            }, nth(2, Operation.LOCATE), true,
+                pool -> on.guard.rotateAsync(pool, "dek", "java-nobody", null)).isCancelled());
         }
     }
 
@@ -224,13 +237,13 @@ class SameEverywhereTest {
     void aCancelledRenewalDoesNotLoseTheNewCertificate() throws Exception {
         int port = TestServer.get().certificates();
         try (Client client = Client.connect(TestServer.get().options().port(port))) {
-            String old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
+            Id old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
                 .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
             AtomicBoolean made = new AtomicBoolean();
             Renewed renewed = cancelled(port, message -> Verdict.send(), asked -> {
                 made.compareAndSet(false, asked == Operation.RE_CERTIFY);
                 return made.get() && asked == Operation.GET_ATTRIBUTES;
-            }, pool -> Certificates.renewAsync(pool, old, new RenewOptions())).join();
+            }, true, pool -> Certificates.renewAsync(pool, old, new RenewOptions())).join();
             assertEquals(1, renewed.problems().size(), renewed.problems().toString());
             assertEquals(renewed.created().uniqueIdentifier(),
                 Certificates.renew(client, old).created().uniqueIdentifier());
@@ -272,7 +285,7 @@ class SameEverywhereTest {
     @Test
     void commonAgilityCancelledRotationKeepsTheNewKey() throws Exception {
         try (RotationTest.Connected on = RotationTest.connected()) {
-            String old = on.make("dek", "java-cancelled");
+            Id old = on.make("dek", "java-cancelled");
             CompletableFuture<Rotated> early = cancelled(on, "java-cancelled", asked -> asked == Operation.LOCATE);
             assertTrue(early.isCancelled());
             assertThrows(CancellationException.class, early::join);

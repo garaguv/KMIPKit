@@ -388,6 +388,18 @@ void an_empty_identifier_is_sent() {
         older.preview_request(DestroyRequest{}).find("UniqueIdentifier") == std::string::npos);
     (void)error_of<InvalidArgumentError>(
         [&] { (void)older.preview_request(DeactivateRequest{}); });
+    // Where it is not optional, and in a list, too.
+    const auto sent = [&](const auto& request) {
+        KMIP_CHECK(client.preview_request(request).find("UniqueIdentifier") != std::string::npos);
+    };
+    const Id none = Id::of("");
+    KMIP_CHECK(none != Id{} && none.empty());
+    sent(DeactivateRequest{.unique_identifier = none});
+    sent(ObliterateRequest{.unique_identifier = none});
+    sent(ValidateRequest{.unique_identifiers = {none}});
+    (void)error_of<InvalidArgumentError>(
+        [&] { (void)client.preview_request(ValidateRequest{.unique_identifiers = {Id{}}}); });
+    KMIP_CHECK((!types::Link{spec::LinkType::ParentLink, none}.to_item().empty()));
     (void)error_of<InvalidArgumentError>(
         [] { (void)types::Link{spec::LinkType::ParentLink, Id{}}.to_item(); });
 }

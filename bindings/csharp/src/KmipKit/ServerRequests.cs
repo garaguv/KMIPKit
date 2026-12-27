@@ -183,7 +183,7 @@ public sealed class ListenerOptions
     /// <summary>Expects KMIP messages inside HTTPS POST requests.</summary>
     public bool Https { get; set; }
 
-    /// <summary>HTTPS path (default: <c>/kmip</c>).</summary>
+    /// <summary>HTTPS path (default: <c>/kmip</c>). It turns HTTPS on by itself.</summary>
     public string? HttpsPath { get; set; }
 
     /// <summary>

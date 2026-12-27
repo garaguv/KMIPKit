@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
@@ -54,11 +55,22 @@ public class SameEverywhereTest
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(
             server.Options(server.Another("references")).WithVersions(KmipVersion.V3_0));
-        string made = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
-        client.Activate(made).Send();
-        Assert.Equal(made, guard.Key(client, "orders"));
+        Id key = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
+        Assert.Equal(IdKind.Reference, key.Kind);
+        client.Activate(key).Send();
+        Assert.Equal(key, guard.Key(client, "orders"));
+        Assert.Equal(key, Encrypted.Of(client.Encrypt(key, [1]).Send()).Id);
+        Rotated rotated = guard.Rotate(client, "dek", "orders");
+        Assert.Equal(key, rotated.Replaced.UniqueIdentifier);
+        Assert.Equal(guard.Key(client, "orders"), rotated.Created.UniqueIdentifier);
+        Assert.All(guard.Inventory(client).Keys, one => Assert.Equal(IdKind.Reference, one.UniqueIdentifier.Kind));
+        Id web = Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web")).UniqueIdentifier;
+        Renewed renewed = Certificates.Renew(client, web);
+        Assert.Equal(web, renewed.Replaced.UniqueIdentifier);
+        Assert.Equal(IdKind.Reference, renewed.Created.UniqueIdentifier.Kind);
         // A key the program names so arrives so: the server wants no other.
-        string other = guard.CreateKey(client, "dek", "others").UniqueIdentifier;
+        string made = key.Text!;
+        string other = guard.CreateKey(client, "dek", "others").UniqueIdentifier.Text!;
         string Refused(Func<string, Id> name) => Connected.Fails(
             AgilityStatus.NotVerified,
             () => guard.VerifyDual(

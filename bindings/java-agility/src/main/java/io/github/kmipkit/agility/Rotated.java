@@ -31,6 +31,6 @@ public record Rotated(Created created, Integer state, Integer publicState, Creat
     }
 
     private static Created key(Map<?, ?> json) {
-        return new Created((String) json.get("unique_identifier"), (String) json.get("public_key"));
+        return new Created(Json.id(json, "unique_identifier"), Json.id(json, "public_key"));
     }
 }

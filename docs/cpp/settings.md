@@ -31,7 +31,7 @@ A field that is an empty `std::optional`, an empty vector or an empty `Secret` i
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signature_algorithms` | `std::optional<std::string>` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crl_file` | `std::optional<std::string>` | none: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
-| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. The path is ignored without `https`. |
+| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself. |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | `Ttlv`, `Json` or `Xml`. |
 | `versions` | `std::vector<Version>` | 2.0, 2.1 and 3.0 | The KMIP versions accepted; the server's preference decides among them. With one, that one is spoken without asking the server. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`). |
@@ -169,7 +169,7 @@ overwrites its secrets with zeros.
 | `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::vector<std::uint8_t>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. Empty is not set. |
 | `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
-| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. |
+| `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
 | `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever. |
 | `handshake_timeout` | the same | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |

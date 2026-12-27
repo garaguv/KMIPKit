@@ -144,17 +144,17 @@ public static class Policies
     private static Created MakeActive(Session s, Guard guard, string recipe, string name)
     {
         Created made = Make(s, guard, recipe, name);
-        Kit.Activate(s, made.UniqueIdentifier);
+        Kit.Activate(s, made.UniqueIdentifier.Text!);
         if (made.PublicKey is not null)
         {
-            Kit.Activate(s, made.PublicKey);
+            Kit.Activate(s, made.PublicKey.Text!);
         }
         return made;
     }
 
     private static void ExpectName(Session s, Guard guard, string name, string key)
     {
-        string found = Step(s, "the key by its name", c => guard.Key(c, name));
+        string found = Step(s, "the key by its name", c => guard.Key(c, name)).Text!;
         Session.Ensure(found == key, $"{name} leads to {found}, not {key}");
     }
 
@@ -168,7 +168,7 @@ public static class Policies
         }
         Session.Ensure(done.Problems.Count == 0, () => "the new key was made, with problems: "
             + string.Join(", ", done.Problems.Select(problem => problem.Kind)));
-        string key = done.Created.UniqueIdentifier;
+        string key = done.Created.UniqueIdentifier.Text!;
         ExpectName(s, guard, name, key);
         return key;
     }
@@ -250,7 +250,7 @@ public static class Policies
     private static void KeyByRecipe(Session s, Guard guard)
     {
         string name = s.Name();
-        string key = Make(s, guard, "dek", name).UniqueIdentifier;
+        string key = Make(s, guard, "dek", name).UniqueIdentifier.Text!;
         IReadOnlyList<Item> read = Kit.GetAttributes(s, key, Tag.CryptographicAlgorithm, Tag.CryptographicLength);
         foreach (Item expected in new[]
         {
@@ -269,8 +269,8 @@ public static class Policies
     {
         string name = s.Name();
         Created made = MakeActive(s, guard, "signing", name);
-        string publicKey = made.PublicKey ?? throw Fail.Wrong("no public key was given");
-        ExpectName(s, guard, name, made.UniqueIdentifier);
+        string publicKey = made.PublicKey?.Text ?? throw Fail.Wrong("no public key was given");
+        ExpectName(s, guard, name, made.UniqueIdentifier.Text!);
         ExpectName(s, guard, name + Guard.PublicSuffix, publicKey);
     }
 
@@ -391,7 +391,7 @@ public static class Policies
 
     private static void Mark(Session s, Guard guard)
     {
-        string key = Make(s, guard, "dek", s.Name()).UniqueIdentifier;
+        string key = Make(s, guard, "dek", s.Name()).UniqueIdentifier.Text!;
         Item? information = Kit.GetAttributes(s, key, Tag.ApplicationSpecificInformation)
             .FirstOrDefault(item => Kit.ChildText(item, Tag.ApplicationNamespace) == Guard.TagNamespace);
         string mark = Kit.ChildText(information, Tag.ApplicationData) ?? throw Fail.Wrong("the key has no mark");
@@ -414,7 +414,7 @@ public static class Policies
         string old = Operations.CreateAes(s, 128, null, null);
         UnderPolicy((s, guard) =>
         {
-            string made = Make(s, guard, "dek", s.Name()).UniqueIdentifier;
+            string made = Make(s, guard, "dek", s.Name()).UniqueIdentifier.Text!;
             Inventory inventory = Step(s, "the inventory", c => guard.Inventory(c));
             Session.Ensure(inventory.Complete, "the inventory is not complete");
             InventoryKey key = In(inventory, made);
@@ -484,12 +484,12 @@ public static class Policies
             using Guard guard = store.Guard(Mode.Enforce);
             Guarded(s, guard, (s, guard) =>
             {
-                ExpectLength(s, Make(s, guard, "dek", s.Name()).UniqueIdentifier, 128);
+                ExpectLength(s, Make(s, guard, "dek", s.Name()).UniqueIdentifier.Text!, 128);
                 File.WriteAllText(file, PolicyText(256));
                 IReadOnlyList<Change> changes = store.Refresh();
                 Session.Ensure(changes.Any(change => change.Kind == ChangeKind.Applied),
                     () => "the new version was not applied: " + string.Join("; ", changes));
-                ExpectLength(s, Make(s, guard, "dek", s.Name()).UniqueIdentifier, 256);
+                ExpectLength(s, Make(s, guard, "dek", s.Name()).UniqueIdentifier.Text!, 256);
             });
         }
         catch (AgilityException e)
@@ -511,7 +511,7 @@ public static class Policies
     private static void KeyRotated(Session s, Guard guard)
     {
         string name = s.Name();
-        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier;
+        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier.Text!;
         Encrypted before = Encrypt(s, old);
         Rotated rotated = Step(s, "Re-key by policy", c => guard.Rotate(c, "dek", name));
         string key = Replaced(s, guard, name, rotated);
@@ -573,7 +573,7 @@ public static class Policies
     private static void Migrated(Session s, Guard guard)
     {
         string name = s.Name();
-        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier;
+        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier.Text!;
         Encrypted before = Encrypt(s, old);
         using (Policy policy = Policy.FromYaml(PolicyText(256)))
         {
@@ -606,7 +606,7 @@ public static class Policies
     private static void EncryptedAgain(Session s, Guard guard, bool throughTheClient)
     {
         string name = s.Name();
-        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier;
+        string old = MakeActive(s, guard, "dek", name).UniqueIdentifier.Text!;
         Encrypted before = Encrypt(s, old);
         Created key = Step(s, "Re-key by policy", c => guard.Rotate(c, "dek", name)).Created;
         Track(s, key);
@@ -780,7 +780,7 @@ public static class Policies
             // Forgiven.
         }
         Renewed renewed = Renew(s, old, commonName);
-        string made = renewed.Created.UniqueIdentifier;
+        string made = renewed.Created.UniqueIdentifier.Text!;
         s.Track(made);
         foreach (RotationProblem problem in renewed.Problems)
         {
@@ -790,7 +790,7 @@ public static class Policies
         string kinds = string.Join(", ", renewed.Problems.Select(problem => problem.Kind)
             .Where(kind => kind != RotationProblemKind.Dates));
         Session.Ensure(kinds.Length == 0, $"the new certificate was made, with problems: {kinds}");
-        string? by = renewed.Replaced.ReplacedBy;
+        string? by = renewed.Replaced.ReplacedBy?.Text;
         Session.Ensure(made != old && by == made, $"{old} is replaced by {by}, and the new one is {made}");
     }
 
@@ -920,7 +920,7 @@ public static class Policies
     /// <summary>The key has the algorithm and the length its recipe says.</summary>
     private static void AsTheRecipeSays(Session s, Guard guard, Recipe recipe)
     {
-        string key = Make(s, guard, recipe.Name, s.Name()).UniqueIdentifier;
+        string key = Make(s, guard, recipe.Name, s.Name()).UniqueIdentifier.Text!;
         KmipAttributes? said = recipe.Makes switch
         {
             KeyRequest.Pair pair => pair.CreateKeyPair.CommonAttributes,
@@ -943,7 +943,7 @@ public static class Policies
     {
         string name = s.Name();
         Created made = Make(s, guard, recipe, name);
-        foreach (string id in new[] { made.UniqueIdentifier, made.PublicKey }.OfType<string>())
+        foreach (string id in new[] { made.UniqueIdentifier.Text, made.PublicKey?.Text }.OfType<string>())
         {
             try
             {

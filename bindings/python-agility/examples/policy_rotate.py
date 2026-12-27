@@ -14,7 +14,7 @@ from _common import options, retire, unique_name
 from kmipkit import Client, CryptographicParameters
 from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, State
 
-from kmipkit_agility import Guard, Policy, Rules
+from kmipkit_agility import Guard, Mode, Policy, Rules
 
 ORDERS = """\
 format: 1
@@ -116,7 +116,7 @@ def main() -> int:
     mine: list[str] = []
     with (
         Policy.from_yaml(ORDERS) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(guard.hook)) as client,
     ):
         try:

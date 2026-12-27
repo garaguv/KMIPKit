@@ -72,6 +72,7 @@ struct ClientOptions {
     std::optional<TlsVersion> maximum_tls_version{};
 
     bool https{false};
+    /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
     Encoding encoding{Encoding::Ttlv};
     std::vector<Version> versions{};
@@ -181,6 +182,7 @@ struct ListenerOptions {
     [[nodiscard]] bool verifies_clients() const noexcept { return !insecure_accept_anyone; }
     Encoding encoding{Encoding::Ttlv};
     bool https{false};
+    /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
     /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
     /// seconds; negative: for ever.

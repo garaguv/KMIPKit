@@ -27,7 +27,7 @@ function told({ kind, policy, message }: Change): void {
 
 async function make(client: Client, guard: Guard): Promise<void> {
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the recipe payments-dek says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
   await retire(client, key.uniqueIdentifier);
 }
 

@@ -57,7 +57,7 @@ func TestTheObjectsAreMoved(t *testing.T) {
 		journal := filepath.Join(t.TempDir(), "old.journal")
 		run := func(options kmipkit.TransferOptions) *kmipkit.TransferReport {
 			t.Helper()
-			options.WrappingKeyInSource, options.WrappingKeyInTarget = "kek-source", "kek-target"
+			options.WrappingKeyInSource, options.WrappingKeyInTarget = kmipkit.TextID("kek-source"), kmipkit.TextID("kek-target")
 			report, err := kmipkit.Transfer(source, target, "old", journal, &options)
 			if err != nil {
 				t.Fatalf("%s: %v", how, err)
@@ -129,8 +129,13 @@ func TestWhatNoObjectCanGoWithoutIsAnError(t *testing.T) {
 		{"a b", target, nil, kmipkit.StatusConfiguration},
 		{"old", source, nil, kmipkit.StatusInvalidArgument},
 		{"old", nil, nil, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes"}, kmipkit.StatusInvalidArgument},
-		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: "aes", WrappingKeyInTarget: "kek-target"},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes")}, kmipkit.StatusInvalidArgument},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.ReferenceID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
+			kmipkit.StatusInvalidArgument},
+		// Two texts that are empty are not no key.
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID(""), WrappingKeyInTarget: kmipkit.TextID(""), AllowClearMaterial: true},
+			kmipkit.StatusConfiguration},
+		{"old", target, &kmipkit.TransferOptions{WrappingKeyInSource: kmipkit.TextID("aes"), WrappingKeyInTarget: kmipkit.TextID("kek-target")},
 			kmipkit.StatusConfiguration},
 	} {
 		report, err := kmipkit.Transfer(source, wrong.target, wrong.name, journal, wrong.options)

@@ -58,7 +58,7 @@ func shown(state *kmipkit.State) string {
 }
 
 // rotate adds each key it makes to mine, for main to destroy.
-func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, name string, mine *[]string) error {
+func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, name string, mine *[]kmipkit.ID) error {
 	// [rotate]
 	// A key is made Pre-Active: the program activates it, once.
 	first, err := guard.CreateKey(ctx, client, "orders-dek", name)
@@ -66,7 +66,7 @@ func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, n
 		return err
 	}
 	*mine = append(*mine, first.UniqueIdentifier)
-	activate := &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(first.UniqueIdentifier)}
+	activate := &kmipkit.ActivateRequest{UniqueIdentifier: first.UniqueIdentifier}
 	if _, err := client.Activate(ctx, activate); err != nil {
 		return err
 	}
@@ -78,7 +78,7 @@ func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, n
 		return err
 	}
 	order := []byte("order 1: 3 pens")
-	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(key), order, gcmRandomIV))
+	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, order, gcmRandomIV))
 	if err != nil {
 		return err
 	}
@@ -113,7 +113,7 @@ func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, n
 	fmt.Println("the name leads to the new key:", now == rotated.Created.UniqueIdentifier)
 
 	// With the identifier kept, what the old key encrypted is still read.
-	read, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(key), encrypted.Data, gcm,
+	read, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, encrypted.Data, gcm,
 		kmipkit.WithIV(encrypted.IVCounterNonce), kmipkit.WithTag(encrypted.AuthenticatedEncryptionTag)))
 	if err != nil {
 		return err
@@ -124,7 +124,7 @@ func rotate(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, n
 	return nil
 }
 
-func inventory(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, mine []string) error {
+func inventory(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, mine []kmipkit.ID) error {
 	// [inventory]
 	// Every key this client can see; shown, only those of this example.
 	inventory, err := guard.Inventory(ctx, client, nil)
@@ -169,7 +169,7 @@ func main() {
 	client, err := kmipkit.Connect(common.Options(guard.Hook()))
 	common.Exit(err)
 	defer client.Close()
-	var mine []string
+	var mine []kmipkit.ID
 	err = rotate(ctx, client, guard, common.UniqueName("orders"), &mine)
 	if err == nil {
 		err = inventory(ctx, client, guard, mine)

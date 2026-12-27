@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "detail/call.hpp"
+#include "detail/look_up.hpp"
 
 namespace kmipkit::agility {
 
@@ -134,7 +135,7 @@ namespace detail {
 namespace {
 
 Created created_of(const Json& json) {
-    return Created{json["unique_identifier"].text(), json["public_key"].optional_text()};
+    return Created{id_in(json, "unique_identifier").value_or(Id{}), id_in(json, "public_key")};
 }
 
 RulesToday today_of(const Json& json) {
@@ -148,7 +149,7 @@ RulesToday today_of(const Json& json) {
 
 InventoryKey key_of(const Json& json) {
     InventoryKey key{};
-    key.unique_identifier = json["unique_identifier"].text();
+    key.unique_identifier = id_in(json, "unique_identifier").value_or(Id{});
     key.object_type = static_cast<spec::ObjectType>(json["object_type"].number());
     for (const Json& name : json["names"].array()) {
         key.names.push_back(name.text());
@@ -373,6 +374,9 @@ std::string written(std::string_view text) {
 
 std::string written(const std::string& text) { return written(std::string_view(text)); }
 
+/// Its text: no export says its kind.
+std::string written(const Id& id) { return written(id.text); }
+
 std::string written(bool value) { return value ? "true" : "false"; }
 
 std::string written(std::chrono::sys_seconds date) {
@@ -450,6 +454,13 @@ std::string written(const InventoryCertificate& one) {
 }
 
 } // namespace
+
+std::optional<Id> id_in(const Json& json, const std::string& name) {
+    if (json[name].is_null()) {
+        return std::nullopt;
+    }
+    return id_of(json[name].text(), json[name + "_kind"].optional_number<std::uint32_t>().value_or(0));
+}
 
 std::string json_of(const Inventory& inventory) {
     return "{\"complete\":" + written(inventory.complete) + ",\"keys\":" +

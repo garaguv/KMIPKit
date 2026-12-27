@@ -258,10 +258,10 @@ func TestSignatures(t *testing.T) {
 }
 
 // marked is whether the object id has the mark of the policies.
-func marked(t *testing.T, client *kmipkit.Client, id string) bool {
+func marked(t *testing.T, client *kmipkit.Client, id kmipkit.ID) bool {
 	t.Helper()
 	payload := must(client.SendRaw(context.Background(), &kmipkit.GetAttributesRequest{
-		UniqueIdentifier: kmipkit.TextID(id),
+		UniqueIdentifier: id,
 		AttributeReferences: []*kmipkit.Item{
 			kmipkit.Enumeration(kmipkit.TagAttributeReference, uint32(kmipkit.TagApplicationSpecificInformation)),
 		},
@@ -311,7 +311,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &created); err != nil {
 		t.Fatal(err)
 	}
-	if !marked(t, client, created.UniqueIdentifier.Text) {
+	if !marked(t, client, created.UniqueIdentifier) {
 		t.Fatal("not marked")
 	}
 
@@ -351,7 +351,7 @@ func TestTheGuard(t *testing.T) {
 
 	// A key by recipe, with the recipe in its mark.
 	key := must(guard.CreateKey(ctx, client, "payments-dek", "orders"))
-	if key.PublicKey != "" || !marked(t, client, key.UniqueIdentifier) {
+	if !key.PublicKey.IsZero() || !marked(t, client, key.UniqueIdentifier) {
 		t.Fatalf("key %+v", key)
 	}
 
@@ -384,7 +384,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &unmarked); err != nil {
 		t.Fatal(err)
 	}
-	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier.Text) {
+	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier) {
 		t.Fatal("marked with the mark off")
 	}
 }
@@ -1079,13 +1079,34 @@ func TestAListenerUsesItsOwnGuardOrStoreButDoesNotChangeItself(t *testing.T) {
 		if err := store.OnChange(nil); kindOf(err) != agility.StatusInvalidArgument {
 			t.Errorf("its own listener: %v", err)
 		}
-		if err := store.Close(); kindOf(err) != agility.StatusInvalidArgument {
+		check(t, store.Close())
+		if _, err := store.Refresh(); !errors.Is(err, agility.ErrClosed) {
 			t.Errorf("closed by its own listener: %v", err)
 		}
 	}))
 	check(t, must(store.Guard(agility.ModeEnforce)).Close())
 	if called != 1 {
 		t.Fatalf("called %d times", called)
+	}
+}
+
+// On the thread of the store too, where no call of the program is under way.
+func TestAStoreIsClosedByItsOwnListener(t *testing.T) {
+	folder, closed := t.TempDir(), make(chan error, 1)
+	write(t, folder, version(1, "DES"))
+	store := must(agility.NewStore(must(agility.SourceFolder(folder)), &agility.StoreOptions{Every: 20 * time.Millisecond}))
+	guard := must(store.Guard(agility.ModeEnforce))
+	defer guard.Close()
+	check(t, store.OnChange(func(agility.Change) { closed <- store.Close() }))
+	write(t, folder, version(2, "DES"))
+	select {
+	case err := <-closed:
+		check(t, err)
+	case <-time.After(10 * time.Second):
+		t.Fatal("it was not closed")
+	}
+	if policies := must(guard.Policies()); len(policies) != 1 {
+		t.Fatalf("%v", policies)
 	}
 }
 

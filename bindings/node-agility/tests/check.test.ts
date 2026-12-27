@@ -19,6 +19,7 @@ import {
   Policy,
   Source,
   Store,
+  Mode,
 } from '../src/index.ts';
 import { lib } from '../src/library.ts';
 import { closing, connection, failed, folder, options, Server, until } from './helpers.ts';
@@ -131,7 +132,7 @@ test('a central server asks the programs, and so does its state folder', async (
     }),
   );
   const store = closing(new Store(Source.central(connection(server, central.port))));
-  await store.guard();
+  await store.guard(Mode.ENFORCE);
   // The program listens a moment after its first guard is made.
   await until(async () => {
     const [answer] = await central.check(ASKED, 'client', 10_000);
