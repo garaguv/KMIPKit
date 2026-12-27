@@ -73,7 +73,7 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
         <version>${spring-boot.version}</version>
         <configuration>
-          <mainClass>example.KmipKitExample</mainClass>
+          <mainClass>example.application.KmipKitExample</mainClass>
           <jvmArguments>--enable-native-access=ALL-UNNAMED -Dkmipkit.library.path=${kmipkit.library}</jvmArguments>
         </configuration>
       </plugin>

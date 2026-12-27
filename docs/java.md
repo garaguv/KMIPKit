@@ -441,7 +441,7 @@ of it is needed to start.
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](java/agility.md#what-is-in-the-kms-without-policies) | [`KmsCbomExample.java`](../bindings/java-agility/examples/KmsCbomExample.java) |
 | Check every request before it leaves: refuse what a rule does not allow, add a field every request must have | [Checking requests before they leave](java/request-hook.md) | [`RequestHookExample.java`](../bindings/java/examples/RequestHookExample.java) |
 | Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own) | [Crypto-agility in Java](java/agility.md), [the format of a policy](agility/policy-format.md) | [`PolicyExample.java`](../bindings/java-agility/examples/PolicyExample.java) |
-| Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own) | [Spring Boot](java/spring-boot.md) | [`KmipKitExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/KmipKitExample.java) |
+| Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own) | [Spring Boot](java/spring-boot.md) | [`KmipKitExample.java`](../bindings/java-spring-boot/examples/src/main/java/example/application/KmipKitExample.java) |
 | Use what a product adds to KMIP | [Vendor extensions](java/vendors.md) | [`Certificate.java`](../bindings/java/examples/Certificate.java) |
 
 ## Reference
