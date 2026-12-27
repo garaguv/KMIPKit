@@ -61,7 +61,7 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      * The keys {@code client} sees, compared with nothing: for a program without policies that wants to know
      * what is in the server. It needs no {@link Guard}. It only reads: a <em>Locate</em> for each page, then a
      * request for each key. It fails only if the keys cannot be listed: one that cannot be read has its
-     * {@link InventoryKey#error()}. From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0.
+     * {@link InventoryKey#error()}. From 1.4.0 on.
      *
      * @param client the client
      * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
@@ -84,7 +84,6 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
     }
 
     private static CompletableFuture<Inventory> read(Steps.Sender sender, int pageSize) {
-        Native.requireInventory();
         int size = (int) Native.count(pageSize, "pageSize");
         int version = sender.version();
         return Steps.start(sender, false, (arena, out) -> Native.check(arena, error ->
@@ -121,13 +120,12 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
 
     /**
      * {@link #cbom()} with the certificates of the same server (docs/agility.md, "The certificates in the
-     * CBOM"). From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0; no request is sent.
+     * CBOM"). From 1.4.0 on; no request is sent.
      *
      * @param certificates what {@link Certificates#list} gave
      * @return the CBOM
      */
     public String cbom(CertificateInventory certificates) {
-        Native.requireInventory();
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(ADDRESS);
             Native.check(arena, error -> (int) Native.INVENTORY_CBOM.invokeExact(

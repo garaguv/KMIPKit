@@ -23,7 +23,7 @@ from ._ffi import lib
 from ._owned import Called, Listening, Owned, called, expect, known, made, tell, whole
 from ._owned import c_text as _c
 from .errors import INVALID_ARGUMENT, AgilityError, check
-from .guard import Guard, Mode, fits
+from .guard import Guard, Mode, _text
 from .policy import Policy, TrustedKey, keys_array
 
 
@@ -141,7 +141,6 @@ def _reached(connection: Reached) -> Iterator[tuple[Any, Called | None]]:
         with _described(connection) as given:
             yield given, None
         return
-    _ffi.needs_150()
     function = Called(connection, threading.local())
     c = _ffi.Connection(size=sizeof(_ffi.Connection), connect=_ASK, connect_user=function.number)
     yield byref(c), function
@@ -278,13 +277,10 @@ class Stored:
 
 
 def _change(change: _ffi.Change) -> Change:
-    # Only the fields that fit in the library's structure are there.
-    policy = change.policy if fits(change, "policy") else None
-    message = change.message if fits(change, "message") else None
     return Change(
-        (policy or b"").decode("utf-8", "replace"),
-        known(ChangeKind, change.kind if fits(change, "kind") else 0),
-        (message or b"").decode("utf-8", "replace"),
+        _text(change.policy),
+        known(ChangeKind, change.kind),
+        _text(change.message),
     )
 
 

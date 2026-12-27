@@ -34,60 +34,6 @@ internal static unsafe partial class AgilityNative
     }
 
     /// <summary>
-    /// Fails if the library is from before 1.1.0: a central server would accept the TLS its options forbid, without a
-    /// word.
-    /// </summary>
-    internal static void RequireCentralSettings()
-    {
-        // It came with those options.
-        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
-        {
-            throw new NotSupportedException(
-                "the kmipkit_agility_c library is older than the options MessageTimeout, MinimumTlsVersion, CipherList "
-                + "and CipherSuites of a central server, and would ignore them: use kmipkit_agility_c 1.1.0 or later");
-        }
-    }
-
-    /// <summary>
-    /// Fails if the library is from before 1.1.0, which passes over what it does not know: a central server would
-    /// start without the authorities, or the passphrase, it was given. A later one refuses them itself.
-    /// </summary>
-    internal static void RequireCentralInMemory()
-    {
-        if (!NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_inventory_export", out _))
-        {
-            throw new NotSupportedException(
-                "the kmipkit_agility_c library is older than the options CertificatePem, KeyPem, Pkcs12, "
-                + "Pkcs12Password, KeyPassphrase and CaPem of a central server, and would ignore them: use "
-                + "kmipkit_agility_c 1.3.0 or later");
-        }
-    }
-
-    /// <summary>Fails if the library is from before 1.2.0: it has no certificates.</summary>
-    internal static void RequireCertificates() => RequireCertificates(Loaded.Value);
-
-    internal static void RequireCertificates(nint library)
-    {
-        if (!NativeLibrary.TryGetExport(library, "kmip_agility_certificates_start", out _))
-        {
-            throw new NotSupportedException(
-                "the certificates need kmipkit_agility_c 1.2.0 or later, and the library loaded is older");
-        }
-    }
-
-    /// <summary>Fails if the library does not have <paramref name="function"/>, which came with 1.3.0.</summary>
-    internal static void RequireFrom130(string function) => RequireFrom130(Loaded.Value, function);
-
-    internal static void RequireFrom130(nint library, string function)
-    {
-        if (!NativeLibrary.TryGetExport(library, function, out _))
-        {
-            throw new NotSupportedException(
-                $"the kmipkit_agility_c library is older than 1.3.0 and has no function {function}: use 1.3.0 or later");
-        }
-    }
-
-    /// <summary>
     /// Whether <paramref name="id"/> is a reference; one that is neither it nor what a server returned is refused.
     /// </summary>
     internal static bool IsReference(Id id, [CallerArgumentExpression(nameof(id))] string name = "")
@@ -99,33 +45,6 @@ internal static unsafe partial class AgilityNative
             IdKind.Text => false,
             _ => throw new ArgumentException($"it is an identifier or a reference, not {id}", name),
         };
-    }
-
-    /// <summary>Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with
-    /// certificates.</summary>
-    internal static void RequireInventory() => RequireInventory(Loaded.Value);
-
-    internal static void RequireInventory(nint library)
-    {
-        if (!NativeLibrary.TryGetExport(library, "kmip_agility_inventory_start", out _))
-        {
-            throw new NotSupportedException(
-                "an inventory without policies, and a CBOM with certificates, need kmipkit_agility_c 1.3.0 or later, and "
-                + "the library loaded is older");
-        }
-    }
-
-    /// <summary>Fails if the library is from before 1.5.0: it does not ask for a connection.</summary>
-    internal static void RequireConnecting() => RequireConnecting(Loaded.Value);
-
-    internal static void RequireConnecting(nint library)
-    {
-        if (!NativeLibrary.TryGetExport(library, "kmip_agility_connecting_use", out _))
-        {
-            throw new NotSupportedException(
-                "a function that gives the connection needs kmipkit_agility_c 1.5.0 or later, and the library loaded is "
-                + "older");
-        }
     }
 
     private static nint Load()
@@ -203,17 +122,6 @@ internal static unsafe partial class AgilityNative
             + $"use a release of kmipkit_agility_c with ABI {Abi} (docs/releases.md)";
 
     // ---- what it lends
-
-    /// <summary>
-    /// The structure the library lent at <paramref name="pointer"/>, whose size says how much of it there is: the
-    /// fields an older library does not have are 0.
-    /// </summary>
-    internal static T Lent<T>(nint pointer) where T : unmanaged
-    {
-        T copy = default;
-        Buffer.MemoryCopy((void*)pointer, &copy, sizeof(T), Math.Min((long)*(nuint*)pointer, sizeof(T)));
-        return copy;
-    }
 
     /// <summary>The text the library gave at <paramref name="text"/>, which is then freed.</summary>
     internal static string Owned(nint text)

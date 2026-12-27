@@ -316,8 +316,7 @@ kind `CONNECTION` at once (or when the handler's function it is in returns),
 and waits for that. A handler's function may call it for its own connection:
 it returns at once, and `serve` throws when that function has returned.
 `closedHere()` of the exception is true in both cases: the program closed the
-connection, it was not lost. With a native library older than 1.2.0 it waits for the
-server to close the connection, or for the `timeout`.
+connection, it was not lost.
 
 ```java
 static Thread acceptInTheBackground(Listener listener, Handler handler) {

@@ -2236,8 +2236,7 @@ typedef struct kmip_agility_connection {
      * are copied during the call. Its profile is one of this library (see
      * `profile_product`), and it has no `trace` nor `request_hook`:
      * KMIP_STATUS_INVALID_ARGUMENT. Nor its `credentials`, which are items of
-     * the other library: they go in the next field. A library older than 1.3.0
-     * does not know this field, and refuses it.
+     * the other library: they go in the next field.
      */
     const kmip_options *options;
     /**
@@ -2251,8 +2250,7 @@ typedef struct kmip_agility_connection {
      * every other field: for a password, a certificate in memory or a host
      * that changes while the store lives. It is not called now, but by the
      * first kmip_agility_store_guard, so what is wrong with the connection it
-     * gives is told there. Null for none. A library older than 1.5.0 does not
-     * know this field, and refuses it.
+     * gives is told there. Null for none.
      */
     kmip_agility_connect_function connect;
     /**

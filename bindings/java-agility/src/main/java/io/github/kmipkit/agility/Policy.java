@@ -233,15 +233,13 @@ public final class Policy extends Owned {
     }
 
     /**
-     * What its recipe {@code name} says. From 1.4.0 on, with
-     * kmipkit_agility_c 1.3.0 or later.
+     * What its recipe {@code name} says. From 1.4.0 on.
      *
      * @param name the recipe's name
      * @return the recipe; null if the policy does not have it
      */
     public Recipe recipe(String name) {
         holding(() -> null); // It fails if this is closed: a closed policy does not say it has none.
-        Native.requireRecipe(); // An older library says so for every name.
         if (!recipes.contains(name)) {
             return null;
         }
@@ -261,11 +259,10 @@ public final class Policy extends Owned {
     }
 
     /**
-     * This policy limited by {@code floor}: the floor's rules come first and
-     * are always applied, with {@code floor/} before their names, then this
-     * policy's own. The floor's recipes are not used, and of a deprecated
-     * policy only the floor is left. From 1.4.0 on, with kmipkit_agility_c
-     * 1.3.0 or later.
+     * This policy limited by {@code floor}: the floor's rules come first and are always
+     * applied, with {@code floor/} before their names, then this policy's own. The
+     * floor's recipes are not used, and of a deprecated policy only the floor is left.
+     * From 1.4.0 on.
      *
      * @param floor the policy that limits this one
      * @return the two together, a policy of its own

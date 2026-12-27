@@ -95,8 +95,7 @@ made**, in every language, from 1.4.0 on:
   it with the request until its answer is delivered, and runs the trace
   function in it. Nothing is kept after the answer, and nothing is taken when
   no trace is set. In C, `kmip_otel_call` does it, which the program calls for
-  each request ([C](c/telemetry.md#the-parent-of-a-span)). It needs `kmipkit_c`
-  1.4.0: with an older library the span has no parent. In Rust the trace is
+  each request ([C](c/telemetry.md#the-parent-of-a-span)). In Rust the trace is
   called in the task that made the call.
 
 How each language takes the context, and what a program that wraps the adapter

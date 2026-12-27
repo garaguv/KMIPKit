@@ -118,7 +118,7 @@ public final class Call {
      * A <em>Message Extension</em> of the request: what a vendor lets a client
      * say beside the payload. A server that does not know a critical one
      * refuses the request, and ignores one that is not critical. From 1.5.0
-     * on; an older native library refuses them.
+     * on.
      *
      * @param extension the extension
      * @return this call
@@ -312,8 +312,7 @@ public final class Call {
      * The <em>Client Correlation Value</em> of the request header: a text of
      * the program's own, which a server may write in its logs, to find there
      * what this call did. Not the correlation value of an asynchronous
-     * operation. Null, the default: none is sent. From 1.2.0 on; an older
-     * native library ignores it.
+     * operation. Null, the default: none is sent. From 1.2.0 on.
      *
      * @param value the text, or null
      * @return this call
@@ -326,8 +325,7 @@ public final class Call {
     /**
      * Other fields of the header of the request, before those of
      * {@link ClientOptions#headerFields}, field by field. Null, the default:
-     * those of the connection. From 1.4.0 on; an older native library
-     * refuses them.
+     * those of the connection. From 1.4.0 on.
      *
      * @param fields the fields, or null
      * @return this call
@@ -388,11 +386,6 @@ public final class Call {
         structure.set(JAVA_LONG, KEEP_UNREAD_ANSWER, Settings.keepNumber(keepUnreadAnswer));
         structure.set(JAVA_INT, IDENTIFIER_CHECK, identifierCheck == null ? 0 : identifierCheck.number());
         structure.set(JAVA_LONG, EXCHANGE_TIMEOUT, ClientOptions.millis(exchangeTimeout));
-        if (clientCorrelationValue != null && !Library.has("kmip_connection_close")) {
-            // It passes over what it does not know, and says nothing.
-            throw new UnsupportedOperationException("the KMIPKit library is older than clientCorrelationValue, "
-                + "and would not send it: use kmipkit_c 1.2.0 or later");
-        }
         structure.set(ADDRESS, CLIENT_CORRELATION_VALUE,
             marshal.cText(clientCorrelationValue, "Call.clientCorrelationValue"));
         structure.set(ADDRESS, HEADER_FIELDS, HeaderFields.write(marshal, headerFields));

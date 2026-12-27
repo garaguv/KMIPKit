@@ -276,8 +276,6 @@ pub struct kmip_agility_central_options {
     /// (`(uint64_t)-1`), from 1.3.0 on: no bound beyond `timeout_ms` for
     /// each read and write.
     ///
-    /// A library older than 1.1.0 ignores this field, `cipher_list`,
-    /// `cipher_suites` and `minimum_tls_version`, and says nothing.
     pub message_timeout_ms: u64,
     /// The certificate (and its chain), PEM in memory, with `key_pem`: in
     /// place of `certificate_file` and `key_file`. A library from 1.1.0 to

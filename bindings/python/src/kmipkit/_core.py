@@ -165,7 +165,7 @@ class Call:
             (`structures.MessageExtension`): what a vendor lets a client say
             beside the payload. A server that does not know a critical one
             refuses the request, and ignores one that is not critical. From
-            1.5.0 on; an older kmipkit_c refuses them.
+            1.5.0 on.
         values_as_given: Send the values of enumerations as the numbers
             given, without checking that the KMIP version in use defines
             them (off: everything that is not strictly the standard is
@@ -207,11 +207,10 @@ class Call:
             request header: a text of the program's own, which a server may
             write in its logs, to find there what this call did. Not the
             correlation value of an asynchronous operation. None: none is
-            sent. From 1.2.0 on; an older kmipkit_c refuses it.
+            sent. From 1.2.0 on.
         header_fields: Other fields of the request header (`HeaderFields`),
             before those of `Options.header_fields`, one by one. None: those
-            of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
-    """
+            of the connection. From 1.4.0 on."""
 
     asynchronous: int = 0
     extensions: Sequence[Item] = field(default_factory=tuple)

@@ -13,8 +13,7 @@ namespace KmipKit;
 /// <remarks>
 /// <b>Equal values are seen as equal</b> by whoever reads the table, and how often each appears: a column of few
 /// possible values must not have one. docs/blind-index.md says what else it reveals. One index is of one column, and
-/// used by many threads at once. The KMS is asked only to make it. It throws <see cref="NotSupportedException"/> with a
-/// kmipkit_c older than 1.3.0.
+/// used by many threads at once. The KMS is asked only to make it.
 /// </remarks>
 public sealed unsafe class BlindIndex : IDisposable
 {
@@ -31,7 +30,6 @@ public sealed unsafe class BlindIndex : IDisposable
     public BlindIndex(Envelope envelope, Client client, ReadOnlySpan<byte> sealedKey, ReadOnlySpan<byte> context)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        Library.Require("kmip_blind_index_open", "kmipkit_c 1.3.0");
         fixed (byte* s = sealedKey, c = context)
         {
             nint sp = (nint)s, cp = (nint)c;
@@ -64,7 +62,6 @@ public sealed unsafe class BlindIndex : IDisposable
     public static byte[] NewKey(Envelope envelope, Client client)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        Library.Require("kmip_blind_index_new_key", "kmipkit_c 1.3.0");
         return envelope.Call(client, (sealer, handle, arena, error) =>
         {
             KmipBuffer* buffer = arena.AllocBuffer();

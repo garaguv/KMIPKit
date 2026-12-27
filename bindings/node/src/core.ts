@@ -165,7 +165,7 @@ const SETTING_FIELDS: ReadonlySet<string> = new Set(SETTINGS);
  *
  * The library writes none by itself, but the *Time Stamp* of a *Put* or a *Notify*. The rest of the
  * header is not the program's: the version, the credentials and the number of requests are the
- * library's to write. They need kmipkit_c 1.4.0.
+ * library's to write.
  */
 export interface HeaderFields {
   /** *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the response.
@@ -201,7 +201,7 @@ export interface Call extends Settings {
   extensions?: readonly Item[] | undefined;
   /** The *Message Extensions* of the request (`types.MessageExtension`): what a vendor lets a client
    * say beside the payload. A server that does not know a critical one refuses the request, and
-   * ignores one that is not critical. They need kmipkit_c 1.5.0. */
+   * ignores one that is not critical. From 1.5.0 on. */
   messageExtensions?: readonly MessageExtension[] | undefined;
   /** Send the values of enumerations as the numbers given, without checking that the KMIP version
    * in use defines them. */
@@ -213,15 +213,14 @@ export interface Call extends Settings {
   exchangeTimeoutMs?: number | bigint | undefined;
   /** The *Client Correlation Value* of the request header: a text of the program's own, which a
    * server may write in its logs, to find there what this call did. Not the correlation value of an
-   * asynchronous operation. It needs kmipkit_c 1.2.0. */
+   * asynchronous operation. */
   clientCorrelationValue?: string | null | undefined;
-  /** Other fields of the request header, before those of `Options.headerFields`, field by field. They
-   * need kmipkit_c 1.4.0. */
+  /** Other fields of the request header, before those of `Options.headerFields`, field by field. */
   headerFields?: HeaderFields | null | undefined;
   /** Cancels a request of an `AsyncPool` when it is aborted, which fails with a `CancelledError`. One that
    * waits for a connection is not sent; one already sent is abandoned: its connection is closed, and
    * the server may have done it. An error in the request of a `Client`, which nothing can interrupt.
-   * It needs kmipkit_c 1.4.0. */
+   * */
   signal?: AbortSignal | null | undefined;
 }
 

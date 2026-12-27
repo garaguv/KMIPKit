@@ -662,31 +662,8 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
                     function.name,
                     parameters.join(", ")
                 );
-                let later = if agility {
-                    match function.name.as_str() {
-                        "kmip_agility_inventory_export" => Some("1.1.0"),
-                        "kmip_agility_certificates_start" | "kmip_agility_renewal_start" => {
-                            Some("1.2.0")
-                        }
-                        "kmip_agility_central_clients"
-                        | "kmip_agility_central_policies"
-                        | "kmip_agility_inventory_cbom"
-                        | "kmip_agility_inventory_start"
-                        | "kmip_agility_policy_recipe"
-                        | "kmip_agility_policy_under"
-                        | "kmip_agility_signing_key_sign_with"
-                        | "kmip_agility_status_has_trouble" => Some("1.3.0"),
-                        "kmip_agility_connecting_use" | "kmip_agility_connecting_fail" => {
-                            Some("1.5.0")
-                        }
-                        _ => None,
-                    }
-                } else {
-                    python::added_after_1_0(&function.name)
-                };
-                let needs: Vec<&str> = [function.feature, later].into_iter().flatten().collect();
-                if !needs.is_empty() {
-                    let _ = writeln!(optional, "  {}: '{}',", function.name, needs.join(" "));
+                if let Some(feature) = function.feature {
+                    let _ = writeln!(optional, "  {}: '{feature}',", function.name);
                 }
             }
             Declaration::Number { name, value, .. }
@@ -703,12 +680,17 @@ fn ffi(types: &Types, declarations: &[Declaration], agility: bool) -> Result<Str
     let _ = write!(
         out,
         "/** Every function the library exports. */\n\
-         export interface Functions {{\n{functions}}}\n\n\
-         /** The functions a library may lack: the feature it was built without, or the\n \
-         * release that added it. */\n\
-         export const OPTIONAL: Readonly<Record<string, string>> = {{\n{optional}}};\n\n\
-         {numbers}"
+         export interface Functions {{\n{functions}}}\n\n"
     );
+    if !optional.is_empty() {
+        let _ = write!(
+            out,
+            "/** The functions a library built without one of its features lacks, and the\n \
+             * feature. */\n\
+             export const OPTIONAL: Readonly<Record<string, string>> = {{\n{optional}}};\n\n"
+        );
+    }
+    out.push_str(&numbers);
     Ok(out)
 }
 

@@ -1,6 +1,5 @@
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include "kmipkit.h"
@@ -100,11 +99,6 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
         c->identifier_check = static_cast<std::uint32_t>(*call.identifier_check);
     }
     c->exchange_timeout_ms = timeout(call.exchange_timeout, "exchange_timeout");
-    if (call.client_correlation_value && older_than_1_2()) {
-        throw LibraryError(ErrorKind::Internal,
-            "the kmipkit_c library is older than the client correlation value, and would not send it",
-            "use kmipkit_c 1.2.0 or later");
-    }
     c->client_correlation_value = optional_text(call.client_correlation_value);
     c->header_fields = header_fields(call.header_fields);
     c->message_extensions = message_extensions(call.message_extensions);
@@ -207,12 +201,6 @@ kmip_options Arena::build_options(
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
-    if ((opts.signature_algorithms || opts.crl_file || opts.crl_pem || !opts.ca_files.empty()) && older_than_1_2()) {
-        throw LibraryError(ErrorKind::Internal,
-            "the kmipkit_c library is older than signature_algorithms, crl_file, crl_pem and ca_files, "
-            "would ignore them",
-            "use kmipkit_c 1.5.0 or later");
-    }
     c.signature_algorithms = optional_text(opts.signature_algorithms);
     c.crl_file = optional_text(opts.crl_file);
     c.crl_pem = optional_bytes(opts.crl_pem);
@@ -242,12 +230,6 @@ kmip_options Arena::build_options(
     c.password = optional_secret_text(opts.password);
 
     if (!opts.credentials.empty()) {
-        if (older_than_1_2()) {
-            throw LibraryError(ErrorKind::Internal,
-                "the kmipkit_c library is older than the credentials of a client, and would not "
-                "send them",
-                "use kmipkit_c 1.4.0 or later");
-        }
         c.credentials = items(opts.credentials);
     }
 
@@ -316,13 +298,6 @@ void with_c_options(
 }
 
 kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts) {
-    if ((opts.message_timeout || opts.minimum_tls_version || opts.cipher_list || opts.cipher_suites) &&
-        older_than_1_2()) {
-        throw LibraryError(ErrorKind::Internal,
-            "the kmipkit_c library is older than message_timeout, minimum_tls_version, cipher_list "
-            "and cipher_suites of a listener, and would ignore them",
-            "use kmipkit_c 1.2.0 or later");
-    }
     kmip_listener_options c = {};
     c.size = sizeof(c);
     c.address = c_str(opts.address);
@@ -342,7 +317,6 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.https_path = optional_text(opts.https_path);
     c.timeout_ms = timeout(opts.timeout, "timeout");
     if (opts.accept_timeout && opts.accept_timeout->count() == 0) {
-        needs_1_5("wait for ever with an accept_timeout of zero");
         c.accept_timeout_ms = KMIP_NO_WAIT;
     } else {
         c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
@@ -359,10 +333,7 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     if (opts.naming.has_value()) {
         c.naming = naming(*opts.naming);
     }
-    if (opts.hand_over_unreadable) {
-        needs_1_5("ignore hand_over_unreadable");
-        c.hand_over_unreadable = true;
-    }
+    c.hand_over_unreadable = opts.hand_over_unreadable;
     return c;
 }
 
@@ -399,11 +370,10 @@ namespace kmipkit {
 
 void ClientOptions::check_tls() const {
     check_abi();
-    auto function = KMIPKIT_C(kmip_options_check_tls);
     detail::Arena arena;
     const kmip_options options = arena.build_options(*this, {}, {});
     kmip_error* err = nullptr;
-    const kmip_status st = function(&options, &err);
+    const kmip_status st = kmip_options_check_tls(&options, &err);
     detail::check(st, &err);
 }
 

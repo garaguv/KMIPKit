@@ -88,8 +88,7 @@ struct TraceContext {
 };
 
 /// Sets the `TraceContext` of the program, for every asynchronous pool; an empty one sets none,
-/// which is how it starts. The requests made before keep what they took. It needs `kmipkit_c`
-/// 1.4.0: with an older one the trace runs as it did, with nothing current. From 1.4.0 on.
+/// which is how it starts. The requests made before keep what they took. From 1.4.0 on.
 void set_trace_context(TraceContext context);
 
 } // namespace kmipkit

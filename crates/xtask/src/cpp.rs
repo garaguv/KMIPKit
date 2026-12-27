@@ -1097,8 +1097,7 @@ fn generate_operations_cpp(
          #include \"kmipkit/client.hpp\"\n\
          #include \"kmipkit/pool.hpp\"\n\
          #include \"detail/arena.hpp\"\n\
-         #include \"detail/convert.hpp\"\n\
-         #include \"detail/look_up.hpp\"\n\n\
+         #include \"detail/convert.hpp\"\n\n\
          #include \"kmipkit.h\"\n\n\
          namespace kmipkit {{\n"
     );
@@ -1185,7 +1184,7 @@ fn generate_operations_cpp(
          \x20   response.size = sizeof(response);\n\
          \x20   const ResponseGuard guard(&response);\n\
          \x20   kmip_error* error = nullptr;\n\
-         \x20   const kmip_status status = KMIPKIT_C(kmip_from_poll)(\n\
+         \x20   const kmip_status status = kmip_from_poll(\n\
          \x20       &given, operation, static_cast<std::uint32_t>(version), &response, &error);\n\
          \x20   if (status != KMIP_STATUS_OK) {\n\
          \x20       throw_error(status, error);\n\

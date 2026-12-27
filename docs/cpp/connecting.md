@@ -203,7 +203,7 @@ Besides `exchange` and `close`, a transport may override these. From 1.4.0 on.
 
 | Function | What it says | Without it |
 |---|---|---|
-| `encoding()` | `Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
+| `encoding()` | `Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `tls_details()` | What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is. | None |
 | `limit_next_exchange(timeout)` | Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call throws a `ConfigurationError`, nothing sent |
 | `responder()` | A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](server-requests.md). | `serve` throws a `ConfigurationError`, nothing sent |

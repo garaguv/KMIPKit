@@ -16,7 +16,7 @@ import java.util.Objects;
  * }</pre>
  *
  * <p>docs/byok.md has the commands of each cloud before and after, what a KMS
- * has to support, and what does not work. Since kmipkit_c 1.3.0.
+ * has to support, and what does not work.
  */
 @SuppressWarnings("restricted")
 public final class Byok {

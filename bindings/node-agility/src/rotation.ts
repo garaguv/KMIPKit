@@ -180,8 +180,7 @@ export interface InventoryKey {
   /** Why the key could not be read; in an `inventory` without policies, also which attribute the
    * server gave and cannot be read. */
   readonly error: string | null;
-  /** Whether it resists a quantum computer, from its algorithm and length; null: not known, or a
-   * library older than 1.1.0. */
+  /** Whether it resists a quantum computer, from its algorithm and length; null: not known. */
   readonly quantumSafe: boolean | null;
 }
 
@@ -206,7 +205,7 @@ export class Inventory {
   }
 
   /** The `keys` there are now as a CycloneDX 1.6 CBOM in JSON, with the `certificates` of the same
-   * server if they are given (from 1.4.0 on, with kmipkit_agility_c 1.3.0). No request is sent. */
+   * server if they are given (from 1.4.0 on). No request is sent. */
   cbom(certificates?: CertificateInventory | null): string {
     if (certificates === undefined || certificates === null) {
       return this.#export(ffi.KMIP_AGILITY_EXPORT_CBOM);
@@ -675,7 +674,7 @@ interface KeyJson {
  * The keys `client` sees, compared with nothing: for a program without policies that wants to know what
  * is in the server. It needs no `Guard`. It only reads: `pageSize` keys in each *Locate*, then a request
  * for each key. It fails only if the keys cannot be listed: one that cannot be read has its `error`.
- * From 1.4.0 on, with kmipkit_agility_c 1.3.0.
+ * From 1.4.0 on.
  */
 export async function inventory(
   client: Client | AsyncPool,

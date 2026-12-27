@@ -136,8 +136,7 @@ public final class Handler {
      * {@link ResultReason#UNKNOWN_MESSAGE_EXTENSION}: they are ignored if none
      * is critical, and the whole message is refused if one is, as KMIP asks.
      * Any other refusal refuses the whole message, of which nothing is
-     * performed. Without a function none is understood. From 1.5.0 on: with
-     * an older kmipkit_c, serving is an {@link UnsupportedOperationException}.
+     * performed. Without a function none is understood. From 1.5.0 on.
      *
      * @param onMessageExtensions the function, or null
      * @return this handler

@@ -23,7 +23,6 @@ public enum Cloud : uint
 /// </summary>
 /// <remarks>
 /// docs/byok.md has the commands of each cloud before and after, what a KMS has to support, and what does not work.
-/// It throws <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
 /// </remarks>
 public static unsafe class Byok
 {
@@ -48,7 +47,6 @@ public static unsafe class Byok
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(key);
-        Library.Require("kmip_byok_wrap", "kmipkit_c 1.3.0");
         fixed (byte* pinned = wrappingKey)
         {
             nint bytes = (nint)pinned;

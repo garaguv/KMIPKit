@@ -61,15 +61,13 @@ pub struct kmip_agility_connection {
     /// How long a request may take, in milliseconds; 0 for the library's
     /// default (30 seconds).
     pub timeout_ms: u64,
-    /// The whole options of a connection, in place of every other field. A
-    /// library older than 1.3.0 does not know this field, and refuses it.
+    /// The whole options of a connection, in place of every other field.
     pub options: *const kmip_options,
     /// The credentials of `options`, whose own are objects of the other
     /// library: an *Authentication* structure in TTLV.
     pub credentials: kmip_bytes,
     /// The function that says each connection when it is opened, in place of
-    /// every other field. A library older than 1.5.0 does not know it, and
-    /// refuses it.
+    /// every other field.
     pub connect: kmip_agility_connect_function,
     /// What `connect` is called with.
     pub connect_user: *mut c_void,

@@ -48,7 +48,6 @@ final class Asking {
     private final Callable<Connection> function;
 
     Asking(Callable<Connection> function, ThreadLocal<Boolean> inside) {
-        Native.requireConnecting();
         this.function = Objects.requireNonNull(function, "connection");
         this.inside = inside;
         ALL.put(number, new WeakReference<>(this));

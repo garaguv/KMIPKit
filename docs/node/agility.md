@@ -292,8 +292,7 @@ What a renewal fails with, before there is a new certificate, is
 an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request failed with, as it is.
-Once there is one it does not fail: look at the problems before you install it. Both need a
-`kmipkit_agility_c` of 1.2.0 or later: with an older one they are a `LibraryError`.
+Once there is one it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `inspect` of `node:util`
@@ -335,21 +334,21 @@ async function renew(client: Client, identifier: string): Promise<void> {
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `TypeError` if one of the two has no `json`, as one your program made or copied. |
 
-With an older library both throw an error whose `code` is `ERR_KMIP_LIBRARY_TOO_OLD`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms-cbom.ts`](../../bindings/node-agility/examples/kms-cbom.ts) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms-cbom.ts`](../../bindings/node-agility/examples/kms-cbom.ts) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- node-example: bindings/node-agility/examples/kms-cbom.ts#cbom -->
 ```ts
@@ -691,8 +690,7 @@ connection, over HTTPS, in JSON or XML, with a certificate from memory or in
 PKCS#12, credentials, a profile. The store reads the policies with it, and
 `store.checkWith` checks a KMS with it. A trace and a request hook are of a
 client, and are refused here. A profile is one that the crypto-agility
-library knows. A central server speaks TTLV over TLS only. From 1.4.0 on; it
-needs `kmipkit_agility_c` 1.3.0.
+library knows. A central server speaks TTLV over TLS only. From 1.4.0 on.
 
 ```ts
 import { Encoding } from 'kmipkit';
@@ -719,7 +717,7 @@ password, a certificate in memory or a host are not: for one that changes
 while the store lives, give a function (`ConnectionFunction`) that returns the
 `Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`,
 `Source.central` and `store.checkWith` take it (`AnyConnection` is the type of
-the three). The store calls it for each connection it opens. From 1.5.0 on; it needs `kmipkit_agility_c` 1.5.0.
+the three). The store calls it for each connection it opens. From 1.5.0 on.
 
 ```ts
 import { readFile } from 'node:fs/promises';
@@ -982,15 +980,14 @@ its commands.
 | `signedBy` | None | The keys every policy must be signed by |
 | `clients`, `state` | `clients.yaml` and `.state`, in the folder | The assignments; where it keeps the serials it published |
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
-| `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the two rows below |
+| `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
 
-Zero is the default of each. The last four of the table need a `kmipkit_agility_c` of 1.1.0 or later: with an older one
-of yours, giving one is a `LibraryError`.
+Zero is the default of each.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -998,7 +995,7 @@ the clients, in one of two or in both:
 | Fields | What they are |
 |---|---|
 | `certificateFile`, `keyFile` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1009,7 +1006,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):

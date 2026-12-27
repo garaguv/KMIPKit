@@ -62,7 +62,6 @@ import {
   TrustedKey,
   Unavailable,
 } from '../src/index.ts';
-import { library } from '../src/library.ts';
 import { keyRequestOf } from '../src/policy.ts';
 import {
   aes,
@@ -680,16 +679,6 @@ test('a store that is closed while it asks for a connection', async () => {
   assert.equal(asked, false);
 });
 
-test('a library that does not ask for a connection says so', (t) => {
-  const opened = library() as { has(needs: string): boolean };
-  const { has } = opened;
-  t.mock.method(opened, 'has', (release: string) => release !== '1.5.0' && has(release));
-  assert.throws(() => Source.central(() => connection(server, 1)), {
-    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-  });
-  Source.central(connection(server, 1)).dispose();
-});
-
 test('the central server gives its policies to a store', async () => {
   const where = folder();
   await write(where, version(1, 'DES'));
@@ -1118,31 +1107,6 @@ test('what a newer library says is not lost', () => {
   for (const none of [Id.reference(''), Id.placeholder(), Id.index(1), '', null]) {
     assert.throws(() => identifierOf(none), /no identifier/);
   }
-});
-
-test('a library older than the TLS of a central server is refused', async (t) => {
-  // As one that lacks what 1.1.0 added.
-  const opened = library() as { has(needs: string): boolean };
-  const { has } = opened;
-  t.after(() => (opened.has = has));
-  opened.has = (needs) => needs !== '1.1.0';
-  for (const given of [
-    { messageTimeoutMs: 1_000 },
-    { minimumTlsVersion: TlsVersion.TLS_1_3 },
-    { cipherList: 'AES256-SHA256' },
-    { cipherSuites: 'TLS_AES_256_GCM_SHA384' },
-    { cipherList: '' },
-  ]) {
-    await assert.rejects(started('policies', given), {
-      code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-      message: /would ignore it: use 1\.1\.0 or later/,
-    });
-  }
-  // Zero is the default, as a bigint too.
-  await failed(
-    () => started(folder(), { messageTimeoutMs: 0n as never }),
-    AgilityStatus.CONFIGURATION,
-  );
 });
 
 test('an object the program marked itself is found not marked', async () => {

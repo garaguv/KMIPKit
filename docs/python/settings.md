@@ -33,7 +33,7 @@ made, before anything is sent ([values](safety.md#values)).
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`). |
 | `port` | `0`: 5696 | Its port (KMIP's). |
 | `ca_file` | `None` | A PEM file of the authorities to trust. With neither this nor `ca_pem`, the system's. |
-| `ca_files` | none | A list of more such files: the authorities of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
+| `ca_files` | none | A list of more such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `ca_pem` | `None` | The same, as `bytes`. |
 | `certificate_file` | `None` | The client's certificate (and its chain), a PEM file. |
 | `key_file` | `None` | Its private key, a PEM file. |
@@ -336,7 +336,7 @@ profile sets `keep_unread_answer` or `identifier_check`, so
 | `values_as_given` | `False` | Send enumeration values as given, without checking that the version has them. |
 | `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`, or `None` for `keep_unread_answer`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
 | `exchange_timeout_ms` | `None`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
-| `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
+| `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on. |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 | `message_extensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on. |
 
@@ -375,7 +375,7 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`)
 or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by
-field. From 1.4.0 on. An older kmipkit_c refuses them.
+field. From 1.4.0 on.
 
 | Field | Not said | What it is |
 |---|---|---|

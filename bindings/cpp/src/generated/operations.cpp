@@ -7,7 +7,6 @@
 #include "kmipkit/pool.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -1829,7 +1828,7 @@ auto from_poll(
     response.size = sizeof(response);
     const ResponseGuard guard(&response);
     kmip_error* error = nullptr;
-    const kmip_status status = KMIPKIT_C(kmip_from_poll)(
+    const kmip_status status = kmip_from_poll(
         &given, operation, static_cast<std::uint32_t>(version), &response, &error);
     if (status != KMIP_STATUS_OK) {
         throw_error(status, error);

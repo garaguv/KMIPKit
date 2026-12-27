@@ -347,9 +347,8 @@ known is not one that lasts: tell somebody of it too.
 What a renewal fails with, before there is a new certificate, is
 an `AgilityException` whose `status()` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
-or what the request threw, as it is. With a `kmipkit_agility_c` older than 1.2.0, both
-throw `UnsupportedOperationException`, which says so.
-Once there is one it does not fail: look at the problems before you install it.
+or what the request threw, as it is. Once there is one it does not fail: look at
+the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `Common.escaped` ([`CertificateExpiryExample.java`](../../bindings/java-agility/examples/CertificateExpiryExample.java)). Without an argument it lists, and
@@ -392,21 +391,21 @@ private static void renew(Client client, String id) {
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `Inventory.read(client)`, `read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder()` is `MadeUnder.NOT_ASKED`, `today().answer()` is `Answer.NOT_ASKED`, `policies()` is empty, and `recipe()` and `due()` are null. `error()` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.list` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `IllegalStateException` if your program made one of the two without its `json()`. |
 
-With an older library both throw `UnsupportedOperationException`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`KmsCbomExample.java`](../../bindings/java-agility/examples/KmsCbomExample.java) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`KmsCbomExample.java`](../../bindings/java-agility/examples/KmsCbomExample.java)
+prints the CBOM of a KMS and changes nothing:
 
 <!-- java-example: bindings/java-agility/examples/KmsCbomExample.java#cbom -->
 ```java
@@ -789,7 +788,7 @@ a certificate from memory or in PKCS#12, credentials, a profile. The store
 reads the policies with it, and `store.checkWith` checks a KMS with it. A
 trace and a request hook are of a client, and are refused here. A profile is
 one that the crypto-agility library knows. A central server speaks TTLV over
-TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+TLS only. From 1.4.0 on.
 
 ```java
 ClientOptions kms = new ClientOptions().host("kms.example.com").port(9998)
@@ -806,8 +805,7 @@ The files a connection names are read again each time the store connects. A
 password, a certificate in memory or a host are not: for one that changes
 while the store lives, give a function (a `Callable<Connection>`) that returns
 the `Connection`. `Source.kmip`, `Source.central` and `store.checkWith` take
-it. The store calls it for each connection it opens. From 1.5.0 on; it needs
-`kmipkit_agility_c` 1.5.0.
+it. The store calls it for each connection it opens. From 1.5.0 on.
 
 ```java
 // The password that is in the file when the store connects.
@@ -1083,7 +1081,7 @@ certificate), `address()` (from where it connected), `connected()`, `listening()
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
 *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1092,7 +1090,7 @@ clients:
 | Setting | What they are |
 |---|---|
 | `certificateFile`, `keyFile` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12(archive, password)` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1104,13 +1102,13 @@ and numbers above:
 
 | Setting | Default | What it does |
 |---|---|---|
-| `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if it is set. |
-| `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if either is set. |
-| `timeout(Duration)` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `timeout(Duration)` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `acceptTimeout(Duration)` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `maxMessageSize(long)` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `maxDepth(long)` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `start()` throws `UnsupportedOperationException` if it is set. |
+| `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.java`](../../bindings/java-agility/examples/CentralExample.java)):

@@ -4,7 +4,6 @@ kmipkit-agility-ffi and the Java ones do."""
 from __future__ import annotations
 
 import contextlib
-import ctypes
 import dataclasses
 import gc
 import os
@@ -709,7 +708,7 @@ def test_a_negative_duration_is_not_the_default() -> None:
         agility.Source.central(reaches)
 
 
-def test_a_library_that_lacks_a_function_of_1_0_is_refused(
+def test_a_library_that_lacks_a_function_is_refused(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     functions = _ffi.FUNCTIONS | {"kmip_agility_of_nobody": (None, ())}
@@ -717,54 +716,6 @@ def test_a_library_that_lacks_a_function_of_1_0_is_refused(
     monkeypatch.setattr(_ffi, "_library", None)
     with pytest.raises(OSError, match="no function kmip_agility_of_nobody"):
         _ffi.load_library()
-    # One that came later is missed when it is called.
-    monkeypatch.setattr(_ffi, "LATER", _ffi.LATER | {"kmip_agility_of_nobody"})
-    _ffi.load_library()
-
-
-def test_a_library_older_than_the_certificates_loads_and_only_they_fail(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    class Library(ctypes.CDLL):
-        """One of 1.1.0."""
-
-        def __getattr__(self, name: str) -> Any:
-            if name in (
-                "kmip_agility_certificates_start",
-                "kmip_agility_renewal_start",
-                "kmip_agility_inventory_start",
-            ):
-                raise AttributeError(name)
-            return super().__getattr__(name)
-
-    monkeypatch.setattr(_ffi, "_library", None)
-    monkeypatch.setattr(ctypes, "CDLL", Library)
-    Policy.from_yaml(version(1, "DES")).close()
-    nobody: Any = None
-    for call in (
-        lambda: agility.certificates(nobody, timedelta(days=30)),
-        lambda: agility.renew_certificate(nobody, "certificate"),
-    ):
-        with pytest.raises(NotImplementedError, match=r"older than 1\.2\.0"):
-            call()
-    with pytest.raises(NotImplementedError, match=r"older than 1\.3\.0"):
-        agility.inventory(nobody)
-
-
-def test_a_library_older_than_the_tls_of_a_central_server_is_refused(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr("kmipkit_agility.central.lib", object)
-    for given in (
-        {"message_timeout": timedelta(seconds=1)},
-        {"minimum_tls_version": TlsVersion.TLS_1_3},
-        {"cipher_list": "AES256-SHA256"},
-        {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
-        {"cipher_list": ""},
-        {"cipher_suites": ""},
-    ):
-        with pytest.raises(NotImplementedError, match="would ignore them"):
-            CentralServer("policies", "cert.pem", "key.pem", "ca.pem", **given)
 
 
 def test_a_central_server_chooses_its_minimum_tls_version_and_its_ciphers(
@@ -934,9 +885,8 @@ def test_a_signing_key_is_read_from_a_buffer_the_program_wipes(tmp_path: Path) -
 def test_what_a_newer_library_says_is_not_lost() -> None:
     from kmipkit import Refuse, Send
 
-    from kmipkit_agility import _ffi
     from kmipkit_agility._owned import known
-    from kmipkit_agility.guard import _made, _verdict, fits
+    from kmipkit_agility.guard import _made, _verdict
     from kmipkit_agility.policy import _is_key
 
     def no_message() -> Item:
@@ -952,9 +902,6 @@ def test_what_a_newer_library_says_is_not_lost() -> None:
     with pytest.raises(AgilityError, match=r"\(3\)") as unknown:
         _is_key(3)
     assert unknown.value.status == agility.INTERNAL
-    # Only the fields within the size the library gave are read.
-    older = _ffi.Finding(size=_ffi.Finding.kind.offset)
-    assert fits(older, "rule") and not fits(older, "kind")
     # A kind it does not know is its number, not an exception.
     assert known(FindingKind, 5) is FindingKind.NOT_MARKED
     assert known(FindingKind, 0) == 0
@@ -1544,22 +1491,6 @@ def test_a_store_closed_while_it_asks_for_a_connection(tmp_path: Path, server: S
         assert calls == ["in", "out"] * 2
         time.sleep(0.1)
         assert len(calls) == 4
-
-
-def test_a_library_that_does_not_ask_for_a_connection(monkeypatch: pytest.MonkeyPatch) -> None:
-    class Library(ctypes.CDLL):
-        """One of 1.4.0."""
-
-        def __getattr__(self, name: str) -> Any:
-            if name.startswith("kmip_agility_connecting_"):
-                raise AttributeError(name)
-            return super().__getattr__(name)
-
-    monkeypatch.setattr(_ffi, "_library", None)
-    monkeypatch.setattr(ctypes, "CDLL", Library)
-    with pytest.raises(NotImplementedError, match=r"older than 1\.5\.0"):
-        Source.central(lambda: Connection("kms", certificate_file="c", key_file="k"))
-    Source.central(Connection("kms", certificate_file="c", key_file="k")).close()
 
 
 def test_each_change_of_a_folder_and_what_a_floor_refuses(tmp_path: Path, server: Server) -> None:

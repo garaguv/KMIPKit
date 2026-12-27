@@ -71,15 +71,14 @@ export interface EnvelopeOptions {
    * write sealed data then chooses the key it is opened with. */
   acceptAnyKey?: boolean | undefined;
   /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
-   * cryptography (docs/fips.md). It needs kmipkit_c 1.5.0. */
+   * cryptography (docs/fips.md). From 1.5.0 on. */
   suite?: number | undefined;
   /** The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default. */
   segmentSize?: number | undefined;
   /** Seals up to `messages` messages with one data key, within `ms` milliseconds and up to the bytes
    * of `reuseDataKeyBytes`. Off by default; zero for either turns it off. */
   reuseDataKey?: { messages: number | bigint; ms: number } | undefined;
-  /** How many bytes of data one data key of `reuseDataKey` seals: 1 GiB by default. It needs
-   * kmipkit_c 1.3.0. */
+  /** How many bytes of data one data key of `reuseDataKey` seals: 1 GiB by default. */
   reuseDataKeyBytes?: number | bigint | undefined;
   /** Keeps up to `entries` data keys the KMS opened, each for at most `ms` milliseconds. Off by
    * default; zero for either turns it off. */
@@ -142,7 +141,7 @@ const cacheDataKeys = (entries: number, ms: number): Setting => {
  * The context is bytes of the caller's, not stored, that must be the same to open. Data that was
  * changed, or a context or KMS key that is another, is an `Integrity`. It opens only with its own key
  * and those given to `accept`: the identifier in the data is not trusted. One envelope serves any
- * number of calls at once, each with its own client (a `Pool` gives them). It needs kmipkit_c 1.1.0.
+ * number of calls at once, each with its own client (a `Pool` gives them).
  */
 export class Envelope {
   /** The size of the segments unless `segmentSize` says another: 64 KiB. */
@@ -223,7 +222,7 @@ export class Envelope {
   /** The suite of what it seals: 1, the default, or 2, for a program that must use approved
    * cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
    * sealing fail. Opening reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
-   * It needs kmipkit_c 1.5.0. */
+   * From 1.5.0 on. */
   async suite(which: number): Promise<void> {
     await this.#set(suite(which));
   }
@@ -242,7 +241,7 @@ export class Envelope {
 
   /** How many bytes of data a data key reused by `reuseDataKey` seals: 1 GiB by default, and more than
    * 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the size of a stream
-   * counts at its end. Zero turns the reuse off. It needs kmipkit_c 1.3.0. */
+   * counts at its end. Zero turns the reuse off. */
   async reuseDataKeyBytes(size: number | bigint): Promise<void> {
     await this.#set(reuseDataKeyBytes(size));
   }
@@ -257,7 +256,7 @@ export class Envelope {
 
   /** Erases the data keys kept to seal and to open with, at once, without waiting for the calls
    * running: the next message of each kind asks the KMS. For when the KMS key was revoked or a
-   * permission withdrawn. It needs kmipkit_c 1.3.0. */
+   * permission withdrawn. */
   clearDataKeys(): void {
     const envelope = this.#life.handle;
     keepingNow((keep) => {
@@ -522,7 +521,7 @@ export class Envelope {
    * file already under it is left alone; any other is rewrapped, so its key must be one the envelope
    * accepts. The header of each file is read, every time, so a run that was stopped goes on where it
    * was when it is run again. A file that fails is in the report with its error, and the others go on.
-   * A path given twice is done, and counted, once (with kmipkit_c 1.4.0). It needs kmipkit_c 1.2.0. */
+   * A path given twice is done, and counted, once. */
   async rewrapFiles(client: Client, files: readonly string[]): Promise<RewrapReport> {
     const paths = list(files, 'files').map((file) => text(file, 'a path of files'));
     return await this.#call(client, (keep) => {

@@ -190,7 +190,7 @@ the program gave `abort`. So an `AbortError` thrown as it is comes from somethin
 else that the program aborted with the same signal, a `fetch` for example, and
 not from this library. `retire`, `sendBatch` and
 `detectProfile` take the signal in an object of their own, as last argument:
-`asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
+`asyncPool.sendBatch(batch, { signal })`.
 
 Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a
 `signal` in its call is an error. What bounds it is its time,

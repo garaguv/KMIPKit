@@ -11,7 +11,6 @@ from typing import Any
 
 import pytest
 
-import kmipkit._library
 from kmipkit import Client, ConfigurationError, Handler, InvalidArgument, transfer
 from kmipkit._life import Life
 from kmipkit.constants import TransferMaterial, TransferOutcome, TransferWay, Version
@@ -154,13 +153,6 @@ def test_a_transfer_in_a_callback_does_not_wait_for_the_other_client(tmp_path: P
             assert in_time == [True]
             assert all("already in a call" in one for one in refused)
             assert len(refused) == 2
-
-
-def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:
-    with Client(options(servers)) as client:
-        monkeypatch.setattr(kmipkit._library, "_missing", {"1.3.0"})
-        with pytest.raises(NotImplementedError, match=r"1\.3\.0"):
-            transfer.run(client, client, "old", "journal")
 
 
 def test_the_example(servers: Servers) -> None:

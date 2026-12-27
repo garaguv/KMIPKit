@@ -26,7 +26,6 @@ import {
   keeping,
   keepingNow,
   loose,
-  needs,
   requestToC,
   responseFromC,
   specificationOf,
@@ -280,7 +279,7 @@ export class Pool {
     return lib().kmip_pool_idle(this.#life.handle);
   }
 
-  /** How many connections the pool has lent and not had back. It needs kmipkit_c 1.2.0. */
+  /** How many connections the pool has lent and not had back. */
   get inUse(): number {
     return lib().kmip_pool_in_use(this.#life.handle);
   }
@@ -288,7 +287,7 @@ export class Pool {
   /** `Client.validateRequest` for a request that would go through a client of the pool. It needs no
    * connection: it neither opens one nor waits for one, and sends nothing. The request is checked for
    * the version of KMIP the first connection agreed on; before the pool has opened one, for the
-   * newest of `Options.versions`. It needs kmipkit_c 1.4.0. */
+   * newest of `Options.versions`. */
   async validateRequest(request: Request<Response>, call?: Call | null): Promise<void> {
     const { operation } = specificationOf(request);
     // Off this thread: it asks the request hook.
@@ -304,7 +303,7 @@ export class Pool {
   }
 
   /** `Client.previewRequest` for a request that would go through a client of the pool. Like
-   * `validateRequest`, it needs no connection. It needs kmipkit_c 1.4.0. */
+   * `validateRequest`, it needs no connection. */
   async previewRequest(request: Request<Response>, call?: Call | null): Promise<string> {
     const { operation } = specificationOf(request);
     return await keeping(async (keep) => {
@@ -376,7 +375,6 @@ interface Taken {
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
 function heed(signal: AbortSignal | null | undefined): void {
   checkSignal(signal);
-  if (signal) needs('1.4.0', 'signal');
   throwIfCancelled(signal);
 }
 
@@ -447,7 +445,7 @@ export class AsyncPool extends Operations<'client'> {
     if (!library().has('async')) {
       throw new LibraryError(
         'the KMIPKit library was built without its asynchronous pool',
-        'ERR_KMIP_LIBRARY_TOO_OLD',
+        'ERR_KMIP_LIBRARY_FEATURE',
       );
     }
   }
@@ -561,7 +559,7 @@ export class AsyncPool extends Operations<'client'> {
   }
 
   /** What TLS agreed on for the pool's connections: that of the one used last, known from the moment
-   * the pool is made. Null when the transport is not TLS. It needs kmipkit_c 1.4.0. */
+   * the pool is made. Null when the transport is not TLS. */
   tlsDetails(): TlsDetails | null {
     const { handle } = this.#life;
     if (this.#tls !== undefined) return this.#tls();
@@ -589,7 +587,7 @@ export class AsyncPool extends Operations<'client'> {
     return lib().kmip_async_pool_idle(this.#life.handle);
   }
 
-  /** How many connections are lent to requests running now. It needs kmipkit_c 1.2.0. */
+  /** How many connections are lent to requests running now. */
   get inUse(): number {
     return lib().kmip_async_pool_in_use(this.#life.handle);
   }
@@ -668,7 +666,7 @@ export class AsyncPool extends Operations<'client'> {
 
   /** Sets the function told what the requests that take a connection from now on do (null: none).
    * Requests sent before may still call the old one until they are answered. From 1.4.0 on it runs in
-   * the context (`AsyncLocalStorage`) the request was made in, which needs a kmipkit_c 1.4.0. */
+   * the context (`AsyncLocalStorage`) the request was made in. */
   setTrace(trace: Trace | null): void {
     if (trace !== null) callable(trace, 'the trace');
     this.#replace('trace', trace === null ? null : () => traceCallback(trace));
@@ -832,13 +830,12 @@ export class AsyncPool extends Operations<'client'> {
 
   /** `Client.sendOperation` through a connection of the pool: asks for an operation by its number,
    * with a payload the program writes, and gives the payload of the response as the server wrote it.
-   * It needs kmipkit_c 1.4.0, and for an operation of KMIP 1.5.0. */
+   * From 1.4.0 on; an operation of KMIP, from 1.5.0 on. */
   async sendOperation(
     operation: number,
     payload: readonly Item[] = [],
     call?: Call | null,
   ): Promise<Item> {
-    needs('1.4.0', 'AsyncPool.sendOperation');
     const code = number(operation, 'uint32_t', 'operation');
     const fields = vendorPayload(payload);
     return await this.#submit(
@@ -857,9 +854,8 @@ export class AsyncPool extends Operations<'client'> {
 
   /** `Client.exchange` through a connection of the pool: sends a message the program encoded itself,
    * in TTLV, as it is, and gives the answer as it is. **The credentials of the pool are not added.**
-   * It needs kmipkit_c 1.5.0. */
+   * From 1.5.0 on. */
   async exchange(message: Uint8Array, call?: Call | null): Promise<Buffer> {
-    needs('1.5.0', 'AsyncPool.exchange');
     const given = bytes(message, 'message');
     return await this.#submit(
       'kmip_completion',
@@ -889,10 +885,8 @@ export class AsyncPool extends Operations<'client'> {
    *
    * If all are in use it waits for one, as long as `Options.poolWaitMs` says. `signal` ends the
    * waiting, and loses no connection: a client that was on its way goes back. `get` is the operation
-   * *Get* of KMIP. From an `AsyncClient` itself it is an `InvalidArgument`. It needs kmipkit_c
-   * 1.5.0. */
+   * *Get* of KMIP. From an `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on. */
   async acquire({ signal }: Pick<Call, 'signal'> = {}): Promise<AsyncClient> {
-    needs('1.5.0', 'AsyncPool.acquire');
     // Until the client is back the pool is not freed, nor are its trace and its hook let go: the
     // client starts with them.
     const back = Promise.withResolvers<void>();
@@ -1032,7 +1026,7 @@ export class AsyncPool extends Operations<'client'> {
 /**
  * One connection of an `AsyncPool`, kept for several requests: what `await pool.acquire()` gives. It
  * is a pool of one connection, with every method of one, until `close` gives it back; one that is
- * lost goes back when it is collected. It needs kmipkit_c 1.5.0.
+ * lost goes back when it is collected. From 1.5.0 on.
  *
  * Its requests go one after the other, however many are sent at once. What is changed on it (a
  * credential, the settings, the trace, the request hook) is its own, and ends when it goes back. If

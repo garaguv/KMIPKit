@@ -59,12 +59,6 @@ func TestAnAnswerThisPackageDoesNotKnowIsNotLost(t *testing.T) {
 	}
 }
 
-func TestOnlyTheFieldsThatFitAreRead(t *testing.T) {
-	if !fits(16, 8, 8) || fits(15, 8, 8) {
-		t.Fatal("fits")
-	}
-}
-
 func TestAKeyMadeHasAnIdentifier(t *testing.T) {
 	for _, id := range []kmipkit.ID{kmipkit.TextID("k1"), kmipkit.ReferenceID("k1")} {
 		if given, err := made(id); given != id || err != nil {

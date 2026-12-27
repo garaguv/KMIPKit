@@ -112,15 +112,13 @@ public sealed class Policy : NativeObject
     internal static Policy Copy(nint lent) => new(AgilityNative.kmip_agility_policy_clone(lent));
 
     /// <summary>
-    /// What its recipe <paramref name="name"/> says; null if it does not have it. From 1.4.0 on, with kmipkit_agility_c
-    /// 1.3.0 or later.
+    /// What its recipe <paramref name="name"/> says; null if it does not have it. From 1.4.0 on.
     /// </summary>
     public unsafe Recipe? Recipe(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
-        // Before the answer that needs neither: a disposed policy and an older library say so for every name.
+        // Before the answer that needs none: a disposed policy says so for every name.
         SafeHandle policy = Handle;
-        AgilityNative.RequireFrom130("kmip_agility_policy_recipe");
         if (!Recipes.Contains(name))
         {
             return null;
@@ -152,7 +150,7 @@ public sealed class Policy : NativeObject
     /// <summary>
     /// This policy limited by <paramref name="floor"/>: the floor's rules come first and are always applied, with
     /// <c>floor/</c> before their names, then this policy's own. The floor's recipes are not used, and of a deprecated
-    /// policy only the floor is left. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// policy only the floor is left. From 1.4.0 on.
     /// </summary>
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.InvalidPolicy"/> if a recipe of this policy breaks a rule of the floor.
@@ -160,7 +158,6 @@ public sealed class Policy : NativeObject
     public Policy Under(Policy floor)
     {
         ArgumentNullException.ThrowIfNull(floor);
-        AgilityNative.RequireFrom130("kmip_agility_policy_under");
         AgilityException.Check(
             AgilityNative.kmip_agility_policy_under(Handle, floor.Handle, out nint made, out nint error), error);
         return new Policy(made);
@@ -268,14 +265,13 @@ public sealed class SigningKey : NativeObject
     /// <summary>
     /// As <see cref="Sign"/>, with the digest named <paramref name="digest"/>: <c>sha256</c>, <c>sha384</c>,
     /// <c>sha512</c>, <c>sha3-256</c>, <c>sha3-384</c>, <c>sha3-512</c> or <c>sm3</c>; null for a key that signs the text
-    /// itself (Ed25519, ML-DSA). From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// itself (Ed25519, ML-DSA). From 1.4.0 on.
     /// </summary>
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.Signature"/> for any other digest, or if the key does not sign that way.
     /// </exception>
     public string SignWith(string text, string? digest)
     {
-        AgilityNative.RequireFrom130("kmip_agility_signing_key_sign_with");
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_signing_key_sign_with(

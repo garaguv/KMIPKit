@@ -40,6 +40,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `[]byte{}` for no bytes.
 - Breaking: `Guard.Mode` and `Guard.Tag` give an error too, `ErrClosed` for a closed
   guard, as its other methods: write `mode, err := guard.Mode()`.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their errors: the module needs
+  ABI 2, which no earlier library has.
 
 ### Added
 

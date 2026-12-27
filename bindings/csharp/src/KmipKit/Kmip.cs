@@ -70,13 +70,11 @@ public static class Kmip
     /// the system's or the one built into the library, read at run time. Whether a vulnerability of OpenSSL
     /// reaches the program is a question of this version.
     /// </summary>
-    /// <exception cref="NotSupportedException">The library is older than kmipkit_c 1.1.0 and does not say.</exception>
     public static string OpenSslVersion
     {
         get
         {
             Library.EnsureLoaded();
-            Library.Require("kmip_openssl_version", "kmipkit_c 1.1.0");
             return NativeRead.Text(Native.kmip_openssl_version()) ?? string.Empty;
         }
     }
@@ -86,11 +84,9 @@ public static class Kmip
     /// starts, to refuse to start without it, or to show it to an auditor. It is about the OpenSSL of the library, not
     /// about the cryptography of .NET, and it is read each time. From 1.5.0 on.
     /// </summary>
-    /// <exception cref="NotSupportedException">The library is older than kmipkit_c 1.5.0 and does not say.</exception>
     public static unsafe FipsState FipsState()
     {
         Library.EnsureLoaded();
-        Library.Require("kmip_copy_fips_state", "kmipkit_c 1.5.0");
         bool byDefault = false, loaded = false;
         nint name = 0, version = 0;
         bool inUse = Native.kmip_copy_fips_state((nint)(&byDefault), (nint)(&loaded), (nint)(&name), (nint)(&version));
@@ -221,11 +217,9 @@ public static class Kmip
     }
 
     /// <summary>Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on.</summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
     public static IReadOnlyList<VendorEntry> VendorTags(string product)
     {
         ArgumentNullException.ThrowIfNull(product);
-        Library.Require("kmip_vendor_tag_at", "kmipkit_c 1.4.0");
         using var arena = new MarshalArena();
         nint name = arena.WriteText(product, nameof(product));
         return VendorEntry.List(Native.kmip_vendor_tag_count(name), i => Native.kmip_vendor_tag_at(name, i));
@@ -234,11 +228,9 @@ public static class Kmip
     /// <summary>
     /// Every value a vendor's product adds to the enumerations of KMIP; empty if the product is unknown. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
     public static IReadOnlyList<VendorEntry> VendorValues(string product)
     {
         ArgumentNullException.ThrowIfNull(product);
-        Library.Require("kmip_vendor_value_at", "kmipkit_c 1.4.0");
         using var arena = new MarshalArena();
         nint name = arena.WriteText(product, nameof(product));
         return VendorEntry.List(Native.kmip_vendor_value_count(name), i => Native.kmip_vendor_value_at(name, i));
@@ -297,8 +289,7 @@ public static class Kmip
     /// <param name="handler">What to answer.</param>
     /// <param name="request">The message, in TTLV.</param>
     /// <param name="timeStamp">
-    /// The Time Stamp of the response, to the second; null is now. This and the two limits are from 1.5.0 on: given to
-    /// an older kmipkit_c they are a <see cref="NotSupportedException"/>.
+    /// The Time Stamp of the response, to the second; null is now. This and the two limits are from 1.5.0 on.
     /// </param>
     /// <param name="maxMessageSize">
     /// The largest request read, in bytes; 0: 16 MiB. One over a limit is answered with an Invalid Message failure.
@@ -310,10 +301,6 @@ public static class Kmip
         ArgumentNullException.ThrowIfNull(handler);
         ArgumentNullException.ThrowIfNull(request);
         bool plain = timeStamp is null && maxMessageSize == 0 && maxDepth == 0;
-        if (!plain)
-        {
-            Library.Require("kmip_respond_with", "kmipkit_c 1.5.0");
-        }
         Library.EnsureLoaded();
         return handler.WithNative((arena, handlerPtr) =>
         {
@@ -343,14 +330,12 @@ public static class Kmip
     /// The size in bytes, header included, of the TTLV message that starts with <paramref name="header"/>, its first
     /// 8 bytes or more: for an <see cref="ITransport"/> that reads its messages from a stream. Throws
     /// <see cref="KmipException"/> if they do not start a KMIP message, or it is larger than
-    /// <paramref name="maxMessageSize"/> (0: 16 MiB). From 1.4.0 on: with an older kmipkit_c it is a
-    /// <see cref="NotSupportedException"/>.
+    /// <paramref name="maxMessageSize"/> (0: 16 MiB). From 1.4.0 on.
     /// </summary>
     public static unsafe long MessageLength(byte[] header, long maxMessageSize = 0)
     {
         ArgumentNullException.ThrowIfNull(header);
         ArgumentOutOfRangeException.ThrowIfNegative(maxMessageSize);
-        Library.Require("kmip_message_length", "kmipkit_c 1.4.0");
         nuint length = 0;
         nint error = 0;
         fixed (byte* at = header)

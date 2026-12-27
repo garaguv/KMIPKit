@@ -56,7 +56,6 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 | `InvalidArgument` | Both clients are the same one. Nothing was sent |
 | `ConfigurationError` | The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made |
 | Another `KmipError` | The source could not be listed, or a connection was lost before the first object |
-| `NotImplementedError` | The `kmipkit_c` library is older than 1.3.0 |
 
 Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the
 end: a process that is killed goes on where it was when it is run again.

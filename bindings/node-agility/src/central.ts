@@ -8,7 +8,6 @@ import {
   hold,
   Life,
   number,
-  present,
   readText,
   text,
   withArena,
@@ -20,7 +19,7 @@ import { answersOf, ownedJson, serials, wait, word } from './checks.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
-import { lib, library, needs, off } from './library.ts';
+import { lib, library, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, SigningKey } from './policy.ts';
@@ -37,8 +36,7 @@ export interface CentralOptions {
   keyFile?: string | null | undefined;
   /** The authority that signs the certificates of the clients it accepts, a PEM file. */
   caFile?: string | null | undefined;
-  /** The certificate and the key, in memory (PEM). From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
-   * later, as the five after them. */
+  /** The certificate and the key, in memory (PEM). From 1.4.0 on, as the five after them. */
   certificatePem?: Uint8Array | null | undefined;
   keyPem?: Uint8Array | null | undefined;
   /** The certificate, its chain and its key as a PKCS#12 archive, and its password. */
@@ -85,8 +83,7 @@ export interface CentralOptions {
    * (from 1.4.0 on). */
   messageTimeoutMs?: number | null | undefined;
   /** How long to wait for each read and write, and so for the next request of a program, in
-   * milliseconds (30 seconds); negative, for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
-   * later, as the three after it. */
+   * milliseconds (30 seconds); negative, for ever. From 1.4.0 on, as the three after it. */
   timeoutMs?: number | null | undefined;
   /** How long each wait for a connection lasts before the server waits again, in milliseconds (5
    * minutes); negative, for as long as it takes. */
@@ -130,40 +127,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
 function optionsToC(options: CentralOptions, arena: Arena) {
   const given = fields(options, OPTIONS, 'the options of a central server');
   const [total, perAddress] = several(given.handshakes, 2, 2, 'handshakes');
-  const newer: unknown[] = [
-    given.minimumTlsVersion,
-    given.cipherList,
-    given.cipherSuites,
-    given.messageTimeoutMs,
-  ];
-  // An older library would accept the TLS they forbid, without a word.
-  if (newer.some((each) => present(each) && each !== 0 && each !== 0n)) {
-    needs('1.1.0', 'minimumTlsVersion, cipherList, cipherSuites and messageTimeoutMs');
-  }
-  // It would start without the authorities, or the passphrase, it was given.
-  const inMemory: unknown[] = [
-    given.certificatePem,
-    given.keyPem,
-    given.pkcs12,
-    given.pkcs12Password,
-    given.keyPassphrase,
-    given.caPem,
-  ];
-  if (inMemory.some(present)) {
-    needs('1.3.0', 'certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem');
-  }
   const message = limit(given.messageTimeoutMs, 'messageTimeoutMs');
-  // It would take a negative one for a very long one, and not look at the others.
-  const ofListener: unknown[] = [
-    given.timeoutMs,
-    given.acceptTimeoutMs,
-    given.maxMessageSize,
-    given.maxDepth,
-  ];
-  if (message < 0n || ofListener.some((each) => present(each) && each !== 0)) {
-    const those = 'timeoutMs, acceptTimeoutMs, maxMessageSize, maxDepth';
-    needs('1.3.0', `${those} and a negative messageTimeoutMs`);
-  }
   const size = (value: unknown, what: string) => number(value ?? 0, 'size_t', what);
   const c = arena.struct(ffi.kmip_agility_central_options);
   lendBytes(given.certificatePem, c.get('certificate_pem'), arena, 'certificatePem');
@@ -264,8 +228,7 @@ export interface ClientStatus {
   readonly policies: readonly PolicyStanding[];
 }
 
-/** What a central server knows (`CentralStatus.of`). From 1.5.0 on, with `kmipkit_agility_c` 1.3.0 or
- * later. */
+/** What a central server knows (`CentralStatus.of`). From 1.5.0 on. */
 export interface CentralStatus {
   /** Each policy published, by name. */
   readonly policies: readonly PolicyStatus[];
@@ -444,8 +407,7 @@ export class CentralServer {
     );
   }
 
-  /** The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with `kmipkit_agility_c`
-   * 1.3.0 or later. */
+  /** The policies it gives, by name, the deprecated ones too. From 1.4.0 on. */
   async policies(): Promise<PublishedPolicy[]> {
     const [names, versions] = await this.#life.use((central) =>
       withArenaOff(async (arena) => {
@@ -471,7 +433,7 @@ export class CentralServer {
 
   /** What it knows of each connection, those open and the last 256 that ended, in the order they were
    * accepted: from where each program connects, whether it listens, and the version of each policy it
-   * was sent. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later. */
+   * was sent. From 1.4.0 on. */
   async clients(): Promise<ClientReport[]> {
     const clients = ownedJson<(ClientReport & { deliveries: (Delivery & { answer: string })[] })[]>(
       await this.#life.use((central) =>

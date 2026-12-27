@@ -298,6 +298,10 @@ of the package (docs/releases.md).
   `str(envelope.key)` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
   server gave, a *Reference* of KMIP 3.0 too, and not only a text.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. `NotImplementedError` is only for a library built without the asynchronous pool or the
+  probe, and a library that lacks any other function is refused when it is loaded. A program that
+  caught it to do without a newer function takes that out.
 
 ## [1.3.0] - 2026-12-24
 

@@ -292,6 +292,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
   a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
   `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the jar needs ABI 2, which no earlier
+  library has. `UnsupportedOperationException` is only for a library built without the asynchronous
+  pool or the probe. A program that caught it to do without a newer function takes that out.
 
 ## [1.3.0] - 2026-12-24
 

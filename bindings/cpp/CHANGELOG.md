@@ -323,6 +323,10 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   `envelope.key().text` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
   one the server gave, a *Reference* of KMIP 3.0 too.
+- Breaking: no function is looked up when it is called: all are linked, because the binding needs ABI 2, which
+  no `kmipkit_c` older than 1.5.0 has. So every call works with a library linked statically too, and the
+  `LibraryError` of a function that an older library lacks is gone. `Pool::in_use` and `AsyncPool::in_use` no
+  longer throw it. A program that caught it takes that out.
 
 ## [1.3.0] - 2026-12-24
 

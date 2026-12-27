@@ -51,7 +51,7 @@ import javax.net.ssl.X509ExtendedKeyManager;
  * docs/platform-keys.md has what works with it and what does not.
  *
  * <p>A key does not change and is used by many threads at once. There is nothing
- * to close but the pool. Since kmipkit_c 1.3.0.
+ * to close but the pool.
  */
 @SuppressWarnings("restricted")
 public final class KmipKey {

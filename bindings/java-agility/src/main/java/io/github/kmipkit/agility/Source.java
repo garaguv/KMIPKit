@@ -87,7 +87,6 @@ public final class Source extends Owned {
      * @param connection what gives how to connect
      * @param names the policies' names
      * @return the source
-     * @throws UnsupportedOperationException if the library is older than 1.5.0
      * @since 1.5.0
      */
     public static Source kmip(Callable<Connection> connection, List<String> names) {
@@ -126,7 +125,6 @@ public final class Source extends Owned {
      *
      * @param connection what gives how to connect
      * @return the source
-     * @throws UnsupportedOperationException if the library is older than 1.5.0
      * @since 1.5.0
      */
     public static Source central(Callable<Connection> connection) {

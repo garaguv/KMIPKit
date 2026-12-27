@@ -226,12 +226,12 @@ internal static unsafe partial class Steps
     private static Done Read(in KmipAgilityStep step) => new(
         NativeRead.Id(step.UniqueIdentifier),
         NativeRead.Text(step.Json),
-        step.Encrypted == 0 ? null : Encrypted.Read(AgilityNative.Lent<KmipAgilityEncrypted>(step.Encrypted)),
+        step.Encrypted == 0 ? null : Encrypted.Read(*(KmipAgilityEncrypted*)step.Encrypted),
         step.Signatures0 == 0 || step.Signatures1 == 0 ? null
             :
             [
-                KeySignature.Read(AgilityNative.Lent<KmipAgilitySignature>(step.Signatures0)),
-                KeySignature.Read(AgilityNative.Lent<KmipAgilitySignature>(step.Signatures1)),
+                KeySignature.Read(*(KmipAgilitySignature*)step.Signatures0),
+                KeySignature.Read(*(KmipAgilitySignature*)step.Signatures1),
             ],
         [SignatureCheck.Of(step.Checks0, step.CheckWhys0), SignatureCheck.Of(step.Checks1, step.CheckWhys1)]);
 

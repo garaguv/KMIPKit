@@ -130,7 +130,7 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
                 Upcalls.Transports.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "close"), Upcalls.Transports.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_TRANSPORT, "encoding"),
-                Library.encodingOfTransport(transport.encoding()));
+                transport.encoding().number());
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "tls_details"),
                 Upcalls.Transports.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "limit_next_exchange"),
@@ -138,9 +138,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             if (transport instanceof Responder responder) {
                 long size = Marshal.size(responder.maxMessageSize(), "maxMessageSize");
                 long depth = Marshal.size(responder.maxDepth(), "maxDepth");
-                if (size != 0 || depth != 0) {
-                    Library.needs150("ignore the limits of a Responder");
-                }
                 structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_message_size"), size);
                 structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_depth"), depth);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
@@ -299,7 +296,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      * @param call what it is sent with, or null
      * @return the payload
      * @throws KmipException if it could not be sent, or the server refused it
-     * @throws UnsupportedOperationException if the native library is older
      */
     public Item sendOperation(int operation, List<Item> payload, Call call) {
         return with(() -> {
@@ -346,7 +342,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      *     ({@link ErrorKind#INVALID_REQUEST}), and nothing is sent
      * @return the answer, in TTLV
      * @throws KmipException if it could not be sent, or nothing came back
-     * @throws UnsupportedOperationException if the native library is older
      */
     public byte[] exchange(byte[] message, Call call) {
         Objects.requireNonNull(message, "message");

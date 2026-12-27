@@ -1002,14 +1002,8 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
                     types.ctypes(&function.returns, Role::Return)?,
                     parameters.join(", ")
                 );
-                // One of a feature that came later is missing for either
-                // reason, and says neither that the library is older nor
-                // that it lacks the feature.
-                let needs = [function.feature, added_after_1_0(&function.name)];
-                let needs: Vec<&str> = needs.into_iter().flatten().collect();
-                if !needs.is_empty() {
-                    let needs = needs.join(" ");
-                    let _ = writeln!(optional, "    \"{}\": \"{needs}\",", function.name);
+                if let Some(feature) = function.feature {
+                    let _ = writeln!(optional, "    \"{}\": \"{feature}\",", function.name);
                 }
             }
             Declaration::Number { name, value, .. } => {
@@ -1027,71 +1021,6 @@ fn ffi(declarations: &[Declaration]) -> Result<String, String> {
          # The numbers of kmipkit.h.\n{numbers}"
     );
     Ok(out)
-}
-
-/// The functions added to the library after 1.0.0, and the release that has
-/// them: optional, so that the package still loads an older library of the
-/// same ABI, and says the function is missing only when it is called.
-pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
-    match name {
-        "kmip_openssl_version" | "kmip_sealed_info_free" => Some("1.1.0"),
-        "kmip_envelope_rewrap_files"
-        | "kmip_pool_in_use"
-        | "kmip_async_pool_in_use"
-        | "kmip_connection_close" => Some("1.2.0"),
-        "kmip_from_poll"
-        | "kmip_connection_encoding"
-        | "kmip_connection_receive"
-        | "kmip_connection_reply"
-        | "kmip_error_closed_here"
-        | "kmip_pool_close"
-        | "kmip_reply_fail_unsent"
-        | "kmip_respond_with"
-        | "kmip_tls_details_set" => Some("1.5.0"),
-        "kmip_async_pool_copy_tls_details"
-        | "kmip_async_pool_cancel"
-        | "kmip_async_send_operation"
-        | "kmip_batch_add_operation"
-        | "kmip_batch_get_payload"
-        | "kmip_batch_set_any_order"
-        | "kmip_batch_set_extensions"
-        | "kmip_envelope_key"
-        | "kmip_error_get_values"
-        | "kmip_item_decode_with"
-        | "kmip_item_describe_naming"
-        | "kmip_item_text_of"
-        | "kmip_listener_address"
-        | "kmip_listener_incoming"
-        | "kmip_listener_is_closed"
-        | "kmip_listener_options_verifies_clients"
-        | "kmip_send_operation"
-        | "kmip_message_length"
-        | "kmip_pool_request_preview"
-        | "kmip_pool_request_validate"
-        | "kmip_signing_key_decrypt"
-        | "kmip_vendor_tag_count"
-        | "kmip_vendor_tag_at"
-        | "kmip_vendor_value_count"
-        | "kmip_vendor_value_at" => Some("1.4.0"),
-        "kmip_client_exchange"
-        | "kmip_options_check_tls"
-        | "kmip_async_exchange"
-        | "kmip_async_pool_get"
-        | "kmip_async_client_pool"
-        | "kmip_async_client_free" => Some("1.5.0"),
-        "kmip_envelope_set_reuse_data_key_bytes" | "kmip_envelope_clear_data_keys" => Some("1.3.0"),
-        "kmip_copy_fips_state" | "kmip_envelope_set_suite" => Some("1.5.0"),
-        _ if name.starts_with("kmip_type_") => Some("1.4.0"),
-        _ if name.starts_with("kmip_incoming_") => Some("1.4.0"),
-        _ if name.starts_with("kmip_blind_index_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_jws_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_signing_key_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_byok_") => Some("1.3.0"),
-        _ if name.starts_with("kmip_transfer") => Some("1.3.0"),
-        _ if name.starts_with("kmip_rewrap_report_") => Some("1.2.0"),
-        _ if name.starts_with("kmip_envelope_") => Some("1.1.0"),
-        _ => None,
-    }
 }
 
 // ---------------------------------------------------------------------------

@@ -314,8 +314,7 @@ public sealed class Retry
 /// (<see cref="ClientOptions.HeaderFields"/>), for a call (<see cref="Call.HeaderFields"/>) or for a batch
 /// (<see cref="Batch.WithHeaderFields"/>). The nearest that says a field is heard, field by field. The library writes
 /// none by itself, but the <em>Time Stamp</em> of a <em>Put</em> or a <em>Notify</em>. The rest of the header is not
-/// the program's: the version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
-/// an older kmipkit_c refuses the call.
+/// the program's: the version, the credentials and the number of requests are the library's to write. From 1.4.0 on.
 /// </summary>
 public sealed class HeaderFields
 {
@@ -530,13 +529,13 @@ public sealed class Call
     /// <summary>
     /// The <em>Client Correlation Value</em> of the request header: a text of the program's own, which a server may
     /// write in its logs, to find there what this call did. Not the correlation value of an asynchronous operation.
-    /// Null, the default: none is sent. From 1.2.0 on; an older kmipkit_c ignores it.
+    /// Null, the default: none is sent. From 1.2.0 on.
     /// </summary>
     public string? ClientCorrelationValue { get; set; }
 
     /// <summary>
     /// Other fields of the request header, before those of <see cref="ClientOptions.HeaderFields"/>, field by field.
-    /// Null, the default: those of the connection. From 1.4.0 on; an older kmipkit_c refuses them.
+    /// Null, the default: those of the connection. From 1.4.0 on.
     /// </summary>
     public HeaderFields? HeaderFields { get; set; }
 
@@ -550,8 +549,7 @@ public sealed class Call
 
     /// <summary>
     /// Adds a <em>Message Extension</em>: what a vendor lets a client say beside the payload. A server that does not
-    /// know a critical one refuses the request, and ignores one that is not critical. From 1.5.0 on; an older
-    /// kmipkit_c refuses them.
+    /// know a critical one refuses the request, and ignores one that is not critical. From 1.5.0 on.
     /// </summary>
     public Call WithMessageExtension(Types.MessageExtension extension)
     {
@@ -659,7 +657,6 @@ public abstract class Response
         where T : Response
     {
         ArgumentNullException.ThrowIfNull(polled);
-        Library.Require("kmip_from_poll", "kmipkit_c 1.5.0");
         using var arena = new MarshalArena();
         nuint given = (nuint)sizeof(PollResponse.NativeStruct);
         var c = (PollResponse.NativeStruct*)arena.Alloc(given);
@@ -746,21 +743,20 @@ public interface ITransport : IDisposable
     /// An exception, or a null, fails the call and closes the transport. Only one says that nothing was sent: a
     /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, for what the transport finds before it
     /// writes anything. The call fails with that kind, <see cref="KmipException.NothingWasSent"/> is true, and the
-    /// transport is kept for the next call. From 1.5.0 on; an older kmipkit_c takes it as any other.
+    /// transport is kept for the next call. From 1.5.0 on.
     /// </remarks>
     byte[] Exchange(byte[] request);
 
     /// <summary>
     /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
     /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. From
-    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// 1.4.0 on.
     /// </summary>
     Encoding Encoding => Encoding.Ttlv;
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
-    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said. A
-    /// kmipkit_c older than 1.5.0 does not ask it.
+    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said.
     /// </summary>
     TlsDetails? TlsDetails => null;
 
@@ -784,7 +780,7 @@ public interface ITransport : IDisposable
 /// </summary>
 /// <remarks>
 /// What either method throws ends <see cref="Client.Serve"/> with <see cref="ErrorKind.Connection"/> and its message.
-/// From 1.4.0 on; with an older kmipkit_c <see cref="Client.Serve"/> fails as over a transport that is none.
+/// From 1.4.0 on.
 /// </remarks>
 public interface IResponder
 {
@@ -832,8 +828,7 @@ public interface IAsyncTransport : IDisposable
     /// <see cref="Call.WithExchangeTimeout"/> of its request, fails with <see cref="ErrorKind.Timeout"/>; what the task
     /// gives later is dropped. A <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, thrown or from
     /// the task, says that nothing was sent: the request fails with that kind,
-    /// <see cref="KmipException.NothingWasSent"/> is true, and the transport is kept for the next one. From 1.5.0 on;
-    /// an older kmipkit_c takes it as any other.
+    /// <see cref="KmipException.NothingWasSent"/> is true, and the transport is kept for the next one. From 1.5.0 on.
     /// </remarks>
     /// <param name="request">
     /// The message, key material included. It is filled with zeros as soon as the task ends, this throws, or the
@@ -844,15 +839,14 @@ public interface IAsyncTransport : IDisposable
     /// <summary>
     /// What the messages are written in: TTLV by default. With JSON or XML, the bytes given to this transport are
     /// that text, and what it returns is read as it: the library translates. Asked once, by <see cref="AsyncPool.Over"/>. From
-    /// 1.4.0 on: with an older kmipkit_c another than TTLV is a <see cref="NotSupportedException"/>.
+    /// 1.4.0 on.
     /// </summary>
     Encoding Encoding => Encoding.Ttlv;
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
     /// transport opened one. Asked each time that is while no request is under way, on its thread, and once by
-    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. A kmipkit_c older than 1.5.0 does
-    /// not ask it.
+    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said.
     /// </summary>
     TlsDetails? TlsDetails => null;
 
@@ -860,7 +854,7 @@ public interface IAsyncTransport : IDisposable
     /// Told, before <see cref="ExchangeAsync"/> of a call with a time limit of its own
     /// (<see cref="Call.WithExchangeTimeout"/>), what that exchange may take; negative is no limit. For a transport that
     /// passes it on: the pool ends the exchange by itself when the time is over. It runs on the pool's thread and must
-    /// not block. By default nothing. From 1.5.0 on: an older kmipkit_c does not call it.
+    /// not block. By default nothing. From 1.5.0 on.
     /// </summary>
     void LimitNextExchange(TimeSpan timeout) { }
 

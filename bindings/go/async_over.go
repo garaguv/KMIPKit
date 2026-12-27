@@ -110,7 +110,7 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 		a := newArena()
 		defer a.free()
 		if unsent {
-			C.kmipkit_go_async_reply_fail_unsent(reply, a.cMessage(reason))
+			C.kmip_async_reply_fail_unsent(reply, a.cMessage(reason))
 			return
 		}
 		if !answered {

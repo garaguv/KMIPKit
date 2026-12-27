@@ -50,8 +50,8 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, !kmipkit.TagRotateName.InVersion(kmipkit.Version20), "Rotate Name not in 2.0")
 	expect(t, len(kmipkit.LibraryVersion()) >= 5, "library version")
 	expect(t, strings.Contains(filepath.Base(kmipkit.LibraryPath()), "kmipkit_c"), "library path "+kmipkit.LibraryPath())
-	openssl, err := kmipkit.OpenSSLVersion()
-	expect(t, err == nil && strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
+	openssl := kmipkit.OpenSSLVersion()
+	expect(t, strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
 	expect(t, kmipkit.ABIVersion() == kmipkit.ABI && kmipkit.ABI >= 1, "the ABI of the library is the package's")
 	expect(t, regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(kmipkit.ModuleVersion), "module version "+kmipkit.ModuleVersion)
 	expect(t, kmipkit.Version21.String() == "2.1", "version")
@@ -2042,10 +2042,7 @@ func TestCredentialsOfTheOptions(t *testing.T) {
 }
 
 func TestTheStateOfTheFIPSModule(t *testing.T) {
-	state, err := kmipkit.FIPSState()
-	if err != nil {
-		t.Fatal(err)
-	}
+	state := kmipkit.FIPSState()
 	if os.Getenv("KMIPKIT_FIPS_CHILD") != "" {
 		fmt.Printf("child: %+v\n", state)
 		return

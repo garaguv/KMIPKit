@@ -114,10 +114,9 @@ nothing here.
 The package is made for one binary interface of the library, its ABI (`2`
 today). A library of another ABI is refused, with an error that names both
 numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your
-own risk. An older library of the same ABI is accepted: what it does not have
-rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_TOO_OLD`, which says
-which release has it. An option that an older library would ignore is refused
-in the same way, not ignored.
+own risk. One that lacks a function of this package is refused too. A library built
+without the asynchronous pool or the probe is accepted: using what it lacks
+rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`.
 
 ## Containers
 

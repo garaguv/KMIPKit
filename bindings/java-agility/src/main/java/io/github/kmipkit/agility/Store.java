@@ -312,14 +312,10 @@ public final class Store extends Owned {
 
     private static Change change(MemorySegment pointer) {
         MemorySegment change = pointer.reinterpret(Native.CHANGE.byteSize());
-        // Only the fields that fit in the library's structure are there.
         return new Change(
-            Native.fits(change, Native.CHANGE, "policy")
-                ? Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "policy"))) : null,
-            Change.Kind.of(Native.fits(change, Native.CHANGE, "kind")
-                ? change.get(JAVA_INT, Native.offset(Native.CHANGE, "kind")) : 0),
-            Native.fits(change, Native.CHANGE, "message")
-                ? Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "message"))) : null);
+            Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "policy"))),
+            Change.Kind.of(change.get(JAVA_INT, Native.offset(Native.CHANGE, "kind"))),
+            Native.text(change.get(ADDRESS, Native.offset(Native.CHANGE, "message"))));
     }
 
     /**
@@ -345,7 +341,6 @@ public final class Store extends Owned {
      *
      * @param name the name the server is told; the same one again replaces it
      * @param connection what gives how to connect to the KMS
-     * @throws UnsupportedOperationException if the library is older than 1.5.0
      * @since 1.5.0
      */
     public void checkWith(String name, Callable<Connection> connection) {

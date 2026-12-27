@@ -68,7 +68,7 @@ def _whole(kind: int, tag: int, value: str) -> Any:
     if not isinstance(value, str) or "\0" not in value:
         return None
     text = value.encode("utf-8")
-    return _library.lib_since("1.4.0").kmip_item_text_of(_tag(tag), kind, text, len(text))
+    return _library.lib().kmip_item_text_of(_tag(tag), kind, text, len(text))
 
 
 def _text(value: str, what: str = "a text of KMIP") -> bytes:
@@ -518,8 +518,7 @@ class Item:
         nesting (at most 128): what is beyond either raises `KmipError`, as
         anything else that cannot be read. With one of them set, the other,
         or 0, is 16 MiB or 64 levels. With none: TTLV of any size and JSON
-        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on:
-        with an older kmipkit_c, setting one raises `NotImplementedError`."""
+        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on."""
         encoding = number(encoding, c_uint32, "the encoding")
         limits = None
         if max_message_size is not None or max_depth is not None:
@@ -711,9 +710,8 @@ class Item:
 
         With `naming`, the items and values of the products in its `vendors`
         are written by their names instead of their numbers; nothing else of
-        it is looked at. From 1.4.0 on: with an older kmipkit_c it raises
-        `NotImplementedError`. A product the library does not know raises
-        `ValueError`."""
+        it is looked at. From 1.4.0 on. A product the library does not know
+        raises `ValueError`."""
         if naming is None:
             with self._lock:
                 return _take_string(_lib().kmip_item_describe(self._handle)) or ""
@@ -721,7 +719,7 @@ class Item:
         names = naming._c(keep)
         with self._lock:
             described = _take_string(
-                _library.lib_since("1.4.0").kmip_item_describe_naming(self._handle, byref(names))
+                _library.lib().kmip_item_describe_naming(self._handle, byref(names))
             )
         if described is None:
             raise ValueError("Naming.vendors: the library knows no product called so")
@@ -908,14 +906,7 @@ def library_path() -> str:
 def openssl_version() -> str:
     """The OpenSSL the C library runs with, as OpenSSL names itself
     (`"OpenSSL 3.5.4 30 Sep 2025"`): whether a vulnerability of OpenSSL
-    reaches the program is a question of this version. Raises
-    `NotImplementedError` with a library older than kmipkit_c 1.1.0, which
-    does not say."""
-    if not _library.has_openssl_version():
-        raise NotImplementedError(
-            "the KMIPKit library is older than kmipkit_c 1.1.0 and does not say which "
-            "OpenSSL it runs with"
-        )
+    reaches the program is a question of this version."""
     return bytes(_lib().kmip_openssl_version()).decode("utf-8")
 
 
@@ -955,9 +946,8 @@ def fips_state() -> FipsState:
     """Whether OpenSSL's FIPS module is in use by the C library, and which: to
     write it in a log when a program starts, to refuse to start without it, or
     to show it to an auditor. It is about the OpenSSL of the library, not that
-    of the `ssl` module of Python, and it is read each time. From 1.5.0 on:
-    `NotImplementedError` with an older kmipkit_c, which does not say."""
-    library = _library.lib_since("1.5.0")
+    of the `ssl` module of Python, and it is read each time. From 1.5.0 on."""
+    library = _library.lib()
     by_default, loaded = c_bool(), c_bool()
     name, version = c_void_p(), c_void_p()
     in_use = library.kmip_copy_fips_state(
@@ -1097,8 +1087,8 @@ def _vendor_entries(found: list[Any]) -> list[VendorEntry]:
 
 def vendor_tags(product: str) -> list[VendorEntry]:
     """Every tag a vendor's product adds to KMIP; empty if the product is not
-    known. From 1.4.0 on: `NotImplementedError` with an older kmipkit_c."""
-    c = _library.lib_since("1.4.0")
+    known. From 1.4.0 on."""
+    c = _library.lib()
     of = _text(product)
     return _vendor_entries(
         [c.kmip_vendor_tag_at(of, index) for index in range(c.kmip_vendor_tag_count(of))]
@@ -1107,9 +1097,8 @@ def vendor_tags(product: str) -> list[VendorEntry]:
 
 def vendor_values(product: str) -> list[VendorEntry]:
     """Every value a vendor's product adds to the enumerations of KMIP; empty
-    if the product is not known. From 1.4.0 on: `NotImplementedError` with an
-    older kmipkit_c."""
-    c = _library.lib_since("1.4.0")
+    if the product is not known. From 1.4.0 on."""
+    c = _library.lib()
     of = _text(product)
     return _vendor_entries(
         [c.kmip_vendor_value_at(of, index) for index in range(c.kmip_vendor_value_count(of))]
@@ -1166,7 +1155,7 @@ def decode_memory(
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
         if limits is not None:
-            status = _library.lib_since("1.4.0").kmip_item_decode_with(
+            status = _library.lib().kmip_item_decode_with(
                 encoding,
                 given,
                 length,

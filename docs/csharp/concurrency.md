@@ -152,8 +152,7 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)). With a token cancelled
-  before the call nothing is sent, and a batch keeps its requests. With a
-  `kmipkit_c` older than 1.4.0 the token is looked at only before sending.
+  before the call nothing is sent, and a batch keeps its requests.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0

@@ -21,8 +21,7 @@ import java.util.List;
  *     and, with an {@code offset}, without an <em>Activation Date</em>.
  *     If there are none, a <em>Certify</em> of a {@code publicKey} has the
  *     subject of the old certificate
- * @param reference whether {@code publicKey} is a <em>Reference</em> of KMIP 3.0. From 1.4.0 on, with
- *     {@code kmipkit_agility_c} 1.3.0
+ * @param reference whether {@code publicKey} is a <em>Reference</em> of KMIP 3.0. From 1.4.0 on
  */
 public record RenewOptions(Duration offset, String publicKey, byte[] certificateRequest, List<Item> attributes,
         boolean reference) {

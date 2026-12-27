@@ -165,8 +165,7 @@ struct Settings {
 /// (`ClientOptions::header_fields`), for a call or for a batch (`CallOptions::header_fields`). The
 /// nearest that says a field is heard, field by field. The library writes none by itself, but the
 /// *Time Stamp* of a *Put* or a *Notify*. The rest of the header is not the program's: the
-/// version, the credentials and the number of requests are the library's to write. From 1.4.0 on;
-/// an older kmipkit_c refuses the call.
+/// version, the credentials and the number of requests are the library's to write. From 1.4.0 on.
 struct HeaderFields {
     /// *Maximum Response Size*: the most bytes of TTLV the program is able to receive in the
     /// response, above 0. A server that would answer with more refuses instead
@@ -210,14 +209,14 @@ struct CallOptions {
     std::optional<std::chrono::milliseconds> exchange_timeout{};
     /// The *Client Correlation Value* of the request header: a text of the program's own, which a
     /// server may write in its logs, to find there what this call did. Not the correlation value
-    /// of an asynchronous operation. From 1.2.0 on; an older kmipkit_c ignores it.
+    /// of an asynchronous operation. From 1.2.0 on.
     std::optional<std::string> client_correlation_value{};
     /// Other fields of the request header, before those of `ClientOptions::header_fields`, field
-    /// by field. From 1.4.0 on; an older kmipkit_c refuses them.
+    /// by field. From 1.4.0 on.
     std::optional<HeaderFields> header_fields{};
     /// The *Message Extensions* of the request: what a vendor lets a client say beside the
     /// payload. A server that does not know a critical one refuses the request, and ignores one
-    /// that is not critical. From 1.5.0 on; an older kmipkit_c refuses them.
+    /// that is not critical. From 1.5.0 on.
     std::vector<types::MessageExtension> message_extensions{};
 
     CallOptions& with_settings(const Settings& s) noexcept {

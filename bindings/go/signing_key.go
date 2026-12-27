@@ -32,8 +32,7 @@ import (
 // public key before it is given.
 //
 // It takes a client of its pool for each call, so many goroutines use one at
-// once, and there is nothing to close but the pool. From 1.3.0 on; with a
-// kmipkit_c older than that, ReadSigningKey fails.
+// once, and there is nothing to close but the pool. From 1.3.0 on.
 type SigningKey struct {
 	pool       *Pool
 	privateKey ID
@@ -66,13 +65,6 @@ func (k *SigningKey) WithContext(ctx context.Context) *SigningKey {
 // What is not a public key, and what is not RSA of 2048 bits or more, P-256,
 // P-384, P-521 or Ed25519 fail with StatusConfiguration.
 func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
-	if C.kmipkit_go_signing_key_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library has no signing keys: it is older than kmipkit_c 1.3.0",
-			NothingWasSent: true,
-		}
-	}
 	if pool == nil {
 		return nil, argumentError("no pool")
 	}
@@ -90,7 +82,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 			return a.err
 		}
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_signing_key_read(c, private, public, &read, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_signing_key_read(c, private, public, &read, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		return nil
@@ -100,9 +92,9 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 	}
 	k := &SigningKey{pool: original(pool.self, pool), privateKey: privateKey, handle: read}
 	k.self = k
-	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmipkit_go_signing_key_free(handle) }, read)
+	runtime.AddCleanup(k, func(handle *C.kmip_signing_key) { C.kmip_signing_key_free(handle) }, read)
 	var length C.size_t
-	der := C.kmipkit_go_signing_key_public_key(read, &length)
+	der := C.kmip_signing_key_public_key(read, &length)
 	if k.public, err = x509.ParsePKIXPublicKey(C.GoBytes(unsafe.Pointer(der), C.int(length))); err != nil {
 		return nil, signingRefused("crypto/x509 does not read the public key: " + err.Error())
 	}
@@ -180,7 +172,7 @@ func (k *SigningKey) sign(data []byte, opts crypto.SignerOpts, digested bool) ([
 			}
 			out := newBuffer()
 			var failure *C.kmip_error
-			if status := C.kmipkit_go_signing_key_sign(k.handle, c, C.uint32_t(hash), C.uint32_t(padding),
+			if status := C.kmip_signing_key_sign(k.handle, c, C.uint32_t(hash), C.uint32_t(padding),
 				C.bool(digested && known), input, length, &out, &failure); status != C.KMIP_STATUS_OK {
 				return newError(status, failure)
 			}

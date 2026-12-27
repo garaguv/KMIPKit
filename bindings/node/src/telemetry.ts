@@ -103,9 +103,8 @@ export class Telemetry {
 
   /** Reports the connections of `pool` while it is alive and open, as `kmip.client.connection.count`
    * (`used` and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`. The gauges do not keep
-   * the pool alive. A kmipkit_c older than 1.2.0 does not say how many are used: the others are
-   * reported. A pool is reported once: observed again, under its last name. Returns the function that
-   * stops the reports. */
+   * the pool alive. A pool is reported once: observed again, under its last name. Returns the
+   * function that stops the reports. */
   observePool(name: string, pool: Pool | AsyncPool): () => void {
     if (!this.#observing) {
       this.#makeGauges();
@@ -160,7 +159,6 @@ export class Telemetry {
       try {
         used = alive.inUse;
       } catch (error) {
-        // A kmipkit_c older than 1.2.0.
         if (!(error instanceof LibraryError)) throw error;
       }
       report(name, { used, idle: alive.idle, most: alive.size });

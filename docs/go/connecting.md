@@ -941,7 +941,7 @@ A transport may have more methods. From 1.4.0 on.
 
 | Method | What it says | Without it |
 |---|---|---|
-| `Encoding() Encoding` | `EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c `ClientOver` fails. | TTLV |
+| `Encoding() Encoding` | `EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `TLSDetails() (TLSDetails, bool)` | What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is. | None |
 | `LimitNextExchange(timeout time.Duration) bool` | Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `StatusConfiguration`, nothing sent |
 | `Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder` | The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md). | `Serve` fails with `StatusConfiguration`, nothing sent |

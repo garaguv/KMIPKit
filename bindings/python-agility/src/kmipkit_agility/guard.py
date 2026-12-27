@@ -122,13 +122,6 @@ class FindingKind(IntEnum):
     NOT_MARKED = 5
 
 
-def fits(structure: Any, name: str) -> bool:
-    """Whether the field `name` is in the structure the library lent, whose
-    `size` says how much of it there is: an older library's is smaller."""
-    field = getattr(type(structure), name)
-    return bool(field.offset + field.size <= structure.size)
-
-
 @dataclass(frozen=True)
 class Finding:
     """What a rule of a policy did or found in a request: the policy's
@@ -150,14 +143,13 @@ def _text(value: bytes | None) -> str:
 
 
 def _finding(finding: Any) -> Finding:
-    # Only the fields that fit in the library's structure are there.
     return Finding(
-        _text(finding.policy if fits(finding, "policy") else None),
-        _text(finding.rule if fits(finding, "rule") else None),
-        known(FindingKind, finding.kind if fits(finding, "kind") else 0),
-        int(finding.operation) if fits(finding, "operation") else 0,
-        _text(finding.message if fits(finding, "message") else None),
-        bool(finding.enforced) if fits(finding, "enforced") else False,
+        _text(finding.policy),
+        _text(finding.rule),
+        known(FindingKind, finding.kind),
+        int(finding.operation),
+        _text(finding.message),
+        bool(finding.enforced),
     )
 
 

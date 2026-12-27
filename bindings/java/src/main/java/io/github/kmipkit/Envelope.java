@@ -41,7 +41,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * <p>Synchronous only. One envelope is used by many threads at once, each with
  * its own client (a {@link Pool} gives them); its settings change it in place
  * and wait for the calls running. What it is, when to use it and what each
- * setting costs: docs/envelope.md. Since kmipkit_c 1.1.0.
+ * setting costs: docs/envelope.md.
  */
 @SuppressWarnings("restricted")
 public final class Envelope implements AutoCloseable {
@@ -138,8 +138,7 @@ public final class Envelope implements AutoCloseable {
      * The suite of what it seals: 1, the default, or 2, for a program that
      * must use approved cryptography (docs/fips.md). A library before 1.5.0
      * does not open 2. Any other number makes sealing fail. Opening reads the
-     * suite from the data, and rewrapping keeps it (docs/envelope.md). Needs a
-     * kmipkit_c of 1.5.0 or later.
+     * suite from the data, and rewrapping keeps it (docs/envelope.md). From 1.5.0 on.
      *
      * @param suite 1 or 2
      * @return this envelope
@@ -184,7 +183,7 @@ public final class Envelope implements AutoCloseable {
      * How many bytes of data a data key reused by {@link #reuseDataKey}
      * seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB. A message
      * that would pass it gets a new data key; the size of a stream counts at
-     * its end. Zero turns the reuse off. Needs a kmipkit_c of 1.3.0 or later.
+     * its end. Zero turns the reuse off.
      *
      * @param bytes how many bytes
      * @return this envelope
@@ -217,8 +216,7 @@ public final class Envelope implements AutoCloseable {
     /**
      * Erases the data keys kept to seal and to open with, without waiting for
      * the calls running: the next message of each kind asks the KMS. For when
-     * the KMS key was revoked or a permission withdrawn. Needs a kmipkit_c of
-     * 1.3.0 or later.
+     * the KMS key was revoked or a permission withdrawn.
      */
     public void clearDataKeys() {
         change(lock.readLock(), (pointer, marshal, error) -> Native.kmip_envelope_clear_data_keys(pointer, error));
@@ -533,7 +531,7 @@ public final class Envelope implements AutoCloseable {
      * The header of each file is read, every time, so a run that was stopped
      * goes on where it was when it is run again. A file that fails is in the
      * report with its error, and the others go on. A path given twice is done,
-     * and counted, once (with a kmipkit_c of 1.4.0).
+     * and counted, once.
      *
      * @param client the client
      * @param files the sealed files

@@ -13,7 +13,6 @@ import {
   idPointer,
   keeping,
   loose,
-  needs,
   requestToC,
   settingsToC,
   specificationOf,
@@ -26,7 +25,7 @@ import * as ffi from './ffi.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
 import type { Callback, Pointer } from './native.ts';
-import { callbacks as callbacksOf, lib, library, off, readBytes } from './native.ts';
+import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
@@ -68,7 +67,7 @@ export interface Transport {
    * or a promise of it. What it throws says there is none; its text is the reason. One runs at a
    * time. A `ConfigurationError` says that nothing was sent, for what the transport finds before it
    * writes anything: the call fails with one whose `nothingWasSent` is true, and the next one uses the
-   * transport. From 1.5.0 on; for an older kmipkit_c it is any other error.
+   * transport. From 1.5.0 on.
    *
    * `request` is the whole message, key material included: the package erases its own copies of it,
    * and this one is the transport's, which can erase it (`request.fill(0)`) when it is done. The
@@ -82,7 +81,7 @@ export interface Transport {
   close?(): unknown;
   /** What the messages are written in: `Encoding.TTLV` if it is not said. With JSON or XML, `exchange`
    * is given that text, and what it returns is read as it: the library translates. Read once, by
-   * `over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`. */
+   * `over`. From 1.4.0 on. */
   readonly encoding?: Encoding;
   /** What TLS agreed on for the connection the messages travel on, for the `tlsDetails` of the client
    * or the pool. Read each time that is. */
@@ -165,7 +164,7 @@ export async function exchangeWith(
     );
     give.set(keep.bytes(answer), answer.length);
   } catch (error) {
-    if (error instanceof ConfigurationError && library().has('1.5.0')) {
+    if (error instanceof ConfigurationError) {
       const said = reasonOf(error);
       give.failUnsent(
         keep.text(said.startsWith(LIBRARY_PREFIX) ? said.slice(LIBRARY_PREFIX.length) : said),
@@ -180,7 +179,6 @@ export async function exchangeWith(
 export function sayCarried(transport: Transport, c: ReturnType<typeof loose>): void {
   const { encoding = Encoding.TTLV } = transport;
   if (encoding !== Encoding.TTLV) {
-    needs('1.4.0', 'the encoding of a transport');
     c.set('encoding', number(encoding, 'uint32_t', 'Transport.encoding'));
   }
 }
@@ -349,9 +347,7 @@ export class Client extends Operations<'client'> {
           ['maxMessageSize', 'max_message_size'],
           ['maxDepth', 'max_depth'],
         ] as const) {
-          const most = number(transport[name] ?? 0, 'size_t', `Transport.${name}`);
-          if (most !== 0) needs('1.5.0', `Transport.${name}`);
-          c.set(field, most);
+          c.set(field, number(transport[name] ?? 0, 'size_t', `Transport.${name}`));
         }
         await attemptOff(keep, (error) =>
           off().kmip_client_over(c.address, of, out.address, error),
@@ -596,7 +592,7 @@ export class Client extends Operations<'client'> {
   }
 
   /** Asks for an operation by its number, with a payload the program writes itself: `operation` is
-   * one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, with kmipkit_c 1.5.0,
+   * one of a vendor, 0x80000000 to 0x8FFFFFFF, which KMIP does not define, or, from 1.5.0 on,
    * one of KMIP (`Operation.GET`), for a field that its own method does not have; `payload` has the
    * fields of its *Request Payload*, in order. Gives the payload of the response as the server wrote
    * it, a *Response Payload* item.
@@ -607,13 +603,12 @@ export class Client extends Operations<'client'> {
    * object it named (`identifierCheck`), as its own method does. The library cannot know what one of
    * a vendor does, so that is only sent again if nothing of it had been sent. A number of neither, or
    * an operation the version of the connection does not have, is an `InvalidRequest`, and nothing is
-   * sent. It needs kmipkit_c 1.4.0. */
+   * sent. */
   async sendOperation(
     operation: number,
     payload: readonly Item[] = [],
     call?: Call | null,
   ): Promise<Item> {
-    needs('1.4.0', 'Client.sendOperation');
     const code = number(operation, 'uint32_t', 'operation');
     const given = vendorPayload(payload);
     return await keeping(async (keep) => {
@@ -639,10 +634,9 @@ export class Client extends Operations<'client'> {
    * lost one is opened again, and the trace is told. The message is never sent again once it may have
    * reached the server. The request hook is shown it, and lets it go or refuses it: with one that
    * would add fields it is not sent (`Refused`). Of `call`, only the time limit and the settings of
-   * JSON and XML are for it: anything else is an `InvalidRequest`, and nothing is sent. It needs
-   * kmipkit_c 1.5.0. */
+   * JSON and XML are for it: anything else is an `InvalidRequest`, and nothing is sent. From 1.5.0
+   * on. */
   async exchange(message: Uint8Array, call?: Call | null): Promise<Buffer> {
-    needs('1.5.0', 'Client.exchange');
     const given = bytes(message, 'message');
     return await keeping(async (keep) => {
       const c = keep.bytes(given);

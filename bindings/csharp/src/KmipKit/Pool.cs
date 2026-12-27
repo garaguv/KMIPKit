@@ -100,12 +100,10 @@ public sealed class Pool : IDisposable
     public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.2.0.</exception>
     public int InUse
     {
         get
         {
-            Library.Require("kmip_pool_in_use", "kmipkit_c 1.2.0");
             return _lock.Use(h => checked((int)Native.kmip_pool_in_use(h)));
         }
     }
@@ -153,11 +151,9 @@ public sealed class Pool : IDisposable
     /// connection: it neither opens one nor waits for one, and sends nothing. The request is checked for the version of
     /// KMIP the first connection agreed on; before the pool has opened one, for the newest the options allow. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
     public void ValidateRequest(Request request, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        Library.Require("kmip_pool_request_validate", "kmipkit_c 1.4.0");
         _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -177,11 +173,9 @@ public sealed class Pool : IDisposable
     /// <see cref="Client.PreviewRequest"/> for a request that would go through a client of the pool: like
     /// <see cref="ValidateRequest"/>, it needs no connection. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
     public unsafe string PreviewRequest(Request request, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(request);
-        Library.Require("kmip_pool_request_preview", "kmipkit_c 1.4.0");
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();

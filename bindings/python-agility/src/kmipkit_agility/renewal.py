@@ -1,6 +1,5 @@
 """The certificates of a server: which end soon, and their renewal
-(docs/certificates.md). They need no `Guard`. From 1.3.0 on, with
-kmipkit_agility_c 1.2.0 or later."""
+(docs/certificates.md). They need no `Guard`. From 1.3.0 on."""
 
 from __future__ import annotations
 
@@ -54,7 +53,7 @@ class InventoryCertificate:
     with, by its name in OpenSSL
     (`sha256WithRSAEncryption`); `key_algorithm`, that of its public key, by
     its name in KMIP (`RSA`, `EC`); `key_length`, the bits of an RSA, a DSA or
-    an EC key (from 1.4.0 on, with kmipkit_agility_c 1.3.0)."""
+    an EC key (from 1.4.0 on)."""
 
     unique_identifier: str | Id
     names: list[str]
@@ -120,7 +119,6 @@ async def certificates_async(
 
 
 async def _certificates(client: Sender, within: timedelta, page_size: int) -> CertificateInventory:
-    _needs("kmip_agility_certificates_start")
     seconds = whole(within // timedelta(seconds=1), "within", 64)
     size = whole(page_size, "page_size")
     done = await run_steps(
@@ -200,7 +198,6 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
     certificate_request: bytes | None,
     attributes: list[Item] | None,
 ) -> Renewed:
-    _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
     with keeping() as keep:
@@ -218,11 +215,6 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
             ("renewed", _renewed),
         )
     return _renewed(done.answer)
-
-
-def _needs(function: str) -> None:
-    if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.2.0")
 
 
 def _renewed(value: dict[str, Any]) -> Renewed:

@@ -45,8 +45,7 @@ certificates, requests and revocation lists, and PKCS#7.
 Anything else raises `ConfigurationError`, and nothing is sent. `Prehashed` works, but the
 message is better: [some servers](../platform-keys.md#who-hashes) do not sign a digest well.
 Each signature is checked with the public key before it is given: one that is not right
-raises `InvalidResponse`. With a `kmipkit_c` older than 1.3.0, `private_key` raises
-`NotImplementedError`.
+raises `InvalidResponse`.
 
 `key.private_key_id` is the identifier of the private key, a `str` or an `Id`, as it was given.
 

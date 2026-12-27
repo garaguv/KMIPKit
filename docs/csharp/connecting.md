@@ -600,7 +600,7 @@ The rest is optional: members of `ITransport` with a default. From 1.4.0 on.
 
 | Member | What it says | Without it |
 |---|---|---|
-| `Encoding` | `Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotSupportedException`. | TTLV |
+| `Encoding` | `Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `TlsDetails` | What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is. | Null |
 | `LimitNextExchange(timeout)` | Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `Configuration`, nothing sent |
 | `Receive()` and `Reply(response)`, of the interface `IResponder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md): the class implements `ITransport` and `IResponder`. | `Serve` fails with `Configuration`, nothing sent |

@@ -49,7 +49,7 @@ public sealed unsafe record Encrypted(
 
     /// <summary>
     /// Whether <see cref="UniqueIdentifier"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
-    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// not an <i>Identifier</i>. From 1.4.0 on.
     /// </summary>
     public bool Reference { get; init; }
 
@@ -171,7 +171,7 @@ public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Ite
 
     /// <summary>
     /// Whether <see cref="PublicKey"/> is a <i>Reference</i> of KMIP 3.0, as a server that names its keys so gives it, and
-    /// not an <i>Identifier</i>. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// not an <i>Identifier</i>. From 1.4.0 on.
     /// </summary>
     public bool Reference { get; init; }
 

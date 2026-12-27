@@ -48,9 +48,8 @@ import java.util.function.Function;
  *
  * <p>Cancelling the future of a request cancels the request: one that waits for
  * a connection is not sent; one already sent is abandoned, its connection
- * closed, and the server may have done it. With a kmipkit_c older than 1.4.0 it
- * goes on, and only its answer is dropped. {@code thenApply} and its like give
- * another future, whose {@code cancel} does not reach the request.
+ * closed, and the server may have done it. {@code thenApply} and its like give another future,
+ * whose {@code cancel} does not reach the request.
  *
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
@@ -174,7 +173,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             // The library first: what is chained to this future runs in
             // super.cancel, and may wait for the request (closing the pool).
             synchronized (this) {
-                if (!isDone() && pool != null && Library.has("kmip_async_pool_cancel")) {
+                if (!isDone() && pool != null) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
             }
@@ -289,7 +288,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Upcalls.Carrier.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
-                Library.encodingOfTransport(transport.encoding()));
+                transport.encoding().number());
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "tls_details"),
                 Upcalls.Carrier.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),

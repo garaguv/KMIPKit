@@ -140,9 +140,7 @@ public:
     /// Reports the connections of `pool` as `kmip.client.connection.count` (`used` and `idle`) and
     /// `kmip.client.connection.max`, with `kmip.pool.name` `name`, until what it returns is
     /// destroyed: before the pool, which is read when the metrics are collected, and which is not
-    /// moved meanwhile. With a
-    /// `kmipkit_c` older than 1.2.0, which does not say how many are used, the others are
-    /// reported. A pool that is closed reports nothing, and one is reported once: observed again,
+    /// moved meanwhile. A pool that is closed reports nothing, and one is reported once: observed again,
     /// under its last name.
     [[nodiscard]] Observation observe_pool(std::string name, const Pool& pool) {
         return observe(std::move(name), &pool, [&pool] { return usage(pool); });
@@ -196,15 +194,8 @@ private:
         if (!pool.is_open()) {
             return std::nullopt;
         }
-        Usage now{-1, 0, 0};
-        try {
-            now.idle = static_cast<std::int64_t>(pool.idle());
-            now.most = static_cast<std::int64_t>(pool.size());
-            now.used = static_cast<std::int64_t>(pool.in_use());
-        } catch (...) {
-            // A kmipkit_c older than 1.2.0 does not say how many are used.
-        }
-        return now;
+        return Usage{static_cast<std::int64_t>(pool.in_use()), static_cast<std::int64_t>(pool.idle()),
+            static_cast<std::int64_t>(pool.size())};
     }
 
     static void record(State& state, const TraceEvent& event) {
@@ -305,12 +296,10 @@ private:
 
     static void observe_count(opentelemetry::metrics::ObserverResult result, void* given) {
         each(result, given, [](auto& observer, const std::string& name, const Usage& now) {
-            if (now.used >= 0) {
-                observer.Observe(
-                    now.used,
-                    std::map<std::string, std::string>{
-                        {"kmip.pool.name", name}, {"kmip.client.connection.state", "used"}});
-            }
+            observer.Observe(
+                now.used,
+                std::map<std::string, std::string>{
+                    {"kmip.pool.name", name}, {"kmip.client.connection.state", "used"}});
             observer.Observe(
                 now.idle,
                 std::map<std::string, std::string>{

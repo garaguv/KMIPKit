@@ -28,8 +28,7 @@ public interface Transport {
      * <p>If it finds, before it writes anything, that it cannot send, it
      * throws a {@link KmipException} of kind {@link ErrorKind#CONFIGURATION}:
      * the call fails with that kind, {@link KmipException#nothingWasSent()} is
-     * true, and the transport is kept for the next call. From 1.5.0 on; an
-     * older kmipkit_c takes it as any other exception.
+     * true, and the transport is kept for the next call. From 1.5.0 on.
      *
      * @param request the message, valid until this returns
      * @return the response; null is a failed exchange
@@ -51,8 +50,7 @@ public interface Transport {
      * What the messages are written in: {@link Encoding#TTLV} by default. With
      * JSON or XML, the bytes given to this transport are that text, and what
      * it returns is read as it: the library translates. Asked once, by
-     * {@link Client#over}. From 1.4.0 on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException} to say another than TTLV.
+     * {@link Client#over}. From 1.4.0 on.
      *
      * @return the encoding
      */
@@ -64,7 +62,6 @@ public interface Transport {
      * What TLS agreed on for the connection the messages travel on, for
      * {@link Client#tlsDetails()}, if this transport opened one. Asked each
      * time that is, on its thread. Empty by default: not TLS, or not said.
-     * A kmipkit_c older than 1.5.0 does not ask it.
      *
      * @return the details, or empty
      */

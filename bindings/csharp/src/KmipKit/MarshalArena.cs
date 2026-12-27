@@ -449,10 +449,6 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->KeepUnreadAnswer = call.KeepUnreadAnswerValue;
         ptr->IdentifierCheck = (uint)(call.IdentifierCheck ?? 0);
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
-        if (call.ClientCorrelationValue is not null)
-        {
-            Library.RequireClientCorrelationValue();
-        }
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
         ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
         if (call.MessageExtensions is not null)

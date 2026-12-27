@@ -158,52 +158,6 @@ final class Native {
         }
     }
 
-    /**
-     * Fails if the library is from before 1.1.0: a central server would
-     * accept the TLS its settings forbid, without a word.
-     */
-    static void requireCentralSettings() {
-        requireCentralSettings(LOOKUP);
-    }
-
-    static void requireCentralSettings(SymbolLookup lookup) {
-        // It came with those settings.
-        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
-            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
-                + "would ignore messageTimeout, minimumTlsVersion, cipherList and cipherSuites of a "
-                + "central server: use kmipkit_agility_c 1.1.0 or later");
-        }
-    }
-
-    /**
-     * Fails if the library is from before 1.1.0, which passes over what it does
-     * not know: a central server would start without the authorities, or the
-     * passphrase, it was given. A later one refuses them itself.
-     */
-    static void requireCentralInMemory() {
-        requireCentralInMemory(LOOKUP);
-    }
-
-    static void requireCentralInMemory(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_inventory_export").isEmpty()) {
-            throw new UnsupportedOperationException("the kmipkit-agility library is older than 1.1.0 and "
-                + "would ignore certificatePem, keyPem, pkcs12, pkcs12Password, keyPassphrase and caPem of a "
-                + "central server: use kmipkit_agility_c 1.3.0 or later");
-        }
-    }
-
-    /** Fails if the library is from before 1.2.0: it has no certificates. */
-    static void requireCertificates() {
-        requireCertificates(LOOKUP);
-    }
-
-    static void requireCertificates(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_certificates_start").isEmpty()) {
-            throw new UnsupportedOperationException("the certificates need kmipkit_agility_c 1.2.0 or later, and the "
-                + "library loaded is older");
-        }
-    }
-
     /** The identifier {@code text}, of the kind {@code kind} ({@code KMIP_ID_*}); null for null. */
     static Id id(String text, int kind) {
         return text == null ? null : new Id(text, IdKind.of(kind), 0);
@@ -231,22 +185,6 @@ final class Native {
         structure.set(JAVA_INT, at + offset(ID, "kind"), reference ? 1 : 0);
     }
 
-    /**
-     * Fails if the library is from before 1.3.0, which would pass over {@code what}, or take it for
-     * something else, without a word.
-     */
-    static void require130(String what) {
-        require130(LOOKUP, what);
-    }
-
-    static void require130(SymbolLookup lookup, String what) {
-        // It came with those.
-        if (lookup != null && lookup.find("kmip_agility_status_has_trouble").isEmpty()) {
-            throw new UnsupportedOperationException(what + ": kmipkit_agility_c 1.3.0 or later is needed, and the "
-                + "library loaded is older");
-        }
-    }
-
     /** Whether {@code id} is a reference; one that is neither it nor what a server returned is refused. */
     static boolean isReference(Id id, String what) {
         return switch (Objects.requireNonNull(id, what).kind()) {
@@ -256,66 +194,22 @@ final class Native {
         };
     }
 
-    /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
-    static void requireRecipe() {
-        requireRecipe(LOOKUP);
-    }
-
-    static void requireRecipe(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_policy_recipe").isEmpty()) {
-            throw new UnsupportedOperationException(
-                "what a recipe says needs kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
-        }
-    }
-
-    /** Fails if the library is from before 1.3.0: it has no inventory without policies, nor a CBOM with certificates. */
-    static void requireInventory() {
-        requireInventory(LOOKUP);
-    }
-
-    static void requireInventory(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_inventory_start").isEmpty()) {
-            throw new UnsupportedOperationException("an inventory without policies, and a CBOM with certificates, "
-                + "need kmipkit_agility_c 1.3.0 or later, and the library loaded is older");
-        }
-    }
-
-    /** Fails if the library is from before 1.5.0: it does not ask for a connection. */
-    static void requireConnecting() {
-        requireConnecting(LOOKUP);
-    }
-
-    static void requireConnecting(SymbolLookup lookup) {
-        if (lookup != null && lookup.find("kmip_agility_connecting_use").isEmpty()) {
-            throw new UnsupportedOperationException("a function that gives the connection needs "
-                + "kmipkit_agility_c 1.5.0 or later, and the library loaded is older");
-        }
-    }
-
     private static MethodHandle function(String name, FunctionDescriptor descriptor) {
         if (LOOKUP == null) {
             return failing(descriptor, FAILURE);
         }
-        // A library that is there and older: no error of the JVM, as in kmipkit.
-        return LOOKUP.find(name)
-            .map(address -> LINKER.downcallHandle(address, descriptor))
-            .orElseGet(() -> failing(descriptor, UnsupportedOperationException.class,
-                "the kmipkit-agility library has no function " + name + ": it is older than this function"));
+        return LINKER.downcallHandle(LOOKUP.find(name).orElseThrow(), descriptor);
     }
 
+    /** A function that throws a new error that says {@code why}, whatever it is called with. */
     static MethodHandle failing(FunctionDescriptor descriptor, String why) {
-        return failing(descriptor, UnsatisfiedLinkError.class, why);
-    }
-
-    /** A function that throws a new {@code kind} that says {@code why}, whatever it is called with. */
-    static MethodHandle failing(FunctionDescriptor descriptor, Class<? extends Throwable> kind, String why) {
         MethodType type = descriptor.toMethodType();
         MethodHandle thrower;
         try {
             // A new one for each call, with the caller's stack trace.
             thrower = MethodHandles.collectArguments(
-                MethodHandles.throwException(type.returnType(), kind), 0,
-                MethodHandles.lookup().findConstructor(kind,
+                MethodHandles.throwException(type.returnType(), UnsatisfiedLinkError.class), 0,
+                MethodHandles.lookup().findConstructor(UnsatisfiedLinkError.class,
                     MethodType.methodType(void.class, String.class)));
         } catch (ReflectiveOperationException impossible) {
             throw new AssertionError(impossible);
@@ -432,16 +326,6 @@ final class Native {
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
         return layout.byteOffset(MemoryLayout.PathElement.groupElement(name));
-    }
-
-    /**
-     * Whether the field {@code name} of {@code layout} is in the structure
-     * the library lent, whose {@code size} says how much of it there is:
-     * an older library's is smaller.
-     */
-    static boolean fits(MemorySegment structure, StructLayout layout, String name) {
-        MemoryLayout field = layout.select(MemoryLayout.PathElement.groupElement(name));
-        return offset(layout, name) + field.byteSize() <= structure.get(JAVA_LONG, 0);
     }
 
     /**

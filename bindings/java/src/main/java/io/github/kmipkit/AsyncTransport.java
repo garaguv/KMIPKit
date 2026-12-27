@@ -32,8 +32,7 @@ public interface AsyncTransport {
      * throws, or its stage fails with, is a {@link KmipException} of kind
      * {@link ErrorKind#CONFIGURATION}: the request fails with that kind,
      * {@link KmipException#nothingWasSent()} is true, and the transport is kept
-     * for the next one. From 1.5.0 on; an older kmipkit_c takes it as any
-     * other exception.
+     * for the next one. From 1.5.0 on.
      *
      * <p>An exchange that is not answered in 120 seconds, or in the
      * {@link Call#exchangeTimeout} of its request, fails with
@@ -60,8 +59,7 @@ public interface AsyncTransport {
      * What the messages are written in: {@link Encoding#TTLV} by default. With
      * JSON or XML, the bytes given to this transport are that text, and what
      * it returns is read as it: the library translates. Asked once, by
-     * {@link AsyncPool#over}. From 1.4.0 on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException} to say another than TTLV.
+     * {@link AsyncPool#over}. From 1.4.0 on.
      *
      * @return the encoding
      */
@@ -73,8 +71,7 @@ public interface AsyncTransport {
      * What TLS agreed on for the connection the messages travel on, for
      * {@link AsyncPool#tlsDetails()}, if this transport opened one. Asked each
      * time that is while no request is under way, on its thread, and once by
-     * {@link AsyncPool#over}. Empty by default: not TLS, or not said. A
-     * kmipkit_c older than 1.5.0 does not ask it.
+     * {@link AsyncPool#over}. Empty by default: not TLS, or not said.
      *
      * @return the details, or empty
      */
@@ -87,7 +84,7 @@ public interface AsyncTransport {
      * ({@link Call#exchangeTimeout}), what that exchange may take. For a
      * transport that passes it on: the pool ends the exchange by itself when
      * the time is over. It runs on the pool's thread and must not block. By
-     * default nothing. From 1.5.0 on: an older kmipkit_c does not call it.
+     * default nothing. From 1.5.0 on.
      *
      * @param timeout the time; negative is no limit
      */

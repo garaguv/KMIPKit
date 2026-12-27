@@ -1225,9 +1225,6 @@ public sealed class AgilityTest
         // A source no store took asks nothing.
         Source.Central(OfNow).Dispose();
         Assert.Equal(turns.Length, calls);
-        // A library that does not ask says so: here, one that is not the library.
-        Assert.Throws<NotSupportedException>(
-            () => AgilityNative.RequireConnecting(System.Runtime.InteropServices.NativeLibrary.GetMainProgramHandle()));
     }
 
     [Fact]

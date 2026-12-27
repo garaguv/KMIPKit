@@ -73,29 +73,14 @@ func (s *slot) drop() {
 func goAgilityFinding(user C.uintptr_t, found *C.kmip_agility_finding) {
 	defer logPanic("a listener of findings failed; the request goes on")
 	listener := cgo.Handle(user).Value().(func(Finding))
-	// A field past the size the library gave is not there: an older
-	// library's structure is smaller.
-	size := uintptr(found.size)
-	var finding Finding
-	if fits(size, unsafe.Offsetof(found.policy), unsafe.Sizeof(found.policy)) {
-		finding.Policy = C.GoString(found.policy)
-	}
-	if fits(size, unsafe.Offsetof(found.rule), unsafe.Sizeof(found.rule)) {
-		finding.Rule = C.GoString(found.rule)
-	}
-	if fits(size, unsafe.Offsetof(found.kind), unsafe.Sizeof(found.kind)) {
-		finding.Kind = FindingKind(found.kind)
-	}
-	if fits(size, unsafe.Offsetof(found.operation), unsafe.Sizeof(found.operation)) {
-		finding.Operation = uint32(found.operation)
-	}
-	if fits(size, unsafe.Offsetof(found.message), unsafe.Sizeof(found.message)) {
-		finding.Message = C.GoString(found.message)
-	}
-	if fits(size, unsafe.Offsetof(found.enforced), unsafe.Sizeof(found.enforced)) {
-		finding.Enforced = bool(found.enforced)
-	}
-	listener(finding)
+	listener(Finding{
+		Policy:    C.GoString(found.policy),
+		Rule:      C.GoString(found.rule),
+		Kind:      FindingKind(found.kind),
+		Operation: uint32(found.operation),
+		Message:   C.GoString(found.message),
+		Enforced:  bool(found.enforced),
+	})
 }
 
 // logPanic, deferred, ends the panic of a listener, which may not cross into
@@ -107,9 +92,6 @@ func logPanic(message string) {
 		slog.Error(message, "package", "kmipkit-agility", "panic", failure, "stack", string(debug.Stack()))
 	}
 }
-
-// fits is whether a field at offset, of length bytes, is within size.
-func fits(size, offset, length uintptr) bool { return offset+length <= size }
 
 //export goAgilityChange
 func goAgilityChange(user C.uintptr_t, changed *C.kmip_agility_change) {
@@ -160,17 +142,9 @@ func asking(connect func() (Connection, error)) (C.kmip_agility_connection, cgo.
 	if connect == nil {
 		return connection, 0, argument("the function that gives the connection is nil")
 	}
-	if C.kmipkit_agility_go_from_150() == 0 {
-		return connection, 0, before150()
-	}
 	handle := cgo.NewHandle(connect)
 	C.kmipkit_agility_go_ask(&connection, C.uintptr_t(handle))
 	return connection, handle, nil
-}
-
-func before150() error {
-	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: a function that gives the " +
-		"connection needs kmipkit_agility_c 1.5.0 or later, and the library loaded is older"}
 }
 
 //export goAgilityConnect
@@ -187,7 +161,7 @@ func goAgilityConnect(user C.uintptr_t, connecting *C.kmip_agility_connecting) {
 	defer texts.free()
 	reason := texts.text(strings.ReplaceAll("the function that gives the connection "+why, "\x00", " "))
 	_ = call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_connecting_fail(connecting, reason, e)
+		return C.kmip_agility_connecting_fail(connecting, reason, e)
 	})
 }
 
@@ -204,7 +178,7 @@ func connectWith(connect func() (Connection, error), connecting *C.kmip_agility_
 		defer texts.free()
 		err = connection.withC(&texts, func(c *C.kmip_agility_connection) error {
 			return call(func(e **C.kmip_agility_error) C.kmip_status {
-				return C.kmipkit_agility_go_connecting_use(connecting, c, e)
+				return C.kmip_agility_connecting_use(connecting, c, e)
 			})
 		})
 	}
@@ -215,16 +189,9 @@ func connectWith(connect func() (Connection, error), connecting *C.kmip_agility_
 }
 
 func changeOf(changed *C.kmip_agility_change) Change {
-	size := uintptr(changed.size)
-	var change Change
-	if fits(size, unsafe.Offsetof(changed.policy), unsafe.Sizeof(changed.policy)) {
-		change.Policy = C.GoString(changed.policy)
+	return Change{
+		Policy:  C.GoString(changed.policy),
+		Kind:    ChangeKind(changed.kind),
+		Message: C.GoString(changed.message),
 	}
-	if fits(size, unsafe.Offsetof(changed.kind), unsafe.Sizeof(changed.kind)) {
-		change.Kind = ChangeKind(changed.kind)
-	}
-	if fits(size, unsafe.Offsetof(changed.message), unsafe.Sizeof(changed.message)) {
-		change.Message = C.GoString(changed.message)
-	}
-	return change
 }

@@ -39,6 +39,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   gave a `dict`: `status["policies"][0]["serial"]` is now
   `CentralStatus.of(central.status()).policies[0].serial`.
 - Breaking: `status_has_trouble` is gone: write `CentralStatus.of(text).has_trouble`.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `NotImplementedError`:
+  the package needs ABI 2, which no earlier library has. A program that caught it takes that out.
 
 ### Added
 

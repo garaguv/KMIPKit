@@ -4,7 +4,6 @@
 #include "kmipkit/errors.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <atomic>
@@ -107,12 +106,11 @@ Batch& Batch::set_ephemeral(std::size_t receipt) {
 }
 
 Batch& Batch::set_extensions(std::size_t receipt, const std::vector<Item>& fields) {
-    auto function = KMIPKIT_C(kmip_batch_set_extensions);
     auto* batch = state().handle;
     detail::Arena arena;
     const kmip_item_list items = arena.items(fields);
     kmip_error* err = nullptr;
-    detail::check(function(batch, receipt, items.items, items.count, &err), &err);
+    detail::check(kmip_batch_set_extensions(batch, receipt, items.items, items.count, &err), &err);
     return *this;
 }
 
@@ -131,7 +129,7 @@ Batch& Batch::set_message_extensions(
 Batch& Batch::any_order() {
     auto* batch = state().handle;
     kmip_error* err = nullptr;
-    const kmip_status st = KMIPKIT_C(kmip_batch_set_any_order)(batch, true, &err);
+    const kmip_status st = kmip_batch_set_any_order(batch, true, &err);
     detail::check(st, &err);
     return *this;
 }
@@ -142,7 +140,7 @@ namespace {
 Item payload_of(const void* results, std::size_t receipt) {
     kmip_item* raw_item = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = KMIPKIT_C(kmip_batch_get_payload)(
+    const kmip_status st = kmip_batch_get_payload(
         static_cast<const kmip_batch_results*>(results), receipt, &raw_item, &err);
     const detail::ItemPtr owned(raw_item);
     detail::check(st, &err);
@@ -152,7 +150,6 @@ Item payload_of(const void* results, std::size_t receipt) {
 } // namespace
 
 Receipt<Item> Batch::add_operation(std::uint32_t operation, const std::vector<Item>& payload) {
-    auto function = KMIPKIT_C(kmip_batch_add_operation);
     detail::Arena arena;
     const kmip_item* c_payload = arena.vendor_payload(payload);
     const std::size_t index = add_with(
@@ -160,7 +157,7 @@ Receipt<Item> Batch::add_operation(std::uint32_t operation, const std::vector<It
             return payload_of(results, receipt);
         },
         [&](kmip_batch* batch, std::size_t* receipt, kmip_error** err) {
-            return function(batch, operation, c_payload, receipt, err);
+            return kmip_batch_add_operation(batch, operation, c_payload, receipt, err);
         });
     return {index, number()};
 }
@@ -211,7 +208,7 @@ BatchResults Batch::materialize_c(const void* c_results_raw, const detail::Batch
             if (keep) {
                 try {
                     out.payloads_.emplace(i, payload_of(c_results, receipt));
-                } catch (const Error&) { // the server refused it, or the library is older
+                } catch (const Error&) { // the server refused it
                 }
             }
         } else {

@@ -298,6 +298,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   still taken. They, and `Retire`, take a *Reference* of KMIP 3.0 too. `Retire` with a place in a
   batch fails when it is sent, with `InvalidRequest`, and no longer with an
   `ArgumentException` before.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. A `NotSupportedException` for the library is only for one built without the asynchronous pool or
+  the probe. A program that caught it to do without a newer function takes that out.
 
 ## [1.3.0] - 2026-12-24
 

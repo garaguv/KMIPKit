@@ -22,7 +22,7 @@ import { bytes, kindOf, text } from './values.ts';
  *     const jwks = jwkSet([key]); // what /.well-known/jwks.json answers
  *
  * It does not change, has nothing secret and nothing to close, and serves any number of calls at
- * once. It needs kmipkit_c 1.3.0.
+ * once.
  */
 export class JwsKey {
   readonly #life: Life;

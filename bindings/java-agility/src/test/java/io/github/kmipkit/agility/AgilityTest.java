@@ -544,8 +544,6 @@ class AgilityTest {
         // A source no store took asks nothing.
         Source.central(ofNow).close();
         assertEquals(each.size(), calls.get());
-        // A library that does not ask says so.
-        assertThrows(UnsupportedOperationException.class, () -> Native.requireConnecting(any -> Optional.empty()));
     }
 
     @Test
@@ -935,13 +933,6 @@ class AgilityTest {
         assertFalse(Guard.isKey(2));
         assertEquals(AgilityException.INTERNAL,
             assertThrows(AgilityException.class, () -> Guard.isKey(3)).status());
-        // Only the fields within the size the library gave are read.
-        try (Arena arena = Arena.ofConfined()) {
-            MemorySegment older = arena.allocate(Native.FINDING);
-            older.set(ValueLayout.JAVA_LONG, 0, Native.offset(Native.FINDING, "kind"));
-            assertTrue(Native.fits(older, Native.FINDING, "rule"));
-            assertFalse(Native.fits(older, Native.FINDING, "kind"));
-        }
         // A kind it does not know is OTHER, not an exception.
         assertEquals(Finding.Kind.OTHER, Finding.Kind.of(0));
         assertEquals(Finding.Kind.NOT_MARKED, Finding.Kind.of(5));
@@ -1182,12 +1173,6 @@ class AgilityTest {
             () -> Native.get(missing, MemorySegment.NULL));
         assertEquals("it is not there", first.getMessage());
         assertFalse(first == second);
-        // An older library that is there is no error of the JVM.
-        java.lang.invoke.MethodHandle older = Native.failing(
-            java.lang.foreign.FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS),
-            UnsupportedOperationException.class, "it is older");
-        assertEquals("it is older", assertThrows(UnsupportedOperationException.class,
-            () -> Native.get(older, MemorySegment.NULL)).getMessage());
     }
 
     @Test
@@ -1455,26 +1440,6 @@ class AgilityTest {
     }
 
     /** What holds bytes is compared by them, and hashed alike. */
-    @Test
-    void aLibraryOlderThanTheTlsOfACentralServerIsRefused() {
-        Native.requireCentralSettings();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCentralSettings(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
-        Native.requireCentralInMemory();
-        refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCentralInMemory(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("caPem"), refused.getMessage());
-    }
-
-    @Test
-    void aLibraryOlderThanTheCertificatesSaysWhichIsNeeded() {
-        Native.requireCertificates();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Native.requireCertificates(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("kmipkit_agility_c 1.2.0 or later"), refused.getMessage());
-    }
-
     @Test
     void whatHoldsBytesIsComparedByThem() {
         KeySignature one = new KeySignature("k", new byte[] {1}, null);

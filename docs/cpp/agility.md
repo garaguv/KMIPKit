@@ -203,7 +203,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
-| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on; with a `kmipkit_agility_c` older than 1.1.0 they throw an `AgilityError` with `Status::Configuration`; with one linked statically they work on Linux, throw the same on Windows, and on macOS work only if the program exports `kmip_agility_inventory_export`, which is looked up by name there): the `keys` there are, those a program left out or changed too (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
+| `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
 | `RulesToday` | Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `policy` and the `rule` that refuse it, and `why`. |
 | `MarkedPolicy` | The `name`, `version` and `serial` of a policy in a mark. |
 
@@ -359,9 +359,6 @@ request that fails, the future throws its error: the server may have made it.
 From 1.3.0 on. What each does, what the server is asked and what to do with each
 problem, in every language: [Certificates](../certificates.md). Neither needs a
 policy nor a guard: a client is enough.
-A program that calls either needs a `kmipkit_agility_c` of 1.2.0 or later: with an older
-one the system ends it, when it starts or at the call. One that calls neither runs with
-both.
 
 | Item | What it is |
 |---|---|
@@ -423,21 +420,21 @@ void renew(Client& client, const Id& id) {
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `agility::inventory(client, page_size)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are. |
 
-With an older one, the system ends a program that calls either, when it starts or at the call.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms_cbom.cpp`](../../bindings/cpp-agility/examples/kms_cbom.cpp) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.cpp`](../../bindings/cpp-agility/examples/kms_cbom.cpp) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- cpp-example: bindings/cpp-agility/examples/kms_cbom.cpp#cbom -->
 ```cpp
@@ -841,7 +838,7 @@ a certificate from memory or in PKCS#12, credentials, a profile. The store
 reads the policies with it, and `Store::check_with` checks a KMS with it. A
 trace and a request hook are of a client, and are refused here. A profile is
 one that the crypto-agility library knows. A central server speaks TTLV over
-TLS only. From 1.4.0 on; it needs `kmipkit_agility_c` 1.3.0.
+TLS only. From 1.4.0 on.
 
 ```cpp
 agility::Connection kms;
@@ -862,8 +859,7 @@ The files a connection names are read again each time the store connects. A
 password, a certificate in memory or a host are not: for one that changes
 while the store lives, give a function (`ConnectionFunction`) that returns the
 `Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take
-it. The store calls it for each connection it opens. From 1.5.0 on; it needs
-`kmipkit_agility_c` 1.5.0.
+it. The store calls it for each connection it opens. From 1.5.0 on.
 
 ```cpp
 #include <fstream>
@@ -1159,7 +1155,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1167,7 +1163,7 @@ the clients, in one of two or in both:
 | Fields | What they are |
 |---|---|
 | `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (none: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1179,13 +1175,13 @@ and numbers above:
 
 | Field | Default | What it does |
 |---|---|---|
-| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
-| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if either is given. |
-| `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `minimum_tls_version` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, `CentralServer::start` throws an `AgilityError` with `Status::Configuration` if it is given. |
+| `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`central.cpp`](../../bindings/cpp-agility/examples/central.cpp)):

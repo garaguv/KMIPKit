@@ -1,6 +1,3 @@
-// What came with kmipkit_agility_c 1.3.0, apart from the rest: a program that does not use it links
-// with a C library without it.
-
 #include <algorithm>
 #include <chrono>
 #include <memory>

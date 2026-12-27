@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import _ffi
-from ._ffi import lib, needs_130
+from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from .checks import CheckAnswer, answers_of, asked, wait_ms
@@ -116,7 +116,7 @@ class CentralStatus:
     each program that listens or listened, or is refused (`clients`), what is
     wrong now (`problems`), and `has_trouble`, whether something needs a person: a
     problem, a program that no line of `clients.yaml` names, or a policy that a
-    program refused. From 1.5.0 on, with kmipkit_agility_c 1.3.0 or later."""
+    program refused. From 1.5.0 on."""
 
     policies: list[PolicyStatus]
     clients: list[ClientStatus]
@@ -127,7 +127,6 @@ class CentralStatus:
     def of(text: str) -> CentralStatus:
         """The status that `text` says: what `CentralServer.status` gave, or what
         is in a `status.json`. `AgilityError` if it is not a status."""
-        needs_130("kmip_agility_status_has_trouble")
         given, trouble = _c(text), c_bool()
         check(lambda error: lib().kmip_agility_status_has_trouble(given, byref(trouble), error))
         status = json.loads(text)
@@ -272,16 +271,14 @@ class CentralServer(Owned):
         ever; negative: no bound beyond `timeout`, from 1.4.0 on): past it the
         connection is closed, so
         that whoever sends a byte now and then cannot hold it. The last four
-        are from 1.2.0 on: with a kmipkit_agility_c older than 1.1.0, it
-        raises `NotImplementedError`.
+        are from 1.2.0 on.
 
         The certificate is required, in one of three ways: `certificate_file`
         and `key_file`; the same in memory, `certificate_pem` and `key_pem`;
         or `pkcs12`, an archive, with its `pkcs12_password`. So are the
         authorities of the clients: `ca_file`, `ca_pem` or both.
         `key_passphrase` is that of an encrypted key: without it, one is an
-        error. All but the files are from 1.4.0 on, with kmipkit_agility_c
-        1.3.0 or later.
+        error. All but the files are from 1.4.0 on.
 
         So are the rest of its listener's: `timeout`, how long to wait for
         each read and write, and so for a client's next request (None: 30
@@ -295,8 +292,6 @@ class CentralServer(Owned):
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
         whole_message = _ms(message_timeout, for_ever=True)
-        if whole_message < 0 or timeout or accept_timeout or max_message_size or max_depth:
-            needs_130("kmip_agility_status_has_trouble")
         options = _ffi.CentralOptions(
             size=sizeof(_ffi.CentralOptions),
             folder=_c(folder),
@@ -321,24 +316,6 @@ class CentralServer(Owned):
             max_message_size=whole(max_message_size, "max_message_size", size_t),
             max_depth=whole(max_depth, "max_depth", size_t),
         )
-        ciphers = cipher_list is not None or cipher_suites is not None
-        newer = ciphers or minimum_tls_version or message_timeout
-        if newer and not hasattr(lib(), "kmip_agility_inventory_export"):
-            # An older library would accept the TLS they forbid, without a word.
-            raise NotImplementedError(
-                "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
-                "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later"
-            )
-        in_memory = (certificate_pem, key_pem, pkcs12, pkcs12_password, key_passphrase, ca_pem)
-        if any(one is not None for one in in_memory) and not hasattr(
-            lib(), "kmip_agility_inventory_export"
-        ):
-            # It would start without the authorities, or the passphrase, it was given.
-            raise NotImplementedError(
-                "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
-                "pkcs12_password, key_passphrase and ca_pem, and would ignore them: "
-                "use 1.3.0 or later"
-            )
         options.pkcs12_password = _c(pkcs12_password)
         options.key_passphrase = _c(key_passphrase)
         copies = []
@@ -392,8 +369,7 @@ class CentralServer(Owned):
 
     def policies(self) -> list[PublishedPolicy]:
         """The policies it gives, by name, the deprecated ones too. From 1.4.0
-        on, with kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_central_policies")
+        on."""
         names, versions = c_void_p(), c_void_p()
         with self._use() as handle:
             check(
@@ -407,9 +383,7 @@ class CentralServer(Owned):
     def clients(self) -> list[ClientReport]:
         """What it knows of each connection, those open and the last 256 that
         ended: from where each program connects, whether it listens, and the
-        version of each policy it was sent. From 1.4.0 on, with
-        kmipkit_agility_c 1.3.0 or later."""
-        needs_130("kmip_agility_central_clients")
+        version of each policy it was sent. From 1.4.0 on."""
         with self._use() as handle:
             clients = asked(lib().kmip_agility_central_clients, handle)
         return [

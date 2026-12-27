@@ -13,9 +13,7 @@ package io.github.kmipkit;
  * <p>{@link io.github.kmipkit.telemetry.Telemetry} implements it with the
  * context of OpenTelemetry. A trace function of the program that calls one
  * from inside passes both functions on, or is made with
- * {@code telemetry.andThen(function)}. An event only says which request it is
- * of from {@code kmipkit_c} 1.4.0 on: with an older one the trace runs with
- * nothing current. From 1.4.0 on.
+ * {@code telemetry.andThen(function)}. From 1.4.0 on.
  */
 public interface TraceContext {
     /**

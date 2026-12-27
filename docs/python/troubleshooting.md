@@ -96,11 +96,8 @@ ABI, gives `OSError: <file>: it has no function kmip_abi_version: it is not
 the KMIPKit library, or one older than this package can use (it needs ABI
 2)`.
 
-**A library of the package's ABI but older than it** (an older release)
-works: what was added after it raises `NotImplementedError` when it is
-called, and a setting that came after it (`Options.credentials`, of 1.4.0)
-is refused by the library, never ignored: `InvalidArgument`, `the structure
-sets a field this library does not know`. One that lacks a function of 1.0.0 is refused: `OSError: ... has no
+**A library of the package's ABI but older than it** that lacks a function of
+the package is refused: `OSError: ... has no
 function kmip_...: it is not the KMIPKit library this package was generated
 for`.
 

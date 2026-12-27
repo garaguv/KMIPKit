@@ -21,8 +21,7 @@ import java.util.Objects;
  *
  * <p>docs/transfer.md has what is moved, what each way loses, how to put the
  * wrapping key in both servers and what does not work. It is not the migration
- * of crypto-agility, which moves data to a new key in one server. Since
- * kmipkit_c 1.3.0.
+ * of crypto-agility, which moves data to a new key in one server.
  */
 public final class Transfer {
     private Transfer() {}

@@ -26,7 +26,7 @@ import { ownedJson, reportOf } from './checks.ts';
 import { attempt, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, Held, made, ownedText, readItem } from './held.ts';
-import { lib, needs } from './library.ts';
+import { lib } from './library.ts';
 
 /** `pem` read by `read`, whose copy is erased. */
 function fromPem(
@@ -79,7 +79,7 @@ export class SigningKey extends Held {
   /** As `sign`, with the digest named `digest`: `'sha256'`, `'sha384'`, `'sha512'`, `'sha3-256'`,
    * `'sha3-384'`, `'sha3-512'` or `'sm3'`; `null` for a key that signs the text itself (Ed25519,
    * ML-DSA). `AgilityError` with `SIGNATURE` for any other, or if the key does not sign that way.
-   * From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later. */
+   * From 1.4.0 on. */
   signWith(policy: string, digest: string | null): string {
     const given = text(policy, 'the policy');
     const named = digest === null ? null : text(digest, 'the digest');
@@ -243,13 +243,10 @@ export class Policy extends Held {
     return new Policy(lib().kmip_agility_policy_clone(lent)!);
   }
 
-  /** What its recipe `name` says; `null` if it does not have it. From 1.4.0 on, with
-   * `kmipkit_agility_c` 1.3.0 or later. */
+  /** What its recipe `name` says; `null` if it does not have it. From 1.4.0 on. */
   recipe(name: string): Recipe | null {
     const { handle } = this.life;
     const of = text(name, 'the recipe');
-    // Before the answer that needs no library: an older one says so for every name.
-    needs('1.3.0', 'Policy.recipe');
     if (!this.recipes.includes(of)) return null;
     return withArena((arena) => {
       const request = arena.struct(ffi.kmip_agility_key_request);
@@ -279,8 +276,7 @@ export class Policy extends Held {
   /** This policy limited by `floor`: the floor's rules come first and are always applied, with
    * `floor/` before their names, then this policy's own. The floor's recipes are not used, and of a
    * deprecated policy only the floor is left. `AgilityError` with `INVALID_POLICY` if a recipe of
-   * this policy breaks a rule of the floor. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
-   * later. */
+   * this policy breaks a rule of the floor. From 1.4.0 on. */
   under(floor: Policy): Policy {
     const limit = expect(Policy, floor, 'the floor').life.handle;
     return new Policy(

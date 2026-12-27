@@ -326,8 +326,6 @@ What to know of them
   `<redacted>` for those of what `fromItem` gave (not of a copy made with
   `{ ...it }`, nor of an object of the program). A key is a `Buffer`, to erase
   with `fill(0)`; a password is a string, which JavaScript cannot erase.
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `toItem` and
-  `fromItem` throw a `LibraryError`.
 
 ## Constants
 

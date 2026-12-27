@@ -216,16 +216,8 @@ func (b KeyBlock) cItem() *C.kmip_item {
 	if b.KeyMaterial == nil && b.KeyMaterialStructure == nil && b.WrappedKeyValue == nil {
 		return nil
 	}
-	noBits := b.CryptographicLength != nil && *b.CryptographicLength == 0
-	if b.KeyMaterial == nil || noBits || b.KeyCompressionType != 0 || b.KeyMaterialStructure != nil ||
-		b.Attributes != nil || b.WrappedKeyValue != nil || b.KeyWrappingData != nil {
-		item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
-		return item
-	}
-	// A library older than 1.4.0 has this one.
-	material := a.bytes(b.KeyMaterial)
-	return C.kmip_item_key_block(C.uint32_t(b.KeyFormatType), material.data, material.len,
-		C.uint32_t(b.CryptographicAlgorithm), C.int32_t(orZero(b.CryptographicLength)))
+	item, _ := typeToC(a, C.KMIP_TYPE_KEY_BLOCK, unsafe.Pointer(b.toC(a)))
+	return item
 }
 
 // SymmetricKey is a Symmetric Key: what Register takes for a key the

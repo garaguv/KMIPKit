@@ -38,15 +38,8 @@ const (
 // that key or wrappingKey is not one of it, and nothing was made; with
 // StatusServer if the KMS refused, and the hint says what it lacks; and with
 // StatusInvalidResponse if it did not wrap the key as it was asked. From 1.3.0
-// on; with a kmipkit_c older than that, it fails with StatusConfiguration.
+// on.
 func BYOKWrap(client *Client, key ID, cloud Cloud, wrappingKey []byte, kekID string) ([]byte, error) {
-	if C.kmipkit_go_byok_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library does not wrap keys for a cloud: it is older than kmipkit_c 1.3.0",
-			NothingWasSent: true,
-		}
-	}
 	if client == nil {
 		return nil, argumentError("no client")
 	}
@@ -61,7 +54,7 @@ func BYOKWrap(client *Client, key ID, cloud Cloud, wrappingKey []byte, kekID str
 		}
 		out := newBuffer()
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_byok_wrap(c, named, C.uint32_t(cloud), public, length, kek, &out, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_byok_wrap(c, named, C.uint32_t(cloud), public, length, kek, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		wrapped = takeBuffer(&out)

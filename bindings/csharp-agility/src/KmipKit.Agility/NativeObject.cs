@@ -215,7 +215,6 @@ internal sealed unsafe class Asking
     internal Asking(Func<ServerConnection> connection, ThreadLocal<int> inside)
     {
         ArgumentNullException.ThrowIfNull(connection);
-        AgilityNative.RequireConnecting();
         Inside = inside;
         _registered = new Registration((Action<nint>)(connecting => Answer(connecting, connection, inside)));
     }

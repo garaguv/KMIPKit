@@ -222,6 +222,6 @@ stop.request_stop();
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)).
-- With a kmipkit_c older than 1.4.0, and in the `send` of a shortcut of a
+- In the `send` of a shortcut of a
   `Client` or of a client of a `Pool`, which nothing interrupts, the token is
   looked at once, before sending. Bound those with an exchange timeout.

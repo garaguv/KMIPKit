@@ -244,8 +244,7 @@ static void createMany(ClientOptions options, CreateRequest request) {
   is Java's own and does not say whether the request had left: take it as sent.
   Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
-  reach the request, and `orTimeout` stops the waiting, not the request. With a
-  `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.
+  reach the request, and `orTimeout` stops the waiting, not the request.
 - **A call's settings.** `pool.send(request, call)` sends one request with
   a `Call`, as `client.send` does; the pool's own settings
   [can be changed](#changing-the-asynchronous-pool) too.

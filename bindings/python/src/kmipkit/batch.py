@@ -226,7 +226,7 @@ class Batch(BatchOperations, Uncopied):
                 check(c.kmip_batch_set_call(handle, byref(call), byref(error)), error)
             try:
                 if isinstance(request, VendorRequest):
-                    status = _library.lib_since("1.4.0").kmip_batch_add_operation(
+                    status = _library.lib().kmip_batch_add_operation(
                         handle,
                         request.operation,
                         _convert.vendor_payload_to_c(request.payload, keep),
@@ -287,7 +287,7 @@ class Batch(BatchOperations, Uncopied):
         `receipt` is not of a request of this batch. From 1.4.0 on."""
         given = self._given(receipt)
         items = _convert.vendor_payload(fields, "extensions")
-        library = _library.lib_since("1.4.0")
+        library = _library.lib()
         keep = _convert.Keep()
         error = c_void_p()
         with self._life.call() as handle:
@@ -380,7 +380,6 @@ class BatchResults:
         was read is a `ValueError`, unless the batch was told to keep the
         payloads (`Batch.keep_payloads`). From 1.4.0 on."""
         index = self._of(receipt)
-        _library.lib_since("1.4.0")
         result = self._payloads.get(index, self._results[index])
         if isinstance(result, KmipError):
             raise result
@@ -415,7 +414,7 @@ def _write_options(batch: Batch, handle: int) -> None:
         error = c_void_p()
         check(c.kmip_batch_set_asynchronous(handle, asynchronous, byref(error)), error)
     if flag(batch.any_order, "Batch.any_order"):
-        library = _library.lib_since("1.4.0")
+        library = _library.lib()
         error = c_void_p()
         check(library.kmip_batch_set_any_order(handle, True, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
@@ -427,7 +426,6 @@ def _write_options(batch: Batch, handle: int) -> None:
         set_field(call, name, value, f"Batch.{name}")
     correlation = batch.client_correlation_value
     if correlation is not None:
-        _convert.correlation_known()
         # ctypes keeps the bytes while `call` lives.
         call.client_correlation_value = text(correlation, "Batch.client_correlation_value")
     header = _convert.Keep()
@@ -467,7 +465,6 @@ def _results(results: int, sent: _Sent) -> BatchResults:
     assert c.kmip_batch_results_count(results) == len(receipts)
     found: list[Response | Item | KmipError] = []
     payloads: dict[int, Item | KmipError] = {}
-    given = _library.has_release("1.4.0")
     for receipt, request in receipts:
         if isinstance(request, VendorRequest):
             found.append(_payload(results, receipt))
@@ -479,7 +476,7 @@ def _results(results: int, sent: _Sent) -> BatchResults:
         status = c.kmip_batch_get(
             results, receipt, request.OPERATION, byref(c_response), byref(error)
         )
-        if given and (status != 0 or keep_payloads):
+        if status != 0 or keep_payloads:
             payloads[len(found)] = _payload(results, receipt)
         if status != 0:
             found.append(error_from(status, error.value))

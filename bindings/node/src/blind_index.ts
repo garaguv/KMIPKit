@@ -22,8 +22,7 @@ import { bytes } from './values.ts';
  *     ibans.fingerprint('ES9121000418450200051332');
  *
  * **Equal values are seen as equal** by whoever reads the table, and how often each appears: a column
- * of few possible values must not have one. The KMS is asked only by `newKey` and `open`. It needs
- * kmipkit_c 1.3.0.
+ * of few possible values must not have one. The KMS is asked only by `newKey` and `open`.
  */
 export class BlindIndex {
   readonly #owned: Owned;

@@ -66,8 +66,7 @@ const (
 // key and those given to Accept: the identifier in the data is not
 // trusted. Synchronous only. One envelope is used by many goroutines at
 // once, each with its own client (a Pool gives them); its settings wait for
-// the calls running. From 1.1.0 on; with a kmipkit_c older than that,
-// NewEnvelope fails.
+// the calls running. From 1.1.0 on.
 type Envelope struct {
 	// self is the envelope NewEnvelope made: a copy of the struct is the same one.
 	self    *Envelope
@@ -112,22 +111,10 @@ func (e *Envelope) alone() error {
 	return nil
 }
 
-func envelopeMissing() *Error {
-	return &Error{
-		Kind: StatusConfiguration,
-		Message: libraryPrefix + "the C library has no envelope encryption: " +
-			"it is older than kmipkit_c 1.1.0",
-		NothingWasSent: true,
-	}
-}
-
 // NewEnvelope is an envelope that seals with the KMS key key (its Unique
 // Identifier: an AES key, Active, that may Encrypt and Decrypt) and opens
 // only what it sealed. Close frees it.
 func NewEnvelope(key ID) (*Envelope, error) {
-	if C.kmipkit_go_envelope_present() == 0 {
-		return nil, envelopeMissing()
-	}
 	a := newArena()
 	defer a.free()
 	named := a.idPointer(key)
@@ -136,12 +123,12 @@ func NewEnvelope(key ID) (*Envelope, error) {
 	}
 	var handle *C.kmip_envelope
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_envelope_new(named, &handle, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_envelope_new(named, &handle, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	e := &Envelope{handle: handle, key: key}
 	e.self = e
-	e.cleanup = runtime.AddCleanup(e, func(handle *C.kmip_envelope) { C.kmipkit_go_envelope_free(handle) }, handle)
+	e.cleanup = runtime.AddCleanup(e, func(handle *C.kmip_envelope) { C.kmip_envelope_free(handle) }, handle)
 	return e, nil
 }
 
@@ -161,7 +148,7 @@ func (e *Envelope) Close() error {
 	defer e.mu.Unlock()
 	if e.handle != nil {
 		e.cleanup.Stop()
-		C.kmipkit_go_envelope_free(e.handle)
+		C.kmip_envelope_free(e.handle)
 		e.handle = nil
 	}
 	return nil
@@ -206,7 +193,7 @@ func (e *Envelope) Accept(key ID) error {
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
-		return C.kmipkit_go_envelope_accept(handle, named, failure)
+		return C.kmip_envelope_accept(handle, named, failure)
 	})
 }
 
@@ -216,7 +203,7 @@ func (e *Envelope) Accept(key ID) error {
 func (e *Envelope) AcceptAnyKey() error {
 	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_accept_any_key(handle, failure)
+		return C.kmip_envelope_accept_any_key(handle, failure)
 	})
 }
 
@@ -224,14 +211,11 @@ func (e *Envelope) AcceptAnyKey() error {
 // program that must use approved cryptography (docs/fips.md). A library
 // before 1.5.0 does not open 2. Any other number makes sealing fail. Opening
 // reads the suite from the data, and rewrapping keeps it (docs/envelope.md).
-// Needs kmipkit_c 1.5.0 or later.
+// From 1.5.0 on.
 func (e *Envelope) SetSuite(suite uint32) error {
 	e = original(e.self, e)
-	if C.kmipkit_go_envelope_suite_present() == 0 {
-		return olderThan("1.5.0", "Envelope.SetSuite")
-	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_suite(handle, C.uint32_t(suite), failure)
+		return C.kmip_envelope_set_suite(handle, C.uint32_t(suite), failure)
 	})
 }
 
@@ -240,7 +224,7 @@ func (e *Envelope) SetSuite(suite uint32) error {
 func (e *Envelope) SetSegmentSize(bytes uint32) error {
 	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_segment_size(handle, C.uint32_t(bytes), failure)
+		return C.kmip_envelope_set_segment_size(handle, C.uint32_t(bytes), failure)
 	})
 }
 
@@ -256,22 +240,18 @@ func (e *Envelope) ReuseDataKey(messages uint64, time time.Duration) error {
 		return err
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_reuse_data_key(handle, C.uint64_t(messages), C.uint64_t(ms), failure)
+		return C.kmip_envelope_set_reuse_data_key(handle, C.uint64_t(messages), C.uint64_t(ms), failure)
 	})
 }
 
 // ReuseDataKeyBytes is how many bytes of data a data key reused by
 // ReuseDataKey seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB.
 // A message that would pass it gets a new data key; the size of a stream
-// counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
-// later.
+// counts at its end. Zero turns the reuse off.
 func (e *Envelope) ReuseDataKeyBytes(bytes uint64) error {
 	e = original(e.self, e)
-	if C.kmipkit_go_data_keys_present() == 0 {
-		return olderThan("1.3.0", "Envelope.ReuseDataKeyBytes")
-	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
+		return C.kmip_envelope_set_reuse_data_key_bytes(handle, C.uint64_t(bytes), failure)
 	})
 }
 
@@ -291,25 +271,21 @@ func (e *Envelope) CacheDataKeys(entries int, time time.Duration) error {
 		return err
 	}
 	return e.set(func(handle *C.kmip_envelope, _ *arena, failure **C.kmip_error) C.kmip_status {
-		return C.kmipkit_go_envelope_set_cache_data_keys(handle, C.size_t(entries), C.uint64_t(ms), failure)
+		return C.kmip_envelope_set_cache_data_keys(handle, C.size_t(entries), C.uint64_t(ms), failure)
 	})
 }
 
 // ClearDataKeys erases the data keys kept to seal and to open with, without
 // waiting for the calls running: the next message of each kind asks the KMS.
-// For when the KMS key was revoked or a permission withdrawn. Needs kmipkit_c
-// 1.3.0 or later.
+// For when the KMS key was revoked or a permission withdrawn.
 func (e *Envelope) ClearDataKeys() error {
 	e = original(e.self, e)
-	if C.kmipkit_go_data_keys_present() == 0 {
-		return olderThan("1.3.0", "Envelope.ClearDataKeys")
-	}
 	defer e.share()()
 	if e.handle == nil {
 		return errClosed("envelope")
 	}
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_envelope_clear_data_keys(e.handle, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_envelope_clear_data_keys(e.handle, &failure); status != C.KMIP_STATUS_OK {
 		return newError(status, failure)
 	}
 	return nil
@@ -367,7 +343,7 @@ func (e *Envelope) Seal(client *Client, data, context []byte) ([]byte, error) {
 		d, dl := a.cBytes(data)
 		x, xl := a.cBytes(context)
 		out := newBuffer()
-		status := C.kmipkit_go_envelope_seal(handle, c, d, dl, x, xl, &out, failure)
+		status := C.kmip_envelope_seal(handle, c, d, dl, x, xl, &out, failure)
 		if status == C.KMIP_STATUS_OK {
 			sealed = takeBuffer(&out)
 		}
@@ -385,7 +361,7 @@ func (e *Envelope) Open(client *Client, sealed, context []byte) (Secret, error) 
 		s, sl := a.cBytes(sealed)
 		x, xl := a.cBytes(context)
 		out := newBuffer()
-		status := C.kmipkit_go_envelope_open(handle, c, s, sl, x, xl, &out, failure)
+		status := C.kmip_envelope_open(handle, c, s, sl, x, xl, &out, failure)
 		if status == C.KMIP_STATUS_OK {
 			opened = takeBuffer(&out)
 		}
@@ -410,7 +386,7 @@ func (e *Envelope) Rewrap(client *Client, sealed []byte, newKey ID) ([]byte, err
 			return C.KMIP_STATUS_OK
 		}
 		out := newBuffer()
-		status := C.kmipkit_go_envelope_rewrap(handle, c, s, sl, key, &out, failure)
+		status := C.kmip_envelope_rewrap(handle, c, s, sl, key, &out, failure)
 		if status == C.KMIP_STATUS_OK {
 			rewrapped = takeBuffer(&out)
 		}
@@ -506,7 +482,7 @@ func (e *Envelope) RewrapFile(client *Client, source, target string, newKey ID) 
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
-		return C.kmipkit_go_envelope_rewrap_file(handle, c, s, t, key, failure)
+		return C.kmip_envelope_rewrap_file(handle, c, s, t, key, failure)
 	})
 }
 
@@ -533,18 +509,10 @@ type RewrapFailure struct {
 // The header of each file is read, every time, so a run that was stopped goes
 // on where it was when it is run again. A file that fails is in the report
 // with its error, and the others go on. A path given twice is done, and
-// counted, once (with a kmipkit_c of 1.4.0). The error returned is for the call
+// counted, once. The error returned is for the call
 // itself: a closed client or envelope, a path no C text can hold.
-// Needs kmipkit_c 1.2.0 or later.
 func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, error) {
 	e = original(e.self, e)
-	if C.kmipkit_go_rewrap_files_present() == 0 {
-		return RewrapReport{}, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library has no RewrapFiles: it is older than kmipkit_c 1.2.0",
-			NothingWasSent: true,
-		}
-	}
 	var out RewrapReport
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		list := a.texts(files)
@@ -552,18 +520,18 @@ func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, er
 			return C.KMIP_STATUS_OK
 		}
 		var report *C.kmip_rewrap_report
-		status := C.kmipkit_go_envelope_rewrap_files(handle, c, list.items, list.count, &report, failure)
+		status := C.kmip_envelope_rewrap_files(handle, c, list.items, list.count, &report, failure)
 		if status != C.KMIP_STATUS_OK {
 			return status
 		}
-		defer C.kmipkit_go_rewrap_report_free(report)
-		out.Rewrapped = uint64(C.kmipkit_go_rewrap_report_rewrapped(report))
-		out.Already = uint64(C.kmipkit_go_rewrap_report_already(report))
-		for i := C.size_t(0); i < C.kmipkit_go_rewrap_report_failed_count(report); i++ {
+		defer C.kmip_rewrap_report_free(report)
+		out.Rewrapped = uint64(C.kmip_rewrap_report_rewrapped(report))
+		out.Already = uint64(C.kmip_rewrap_report_already(report))
+		for i := C.size_t(0); i < C.kmip_rewrap_report_failed_count(report); i++ {
 			// readError reads the status from the error, never null here.
-			lent := C.kmipkit_go_rewrap_report_failed_error(report, i)
+			lent := C.kmip_rewrap_report_failed_error(report, i)
 			out.Failed = append(out.Failed, RewrapFailure{
-				File: goText(C.kmipkit_go_rewrap_report_failed_path(report, i)),
+				File: goText(C.kmip_rewrap_report_failed_path(report, i)),
 				Err:  readError(C.KMIP_STATUS_INTEGRITY, (*C.kmip_error)(unsafe.Pointer(lent))),
 			})
 		}
@@ -573,7 +541,7 @@ func (e *Envelope) RewrapFiles(client *Client, files []string) (RewrapReport, er
 }
 
 func takeSealedInfo(info *C.kmip_sealed_info) SealedInfo {
-	defer C.kmipkit_go_sealed_info_free(info)
+	defer C.kmip_sealed_info_free(info)
 	return SealedInfo{
 		Key:           goText(info.key),
 		SegmentSize:   uint32(info.segment_size),
@@ -585,15 +553,12 @@ func takeSealedInfo(info *C.kmip_sealed_info) SealedInfo {
 
 // EnvelopeInfo is what sealed says of itself, without the KMS.
 func EnvelopeInfo(sealed []byte) (SealedInfo, error) {
-	if C.kmipkit_go_envelope_present() == 0 {
-		return SealedInfo{}, envelopeMissing()
-	}
 	a := newArena()
 	defer a.free()
 	s, sl := a.cBytes(sealed)
 	var info *C.kmip_sealed_info
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_envelope_info(s, sl, &info, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_envelope_info(s, sl, &info, &failure); status != C.KMIP_STATUS_OK {
 		return SealedInfo{}, newError(status, failure)
 	}
 	return takeSealedInfo(info), nil
@@ -602,9 +567,6 @@ func EnvelopeInfo(sealed []byte) (SealedInfo, error) {
 // EnvelopeInfoFile is what the sealed file path says of itself, without
 // the KMS.
 func EnvelopeInfoFile(path string) (SealedInfo, error) {
-	if C.kmipkit_go_envelope_present() == 0 {
-		return SealedInfo{}, envelopeMissing()
-	}
 	a := newArena()
 	defer a.free()
 	p := a.cText(path)
@@ -613,7 +575,7 @@ func EnvelopeInfoFile(path string) (SealedInfo, error) {
 	}
 	var info *C.kmip_sealed_info
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_envelope_info_file(p, &info, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_envelope_info_file(p, &info, &failure); status != C.KMIP_STATUS_OK {
 		return SealedInfo{}, newError(status, failure)
 	}
 	return takeSealedInfo(info), nil

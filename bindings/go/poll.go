@@ -20,9 +20,6 @@ func (r *PollResponse) Into(response Response, version Version) error {
 	if version == 0 {
 		return argumentError("Into needs a version")
 	}
-	if C.kmipkit_go_from_poll_version_present() == 0 {
-		return olderThan("1.5.0", "PollResponse.Into")
-	}
 	a := newArena()
 	defer a.free()
 	polled := (*C.kmip_poll_response)(r.toC(a))
@@ -34,7 +31,7 @@ func (r *PollResponse) Into(response Response, version Version) error {
 	}
 	out := response.newC(a)
 	var failure *C.kmip_error
-	status := C.kmipkit_go_from_poll(unsafe.Pointer(polled), C.uint32_t(response.responseOf()),
+	status := C.kmip_from_poll(unsafe.Pointer(polled), C.uint32_t(response.responseOf()),
 		C.uint32_t(version), out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return newError(status, failure)

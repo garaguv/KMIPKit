@@ -119,10 +119,9 @@ class Telemetry:
         """Reports the connections of `pool` (a `Pool` or an `aio.AsyncPool`)
         while it is alive and open, as `kmip.client.connection.count` (`used`
         and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`.
-        The gauges do not keep the pool alive. A kmipkit_c older than 1.2.0
-        does not say how many are used: the others are reported. A pool is
-        reported once: observed again, under its last name. Returns the
-        function that stops the reports."""
+        The gauges do not keep the pool alive. A pool is reported once:
+        observed again, under its last name. Returns the function that stops
+        the reports."""
         # The instruments are made once; each reads every pool observed. Not
         # under the lock their callbacks take.
         with self._making:
@@ -179,13 +178,7 @@ class Telemetry:
                 if pool is None:
                     continue
                 try:
-                    used = pool.in_use
-                except NotImplementedError:  # a kmipkit_c older than 1.2.0
-                    used = None
-                except ValueError:  # closed
-                    continue
-                try:
-                    now = (used, pool.idle, pool.size)
+                    now = (pool.in_use, pool.idle, pool.size)
                 except ValueError:  # closed
                     continue
                 observations.extend(read(name, now))

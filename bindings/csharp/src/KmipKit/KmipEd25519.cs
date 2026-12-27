@@ -16,8 +16,7 @@ namespace KmipKit;
 /// is given. What takes an <see cref="RSA"/> or an <see cref="ECDsa"/> by its type has no place for it:
 /// docs/csharp/platform-keys.md says what works. For a JSON Web Token there is <see cref="JwsKey"/>. What the KMS or the
 /// connection refuses is a <see cref="KmipException"/>.</para>
-/// <para>Many threads use one at once, and it has nothing to dispose of. It throws <see cref="NotSupportedException"/> with
-/// a kmipkit_c older than 1.3.0.</para>
+/// <para>Many threads use one at once, and it has nothing to dispose of.</para>
 /// </remarks>
 public sealed class KmipEd25519
 {

@@ -23,8 +23,7 @@ std::string library_version();
 
 /// Returns the OpenSSL the loaded `kmipkit_c` runs with, as OpenSSL names itself
 /// (`"OpenSSL 3.5.4 30 Sep 2025"`): the system's or the one built into the library, read at
-/// run time. Throws `LibraryError` with a library older than kmipkit_c 1.1.0, or one linked
-/// statically, where the function cannot be looked up.
+/// run time.
 std::string openssl_version();
 
 /// Whether OpenSSL's FIPS module is in use by `kmipkit_c`, and which (`fips_state`): facts that
@@ -52,8 +51,7 @@ struct FipsState {
 /// Whether OpenSSL's FIPS module is in use by the loaded `kmipkit_c`, and which: to write it in a
 /// log when a program starts, to refuse to start without it, or to show it to an auditor. It is
 /// about the OpenSSL of the library, which may be another than the program's, and it is read each
-/// time. Throws `LibraryError` with a library older than kmipkit_c 1.5.0, or one linked
-/// statically, where the function cannot be looked up. From 1.5.0 on.
+/// time. From 1.5.0 on.
 FipsState fips_state();
 
 /// Returns the ABI version reported by the loaded `kmipkit_c` library.
@@ -137,12 +135,11 @@ struct VendorEntry {
     std::string until{};
 };
 
-/// Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on:
-/// `LibraryError` with an older kmipkit_c.
+/// Every tag a vendor's product adds to KMIP; empty if the product is unknown. From 1.4.0 on.
 std::vector<VendorEntry> vendor_tags(std::string_view vendor);
 
 /// Every value a vendor's product adds to the enumerations of KMIP; empty if the product is
-/// unknown. From 1.4.0 on: `LibraryError` with an older kmipkit_c.
+/// unknown. From 1.4.0 on.
 std::vector<VendorEntry> vendor_values(std::string_view vendor);
 
 /// Looks up a vendor-specific tag by product key and tag name; returns 0 if unknown.

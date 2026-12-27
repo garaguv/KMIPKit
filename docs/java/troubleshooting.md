@@ -35,7 +35,7 @@ with `KMIPKIT_LOG=debug`, or `-Dkmipkit.log=debug`
 | `UnsatisfiedLinkError: the KMIPKit library ... has ABI ...`, `... has no function kmip_abi_version` | [The library has another ABI](#the-library-has-another-abi) |
 | `IllegalArgumentException: Cannot open library` | [The library is found but cannot be loaded](#the-library-is-found-but-cannot-be-loaded) |
 | `WARNING: A restricted method in java.lang.foreign.SymbolLookup has been called`, `UnsatisfiedLinkError: native access is denied to KMIPKit` | [The native-access warning](#the-native-access-warning) |
-| `UnsupportedOperationException: the KMIPKit library has no function ...` | [The library is older than the jar](#the-library-is-older-than-the-jar) |
+| `UnsupportedOperationException: the KMIPKit library has no function ...` | [A library built without a feature](#a-library-built-without-a-feature) |
 | `the certificate of the other end was not accepted` | [The server's certificate is not trusted](#the-servers-certificate-is-not-trusted), [the name in the certificate is not the host](#the-name-in-the-certificate-is-not-the-host) |
 | `alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting | [The server does not accept the client](#the-server-does-not-accept-the-client) |
 | `cannot read the file ...`, `the private key cannot be read as PEM`, a JKS key store | [The certificate or key files cannot be read](#the-certificate-or-key-files-cannot-be-read) |
@@ -195,9 +195,7 @@ the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is
 ```
 
 The version of the library (`Kmip.libraryVersion()`) is not checked: it
-is information. A library of the same ABI but older than the jar is seen
-when the jar calls a function it does not have
-([below](#the-library-is-older-than-the-jar)).
+is information.
 
 ## The native-access warning
 
@@ -226,19 +224,17 @@ on the class path, `--enable-native-access=io.github.kmipkit` on the module
 path. Where it goes when the command line is not yours (an IDE, a test
 runner, `JDK_JAVA_OPTIONS`) is in [installing](install.md#native-access).
 
-## The library is older than the jar
+## A library built without a feature
 
 ```text
 java.lang.UnsupportedOperationException: the KMIPKit library has no function kmip_... (built without the feature it belongs to?)
 ```
 
-The jar calls a function the loaded library does not export: the library
-is of the jar's ABI but older than the jar (an older release, or an older
-commit). Use the release of `kmipkit_c` the jar was generated against or a
-newer one of the same ABI, or build both from the same commit.
-`Kmip.libraryVersion()` says which version was loaded, and
-`Kmip.libraryPath()` (from 1.3.0 on) from which file; between two
-releases, two commits of the same version are not told apart. What goes
+The library was built without the asynchronous pool (`async`) or the probe
+(`probe`), which can be left out of a build
+([building](../c/building.md#without-the-asynchronous-pool-or-the-probe)). The
+libraries of the releases have both. `Kmip.libraryVersion()` says which version
+was loaded, and `Kmip.libraryPath()` (from 1.3.0 on) from which file. What goes
 wrong when a library and a jar do not agree is in
 [safety](safety.md#when-native-code-fails).
 

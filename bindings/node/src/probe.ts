@@ -104,7 +104,7 @@ export interface ProbeFinding {
   readonly setting: string;
   /** What was found. */
   readonly outcome: ProbeOutcome;
-  /** The value the server needs, by its name in a profile (`ProbeOutcome.NEEDS`); null otherwise. */
+  /** The value the server by its name in a profile (`ProbeOutcome.NEEDS`); null otherwise. */
   readonly value: string | null;
   /** Why (`ProbeOutcome.NOT_PROBED`, `CONFLICT`); null otherwise. */
   readonly why: string | null;
@@ -246,7 +246,7 @@ async function stoppable<T>(
   if (!library().has('probe')) {
     throw new LibraryError(
       'the KMIPKit library was built without the probe',
-      'ERR_KMIP_LIBRARY_TOO_OLD',
+      'ERR_KMIP_LIBRARY_FEATURE',
     );
   }
   checkSignal(signal);

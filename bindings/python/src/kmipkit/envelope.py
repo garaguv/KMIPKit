@@ -59,18 +59,8 @@ class Writer(Protocol):
     def write(self, data: bytes, /) -> object: ...
 
 
-def _lib(release: str = "1.1.0") -> Any:
-    """The library, if it has what `release` added to the envelope."""
-    if not _library.has_release(release):
-        raise _library_too_old(release)
+def _lib() -> Any:
     return _library.lib()
-
-
-def _library_too_old(release: str) -> NotImplementedError:
-    what = "envelope encryption" if release == "1.1.0" else "such call of Envelope"
-    return NotImplementedError(
-        f"the kmipkit_c library has no {what}: it needs kmipkit_c {release} or later"
-    )
 
 
 @dataclass(frozen=True)
@@ -209,8 +199,7 @@ class Envelope(Uncopied):
     given to `accept`: the identifier in the data is not trusted.
     Synchronous only. One envelope is used by many threads at once, each
     with its own client (a `Pool` gives them); its settings wait for the
-    calls running. With a `kmipkit_c` older than 1.1.0, making one raises
-    `NotImplementedError`.
+    calls running.
 
         envelope = kmipkit.Envelope(key)
         sealed = envelope.seal(client, data, b"users.iban")
@@ -284,9 +273,9 @@ class Envelope(Uncopied):
         that must use approved cryptography (docs/fips.md). A library before
         1.5.0 does not open 2. Any other number makes sealing fail. Opening
         reads the suite from the data, and rewrapping keeps it
-        (docs/envelope.md). Needs kmipkit_c 1.5.0 or later."""
+        (docs/envelope.md). From 1.5.0 on."""
         _in_range("suite", suite, 2**32 - 1)
-        return self._set(lambda h, e: _lib("1.5.0").kmip_envelope_set_suite(h, suite, byref(e)))
+        return self._set(lambda h, e: _lib().kmip_envelope_set_suite(h, suite, byref(e)))
 
     def segment_size(self, size: int) -> Envelope:
         """The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by
@@ -310,11 +299,10 @@ class Envelope(Uncopied):
         """How many bytes of data a data key reused by `reuse_data_key`
         seals: 1 GiB by default, and more than 1 TiB counts as 1 TiB. A
         message that would pass it gets a new data key; the size of a stream
-        counts at its end. Zero turns the reuse off. Needs kmipkit_c 1.3.0 or
-        later."""
+        counts at its end. Zero turns the reuse off."""
         _in_range("size", size, 2**64 - 1)
         return self._set(
-            lambda h, e: _lib("1.3.0").kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
+            lambda h, e: _lib().kmip_envelope_set_reuse_data_key_bytes(h, size, byref(e))
         )
 
     def cache_data_keys(self, entries: int, seconds: float) -> Envelope:
@@ -334,12 +322,12 @@ class Envelope(Uncopied):
         waiting for the calls running: the next message of each kind asks the
         KMS. For when the KMS key was revoked or a permission withdrawn. A
         function that a call of the envelope calls (a stream, a trace, a
-        request hook) may call it too. Needs kmipkit_c 1.3.0 or later."""
+        request hook) may call it too."""
         error = c_void_p()
         # In such a function, the call it is in keeps the handle.
         inside = self._life.here and self._life.handle is not None
         with nullcontext(self._life.handle) if inside else self._shared() as handle:
-            status = _lib("1.3.0").kmip_envelope_clear_data_keys(handle, byref(error))
+            status = _lib().kmip_envelope_clear_data_keys(handle, byref(error))
         check(status, error)
 
     @contextmanager
@@ -555,14 +543,13 @@ class Envelope(Uncopied):
         The header of each file is read, every time, so a run that was
         stopped goes on where it was when it is run again. A file that fails
         is in the report with its exception, and the others go on. A path
-        given twice is done, and counted, once (with a kmipkit_c of 1.4.0).
-        `NotImplementedError` with a kmipkit_c older than 1.2.0."""
+        given twice is done, and counted, once."""
         encoded = [c_text(os.fspath(file), "files") for file in files]
         texts = cast(
             (c_char_p * max(len(encoded), 1))(*encoded),
             _ffi.FUNCTIONS["kmip_envelope_rewrap_files"][1][2],
         )
-        lib = _library.lib_1_2_0()
+        lib = _library.lib()
         out = c_void_p()
         try:
             self._call(

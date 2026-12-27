@@ -341,15 +341,6 @@ def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
     return pointer(c)
 
 
-def correlation_known() -> None:
-    if not _library.has_release("1.2.0"):
-        # It passes over what it does not know, and says nothing.
-        raise NotImplementedError(
-            "the kmipkit_c library is older than client_correlation_value, and would not "
-            "send it: use kmipkit_c 1.2.0 or later"
-        )
-
-
 def call_to_c(call: Call | None, keep: Keep) -> Any:
     """A `kmip_call`, or None."""
     if call is None:
@@ -366,7 +357,6 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     c.keep_unread_answer = kept(call.keep_unread_answer, "Call.keep_unread_answer")
     c.exchange_timeout_ms = limit(call.exchange_timeout_ms, "Call.exchange_timeout_ms")
     if call.client_correlation_value is not None:
-        correlation_known()
         c.client_correlation_value = keep.text(
             call.client_correlation_value, "Call.client_correlation_value"
         )
@@ -541,8 +531,6 @@ class Structure:
         out, error = c_void_p(), c_void_p()
         try:
             c = _structure_to_c(self, keep)
-            if not _library.has_release("1.4.0"):
-                return Item._own(_made_before_1_4_0(self, c), type(self).__name__)
             check(
                 _library.lib().kmip_type_to_item(self._TYPE, byref(c), byref(out), byref(error)),
                 error,
@@ -560,7 +548,7 @@ class Structure:
         field or has one the class has no place for."""
         if not isinstance(item, Item):
             raise TypeError(f"expected an Item, not {type(item).__name__}")
-        lib = _library.lib_since("1.4.0")
+        lib = _library.lib()
         # Another thread may change it meanwhile.
         copy = item.clone()
         c, error = cls._C(), c_void_p()
@@ -587,62 +575,6 @@ def _structure_to_c(value: Structure, keep: Keep) -> Any:
 
 #: How the classes of 1.3.0 are made by a library that has no `kmip_type_to_item`:
 #: the function, and the fields it takes. The others need 1.4.0.
-_BEFORE_1_4_0 = {
-    "Name": ("kmip_item_name", ("value",)),
-    "RevocationReason": ("kmip_item_revocation_reason", ("code", "message")),
-    "CryptographicDomainParameters": (
-        "kmip_item_cryptographic_domain_parameters",
-        ("recommended_curve", "qlength"),
-    ),
-    "CryptographicParameters": ("kmip_item_cryptographic_parameters", ()),
-    "KeyBlock": (
-        "kmip_item_key_block",
-        (
-            "key_format_type",
-            "key_material",
-            "cryptographic_algorithm",
-            "cryptographic_length",
-        ),
-    ),
-    "SymmetricKey": ("kmip_item_symmetric_key", ("key_block",)),
-    "PrivateKey": ("kmip_item_private_key", ("key_block",)),
-    "PublicKey": ("kmip_item_public_key", ("key_block",)),
-    "SecretData": ("kmip_item_secret_data", ("secret_data_type", "key_block")),
-    "Certificate": ("kmip_item_certificate", ("certificate_type", "certificate_value")),
-}
-
-
-def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
-    """The item a library older than 1.4.0 makes of a structure."""
-    owner = type(value).__name__
-    set_later = [
-        each.name
-        for each in fields(value)  # type: ignore[arg-type]
-        if each.kw_only and getattr(value, each.name) != each.default
-    ]
-    known = owner in ("CryptographicParameters", "CryptographicDomainParameters")
-    if owner not in _BEFORE_1_4_0 or (set_later and not known):
-        _library.lib_since("1.4.0")
-    function, names = _BEFORE_1_4_0[owner]
-    arguments: list[Any] = [] if names else [byref(c)]
-    for name in names:
-        given = getattr(c, name)
-        if name == "key_block":
-            arguments.append(_made_before_1_4_0(value.key_block, given[0]))  # type: ignore[attr-defined]
-        elif isinstance(given, _ffi.kmip_bytes):
-            arguments += [given.data, given.len]
-        elif name in ("qlength", "cryptographic_length"):
-            if given and given[0] == 0:
-                _library.lib_since("1.4.0")  # an older one leaves a 0 out
-            arguments.append(given[0] if given else 0)
-        else:
-            arguments.append(given)
-    made: int | None = getattr(_library.lib(), function)(*arguments)
-    if not made:
-        raise ValueError(f"the {owner} could not be made from the fields given")
-    return made
-
-
 def _nested_to_c(value: Any, kind: str, keep: Keep, what: str) -> Any:
     name = kind.split(":", 1)[1]
     if not isinstance(value, _STRUCTURES[name]):
@@ -697,7 +629,7 @@ def response_from_poll(cls: type[_P], polled: Response, version: int) -> _P:
     if operation is None:
         raise TypeError(f"{cls.__name__} is not the response of an operation")
     number(version, c_uint32, "version")
-    lib = _library.lib_since("1.5.0")
+    lib = _library.lib()
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
     given.size, c.size = sizeof(given), sizeof(c)
     try:

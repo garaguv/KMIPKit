@@ -346,9 +346,8 @@ What a renewal fails with, before there is a new certificate, is
 an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read),
 `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done);
 or what the request raised, as it is. What Ctrl+C raises once the certificate was made has
-the `Renewed` in its attribute `renewed`, as a rotation does. With a
-`kmipkit_agility_c` older than 1.2.0, both raise `NotImplementedError`.
-Once there is one it does not fail: look at the problems before you install it.
+the `Renewed` in its attribute `renewed`, as a rotation does. Once there is one
+it does not fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `!r` ([`certificate_expiry.py`](../../bindings/python-agility/examples/certificate_expiry.py)). Without an argument it lists, and
@@ -383,21 +382,21 @@ def renew(client: Client, identifier: str) -> None:
 
 ## What is in the KMS, without policies
 
-From 1.4.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.4.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `inventory(client, page_size=500)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `ValueError` if your program made one of the two without its `json`. |
 
-With an older library both raise `NotImplementedError`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`kms_cbom.py`](../../bindings/python-agility/examples/kms_cbom.py) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`kms_cbom.py`](../../bindings/python-agility/examples/kms_cbom.py) prints the
+CBOM of a KMS and changes nothing:
 
 <!-- python-example: bindings/python-agility/examples/kms_cbom.py#cbom -->
 ```python
@@ -773,8 +772,7 @@ XML, with a certificate from memory or in PKCS#12, credentials, a profile.
 The store reads the policies with it, and `store.check_with` checks a KMS
 with it. A trace and a request hook are of a client, and are refused here. A
 profile is one that the crypto-agility library knows. A central server
-speaks TTLV over TLS only. From 1.4.0 on; it needs `kmipkit_agility_c`
-1.3.0.
+speaks TTLV over TLS only. From 1.4.0 on.
 
 ```python
 kms = Options(
@@ -795,8 +793,7 @@ The files a connection names are read again each time the store connects. A
 password, a certificate in memory or a host are not: for one that changes
 while the store lives, give a function that returns the `Connection` or the
 `Options`. `Source.kmip`, `Source.central` and `store.check_with` take it. The
-store calls it for each connection it opens. From 1.5.0 on; it needs
-`kmipkit_agility_c` 1.5.0.
+store calls it for each connection it opens. From 1.5.0 on.
 
 ```python
 def of_now() -> Options:
@@ -1056,7 +1053,7 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
-From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.4.0 on.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1064,7 +1061,7 @@ the clients, in one of two or in both:
 | Arguments | What they are |
 |---|---|
 | `certificate_file`, `key_file` | The certificate, and the chain after it, and its key: PEM files. |
-| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `certificate_pem`, `key_pem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12_password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (None: an empty one). |
 | `key_passphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1075,13 +1072,13 @@ and how long a whole message may take:
 
 | Keyword | Default | What it does |
 |---|---|---|
-| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
-| `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving either raises `NotImplementedError`. |
-| `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.constants.TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on. |
+| `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
+| `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | unset: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. With a `kmipkit_agility_c` older than 1.1.0, giving it raises `NotImplementedError`. |
+| `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`central.py`](../../bindings/python-agility/examples/central.py)):

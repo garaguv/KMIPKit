@@ -784,7 +784,7 @@ A transport may have more than `exchange` and `close`. From 1.4.0 on.
 
 | Attribute or method | What it says | Without it |
 |---|---|---|
-| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotImplementedError`. | TTLV |
+| `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is. | None |
 | `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |

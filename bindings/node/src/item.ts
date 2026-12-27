@@ -417,7 +417,7 @@ export class Item {
    * For data the program does not trust, `limits` says the most bytes read, in the three encodings,
    * and the deepest nesting (at most 128): what is beyond either fails with `InvalidArgument`, as
    * anything else that cannot be read. One of the two left out, or 0, is its default: 16 MiB, 64
-   * levels. It needs kmipkit_c 1.4.0. */
+   * levels. */
   static decode(
     data: Uint8Array,
     encoding: Encoding = Encoding.TTLV,
@@ -608,7 +608,7 @@ export class Item {
    * goes.
    *
    * With `naming`, what is of the products in its `vendors` is written by its name instead of its
-   * number; nothing else of it is looked at. That needs kmipkit_c 1.4.0, and a product the library
+   * number; nothing else of it is looked at. A product the library
    * does not know is a `TypeError`. */
   describe(naming?: Naming): string {
     if (naming === undefined) return takeText(lib().kmip_item_describe(this.handle)) ?? '';
@@ -784,8 +784,7 @@ export function libraryVersion(): string {
 
 /** The OpenSSL the C library runs with, as OpenSSL names itself (`'OpenSSL 3.5.4 30 Sep 2025'`):
  * whether a vulnerability of OpenSSL reaches the program is a question of this version, and not of
- * `process.versions.openssl`, which is the one Node.js has for itself. A `LibraryError` with a
- * library older than kmipkit_c 1.1.0, which does not say. */
+ * `process.versions.openssl`, which is the one Node.js has for itself. */
 export function opensslVersion(): string {
   return readText(lib().kmip_openssl_version())!;
 }
@@ -817,7 +816,7 @@ export interface FipsState {
 /** Whether OpenSSL's FIPS module is in use by the C library, and which: to write it in a log when a
  * program starts, to refuse to start without it, or to show it to an auditor. It is about the
  * OpenSSL of the library, not the one Node.js has for itself (`crypto.getFips()`), and it is read
- * each time. From 1.5.0 on: a `LibraryError` with an older kmipkit_c, which does not say. */
+ * each time. From 1.5.0 on. */
 export function fipsState(): FipsState {
   return withArena((arena) => {
     const [byDefault, loaded] = [arena.cell('b'), arena.cell('b')];
@@ -938,8 +937,7 @@ function vendorEntry(at: Pointer): VendorEntry {
   };
 }
 
-/** Every tag a vendor's product adds to KMIP; empty if the product is not known. It needs kmipkit_c
- * 1.4.0. */
+/** Every tag a vendor's product adds to KMIP; empty if the product is not known. */
 export function vendorTags(product: string): VendorEntry[] {
   const given = text(product, 'the name of a product');
   return withArena((arena) => {
@@ -951,7 +949,7 @@ export function vendorTags(product: string): VendorEntry[] {
 }
 
 /** Every value a vendor's product adds to the enumerations of KMIP; empty if the product is not
- * known. It needs kmipkit_c 1.4.0. */
+ * known. */
 export function vendorValues(product: string): VendorEntry[] {
   const given = text(product, 'the name of a product');
   return withArena((arena) => {

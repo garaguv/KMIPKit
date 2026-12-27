@@ -8,12 +8,7 @@ in [the format](../envelope/format.md). This page is the Go of it.
 
 It is synchronous only: it takes no `context.Context`, and a call cannot
 be cancelled. The example is
-[`envelope`](../../bindings/go/examples/envelope/main.go). Its functions
-are not linked as the others are (weak references on Unix, looked up in
-`kmipkit_c.dll` on Windows): with an older `kmipkit_c` the program still
-loads, and what that library lacks fails with `StatusConfiguration`:
-`NewEnvelope` before 1.1.0, `RewrapFiles` before 1.2.0, and
-`ReuseDataKeyBytes`, `ClearDataKeys` and the blind index before 1.3.0.
+[`envelope`](../../bindings/go/examples/envelope/main.go).
 
 ## Sealing and opening bytes
 

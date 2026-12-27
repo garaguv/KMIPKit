@@ -27,7 +27,7 @@ import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
 import { expect, made, madeOff, optional, several } from './held.ts';
-import { lib, needs, off } from './library.ts';
+import { lib, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lend, Policy } from './policy.ts';
@@ -90,7 +90,6 @@ interface Asked {
 }
 
 function asked(give: ConnectionFunction, of: Asked['of']): Asked {
-  needs('1.5.0', 'a function that gives the connection');
   const answer = async (connecting: Pointer) => {
     try {
       // It has not started: whoever closes the store does not wait for it.

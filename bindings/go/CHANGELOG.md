@@ -331,6 +331,10 @@ its shared library: the notes of each release say which release of
   `kmipkit.TextID(id)`.
 - `Retire` takes a *Reference* too. With a place in a batch it fails with
   `StatusInvalidRequest`, and no longer with `StatusInvalidArgument`.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the module needs ABI 2, which no earlier
+  library has. `OpenSSLVersion()` and `FIPSState()` give one value, without an error: write
+  `state := kmipkit.FIPSState()`. `InUse` of a pool is no longer -1. Every function is linked, so
+  all work with a library linked statically too.
 
 ## [1.3.0] - 2026-12-24
 

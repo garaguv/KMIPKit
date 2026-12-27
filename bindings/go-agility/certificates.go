@@ -154,11 +154,6 @@ type RenewOptions struct {
 	Attributes []*kmipkit.Item
 }
 
-func certificatesMissing() error {
-	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: the certificates need " +
-		"kmipkit_agility_c 1.2.0 or later, and the library loaded is older"}
-}
-
 // Certificates is the certificates client sees, and which end within that
 // time or have ended (InventoryCertificate.Expiring). It needs no Guard. It
 // only reads: a Locate for each page, then two requests for each one, whose
@@ -171,9 +166,6 @@ func Certificates(ctx context.Context, client *kmipkit.Client, within time.Durat
 }
 
 func certificatesWith(ctx context.Context, client sender, within time.Duration, options *InventoryOptions) (*CertificateInventory, error) {
-	if C.kmipkit_agility_go_certificates_present() == 0 {
-		return nil, certificatesMissing()
-	}
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
@@ -185,7 +177,7 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
+		return C.kmip_agility_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
 	})
 	if err != nil {
 		return nil, err
@@ -201,8 +193,7 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 // same subject, by Re-certify or, for another key, by Certify, and its names
 // move to it. The old one is neither revoked nor destroyed. It needs no
 // Guard. certificate is as Certificates gave it, or a kmipkit.TextID or a
-// kmipkit.ReferenceID (with kmipkit_agility_c 1.3.0 or later), as the PublicKey
-// of options, which may be nil. From 1.2.0 on (docs/certificates.md).
+// kmipkit.ReferenceID, as the PublicKey of options, which may be nil. From 1.2.0 on (docs/certificates.md).
 //
 // Look at Problems before you install the new one: once the server made it
 // this does not fail. Before it, the error is the request's (many servers do
@@ -216,9 +207,6 @@ func RenewCertificate(ctx context.Context, client *kmipkit.Client, certificate k
 }
 
 func renewCertificateWith(ctx context.Context, client sender, certificate kmipkit.ID, options *RenewOptions) (*Renewed, error) {
-	if C.kmipkit_agility_go_certificates_present() == 0 {
-		return nil, certificatesMissing()
-	}
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
@@ -242,7 +230,7 @@ func renewCertificateWith(ctx context.Context, client sender, certificate kmipki
 		return nil, texts.err
 	}
 	done, err := runSteps(ctx, client, true, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_renewal_start(renewal, version, steps, e)
+		return C.kmip_agility_renewal_start(renewal, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

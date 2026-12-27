@@ -26,10 +26,6 @@ __all__ = ["JwsKey", "jwk_set"]
 
 
 def _lib() -> Any:
-    if not _library.has_release("1.3.0"):
-        raise NotImplementedError(
-            "the kmipkit_c library does not sign tokens: it needs kmipkit_c 1.3.0 or later"
-        )
     return _library.lib()
 
 
@@ -40,8 +36,7 @@ class JwsKey(Uncopied):
     Set.
 
     It does not change and is used by many threads at once; it has nothing
-    secret and nothing to close. With a `kmipkit_c` older than 1.3.0, making
-    one raises `NotImplementedError`.
+    secret and nothing to close.
 
         key = JwsKey(client, public_key)  # once, when the program starts
         signature = key.sign(client, private_key, header + b"." + claims)

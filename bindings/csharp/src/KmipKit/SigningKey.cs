@@ -37,7 +37,6 @@ internal sealed unsafe class SigningKey
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(privateKey);
         ArgumentNullException.ThrowIfNull(publicKey);
-        Library.Require("kmip_signing_key_read", "kmipkit_c 1.3.0");
         using Client client = pool.Get();
         return client.WithHandle(handle =>
         {

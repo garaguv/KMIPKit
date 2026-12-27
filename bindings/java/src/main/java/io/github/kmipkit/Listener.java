@@ -59,16 +59,8 @@ public final class Listener implements AutoCloseable {
 
     private Listener(MemorySegment pointer) {
         this.port = Short.toUnsignedInt(Native.kmip_listener_port(pointer));
-        this.address = address(pointer);
+        this.address = Read.ownedText(Native.kmip_listener_address(pointer));
         this.handle = new Handle(this, pointer, Native::kmip_listener_free, null);
-    }
-
-    private static String address(MemorySegment pointer) {
-        try {
-            return Read.ownedText(Native.kmip_listener_address(pointer));
-        } catch (UnsupportedOperationException olderLibrary) {
-            return null;
-        }
     }
 
     /**

@@ -623,8 +623,6 @@ public final class Item {
      * @return the text
      * @throws IllegalArgumentException if the library knows no product called
      *     as one of the vendors
-     * @throws UnsupportedOperationException with a native library older than
-     *     1.4.0
      */
     public String describe(Naming naming) {
         if (naming == null) {
@@ -732,8 +730,6 @@ public final class Item {
      * @throws KmipException if it is not an item in that encoding, or is
      *     beyond a limit
      * @throws IllegalArgumentException if a limit is negative
-     * @throws UnsupportedOperationException with a native library older than
-     *     1.4.0
      */
     public static Item decode(Encoding encoding, byte[] bytes, Naming naming, long maxMessageSize, long maxDepth) {
         if (maxMessageSize < 0 || maxDepth < 0) {

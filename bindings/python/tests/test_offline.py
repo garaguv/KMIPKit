@@ -90,13 +90,6 @@ def test_every_function_of_the_library_is_used() -> None:
     assert unused == []
 
 
-def test_a_library_older_than_openssl_version(monkeypatch: pytest.MonkeyPatch) -> None:
-    kmipkit.library_version()
-    monkeypatch.setattr(_library, "_missing", frozenset({"1.1.0"}))
-    with pytest.raises(NotImplementedError, match=r"older than kmipkit_c 1\.1\.0"):
-        kmipkit.openssl_version()
-
-
 def test_the_state_of_the_fips_module(tmp_path: Path) -> None:
     state = kmipkit.fips_state()
     assert state.in_use == (state.fips_by_default and state.provider_loaded)
@@ -119,39 +112,7 @@ def test_the_state_of_the_fips_module(tmp_path: Path) -> None:
     assert ran.stdout.strip() == repr(expected)
 
 
-def test_a_library_older_than_1_2_0(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("kmip_pool_in_use", "kmip_connection_close", "kmip_envelope_rewrap_files"):
-        assert _ffi.OPTIONAL[name] == "1.2.0"
-    kmipkit.library_version()
-    monkeypatch.setattr(_library, "_missing", frozenset({"1.2.0"}))
-    with (
-        kmipkit.Pool(kmipkit.Options(host="localhost"), 1) as pool,
-        pytest.raises(NotImplementedError, match=r"1\.2\.0"),
-    ):
-        _ = pool.in_use
-    # Nor does it ignore the TLS a listener is asked for.
-    for given in (
-        {"message_timeout_ms": 1000},
-        {"minimum_tls_version": constants.TlsVersion.TLS_1_3},
-        {"cipher_list": "AES256-SHA256"},
-        {"cipher_list": ""},
-        {"cipher_suites": ""},
-        {"cipher_suites": "TLS_AES_256_GCM_SHA384"},
-    ):
-        with pytest.raises(NotImplementedError, match=r"1\.2\.0"):
-            kmipkit.Listener(kmipkit.ListenerOptions(address="127.0.0.1:0", **given))
-    # Nor does it send every request without the credentials of the options.
-    credential = Item.structure(
-        Tag.CREDENTIAL,
-        Item.enumeration(Tag.CREDENTIAL_TYPE, constants.CredentialType.DEVICE),
-        Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, "SN-0042")),
-    )
-    with pytest.raises(NotImplementedError, match=r"Options\.credentials.*1\.4\.0"):
-        kmipkit.Client(Options(host="localhost", credentials=[credential]))
-    assert _library.has_async()
-
-
-def test_a_library_without_the_asynchronous_pool_is_not_an_older_one() -> None:
+def test_a_library_without_the_asynchronous_pool_says_so() -> None:
     class Library:
         """A kmipkit_c of today that lacks some functions."""
 
@@ -165,11 +126,10 @@ def test_a_library_without_the_asynchronous_pool_is_not_an_older_one() -> None:
     def missing(lacks: str) -> set[str]:
         return set(_library._declare(cast(ctypes.CDLL, Library(lacks))))
 
-    # Built without the pool: what came with 1.2.0 is there.
-    assert missing("kmip_async_.*") == {"async", "async 1.2.0", "async 1.4.0", "async 1.5.0"}
-    # 1.1: it has the pool, whose requests work.
-    later = [name for name, needs in _ffi.OPTIONAL.items() if "1.2.0" in needs]
-    assert missing("|".join(later)) == {"1.2.0", "async 1.2.0"}
+    assert missing("kmip_async_.*") == {"async"}
+    # One that lacks what no build leaves out is another library.
+    with pytest.raises(OSError, match="kmip_pool_in_use"):
+        missing("kmip_pool_in_use")
 
 
 def test_what_an_interruption_leaves_is_given_to_a_function_that_frees() -> None:
@@ -417,21 +377,6 @@ def test_listener_options_say_whether_they_verify_clients() -> None:
     assert kmipkit.ListenerOptions(address="127.0.0.1:0").verifies_clients
     anyone = kmipkit.ListenerOptions(address="127.0.0.1:0", insecure_accept_anyone=True)
     assert not anyone.verifies_clients
-
-
-def test_what_came_with_1_4_0_says_so_with_an_older_library(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    item = Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)
-    encoded = item.encode()
-    kmipkit.library_version()
-    monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
-    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
-        Item.decode(encoded, max_depth=4)
-    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
-        item.describe(Naming())
-    # What they had before is as it was.
-    assert Item.decode(encoded) == item and item.describe()
 
 
 def test_vendor_names_in_json() -> None:
@@ -768,10 +713,3 @@ def test_a_pool_checks_a_request_without_a_connection() -> None:
         assert pool.idle == 0
     with pytest.raises(kmipkit.ClosedError):
         pool.preview_request(ask)
-
-
-def test_a_pool_of_an_older_library_checks_no_request(monkeypatch: pytest.MonkeyPatch) -> None:
-    with kmipkit.Pool(Options(host="localhost"), 1) as pool:
-        monkeypatch.setattr(_library, "_missing", frozenset({"1.4.0"}))
-        with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
-            pool.validate_request(operations.GetRequest())

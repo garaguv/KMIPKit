@@ -11,7 +11,6 @@ import {
   callToC,
   keepingNow,
   messageExtensionItems,
-  needs,
   requestToC,
   specificationOf,
   takeResponse,
@@ -22,7 +21,7 @@ import { attempt, errorFrom, InvalidArgument, KmipError } from './errors.ts';
 import { Item } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
-import { lib, library, readValue } from './native.ts';
+import { lib, readValue } from './native.ts';
 import { Operations } from './operations.ts';
 import type { MessageExtension } from './types.ts';
 import { fields, flag, kindOf, number, present } from './values.ts';
@@ -41,8 +40,7 @@ export interface BatchOptions extends Omit<
   /** Lets the server perform the requests in any order, and not in the one they were added in (the
    * *Batch Order Option*, false): for requests that do not depend on one another. None of them may
    * name the object of another by `Id.placeholder()`. KMIP 2.0 and 2.1 only: in 3.0, where the field
-   * does not exist, sending the batch is an `InvalidRequest` and nothing is sent. It needs kmipkit_c
-   * 1.4.0. */
+   * does not exist, sending the batch is an `InvalidRequest` and nothing is sent. */
   anyOrder?: boolean | undefined;
   /** Whether `BatchResults.payload` gives the payload of every answer of the batch, those `get`
    * reads too. Off by default, as each is then kept twice: without it, only that of a request of
@@ -160,11 +158,9 @@ export class Batch extends Operations<'batch'> {
   /** Adds a request of an operation by its number, of a vendor or of KMIP, with the fields of its
    * payload, as `Client.sendOperation` takes them. Its result is the payload of the response, an
    * `Item`. A number of neither, or an operation the version of the connection does not have, is an
-   * `InvalidRequest`, and nothing is added. It needs kmipkit_c 1.4.0, and for an operation of KMIP
-   * 1.5.0. */
+   * `InvalidRequest`, and nothing is added. From 1.4.0 on; an operation of KMIP, from 1.5.0 on. */
   addOperation(operation: number, payload: readonly Item[] = []): Receipt<Item> {
     const code = number(operation, 'uint32_t', 'operation');
-    needs('1.4.0', 'Batch.addOperation');
     const request = new VendorRequest(code, vendorPayload(payload));
     return this.#add(request, code, null, (keep, receipt, error) =>
       lib().kmip_batch_add_operation(
@@ -223,10 +219,9 @@ export class Batch extends Operations<'batch'> {
   /** Adds fields of a vendor to the request `receipt` was given for, after the fields it has: what
    * `Call.extensions` is for a request sent alone. No other request of the batch has them. Called
    * again for the same request, it adds after those of before. A `RangeError` if `receipt` is not of
-   * a request of this batch. It needs kmipkit_c 1.4.0. */
+   * a request of this batch. */
   extensions(receipt: Receipt<Response | Item>, fields: readonly Item[]): void {
     ofThisBatch(receipt, this);
-    needs('1.4.0', 'Batch.extensions');
     const given = vendorPayload(fields, 'extensions');
     if (given.length === 0) return;
     keepingNow((keep) => {
@@ -353,11 +348,10 @@ export class BatchResults {
   /** The payload of a response that `get` cannot read, as the server sent it: a *Response Payload*
    * item with every field it has. Also what `get` gives of a request of `addOperation`. The
    * `KmipError` of a request the server refused is thrown, as `get` does. A response that was read is
-   * a `RangeError`, unless the batch was told to keep the payloads (`BatchOptions.keepPayloads`). It
-   * needs kmipkit_c 1.4.0. */
+   * a `RangeError`, unless the batch was told to keep the payloads (`BatchOptions.keepPayloads`).
+   * */
   payload(receipt: Receipt<Response | Item>): Item {
     const read = this.#of(receipt);
-    needs('1.4.0', 'BatchResults.payload');
     const result = this.#payloads.get(receipt.index) ?? read;
     if (result instanceof KmipError) throw result;
     if (!(result instanceof Item)) {
@@ -418,7 +412,6 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
       attempt(keep, (error) => lib().kmip_batch_set_asynchronous(handle, indicator, error));
     }
     if (present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder')) {
-      needs('1.4.0', 'BatchOptions.anyOrder');
       attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, true, error));
     }
     if (Object.values(call).some(present)) {
@@ -463,7 +456,7 @@ export function readBatch(results: Pointer, { batch, keepPayloads, sent }: Given
       const status = lib().kmip_batch_get(results, receipt, operation, c.address, error.address);
       const failed = error.get('value');
       try {
-        if ((status !== 0 || keepPayloads) && library().has('1.4.0')) {
+        if (status !== 0 || keepPayloads) {
           payloads.set(index, readPayload(results, receipt, keep));
         }
         if (status === 0) return takeResponse(response, c, raw);

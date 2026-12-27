@@ -16,8 +16,8 @@ import java.util.Map;
 public final class BatchResults {
     private final Map<Receipt<?>, Object> outcomes;
     /**
-     * The payload of each answer that could not be read, or its error, and of all with {@link Batch#keepPayloads};
-     * empty with a library older than 1.4.0.
+     * The payload of each answer that could not be read, or its error, and of all with
+     * {@link Batch#keepPayloads}.
      */
     private final Map<Receipt<?>, Object> payloads;
     private final long count;
@@ -39,12 +39,11 @@ public final class BatchResults {
     static BatchResults read(MemorySegment results, List<Receipt<?>> receipts, boolean keepPayloads) {
         Map<Receipt<?>, Object> outcomes = new HashMap<>();
         Map<Receipt<?>, Object> payloads = new HashMap<>();
-        boolean given = Library.has("kmip_batch_get_payload");
         for (Receipt<?> receipt : receipts) {
             boolean vendor = receipt.request() instanceof VendorRequest;
             Object outcome = vendor ? payload(results, receipt) : outcome(results, receipt);
             outcomes.put(receipt, outcome);
-            if (given && !vendor && (keepPayloads || outcome instanceof KmipException)) {
+            if (!vendor && (keepPayloads || outcome instanceof KmipException)) {
                 payloads.put(receipt, payload(results, receipt));
             }
         }
@@ -116,13 +115,8 @@ public final class BatchResults {
      * @throws KmipException if the server refused that request, as {@link #get} does
      * @throws IllegalArgumentException if the receipt is of another batch, or the response was read
      *     and the batch was not told to {@linkplain Batch#keepPayloads keep the payloads}
-     * @throws UnsupportedOperationException with a {@code kmipkit_c} older than 1.4.0
      */
     public Item payload(Receipt<?> receipt) {
-        if (!Library.has("kmip_batch_get_payload")) {
-            throw new UnsupportedOperationException(
-                "the KMIPKit library is older than kmip_batch_get_payload: use kmipkit_c 1.4.0 or later");
-        }
         if (answered(payloads.containsKey(receipt) ? payloads : outcomes, receipt) instanceof Item payload) {
             return payload;
         }

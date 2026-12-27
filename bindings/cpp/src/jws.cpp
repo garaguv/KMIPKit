@@ -5,7 +5,6 @@
 
 #include "kmipkit.h"
 
-#include "detail/look_up.hpp"
 
 namespace kmipkit {
 
@@ -20,24 +19,23 @@ struct JwsKeyState {
     JwsKeyState& operator=(const JwsKeyState&) = delete;
     ~JwsKeyState() noexcept {
         if (handle != nullptr) {
-            KMIPKIT_C(kmip_jws_key_free)(handle);
+            kmip_jws_key_free(handle);
         }
     }
 };
 } // namespace detail
 
 JwsKey::JwsKey(Client& client, const Id& public_key, std::string_view algorithm) {
-    auto function = KMIPKIT_C(kmip_jws_key_read);
     auto state = std::make_shared<detail::JwsKeyState>();
     detail::Arena arena;
     const detail::Use use(client.state_);
     kmip_error* error = nullptr;
-    detail::check(function(use.handle(), arena.id_pointer(public_key),
+    detail::check(kmip_jws_key_read(use.handle(), arena.id_pointer(public_key),
                       algorithm.empty() ? nullptr : arena.c_str(algorithm), &state->handle, &error),
         &error);
-    state->algorithm = KMIPKIT_C(kmip_jws_key_algorithm)(state->handle);
-    state->kid = KMIPKIT_C(kmip_jws_key_kid)(state->handle);
-    state->jwk = KMIPKIT_C(kmip_jws_key_jwk)(state->handle);
+    state->algorithm = kmip_jws_key_algorithm(state->handle);
+    state->kid = kmip_jws_key_kid(state->handle);
+    state->jwk = kmip_jws_key_jwk(state->handle);
     state_ = std::move(state);
 }
 
@@ -51,7 +49,7 @@ std::vector<std::uint8_t> JwsKey::sign(
     const detail::Use use(client.state_);
     detail::Buffer signature;
     kmip_error* error = nullptr;
-    detail::check(KMIPKIT_C(kmip_jws_key_sign)(state_->handle, use.handle(), arena.id_pointer(private_key),
+    detail::check(kmip_jws_key_sign(state_->handle, use.handle(), arena.id_pointer(private_key),
                       reinterpret_cast<const std::uint8_t*>(signing_input.data()), signing_input.size(),
                       &signature.value, &error),
         &error);
@@ -66,7 +64,7 @@ std::string JwsKey::jwk_set(const std::vector<JwsKey>& keys) {
     }
     char* text = nullptr;
     kmip_error* error = nullptr;
-    detail::check(KMIPKIT_C(kmip_jws_jwk_set)(handles.data(), handles.size(), &text, &error), &error);
+    detail::check(kmip_jws_jwk_set(handles.data(), handles.size(), &text, &error), &error);
     return detail::take_text(text);
 }
 

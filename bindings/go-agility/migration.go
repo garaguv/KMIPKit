@@ -37,7 +37,7 @@ type Encrypted struct {
 	CryptographicParameters *kmipkit.Item
 	// Reference is whether UniqueIdentifier is a Reference of KMIP 3.0, as a
 	// server that names its keys so gives it, and not an Identifier. From 1.3.0
-	// on, with kmipkit_agility_c 1.3.0 or later.
+	// on.
 	Reference bool
 }
 

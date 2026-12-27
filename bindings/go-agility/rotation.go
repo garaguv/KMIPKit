@@ -4,35 +4,6 @@ package agility
 #include <stdlib.h>
 #include "kmipkit_agility.h"
 #include "shim.h"
-
-// kmip_agility_inventory_export came with 1.1.0. It is not linked as the
-// others are, so that the package still loads an older library: a weak
-// reference on Unix, looked up on Windows.
-#ifdef _WIN32
-#include <windows.h>
-static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
-{
-	HMODULE library = GetModuleHandleA("kmipkit_agility_c.dll");
-	return library ? (void *)GetProcAddress(library, "kmip_agility_inventory_export") : NULL;
-}
-#else
-#pragma weak kmip_agility_inventory_export
-static __typeof__(&kmip_agility_inventory_export) kmipkit_inventory_export(void)
-{
-	return &kmip_agility_inventory_export;
-}
-#endif
-
-static int kmipkit_inventory_export_present(void)
-{
-	return kmipkit_inventory_export() != NULL;
-}
-
-static kmip_status kmipkit_export(const char *inventory, uint32_t format, char **written,
-                                  kmip_agility_error **error)
-{
-	return kmipkit_inventory_export()(inventory, format, written, error);
-}
 */
 import "C"
 
@@ -414,11 +385,8 @@ func (i *Inventory) CBOM() (string, error) {
 
 // CBOMWith is CBOM with the certificates of the same server, that Certificates
 // gave (docs/agility.md, "The certificates in the CBOM"). No request is sent.
-// From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+// From 1.3.0 on.
 func (i *Inventory) CBOMWith(certificates *CertificateInventory) (string, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return "", before130()
-	}
 	if certificates == nil {
 		return "", argument("the certificates are nil")
 	}
@@ -438,27 +406,14 @@ func (i *Inventory) CBOMWith(certificates *CertificateInventory) (string, error)
 	}
 	var out *C.char
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_inventory_cbom(keys, others, &out, e)
+		return C.kmip_agility_inventory_cbom(keys, others, &out, e)
 	}); err != nil {
 		return "", err
 	}
 	return taken(out), nil
 }
 
-func before130() error {
-	return &Error{Kind: StatusConfiguration, Message: "kmipkit-agility: this needs " +
-		"kmipkit_agility_c 1.3.0 or later, and the library loaded is older"}
-}
-
-// from110 says whether the library is 1.1.0 or later: that function came with
-// it.
-func from110() bool { return C.kmipkit_inventory_export_present() != 0 }
-
 func (i *Inventory) export(format C.uint32_t) (string, error) {
-	if !from110() {
-		return "", &Error{Kind: StatusConfiguration,
-			Message: "the kmipkit_agility_c library is older than 1.1.0 and does not export an inventory"}
-	}
 	var texts cstrings
 	defer texts.free()
 	written, err := i.written()
@@ -471,7 +426,7 @@ func (i *Inventory) export(format C.uint32_t) (string, error) {
 	}
 	var out *C.char
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_export(c, format, &out, e)
+		return C.kmip_agility_inventory_export(c, format, &out, e)
 	}); err != nil {
 		return "", err
 	}
@@ -587,15 +542,12 @@ func (g *Guard) inventoryWith(ctx context.Context, client sender, options *Inven
 // without policies that wants to know what is in the server. It needs no
 // Guard. It only reads, as Guard.Inventory, and fails only if the keys cannot
 // be listed or ctx ends first: a key that cannot be read has its Failure.
-// options may be nil. From 1.3.0 on, with kmipkit_agility_c 1.3.0.
+// options may be nil. From 1.3.0 on.
 func ReadInventory(ctx context.Context, client *kmipkit.Client, options *InventoryOptions) (*Inventory, error) {
 	return readInventoryWith(ctx, byClient(client), options)
 }
 
 func readInventoryWith(ctx context.Context, client sender, options *InventoryOptions) (*Inventory, error) {
-	if C.kmipkit_agility_go_from_130() == 0 {
-		return nil, before130()
-	}
 	if client == nil {
 		return nil, argument("the client, or the pool, is nil")
 	}
@@ -604,7 +556,7 @@ func readInventoryWith(ctx context.Context, client sender, options *InventoryOpt
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmipkit_agility_go_inventory_start(size, version, steps, e)
+		return C.kmip_agility_inventory_start(size, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

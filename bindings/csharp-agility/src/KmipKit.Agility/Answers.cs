@@ -306,7 +306,7 @@ public sealed record ClientReport(
 
 /// <summary>
 /// What a central server knows, read from the JSON of <see cref="CentralServer.Status"/> or of its <c>status.json</c>
-/// (<see cref="Of"/>). From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+/// (<see cref="Of"/>). From 1.4.0 on.
 /// </summary>
 /// <param name="Policies">Each policy published, by name.</param>
 /// <param name="Clients">Each program that listens or listened, and each refused.</param>
@@ -328,7 +328,6 @@ public sealed record CentralStatus(
     /// <exception cref="AgilityException"><see cref="AgilityStatus.InvalidArgument"/> if it is not a status.</exception>
     public static CentralStatus Of(string json)
     {
-        AgilityNative.RequireFrom130("kmip_agility_status_has_trouble");
         using var arena = new MarshalArena();
         AgilityException.Check(
             AgilityNative.kmip_agility_status_has_trouble(arena.Required(json), out byte trouble, out nint error), error);
@@ -744,8 +743,7 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     /// The keys <paramref name="client"/> sees, compared with nothing: for a program without policies that wants to know
     /// what is in the server. It needs no <see cref="Guard"/>. It only reads: a <i>Locate</i> for each page of
     /// <paramref name="pageSize"/> keys (0 for 500), then a request for each key. It fails only if the keys cannot be
-    /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on, with kmipkit_agility_c
-    /// 1.3.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// listed: one that cannot be read has its <see cref="InventoryKey.Error"/>. From 1.4.0 on.
     /// </summary>
     public static Inventory Read(Client client, int pageSize = 0) =>
         Steps.Now(ReadWith(Steps.Sender.Of(client), pageSize));
@@ -759,7 +757,6 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 
     private static Task<Inventory> ReadWith(Steps.Sender sender, int pageSize)
     {
-        AgilityNative.RequireInventory();
         ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
         return Steps.Start(sender, makes: false, _ =>
         {
@@ -800,12 +797,10 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
 
     /// <summary>
     /// <see cref="Cbom()"/> with the certificates of the same server, that <see cref="Certificates.List"/> gave
-    /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0
-    /// or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// (docs/agility.md, "The certificates in the CBOM"). No request is sent. From 1.4.0 on.
     /// </summary>
     public string Cbom(CertificateInventory certificates)
     {
-        AgilityNative.RequireInventory();
         ArgumentNullException.ThrowIfNull(certificates);
         using var arena = new MarshalArena();
         AgilityException.Check(
@@ -829,16 +824,9 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     {
         string json = Written();
         using var arena = new MarshalArena();
-        try
-        {
-            AgilityException.Check(
-                AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
-                error);
-            return AgilityNative.Owned(written);
-        }
-        catch (EntryPointNotFoundException missing)
-        {
-            throw new NotSupportedException("the kmipkit_agility_c library is older than 1.1.0", missing);
-        }
+        AgilityException.Check(
+            AgilityNative.kmip_agility_inventory_export(arena.Required(json), format, out nint written, out nint error),
+            error);
+        return AgilityNative.Owned(written);
     }
 }

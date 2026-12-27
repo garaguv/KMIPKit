@@ -285,6 +285,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   `String(envelope.key)` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
   gave, a *Reference* of KMIP 3.0 too, and not only a text.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. The code `ERR_KMIP_LIBRARY_TOO_OLD` is now `ERR_KMIP_LIBRARY_FEATURE`, and is only for a
+  library built without the asynchronous pool or the probe: write that one where the program
+  compares it.
 
 ## [1.3.0] - 2026-12-24
 
