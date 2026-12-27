@@ -11,10 +11,11 @@ use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
+use crate::Failure;
+use crate::args::Args;
 use crate::server::{
     self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
-use crate::{Args, Failure};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
