@@ -102,6 +102,9 @@ final class Steps {
         }
 
         static Sender of(AsyncPool pool) {
+            if (pool.isClosed()) {
+                throw new IllegalStateException("the asynchronous pool is closed");
+            }
             return new Sender(pool.version().number(), request -> pool.sendRaw(request), pool::batch, Batch::sendAsync);
         }
 
