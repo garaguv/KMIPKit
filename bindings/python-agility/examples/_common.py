@@ -24,7 +24,7 @@ from datetime import timedelta
 from pathlib import Path
 from queue import Empty, Queue
 
-from kmipkit import Attributes, Client, KmipError, Options, RequestHook, RevocationReason
+from kmipkit import Attributes, Client, Id, KmipError, Options, RequestHook, RevocationReason
 from kmipkit.constants import ObjectType, RevocationReasonCode, Tag
 from kmipkit.operations import CreateRequest
 
@@ -155,12 +155,12 @@ def symmetric_key(algorithm: int, length: int) -> CreateRequest:
     )
 
 
-def retire(client: Client, identifier: str | None) -> None:
+def retire(client: Client, identifier: str | Id | None) -> None:
     """Removes an object from the server whatever state it is in; None is accepted."""
     if identifier is None:
         return
     reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, None).to_item()
     try:
-        client.retire(identifier, reason)
+        client.retire(str(identifier), reason)
     except KmipError as error:
         print(f"could not destroy {identifier}: {error.message}", file=sys.stderr)

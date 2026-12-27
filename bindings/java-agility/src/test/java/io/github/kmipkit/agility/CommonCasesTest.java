@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -74,7 +75,7 @@ class CommonCasesTest {
     @Test
     void commonAgilityPageOfSizeZero() {
         try (RotationTest.Connected on = RotationTest.connected()) {
-            String made = on.make("dek", "java-common-page");
+            Id made = on.make("dek", "java-common-page");
             assertTrue(on.guard.inventory(on.client, 0).keys().stream()
                 .anyMatch(key -> key.uniqueIdentifier().equals(made)));
         }

@@ -28,7 +28,7 @@ from _common import (
     unique_name,
     wait_listening,
 )
-from kmipkit import Client
+from kmipkit import Client, Id
 
 from kmipkit_agility import (
     REFUSED,
@@ -43,7 +43,7 @@ from kmipkit_agility import (
 )
 
 
-def make(client: Client, guard: Guard) -> str:
+def make(client: Client, guard: Guard) -> str | Id:
     """A key as the recipe says, removed at once."""
     key = guard.create_key(client, "payments-dek", unique_name("dek")).unique_identifier
     retire(client, key)
