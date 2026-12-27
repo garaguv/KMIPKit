@@ -188,8 +188,8 @@ and CS-BC-M-1 to 3.
 
 - **17 of the 609 cases are not read.** They use three names KMIP does not
   define, which the library's XML decoder refuses
-  ([the known deviations](testing.md#known-deviations)): `PKCS11-M-1` in the
-  three versions, `TC-CERTATTR-1`, `TC-PKCS12-1` and `TC-PKCS12-3-30`, and
+  ([the known deviations](testing.md#known-deviations)): `PKCS11-M-1`,
+  `TC-CERTATTR-1` and `TC-PKCS12-1`, each in the three versions, `TC-PKCS12-3-30`, and
   seven `TC-DLOGIN` cases. The player reports such a case as failed, with
   the reason.
 - **It does not choose the encoding of a case.** Those of the HTTPS, JSON and

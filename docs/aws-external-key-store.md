@@ -266,7 +266,7 @@ promises nothing of yours**: the network is missing, and it may be the greater p
 - Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If
   the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*.
 
-Measure your own before you count on it, and with many services on one key, first.
+Measure your own before you count on it, above all if many services use one key.
 
 ## Who makes the random bytes
 
