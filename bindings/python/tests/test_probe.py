@@ -6,6 +6,7 @@ was, however the run ended.
 
 from __future__ import annotations
 
+import dataclasses
 import os
 import re
 import signal
@@ -170,6 +171,18 @@ def test_the_numbers_are_names(servers: Servers) -> None:
     assert result.profile is not None
     Profile.validate(result.profile)
     assert "PRIVATE KEY" not in result.transcript
+
+
+def test_the_limits_of_the_connection_count(servers: Servers) -> None:
+    there = dataclasses.replace(connection(servers), max_message_size=40, max_depth=8)
+    tls, _https = servers.probe("cosmian")
+    result = probe.run(
+        ProbeOptions(
+            connection=there, tls_port=tls, transports=[ProbeTransport.TTLV_TLS], read_only=True
+        )
+    )
+    # No answer fits.
+    assert result.exit is ProbeExit.FAILED
 
 
 def test_what_cannot_be_is_refused(servers: Servers, tmp_path: Path) -> None:

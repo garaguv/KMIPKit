@@ -89,6 +89,10 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
     )
     assert measured == [("Discover Versions", "None", 1), ("Get", "SERVER", 1)]
     assert systems == {"kmip"}
+    scopes = {span.instrumentation_scope for span in spans.get_finished_spans()}
+    assert [(scope.name, scope.version) for scope in scopes if scope] == [
+        ("kmipkit", kmipkit.library_version())
+    ]
     assert [call.operation for call in calls] == ["Discover Versions", "Get"]
     assert calls[0].error_kind is None
     assert calls[1].error_kind == Status.SERVER

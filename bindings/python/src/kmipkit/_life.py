@@ -140,6 +140,18 @@ class Life:
             ):
                 body(self.handle)
 
+    def end_inside(self, body: Callable[[int], object]) -> bool:
+        """In a call on it, runs `body` with the handle, and nobody else uses it
+        from now on: whoever made the call closes it after. False, and nothing
+        done, on any other thread."""
+        with self._state:
+            if self.handle is None or threading.get_ident() not in self._threads:
+                return False
+            body(self.handle)
+            self._closing = True
+            self._state.notify_all()
+            return True
+
     def hold(self) -> None:
         """Counts something that uses the handle beyond a call (a client lent
         by a pool): closing waits for `release`, the finalizer leaves it."""
