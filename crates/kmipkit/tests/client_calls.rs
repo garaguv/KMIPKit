@@ -14,8 +14,8 @@ use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    AdjustmentValue, CreateResponse, DerivationParameters,
-    GetAttributesRequest, LeaseTime, Payload, Response, Rights,
+    AdjustmentValue, CreateResponse, DerivationParameters, GetAttributesRequest, LeaseTime,
+    Payload, Response, Rights,
 };
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
@@ -308,6 +308,7 @@ fn poll_returns_the_response_of_the_operation_polled() {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     // The server answers a Poll with the batch item of the Create.
     let item = ResponseBatchItem::success(Operation::Create, created.encode(version).unwrap());

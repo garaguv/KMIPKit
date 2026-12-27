@@ -34,7 +34,7 @@ import type { Answer, Call, DataSource, Identifier, Sent } from './core.ts';
 import { responseFromPoll } from './convert.ts';
 import { Request, Response, split } from './core.ts';
 import * as ffi from './ffi.ts';
-import type { Item } from './item.ts';
+import type { Item, VendorAttributeName } from './item.ts';
 import * as shortcuts from './shortcuts.ts';
 
 /** The fields of a request of *Activate*. */

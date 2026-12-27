@@ -7300,6 +7300,9 @@ typedef struct kmip_activate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_activate_response;
 
 /** A `kmip_activate_response` ready to be filled. */
@@ -7397,6 +7400,9 @@ typedef struct kmip_add_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_add_attribute_response;
 
 /** A `kmip_add_attribute_response` ready to be filled. */
@@ -7504,6 +7510,9 @@ typedef struct kmip_adjust_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_adjust_attribute_response;
 
 /** A `kmip_adjust_attribute_response` ready to be filled. */
@@ -7596,6 +7605,9 @@ typedef struct kmip_archive_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_archive_response;
 
 /** A `kmip_archive_response` ready to be filled. */
@@ -7691,6 +7703,9 @@ typedef struct kmip_cancel_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_cancel_response;
 
 /** A `kmip_cancel_response` ready to be filled. */
@@ -7805,6 +7820,9 @@ typedef struct kmip_certify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_certify_response;
 
 /** A `kmip_certify_response` ready to be filled. */
@@ -7931,6 +7949,9 @@ typedef struct kmip_check_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_check_response;
 
 /** A `kmip_check_response` ready to be filled. */
@@ -8037,6 +8058,9 @@ typedef struct kmip_create_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_response;
 
 /** A `kmip_create_response` ready to be filled. */
@@ -8138,6 +8162,9 @@ typedef struct kmip_create_credential_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_credential_response;
 
 /** A `kmip_create_credential_response` ready to be filled. */
@@ -8228,6 +8255,9 @@ typedef struct kmip_create_group_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_group_response;
 
 /** A `kmip_create_group_response` ready to be filled. */
@@ -8355,6 +8385,9 @@ typedef struct kmip_create_key_pair_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_key_pair_response;
 
 /** A `kmip_create_key_pair_response` ready to be filled. */
@@ -8480,6 +8513,9 @@ typedef struct kmip_create_split_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_split_key_response;
 
 /** A `kmip_create_split_key_response` ready to be filled. */
@@ -8570,6 +8606,9 @@ typedef struct kmip_create_user_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_create_user_response;
 
 /** A `kmip_create_user_response` ready to be filled. */
@@ -8671,6 +8710,9 @@ typedef struct kmip_deactivate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_deactivate_response;
 
 /** A `kmip_deactivate_response` ready to be filled. */
@@ -8776,6 +8818,9 @@ typedef struct kmip_decapsulate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_decapsulate_response;
 
 /** A `kmip_decapsulate_response` ready to be filled. */
@@ -8927,6 +8972,9 @@ typedef struct kmip_decrypt_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_decrypt_response;
 
 /** A `kmip_decrypt_response` ready to be filled. */
@@ -9034,6 +9082,9 @@ typedef struct kmip_delegated_login_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_delegated_login_response;
 
 /** A `kmip_delegated_login_response` ready to be filled. */
@@ -9137,6 +9188,9 @@ typedef struct kmip_delete_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_delete_attribute_response;
 
 /** A `kmip_delete_attribute_response` ready to be filled. */
@@ -9246,6 +9300,9 @@ typedef struct kmip_derive_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_derive_key_response;
 
 /** A `kmip_derive_key_response` ready to be filled. */
@@ -9338,6 +9395,9 @@ typedef struct kmip_destroy_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_destroy_response;
 
 /** A `kmip_destroy_response` ready to be filled. */
@@ -9433,6 +9493,9 @@ typedef struct kmip_discover_versions_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_discover_versions_response;
 
 /** A `kmip_discover_versions_response` ready to be filled. */
@@ -9538,6 +9601,9 @@ typedef struct kmip_encapsulate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_encapsulate_response;
 
 /** A `kmip_encapsulate_response` ready to be filled. */
@@ -9694,6 +9760,9 @@ typedef struct kmip_encrypt_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_encrypt_response;
 
 /** A `kmip_encrypt_response` ready to be filled. */
@@ -9821,6 +9890,9 @@ typedef struct kmip_export_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_export_response;
 
 /** A `kmip_export_response` ready to be filled. */
@@ -9944,6 +10016,9 @@ typedef struct kmip_get_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_response;
 
 /** A `kmip_get_response` ready to be filled. */
@@ -10041,6 +10116,9 @@ typedef struct kmip_get_attribute_list_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_attribute_list_response;
 
 /** A `kmip_get_attribute_list_response` ready to be filled. */
@@ -10144,6 +10222,9 @@ typedef struct kmip_get_attributes_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_attributes_response;
 
 /** A `kmip_get_attributes_response` ready to be filled. */
@@ -10231,6 +10312,9 @@ typedef struct kmip_get_constraints_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_constraints_response;
 
 /** A `kmip_get_constraints_response` ready to be filled. */
@@ -10328,6 +10412,9 @@ typedef struct kmip_get_usage_allocation_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_get_usage_allocation_response;
 
 /** A `kmip_get_usage_allocation_response` ready to be filled. */
@@ -10449,6 +10536,9 @@ typedef struct kmip_hash_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_hash_response;
 
 /** A `kmip_hash_response` ready to be filled. */
@@ -10565,6 +10655,9 @@ typedef struct kmip_import_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_import_response;
 
 /** A `kmip_import_response` ready to be filled. */
@@ -10656,6 +10749,9 @@ typedef struct kmip_interop_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_interop_response;
 
 /** A `kmip_interop_response` ready to be filled. */
@@ -10767,6 +10863,9 @@ typedef struct kmip_join_split_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_join_split_key_response;
 
 /** A `kmip_join_split_key_response` ready to be filled. */
@@ -10892,6 +10991,9 @@ typedef struct kmip_locate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_locate_response;
 
 /** A `kmip_locate_response` ready to be filled. */
@@ -10978,6 +11080,9 @@ typedef struct kmip_log_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_log_response;
 
 /** A `kmip_log_response` ready to be filled. */
@@ -11080,6 +11185,9 @@ typedef struct kmip_login_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_login_response;
 
 /** A `kmip_login_response` ready to be filled. */
@@ -11167,6 +11275,9 @@ typedef struct kmip_logout_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_logout_response;
 
 /** A `kmip_logout_response` ready to be filled. */
@@ -11301,6 +11412,9 @@ typedef struct kmip_mac_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_mac_response;
 
 /** A `kmip_mac_response` ready to be filled. */
@@ -11440,6 +11554,9 @@ typedef struct kmip_mac_verify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_mac_verify_response;
 
 /** A `kmip_mac_verify_response` ready to be filled. */
@@ -11543,6 +11660,9 @@ typedef struct kmip_modify_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_modify_attribute_response;
 
 /** A `kmip_modify_attribute_response` ready to be filled. */
@@ -11640,6 +11760,9 @@ typedef struct kmip_notify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_notify_response;
 
 /** A `kmip_notify_response` ready to be filled. */
@@ -11726,6 +11849,9 @@ typedef struct kmip_obliterate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_obliterate_response;
 
 /** A `kmip_obliterate_response` ready to be filled. */
@@ -11828,6 +11954,9 @@ typedef struct kmip_obtain_lease_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_obtain_lease_response;
 
 /** A `kmip_obtain_lease_response` ready to be filled. */
@@ -11910,6 +12039,9 @@ typedef struct kmip_ping_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_ping_response;
 
 /** A `kmip_ping_response` ready to be filled. */
@@ -12040,6 +12172,9 @@ typedef struct kmip_pkcs11_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_pkcs11_response;
 
 /** A `kmip_pkcs11_response` ready to be filled. */
@@ -12131,6 +12266,9 @@ typedef struct kmip_poll_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_poll_response;
 
 /** A `kmip_poll_response` ready to be filled. */
@@ -12222,6 +12360,9 @@ typedef struct kmip_process_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_process_response;
 
 /** A `kmip_process_response` ready to be filled. */
@@ -12329,6 +12470,9 @@ typedef struct kmip_put_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_put_response;
 
 /** A `kmip_put_response` ready to be filled. */
@@ -12497,6 +12641,9 @@ typedef struct kmip_query_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_query_response;
 
 /** A `kmip_query_response` ready to be filled. */
@@ -12594,6 +12741,9 @@ typedef struct kmip_query_asynchronous_requests_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_query_asynchronous_requests_response;
 
 /** A `kmip_query_asynchronous_requests_response` ready to be filled. */
@@ -12720,6 +12870,9 @@ typedef struct kmip_re_certify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_certify_response;
 
 /** A `kmip_re_certify_response` ready to be filled. */
@@ -12829,6 +12982,9 @@ typedef struct kmip_re_key_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_key_response;
 
 /** A `kmip_re_key_response` ready to be filled. */
@@ -12962,6 +13118,9 @@ typedef struct kmip_re_key_key_pair_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_key_key_pair_response;
 
 /** A `kmip_re_key_key_pair_response` ready to be filled. */
@@ -13059,6 +13218,9 @@ typedef struct kmip_re_provision_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_re_provision_response;
 
 /** A `kmip_re_provision_response` ready to be filled. */
@@ -13151,6 +13313,9 @@ typedef struct kmip_recover_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_recover_response;
 
 /** A `kmip_recover_response` ready to be filled. */
@@ -13257,6 +13422,9 @@ typedef struct kmip_register_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_register_response;
 
 /** A `kmip_register_response` ready to be filled. */
@@ -13361,6 +13529,9 @@ typedef struct kmip_revoke_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_revoke_response;
 
 /** A `kmip_revoke_response` ready to be filled. */
@@ -13451,6 +13622,9 @@ typedef struct kmip_rng_retrieve_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_rng_retrieve_response;
 
 /** A `kmip_rng_retrieve_response` ready to be filled. */
@@ -13541,6 +13715,9 @@ typedef struct kmip_rng_seed_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_rng_seed_response;
 
 /** A `kmip_rng_seed_response` ready to be filled. */
@@ -13638,6 +13815,9 @@ typedef struct kmip_set_attribute_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_attribute_response;
 
 /** A `kmip_set_attribute_response` ready to be filled. */
@@ -13725,6 +13905,9 @@ typedef struct kmip_set_constraints_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_constraints_response;
 
 /** A `kmip_set_constraints_response` ready to be filled. */
@@ -13813,6 +13996,9 @@ typedef struct kmip_set_defaults_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_defaults_response;
 
 /** A `kmip_set_defaults_response` ready to be filled. */
@@ -13905,6 +14091,9 @@ typedef struct kmip_set_endpoint_role_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_set_endpoint_role_response;
 
 /** A `kmip_set_endpoint_role_response` ready to be filled. */
@@ -14044,6 +14233,9 @@ typedef struct kmip_sign_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_sign_response;
 
 /** A `kmip_sign_response` ready to be filled. */
@@ -14194,6 +14386,9 @@ typedef struct kmip_signature_verify_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_signature_verify_response;
 
 /** A `kmip_signature_verify_response` ready to be filled. */
@@ -14296,6 +14491,9 @@ typedef struct kmip_validate_response {
     kmip_item_list extensions;
     /** The attributes the library could not read (see `unreadable_attributes`). */
     kmip_item_list unread_attributes;
+    /** The *Message Extensions* of the answer that are not critical
+     * (`kmip_message_extension_from_item` reads one). */
+    kmip_item_list message_extensions;
 } kmip_validate_response;
 
 /** A `kmip_validate_response` ready to be filled. */

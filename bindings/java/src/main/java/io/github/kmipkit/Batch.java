@@ -3,6 +3,7 @@ package io.github.kmipkit;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.util.ArrayList;
 import java.util.List;
@@ -433,6 +434,31 @@ public final class Batch implements AutoCloseable {
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(Native.kmip_batch_set_extensions(pointer(), receipt.number(),
+                marshal.items(given, given.size()), given.size(), error), error);
+        }
+        return this;
+    }
+
+    /**
+     * Adds <em>Message Extensions</em> to the request {@code receipt} was
+     * given for: what {@link Call#messageExtension} is for a request sent
+     * alone, with the rules of {@link #extensions}. From 1.5.0 on.
+     *
+     * @param receipt what {@link #add(Request)} or
+     *     {@link #addOperation(int, List)} gave for that request
+     * @param extensions the extensions; they are copied
+     * @return this batch
+     * @throws IllegalArgumentException if the receipt is not of a request
+     *     waiting in this batch
+     */
+    public synchronized Batch messageExtensions(Receipt<?> receipt, List<MessageExtension> extensions) {
+        refuseReentry();
+        // Before the receipt: a list of the program's, read here, could send the batch.
+        List<Item> given = Sending.items(extensions);
+        requireWaiting(receipt);
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_batch_set_message_extensions(pointer(), receipt.number(),
                 marshal.items(given, given.size()), given.size(), error), error);
         }
         return this;

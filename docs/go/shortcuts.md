@@ -127,6 +127,7 @@ an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 |---|---|---|
 | `.name(text)` | `kmipkit.WithName(text)` | create, symmetric and AES key, key pair (both keys), register, locate, re-key, certify |
 | `.attribute(attribute)` | `kmipkit.WithAttribute(item)` | the same |
+| `.vendor_attribute(name, value)` | `kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `kmipkit.WithUsage(mask)` | create, symmetric and AES key, register |
 | `.usage(private, public)` | `kmipkit.WithKeyPairUsage(private, public)` | key pair |
 | `.private_key_attribute(a)` | `kmipkit.WithPrivateKeyAttribute(item)` | key pair |

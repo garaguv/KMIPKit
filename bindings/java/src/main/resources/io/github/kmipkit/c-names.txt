@@ -1750,6 +1750,7 @@ kmip_call.json_date_times	Call.jsonDateTimes
 kmip_call.json_numbers	Call.jsonNumbers
 kmip_call.keep_unread_answer	Call.keepUnreadAnswer
 kmip_call.mask_names	Call.maskNames
+kmip_call.message_extensions	Call.messageExtension
 kmip_call.structure_types	Call.structureTypes
 kmip_call.tag_names	Call.tagNames
 kmip_call.text_reading	Call.textReading
@@ -2394,6 +2395,7 @@ max_depth	ClientOptions.maxDepth
 max_message_size	ClientOptions.maxMessageSize
 maximum_items	LocateRequest.maximumItems
 maximum_tls_version	ClientOptions.maximumTlsVersion
+message_extensions	messageExtensions()
 minimum_tls_version	ClientOptions.minimumTlsVersion
 new_attribute	newAttribute
 object_class_mask	LocateRequest.objectClassMask

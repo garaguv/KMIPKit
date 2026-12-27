@@ -22,7 +22,7 @@ class PollTest {
             List.of(Item.text(Tag.UNIQUE_IDENTIFIER, "made-1"),
                 Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)),
             message, null, null,
-            List.of(Item.integer(vendor, 7)), List.of(Item.integer(Tag.STATE, 1)));
+            List.of(Item.integer(vendor, 7)), List.of(Item.integer(Tag.STATE, 1)), List.of());
         CreateResponse created = CreateResponse.fromPoll(polled);
         assertEquals("made-1", created.uniqueIdentifier().text());
         assertEquals(vendor, created.extensions().get(0).tag());

@@ -360,6 +360,15 @@ final class Library {
         }
     }
 
+    /** Fails if the library is from before 1.5.0, which {@code would} do something else without a word. */
+    static void needs150(String would) {
+        // It came with that release.
+        if (!has("kmip_batch_set_message_extensions")) {
+            throw new UnsupportedOperationException("the KMIPKit library is older than 1.5.0 and would " + would
+                + ": use kmipkit_c 1.5.0 or later");
+        }
+    }
+
     /**
      * The function {@code name} of the library, to call as {@code descriptor}
      * says. A function the library does not export gives a handle that fails

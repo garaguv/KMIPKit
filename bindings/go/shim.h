@@ -331,6 +331,9 @@ kmip_status kmipkit_go_batch_set_any_order(kmip_batch *batch, bool any_order, km
 kmip_status kmipkit_go_batch_set_extensions(kmip_batch *batch, size_t receipt,
                                             const kmip_item *const *extensions, size_t count,
                                             kmip_error **error);
+kmip_status kmipkit_go_batch_set_message_extensions(kmip_batch *batch, size_t receipt,
+                                                    const kmip_item *const *extensions,
+                                                    size_t count, kmip_error **error);
 #ifndef KMIP_NO_ASYNC
 kmip_status kmipkit_go_async_send_operation(const kmip_async_pool *pool, uint32_t operation,
                                             const kmip_item *payload, const kmip_call *call,

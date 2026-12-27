@@ -268,6 +268,17 @@ def vendor_payload(payload: Any, what: str = "payload") -> tuple[Item, ...]:
     return fields
 
 
+def message_extensions(given: Any, what: str) -> tuple[Item, ...]:
+    """The items of the *Message Extensions* a program gives."""
+    from .structures import MessageExtension
+
+    extensions = _sequence(given, what)
+    for each in extensions:
+        if not isinstance(each, MessageExtension):
+            raise TypeError(f"{what} is of MessageExtension, not {type(each).__name__}")
+    return tuple(each.to_item() for each in extensions)
+
+
 def vendor_payload_to_c(payload: tuple[Item, ...], keep: Keep) -> int:
     """The *Request Payload* item with those fields."""
     return keep.item(Item.structure(Tag.REQUEST_PAYLOAD, *payload))
@@ -350,6 +361,10 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     if call.header_fields is not None:
         c.header_fields = header_fields_to_c(call.header_fields, keep, "Call.header_fields")
     _extensions_to_c(call, c, keep)
+    if given := message_extensions(call.message_extensions, "Call.message_extensions"):
+        _library.lib_since("1.5.0")
+        items = keep.array(c_void_p, [keep.item(each) for each in given])
+        c.message_extensions = _list(_ffi.kmip_item_list, items, len(given))
     keep.alive.append(c)
     return byref(c)
 
@@ -656,6 +671,12 @@ def payload_from_c(
         values["raw_ttlv"], values["raw_json"], values["raw_xml"] = raw
         values["extensions"] = _items(c.extensions)
         values["unread_attributes"] = _items(c.unread_attributes)
+        if c.message_extensions.count:
+            from .structures import MessageExtension
+
+            values["message_extensions"] = tuple(
+                map(MessageExtension.from_item, _items(c.message_extensions))
+            )
     return cls(**values)
 
 
@@ -680,6 +701,15 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
             polled.unread_attributes,
             keep,
             what="PollResponse.unread_attributes",
+        )
+        extensions = [each.to_item() for each in polled.message_extensions]
+        to_c_field(
+            given,
+            "message_extensions",
+            "items",
+            extensions,
+            keep,
+            what="PollResponse.message_extensions",
         )
         check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
     finally:

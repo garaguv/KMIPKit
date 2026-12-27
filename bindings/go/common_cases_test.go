@@ -258,6 +258,55 @@ func TestCommonVendorAttributeByItsName(t *testing.T) {
 	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint("another tag: ", err))
 }
 
+// cannedTransport answers always the same.
+type cannedTransport struct {
+	answer []byte
+	sent   [][]byte
+}
+
+func (c *cannedTransport) Exchange(request []byte) ([]byte, error) {
+	c.sent = append(c.sent, bytes.Clone(request))
+	return c.answer, nil
+}
+
+func TestCommonMessageExtensions(t *testing.T) {
+	written := map[string][]byte{}
+	for _, row := range commonRows(t, "message_extensions") {
+		written[row[0]] = commonHex(row[1])
+	}
+	extensions := []kmipkit.MessageExtension{
+		{VendorIdentification: "example", VendorExtension: []*kmipkit.Item{kmipkit.Text(0x540001, "gold")}},
+		{VendorIdentification: "acme", CriticalityIndicator: true, VendorExtension: []*kmipkit.Item{kmipkit.Integer(0x540002, 7)}},
+	}
+	destroy := kmipkit.NewDestroyRequest(kmipkit.TextID("key"))
+	for _, kind := range []string{"read", "critical"} {
+		transport := &cannedTransport{answer: written[kind]}
+		client := must(kmipkit.ClientOver(transport, kmipkit.Version21))
+		defer client.Close()
+		var answer kmipkit.DestroyResponse
+		err := client.SendWith(t.Context(), destroy, &answer, &kmipkit.CallOptions{MessageExtensions: extensions})
+		if kind == "read" {
+			expect(t, err == nil && len(answer.MessageExtensions) == 1, fmt.Sprint(err))
+			read := must(kmipkit.Encode(must(answer.MessageExtensions[0].ToItem()), kmipkit.EncodingTTLV))
+			expect(t, bytes.Equal(read, must(kmipkit.Encode(must(extensions[0].ToItem()), kmipkit.EncodingTTLV))), fmt.Sprintf("%x", read))
+		} else {
+			expect(t, err != nil, "a critical one was let through")
+		}
+		batch := kmipkit.NewBatch()
+		batch.Add(destroy, nil)
+		if err := batch.MessageExtensions(batch.Add(destroy, nil), extensions); err != nil {
+			t.Fatal(err)
+		}
+		// The answer has one item: only what was sent matters.
+		_, _ = client.SendBatch(t.Context(), batch)
+		expect(t, len(transport.sent) == 2, fmt.Sprint(len(transport.sent)))
+		for _, message := range transport.sent {
+			expect(t, bytes.HasSuffix(message, written["request"]) && bytes.Count(message, written["request"]) == 1,
+				fmt.Sprintf("%x", message))
+		}
+	}
+}
+
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := kmipkit.NewBatch()

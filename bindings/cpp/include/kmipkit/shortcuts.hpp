@@ -176,6 +176,12 @@ public:
         return self();
     }
 
+    /// Adds a *Message Extension* (`CallOptions::message_extensions`).
+    Derived& message_extension(types::MessageExtension extension) {
+        call_.message_extensions.push_back(std::move(extension));
+        return self();
+    }
+
     /// Returns the built request payload (usable in `Batch::add`, `Client::send`, etc.).
     [[nodiscard]] const Request& request() const noexcept { return request_; }
     [[nodiscard]] Request into_request() { return std::move(request_); }

@@ -24,6 +24,7 @@ import { DataKind, IdKind, UniqueIdentifier } from './constants.ts';
 import { constantName } from './errors.ts';
 import type { Item } from './item.ts';
 import type { Layout } from './native.ts';
+import type { MessageExtension } from './types.ts';
 import { fields as only, number, present, text } from './values.ts';
 
 /**
@@ -198,6 +199,10 @@ export interface Call extends Settings {
   /** Fields of a vendor to send after those of the request: items built from a tag of the vendor. A
    * vendor's *attribute* goes in the attributes instead. */
   extensions?: readonly Item[] | undefined;
+  /** The *Message Extensions* of the request (`types.MessageExtension`): what a vendor lets a client
+   * say beside the payload. A server that does not know a critical one refuses the request, and
+   * ignores one that is not critical. They need kmipkit_c 1.5.0. */
+  messageExtensions?: readonly MessageExtension[] | undefined;
   /** Send the values of enumerations as the numbers given, without checking that the KMIP version
    * in use defines them. */
   valuesAsGiven?: boolean | undefined;
@@ -225,6 +230,7 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
   ...SETTINGS,
   'asynchronous',
   'extensions',
+  'messageExtensions',
   'valuesAsGiven',
   'exchangeTimeoutMs',
   'clientCorrelationValue',
@@ -352,6 +358,9 @@ export abstract class Response {
   /** The attributes the library could not read, kept apart when the client is told so
    * (`UnreadableAttributes.KEEP`). */
   readonly unreadAttributes!: readonly Item[];
+  /** The *Message Extensions* of the answer that are not critical. An answer with a critical one is
+   * an error. */
+  readonly messageExtensions!: readonly MessageExtension[];
 
   /** Of the fields of the operation, those that are not in `values` are null, but for those a
    * response always has. */
@@ -363,6 +372,7 @@ export abstract class Response {
       rawXml: null,
       extensions: [],
       unreadAttributes: [],
+      messageExtensions: [],
     };
     const names = new Set([...known.map(([name]) => name), ...Object.keys(common)]);
     const given = only(values, names, new.target.name);

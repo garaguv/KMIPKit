@@ -1843,6 +1843,7 @@ kmip_call.json_date_times	Call.JsonDateTimes
 kmip_call.json_numbers	Call.JsonNumbers
 kmip_call.keep_unread_answer	Call.WithKeepUnreadAnswer()
 kmip_call.mask_names	Call.MaskNames
+kmip_call.message_extensions	Call.MessageExtensions
 kmip_call.structure_types	Call.StructureTypes
 kmip_call.tag_names	Call.TagNames
 kmip_call.text_reading	Call.TextReading
@@ -2567,6 +2568,7 @@ max_message_size	ClientOptions.MaxMessageSize
 maximum_items	LocateRequest.MaximumItems
 maximum_tls_version	ClientOptions.MaximumTlsVersion
 media_identifier	MediaIdentifier
+message_extensions	Response.MessageExtensions
 minimum_tls_version	ClientOptions.MinimumTlsVersion
 name_type	NameType
 network_identifier	NetworkIdentifier

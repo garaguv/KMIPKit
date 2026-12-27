@@ -394,6 +394,102 @@ static void common_vendor_attribute_by_its_name(void)
     rows("vendor_attribute_by_its_name", vendor_attribute);
 }
 
+/* The bytes of `request`, and how many messages ended with them, once. */
+static uint8_t extended[FIELD];
+static size_t extended_len = 0;
+
+struct canned {
+    uint8_t answer[FIELD];
+    size_t len;
+    int sent;
+};
+
+static void answer_canned(void *user, const uint8_t *request, size_t len, kmip_reply *reply)
+{
+    struct canned *with = user;
+    size_t first = 0;
+    while (first + extended_len <= len && memcmp(request + first, extended, extended_len) != 0) {
+        first++;
+    }
+    CHECK(first + extended_len == len);
+    with->sent++;
+    kmip_reply_set(reply, with->answer, with->len);
+}
+
+static kmip_item *message_extension(const char *vendor, bool critical, kmip_item *field)
+{
+    const kmip_item *fields[] = {field};
+    kmip_message_extension extension = KMIP_MESSAGE_EXTENSION_INIT;
+    extension.vendor_identification = vendor;
+    extension.criticality_indicator = critical;
+    extension.vendor_extension = (kmip_item_list){fields, 1};
+    kmip_item *item = NULL;
+    OK(kmip_message_extension_to_item(&extension, &item, &error));
+    kmip_item_free(field);
+    return item;
+}
+
+static void message_extensions(const row *row)
+{
+    if (strcmp(row->field[0], "request") == 0) {
+        extended_len = unhex(row->field[1], extended);
+        return;
+    }
+    struct canned with = {.sent = 0};
+    with.len = unhex(row->field[1], with.answer);
+    kmip_transport transport = KMIP_TRANSPORT_INIT;
+    transport.user = &with;
+    transport.exchange = answer_canned;
+    kmip_client *client = NULL;
+    OK(kmip_client_over(&transport, KMIP_VERSION_2_1, &client, &error));
+    kmip_item *gold = message_extension("example", false, kmip_item_text(0x540001, "gold"));
+    kmip_item *seven = message_extension("acme", true, kmip_item_integer(0x540002, 7));
+    const kmip_item *both[] = {gold, seven};
+
+    kmip_call call = KMIP_CALL_INIT;
+    call.message_extensions = (kmip_item_list){both, 2};
+    kmip_destroy_request request = KMIP_DESTROY_REQUEST_INIT;
+    request.unique_identifier.text = "key";
+    kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    const kmip_status status =
+        kmip_send_with(client, KMIP_OPERATION_DESTROY, &request, &call, &response, &error);
+    kmip_error_free(error);
+    error = NULL;
+    if (strcmp(row->field[0], "read") == 0) {
+        CHECK(status == KMIP_STATUS_OK && response.message_extensions.count == 1);
+        kmip_buffer read = KMIP_BUFFER_INIT, expected = KMIP_BUFFER_INIT;
+        OK(kmip_item_encode(response.message_extensions.items[0], KMIP_ENCODING_TTLV, &read, &error));
+        OK(kmip_item_encode(gold, KMIP_ENCODING_TTLV, &expected, &error));
+        CHECK(read.len == expected.len && memcmp(read.data, expected.data, read.len) == 0);
+        kmip_buffer_free(&read);
+        kmip_buffer_free(&expected);
+    } else {
+        CHECK(status != KMIP_STATUS_OK);
+    }
+    kmip_response_free(&response);
+
+    kmip_batch *batch = kmip_batch_new(client);
+    add(batch, KMIP_OPERATION_DESTROY, &request);
+    const size_t second = add(batch, KMIP_OPERATION_DESTROY, &request);
+    OK(kmip_batch_set_message_extensions(batch, second, both, 2, &error));
+    kmip_batch_results *results = NULL;
+    /* The answer has one item: only what was sent matters. */
+    (void)kmip_batch_send(batch, &results, &error);
+    kmip_error_free(error);
+    kmip_batch_results_free(results);
+    kmip_batch_free(batch);
+    CHECK(with.sent == 2);
+    kmip_item_free(gold);
+    kmip_item_free(seven);
+    kmip_client_free(client);
+}
+
+static void common_message_extensions(void)
+{
+    rows("message_extensions", message_extensions);
+}
+
 static void common_request_with_an_empty_identifier(void)
 {
     struct in_memory on = {0};
@@ -826,6 +922,7 @@ int main(void)
     common_item_text_that_is_no_text();
     common_structure_missing_or_unexpected();
     common_vendor_attribute_by_its_name();
+    common_message_extensions();
     common_request_with_an_empty_identifier();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();

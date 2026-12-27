@@ -300,6 +300,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_call.json_numbers': 'Call.jsonNumbers',
   'kmip_call.keep_unread_answer': 'Call.keepUnreadAnswer',
   'kmip_call.mask_names': 'Call.maskNames',
+  'kmip_call.message_extensions': 'Call.messageExtensions',
   'kmip_call.structure_types': 'Call.structureTypes',
   'kmip_call.tag_names': 'Call.tagNames',
   'kmip_call.text_reading': 'Call.textReading',

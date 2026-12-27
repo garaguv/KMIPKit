@@ -242,7 +242,7 @@ class AgilityTest {
         for (Id id : new Id[] {null, Id.of(""), Id.name("k"), Id.reference("k"), Id.placeholder(1), Id.index(0)}) {
             assertNull(Guard.assigned(id));
             EncryptResponse answer = new EncryptResponse(id, new byte[1], null, null, null, null, null, null,
-                List.of(), List.of());
+                List.of(), List.of(), List.of());
             assertThrows(NullPointerException.class, () -> Encrypted.of(answer, null, null));
         }
     }

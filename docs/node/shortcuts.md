@@ -83,6 +83,7 @@ The other operations take only the object with their fields:
 | `.usage(mask)` | `create*`, `register` | `usage: CryptographicUsageMask.ENCRYPT` |
 | `.usage(private, public)` | `createKeyPair` | `usage: [CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY]` |
 | `.attribute(attribute)` | the same as `.name` | `attributes`; `commonAttributes`, `privateKeyAttributes`, `publicKeyAttributes` for a pair |
+| `.vendor_attribute(name, value)` | the same | `attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value |
 | `.attribute(tag)` | `getAttributes` | `attributeReferences: [Tag.STATE, Tag.NAME]` |
 | `.maximum_items(n)`, `.offset_items(n)` | `locate` | `maximumItems`, `offsetItems` |
 | `.key_format(format)`, `.key_wrap_type(type)`, `.key_compression(type)` | `get` | `keyFormatType`, `keyWrapType`, `keyCompressionType` |

@@ -1107,7 +1107,7 @@ impl Operation {
     }
 }
 
-const COMMON: [&str; 7] = [
+const COMMON: [&str; 8] = [
     "size",
     "owner",
     "raw_ttlv",
@@ -1115,6 +1115,7 @@ const COMMON: [&str; 7] = [
     "raw_xml",
     "extensions",
     "unread_attributes",
+    "message_extensions",
 ];
 
 fn parse_operations(text: &str) -> Result<Vec<Operation>, String> {
@@ -1446,6 +1447,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
          \x20       public KmipBytes RawXml;\n\
          \x20       public KmipItemList Extensions;\n\
          \x20       public KmipItemList UnreadAttributes;\n\
+         \x20       public KmipItemList MessageExtensions;\n\
          \x20   }\n\n",
     );
 
@@ -1473,11 +1475,12 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
         "byte[]? rawXml = null".to_string(),
         "IReadOnlyList<Item>? extensions = null".to_string(),
         "IReadOnlyList<Item>? unreadAttributes = null".to_string(),
+        "IReadOnlyList<Types.MessageExtension>? messageExtensions = null".to_string(),
     ]);
     let _ = writeln!(
         out,
         "    /// <summary>Creates a response with the given fields.</summary>\n    \
-         public {class}(\n        {})\n        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)\n    {{",
+         public {class}(\n        {})\n        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)\n    {{",
         ctor_params.join(",\n        ")
     );
     for field in &operation.response.fields {
@@ -1528,6 +1531,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
         "NativeRead.Bytes(native.RawXml)".to_string(),
         "NativeRead.Items(native.Extensions)".to_string(),
         "NativeRead.Items(native.UnreadAttributes)".to_string(),
+        "NativeRead.MessageExtensions(native.MessageExtensions)".to_string(),
     ]);
     let _ = writeln!(
         out,
@@ -1561,6 +1565,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
                 "_rawXml",
                 "Extensions",
                 "UnreadAttributes",
+                "MessageExtensions",
             ]
             .map(String::from),
         )
@@ -1599,6 +1604,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
                 "_rawXml",
                 "Extensions",
                 "UnreadAttributes",
+                "MessageExtensions",
             ]
             .map(|p| (p.to_string(), false)),
         )

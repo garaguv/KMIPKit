@@ -292,6 +292,7 @@ public:
     const kmip_item* item(const Item& value);
     const kmip_item* optional_item(const std::optional<Item>& value);
     kmip_item_list items(const std::vector<Item>& values);
+    kmip_item_list message_extensions(const std::vector<types::MessageExtension>& given);
     const kmip_attributes* attributes(const Attributes& value);
     const kmip_attributes* optional_attributes(const std::optional<Attributes>& value);
     const kmip_call* call_options(const CallOptions& call);

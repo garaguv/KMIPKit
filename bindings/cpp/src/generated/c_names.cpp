@@ -712,6 +712,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_batch_add_get_attribute_list", "Batch::add_get_attribute_list"},
     {"kmip_batch_get_get_attribute_list", "BatchResults::get"},
     {"kmip_batch_set_error_continuation", "Batch::error_continuation"},
+    {"kmip_batch_set_message_extensions", "Batch::message_extensions"},
     {"kmip_credential_one_time_password", "types::CredentialOneTimePassword"},
     {"kmip_defaults_information_to_item", "types::DefaultsInformation::to_item"},
     {"kmip_envelope_set_cache_data_keys", "Envelope::cache_data_keys"},

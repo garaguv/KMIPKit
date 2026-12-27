@@ -45,7 +45,8 @@ use crate::protocol::Enumerated;
 #[cfg(doc)]
 use crate::protocol::Identifier;
 use crate::protocol::message::{
-    EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseMessage,
+    EphemeralSetting, MessageExtension, RequestBatchItem, RequestMessage, ResponseBatchItem,
+    ResponseMessage,
 };
 use crate::protocol::operations::{Operation, Raw, RawMessages};
 use crate::spec::{
@@ -269,6 +270,20 @@ impl<'c, C> Batch<'c, C> {
     pub fn extensions<O>(&mut self, receipt: &Receipt<O>, fields: Vec<Ttlv>) -> Result<(), Error> {
         let item = self.item_of(receipt, Tag::RequestPayload)?;
         item.payload.extend(fields);
+        Ok(())
+    }
+
+    /// Adds *Message Extensions* to the request `receipt` was given for:
+    /// what [`Call::message_extension`](super::Call::message_extension) is
+    /// for a request sent alone. Called again for the same request, it adds
+    /// after those of before. Fails if `receipt` is of another batch.
+    pub fn message_extensions<O>(
+        &mut self,
+        receipt: &Receipt<O>,
+        extensions: Vec<MessageExtension>,
+    ) -> Result<(), Error> {
+        let item = self.item_of(receipt, Tag::MessageExtension)?;
+        item.message_extensions.extend(extensions);
         Ok(())
     }
 

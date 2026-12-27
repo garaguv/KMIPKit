@@ -230,6 +230,39 @@ sent. In a batch it is `Batch::add_operation`, whose answer
 an operation of KMIP, for a payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```rust
+use kmipkit::protocol::message::MessageExtension;
+use kmipkit::ttlv::{TagId, Ttlv, Value};
+
+// 0x540001 stands for a tag the vendor documents.
+let field = Ttlv::new(TagId::new(0x54_0001)?, Value::TextString("gold".into()));
+let answer = client
+    .get("an-id")
+    .message_extension(MessageExtension {
+        vendor_identification: "example".into(),
+        criticality_indicator: false,
+        vendor_extension: vec![field],
+    })
+    .send()?;
+for extension in &answer.message_extensions {
+    println!("{}", extension.vendor_identification);
+}
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch::message_extensions` gives them to one request. `send_raw` and
+`send_operation` send them and give only the payload of the answer. From 1.5.0
+on.
+
 ## Limits
 
 Those of [vendors.md](../vendors.md#limits).

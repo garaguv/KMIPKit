@@ -103,6 +103,10 @@ of the package (docs/releases.md).
 
 ### Added
 
+- *Message Extensions*: `Call(message_extensions=...)`
+  send them with a request, `Batch.message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/python/vendors.md](../../docs/python/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendor_attribute`
   and `Attributes.add_vendor_attribute` set one,
   `("example", "tier")` in the

@@ -655,10 +655,7 @@ fn c_names(
         };
         let product = prefix.trim_start_matches("KMIP_").to_ascii_lowercase();
         for function in &header.functions {
-            let Some(rest) = function
-                .name
-                .strip_prefix(&format!("kmip_item_{product}_"))
-            else {
+            let Some(rest) = function.name.strip_prefix(&format!("kmip_item_{product}_")) else {
                 continue;
             };
             let structure = upper_camel(rest);
@@ -1753,7 +1750,7 @@ impl Operation {
 
 /// The fields every response has besides those of its operation, written
 /// once by hand in the runtime (`Response`).
-const COMMON: [&str; 7] = [
+const COMMON: [&str; 8] = [
     "size",
     "owner",
     "raw_ttlv",
@@ -1761,6 +1758,7 @@ const COMMON: [&str; 7] = [
     "raw_xml",
     "extensions",
     "unread_attributes",
+    "message_extensions",
 ];
 
 /// Whether the C documentation of a field says it may be absent (`c_note`).
@@ -1952,6 +1950,7 @@ fn layout(out: &mut String, name: &str, response: bool, fields: &[OperationField
             ("Structs.KMIP_BYTES", "raw_xml"),
             ("Structs.KMIP_ITEM_LIST", "extensions"),
             ("Structs.KMIP_ITEM_LIST", "unread_attributes"),
+            ("Structs.KMIP_ITEM_LIST", "message_extensions"),
         ] {
             members.push(format!("{layout}.withName(\"{name}\")"));
         }
@@ -2184,6 +2183,10 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             "unreadAttributes",
             "the attributes the library could not read (see {@code unreadableAttributes})",
         ),
+        (
+            "messageExtensions",
+            "the Message Extensions of the answer that are not critical",
+        ),
     ] {
         docs.push(format!("{RAW}@param {name} {text}"));
     }
@@ -2201,6 +2204,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             "byte[] rawXml",
             "List<Item> extensions",
             "List<Item> unreadAttributes",
+            "List<io.github.kmipkit.types.MessageExtension> messageExtensions",
         ]
         .map(String::from),
     );
@@ -2221,29 +2225,31 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
          private static final long RAW_JSON = Layouts.offset(LAYOUT, \"raw_json\");\n    \
          private static final long RAW_XML = Layouts.offset(LAYOUT, \"raw_xml\");\n    \
          private static final long EXTENSIONS = Layouts.offset(LAYOUT, \"extensions\");\n    \
-         private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, \"unread_attributes\");\n\n",
+         private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, \"unread_attributes\");\n    \
+         private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, \"message_extensions\");\n\n",
     );
     // A record's lists are its own: what it was given is copied.
+    const LISTS: [&str; 3] = ["extensions", "unreadAttributes", "messageExtensions"];
     let lists: Vec<String> = operation
         .response
         .fields
         .iter()
         .filter(|field| field.kind.java().starts_with("List<"))
         .map(|field| lower_camel(&field.name))
-        .chain(["extensions", "unreadAttributes"].map(String::from))
+        .chain(LISTS.map(String::from))
         .collect();
     let _ = writeln!(
         out,
         "    /**\n     \
          * Makes the lists it is given its own: none can be changed afterwards.\n     \
-         * {{@code extensions}} and {{@code unreadAttributes}} are empty when absent.\n     \
+         * {{@code extensions}}, {{@code unreadAttributes}} and {{@code messageExtensions}} are empty when absent.\n     \
          */\n    \
          public {class} {{\n{}    }}\n",
         lists
             .iter()
             .map(|name| {
                 // What every response has is never null: empty if absent.
-                let copy = if ["extensions", "unreadAttributes"].contains(&name.as_str()) {
+                let copy = if LISTS.contains(&name.as_str()) {
                     "list"
                 } else {
                     "copy"
@@ -2290,6 +2296,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
             "Read.bytes(structure, RAW_XML)",
             "Read.items(structure, EXTENSIONS)",
             "Read.items(structure, UNREAD_ATTRIBUTES)",
+            "Read.messageExtensions(structure, MESSAGE_EXTENSIONS)",
         ]
         .map(String::from),
     );
@@ -2321,6 +2328,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
                 "rawXml",
                 "extensions",
                 "unreadAttributes",
+                "messageExtensions",
             ]
             .map(String::from),
         )
@@ -2359,6 +2367,7 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
                 "rawXml",
                 "extensions",
                 "unreadAttributes",
+                "messageExtensions",
             ]
             .map(|name| (name.to_string(), false)),
         )

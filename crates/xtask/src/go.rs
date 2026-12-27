@@ -990,7 +990,8 @@ fn go_structure(
     if response {
         out.push_str(
             "\tc.extensions = a.items(r.Extensions)\n\
-             \tc.unread_attributes = a.items(r.UnreadAttributes)\n",
+             \tc.unread_attributes = a.items(r.UnreadAttributes)\n\
+             \tc.message_extensions = a.messageExtensions(r.MessageExtensions, \"MessageExtensions\")\n",
         );
     }
     out.push_str("\treturn unsafe.Pointer(c)\n}\n\n");
@@ -1009,7 +1010,7 @@ fn go_structure(
     }
     if response {
         out.push_str(
-            "\tr.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes)\n",
+            "\tr.ResponseInfo = getResponseInfo(c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes, c.message_extensions)\n",
         );
     } else if fields.is_empty() {
         out.push_str("\t_ = c\n");

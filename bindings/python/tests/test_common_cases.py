@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import traceback
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -44,7 +45,7 @@ from kmipkit.constants import (
     Version,
 )
 from kmipkit.operations import DestroyRequest, GetRequest, QueryRequest, RegisterRequest
-from kmipkit.structures import CredentialUsernameAndPassword
+from kmipkit.structures import CredentialUsernameAndPassword, MessageExtension
 
 from .cases import rows, unhex
 
@@ -183,6 +184,52 @@ def test_common_vendor_attribute_by_its_name() -> None:
         assert written[kind] in message.encode()
     with pytest.raises(ValueError):
         Item.vendor_attribute(name, Item.integer(Tag.COMMENT, 1))
+
+
+class Canned:
+    """A transport of the program that answers always the same."""
+
+    def __init__(self, answer: bytes) -> None:
+        self.answer = answer
+        self.sent: list[bytes] = []
+
+    def exchange(self, request: bytes) -> bytes:
+        self.sent.append(bytes(request))
+        return self.answer
+
+
+def test_common_message_extensions() -> None:
+    written = {row[0]: unhex(row[1]) for row in rows("message_extensions")}
+    gold = MessageExtension(
+        vendor_identification="example",
+        criticality_indicator=False,
+        vendor_extension=[Item.text(0x540001, "gold")],
+    )
+    seven = MessageExtension(
+        vendor_identification="acme",
+        criticality_indicator=True,
+        vendor_extension=[Item.integer(0x540002, 7)],
+    )
+    request = DestroyRequest(unique_identifier="key")
+    for kind in ("read", "critical"):
+        transport = Canned(written[kind])
+        with Client.over(transport, Version.V2_1) as client:
+            call = kmipkit.Call(message_extensions=[gold, seven])
+            if kind == "read":
+                assert client.send(request, call=call).message_extensions == [gold]
+            else:
+                with pytest.raises(KmipError):
+                    client.send(request, call=call)
+            batch = Batch()
+            batch.add(request)
+            batch.message_extensions(batch.add(request), [gold, seven])
+            # The answer has one item: only what was sent matters.
+            with contextlib.suppress(KmipError):
+                client.send_batch(batch)
+        assert len(transport.sent) == 2
+        for message in transport.sent:
+            assert message.endswith(written["request"])
+            assert message.count(written["request"]) == 1
 
 
 def test_common_request_with_an_empty_identifier() -> None:

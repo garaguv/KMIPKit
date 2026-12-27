@@ -119,6 +119,7 @@ the request form (`client.Query(new QueryRequest()...)`), listed in
 |---|---|---|
 | `.name(text)` | `.WithName(text)` (*Uninterpreted Text String* *Name*) | `CreateCall`, `CreateKeyPairCall` (common attributes), `RegisterCall`, `LocateCall`, `ReKeyCall`, `CertifyCall` |
 | `.attribute(attribute)` | `.WithAttribute(item)` | the same |
+| `.vendor_attribute(name, value)` | `.WithVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `.WithUsage(mask)` | `CreateCall`, `RegisterCall` |
 | `.usage(private, public)` | `.WithUsage(privateMask, publicMask)` | `CreateKeyPairCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.WithPrivateKeyAttribute(item)`, `.WithPublicKeyAttribute(item)` | `CreateKeyPairCall` |

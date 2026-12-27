@@ -211,6 +211,18 @@ public:
         return set_extensions(receipt.index(), fields);
     }
 
+    /// Adds *Message Extensions* to the request `receipt` was given for: what
+    /// `CallOptions::message_extensions` is for a request sent alone, with the rules of
+    /// `extensions`. From 1.5.0 on.
+    template <typename Response>
+    Batch& message_extensions(
+        Receipt<Response> receipt, const std::vector<types::MessageExtension>& given) {
+        if (receipt.batch_ != 0 && receipt.batch_ != number_) {
+            throw InvalidArgumentError("the receipt is not of a request of this batch");
+        }
+        return set_message_extensions(receipt.index(), given);
+    }
+
     /// Sends the batch synchronously (for batches created from `Client::batch()`).
     [[nodiscard]] BatchResults send();
 
@@ -241,6 +253,8 @@ private:
     void* require_handle() const;
     Batch& set_ephemeral(std::size_t receipt);
     Batch& set_extensions(std::size_t receipt, const std::vector<Item>& fields);
+    Batch& set_message_extensions(
+        std::size_t receipt, const std::vector<types::MessageExtension>& given);
     std::size_t add_c(std::uint32_t op, const void* c_request, Extractor extractor);
     template <typename Add>
     std::size_t add_with(Extractor extractor, Add add);

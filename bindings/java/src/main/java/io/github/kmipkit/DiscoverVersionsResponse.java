@@ -22,6 +22,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
  * @param rawXml the response message as it arrived, if it was XML; null otherwise
  * @param extensions the fields with a vendor's tag
  * @param unreadAttributes the attributes the library could not read (see {@code unreadableAttributes})
+ * @param messageExtensions the Message Extensions of the answer that are not critical
  */
 @SuppressWarnings("unused")
 public record DiscoverVersionsResponse(
@@ -30,7 +31,8 @@ public record DiscoverVersionsResponse(
         byte[] rawJson,
         byte[] rawXml,
         List<Item> extensions,
-        List<Item> unreadAttributes) implements Response {
+        List<Item> unreadAttributes,
+        List<io.github.kmipkit.types.MessageExtension> messageExtensions) implements Response {
 
     /** The layout of {@code kmip_discover_versions_response}. */
     static final StructLayout LAYOUT = Layouts.struct("kmip_discover_versions_response",
@@ -41,7 +43,8 @@ public record DiscoverVersionsResponse(
         Structs.KMIP_BYTES.withName("raw_json"),
         Structs.KMIP_BYTES.withName("raw_xml"),
         Structs.KMIP_ITEM_LIST.withName("extensions"),
-        Structs.KMIP_ITEM_LIST.withName("unread_attributes"));
+        Structs.KMIP_ITEM_LIST.withName("unread_attributes"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     private static final long PROTOCOL_VERSIONS = Layouts.offset(LAYOUT, "protocol_versions");
 
@@ -50,15 +53,17 @@ public record DiscoverVersionsResponse(
     private static final long RAW_XML = Layouts.offset(LAYOUT, "raw_xml");
     private static final long EXTENSIONS = Layouts.offset(LAYOUT, "extensions");
     private static final long UNREAD_ATTRIBUTES = Layouts.offset(LAYOUT, "unread_attributes");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(LAYOUT, "message_extensions");
 
     /**
      * Makes the lists it is given its own: none can be changed afterwards.
-     * {@code extensions} and {@code unreadAttributes} are empty when absent.
+     * {@code extensions}, {@code unreadAttributes} and {@code messageExtensions} are empty when absent.
      */
     public DiscoverVersionsResponse {
         protocolVersions = Show.copy(protocolVersions);
         extensions = Show.list(extensions);
         unreadAttributes = Show.list(unreadAttributes);
+        messageExtensions = Show.list(messageExtensions);
     }
 
     /**
@@ -80,7 +85,8 @@ public record DiscoverVersionsResponse(
             Read.bytes(structure, RAW_JSON),
             Read.bytes(structure, RAW_XML),
             Read.items(structure, EXTENSIONS),
-            Read.items(structure, UNREAD_ATTRIBUTES));
+            Read.items(structure, UNREAD_ATTRIBUTES),
+            Read.messageExtensions(structure, MESSAGE_EXTENSIONS));
     }
 
     /**
@@ -99,7 +105,7 @@ public record DiscoverVersionsResponse(
      * @return a new response
      */
     public DiscoverVersionsResponse withProtocolVersions(List<Item> value) {
-        return new DiscoverVersionsResponse(value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return new DiscoverVersionsResponse(value, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override
@@ -110,12 +116,13 @@ public record DiscoverVersionsResponse(
             && Show.same(rawJson, that.rawJson)
             && Show.same(rawXml, that.rawXml)
             && Show.same(extensions, that.extensions)
-            && Show.same(unreadAttributes, that.unreadAttributes);
+            && Show.same(unreadAttributes, that.unreadAttributes)
+            && Show.same(messageExtensions, that.messageExtensions);
     }
 
     @Override
     public int hashCode() {
-        return Show.hash(protocolVersions, rawTtlv, rawJson, rawXml, extensions, unreadAttributes);
+        return Show.hash(protocolVersions, rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions);
     }
 
     @Override

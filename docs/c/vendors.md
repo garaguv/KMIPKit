@@ -411,6 +411,48 @@ sent. In a batch it is `kmip_batch_add_operation`, whose answer
 operation of KMIP too, for a payload of the program's own
 ([messages](messages.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```c
+/* 0x540001 stands for a tag the vendor documents. */
+kmip_item *field = kmip_item_text(0x540001, "gold");
+const kmip_item *fields[] = {field};
+kmip_message_extension extension = KMIP_MESSAGE_EXTENSION_INIT;
+extension.vendor_identification = "example";
+extension.criticality_indicator = false;
+extension.vendor_extension = (kmip_item_list){fields, 1};
+kmip_item *item = NULL;
+kmip_error *error = NULL;
+if (kmip_message_extension_to_item(&extension, &item, &error) == KMIP_STATUS_OK) {
+    const kmip_item *extensions[] = {item};
+    kmip_call call = KMIP_CALL_INIT;
+    call.message_extensions = (kmip_item_list){extensions, 1};
+    kmip_get_request request = KMIP_GET_REQUEST_INIT;
+    request.unique_identifier.text = "an-id";
+    kmip_get_response response = KMIP_GET_RESPONSE_INIT;
+    if (kmip_send_with(client, KMIP_OPERATION_GET, &request, &call, &response, &error) == KMIP_STATUS_OK) {
+        printf("%zu\n", response.message_extensions.count);
+    }
+    kmip_response_free(&response);
+}
+kmip_error_free(error);
+kmip_item_free(item);
+kmip_item_free(field);
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, each an item that `kmip_message_extension_from_item` reads,
+for the program to look at. The library knows none, so an answer with a
+critical one is an error, as KMIP says. In a batch,
+`kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw`
+and `kmip_send_operation` send them and give only the payload of the answer.
+From 1.5.0 on.
+
 ## Limits
 
 They are those of the library ([limits](../vendors.md#limits)), and one

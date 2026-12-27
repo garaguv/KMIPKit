@@ -106,6 +106,31 @@ gives. From 1.4.0 on. All of them take the number of an operation of KMIP too,
 for a payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```cpp
+// 0x540001 stands for a tag the vendor documents.
+kmipkit::types::MessageExtension tier{};
+tier.vendor_identification = "example";
+tier.vendor_extension = {kmipkit::Item::text(static_cast<kmipkit::Tag>(0x540001), "gold")};
+const kmipkit::GetResponse got = client.get("an-id").message_extension(tier).send();
+for (const auto& extension : got.info.message_extensions) {
+    std::cout << extension.vendor_identification << '\n';
+}
+```
+
+The extensions of the answer that are not critical come in
+`info.message_extensions` of the response, for the program to look at. The
+library knows none, so an answer with a critical one is an error, as KMIP says.
+In a batch, `Batch::message_extensions` gives them to one request. `send_raw`
+and `send_operation` send them and give only the payload of the answer. From
+1.5.0 on.
+
 ## Runtime vendor lookup
 
 You can also query vendor tables dynamically through the metadata helpers in

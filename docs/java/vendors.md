@@ -205,6 +205,31 @@ gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for
 payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```java
+static List<MessageExtension> askWithATier(Client client) {
+    // 0x540001 stands for a tag the vendor documents.
+    MessageExtension tier = new MessageExtension().vendorIdentification("example")
+        .criticalityIndicator(false).vendorExtension(List.of(Item.text(0x540001, "gold")));
+    GetResponse answer = client.send(new GetRequest().uniqueIdentifier("an-id"),
+        new Call().messageExtension(tier));
+    return answer.messageExtensions();
+}
+```
+
+The extensions of the answer that are not critical come in
+`messageExtensions()` of the response, for the program to look at. The library
+knows none, so an answer with a critical one is an error, as KMIP says. In a
+batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and
+`sendOperation` send them and give only the payload of the answer. From 1.5.0
+on.
+
 ## Limits
 
 Those of [vendors.md](../vendors.md#limits). In Java, also: the constants

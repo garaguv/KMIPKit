@@ -81,6 +81,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- *Message Extensions*: `Call.messageExtension`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `Response.messageExtensions()` has those of the answer that are not critical
+  ([docs/java/vendors.md](../../docs/java/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
   `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
   a
@@ -169,6 +173,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
+  more component, the last, `messageExtensions`. A program that makes one itself, in a
+  test, gives it too: `List.of()`.
 - Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
   `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
   `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class

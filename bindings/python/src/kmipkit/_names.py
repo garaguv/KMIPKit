@@ -306,6 +306,7 @@ NAMES: dict[str, str] = {
     "kmip_call.json_numbers": "Call.json_numbers",
     "kmip_call.keep_unread_answer": "Call.keep_unread_answer",
     "kmip_call.mask_names": "Call.mask_names",
+    "kmip_call.message_extensions": "Call.message_extensions",
     "kmip_call.structure_types": "Call.structure_types",
     "kmip_call.tag_names": "Call.tag_names",
     "kmip_call.text_reading": "Call.text_reading",

@@ -28,6 +28,7 @@ public sealed class ObtainLeaseResponse : Response, IEquatable<ObtainLeaseRespon
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -56,8 +57,9 @@ public sealed class ObtainLeaseResponse : Response, IEquatable<ObtainLeaseRespon
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         UniqueIdentifier = uniqueIdentifier;
         LeaseTime = leaseTime;
@@ -84,7 +86,8 @@ public sealed class ObtainLeaseResponse : Response, IEquatable<ObtainLeaseRespon
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -97,13 +100,13 @@ public sealed class ObtainLeaseResponse : Response, IEquatable<ObtainLeaseRespon
     }
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public ObtainLeaseResponse WithUniqueIdentifier(Id? value) => new(value, LeaseTime, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ObtainLeaseResponse WithUniqueIdentifier(Id? value) => new(value, LeaseTime, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="LeaseTime"/> replaced.</summary>
-    public ObtainLeaseResponse WithLeaseTime(uint value) => new(UniqueIdentifier, value, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ObtainLeaseResponse WithLeaseTime(uint value) => new(UniqueIdentifier, value, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="LastChangeDate"/> replaced.</summary>
-    public ObtainLeaseResponse WithLastChangeDate(long value) => new(UniqueIdentifier, LeaseTime, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public ObtainLeaseResponse WithLastChangeDate(long value) => new(UniqueIdentifier, LeaseTime, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(ObtainLeaseResponse? other) => other is not null
@@ -114,13 +117,14 @@ public sealed class ObtainLeaseResponse : Response, IEquatable<ObtainLeaseRespon
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is ObtainLeaseResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(UniqueIdentifier, LeaseTime, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(UniqueIdentifier, LeaseTime, LastChangeDate, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("ObtainLeaseResponse", "UniqueIdentifier", UniqueIdentifier, "LeaseTime", LeaseTime, "LastChangeDate", LastChangeDate);

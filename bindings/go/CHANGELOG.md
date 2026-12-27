@@ -107,6 +107,10 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- *Message Extensions*: `CallOptions.MessageExtensions`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `MessageExtensions` of the response has those of the answer that are not critical
+  ([docs/go/vendors.md](../../docs/go/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `VendorAttributeItem`,
   `Attributes.AddVendorAttribute` and the option `WithVendorAttribute` set one,
   a `VendorAttributeName`

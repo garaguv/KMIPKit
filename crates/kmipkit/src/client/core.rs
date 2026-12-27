@@ -279,7 +279,8 @@ impl Core {
         options: &CallOptions,
     ) -> Result<RequestMessage, Error> {
         fields.extend_from_slice(&options.extensions);
-        let item = RequestBatchItem::new(operation, fields);
+        let mut item = RequestBatchItem::new(operation, fields);
+        item.message_extensions = options.message_extensions.clone();
         let mut message = RequestMessage::new(self.version, vec![item]);
         message.header.asynchronous_indicator = options.asynchronous.map(Into::into);
         message.header.client_correlation_value = options.client_correlation_value.clone();

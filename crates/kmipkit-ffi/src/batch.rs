@@ -8,8 +8,9 @@ use std::ffi::c_void;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use kmipkit::client::{Batch, BatchResults, HeaderFields, Receipt, Settings};
+use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::operations::{Operation, Response};
-use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration};
+use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, Tag};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error};
 
@@ -20,15 +21,24 @@ use crate::memory::kmip_bytes;
 use crate::operations::{self, Structure, Visitor, kmip_call};
 use crate::status::{Failure, guard, guard_value, guard_void, kmip_error, kmip_status};
 
+/// What a vendor adds to one request of a batch.
+#[derive(Default)]
+pub(crate) struct Given {
+    /// Those of `kmip_batch_set_extensions`.
+    fields: Vec<Ttlv>,
+    /// Those of `kmip_batch_set_message_extensions`.
+    message_extensions: Vec<MessageExtension>,
+}
+
 /// A request waiting in a batch.
 pub(crate) trait Waiting: Send + Sync {
-    /// Adds itself to the real batch, ephemeral if asked and with the fields
-    /// of a vendor it was given, and says how to read its result.
+    /// Adds itself to the real batch, ephemeral if asked and with what it was
+    /// given of a vendor, and says how to read its result.
     fn add(
         &self,
         batch: &mut Batch<'_>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error>;
 
     /// The same for a batch of the asynchronous client.
@@ -37,7 +47,7 @@ pub(crate) trait Waiting: Send + Sync {
         &self,
         batch: &mut Batch<'_, kmipkit::aio::Client>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error>;
 }
 
@@ -79,13 +89,14 @@ where
         &self,
         batch: &mut Batch<'_>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error> {
         let receipt = batch.add(&self.request)?;
         if ephemeral {
             batch.ephemeral(&receipt)?;
         }
-        batch.extensions(&receipt, extensions)?;
+        batch.extensions(&receipt, given.fields)?;
+        batch.message_extensions(&receipt, given.message_extensions)?;
         Ok(Box::new(Result_::<Rq::Rust, Rs> {
             receipt,
             response: std::marker::PhantomData,
@@ -97,13 +108,14 @@ where
         &self,
         batch: &mut Batch<'_, kmipkit::aio::Client>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error> {
         let receipt = batch.add(&self.request)?;
         if ephemeral {
             batch.ephemeral(&receipt)?;
         }
-        batch.extensions(&receipt, extensions)?;
+        batch.extensions(&receipt, given.fields)?;
+        batch.message_extensions(&receipt, given.message_extensions)?;
         Ok(Box::new(Result_::<Rq::Rust, Rs> {
             receipt,
             response: std::marker::PhantomData,
@@ -155,13 +167,14 @@ impl NumberedRequest {
         &self,
         batch: &mut Batch<'_, C>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error> {
         let receipt = batch.add_operation(self.operation, self.payload.clone())?;
         if ephemeral {
             batch.ephemeral(&receipt)?;
         }
-        batch.extensions(&receipt, extensions)?;
+        batch.extensions(&receipt, given.fields)?;
+        batch.message_extensions(&receipt, given.message_extensions)?;
         Ok(Box::new(NumberedResult {
             operation: self.operation,
             receipt,
@@ -174,9 +187,9 @@ impl Waiting for NumberedRequest {
         &self,
         batch: &mut Batch<'_>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error> {
-        self.add_to(batch, ephemeral, extensions)
+        self.add_to(batch, ephemeral, given)
     }
 
     #[cfg(feature = "async")]
@@ -184,9 +197,9 @@ impl Waiting for NumberedRequest {
         &self,
         batch: &mut Batch<'_, kmipkit::aio::Client>,
         ephemeral: bool,
-        extensions: Vec<Ttlv>,
+        given: Given,
     ) -> Result<Box<dyn Outcome>, Error> {
-        self.add_to(batch, ephemeral, extensions)
+        self.add_to(batch, ephemeral, given)
     }
 }
 
@@ -216,8 +229,8 @@ pub struct kmip_batch {
     pub(crate) waiting: Vec<Box<dyn Waiting>>,
     /// The receipts of the requests `kmip_batch_set_ephemeral` marked.
     pub(crate) ephemeral: std::collections::BTreeSet<usize>,
-    /// The fields `kmip_batch_set_extensions` gave, by receipt.
-    pub(crate) extensions: std::collections::BTreeMap<usize, Vec<Ttlv>>,
+    /// What was given to one request, by receipt.
+    pub(crate) given: std::collections::BTreeMap<usize, Given>,
     pub(crate) on_error: Option<BatchErrorContinuationOption>,
     pub(crate) asynchronous: Option<AsynchronousIndicator>,
     /// How the message is written and read, before the connection's.
@@ -285,7 +298,7 @@ impl kmip_batch {
             context,
             waiting: Vec::new(),
             ephemeral: std::collections::BTreeSet::new(),
-            extensions: std::collections::BTreeMap::new(),
+            given: std::collections::BTreeMap::new(),
             on_error: None,
             asynchronous: None,
             settings: Settings::new(),
@@ -434,9 +447,11 @@ pub unsafe extern "C" fn kmip_batch_set_own_receipts(
 /// Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
 /// `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
 /// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
-/// those of the connection for the message of the batch. Its `extensions` and
-/// `values_as_given` must be empty: fields of a vendor are of one request
-/// (`kmip_batch_set_extensions`), and a batch has no values sent as given.
+/// those of the connection for the message of the batch. Its `extensions`,
+/// `message_extensions` and `values_as_given` must be empty: what a vendor
+/// adds is of one request (`kmip_batch_set_extensions`,
+/// `kmip_batch_set_message_extensions`), and a batch has no values sent as
+/// given.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_set_call(
     batch_pointer: *mut kmip_batch,
@@ -447,6 +462,12 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         let batch = batch(batch_pointer)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let call: kmip_call = unsafe { crate::memory::sized(call) }?;
+        if call.message_extensions.count != 0 {
+            return Err(Failure::argument(
+                "a batch has no message_extensions: give them to one request with \
+                 kmip_batch_set_message_extensions",
+            ));
+        }
         if call.extensions.count != 0 || call.values_as_given {
             return Err(Failure::argument(
                 "a batch has no extensions nor values_as_given: give the extensions to one request \
@@ -614,7 +635,34 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
         };
         let fields = crate::convert::get::items(&list, batch.context)
             .map_err(|failure| failure.at("extensions"))?;
-        batch.extensions.entry(place).or_default().extend(fields);
+        batch.given.entry(place).or_default().fields.extend(fields);
+        Ok(())
+    })
+}
+
+/// Adds `count` *Message Extensions* to the request with receipt `receipt`:
+/// what `kmip_call.message_extensions` is for a request sent alone. The rest
+/// is as `kmip_batch_set_extensions` says.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_set_message_extensions(
+    batch_pointer: *mut kmip_batch,
+    receipt: usize,
+    message_extensions: *const *const kmip_item,
+    count: usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let batch = batch(batch_pointer)?;
+        let place = batch.receipts.place(receipt, batch.waiting.len())?;
+        // Everything is read before the batch changes.
+        let list = crate::memory::kmip_list {
+            items: message_extensions,
+            count,
+        };
+        let read = crate::convert::get::structures(&list, Tag::MessageExtension, batch.context)
+            .map_err(|failure| failure.at("message_extensions"))?;
+        let given = batch.given.entry(place).or_default();
+        given.message_extensions.extend(read);
         Ok(())
     })
 }
@@ -657,11 +705,11 @@ pub unsafe extern "C" fn kmip_batch_send(
         }
         let mut outcomes = Vec::with_capacity(batch.waiting.len());
         let ephemeral = std::mem::take(&mut batch.ephemeral);
-        let mut extensions = std::mem::take(&mut batch.extensions);
+        let mut given = std::mem::take(&mut batch.given);
         let receipts = batch.receipts.renewed();
         for (index, waiting) in batch.waiting.drain(..).enumerate() {
-            let fields = extensions.remove(&index).unwrap_or_default();
-            outcomes.push(waiting.add(&mut real, ephemeral.contains(&index), fields)?);
+            let given = given.remove(&index).unwrap_or_default();
+            outcomes.push(waiting.add(&mut real, ephemeral.contains(&index), given)?);
         }
         let sent = kmip_batch_results {
             results: real.send()?,

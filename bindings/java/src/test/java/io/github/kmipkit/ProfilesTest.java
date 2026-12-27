@@ -426,7 +426,7 @@ class ProfilesTest {
             Item.text(Tag.SERVER_NAME, "Cosmian KMS"),
             Item.text(Tag.SERVER_VERSION, "5.30.0"));
         QueryResponse answer = new QueryResponse(null, null, "COSMIAN", information, null, null, null, null,
-            null, null, null, null, null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null, null, null, null, null);
         Profile.Detected detected = Profile.identify(answer);
         assertEquals("COSMIAN", detected.vendorIdentification());
         assertEquals(Profile.find("Cosmian KMS", "5.30.0"), detected.profile());
@@ -434,7 +434,7 @@ class ProfilesTest {
         // Only those two are read, nor given to the library: a value
         // elsewhere that no C structure could hold is no error of it.
         QueryResponse unread = new QueryResponse(null, null, "cosmian", information, List.of("a\0b"), null,
-            null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         assertEquals(Profile.find("Cosmian KMS", "5.30.0"), Profile.identify(unread).profile());
     }
 

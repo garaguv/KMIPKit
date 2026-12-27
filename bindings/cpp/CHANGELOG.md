@@ -73,6 +73,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- *Message Extensions*: `.message_extension` of a call and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `info.message_extensions` of the response has those of the answer that are not critical
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
   `Attributes::vendor_attribute` and that of a call set one,
   `{"example", "tier"}` in

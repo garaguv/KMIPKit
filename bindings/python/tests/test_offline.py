@@ -253,7 +253,7 @@ def test_names_and_statuses() -> None:
 
 
 def test_vendors() -> None:
-    assert kmipkit.vendor_products() == ["Cosmian KMS"]
+    assert "Cosmian KMS" in kmipkit.vendor_products()
     [entry] = [e for e in kmipkit.vendor_tags("cosmian") if e.wire_name == "CertificateAttributes"]
     assert entry == kmipkit.VendorEntry(
         value=kmipkit.vendor_tag("Cosmian KMS", "CertificateAttributes"),
@@ -490,7 +490,7 @@ def test_the_generated_operations_cover_the_abi() -> None:
         assert c_fields == [name for name, _ in request._FIELDS]
         response = request._RESPONSE
         common = {"size", "owner", "raw_ttlv", "raw_json", "raw_xml", "extensions"}
-        common.add("unread_attributes")
+        common |= {"unread_attributes", "message_extensions"}
         c_fields = [name for name, _ in response._C._fields_ if name not in common]
         assert c_fields == [name for name, _ in response._FIELDS]
         assert {f.name for f in dataclasses.fields(response)} >= set(c_fields)

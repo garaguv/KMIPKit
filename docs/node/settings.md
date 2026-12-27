@@ -211,6 +211,7 @@ What one request is sent with, in the field `call` of any operation:
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
 | `headerFields` | the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `messageExtensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts

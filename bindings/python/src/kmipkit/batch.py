@@ -46,6 +46,7 @@ from .constants import Encoding, Operation
 from .errors import InvalidArgument, InvalidRequest, KmipError, check, error_from
 from .item import Item
 from .operations import BatchOperations
+from .structures import MessageExtension
 
 _R = TypeVar("_R", bound=Response | Item)
 
@@ -138,6 +139,7 @@ class Batch(BatchOperations):
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
         self._extensions: dict[int, tuple[Item, ...]] = {}
+        self._message_extensions: dict[int, tuple[Item, ...]] = {}
         # Which batch it is, in its receipts and its results.
         self._token = object()
         self.error_continuation = error_continuation
@@ -237,6 +239,17 @@ class Batch(BatchOperations):
         _of_this_batch(receipt, self._token)
         given = _convert.vendor_payload(fields, "extensions")
         self._extensions[receipt.index] = self._extensions.get(receipt.index, ()) + _taken(given)
+
+    def message_extensions(
+        self, receipt: Receipt[Any], extensions: Sequence[MessageExtension]
+    ) -> None:
+        """Adds *Message Extensions* to the request `receipt` was given for:
+        what `Call.message_extensions` is for a request sent alone, with the
+        rules of `extensions`. From 1.5.0 on."""
+        _of_this_batch(receipt, self._token)
+        given = _convert.message_extensions(extensions, "message_extensions")
+        before = self._message_extensions.get(receipt.index, ())
+        self._message_extensions[receipt.index] = before + given
 
     def __len__(self) -> int:
         return len(self._requests)
@@ -392,15 +405,18 @@ def _fill(batch: Batch, handle: int) -> _Sent:
         if index in batch._ephemeral:
             error = c_void_p()
             check(c.kmip_batch_set_ephemeral(handle, receipt.value, byref(error)), error)
-        if extensions := batch._extensions.get(index):
-            library = _library.lib_since("1.4.0")
+        for given, release, function in (
+            (batch._extensions, "1.4.0", "kmip_batch_set_extensions"),
+            (batch._message_extensions, "1.5.0", "kmip_batch_set_message_extensions"),
+        ):
+            if not (extensions := given.get(index)):
+                continue
+            set_extensions = getattr(_library.lib_since(release), function)
             keep = _convert.Keep()
             error = c_void_p()
             try:
                 items = keep.array(c_void_p, [keep.item(each) for each in extensions])
-                status = library.kmip_batch_set_extensions(
-                    handle, receipt.value, items, len(extensions), byref(error)
-                )
+                status = set_extensions(handle, receipt.value, items, len(extensions), byref(error))
             finally:
                 keep.wipe()
             check(status, error)

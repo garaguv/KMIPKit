@@ -596,6 +596,10 @@ type ResponseInfo struct {
 	// UnreadAttributes are the attributes the library could not read
 	// (Options.UnreadableAttributes).
 	UnreadAttributes []*Item
+	// MessageExtensions are the Message Extensions of the answer that are
+	// not critical: what a vendor says beside the payload. An answer with a
+	// critical one is an error.
+	MessageExtensions []MessageExtension
 }
 
 // Wipe overwrites the messages and the items with zeros.
@@ -605,14 +609,49 @@ func (r *ResponseInfo) Wipe() {
 	r.RawXML.Wipe()
 	wipeItems(r.Extensions)
 	wipeItems(r.UnreadAttributes)
+	for n := range r.MessageExtensions {
+		r.MessageExtensions[n].Wipe()
+	}
 }
 
-func getResponseInfo(ttlv, json, xml C.kmip_bytes, extensions, unread C.kmip_item_list) ResponseInfo {
+func getResponseInfo(ttlv, json, xml C.kmip_bytes, extensions, unread, messages C.kmip_item_list) ResponseInfo {
 	return ResponseInfo{
-		RawTTLV:          Secret(getBytes(ttlv)),
-		RawJSON:          Secret(getBytes(json)),
-		RawXML:           Secret(getBytes(xml)),
-		Extensions:       getItems(extensions),
-		UnreadAttributes: getItems(unread),
+		RawTTLV:           Secret(getBytes(ttlv)),
+		RawJSON:           Secret(getBytes(json)),
+		RawXML:            Secret(getBytes(xml)),
+		Extensions:        getItems(extensions),
+		UnreadAttributes:  getItems(unread),
+		MessageExtensions: getMessageExtensions(messages),
 	}
+}
+
+func getMessageExtensions(list C.kmip_item_list) []MessageExtension {
+	items := getItems(list)
+	if len(items) == 0 {
+		return nil
+	}
+	extensions := make([]MessageExtension, len(items))
+	for n, item := range items {
+		// The library wrote the item from the one it read: it can be read.
+		_ = extensions[n].FromItem(item)
+	}
+	return extensions
+}
+
+// messageExtensions are the items of the Message Extensions a program gives.
+func (a *arena) messageExtensions(given []MessageExtension, what string) C.kmip_item_list {
+	if len(given) > 0 && C.kmipkit_go_client_exchange_present() == 0 {
+		a.fail(olderThan("1.5.0", what))
+		return C.kmip_item_list{}
+	}
+	items := make([]*Item, len(given))
+	for n, one := range given {
+		item, err := one.ToItem()
+		if err != nil {
+			a.fail(err)
+			return C.kmip_item_list{}
+		}
+		items[n] = item
+	}
+	return a.items(items)
 }

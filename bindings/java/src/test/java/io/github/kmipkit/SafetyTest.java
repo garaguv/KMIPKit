@@ -125,7 +125,7 @@ class SafetyTest {
     void theExtensionsOfAQueryAnswerAreSent() {
         Handler handler = new Handler().onQuery((query, version, answer) -> new QueryResponse(
             answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, null, List.of(Item.text(0x540001, "ours")), null));
+            null, null, null, null, null, List.of(Item.text(0x540001, "ours")), null, null));
         try (Client client = loopBack(handler)) {
             List<Item> extensions = client.query(QUERY).extensions();
             assertEquals(1, extensions.size());

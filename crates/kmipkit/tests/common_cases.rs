@@ -16,11 +16,13 @@ use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
-use kmipkit::protocol::{self, Item, message::RequestMessage};
+use kmipkit::protocol::message::{MessageExtension, RequestMessage};
+use kmipkit::protocol::{self, Item};
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
@@ -170,6 +172,56 @@ fn common_vendor_attribute_by_its_name() {
         assert!(bytes.windows(expected.len()).any(|part| part == expected), "{kind}");
     }
     assert_eq!(received(&shared).len(), 3);
+}
+
+/// Answers always the same, and keeps what it was sent.
+struct Canned(Vec<u8>, Arc<Mutex<Vec<Vec<u8>>>>);
+
+impl Transport for Canned {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        self.1.lock().unwrap().push(request.to_vec());
+        Ok(self.0.clone())
+    }
+}
+
+#[test]
+fn common_message_extensions() {
+    let rows = rows("message_extensions");
+    let written = |kind: &str| hex(rows.iter().find(|row| row[0] == kind).unwrap()[1]);
+    let extension = |vendor: &str, critical, tag, value| MessageExtension {
+        vendor_identification: vendor.into(),
+        criticality_indicator: critical,
+        vendor_extension: vec![Ttlv::new(TagId::new(tag).unwrap(), value)],
+    };
+    let gold = extension("example", false, 0x54_0001, Value::from("gold"));
+    let seven = extension("acme", true, 0x54_0002, Value::Integer(7));
+    for (kind, read) in [("read", true), ("critical", false)] {
+        let sent = Arc::new(Mutex::new(Vec::new()));
+        let transport = Canned(written(kind), sent.clone());
+        let mut client = Client::over(transport, Version::V2_1);
+        let answer = client
+            .destroy("key")
+            .message_extension(gold.clone())
+            .message_extension(seven.clone())
+            .send();
+        match answer {
+            Ok(answer) => assert_eq!((read, answer.message_extensions), (true, vec![gold.clone()])),
+            Err(error) => assert!(!read, "{error}"),
+        }
+        let mut batch = client.batch();
+        batch.add(&destroy("key")).unwrap();
+        let second = batch.add(&destroy("key")).unwrap();
+        let both = vec![gold.clone(), seven.clone()];
+        batch.message_extensions(&second, both).unwrap();
+        let _ = batch.send();
+        let (sent, request) = (sent.lock().unwrap(), written("request"));
+        assert_eq!(sent.len(), 2);
+        for message in sent.iter() {
+            assert!(message.ends_with(&request));
+            let times = message.windows(request.len()).filter(|part| *part == request);
+            assert_eq!(times.count(), 1);
+        }
+    }
 }
 
 #[test]

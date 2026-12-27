@@ -9,6 +9,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- *Message Extensions*: `messageExtensions` of a `Call`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `messageExtensions` of the response has those of the answer that are not critical
+  ([docs/node/vendors.md](../../docs/node/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute` and
   `Attributes.addVendorAttribute` set one,
   `['example', 'tier']` in the `attributeReferences` of

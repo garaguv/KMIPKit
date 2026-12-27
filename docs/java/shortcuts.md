@@ -141,6 +141,7 @@ it, and nowhere else.
 |---|---|---|
 | `.name(text)` | `.name(text)`: a *Name* of type *Uninterpreted Text String* | `CreateCall`, `CreateKeyPairCall` (both keys), `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall` |
 | `.attribute(attribute)` | `.attribute(item)`: one more attribute, as an `Item` | the same |
+| `.vendor_attribute(name, value)` | `.vendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `.usage(mask)`: the *Cryptographic Usage Mask* | `CreateCall`, `RegisterCall` |
 | `.usage(private, public)` | `.usage(privateMask, publicMask)`: a mask for each key | `CreateKeyPairCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.privateKeyAttribute(item)`, `.publicKeyAttribute(item)` | `CreateKeyPairCall` |

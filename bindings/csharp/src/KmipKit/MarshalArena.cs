@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
@@ -223,6 +224,9 @@ internal sealed unsafe class MarshalArena : IDisposable
         return ptr;
     }
 
+    internal KmipItemList WriteMessageExtensions(IReadOnlyList<Types.MessageExtension> extensions) =>
+        WriteItems(extensions.Select(each => each.ToItem()).ToList());
+
     internal KmipItemList WriteItems(IReadOnlyList<Item>? list)
     {
         if (list is null)
@@ -437,6 +441,11 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
         ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
+        if (call.MessageExtensions is not null)
+        {
+            Library.Require("kmip_batch_set_message_extensions", "kmipkit_c 1.5.0");
+            ptr->MessageExtensions = WriteMessageExtensions(call.MessageExtensions);
+        }
         return (nint)ptr;
     }
 

@@ -16,6 +16,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)).
 - The bits a vendor adds to a mask have names, as its tags and the values it adds
   to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
 - A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and

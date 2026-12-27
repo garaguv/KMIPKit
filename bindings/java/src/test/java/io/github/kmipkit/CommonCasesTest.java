@@ -18,6 +18,7 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
+import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -198,6 +199,45 @@ class CommonCasesTest {
 
     private static String hex(Item item) {
         return HexFormat.of().formatHex(item.encode(Encoding.TTLV));
+    }
+
+    @Test
+    void commonMessageExtensions() {
+        Map<String, String> written = new HashMap<>();
+        rows("message_extensions").forEach(row -> written.put(row[0], row[1]));
+        MessageExtension gold = new MessageExtension().vendorIdentification("example")
+            .criticalityIndicator(false).vendorExtension(List.of(Item.text(0x540001, "gold")));
+        MessageExtension seven = new MessageExtension().vendorIdentification("acme")
+            .criticalityIndicator(true).vendorExtension(List.of(Item.integer(0x540002, 7)));
+        DestroyRequest destroy = new DestroyRequest().uniqueIdentifier("key");
+        for (String kind : List.of("read", "critical")) {
+            List<String> sent = new ArrayList<>();
+            Transport transport = request -> {
+                sent.add(HexFormat.of().formatHex(request));
+                return unhex(written.get(kind));
+            };
+            try (Client client = Client.over(transport, KmipVersion.V2_1); Batch batch = client.batch()) {
+                Call call = new Call().messageExtension(gold).messageExtension(seven);
+                if (kind.equals("read")) {
+                    assertEquals(List.of(gold.item()), client.send(destroy, call).messageExtensions().stream()
+                        .map(MessageExtension::item).toList());
+                } else {
+                    assertThrows(KmipException.class, () -> client.send(destroy, call));
+                }
+                batch.add(destroy);
+                batch.messageExtensions(batch.add(destroy), List.of(gold, seven));
+                try {
+                    batch.send();
+                } catch (KmipException one) {
+                    // The answer has one item: only what was sent matters.
+                }
+            }
+            assertEquals(2, sent.size());
+            for (String message : sent) {
+                assertEquals(message.length() - written.get("request").length(),
+                    message.indexOf(written.get("request")));
+            }
+        }
     }
 
     @Test

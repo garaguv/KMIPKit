@@ -213,6 +213,52 @@ int main() {
             KMIP_CHECK(bytes_of(on.sent->at(2)).find(written["reference"]) != std::string::npos);
             fails([&] { (void)Structures::vendor_attribute(name, Item::integer(Tag::Comment, 1)); });
         }},
+        {"common_message_extensions", [] {
+            std::map<std::string, std::string> written;
+            for (const auto& row : rows("message_extensions")) {
+                written[row[0]] = row[1];
+            }
+            const std::vector<types::MessageExtension> both{
+                {.vendor_identification = "example",
+                    .criticality_indicator = false,
+                    .vendor_extension = {Item::text(static_cast<Tag>(0x540001), "gold")}},
+                {.vendor_identification = "acme",
+                    .criticality_indicator = true,
+                    .vendor_extension = {Item::integer(static_cast<Tag>(0x540002), 7)}}};
+            const auto bytes_of = [](const types::MessageExtension& extension) {
+                return hex(extension.to_item().encode(Encoding::Ttlv));
+            };
+            for (const std::string kind : {"read", "critical"}) {
+                std::vector<std::string> sent;
+                Connected on([&](std::span<const std::uint8_t> request) {
+                    sent.push_back(hex(request));
+                    return unhex_bytes(written[kind]);
+                });
+                CallOptions call{};
+                call.message_extensions = both;
+                const auto send = [&] { return on.client.send(destroy("key"), call); };
+                if (kind == "read") {
+                    const auto read = send().info.message_extensions;
+                    KMIP_CHECK_EQ(read.size(), std::size_t{1});
+                    KMIP_CHECK_EQ(bytes_of(read[0]), bytes_of(both[0]));
+                } else {
+                    (void)error_of<InvalidResponseError>([&] { (void)send(); }, ErrorKind::InvalidResponse);
+                }
+                Batch batch = on.client.batch();
+                (void)batch.add(destroy("key"));
+                const auto second = batch.add(destroy("key"));
+                batch.message_extensions(second, both);
+                try {
+                    (void)batch.send();
+                } catch (const Error&) {
+                    // The answer has one item: only what was sent matters.
+                }
+                KMIP_CHECK_EQ(sent.size(), std::size_t{2});
+                for (const std::string& message : sent) {
+                    KMIP_CHECK_EQ(message.find(written["request"]), message.size() - written["request"].size());
+                }
+            }
+        }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;
             Batch batch = on.client.batch();

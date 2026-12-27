@@ -138,6 +138,51 @@ test('common_vendor_attribute_by_its_name', async () => {
   await client.close();
 });
 
+test('common_message_extensions', async () => {
+  const written = Object.fromEntries(rows('message_extensions').map(([kind, data]) => [kind, data!]));
+  const gold = {
+    vendorIdentification: 'example',
+    criticalityIndicator: false,
+    vendorExtension: [Item.text(0x540001, 'gold')],
+  };
+  const seven = {
+    vendorIdentification: 'acme',
+    criticalityIndicator: true,
+    vendorExtension: [Item.integer(0x540002, 7)],
+  };
+  for (const kind of ['read', 'critical']) {
+    const sent: string[] = [];
+    const transport: k.Transport = {
+      async exchange(request) {
+        sent.push(Buffer.from(request).toString('hex'));
+        return unhex(written[kind]!);
+      },
+    };
+    const client = await Client.over(transport, Version.V2_1);
+    const destroy = () => new k.DestroyRequest({ uniqueIdentifier: 'key' });
+    const answer = client.send(destroy(), { messageExtensions: [gold, seven] });
+    if (kind === 'read') {
+      const [read, ...others] = (await answer).messageExtensions;
+      assert.equal(others.length, 0);
+      const hex = (each: k.types.MessageExtension) =>
+        k.types.messageExtension.toItem(each).encode().toString('hex');
+      assert.equal(hex(read!), hex(gold));
+    } else {
+      await assert.rejects(answer, k.KmipError);
+    }
+    const batch = new Batch();
+    batch.add(destroy());
+    batch.messageExtensions(batch.add(destroy()), [gold, seven]);
+    // The answer has one item: only what was sent matters.
+    await client.sendBatch(batch).catch(() => undefined);
+    assert.equal(sent.length, 2);
+    for (const message of sent) {
+      assert.equal(message.indexOf(written['request']!), message.length - written['request']!.length);
+    }
+    await client.close();
+  }
+});
+
 test('common_request_with_an_empty_identifier', async () => {
   const { client, sent } = await inMemory();
   const batch = new Batch();

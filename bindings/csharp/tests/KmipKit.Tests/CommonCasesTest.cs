@@ -204,6 +204,56 @@ public sealed class CommonCasesTest
     private static string Hex(Item item) => Convert.ToHexString(item.Encode(Encoding.Ttlv)).ToLowerInvariant();
 
     [Fact]
+    public void CommonMessageExtensions()
+    {
+        Dictionary<string, string> written = Rows("message_extensions").ToDictionary(row => row[0], row => row[1]);
+        var gold = new MessageExtension
+        {
+            VendorIdentification = "example",
+            VendorExtension = [Item.Text(0x540001, "gold")],
+        };
+        var seven = new MessageExtension
+        {
+            VendorIdentification = "acme",
+            CriticalityIndicator = true,
+            VendorExtension = [Item.Integer(0x540002, 7)],
+        };
+        DestroyRequest destroy = new DestroyRequest().WithUniqueIdentifier("key");
+        foreach (string kind in new[] { "read", "critical" })
+        {
+            var messages = new List<string>();
+            (Client client, _) = Connected(request =>
+            {
+                messages.Add(Convert.ToHexString(request).ToLowerInvariant());
+                return Unhex(written[kind]);
+            });
+            using (client)
+            using (Batch batch = client.Batch())
+            {
+                Call call = new Call().WithMessageExtension(gold).WithMessageExtension(seven);
+                if (kind == "read")
+                {
+                    Assert.Equal(Hex(gold.ToItem()), Hex(Assert.Single(client.Send(destroy, call).MessageExtensions).ToItem()));
+                }
+                else
+                {
+                    Assert.ThrowsAny<KmipException>(() => client.Send(destroy, call));
+                }
+                batch.Add(destroy);
+                batch.MessageExtensions(batch.Add(destroy), [gold, seven]);
+                // The answer has one item: only what was sent matters.
+                Record.Exception(() => batch.Send());
+            }
+            Assert.Equal(2, messages.Count);
+            foreach (string message in messages)
+            {
+                Assert.Equal(message.Length - written["request"].Length,
+                    message.IndexOf(written["request"], StringComparison.Ordinal));
+            }
+        }
+    }
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();

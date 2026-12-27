@@ -36,6 +36,8 @@ const ATTRIBUTES_CPP: &str = "bindings/cpp/src/generated/attributes.cpp";
 const CONSTANTS_CPP: &str = "bindings/cpp/src/generated/constants.cpp";
 const OPERATIONS_CPP: &str = "bindings/cpp/src/generated/operations.cpp";
 const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
+const MESSAGE_EXTENSION_HPP: &str =
+    "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
 const TYPES_CPP: &str = "bindings/cpp/src/generated/types.cpp";
 const TYPES_FIELDS_HPP: &str = "bindings/cpp/tests/types_fields.hpp";
 const C_NAMES_CPP: &str = "bindings/cpp/src/generated/c_names.cpp";
@@ -84,6 +86,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (CONSTANTS_CPP, constants_cpp),
         (OPERATIONS_CPP, operations_cpp),
         (TYPES_HPP, types::header(&kmip_types, &names)?),
+        (MESSAGE_EXTENSION_HPP, types::alone(&kmip_types, &names)?),
         (TYPES_CPP, types::source(&kmip_types, &names)?),
         (TYPES_FIELDS_HPP, types::test_header(&kmip_types)),
         (C_NAMES_CPP, c_names_cpp),
@@ -1143,7 +1146,8 @@ fn generate_operations_cpp(
         }
         out.push_str(
             "    out.info = detail::get_response_info(\n\
-             \x20       c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);\n\
+             \x20       c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,\n\
+             \x20       c.message_extensions);\n\
              \x20   return out;\n\
              }\n",
         );
@@ -1175,6 +1179,7 @@ fn generate_operations_cpp(
          \x20   given.fields = arena.items(polled.fields);\n\
          \x20   given.extensions = arena.items(polled.info.extensions);\n\
          \x20   given.unread_attributes = arena.items(polled.info.unread_attributes);\n\
+         \x20   given.message_extensions = arena.message_extensions(polled.info.message_extensions);\n\
          \x20   C response{};\n\
          \x20   response.size = sizeof(response);\n\
          \x20   const ResponseGuard guard(&response);\n\
@@ -1621,6 +1626,10 @@ fn generate_c_names_cpp(
         ("kmip_batch_set_asynchronous", "Batch::asynchronous"),
         ("kmip_batch_set_ephemeral", "Batch::ephemeral"),
         ("kmip_batch_set_extensions", "Batch::extensions"),
+        (
+            "kmip_batch_set_message_extensions",
+            "Batch::message_extensions",
+        ),
         ("kmip_listener_bind", "Listener::bind"),
         ("kmip_listener_accept", "Listener::accept"),
         ("kmip_listener_close", "Listener::close"),

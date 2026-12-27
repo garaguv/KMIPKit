@@ -113,6 +113,8 @@ type batchEntry struct {
 	response   Response
 	ephemeral  bool
 	extensions []*Item
+	// messageExtensions are what Batch.MessageExtensions gave it.
+	messageExtensions []MessageExtension
 	// vendor says it was added with AddOperation, which has no request but
 	// these.
 	vendor    bool
@@ -295,6 +297,19 @@ func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
 	return nil
 }
 
+// MessageExtensions adds Message Extensions to the request receipt was given
+// for: what CallOptions.MessageExtensions is for a request sent alone, with
+// the rules of Extensions. From 1.5.0 on.
+func (b *Batch) MessageExtensions(receipt Receipt, extensions []MessageExtension) error {
+	place, ok := receipt.place(b.number(), len(b.entries))
+	if !ok {
+		return argumentError("the receipt is not of a request of this batch")
+	}
+	entry := &b.entries[place]
+	entry.messageExtensions = append(entry.messageExtensions, extensions...)
+	return nil
+}
+
 // Len is how many requests the batch has.
 func (b *Batch) Len() int { return len(b.entries) }
 
@@ -422,6 +437,15 @@ func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error
 	var failure *C.kmip_error
 	if e.ephemeral {
 		if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+	}
+	if len(e.messageExtensions) > 0 {
+		list := a.messageExtensions(e.messageExtensions, "Batch.MessageExtensions")
+		if a.err != nil {
+			return a.err
+		}
+		if status := C.kmipkit_go_batch_set_message_extensions(batch, receipt, list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 	}

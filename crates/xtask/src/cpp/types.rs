@@ -145,33 +145,57 @@ pub(super) fn header(types: &[Type], names: &Names) -> Result<String, String> {
          using kmipkit::{BY_HAND};\n"
     );
     for each in ffi::in_order(types) {
-        let name = &each.payload.name;
-        if name == BY_HAND {
-            continue;
+        if each.payload.name != BY_HAND && each.payload.name != ALONE {
+            structure(&mut out, each, names)?;
         }
-        out.push('\n');
-        doc_comment(&mut out, "", &each.payload.docs);
-        let _ = writeln!(out, "struct {name} {{");
-        for TypeField { field, crossing } in &type_fields(each, names)? {
-            let mut docs = field.docs.clone();
-            docs.extend(crossing.note.clone());
-            doc_comment(&mut out, "    ", &docs);
-            let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
-        }
-        let _ = writeln!(
-            out,
-            "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
-             /// `InvalidRequestError` if the fields cannot go together.\n    \
-             [[nodiscard]] Item to_item() const;\n    \
-             /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
-             /// structure, lacks a required field or has one this one has no place for.\n    \
-             [[nodiscard]] static {name} from_item(const Item& item);\n    \
-             /// Overwrites its secrets with zeros.\n    \
-             void wipe() noexcept;\n}};"
-        );
     }
     out.push_str("\n} // namespace kmipkit::types\n");
     Ok(out)
+}
+
+/// The structure in a header of its own: `CallOptions` and `ResponseInfo`, which the other
+/// structures come after, hold it.
+const ALONE: &str = "MessageExtension";
+
+pub(super) fn alone(types: &[Type], names: &Names) -> Result<String, String> {
+    let mut out = format!(
+        "{NOTICE}\n\n\
+         #pragma once\n\n\
+         #include <string>\n\
+         #include <vector>\n\n\
+         #include \"kmipkit/item.hpp\"\n\n\
+         namespace kmipkit::types {{\n"
+    );
+    for each in types.iter().filter(|each| each.payload.name == ALONE) {
+        structure(&mut out, each, names)?;
+    }
+    out.push_str("\n} // namespace kmipkit::types\n");
+    Ok(out)
+}
+
+fn structure(out: &mut String, each: &Type, names: &Names) -> Result<(), String> {
+    let name = &each.payload.name;
+    out.push('\n');
+    doc_comment(out, "", &each.payload.docs);
+    let _ = writeln!(out, "struct {name} {{");
+    for TypeField { field, crossing } in &type_fields(each, names)? {
+        let mut docs = field.docs.clone();
+        docs.extend(crossing.note.clone());
+        doc_comment(out, "    ", &docs);
+        let _ = writeln!(out, "    {} {}{{}};", crossing.cpp_type, name_of(field));
+    }
+    let _ = writeln!(
+        out,
+        "\n    /// Its item. Throws `InvalidArgumentError` if a required field is unset, or\n    \
+         /// `InvalidRequestError` if the fields cannot go together.\n    \
+         [[nodiscard]] Item to_item() const;\n    \
+         /// What an item says. Throws `InvalidArgumentError`, naming it, if it is another\n    \
+         /// structure, lacks a required field or has one this one has no place for.\n    \
+         [[nodiscard]] static {name} from_item(const Item& item);\n    \
+         /// Overwrites its secrets with zeros.\n    \
+         void wipe() noexcept;\n}};"
+    );
+    Ok(())
 }
 
 /// A member with the name C has, which C++ can have too.

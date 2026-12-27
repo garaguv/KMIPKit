@@ -12,6 +12,7 @@ use super::{Payload, Raw, RawMessages, Response};
 use crate::Version;
 use crate::protocol::fields::Result;
 use crate::protocol::layout::{ByteString, Required};
+use crate::protocol::message::MessageExtension;
 use crate::ttlv::Ttlv;
 
 payload! {
@@ -42,6 +43,10 @@ pub struct PollResponse {
     /// The attributes the server sent that could not be read, as they
     /// arrived, if the client was told to keep them instead of failing.
     pub unread_attributes: Vec<Ttlv>,
+    /// The *Message Extensions* of the answer that are not critical, what a
+    /// vendor says beside the payload. An answer with a critical one is an
+    /// error.
+    pub message_extensions: Vec<MessageExtension>,
 }
 
 impl fmt::Debug for PollResponse {
@@ -81,6 +86,10 @@ impl Response for PollResponse {
     fn set_unread_attributes(&mut self, attributes: Vec<Ttlv>) {
         self.unread_attributes = attributes;
     }
+
+    fn set_message_extensions(&mut self, extensions: Vec<MessageExtension>) {
+        self.message_extensions = extensions;
+    }
 }
 
 impl Payload for PollResponse {
@@ -105,6 +114,7 @@ impl Payload for PollResponse {
             raw_xml: Raw::default(),
             extensions,
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         })
     }
 }

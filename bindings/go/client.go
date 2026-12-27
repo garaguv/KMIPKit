@@ -53,6 +53,11 @@ type CallOptions struct {
 	// request: items built from a tag of the vendor (VendorTag). For a
 	// vendor's attribute, Attributes.Add instead.
 	Extensions []*Item
+	// MessageExtensions are the Message Extensions of the request: what a
+	// vendor lets a client say beside the payload. A server that does not
+	// know a critical one refuses the request, and ignores one that is not
+	// critical. From 1.5.0 on; an older kmipkit_c refuses them.
+	MessageExtensions []MessageExtension
 	// ValuesAsGiven sends the values of enumerations as the numbers given,
 	// without checking that the version of KMIP in use defines them,
 	// wherever they are in the request. For what a server accepts and KMIP
@@ -170,6 +175,7 @@ func (a *arena) call(options *CallOptions) *C.kmip_call {
 	c.size = C.sizeof_kmip_call
 	c.asynchronous = C.uint32_t(options.Asynchronous)
 	c.extensions = a.items(options.Extensions)
+	c.message_extensions = a.messageExtensions(options.MessageExtensions, "CallOptions.MessageExtensions")
 	c.values_as_given = C.bool(options.ValuesAsGiven)
 	options.settings().write(a, c)
 	return c

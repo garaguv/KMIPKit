@@ -11,6 +11,7 @@ import type { Keep, Raw } from './convert.ts';
 import {
   callToC,
   keepingNow,
+  messageExtensionItems,
   needs,
   requestToC,
   specificationOf,
@@ -23,12 +24,16 @@ import { Item } from './item.ts';
 import type { Pointer } from './native.ts';
 import { lib, library, readValue } from './native.ts';
 import { Operations } from './operations.ts';
+import type { MessageExtension } from './types.ts';
 import { fields, flag, kindOf, number, present } from './values.ts';
 
 /** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
  * which each request has, and its signal, which `AsyncPool.sendBatch` takes; and how the server goes
  * on after a failure. */
-export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven' | 'signal'> {
+export interface BatchOptions extends Omit<
+  Call,
+  'extensions' | 'messageExtensions' | 'valuesAsGiven' | 'signal'
+> {
   /** What the server does with the rest when an operation fails; 0: the server's default. */
   errorContinuation?: BatchErrorContinuationOption | undefined;
   /** Whether the server may answer later; 0: nothing is said. */
@@ -104,6 +109,7 @@ export class Batch extends Operations<'batch'> {
   readonly #requests: Request<Response>[] = [];
   readonly #ephemeral = new Set<number>();
   readonly #extensions = new Map<number, readonly Item[]>();
+  readonly #messageExtensions = new Map<number, readonly Item[]>();
 
   constructor(options: BatchOptions = {}) {
     super();
@@ -124,6 +130,12 @@ export class Batch extends Operations<'batch'> {
    * @internal */
   extensionsOf(index: number): readonly Item[] {
     return this.#extensions.get(index) ?? [];
+  }
+
+  /** The items `messageExtensions` gave to the request at `index`.
+   * @internal */
+  messageExtensionsOf(index: number): readonly Item[] {
+    return this.#messageExtensions.get(index) ?? [];
   }
 
   /** How many requests it has. */
@@ -199,6 +211,20 @@ export class Batch extends Operations<'batch'> {
     this.#extensions.set(index, [
       ...this.extensionsOf(index),
       ...vendorPayload(fields, 'extensions').map(taken),
+    ]);
+  }
+
+  /** Adds *Message Extensions* to the request `receipt` was given for: what `Call.messageExtensions`
+   * is for a request sent alone, with the rules of `extensions`. It needs kmipkit_c 1.5.0. */
+  messageExtensions(
+    receipt: Receipt<Response | Item>,
+    extensions: readonly MessageExtension[],
+  ): void {
+    ofThisBatch(receipt, this);
+    const { index } = receipt;
+    this.#messageExtensions.set(index, [
+      ...this.messageExtensionsOf(index),
+      ...messageExtensionItems(extensions, 'messageExtensions'),
     ]);
   }
 }
@@ -361,6 +387,17 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
         );
         attempt(keep, (error) =>
           lib().kmip_batch_set_extensions(handle, receipt, items, extensions.length, error),
+        );
+      }
+      const messages = batch.messageExtensionsOf(index);
+      if (messages.length > 0) {
+        needs('1.5.0', 'Batch.messageExtensions');
+        const items = keep.array(
+          'p',
+          messages.map((each) => keep.item(each)),
+        );
+        attempt(keep, (error) =>
+          lib().kmip_batch_set_message_extensions(handle, receipt, items, messages.length, error),
         );
       }
     };

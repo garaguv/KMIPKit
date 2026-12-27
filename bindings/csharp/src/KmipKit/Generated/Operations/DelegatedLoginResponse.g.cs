@@ -26,6 +26,7 @@ public sealed class DelegatedLoginResponse : Response, IEquatable<DelegatedLogin
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -41,8 +42,9 @@ public sealed class DelegatedLoginResponse : Response, IEquatable<DelegatedLogin
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         Ticket = ticket;
     }
@@ -65,7 +67,8 @@ public sealed class DelegatedLoginResponse : Response, IEquatable<DelegatedLogin
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -76,7 +79,7 @@ public sealed class DelegatedLoginResponse : Response, IEquatable<DelegatedLogin
     }
 
     /// <summary>Returns a copy of this response with <see cref="Ticket"/> replaced.</summary>
-    public DelegatedLoginResponse WithTicket(Item? value) => new(value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public DelegatedLoginResponse WithTicket(Item? value) => new(value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(DelegatedLoginResponse? other) => other is not null
@@ -85,13 +88,14 @@ public sealed class DelegatedLoginResponse : Response, IEquatable<DelegatedLogin
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is DelegatedLoginResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(Ticket, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(Ticket, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("DelegatedLoginResponse", "Ticket", Ticket);

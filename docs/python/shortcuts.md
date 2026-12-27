@@ -127,6 +127,7 @@ the request, named as the specification names them.
 | `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |
+| `.vendor_attribute(name, value)` | the same | `attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value |
 | `.attribute(attribute)` | `create_key_pair` | `common_attributes=Attributes(...)` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `create_key_pair` | `private_key_attributes=`, `public_key_attributes=` |
 | `.maximum_items(n)`, `.offset_items(n)` | `locate` | `maximum_items=`, `offset_items=` |

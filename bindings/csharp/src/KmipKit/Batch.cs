@@ -331,6 +331,30 @@ public sealed class Batch : IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Adds <em>Message Extensions</em> to the request <paramref name="receipt"/> was given for: what
+    /// <see cref="Call.WithMessageExtension"/> is for a request sent alone, with the rules of <see cref="Extensions"/>.
+    /// From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is not of a request waiting in this batch.</exception>
+    public Batch MessageExtensions(Receipt receipt, IReadOnlyList<Types.MessageExtension> extensions)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        ArgumentNullException.ThrowIfNull(extensions);
+        Library.Require("kmip_batch_set_message_extensions", "kmipkit_c 1.5.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            // Before the receipt: a list of the program's, read here, could send the batch.
+            var given = arena.WriteMessageExtensions(extensions);
+            RequireWaiting(receipt);
+            KmipException.Check(
+                Native.kmip_batch_set_message_extensions(h, receipt.Number, given.Items, given.Count, errPtr), errPtr);
+        });
+        return this;
+    }
+
     private void RequireWaiting(Receipt receipt)
     {
         if (!_waiting.Contains(receipt))

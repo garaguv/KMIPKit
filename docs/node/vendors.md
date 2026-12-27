@@ -168,6 +168,35 @@ gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a
 payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```ts
+import { GetRequest, Item } from 'kmipkit';
+
+// 0x540001 stands for a tag the vendor documents.
+const tier = {
+  vendorIdentification: 'example',
+  criticalityIndicator: false,
+  vendorExtension: [Item.text(0x540001, 'gold')],
+};
+const got = await client.send(new GetRequest({ uniqueIdentifier: 'an-id' }), {
+  messageExtensions: [tier],
+});
+for (const extension of got.messageExtensions) console.log(extension.vendorIdentification);
+```
+
+The extensions of the answer that are not critical come in `messageExtensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch.messageExtensions` gives them to one request. `sendRaw` and
+`sendOperation` send them and give only the payload of the answer. From 1.5.0
+on.
+
 ## Limits
 
 A vendor's field is kept in a payload and among attributes, not inside

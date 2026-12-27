@@ -67,6 +67,7 @@ in the rustdoc of `kmipkit::Client`.
 |---|---|---|---|
 | `.name(text)` | `create`, `create_symmetric_key`, `create_aes_key`, `register`, `locate`, `re_key`, `certify`. On `create_key_pair` it needs the trait `WithAttributes`, and gives [the same name to both keys](../shortcuts.md#what-the-shortcuts-fill) | *Name* | all |
 | `.attribute(attribute)` | the same, and `create_key_pair` (for both keys) | one more attribute | all |
+| `.vendor_attribute(name, value)` | the same | a [vendor attribute](vendors.md), by its name | all |
 | `.usage(mask)` | `create`, `create_symmetric_key`, `create_aes_key`, `register` | *Cryptographic Usage Mask* | all |
 | `.usage(private, public)` | `create_key_pair` | a usage mask for each key | all |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `create_key_pair` | an attribute for one key | all |
@@ -80,7 +81,7 @@ in the rustdoc of `kmipkit::Client`.
 | `.additional_data(bytes)` | `encrypt`, `decrypt` | *Authenticated Encryption Additional Data* | all |
 | `.tag(bytes)` | `decrypt` | *Authenticated Encryption Tag* | all |
 | `.first_part()`, `.next_part(value)`, `.last_part()` | the same six | *Init Indicator*, *Correlation Value*, *Final Indicator* | all |
-| `.asynchronous(indicator)`, `.extension_field(item)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...) | every call | what the message says besides the request ([profiles.md](../profiles.md)) | all, as each binding gives what a request is sent with |
+| `.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...) | every call | what the message says besides the request ([profiles.md](../profiles.md)) | all, as each binding gives what a request is sent with |
 | `.timeout(limit)` | every call | nothing: how long this exchange may take ([connecting](connecting.md#timeouts-retries-and-reconnection)) | all, as each binding gives what a request is sent with |
 | `.validate()`, `.preview()`, `.request()`, `.into_request()`, `.with(change)`, `.send()` | every call | nothing: they check, show, give or send the request | all, as each binding validates, previews and sends a request |
 | one method per attribute (`.extractable(false)`, `.contact_information(...)`; the trait `WithAttributes`) | the calls that take attributes | that attribute | Rust only: the bindings add attributes with `Attributes` by tag, or `.attribute(item)` |

@@ -26,7 +26,8 @@ ActivateResponse from_c(const kmip_activate_response& c) {
     ActivateResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -48,7 +49,8 @@ AddAttributeResponse from_c(const kmip_add_attribute_response& c) {
     AddAttributeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -73,7 +75,8 @@ AdjustAttributeResponse from_c(const kmip_adjust_attribute_response& c) {
     AdjustAttributeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -97,7 +100,8 @@ ArchiveResponse from_c(const kmip_archive_response& c) {
     ArchiveResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -119,7 +123,8 @@ CancelResponse from_c(const kmip_cancel_response& c) {
     out.asynchronous_correlation_value = detail::get_bytes(c.asynchronous_correlation_value);
     out.cancellation_result = static_cast<spec::CancellationResult>(c.cancellation_result);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -144,7 +149,8 @@ CertifyResponse from_c(const kmip_certify_response& c) {
     CertifyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -175,7 +181,8 @@ CheckResponse from_c(const kmip_check_response& c) {
     out.cryptographic_usage_mask = detail::get_optional_mask<spec::CryptographicUsageMask>(c.cryptographic_usage_mask);
     out.lease_time = detail::get_optional_u32(c.lease_time);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -202,7 +209,8 @@ CreateResponse from_c(const kmip_create_response& c) {
     out.object_type = static_cast<spec::ObjectType>(c.object_type);
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -227,7 +235,8 @@ CreateCredentialResponse from_c(const kmip_create_credential_response& c) {
     CreateCredentialResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -250,7 +259,8 @@ CreateGroupResponse from_c(const kmip_create_group_response& c) {
     CreateGroupResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -278,7 +288,8 @@ CreateKeyPairResponse from_c(const kmip_create_key_pair_response& c) {
     out.private_key_unique_identifier = detail::get_id(c.private_key_unique_identifier);
     out.public_key_unique_identifier = detail::get_id(c.public_key_unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -312,7 +323,8 @@ CreateSplitKeyResponse from_c(const kmip_create_split_key_response& c) {
     CreateSplitKeyResponse out{};
     out.unique_identifiers = detail::get_ids(c.unique_identifiers);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -340,7 +352,8 @@ CreateUserResponse from_c(const kmip_create_user_response& c) {
     CreateUserResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -363,7 +376,8 @@ DeactivateResponse from_c(const kmip_deactivate_response& c) {
     DeactivateResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -389,7 +403,8 @@ DecapsulateResponse from_c(const kmip_decapsulate_response& c) {
     DecapsulateResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -423,7 +438,8 @@ DecryptResponse from_c(const kmip_decrypt_response& c) {
     out.data = detail::get_optional_secret(c.data);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -455,7 +471,8 @@ DelegatedLoginResponse from_c(const kmip_delegated_login_response& c) {
     DelegatedLoginResponse out{};
     out.ticket = detail::get_item(c.ticket);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -481,7 +498,8 @@ DeleteAttributeResponse from_c(const kmip_delete_attribute_response& c) {
     DeleteAttributeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -508,7 +526,8 @@ DeriveKeyResponse from_c(const kmip_derive_key_response& c) {
     DeriveKeyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -533,7 +552,8 @@ DestroyResponse from_c(const kmip_destroy_response& c) {
     DestroyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -554,7 +574,8 @@ DiscoverVersionsResponse from_c(const kmip_discover_versions_response& c) {
     DiscoverVersionsResponse out{};
     out.protocol_versions = detail::get_items(c.protocol_versions);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -578,7 +599,8 @@ EncapsulateResponse from_c(const kmip_encapsulate_response& c) {
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.data = detail::get_secret(c.data);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -612,7 +634,8 @@ EncryptResponse from_c(const kmip_encrypt_response& c) {
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.authenticated_encryption_tag = detail::get_optional_bytes(c.authenticated_encryption_tag);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -647,7 +670,8 @@ ExportResponse from_c(const kmip_export_response& c) {
     out.attributes = detail::get_attributes(c.attributes);
     out.object = detail::get_item(c.object);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -678,7 +702,8 @@ GetResponse from_c(const kmip_get_response& c) {
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.object = detail::get_item(c.object);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -704,7 +729,8 @@ GetAttributeListResponse from_c(const kmip_get_attribute_list_response& c) {
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.attribute_references = detail::get_items(c.attribute_references);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -727,7 +753,8 @@ GetAttributesResponse from_c(const kmip_get_attributes_response& c) {
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.attributes = detail::get_attributes(c.attributes);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -749,7 +776,8 @@ GetConstraintsResponse from_c(const kmip_get_constraints_response& c) {
     GetConstraintsResponse out{};
     out.constraints = detail::get_optional_item(c.constraints);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -771,7 +799,8 @@ GetUsageAllocationResponse from_c(const kmip_get_usage_allocation_response& c) {
     GetUsageAllocationResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -798,7 +827,8 @@ HashResponse from_c(const kmip_hash_response& c) {
     out.data = detail::get_optional_secret(c.data);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -828,7 +858,8 @@ ImportResponse from_c(const kmip_import_response& c) {
     ImportResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -854,7 +885,8 @@ kmip_interop_request* to_c(const InteropRequest& value, Arena& arena) {
 InteropResponse from_c(const kmip_interop_response& c) {
     InteropResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -880,7 +912,8 @@ JoinSplitKeyResponse from_c(const kmip_join_split_key_response& c) {
     JoinSplitKeyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -911,7 +944,8 @@ LocateResponse from_c(const kmip_locate_response& c) {
     out.located_items = detail::get_optional_i32(c.located_items);
     out.unique_identifiers = detail::get_ids(c.unique_identifiers);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -936,7 +970,8 @@ kmip_log_request* to_c(const LogRequest& value, Arena& arena) {
 LogResponse from_c(const kmip_log_response& c) {
     LogResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -959,7 +994,8 @@ LoginResponse from_c(const kmip_login_response& c) {
     LoginResponse out{};
     out.ticket = detail::get_item(c.ticket);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -981,7 +1017,8 @@ kmip_logout_request* to_c(const LogoutRequest& value, Arena& arena) {
 LogoutResponse from_c(const kmip_logout_response& c) {
     LogoutResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1009,7 +1046,8 @@ MACResponse from_c(const kmip_mac_response& c) {
     out.mac_data = detail::get_optional_bytes(c.mac_data);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1043,7 +1081,8 @@ MACVerifyResponse from_c(const kmip_mac_verify_response& c) {
     out.validity_indicator = detail::get_optional_enum<spec::ValidityIndicator>(c.validity_indicator);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1072,7 +1111,8 @@ ModifyAttributeResponse from_c(const kmip_modify_attribute_response& c) {
     ModifyAttributeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1096,7 +1136,8 @@ kmip_notify_request* to_c(const NotifyRequest& value, Arena& arena) {
 NotifyResponse from_c(const kmip_notify_response& c) {
     NotifyResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1118,7 +1159,8 @@ kmip_obliterate_request* to_c(const ObliterateRequest& value, Arena& arena) {
 ObliterateResponse from_c(const kmip_obliterate_response& c) {
     ObliterateResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1141,7 +1183,8 @@ ObtainLeaseResponse from_c(const kmip_obtain_lease_response& c) {
     out.lease_time = c.lease_time;
     out.last_change_date = c.last_change_date;
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1161,7 +1204,8 @@ kmip_ping_request* to_c(const PingRequest& value, Arena& arena) {
 PingResponse from_c(const kmip_ping_response& c) {
     PingResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1189,7 +1233,8 @@ PKCS11Response from_c(const kmip_pkcs11_response& c) {
     out.output_parameters = detail::get_optional_secret(c.output_parameters);
     out.return_code = c.return_code;
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1213,7 +1258,8 @@ PollResponse from_c(const kmip_poll_response& c) {
     PollResponse out{};
     out.fields = detail::get_items(c.fields);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1234,7 +1280,8 @@ ProcessResponse from_c(const kmip_process_response& c) {
     ProcessResponse out{};
     out.asynchronous_correlation_value = detail::get_optional_bytes(c.asynchronous_correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1258,7 +1305,8 @@ kmip_put_request* to_c(const PutRequest& value, Arena& arena) {
 PutResponse from_c(const kmip_put_response& c) {
     PutResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1298,7 +1346,8 @@ QueryResponse from_c(const kmip_query_response& c) {
     out.protection_storage_masks = detail::get_optional_u32_list<spec::ProtectionStorageMask>(c.protection_storage_masks);
     out.credential_information = detail::get_optional_item(c.credential_information);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1321,7 +1370,8 @@ QueryAsynchronousRequestsResponse from_c(const kmip_query_asynchronous_requests_
     QueryAsynchronousRequestsResponse out{};
     out.asynchronous_requests = detail::get_items(c.asynchronous_requests);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1349,7 +1399,8 @@ ReCertifyResponse from_c(const kmip_re_certify_response& c) {
     ReCertifyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1379,7 +1430,8 @@ ReKeyResponse from_c(const kmip_re_key_response& c) {
     ReKeyResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1411,7 +1463,8 @@ ReKeyKeyPairResponse from_c(const kmip_re_key_key_pair_response& c) {
     out.private_key_unique_identifier = detail::get_id(c.private_key_unique_identifier);
     out.public_key_unique_identifier = detail::get_id(c.public_key_unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1440,7 +1493,8 @@ ReProvisionResponse from_c(const kmip_re_provision_response& c) {
     ReProvisionResponse out{};
     out.unique_identifier = detail::get_optional_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1462,7 +1516,8 @@ RecoverResponse from_c(const kmip_recover_response& c) {
     RecoverResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1486,7 +1541,8 @@ RegisterResponse from_c(const kmip_register_response& c) {
     RegisterResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1512,7 +1568,8 @@ RevokeResponse from_c(const kmip_revoke_response& c) {
     RevokeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1535,7 +1592,8 @@ RNGRetrieveResponse from_c(const kmip_rng_retrieve_response& c) {
     RNGRetrieveResponse out{};
     out.data = detail::get_secret(c.data);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1556,7 +1614,8 @@ RNGSeedResponse from_c(const kmip_rng_seed_response& c) {
     RNGSeedResponse out{};
     out.data_length = c.data_length;
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1578,7 +1637,8 @@ SetAttributeResponse from_c(const kmip_set_attribute_response& c) {
     SetAttributeResponse out{};
     out.unique_identifier = detail::get_id(c.unique_identifier);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1599,7 +1659,8 @@ kmip_set_constraints_request* to_c(const SetConstraintsRequest& value, Arena& ar
 SetConstraintsResponse from_c(const kmip_set_constraints_response& c) {
     SetConstraintsResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1619,7 +1680,8 @@ kmip_set_defaults_request* to_c(const SetDefaultsRequest& value, Arena& arena) {
 SetDefaultsResponse from_c(const kmip_set_defaults_response& c) {
     SetDefaultsResponse out{};
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1640,7 +1702,8 @@ SetEndpointRoleResponse from_c(const kmip_set_endpoint_role_response& c) {
     SetEndpointRoleResponse out{};
     out.endpoint_role = static_cast<spec::EndpointRole>(c.endpoint_role);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1669,7 +1732,8 @@ SignResponse from_c(const kmip_sign_response& c) {
     out.signature_data = detail::get_optional_bytes(c.signature_data);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1706,7 +1770,8 @@ SignatureVerifyResponse from_c(const kmip_signature_verify_response& c) {
     out.data = detail::get_optional_secret(c.data);
     out.correlation_value = detail::get_optional_bytes(c.correlation_value);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1736,7 +1801,8 @@ ValidateResponse from_c(const kmip_validate_response& c) {
     ValidateResponse out{};
     out.validity_indicator = static_cast<spec::ValidityIndicator>(c.validity_indicator);
     out.info = detail::get_response_info(
-        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes);
+        c.raw_ttlv, c.raw_json, c.raw_xml, c.extensions, c.unread_attributes,
+        c.message_extensions);
     return out;
 }
 
@@ -1757,6 +1823,7 @@ auto from_poll(const PollResponse& polled, std::uint32_t operation) {
     given.fields = arena.items(polled.fields);
     given.extensions = arena.items(polled.info.extensions);
     given.unread_attributes = arena.items(polled.info.unread_attributes);
+    given.message_extensions = arena.message_extensions(polled.info.message_extensions);
     C response{};
     response.size = sizeof(response);
     const ResponseGuard guard(&response);

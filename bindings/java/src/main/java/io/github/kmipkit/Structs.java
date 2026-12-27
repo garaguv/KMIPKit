@@ -466,7 +466,8 @@ final class Structs {
         JAVA_INT.withName("identifier_check"),
         JAVA_LONG.withName("exchange_timeout_ms"),
         ADDRESS.withName("client_correlation_value"),
-        ADDRESS.withName("header_fields"));
+        ADDRESS.withName("header_fields"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool

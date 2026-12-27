@@ -252,6 +252,36 @@ gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for
 a payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
 
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the request, and ignores one
+that is not critical.
+
+```python
+from kmipkit import Call, Item
+from kmipkit.operations import GetRequest
+from kmipkit.structures import MessageExtension
+
+# 0x540001 stands for a tag the vendor documents.
+tier = MessageExtension(
+    vendor_identification="example",
+    criticality_indicator=False,
+    vendor_extension=[Item.text(0x540001, "gold")],
+)
+got = client.send(GetRequest(unique_identifier="an-id"), Call(message_extensions=[tier]))
+for extension in got.message_extensions:
+    print(extension.vendor_identification)
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch.message_extensions` gives them to one request. `send_raw` and
+`send_operation` send them and give only the payload of the answer. From 1.5.0
+on.
+
 ## Limits
 
 These are the library's, the same in every language

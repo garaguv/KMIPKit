@@ -203,6 +203,12 @@ pub struct kmip_call {
     /// `kmip_options.header_fields`, one by one. Null: those of the
     /// connection.
     pub header_fields: *const kmip_header_fields,
+    /// The *Message Extensions* of the request, what a vendor lets a client
+    /// say beside the payload: items that `kmip_message_extension_to_item`
+    /// makes. A server that does not know a critical one refuses the
+    /// request, and ignores one that is not critical. Those of the answer
+    /// are in the `message_extensions` of the response.
+    pub message_extensions: kmip_list<*const kmip_item>,
 }
 
 /// What a `kmip_call` says, read.
@@ -235,6 +241,12 @@ impl Call {
         let mut options = CallOptions::new().settings(settings_of(&call)?);
         options.asynchronous = asynchronous;
         options.extensions = extensions;
+        options.message_extensions = crate::convert::get::structures(
+            &call.message_extensions,
+            Tag::MessageExtension,
+            context,
+        )
+        .map_err(|e| e.at("message_extensions"))?;
         options.timeout = crate::client::wait(call.exchange_timeout_ms);
         // SAFETY: null or C text of the caller (kmipkit.h).
         options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
@@ -518,6 +530,7 @@ impl Visitor for FromPoll {
             xml: raw(c.raw_xml),
         });
         answer.set_unread_attributes(polled.unread_attributes);
+        answer.set_message_extensions(polled.message_extensions);
         // SAFETY: as above.
         unsafe { give::<Rs>(self.response, &answer, Context { version }) }
     }

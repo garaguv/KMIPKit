@@ -657,12 +657,13 @@ fn field(declaration: &str, docs: Vec<String>) -> Option<Field> {
         None => (rest, None),
     };
     // What every response has besides its fields is written once, by hand.
-    const COMMON: [&str; 5] = [
+    const COMMON: [&str; 6] = [
         "raw_ttlv",
         "raw_json",
         "raw_xml",
         "extensions",
         "unread_attributes",
+        "message_extensions",
     ];
     (!COMMON.contains(&name)).then(|| Field {
         docs,
@@ -1066,7 +1067,8 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
              raw_json: Default::default(),\n\
              raw_xml: Default::default(),\n\
              extensions: get::items(&self.extensions, context)?,\n\
-             unread_attributes: get::items(&self.unread_attributes, context)?,\n",
+             unread_attributes: get::items(&self.unread_attributes, context)?,\n\
+             message_extensions: get::structures(&self.message_extensions, kmipkit::spec::Tag::MessageExtension, context)?,\n",
         );
     }
     out.push_str(
@@ -1102,7 +1104,8 @@ fn rust_structure(out: &mut String, name: &str, path: &str, payload: &Payload, s
              self.raw_json = put::raw(&rust.raw_json, owner);\n\
              self.raw_xml = put::raw(&rust.raw_xml, owner);\n\
              self.extensions = put::items(&rust.extensions, owner, context)?;\n\
-             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;\n",
+             self.unread_attributes = put::items(&rust.unread_attributes, owner, context)?;\n\
+             self.message_extensions = put::structures(&rust.message_extensions, kmipkit::spec::Tag::MessageExtension, owner, context)?;\n",
         );
     }
     // A structure the library fills says how much of it there is, whether
@@ -1138,7 +1141,8 @@ fn rust_declaration(
              pub raw_json: kmip_bytes,\n\
              pub raw_xml: kmip_bytes,\n\
              pub extensions: kmip_list<*const kmip_item>,\n\
-             pub unread_attributes: kmip_list<*const kmip_item>,\n",
+             pub unread_attributes: kmip_list<*const kmip_item>,\n\
+             pub message_extensions: kmip_list<*const kmip_item>,\n",
         );
     }
     out.push_str("}\n\n");
@@ -1396,7 +1400,10 @@ fn c_structure(
              /** The fields with a vendor's tag. */\n    \
              kmip_item_list extensions;\n    \
              /** The attributes the library could not read (see `unreadable_attributes`). */\n    \
-             kmip_item_list unread_attributes;\n",
+             kmip_item_list unread_attributes;\n    \
+             /** The *Message Extensions* of the answer that are not critical\n     \
+             * (`kmip_message_extension_from_item` reads one). */\n    \
+             kmip_item_list message_extensions;\n",
         );
     }
     let _ = writeln!(out, "}} {name};\n");

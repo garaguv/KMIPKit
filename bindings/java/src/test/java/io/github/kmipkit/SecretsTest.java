@@ -174,6 +174,6 @@ class SecretsTest {
             .pkcs12(BYTES, MARK));
         hidden(new KmipException(ErrorKind.INVALID_ARGUMENT, "no secret here"));
         hidden(new EncryptResponse(Id.of("k"), BYTES, BYTES, BYTES, BYTES, BYTES, BYTES, BYTES,
-            List.of(secretItem()), List.of(secretItem())));
+            List.of(secretItem()), List.of(secretItem()), List.of()));
     }
 }

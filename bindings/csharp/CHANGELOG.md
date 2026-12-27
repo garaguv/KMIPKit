@@ -80,6 +80,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- *Message Extensions*: `Call.WithMessageExtension`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `Response.MessageExtensions` has those of the answer that are not critical
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#message-extensions)).
 - A vendor attribute by its name, the pair of its vendor and its name: `Item.VendorAttribute`,
   `Attributes.AddVendorAttribute` and `WithVendorAttribute` of a call set one,
   `("example", "tier")` in

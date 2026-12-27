@@ -3930,6 +3930,14 @@ typedef struct kmip_call {
      * connection.
      */
     const kmip_header_fields *header_fields;
+    /**
+     * The *Message Extensions* of the request, what a vendor lets a client
+     * say beside the payload: items that `kmip_message_extension_to_item`
+     * makes. A server that does not know a critical one refuses the
+     * request, and ignores one that is not critical. Those of the answer
+     * are in the `message_extensions` of the response.
+     */
+    kmip_item_list message_extensions;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -4199,9 +4207,11 @@ kmip_status kmip_batch_set_own_receipts(
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
- * those of the connection for the message of the batch. Its `extensions` and
- * `values_as_given` must be empty: fields of a vendor are of one request
- * (`kmip_batch_set_extensions`), and a batch has no values sent as given.
+ * those of the connection for the message of the batch. Its `extensions`,
+ * `message_extensions` and `values_as_given` must be empty: what a vendor
+ * adds is of one request (`kmip_batch_set_extensions`,
+ * `kmip_batch_set_message_extensions`), and a batch has no values sent as
+ * given.
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
@@ -4263,6 +4273,18 @@ kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
     size_t receipt,
     const kmip_item *const *extensions,
+    size_t count,
+    kmip_error **error);
+
+/**
+ * Adds `count` *Message Extensions* to the request with receipt `receipt`:
+ * what `kmip_call.message_extensions` is for a request sent alone. The rest
+ * is as `kmip_batch_set_extensions` says.
+ */
+kmip_status kmip_batch_set_message_extensions(
+    kmip_batch *batch_pointer,
+    size_t receipt,
+    const kmip_item *const *message_extensions,
     size_t count,
     kmip_error **error);
 

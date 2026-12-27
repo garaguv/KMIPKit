@@ -62,8 +62,9 @@ auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 Every builder also takes what is said for one call: `.call(CallOptions)`,
 `.settings(Settings)`, one method for each setting (`.mask_names(...)`,
 `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`,
-`.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)` and
-`.client_correlation_value(...)`, `.header_fields(...)`.
+`.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`,
+`.client_correlation_value(...)`, `.header_fields(...)` and
+`.message_extension(extension)`.
 
 Each builder has methods for the fields of its own request:
 
