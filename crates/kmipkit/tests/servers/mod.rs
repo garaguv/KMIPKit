@@ -308,7 +308,10 @@ fn serve_rewriting(
                         to_lose.fetch_sub(1, Ordering::SeqCst);
                         break;
                     }
-                    stream.write_all(&response).unwrap();
+                    // A client that stopped waiting is no longer there.
+                    if stream.write_all(&response).is_err() {
+                        break;
+                    }
                     served += 1;
                     if served == requests_per_connection {
                         break;

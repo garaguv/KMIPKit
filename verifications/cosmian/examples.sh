@@ -11,8 +11,9 @@
 # npm ci and npm run build of bindings/node, with its addon.
 #
 # Not here: post_quantum (KMIP 3.0), listener and transfer (a second server),
-# byok (the public key of a cloud), and the probe, whose own job is the
-# verification.
+# byok (the public key of a cloud), the probe, whose own job is the
+# verification, and reencrypt: this server encrypts the name of an earlier
+# output instead of the output (D27 of docs/interop/cosmian-kms-5.30.0.md).
 set -u
 certs=$1
 shift
@@ -30,7 +31,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 names=(quickstart connect key_lifecycle encrypt sign config_secret wrap_export certificate pool async_pool
-    batch reencrypt profiles diagnostics request_hook jwt tls_key signing_key)
+    batch profiles diagnostics request_hook jwt tls_key signing_key)
 failed=()
 ran=0
 # example LANGUAGE NAME COMMAND...: what it prints is shown if it fails.
@@ -50,11 +51,11 @@ for language in "$@"; do
     rust)
         cargo build -q -p kmipkit --examples --features tokio --locked || failed+=("rust: build")
         ;;
-    c) make -s -C crates/kmipkit-ffi/examples || failed+=("c: build") ;;
+    c) make -s -C crates/kmipkit-ffi/examples KMIPKIT_LIB="$target/debug" || failed+=("c: build") ;;
     csharp) dotnet build -v q bindings/csharp/examples || failed+=("csharp: build") ;;
     cpp)
-        { cmake -S bindings/cpp -B "$work/cpp" -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_BUILD_TESTS=OFF \
-            && cmake --build "$work/cpp" --parallel 2; } >"$work/built" || { cat "$work/built"; failed+=("cpp: build"); }
+        { cmake -S bindings/cpp -B "$target/examples-cpp" -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_BUILD_TESTS=OFF \
+            && cmake --build "$target/examples-cpp" --parallel 2; } >"$work/built" || { cat "$work/built"; failed+=("cpp: build"); }
         ;;
     go)
         mkdir -p "$work/go"
@@ -82,16 +83,18 @@ for language in "$@"; do
             [ -f "$file" ] || file=bindings/csharp/examples/${camel}Example.cs
             command=(dotnet run --no-build --project bindings/csharp/examples -- "$(basename "$file" .cs)")
             ;;
-        cpp) file=bindings/cpp/examples/$name.cpp command=("$(find "$work/cpp" -name "example_$name" -type f)") ;;
+        cpp) file=bindings/cpp/examples/$name.cpp command=("$(find "$target/examples-cpp" -name "example_$name" -type f)") ;;
         python)
             file=bindings/python/examples/$name.py
             [ "$name" = jwt ] && file=bindings/python/examples/jwt_tokens.py
-            command=(bindings/python-agility/.venv/bin/python "$file")
+            command=("${PYTHON:-bindings/python-agility/.venv/bin/python}" "$file")
             ;;
         go) file=bindings/go/examples/$name command=("$work/go/$name") ;;
         node) file=bindings/node/examples/${name//_/-}.ts command=(node "$file") ;;
         esac
-        # Not every language has every example.
+        # Not every language has every example, and that of the TLS server is not
+        # built in C, nor in C++ without the TLS library it needs.
+        [ "${command[0]}" = "" ] || [ "$language $name" = "c tls_key" ] && continue
         [ -e "$file" ] && example "$language" "$name" "${command[@]}"
     done
     echo "$language: $((ran - before)) examples"

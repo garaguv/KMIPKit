@@ -59,4 +59,9 @@ if [ "$code" != 0 ] || [ -n "$wrong" ] || ! grep -q " checks pass" "$work/said";
     [ "$code" != 0 ] && tail -n 5 "$work/said" >&2
     exit 1
 fi
+# A suite of which nothing ran says nothing.
+if grep "^[a-z-]*: 0 of 0 checks" "$work/said" >&2; then
+    grep "^\[.*: not run: " "$work/said" | head -n 5 >&2
+    exit 1
+fi
 echo "every check of $suites that ran passes"

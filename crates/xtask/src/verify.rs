@@ -495,11 +495,11 @@ impl Tools<'_> {
                             build_dir.display()
                         )),
                 )?;
-                build(Command::new(&cmake).arg("--build").arg(&build_dir).args([
-                    "--config",
-                    "Debug",
-                    "--parallel",
-                ]))?;
+                let mut compile = Command::new(&cmake);
+                compile.arg("--build").arg(&build_dir);
+                compile.args(["--config", "Debug"]);
+                compile.args(parallel());
+                build(&mut compile)?;
                 let mut command = Command::new(build_dir.join(format!("kmipkit-verify-cpp{exe}")));
                 if cfg!(target_os = "linux") {
                     command.env("LD_LIBRARY_PATH", &debug);
@@ -650,6 +650,13 @@ impl Tools<'_> {
             }
         }
     }
+}
+
+/// `--parallel`, or nothing with the variable from which CMake takes the number
+/// of jobs: the option would go over it, with no limit.
+pub(crate) fn parallel() -> Option<&'static str> {
+    let level = env::var_os("CMAKE_BUILD_PARALLEL_LEVEL");
+    level.is_none().then_some("--parallel")
 }
 
 /// The tool the variable `name` says, or the one in PATH.
