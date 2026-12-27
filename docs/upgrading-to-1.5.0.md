@@ -104,6 +104,7 @@ Changelogs: [`KmipKit`](../bindings/csharp/CHANGELOG.md),
 | `create_key_pair(..).name("signing")` | `create_key_pair(..).name("signing", "verifying")` |
 | `CreateResponse::from_poll(polled)` | `CreateResponse::from_poll(polled, client.version())` |
 | `options.port`, `options.ca_pem.empty()` | `options.port.value_or(5696)`, `!options.ca_pem` |
+| `options.port = 5696`, with Visual C++ and `/W4` | `options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int` |
 | `catch` of `LibraryError`, or of `ServerError`, before the others | After them: it is the class of all of them, and `ServerError` of `PendingError` |
 | `std::string key = guard.key(client, name)` | `Id key = ...`, and `key.text` for the text |
 

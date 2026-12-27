@@ -18,6 +18,9 @@ namespace KmipKit.Tests;
 /// (docs/testing.md#the-common-tests). Those that were here before are in the other files.</summary>
 public sealed class CommonCasesTest
 {
+    // Some cases use no server, and a server is what loads the library in the other tests.
+    static CommonCasesTest() => TestServer.EnsureLibraryLoaded();
+
     /// <summary>A transport of the program, which keeps the messages it is given and answers as
     /// <c>answer</c> says.</summary>
     private sealed class InMemory(Func<byte[], byte[]>? answer = null) : ITransport, IAsyncTransport

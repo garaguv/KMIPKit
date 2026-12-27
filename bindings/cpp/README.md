@@ -40,7 +40,7 @@ ctest --test-dir bindings/cpp/build --output-on-failure
 int main() {
     kmipkit::ClientOptions opts{};
     opts.host = "kms.example.com";
-    opts.port = 5696;
+    opts.port = std::uint16_t{5696};
     opts.ca_file = "/etc/kmip/ca.pem";
     opts.certificate_file = "/etc/kmip/client.pem";
     opts.key_file = "/etc/kmip/client.key";

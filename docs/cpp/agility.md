@@ -852,7 +852,7 @@ TLS only. From 1.4.0 on.
 agility::Connection kms;
 kms.options.emplace();
 kms.options->host = "kms.example.com";
-kms.options->port = 9998;
+kms.options->port = std::uint16_t{9998};
 kms.options->https = true;
 kms.options->encoding = Encoding::Json;
 kms.options->ca_file = "ca.pem";

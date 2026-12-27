@@ -10,7 +10,7 @@ A connection starts from `kmipkit::ClientOptions`:
 ```cpp
 kmipkit::ClientOptions opts{};
 opts.host = "kms.example.com";
-opts.port = 5696;
+opts.port = std::uint16_t{5696};
 opts.ca_file = "/etc/kms/ca.pem";
 opts.certificate_file = "/etc/kms/client.pem";
 opts.key_file = "/etc/kms/client.key";
@@ -135,7 +135,7 @@ port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on
 ```cpp
 kmipkit::ClientOptions opts{};
 opts.host = "kms.example.com";
-opts.port = 9998;
+opts.port = std::uint16_t{9998};
 opts.https = true;
 opts.https_path = "/kmip";
 opts.encoding = kmipkit::Encoding::Json;
