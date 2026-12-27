@@ -86,7 +86,7 @@ how it ended and `result.Problems` why.
 |---|---|---|
 | `Connection` | `Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name. | Required. |
 | `TLSPort`, `HTTPSPort` | The ports of KMIP over TLS and over HTTPS. | 5696 both |
-| `Transports` | Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. Keep one in TTLV: JSON and XML are compared with it. | The four. |
+| `Transports` | Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | The four. |
 | `Vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None, and `extension_names` is not measured. |
 | `Product`, `ProductVersion`, `ProductVendor` | What the profile says the product is, its version and who makes it. | What the server says. [If it does not say it](../probe.md#what-the-server-says-it-is), the run measures nothing and ends with `ProbeExitFailed`. |
 | `Run` | The identifier of the run, in the names of its objects: letters and digits, at most 32. | A new one. |
