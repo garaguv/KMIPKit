@@ -71,6 +71,8 @@ async fn example() -> Result<(), Error> {
                     .parameters(CryptographicParameters {
                         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+                        tag_length: Some(16),  // in bytes: GCM needs it
+                        random_iv: Some(true), // the server makes the IV
                         ..CryptographicParameters::default()
                     })
                     .send()

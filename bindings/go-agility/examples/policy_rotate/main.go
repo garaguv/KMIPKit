@@ -37,9 +37,12 @@ rules:
     allow: AES
 `
 
+var tagLength int32 = 16 // in bytes: GCM needs it
+
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	TagLength:              &tagLength,
 }.Item())
 
 // To encrypt, the server makes the IV, and returns it.
@@ -47,6 +50,7 @@ var randomIV = true
 var gcmRandomIV = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
 }.Item())
 

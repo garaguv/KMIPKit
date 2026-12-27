@@ -26,6 +26,7 @@ Program: [`Encrypt.cs`](../../bindings/csharp/examples/Encrypt.cs).
 // AES in GCM mode, which also authenticates the ciphertext and AAD.
 var gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithTagLength(16) // in bytes: GCM needs it
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .WithRandomIv(true); // the server makes the IV
 

@@ -15,13 +15,14 @@
 #include "common.h"
 
 static kmip_status example(kmip_client *client, const char *old_key, const char *new_key,
-                           kmip_error **error)
+                           const kmip_item *gcm, kmip_error **error)
 {
     /* 1. Data encrypted some time ago with the old key: what a program has stored. */
     const char plaintext[] = "the payroll of December";
     const size_t plaintext_len = sizeof plaintext - 1;
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier.text = old_key;
+    encrypt.cryptographic_parameters = gcm;
     encrypt.data.data = (const uint8_t *)plaintext;
     encrypt.data.len = plaintext_len;
     kmip_encrypt_response stored = KMIP_ENCRYPT_RESPONSE_INIT;
@@ -40,12 +41,14 @@ static kmip_status example(kmip_client *client, const char *old_key, const char 
     /* [batch] */
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
     decrypt.unique_identifier.text = old_key;
+    decrypt.cryptographic_parameters = gcm;
     decrypt.data.data = stored.data.data;
     decrypt.data.len = stored.data.len;
     decrypt.iv_counter_nonce = stored.iv_counter_nonce;
     decrypt.authenticated_encryption_tag = stored.authenticated_encryption_tag;
     kmip_encrypt_request again = KMIP_ENCRYPT_REQUEST_INIT;
     again.unique_identifier.text = new_key;
+    again.cryptographic_parameters = gcm;
     again.data.kind = KMIP_DATA_OUTPUT_OF;
     again.data.number = (int32_t)KMIP_DATA_DECRYPT;
 
@@ -89,6 +92,7 @@ static kmip_status example(kmip_client *client, const char *old_key, const char 
     /* 3. The new ciphertext opens with the new key; the old key can now be retired. */
     kmip_decrypt_request open = KMIP_DECRYPT_REQUEST_INIT;
     open.unique_identifier.text = new_key;
+    open.cryptographic_parameters = gcm;
     open.data.data = rewrapped.data.data;
     open.data.len = rewrapped.data.len;
     open.iv_counter_nonce = rewrapped.iv_counter_nonce;
@@ -131,9 +135,17 @@ static kmip_status with_keys(kmip_client *client, kmip_error **error)
     if (status == KMIP_STATUS_OK) {
         status = new_key(client, "reencrypt-new", &new_key_id, error);
     }
+    kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+    fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    fields.tag_length = &tag_length;
+    const bool random_iv = true; /* the server makes the IV */
+    fields.random_iv = &random_iv;
+    kmip_item *gcm = kmip_item_cryptographic_parameters(&fields);
     if (status == KMIP_STATUS_OK) {
-        status = example(client, old_key, new_key_id, error);
+        status = example(client, old_key, new_key_id, gcm, error);
     }
+    kmip_item_free(gcm);
     common_retire(client, old_key);
     common_retire(client, new_key_id);
     free(old_key);

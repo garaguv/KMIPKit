@@ -72,11 +72,13 @@ public final class PolicyRotateExample {
         byte[] order = "order 1: 3 pens".getBytes(StandardCharsets.UTF_8);
         Item gcm = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .item();
         // To encrypt, the server makes the IV, and returns it.
         Item gcmRandomIv = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .randomIv(true)
             .item();

@@ -28,6 +28,7 @@ Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:
 ```cpp
 kmipkit::CryptographicParameters gcm{};
 gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
+gcm.tag_length = 16; // in bytes: GCM needs it
 gcm.random_iv = true;
 
 auto res = client.encrypt(key, data)

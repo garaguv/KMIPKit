@@ -12,7 +12,14 @@
 //     node reencrypt.ts
 
 import type { Client } from 'kmipkit';
-import { Batch, CryptographicUsageMask, Data, DataSource } from 'kmipkit';
+import {
+  Batch,
+  BlockCipherMode,
+  cryptographicParameters,
+  CryptographicUsageMask,
+  Data,
+  DataSource,
+} from 'kmipkit';
 
 import { createAesKey, retire, run, uniqueName } from './_common.ts';
 
@@ -20,7 +27,12 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
   // 1. Data encrypted some time ago with the old key: what a program has
   //    stored.
   const plaintext = Buffer.from('the payroll of December');
-  const stored = await client.encrypt(old, plaintext);
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  });
+  const stored = await client.encrypt(old, plaintext, { cryptographicParameters: gcm });
   if (stored.data === null) throw new Error('the server encrypted nothing');
 
   // 2. One message: decrypt with the old key, and encrypt with the new one what
@@ -30,10 +42,13 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
   // [batch]
   const batch = new Batch({ once: true });
   const decrypted = batch.decrypt(old, stored.data, {
+    cryptographicParameters: gcm,
     ivCounterNonce: stored.ivCounterNonce,
     authenticatedEncryptionTag: stored.authenticatedEncryptionTag,
   });
-  const encrypted = batch.encrypt(fresh, DataSource.outputOf(Data.DECRYPT));
+  const encrypted = batch.encrypt(fresh, DataSource.outputOf(Data.DECRYPT), {
+    cryptographicParameters: gcm,
+  });
   // The plaintext stays on the server: the answer to the decrypt has no data.
   batch.ephemeral(decrypted);
   const results = await client.sendBatch(batch);
@@ -50,7 +65,11 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
 
   // 3. The new ciphertext opens with the new key; the old key can now be
   //    retired.
-  const opened = await client.decrypt(fresh, data, { ivCounterNonce, authenticatedEncryptionTag });
+  const opened = await client.decrypt(fresh, data, {
+    cryptographicParameters: gcm,
+    ivCounterNonce,
+    authenticatedEncryptionTag,
+  });
   if (opened.data?.equals(plaintext) !== true) {
     throw new Error('the new key does not give the plaintext back');
   }

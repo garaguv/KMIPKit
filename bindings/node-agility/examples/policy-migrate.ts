@@ -60,6 +60,7 @@ async function data(name: string): Promise<void> {
   const shelf = Buffer.from('shelf 7');
   const parameters = {
     blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   };
   const gcm = cryptographicParameters(parameters);

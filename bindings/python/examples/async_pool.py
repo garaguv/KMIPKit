@@ -42,6 +42,8 @@ async def example() -> None:
     async with await AsyncPool.connect(settings, CONNECTIONS) as pool:
         parameters = CryptographicParameters(
             block_cipher_mode=BlockCipherMode.GCM,
+            tag_length=16,  # in bytes: GCM needs it
+            random_iv=True,  # the server makes the IV
             cryptographic_algorithm=CryptographicAlgorithm.AES,
         ).to_item()
         # The methods of the pool are those of the client, as coroutines.

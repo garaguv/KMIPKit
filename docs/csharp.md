@@ -7,7 +7,7 @@ knowing how the protocol is written. It works from any .NET language that calls
 C# (F#, VB.NET).
 
 ```csharp
-static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
+static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 {
     using var client = Client.Connect(options);
     Id key = client.CreateAesKey(256)
@@ -16,7 +16,12 @@ static byte[] EncryptWithNewKey(ClientOptions options, byte[] data)
         .Send()
         .UniqueIdentifier!;
     client.Activate(key).Send(); // a new key is Pre-Active: it encrypts nothing yet
-    return client.Encrypt(key, data).Send().Data!;
+    var gcm = new CryptographicParameters()
+        .WithBlockCipherMode(BlockCipherMode.Gcm)
+        .WithTagLength(16)   // in bytes: GCM needs it
+        .WithRandomIv(true); // the server makes the IV
+    // The ciphertext, and the IV and the tag that decrypting it needs.
+    return client.Encrypt(key, data).WithParameters(gcm).Send();
 }
 ```
 

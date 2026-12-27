@@ -6,7 +6,8 @@ server create, store, hand out and use keys, certificates and secrets,
 without knowing how the protocol is written.
 
 ```rust
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 
 let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
 let key = client
@@ -16,7 +17,11 @@ let key = client
     .send()?
     .unique_identifier;
 client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
-let encrypted = client.encrypt(&key, b"the data").send()?;
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
+let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
 ```
 
 | | |

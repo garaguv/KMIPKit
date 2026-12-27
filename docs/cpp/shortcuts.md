@@ -27,6 +27,8 @@ auto key = client.create_aes_key(256)
 client.activate(key).send();
 kmipkit::CryptographicParameters gcm{};
 gcm.block_cipher_mode = kmipkit::spec::BlockCipherMode::GCM;
+gcm.tag_length = 16; // in bytes: GCM needs it
+gcm.random_iv = true; // the server makes the IV
 auto enc = client.encrypt(key, data).cryptographic_parameters(gcm).send();
 ```
 

@@ -52,6 +52,7 @@ async function example(client: Client, guard: Guard, name: string, mine: string[
   const order = Buffer.from('order 1: 3 pens');
   const gcm = {
     blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
   };
   // To encrypt, the server makes the IV, and returns it.

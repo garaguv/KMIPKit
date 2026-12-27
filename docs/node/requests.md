@@ -532,7 +532,11 @@ const nowhere: Transport = {
 };
 const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
-  cryptographicParameters: cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM }),
+  cryptographicParameters: cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16, // in bytes: GCM needs it
+    randomIv: true, // the server makes the IV
+  }),
 });
 await client.validateRequest(request);
 console.log(await client.previewRequest(request));
@@ -553,5 +557,7 @@ RequestMessage
       UniqueIdentifier: key-1
       CryptographicParameters
         BlockCipherMode: GCM
+        RandomIV: true
+        TagLength: 16
       Data: (8 bytes, hidden)
 ```

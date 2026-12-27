@@ -31,6 +31,8 @@ MESSAGES = 10
 def work(pool: Pool, key: str, number: int) -> None:
     parameters = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
         cryptographic_algorithm=CryptographicAlgorithm.AES,
     ).to_item()
     for message in range(MESSAGES):

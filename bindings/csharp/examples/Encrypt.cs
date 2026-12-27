@@ -33,6 +33,7 @@ internal static class Encrypt
     /// <summary>How to encrypt: AES in GCM mode, which also authenticates the data.</summary>
     private static CryptographicParameters Gcm() => new CryptographicParameters()
         .WithBlockCipherMode(BlockCipherMode.Gcm)
+        .WithTagLength(16) // in bytes: GCM needs it
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
         .WithRandomIv(true); // the server makes the IV
 

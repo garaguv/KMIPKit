@@ -160,7 +160,11 @@ refinements of the calls that are Rust only) is an attribute of
 from kmipkit import CryptographicParameters
 from kmipkit.constants import BlockCipherMode
 
-gcm = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+gcm = CryptographicParameters(
+    block_cipher_mode=BlockCipherMode.GCM,
+    tag_length=16,  # in bytes: GCM needs it
+    random_iv=True,  # the server makes the IV
+).to_item()
 # Rust: client.encrypt(&key, data).parameters(gcm).additional_data(b"customer 42")
 encrypted = client.encrypt(
     key, data, cryptographic_parameters=gcm, authenticated_encryption_additional_data=b"customer 42"

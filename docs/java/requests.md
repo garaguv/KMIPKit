@@ -61,6 +61,8 @@ of each request and response says what each one is.
 ```java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .tagLength(16) // in bytes: GCM needs it
+    .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
 EncryptResponse encrypted = client.encrypt(new EncryptRequest()

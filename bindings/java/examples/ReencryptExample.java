@@ -1,12 +1,15 @@
 import io.github.kmipkit.Batch;
 import io.github.kmipkit.BatchResults;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.EncryptRequest;
 import io.github.kmipkit.EncryptResponse;
+import io.github.kmipkit.Item;
 import io.github.kmipkit.OperationData;
 import io.github.kmipkit.Receipt;
+import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.Data;
 import java.nio.charset.StandardCharsets;
@@ -56,7 +59,12 @@ public final class ReencryptExample {
         // 1. Data encrypted some time ago with the old key: what a program
         //    has stored.
         byte[] plaintext = "the payroll of December".getBytes(StandardCharsets.UTF_8);
-        EncryptResponse stored = client.encrypt(oldKey, plaintext).send();
+        Item gcm = new CryptographicParameters()
+            .blockCipherMode(BlockCipherMode.GCM)
+            .tagLength(16) // in bytes: GCM needs it
+            .randomIv(true) // the server makes the IV
+            .item();
+        EncryptResponse stored = client.encrypt(oldKey, plaintext).parameters(gcm).send();
 
         // 2. One message: decrypt with the old key, and encrypt with the new
         //    one what that decrypt produced. OperationData.outputOf(Data.DECRYPT)
@@ -69,9 +77,11 @@ public final class ReencryptExample {
         Receipt<EncryptResponse> encrypted;
         try (Batch batch = client.batch()) {
             decrypted = batch.add(new DecryptRequest().uniqueIdentifier(oldKey).data(stored.data())
+                .cryptographicParameters(gcm)
                 .ivCounterNonce(stored.ivCounterNonce())
                 .authenticatedEncryptionTag(stored.authenticatedEncryptionTag()));
             encrypted = batch.add(new EncryptRequest().uniqueIdentifier(newKey)
+                .cryptographicParameters(gcm)
                 .data(OperationData.outputOf(Data.DECRYPT)));
             // The plaintext stays on the server: the answer to the decrypt
             // has no data.
@@ -87,7 +97,7 @@ public final class ReencryptExample {
 
         // 3. The new ciphertext opens with the new key; the old key can now be
         //    retired.
-        byte[] opened = client.decrypt(newKey, rewrapped.data())
+        byte[] opened = client.decrypt(newKey, rewrapped.data()).parameters(gcm)
             .with(request -> request.ivCounterNonce(rewrapped.ivCounterNonce())
                 .authenticatedEncryptionTag(rewrapped.authenticatedEncryptionTag()))
             .send().data();

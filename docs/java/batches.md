@@ -33,7 +33,7 @@ Against the test server of the repository, the program prints:
 ```text
 one message created fake-1 and returned its 32 bytes
 destroy: done
-get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
+get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1 is destroyed")
 ```
 
 - **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
@@ -181,14 +181,17 @@ it with `OperationData.outputOf(...)`. So data moves to a new key, or to a
 new algorithm, without the plaintext ever reaching the program:
 
 ```java
-static EncryptResponse reencrypt(Client client, String oldKey, String newKey, EncryptResponse stored) {
+static EncryptResponse reencrypt(
+        Client client, Item gcm, String oldKey, String newKey, EncryptResponse stored) {
     try (Batch batch = client.batch()) {
         Receipt<DecryptResponse> decrypted = batch.add(
             new DecryptRequest().uniqueIdentifier(oldKey).data(stored.data())
+                .cryptographicParameters(gcm)
                 .ivCounterNonce(stored.ivCounterNonce())
                 .authenticatedEncryptionTag(stored.authenticatedEncryptionTag()));
         Receipt<EncryptResponse> encrypted = batch.add(
-            new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT)));
+            new EncryptRequest().uniqueIdentifier(newKey).data(OperationData.outputOf(Data.DECRYPT))
+                .cryptographicParameters(gcm));
         batch.ephemeral(decrypted);              // its output stays on the server
         BatchResults results = batch.send();
         results.get(decrypted);                  // throws if it was refused
@@ -199,7 +202,9 @@ static EncryptResponse reencrypt(Client client, String oldKey, String newKey, En
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt*
 returned (AES-GCM has both), and the new ciphertext is kept with its own:
-without them neither opens.
+without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added and returns
   the batch; a receipt of another batch, or of one already sent, is an

@@ -92,6 +92,7 @@ algorithm, without the plaintext ever reaching the program:
 ```cpp
 kmipkit::EncryptResponse reencrypt(
     kmipkit::Client& client,
+    const kmipkit::Item& gcm,
     const std::string& old_key,
     const std::string& new_key,
     const kmipkit::EncryptResponse& stored)
@@ -100,12 +101,14 @@ kmipkit::EncryptResponse reencrypt(
     auto batch = client.batch();
     auto decrypted = batch.add(DecryptRequest{
         .unique_identifier = Id::of(old_key),
+        .cryptographic_parameters = gcm,
         .data = OperationData::of(stored.data.value()),
         .iv_counter_nonce = stored.iv_counter_nonce,
         .authenticated_encryption_tag = stored.authenticated_encryption_tag,
     });
     auto encrypted = batch.add(EncryptRequest{
         .unique_identifier = Id::of(new_key),
+        .cryptographic_parameters = gcm,
         .data = OperationData::output_of(spec::Data::Decrypt), // what the Decrypt produced
     });
     batch.ephemeral(decrypted); // its output stays on the server
@@ -117,7 +120,9 @@ kmipkit::EncryptResponse reencrypt(
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
-own: without them neither opens.
+own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not
   of this batch throws `InvalidArgumentError`, and so does `results.get`

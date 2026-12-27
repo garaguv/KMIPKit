@@ -60,12 +60,13 @@ keep its *Data* instead (*Ephemeral*), and a later request names it with
 algorithm, without the plaintext ever reaching the program:
 
 ```csharp
-static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptResponse stored)
+static EncryptResponse Reencrypt(Client client, Item gcm, Id oldKey, Id newKey, EncryptResponse stored)
 {
     using var batch = client.Batch();
     Receipt<DecryptResponse> decrypted = batch.Add(new DecryptRequest
     {
         UniqueIdentifier = oldKey,
+        CryptographicParameters = gcm,
         Data = stored.Data,
         IvCounterNonce = stored.IvCounterNonce,
         AuthenticatedEncryptionTag = stored.AuthenticatedEncryptionTag,
@@ -73,6 +74,7 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
     Receipt<EncryptResponse> encrypted = batch.Add(new EncryptRequest
     {
         UniqueIdentifier = newKey,
+        CryptographicParameters = gcm,
         Data = OperationData.OutputOf(Data.Decrypt),
     });
     batch.Ephemeral(decrypted);              // its output stays on the server
@@ -84,7 +86,9 @@ static EncryptResponse Reencrypt(Client client, Id oldKey, Id newKey, EncryptRes
 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
-own: without them neither opens.
+own: without them neither opens. `gcm` is the *Cryptographic
+Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added and returns the
   batch; a receipt of another batch, or of one already sent, is an

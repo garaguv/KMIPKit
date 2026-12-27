@@ -83,7 +83,8 @@ it. The key never leaves the server:
 
 ```rust
 use kmipkit::Client;
-use kmipkit::spec::CryptographicUsageMask;
+use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 use kmipkit::transport::tls::TlsConfig;
 
 // The server is verified with ca.pem; the client proves who it is with a
@@ -101,7 +102,11 @@ let key = client
     .unique_identifier;
 client.activate(&key).send()?;
 
-let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+let gcm = CryptographicParameters::new()
+    .block_cipher_mode(BlockCipherMode::Gcm)
+    .tag_length(16) // in bytes: GCM needs it
+    .random_iv(true); // the server makes the IV
+let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```
 
 No tags, no TTLV, no batch items: every operation of the specification has
