@@ -7703,75 +7703,75 @@ msgstr "라이브러리에 프로필이 없는 서버나 측정하지 않은 버
 
 #: docs/go/troubleshooting.md
 msgid "It says"
-msgstr ""
+msgstr "출력"
 
 #: docs/go/troubleshooting.md
 msgid "What it means"
-msgstr ""
+msgstr "의미"
 
 #: docs/go/settings.md
 msgid "Step"
-msgstr ""
+msgstr "단계"
 
 #: docs/go/settings.md
 msgid "The wait before the first repetition."
-msgstr ""
+msgstr "첫 번째 반복 전의 대기 시간."
 
 #: docs/go/settings.md
 msgid "The longest wait, however much it has grown."
-msgstr ""
+msgstr "대기 시간이 얼마나 늘어났든 넘지 않는 가장 긴 대기 시간."
 
 #: docs/go/settings.md
 msgid "\"\": Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "\"\": Mozilla의 서버용 \"intermediate\" 목록(AES-GCM이나 ChaCha20-Poly1305를 사용하는 ECDHE와 DHE). TLS 1.3은 스위트 세 가지"
 
 #: docs/go/concurrency.md
 msgid "The asynchronous pool"
-msgstr ""
+msgstr "비동기 풀"
 
 #: docs/go/platform-keys.md
 msgid "Time"
-msgstr ""
+msgstr "시간"
 
 #: docs/node.md
 msgid "What does not work, and what to use then"
-msgstr ""
+msgstr "동작하지 않는 것과 대신 사용할 것"
 
 #: docs/node/install.md
 msgid "Import"
-msgstr ""
+msgstr "가져오기"
 
 #: bindings/node/examples/README.md
 msgid "Required"
-msgstr ""
+msgstr "필수"
 
 #: bindings/node/README.md
 msgid "Windows 10 or newer"
-msgstr ""
+msgstr "Windows 10 이상"
 
 #: docs/node/settings.md
 msgid "Read by"
-msgstr ""
+msgstr "읽는 곳"
 
 #: docs/node/server-requests.md
 msgid "The oldest TLS accepted"
-msgstr ""
+msgstr "받아들이는 가장 오래된 TLS"
 
 #: docs/node/server-requests.md
 msgid "16 MiB, 64"
-msgstr ""
+msgstr "16 MiB, 64"
 
 #: docs/node/probe.md
 msgid "Off"
-msgstr ""
+msgstr "꺼짐"
 
 #: docs/node/diagnostics.md
 msgid "Level"
-msgstr ""
+msgstr "수준"
 
 #: docs/node/telemetry.md
 msgid "Metrics and traces"
-msgstr ""
+msgstr "메트릭과 트레이스"
 
 #: docs/node/envelope.md
 msgid "1 GiB"
@@ -7779,192 +7779,192 @@ msgstr "1 GiB"
 
 #: docs/node/field-encryption.md
 msgid "Rotating the KMS key"
-msgstr ""
+msgstr "KMS 키 교체"
 
 #: docs/configuration.md
 msgid "verify"
-msgstr ""
+msgstr "검증함"
 
 #: docs/configuration.md
 msgid "Per call"
-msgstr ""
+msgstr "호출별"
 
 #: docs/configuration.md
 msgid "none: no signature asked for"
-msgstr ""
+msgstr "없음: 서명을 요구하지 않음"
 
 #: docs/post-quantum.md
 msgid "KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0"
 
 #: docs/jwt.md
 msgid "What the program does"
-msgstr ""
+msgstr "프로그램이 하는 일"
 
 #: docs/byok.md
 msgid "Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0"
 
 #: docs/byok.md
 msgid "Utimaco ESKM 8.54.9"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9"
 
 #: docs/transfer.md
 msgid "State"
-msgstr ""
+msgstr "상태"
 
 #: docs/certificates.md
 msgid "The command line"
-msgstr ""
+msgstr "명령줄"
 
 #: docs/certificates.md
 msgid "Nothing"
-msgstr ""
+msgstr "없음"
 
 #: docs/certificates.md
 msgid "What it does not do"
-msgstr ""
+msgstr "하지 않는 일"
 
 #: docs/envelope.md
 msgid "From the terminal"
-msgstr ""
+msgstr "터미널에서"
 
 #: docs/envelope/format.md
 msgid "Suite"
-msgstr ""
+msgstr "스위트"
 
 #: docs/blind-index.md
 msgid "The format"
-msgstr ""
+msgstr "형식"
 
 #: docs/agility.md
 msgid "Answer"
-msgstr ""
+msgstr "응답"
 
 #: docs/agility.md
 msgid "In each language"
-msgstr ""
+msgstr "언어별"
 
 #: docs/agility.md
 msgid "Page"
-msgstr ""
+msgstr "페이지"
 
 #: docs/agility/policy-format.md
 msgid "Rules"
-msgstr ""
+msgstr "규칙"
 
 #: docs/agility/samples.md
 msgid "The signature"
-msgstr ""
+msgstr "서명"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The rules"
-msgstr ""
+msgstr "규칙"
 
 #: docs/agility/packs/ens.md
 msgid "Measure"
-msgstr ""
+msgstr "조치"
 
 #: docs/agility/packs/ens.md
 msgid "mp.info.3, electronic signature"
-msgstr ""
+msgstr "mp.info.3, 전자 서명"
 
 #: docs/agility/central-server.md
 msgid "Running it"
-msgstr ""
+msgstr "실행하기"
 
 #: docs/agility/central-server.md
 msgid "Command"
-msgstr ""
+msgstr "명령"
 
 #: docs/agility/central-server.md
 msgid "Exit code"
-msgstr ""
+msgstr "종료 코드"
 
 #: docs/agility/central-server.md
 msgid "Programs"
-msgstr ""
+msgstr "프로그램"
 
 #: docs/agility/central-server.md
 msgid "Security"
-msgstr ""
+msgstr "보안"
 
 #: docs/agility/clients-format.md
 msgid "In Rust"
-msgstr ""
+msgstr "Rust에서"
 
 #: crates/kmipkit-agility/README.md
 msgid "Licensed under Apache-2.0."
-msgstr ""
+msgstr "Apache-2.0에 따라 사용을 허가합니다."
 
 #: docs/cli.md
 msgid "The connection"
-msgstr ""
+msgstr "연결"
 
 #: docs/cli.md
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
 #: docs/terraform.md
 msgid "Destroying"
-msgstr ""
+msgstr "파기하기"
 
 #: docs/pkcs11.md
 msgid "The keys"
-msgstr ""
+msgstr "키"
 
 #: docs/aws-external-key-store.md
 msgid "Load"
-msgstr ""
+msgstr "부하"
 
 #: docs/aws-external-key-store.md
 msgid "Run it"
-msgstr ""
+msgstr "실행하기"
 
 #: docs/shortcuts.md
 msgid "A tag"
-msgstr ""
+msgstr "태그"
 
 #: docs/profiles.md
 msgid "Point"
-msgstr ""
+msgstr "항목"
 
 #: docs/probe.md
 msgid "[Running it](1)"
-msgstr ""
+msgstr "[실행하기](1)"
 
 #: docs/probe.md
 msgid "[As a library](1)"
-msgstr ""
+msgstr "[라이브러리로 사용하기](1)"
 
 #: docs/probe.md
 msgid "As a library"
-msgstr ""
+msgstr "라이브러리로 사용하기"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3의 암호 스위트"
 
 #: docs/client-profiles.md
 msgid "Key exchange groups"
-msgstr ""
+msgstr "키 교환 그룹"
 
 #: docs/client-profiles.md
 msgid "What the library does"
-msgstr ""
+msgstr "라이브러리가 하는 일"
 
 #: verifications/README.md
 msgid "Run"
-msgstr ""
+msgstr "실행함"
 
 #: docs/evaluating/security.md
 msgid "Secrets in memory"
-msgstr ""
+msgstr "메모리의 시크릿"
 
 #: docs/evaluating/supply-chain.md
 msgid "Calls C with"
-msgstr ""
+msgstr "C를 호출하는 방법"
 
 #: docs/evaluating/supply-chain.md
 msgid "Direct C ABI (`extern \"C\"` inside `.cpp` units)"
-msgstr ""
+msgstr "C ABI를 직접 호출(`.cpp` 파일 안의 `extern \"C\"`)"
