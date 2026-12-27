@@ -778,7 +778,7 @@ fn errors(s: &mut Session) {
         "Error: what was closed",
         "a client, a pool, an asynchronous pool and an envelope, closed twice",
         "nothing",
-        "Rust has no such thing",
+        "in Rust what is closed is moved or dropped: using it does not compile",
     );
 }
 

@@ -331,6 +331,83 @@ static void Copy(Client from, Client to, string key)
 }
 ```
 
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts: the
+configuration has its name (`name=database-password`) or its Unique Identifier.
+The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md).
+
+With `IConfiguration`, in ASP.NET Core or any .NET host, the package
+`KmipKit.AspNetCore` does it: [`AddKmipSecrets`](aspnetcore.md#secrets-from-the-kms).
+Without that package, copy this function, from
+[`ConfigSecretExample.cs`](../../bindings/csharp/examples/ConfigSecretExample.cs).
+It takes a *Secret Data*, and no other object of that page, and it accepts one
+whose *State* the KMS does not give:
+
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+using KmipKit;
+using KmipKit.Spec;
+
+/// <summary>
+/// The text of the secret that <paramref name="reference"/> names: <c>name=NAME</c>, or a Unique Identifier. It fails
+/// if there is not exactly one, if it was revoked, if its state cannot be read, if it is empty or if it is not text;
+/// no error has the value.
+/// </summary>
+public static string Secret(Client client, string reference)
+{
+    Exception Failed(string why, Exception? cause = null) =>
+        new InvalidOperationException($"{reference}: {why}", cause);
+
+    byte[] value;
+    try
+    {
+        Id id = Id.Of(reference);
+        if (reference.StartsWith("name=", StringComparison.Ordinal))
+        {
+            IReadOnlyList<Id> ids = client.Locate().WithName(reference["name=".Length..]).Send().UniqueIdentifiers ?? [];
+            id = ids.Count == 1 ? ids[0] : throw Failed($"the KMS has {ids.Count} objects with that name");
+        }
+        GetAttributesResponse read = client.GetAttributes(id).WithAttribute(Tag.State).Send();
+        // Set apart, and not an error, with UnreadableAttributes.Keep or a profile that has it.
+        if (read.UnreadAttributes.Any(each => each.Tag == Tag.State))
+        {
+            throw Failed("its state cannot be read");
+        }
+        if (read.Attributes?.First(Tag.State)?.EnumerationValue is not (null or State.PreActive or State.Active))
+        {
+            throw Failed("it was revoked or destroyed");
+        }
+        Item found = client.Get(id).Send().Object!;
+        value = found.Tag == Tag.SecretData ? client.KeyBytes(found) : throw Failed("it is not a Secret Data");
+    }
+    catch (KmipException error)
+    {
+        throw Failed(error.Message, error);
+    }
+    try
+    {
+        return value.Length > 0
+            ? new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(value) : throw Failed("it is empty");
+    }
+    catch (DecoderFallbackException)
+    {
+        // Not the cause: its message has the bytes.
+        throw Failed("it is not text in UTF-8");
+    }
+    finally
+    {
+        CryptographicOperations.ZeroMemory(value);
+    }
+}
+```
+
+It gives a `string`, which stays in memory until it is collected. If the secret
+cannot be read it throws `InvalidOperationException`, and the program should end
+there: do not go on with an empty password. For a new value, restart the program.
+
 ## Certificates
 
 Program: [`Certificate.cs`](../../bindings/csharp/examples/Certificate.cs).

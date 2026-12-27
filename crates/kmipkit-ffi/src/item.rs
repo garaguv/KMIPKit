@@ -759,8 +759,9 @@ pub struct kmip_naming {
     /// XML only: whether the root element is in KMIP's namespace.
     pub xml_namespace: bool,
     /// Whether reading accepts only the forms the KMIP Profiles define,
-    /// instead of also a name that differs from KMIP's only in underscores
-    /// and a hexadecimal number with fewer digits than its width.
+    /// instead of also a name that differs from KMIP's only in underscores or
+    /// in upper and lower case and a hexadecimal number with fewer digits than
+    /// its width.
     pub strict_reading: bool,
 }
 

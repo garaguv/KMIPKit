@@ -19,10 +19,14 @@ add_executable(kmipkit-verify-cpp
     ../c/local.c
     ../c/main.c
     ../c/options.c
+    ../c/relay.c
     ../c/report.c
+    ../c/settings.c
+    ../c/tls.c
     ../c/util.c
     harness.cpp
     kit.cpp
+    settings.cpp
     checks_connection.cpp
     checks_messages.cpp
     checks_operations.cpp
@@ -32,12 +36,24 @@ add_executable(kmipkit-verify-cpp
     checks_versions.cpp
     checks_agility.cpp
     checks_policies.cpp
+    checks_policy_places.cpp
     checks_envelope.cpp
+    checks_data.cpp
+    checks_signing.cpp
+    checks_transfer.cpp
+    checks_client.cpp
+    checks_vendor.cpp
 )
 
-target_compile_definitions(kmipkit-verify-cpp PRIVATE VERIFY_LANGUAGE="cpp")
+target_compile_definitions(kmipkit-verify-cpp PRIVATE
+    VERIFY_LANGUAGE="cpp"
+    VERIFY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/../../tests/common/cases.txt"
+    VERIFY_POST_QUANTUM="${CMAKE_CURRENT_SOURCE_DIR}/../post-quantum/"
+)
 # ../c/verify.h takes its types (kmip_bytes) from kmipkit.h, which the binding keeps private.
 target_include_directories(kmipkit-verify-cpp PRIVATE ${KMIPKIT_C_INCLUDE_DIR})
+# config_secret.hpp: the function of the guide.
+target_include_directories(kmipkit-verify-cpp PRIVATE ../../bindings/cpp/examples)
 set_target_properties(kmipkit-verify-cpp PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -49,8 +65,10 @@ set_target_properties(kmipkit-verify-cpp PROPERTIES
 
 target_link_libraries(kmipkit-verify-cpp PRIVATE
     kmipkit::agility_cpp
+    OpenSSL::SSL
     OpenSSL::Crypto
     Threads::Threads
+    $<$<PLATFORM_ID:Windows>:ws2_32>
 )
 
 if(MSVC)

@@ -1391,8 +1391,9 @@ typedef struct kmip_naming {
     bool xml_namespace;
     /**
      * Whether reading accepts only the forms the KMIP Profiles define,
-     * instead of also a name that differs from KMIP's only in underscores
-     * and a hexadecimal number with fewer digits than its width.
+     * instead of also a name that differs from KMIP's only in underscores or
+     * in upper and lower case and a hexadecimal number with fewer digits than
+     * its width.
      */
     bool strict_reading;
 } kmip_naming;
@@ -2913,8 +2914,8 @@ typedef struct kmip_options {
 
 /**
  * JSON and XML are read with two forms the Profiles do not define: names
- * that differ only in underscores, and short hexadecimal numbers (the
- * default).
+ * that differ only in underscores or in upper and lower case, and short
+ * hexadecimal numbers (the default).
  */
 #define KMIP_TEXT_READING_LENIENT 1u
 

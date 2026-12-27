@@ -309,6 +309,13 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it gives an *Alternative Name* to who asks only for that. True by
+    /// default.
+    pub gives_names_alone: bool,
+    /// The objects whose answer to *Get Attributes* is not KMIP.
+    pub unreadable: Vec<String>,
+    /// The same, when all their attributes are asked for.
+    pub unreadable_whole: Vec<String>,
     /// Whether *Register* refuses a date that is past, as KMIP lets it.
     pub refuses_past_dates: bool,
     /// The attributes it does not let a client add.
@@ -500,6 +507,9 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            gives_names_alone: true,
+            unreadable: Vec::new(),
+            unreadable_whole: Vec::new(),
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
@@ -1091,6 +1101,8 @@ impl FakeServer {
                 ));
             }
             object = self.wrapped(&id, object, wrapping, version)?;
+        } else if self.post_quantum {
+            object = post_quantum::in_format(object, &stored.attributes, request.key_format_type)?;
         }
         let response = GetResponse {
             object_type: object.object_type().into(),
@@ -1112,6 +1124,13 @@ impl FakeServer {
         let request = GetAttributesRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let stored = self.object(&id)?;
+        let whole = request.attribute_references.is_empty();
+        if self.unreadable.contains(&id) || whole && self.unreadable_whole.contains(&id) {
+            return Ok(vec![Ttlv::new(
+                Tag::UniqueIdentifier,
+                Value::LongInteger(0),
+            )]);
+        }
         let name = AttributeReference::Standard(Tag::Name.into());
         if self.refuses_names && request.attribute_references.contains(&name) {
             return Err((
@@ -1159,6 +1178,9 @@ impl FakeServer {
                 .iter()
                 .filter(|attribute| refers_to(reference, attribute));
             attributes.extend(asked.cloned());
+        }
+        if !whole && !self.gives_names_alone {
+            attributes.retain(|attribute| !matches!(attribute, Attribute::AlternativeName(_)));
         }
         if self.sends_names && !request.attribute_references.contains(&name) {
             attributes.extend(all.iter().filter(|one| has_name(one)).cloned());

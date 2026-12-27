@@ -21,6 +21,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero
@@ -103,6 +113,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).
+- The example `ConfigSecret`: a method to copy that reads a password of the program's
+  settings from the KMS when it starts, for a program without Spring Boot
+  ([docs/java/keys.md](../../docs/java/keys.md#a-secret-for-the-programs-settings)).
 - The limits of an envelope as constants (`Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`,
   `MAX_SEGMENT_SIZE`, `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`), and
   `Envelope.key()`, the identifier of the KMS key it seals with.

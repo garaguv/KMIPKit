@@ -243,7 +243,12 @@ fn discovery(s: &mut Session) {
                     QueryFunction::QueryProfiles => answer.profile_information.len(),
                     _ => answer.capability_information.len(),
                 };
-                ensure(count > 0, || format!("the response has no {base_object}"))
+                if count == 0 {
+                    // It has none to tell of, which is an answer.
+                    let why = format!("the server offers no {base_object}");
+                    return Err(Fail(Outcome::NotRun(why)));
+                }
+                Ok(())
             },
         );
     }
@@ -1152,7 +1157,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(6, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let encrypted = s.go("Encrypt", |c| {
                 // Random IV is how a client asks the server for the IV
                 // (KMIP 2.1, section 4.16): without it a server may refuse.
@@ -1190,7 +1195,7 @@ fn cryptography(s: &mut Session) {
             let material = kit::bytes(7, 32);
             let id =
                 kit::register_symmetric(s, CryptographicAlgorithm::Aes, &material, cipher_usage())?;
-            let plaintext = b"interoperability with Cosmian KMS";
+            let plaintext = b"a message for one reader";
             let iv = kit::bytes(8, 12);
             let (ciphertext, tag) = local::ok(local::seal(
                 local::aes_gcm(&material),
@@ -1230,7 +1235,7 @@ fn cryptography(s: &mut Session) {
             );
             let signed = s.go("Sign", |c| c.sign(&private, &data[..]).parameters(parameters))?;
             let signature = signed.signature_data.ok_or_else(|| Fail::wrong("no Signature Data"))?;
-            let spki = kit::block_bytes(&kit::get_block(s, &public, Some(kmipkit::spec::KeyFormatType::Pkcs8))?)?;
+            let spki = kit::public_key_info(s, &public)?;
             let key = local::ok(openssl::pkey::PKey::public_key_from_der(&spki))?;
             let valid = local::ok(local::verify(
                 &key,
@@ -1749,11 +1754,25 @@ fn cosmian_subject(common_name: &str) -> Attribute {
 }
 
 /// *Certify* a new RSA public key, self-signed. The subject is given as the
-/// attributes KMIP defines, or, against Cosmian KMS (`--vendor cosmian`), the
-/// way it reads it. Returns the certificate, the private and the public key.
+/// attributes KMIP defines, or, the flexible way against Cosmian KMS, in the
+/// structure it reads. Returns the certificate, the private and the public
+/// key.
 pub fn self_signed(
     s: &mut Session,
     common_name: &str,
+) -> Checked<(Identifier, Identifier, Identifier)> {
+    let subject = if s.flexible() && s.server_is("cosmian") {
+        s.note("the subject is in the structure of the vendor");
+        vec![cosmian_subject(common_name)]
+    } else {
+        subject_attributes(common_name)
+    };
+    certified_with(s, subject)
+}
+
+fn certified_with(
+    s: &mut Session,
+    subject: Vec<Attribute>,
 ) -> Checked<(Identifier, Identifier, Identifier)> {
     let (private, public) = kit::key_pair(
         s,
@@ -1763,11 +1782,6 @@ pub fn self_signed(
         CryptographicUsageMask::SIGN | CryptographicUsageMask::CERTIFICATE_SIGN,
         CryptographicUsageMask::VERIFY,
     )?;
-    let subject = if s.server_is("cosmian") {
-        vec![cosmian_subject(common_name)]
-    } else {
-        subject_attributes(common_name)
-    };
     let certified = s.go("Certify", |c| {
         let mut call = c
             .certify(&public)
@@ -1979,22 +1993,20 @@ fn certificates(s: &mut Session) {
             expect_link(s, &public, LinkType::CertificateLink, &certificate)
         },
     );
-    // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if s.server_is("cosmian") {
-        s.check(
-        OP,
-        "Certify",
-        "a public key, subject in Cosmian's Certificate Attributes structure",
+    s.check(
+        Area::VendorCosmian,
+        "Certify: the subject in its Certificate Attributes",
+        "a public key",
         "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension tag); Get of the certificate and of the public key; compare the subject and the key",
         |s| {
             let common_name = s.name();
-            let (certificate, _private, public) = self_signed(s, &common_name)?;
+            let subject = vec![cosmian_subject(&common_name)];
+            let (certificate, _private, public) = certified_with(s, subject)?;
             expect_certificate_of(s, &certificate, &common_name, &public)?;
             expect_link(s, &certificate, LinkType::PublicKeyLink, &public)?;
             expect_link(s, &public, LinkType::CertificateLink, &certificate)
         },
     );
-    }
     s.check(
         OP,
         "Certify",

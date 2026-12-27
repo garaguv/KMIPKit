@@ -15,12 +15,17 @@ import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.verify.checks.Agility;
 import io.github.kmipkit.verify.checks.Algorithms;
 import io.github.kmipkit.verify.checks.Attributes;
+import io.github.kmipkit.verify.checks.Clients;
 import io.github.kmipkit.verify.checks.Connection;
+import io.github.kmipkit.verify.checks.Data;
 import io.github.kmipkit.verify.checks.Envelopes;
 import io.github.kmipkit.verify.checks.Messages;
 import io.github.kmipkit.verify.checks.Objects;
 import io.github.kmipkit.verify.checks.Operations;
 import io.github.kmipkit.verify.checks.Policies;
+import io.github.kmipkit.verify.checks.Signing;
+import io.github.kmipkit.verify.checks.Transfers;
+import io.github.kmipkit.verify.checks.Vendors;
 import io.github.kmipkit.verify.checks.Versions;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +58,10 @@ import java.util.Locale;
  * A check that passes either way passes, and the report says which; only one
  * that fails both ways fails.
  *
+ * <p>--suite says what is tried (--list-suites): what KMIP defines, by default.
+ * Each suite has its own result. A check that needs an option or an operation
+ * that is not there is not run, which is no failure.
+ *
  * <p>A check never stops the run: its outcome is recorded and the next one
  * starts. Every object a check creates has a name starting with
  * {@code kmipkit-interop-} and is destroyed when the check ends.
@@ -64,7 +73,8 @@ import java.util.Locale;
  *
  * <p>The process ends with 0 when the verification was done, whatever the
  * server supports; with 1 when it could not be done (the server cannot be
- * reached, an option is wrong) or left objects on the server.
+ * reached, an option is wrong), left objects on the server, or the constraints
+ * or the defaults of the server are not those of before.
  *
  * <p>This is the Java counterpart of verifications/rust (and of
  * verifications/c): the same options, the same checks and the same report,
@@ -194,12 +204,16 @@ public final class Main {
      * no secrets, so that the report can show it.
      */
     private static String command() {
-        String[] shown = {"host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name"};
+        String[] shown = {"host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name",
+            "suite", "file-size", "concurrency"};
         List<String> parts = new ArrayList<>();
         for (String name : shown) {
             if (Options.option(name) != null) {
                 parts.add("--" + name + " " + Options.option(name));
             }
+        }
+        if (Options.option("server-settings") != null) {
+            parts.add("--server-settings");
         }
         for (String name : new String[] {"profile", "claims"}) {
             String path = Options.option(name);
@@ -220,6 +234,10 @@ public final class Main {
             System.out.print(Options.usage());
             return 0;
         }
+        if (Options.option("list-suites") != null) {
+            System.out.print(Options.suitesText());
+            return 0;
+        }
         if (Options.option("host") == null) {
             throw new Problem("--host is required (--help lists the options)");
         }
@@ -235,6 +253,7 @@ public final class Main {
         Profile profile;
         try {
             profile = Options.profile();
+            Options.toProfile();
         } catch (IllegalArgumentException e) {
             throw new Problem(e.getMessage());
         }
@@ -281,6 +300,12 @@ public final class Main {
                 configs.add(new Config(v, t));
             }
         }
+        // Before anything else is asked, whatever the suites.
+        Settings.Now had = new Settings.Now(configs);
+        Settings.Told settings = had.before();
+        settings.notes().forEach(System.out::println);
+        settings.warnings().forEach(warning -> System.out.println("WARNING: " + warning));
+
         List<Record> all = new ArrayList<>();
         List<String> leftBehind = new ArrayList<>();
         for (Config c : configs) {
@@ -297,19 +322,31 @@ public final class Main {
             Agility.run(s);
             Policies.run(s);
             Envelopes.run(s);
-            long passed = s.records().stream().filter(x -> x.outcome().isPass()).count();
-            long flexible = s.records().stream().filter(x -> x.outcome().isPass() && !x.outcome().isStandardPass())
-                .count();
-            System.out.println(c.label() + ": " + passed + " of " + s.records().size() + " checks pass, " + flexible
-                + " of them only the flexible way");
+            Data.run(s);
+            Clients.run(s);
+            Signing.run(s);
+            Transfers.run(s);
+            Vendors.run(s);
+            for (Catalogue.Suite suite : Report.askedSuites()) {
+                System.out.println(suite.key() + ", " + c.label() + ": " + Report.tallyOf(s.records(), suite, c));
+            }
             all.addAll(s.records());
             leftBehind.addAll(s.leftBehind());
             s.close();
         }
 
+        List<String> changed = had.changed(new Settings.Now(configs));
+        settings.warnings().addAll(changed);
+        System.out.println("--- result of each suite ---");
+        for (Catalogue.Suite suite : Report.askedSuites()) {
+            Report.Tally tally = Report.tallyOf(all, suite, null);
+            System.out.println(suite.key() + ": " + tally + settings.doubt(tally));
+        }
+        changed.forEach(warning -> System.out.println("WARNING: " + warning));
+
         String document;
         try {
-            document = Report.render(new Report.Run(all, configs, server, leftBehind, documented, product, profile,
+            document = Report.render(new Report.Run(all, configs, server, leftBehind, settings, documented, product, profile,
                 command()));
         } catch (IllegalStateException e) {
             throw new Problem(e.getMessage());
@@ -328,7 +365,7 @@ public final class Main {
             System.out.println("report written to " + directory + "/" + fileName(server) + "-results.md");
         }
 
-        int result = 0;
+        int result = changed.isEmpty() ? 0 : 1;
         if (!leftBehind.isEmpty()) {
             System.err.println("objects left on the server: " + String.join(", ", leftBehind));
             result = 1;

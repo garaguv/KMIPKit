@@ -144,12 +144,14 @@ pub enum XmlNamespace {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 #[non_exhaustive]
 pub enum TextReading {
-    /// Two forms the Profiles do not define are read too: an enumeration
-    /// value or mask bit whose name differs from KMIP's only in underscores
-    /// (`SHA256` for `SHA_256`, `Invalid_Message` for `InvalidMessage`), and
-    /// a hexadecimal number with fewer digits than its width (`0x0000008`,
-    /// as in the Profiles' own example of a mask). Neither can be read as
-    /// something else, so no server is harmed by it.
+    /// Two forms the Profiles do not define are read too: the name of a tag,
+    /// an enumeration value or a mask bit that differs from KMIP's only in
+    /// underscores or in upper and lower case (`SHA256` for `SHA_256`,
+    /// `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal
+    /// number with fewer digits than its width (`0x0000008`, as in the
+    /// Profiles' own example of a mask). Neither can be read as something
+    /// else, so no server is harmed by it. Until 1.4.0, only the names of
+    /// values, and only in underscores.
     #[default]
     Lenient,
     /// Only what the Profiles define: a response with those forms is an

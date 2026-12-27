@@ -75,10 +75,11 @@ use crate::vendors::Vendor;
 ///
 /// Reading accepts every form the Profiles define, whatever the fields
 /// above say. Unless `strict_reading` is set it also accepts two forms they
-/// do not: an enumeration value or mask bit whose name differs from KMIP's
-/// only in underscores (`SHA256` for `SHA_256`), and a hexadecimal number
-/// with fewer digits than its width (`0x0000008`, as in the Profiles' own
-/// example of a mask).
+/// do not: the name of a tag, an enumeration value or a mask bit that differs
+/// from KMIP's only in underscores or in upper and lower case (`SHA256` for
+/// `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a
+/// hexadecimal number with fewer digits than its width (`0x0000008`, as in
+/// the Profiles' own example of a mask).
 ///
 /// It is `#[non_exhaustive]`, so that a form added later is not a breaking
 /// change: start from `Naming::default()` and set the fields wanted.
@@ -153,8 +154,8 @@ pub struct Naming {
     /// ([`xml::NAMESPACE`]).
     pub xml_namespace: bool,
     /// Whether reading accepts only the forms the Profiles define: no name
-    /// that differs from KMIP's in underscores, no hexadecimal number
-    /// shorter than its width.
+    /// that differs from KMIP's in underscores or in upper and lower case, no
+    /// hexadecimal number shorter than its width.
     pub strict_reading: bool,
 }
 
@@ -325,12 +326,20 @@ fn parse_tag(text: &str, names: &Naming) -> Result<TagId, String> {
         return TagId::new(raw).map_err(|e| e.to_string());
     }
     let known = Tag::from_wire_name(text).map(TagId::from);
-    known.or_else(|| names.tag_named(text)).ok_or_else(|| {
+    let known = known.or_else(|| names.tag_named(text));
+    let known = known.or_else(|| tag_like(text, names));
+    known.ok_or_else(|| {
         format!(
             "unknown tag {}; tags this library does not know must be written in hexadecimal",
             quoted_name(text)
         )
     })
+}
+
+/// Unless reading is strict, the tag of KMIP whose name is almost this one.
+fn tag_like(text: &str, names: &Naming) -> Option<TagId> {
+    let like = || crate::spec::tag_like(text).map(TagId::from);
+    (!names.strict_reading).then(like).flatten()
 }
 
 /// Checks the name given beside a tag (JSON's `name` member, the `name`
@@ -343,7 +352,8 @@ fn parse_tag(text: &str, names: &Naming) -> Result<TagId, String> {
 /// - a name that KMIP, or a vendor of `names`, gives to a tag must be this
 ///   tag's;
 /// - a tag that KMIP, or a vendor of `names`, names must be given that
-///   name: any other, known or not, contradicts it;
+///   name: any other, known or not, contradicts it (but for one that
+///   lenient reading takes for it);
 /// - a tag that neither names may carry any name: the producer's, which
 ///   this library cannot check.
 fn check_name(tag: TagId, tag_text: &str, name: &str, names: &Naming) -> Result<(), String> {
@@ -354,6 +364,7 @@ fn check_name(tag: TagId, tag_text: &str, name: &str, names: &Naming) -> Result<
     match named {
         Some(named) if named == tag => Ok(()),
         None if !known => Ok(()),
+        None if tag_like(name, names) == Some(tag) => Ok(()),
         _ => {
             let tag = if tag_text.chars().count() <= SHOWN_NAME {
                 tag_text.to_string()
@@ -482,10 +493,13 @@ fn value_from_text(
     let names = tag.known().and_then(tag_values);
     let strict = vendors.strict_reading;
     let hex = |text: &str, digits| parse_hex_number(text, digits, strict);
-    // A name of KMIP's and, unless reading is strict, one that differs from
-    // it only in underscores.
+    // A name of KMIP's, one of a vendor's and, unless reading is strict, one
+    // that differs from KMIP's only in underscores or in upper and lower case.
+    // In this order: Cosmian's `AaCompromise` is not KMIP 3.0's `AACompromise`.
     let named = |table: &ValueNames, name: &str| {
-        (table.value_of)(name).or_else(|| (!strict).then(|| (table.value_like)(name)).flatten())
+        (table.value_of)(name)
+            .or_else(|| vendors.value_named(tag, name))
+            .or_else(|| (!strict).then(|| (table.value_like)(name)).flatten())
     };
     Ok(match item_type {
         ItemType::Structure => return Err("a structure cannot have a value".into()),
@@ -542,9 +556,9 @@ fn value_from_text(
             if let Some(v) = hex(text, 8) {
                 Value::Enumeration(v as u32)
             } else if let Some(TagValues::Enumeration(e)) = names {
-                let value = named(&e, text).or_else(|| vendors.value_named(tag, text));
                 Value::Enumeration(
-                    value.ok_or_else(|| format!("unknown value {}", quoted_value(text)))?,
+                    named(&e, text)
+                        .ok_or_else(|| format!("unknown value {}", quoted_value(text)))?,
                 )
             } else if let Some(value) = vendors.value_named(tag, text) {
                 // An enumeration for which KMIP defines no values.

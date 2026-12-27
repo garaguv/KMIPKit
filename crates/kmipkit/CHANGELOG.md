@@ -53,6 +53,22 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- The verification of a server (`verifications/`, not in the crate) no longer leans on what
+  some servers let pass. It asks for a public key in X.509, or raw, and not in PKCS#8, which
+  KMIP has for private keys: a server that refuses that has no failure. AES-GCM has its *Tag
+  Length*, and RSA-OAEP and RSASSA-PSS the hash of their mask; one check of each leaves it
+  out. What a *Query* has nothing to tell of is "not run". `--https-port` is 5696 by default,
+  and not 9998, the port of one server.
 - A trace function that panics does not end the call: the panic is logged at
   `error`, and the call gives its answer. The answer was lost before, and with it the
   identifier of a key that the server had just made

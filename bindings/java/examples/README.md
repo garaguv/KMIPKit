@@ -23,6 +23,7 @@ field has, and says when to use it.
 | [`Encrypt.java`](Encrypt.java) | Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server. |
 | [`Sign.java`](Sign.java) | Create a key pair; sign (RSASSA-PSS) on the server and verify. |
 | [`WrapExport.java`](WrapExport.java) | Take a key out of the server wrapped with another key (AES Key Wrap). |
+| [`ConfigSecret.java`](ConfigSecret.java) | A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](../../../docs/config-secrets.md)). |
 | [`Certificate.java`](Certificate.java) | Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used. |
 | [`PoolExample.java`](PoolExample.java) | Share a pool of connections between threads; retries. |
 | [`AsyncPoolExample.java`](AsyncPoolExample.java) | The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each. |
@@ -199,8 +200,8 @@ warning an error, check that the table above lists each, and run
 `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if
 OpenSSL has ML-DSA) against the test server, each in a JVM of its own,
 comparing what they print with what the guide shows. They run
-`EnvelopeExample`, `ByokExample`, `TransferExample` and `ProbeExample` too, and
-look for what each must say. The others need a real server: the table below is
+`EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` and
+`ConfigSecret` too, and look for what each must say. The others need a real server: the table below is
 when they last ran against one.
 
 ## Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS

@@ -164,7 +164,7 @@ field of this table, 0 leaves it unset: the next level decides.
 | `JSONDateTimes` | `JSONDateTimesText` | In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`). |
 | `StructureTypes` | `StructureTypesOmitted` | In JSON and XML, whether a structure says its type (`StructureTypesWritten`). |
 | `XMLNamespace` | `XMLNamespaceOmitted` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`). |
-| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
+| `TextReading` | `TextReadingLenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles. |
 | `UnreadableAttributes` | `UnreadableAttributesFail` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`. |
 | `Negotiation` | `NegotiationUnreadableIsRefusal` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it. |
 | `Vendors` | none | Which products the server is: a `Vendor` each ([vendor extensions](vendors.md)). |

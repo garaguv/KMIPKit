@@ -152,8 +152,8 @@ class Naming:
             namespace.
         strict_reading: Whether reading accepts only the forms the KMIP
             Profiles define, instead of also a name that differs from KMIP's
-            only in underscores and a hexadecimal number with fewer digits
-            than its width.
+            only in underscores or in upper and lower case and a hexadecimal
+            number with fewer digits than its width.
     """
 
     vendors: Sequence[str] = field(default_factory=tuple)

@@ -12,6 +12,9 @@ makes with the Rust API is made here with the package's types and methods.
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 It is a module of its own, which uses the package of this repository
 and the one of crypto-agility (`replace ... => ../../bindings/go` and
 `../../bindings/go-agility` in `go.mod`), so the C libraries are found as they
@@ -56,15 +59,17 @@ reports can be compared line for line. `local.c` holds the OpenSSL code;
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```sh
 C=/path/to/certs
@@ -80,8 +85,22 @@ verifications/go/kmipkit-verify-go \
 can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is
 written to `<output>/<name>-results.md`. The program ends with 0 when the
 battery ran, whatever the server answered, and with 1 when it could not
-run (wrong options, no connection) or it left objects on the server: it removes
-every object it creates, and names those it could not.
+run (wrong options, no connection), it left objects on the server (it removes
+every object it creates, and names those it could not), or the constraints or the
+defaults of the server are not those of before.
+
+`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
+standard defines, is the default, and with `--vendor` also `vendor`, what the product adds to
+it. Each suite has its own result, and a check that needs an option or an operation that is
+not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and
+`tools`, and the cases in files of `--vendor-cases`, are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md), and
+[what else differs](../README.md#the-suites)).
+
+```sh
+verifications/go/kmipkit-verify-go --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem --suite data,client
+```
 
 `--profile FILE` gives a [server profile](../../docs/profiles/format.md),
 such as the one [`kmipkit-probe`](../../docs/probe.md) writes. The flexible
@@ -102,7 +121,8 @@ verifications/go/kmipkit-verify-go \
 | `main.go` | The run: configurations, identification of the server, the report file | `main.rs` |
 | `options.go` | The command line and its environment variables | `options.rs` |
 | `claims.go` | The claims file of a server | `claims.rs` |
-| `catalogue.go` | The tables of the report and their rows | `catalogue.rs` |
+| `catalogue.go` | The suites, the tables of the report and their rows | `catalogue.rs` |
+| `settings.go` | The constraints and the defaults of the server, before the checks and after | `settings.rs` |
 | `harness.go` | Connections, the standard and the flexible way, outcomes, clean-up | `harness.rs` |
 | `kit.go` | Steps many checks share: create, register, read, compare | `kit.rs` |
 | `local.go`, `local.c`, `local.h` | Cryptography on this side, with OpenSSL | `local.rs` |
@@ -115,8 +135,14 @@ verifications/go/kmipkit-verify-go \
 | `checks_attributes.go` | Every attribute, set by the client and by the server | `checks/attributes.rs` |
 | `checks_versions.go` | What each KMIP version defines of its own: what the server lists in each, links and groups, what 2.1 and 3.0 add | `checks/versions.rs` |
 | `checks_agility.go` | What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*) | `checks/agility.rs` |
-| `checks_policies.go` | The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
-| `checks_envelope.go` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, and `rewrap_files` of a folder ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `checks_policies.go` | The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](../README.md#the-package-of-crypto-agility)) | `checks/policies.rs` |
+| `checks_policy_places.go` | Where policies are kept: in the KMS, signed in a folder, and in a central server that this program starts on its own machine | `checks/policy_places.rs` |
+| `checks_envelope.go` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
+| `checks_data.go` | The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration | `checks/data.rs` |
+| `checks_client.go` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
+| `checks_signing.go` | A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change | `checks/signing.rs` |
+| `checks_transfer.go` | Keys that go to another place: wrapped for a cloud, and moved to a second server | `checks/transfer.rs` |
+| `checks_vendor.go` | What a product adds to KMIP and no other check is near to; the rest of the suite `vendor` is beside the checks of KMIP | `checks/vendor.rs` |
 
 A check is a function `func(s *session) bool` given to `s.check`. A step
 that fails records why and returns false, and the check returns false in

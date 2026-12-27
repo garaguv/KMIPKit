@@ -531,6 +531,19 @@ async function maximumResponseSize(s: Session): Promise<boolean> {
   );
 }
 
+/** The server logs it, which nobody sees from here: what is tried is that it is no obstacle. */
+async function clientCorrelationValue(s: Session): Promise<boolean> {
+  const answer = await s.go(
+    'Query',
+    new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] }),
+    { clientCorrelationValue: 'kmipkit-interop' },
+  );
+  return (
+    answer !== null &&
+    s.ensure((answer.operations ?? []).length > 0, 'the answer has no operations')
+  );
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 async function asynchronousCreate(s: Session, indicator: AsynchronousIndicator): Promise<boolean> {
   const client = await s.client();
@@ -611,5 +624,12 @@ export async function run(s: Session): Promise<void> {
     'Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: ' +
       'it must be refused with Response Too Large',
     maximumResponseSize,
+  );
+  await s.check(
+    AREA,
+    'Client Correlation Value',
+    'on a Query',
+    'Query (Query Operations) with a Client Correlation Value',
+    clientCorrelationValue,
   );
 }

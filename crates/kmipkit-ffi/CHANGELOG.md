@@ -21,6 +21,16 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- In JSON and XML, `KMIP_TEXT_READING_LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.

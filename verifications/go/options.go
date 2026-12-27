@@ -24,6 +24,12 @@ type flag struct {
 // flags are every option, in the order --help lists them.
 var flags = []flag{
 	{"host", "HOST", "The server. The only option that is required."},
+	{"suite", "LIST",
+		"What is tried, separated by commas: kmip (the default), post-quantum, agility, data, " +
+			"signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but " +
+			"load. --list-suites says what each one tries and needs."},
+	{"list-suites", "",
+		"Print the suites, their parts, what each needs of the server and its options."},
 	{"transports", "LIST",
 		"How to talk to it, separated by commas: ttlv-tls, ttlv-https, json-https, xml-https. " +
 			"Every check runs once over each. Default: ttlv-tls."},
@@ -31,7 +37,7 @@ var flags = []flag{
 		"The KMIP versions to verify, separated by commas: 2.0, 2.1, 3.0. Default: those of " +
 			"them the server lists in Discover Versions."},
 	{"tls-port", "PORT", "The port of KMIP over TLS. Default: 5696."},
-	{"https-port", "PORT", "The port of KMIP over HTTPS. Default: 9998."},
+	{"https-port", "PORT", "The port of KMIP over HTTPS. Default: 5696."},
 	{"https-path", "PATH", "The path of KMIP over HTTPS. Default: /kmip."},
 	{"ca", "FILE", "The CA certificates the server is verified with (PEM)."},
 	{"cert", "FILE", "The client certificate (PEM), with --key."},
@@ -51,7 +57,7 @@ var flags = []flag{
 	{"password", "TEXT", "Its password. Better in the environment than as a flag."},
 	{"vendor", "NAME",
 		"The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are " +
-			"written by name in the flexible way, and the checks of its extensions run."},
+			"written by name in the flexible way, and the suite vendor runs too."},
 	{"profile", "FILE",
 		"A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible " +
 			"way is then its settings, at the newest version it lists, instead of every option " +
@@ -63,9 +69,52 @@ var flags = []flag{
 		"The name of the report file. Default: the server's name and version from Query."},
 	{"output", "DIR", "Where the report is written. Default: the current directory."},
 	{"only", "TEXT", "Run only the rows whose name contains this. No report is written."},
+	{"server-settings", "",
+		"Also try what changes the whole server for a moment, for every client: Set Constraints " +
+			"and Set Defaults. What the server says it had is put back after each check, also if the " +
+			"check fails; not if the run is stopped (Ctrl-C). Not on a server that others use."},
+	{"policy", "PATH",
+		"agility: policies of your own, a file or a folder, in place of the program's. Keys are " +
+			"made by their recipes."},
+	{"policy-signers", "FILE",
+		"agility: the public keys (PEM) that sign the policies of --policy."},
+	{"issuer", "ID",
+		"agility: the certificate of the authority in the server that issues certificates."},
+	{"file-size", "BYTES",
+		"data: the size of the large file. Default: 5242881, up to 1073741824."},
+	{"pkcs11-module", "FILE",
+		"signing: the PKCS#11 module of KMIPKit, for the TLS servers that need it."},
+	{"cloud-key", "FILE",
+		"transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made " +
+			"here, with which the result is opened and compared."},
+	{"to-host", "HOST",
+		"transfer: the second server, which gets copies of keys that this program makes, and " +
+			"destroys them. KMIP in TTLV over TLS."},
+	{"to-port", "PORT",
+		"transfer: its port. Default: 5696."},
+	{"to-ca", "FILE",
+		"transfer: the CA certificates it is verified with (PEM)."},
+	{"to-cert", "FILE",
+		"transfer: the client certificate for it (PEM), with --to-key."},
+	{"to-key", "FILE",
+		"transfer: the client private key for it (PEM), with --to-cert."},
+	{"to-profile", "FILE",
+		"transfer: its server profile, as --profile."},
+	{"concurrency", "NUMBER",
+		"client: how many threads, or calls at once. Default: 8, up to 256."},
+	{"listen", "ADDRESS:PORT",
+		"client: where to wait for the requests of the server, an address it can reach. The " +
+			"certificate shown there is that of --cert."},
 	{"verbose", "", "Print the checks that pass too."},
 	{"help", "", "Print this."},
 }
+
+// What a run may ask of a machine: past it, an option is refused before
+// anything is done.
+const (
+	maxFileSize    = 1 << 30
+	maxConcurrency = 256
+)
 
 // given is the value each flag was given on the command line.
 var given = map[string]string{}
@@ -111,7 +160,7 @@ func parseOptions(arguments []string) error {
 	if mode := valueOf("connection"); mode != "" && mode != "persistent" && mode != "per-request" {
 		return fmt.Errorf("--connection %s: persistent or per-request", mode)
 	}
-	for _, name := range []string{"transports", "versions"} {
+	for _, name := range []string{"suite", "transports", "versions"} {
 		if items, set := optionList(name); set && len(items) == 0 {
 			return fmt.Errorf("--%s %s: the list is empty", name, option(name))
 		}
@@ -136,7 +185,158 @@ func parseOptions(arguments []string) error {
 			}
 		}
 	}
+	return checkSuiteOptions()
+}
+
+// checkSuiteOptions is what is wrong with --suite and the options of suites.
+func checkSuiteOptions() error {
+	if _, err := askedParts(); err != nil {
+		return err
+	}
+	for _, of := range suites {
+		for _, name := range of.options {
+			if option(name) != "" && !asksSuite(of.key) {
+				return fmt.Errorf("--%s is only for --suite %s", name, of.key)
+			}
+		}
+	}
+	for _, limit := range []struct {
+		name string
+		most int64
+	}{{"file-size", maxFileSize}, {"concurrency", maxConcurrency}} {
+		if value := option(limit.name); value != "" {
+			if number, err := strconv.ParseInt(value, 10, 64); err != nil || number < 1 || number > limit.most {
+				return fmt.Errorf("--%s %s: a number from 1 to %d", limit.name, value, limit.most)
+			}
+		}
+	}
+	if listen := option("listen"); listen != "" {
+		if address, err := netip.ParseAddrPort(listen); err != nil || address.Port() == 0 {
+			return fmt.Errorf("--listen %s: an IP address and a port", listen)
+		}
+	}
+	for _, pair := range [][2]string{{"policy-signers", "policy"}, {"to-port", "to-host"}, {"to-ca", "to-host"},
+		{"to-cert", "to-host"}, {"to-key", "to-host"}, {"to-profile", "to-host"}, {"to-cert", "to-key"},
+		{"to-key", "to-cert"}} {
+		if option(pair[0]) != "" && option(pair[1]) == "" {
+			return fmt.Errorf("--%s needs --%s", pair[0], pair[1])
+		}
+	}
 	return nil
+}
+
+// askedParts are the suites --suite asks for, each with its part if it names
+// one ("" for all).
+func askedParts() ([]place, error) {
+	hasVendor := option("vendor") != ""
+	names, set := optionList("suite")
+	if !set {
+		names = []string{"kmip"}
+		if hasVendor {
+			names = append(names, "vendor")
+		}
+	}
+	var asked []place
+	for _, name := range names {
+		key, wanted, onePart := strings.Cut(name, ":")
+		var known []string
+		found := false
+		for _, of := range suites {
+			known = append(known, of.key)
+			if name == "all" {
+				if of.key != "vendor" || hasVendor {
+					asked = append(asked, place{of.key, ""})
+				}
+				found = true
+				continue
+			}
+			if of.key != key {
+				continue
+			}
+			found = true
+			if key == "vendor" && !hasVendor {
+				var products []string
+				for _, p := range of.parts {
+					if p.key != "cases" {
+						products = append(products, p.key)
+					}
+				}
+				return nil, fmt.Errorf("--suite %s needs --vendor NAME: %s", name, strings.Join(products, ", "))
+			}
+			if !onePart {
+				asked = append(asked, place{key, ""})
+				continue
+			}
+			var parts []string
+			for _, p := range of.parts {
+				parts = append(parts, p.key)
+			}
+			if !slices.Contains(parts, wanted) {
+				return nil, fmt.Errorf("--suite %s: the parts of %s are %s", name, key, strings.Join(parts, ", "))
+			}
+			if key == "vendor" && wanted != "cases" && !vendorIs(wanted) {
+				return nil, fmt.Errorf("--suite %s needs --vendor %s", name, wanted)
+			}
+			asked = append(asked, place{key, wanted})
+		}
+		if slices.Contains(onlyRust, key) {
+			return nil, fmt.Errorf("--suite %s: only the program of Rust has it (verifications/rust)", name)
+		}
+		if !found {
+			return nil, fmt.Errorf("--suite %s: it is one of %s, or all", name, strings.Join(known, ", "))
+		}
+	}
+	return asked, nil
+}
+
+// asksSuite: the run is asked for something of this suite.
+func asksSuite(suite string) bool {
+	asked, _ := askedParts()
+	return slices.ContainsFunc(asked, func(p place) bool { return p.suite == suite })
+}
+
+// asksIn: a row counts in this suite, in a part that the run asks for.
+func asksIn(suite string, t *table, row string) bool {
+	// Of the products, only the one the server is.
+	if t.suite == "vendor" && t.part != "cases" && !vendorIs(t.part) {
+		return false
+	}
+	asked, _ := askedParts()
+	for _, in := range t.places(row) {
+		if in.suite == suite && (slices.Contains(asked, in) || slices.Contains(asked, place{suite, ""})) {
+			return true
+		}
+	}
+	return false
+}
+
+// asksRow: a row counts in some suite the run asks for.
+func asksRow(t *table, row string) bool {
+	return slices.ContainsFunc(suites, func(of suite) bool { return asksIn(of.key, t, row) })
+}
+
+// asks: the run is asked for a row: some suite of it is, and --only does not
+// leave it out.
+func asks(a area, row string) bool {
+	return strings.Contains(row, option("only")) && asksRow(tableOf(a), row)
+}
+
+// suitesText is the text of --list-suites: that of verifications/suites.txt.
+func suitesText() string {
+	var out strings.Builder
+	out.WriteString("The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n" +
+		"The default is kmip, and vendor too with --vendor. all is every suite but load, and has\n" +
+		"vendor only with --vendor.\n")
+	for _, of := range suites {
+		fmt.Fprintf(&out, "\n%s\n  %s\n  Needs of the server: %s.\n", of.key, of.tries, of.needs)
+		if len(of.options) > 0 {
+			fmt.Fprintf(&out, "  Options of its own: --%s\n", strings.Join(of.options, " --"))
+		}
+		for _, p := range of.parts {
+			fmt.Fprintf(&out, "    %s: %s\n", p.key, p.tries)
+		}
+	}
+	return out.String()
 }
 
 // switchValue is what the value of a switch says; false, false if it says
@@ -195,15 +395,20 @@ func optionList(name string) ([]string, bool) {
 
 // serverProfile is the profile in the file --profile names, at the newest
 // version it lists; nil if the option is not set. Read once.
-var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) {
-	path := option("profile")
+var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) { return readProfile("profile") })
+
+// secondProfile is that of the second server, of --to-profile.
+var secondProfile = sync.OnceValues(func() (*kmipkit.Profile, error) { return readProfile("to-profile") })
+
+func readProfile(name string) (*kmipkit.Profile, error) {
+	path := option(name)
 	if path == "" {
 		return nil, nil
 	}
 	if err := kmipkit.LoadProfileFile(path); err != nil {
 		// Without the prefix that says the error is the library's: this one
 		// is about the option.
-		return nil, fmt.Errorf("--profile %s: %s", path, strings.TrimPrefix(failure(err).Message, "KMIPKit: "))
+		return nil, fmt.Errorf("--%s %s: %s", name, path, strings.TrimPrefix(failure(err).Message, "KMIPKit: "))
 	}
 	// The package does not say which profile the file was, nor its versions.
 	// Every version it lists is now among those of the library: the file is
@@ -217,10 +422,10 @@ var serverProfile = sync.OnceValues(func() (*kmipkit.Profile, error) {
 		}
 	}
 	if newest == nil {
-		return nil, fmt.Errorf("--profile %s: it lists no version", path)
+		return nil, fmt.Errorf("--%s %s: it lists no version", name, path)
 	}
 	return newest, nil
-})
+}
 
 // productVersion is the numbers of the version of a product, to compare it:
 // "8.50.0" is 8, 50 and 0.

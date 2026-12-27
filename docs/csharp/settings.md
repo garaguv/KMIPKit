@@ -163,7 +163,7 @@ static Client Cosmian(ClientOptions options)
 | `JsonDateTimes` / `WithJsonDateTimes(JsonDateTimes?)` | `JsonDateTimes.Text` | JSON Date-Time format: ISO-8601 `Text` or `Hexadecimal`. |
 | `StructureTypes` / `WithStructureTypes(StructureTypes?)` | `StructureTypes.Omitted` | Whether JSON/XML structures carry an explicit type (`Written` or `Omitted`). |
 | `XmlNamespace` / `WithXmlNamespace(XmlNamespace?)` | `XmlNamespace.Omitted` | Whether XML messages carry `urn:oasis:tc:kmip:xmlns` (`Written` or `Omitted`). |
-| `TextReading` / `WithTextReading(TextReading?)` | `TextReading.Lenient` | JSON/XML response parsing: `Lenient` or `Strict`. |
+| `TextReading` / `WithTextReading(TextReading?)` | `TextReading.Lenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `Strict` reads only the Profiles' forms. |
 | `UnreadableAttributes` / `WithUnreadableAttributes(UnreadableAttributes?)` | `UnreadableAttributes.Fail` | On malformed response attributes: `Fail` or `Keep` (placed in `Response.UnreadAttributes`). |
 | `IdentifierCheck` / `WithIdentifierCheck(IdentifierCheck?)` | `IdentifierCheck.Match` | Verify single-object responses echo the requested Unique Identifier (`Match` or `Off`; [decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). |
 | `Negotiation` / `WithNegotiation(Negotiation?)` | `Negotiation.UnreadableIsRefusal` | During *Discover Versions*, treat unreadable answers as version refusal (`UnreadableIsRefusal`) or fail immediately (`OnlyRefusals`). Connection-only. |

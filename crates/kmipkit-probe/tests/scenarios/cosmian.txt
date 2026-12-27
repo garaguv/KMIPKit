@@ -135,7 +135,7 @@ settings:
     note:
       date: 2026-12-10
       change: >-
-        When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one value has a name that differs from it only in underscores. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)
+        When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one tag or value has a name that differs from it only in underscores or in upper and lower case. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)
       reason: >-
         In JSON or XML the server writes names that are not the normalized ones: JSON/HTTPS 2.1: the answer to #39 could not be read strictly, and was read leniently (#40); JSON/HTTPS 2.1: the answer to #42 could not be read strictly, and was read leniently (#43); JSON/HTTPS 2.1: the answer to #45 could not be read strictly, and was read leniently (#46); JSON/HTTPS 2.1: the answer to #47 could not be read strictly, and was read leniently (#48).
       standard: >-

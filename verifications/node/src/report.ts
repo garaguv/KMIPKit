@@ -9,21 +9,23 @@
 import type { Profile } from 'kmipkit';
 import * as kmipkit from 'kmipkit';
 
-import type { Area, Table } from './catalogue.ts';
-import { TABLES } from './catalogue.ts';
+import type { Area, Suite, Table } from './catalogue.ts';
+import { SUITES, TABLES, tableOf } from './catalogue.ts';
 import type { Claims } from './claims.ts';
 import { Claim } from './claims.ts';
 import type { Config, Record, Transport } from './harness.ts';
 import {
   addressOf,
   configLabel,
+  counts,
   fatal,
   isPass,
   Kind,
   TRANSPORTS,
   versionLabel,
 } from './harness.ts';
-import { PROGRAM } from './options.ts';
+import { asksIn, asksRow, asksSuite, PROGRAM } from './options.ts';
+import type { Told } from './settings.ts';
 
 /** What the server said about itself, for the header. */
 export interface ServerIdentity {
@@ -41,6 +43,10 @@ export interface Run {
   server: ServerIdentity;
   /** objects the suite could not destroy */
   leftBehind: string[];
+  /** what was found of the constraints and the defaults of the server */
+  settings: Told;
+  /** whether a failure may be of them */
+  doubt: boolean;
   /** null without --claims */
   claims: Claims | null;
   /** the product --vendor named */
@@ -64,7 +70,7 @@ const Mark = {
   NO: '❌',
   PARTIAL: '⚠️',
   NOT_APPLICABLE: 'N/A',
-  // no check ran
+  // no check ran, or none could: the report says why
   NOTHING: '·',
 } as const;
 type Mark = (typeof Mark)[keyof typeof Mark];
@@ -154,9 +160,11 @@ function collect(records: Record[], area: Area, row: string): Map<string, Record
   return found;
 }
 
-interface Tally {
-  /** checks that ran */
+interface Marks {
+  /** checks there were */
   run: number;
+  /** of them, those that were not run */
+  notRun: number;
   /** of them, those the version has */
   applicable: number;
   passed: number;
@@ -172,8 +180,8 @@ function count(
   found: Map<string, Record[]>,
   version: number,
   transport: Transport | null = null,
-): Tally {
-  const tally: Tally = { run: 0, applicable: 0, passed: 0, standard: 0 };
+): Marks {
+  const tally: Marks = { run: 0, notRun: 0, applicable: 0, passed: 0, standard: 0 };
   for (const records of found.values()) {
     for (const record of records) {
       if (
@@ -183,7 +191,8 @@ function count(
         continue;
       }
       tally.run += 1;
-      if (record.outcome.kind === Kind.NOT_IN_VERSION) {
+      tally.notRun += Number(record.outcome.kind === Kind.NOT_RUN);
+      if (!counts(record.outcome)) {
         continue;
       }
       tally.applicable += 1;
@@ -194,12 +203,12 @@ function count(
   return tally;
 }
 
-function markOf(tally: Tally): Mark {
+function markOf(tally: Marks): Mark {
   if (tally.run === 0) {
     return Mark.NOTHING;
   }
   if (tally.applicable === 0) {
-    return Mark.NOT_APPLICABLE;
+    return tally.notRun > 0 ? Mark.NOTHING : Mark.NOT_APPLICABLE;
   }
   if (tally.standard === tally.applicable) {
     return Mark.YES;
@@ -321,32 +330,71 @@ function detail(out: string[], run: Run, area: Area, row: string, everything: bo
 
 /** Whether some check of the row did not pass the standard way. */
 function rowFails(records: Record[], area: Area, row: string): boolean {
-  return records.some((r) => r.area === area && r.row === row && r.outcome.kind !== Kind.PASS);
+  return records.some(
+    ({ outcome, ...r }) =>
+      r.area === area &&
+      r.row === row &&
+      outcome.kind !== Kind.NOT_RUN &&
+      outcome.kind !== Kind.PASS,
+  );
+}
+
+// What goes next to the result of a suite with failures, if the server has
+// constraints or defaults of its own, or nobody knows.
+export const MAY_BE_THEIRS = " (see the WARNING: a failure may be of the server's settings)";
+
+/** What a suite came to: never added to that of another. */
+export interface Tally {
+  /** of those that pass or fail */
+  tried: number;
+  /** with those that pass only the flexible way */
+  passed: number;
+  flexible: number;
+  failed: number;
+  notRun: number;
+}
+
+/** The records of a suite, in one configuration or in all. */
+export function tallyOf(records: Record[], suite: Suite, config: Config | null = null): Tally {
+  const outcomes = ofSuite(records, suite, config).map(({ outcome }) => outcome);
+  const tried = outcomes.filter(counts);
+  const passed = tried.filter(isPass).length;
+  return {
+    tried: tried.length,
+    passed,
+    flexible: tried.filter(({ kind }) => kind === Kind.FLEXIBLE).length,
+    failed: tried.length - passed,
+    notRun: outcomes.length - tried.length,
+  };
+}
+
+/** The records that count in a suite: `post-quantum` has those of others. */
+function ofSuite(records: Record[], suite: Suite, config: Config | null): Record[] {
+  return records.filter(
+    (r) => (config === null || r.config === config) && asksIn(suite.key, tableOf(r.area), r.row),
+  );
+}
+
+/** The suites the run was asked for, in their order. */
+export function askedSuites(): Suite[] {
+  return SUITES.filter((suite) => asksSuite(suite.key));
+}
+
+/** The rows of a table that count in a suite the run was asked for. */
+function askedRows(table: Table): string[] {
+  return table.rows.filter((row) => asksRow(table.area, row));
 }
 
 const SUMMARY_KINDS = [
-  null,
   Kind.PASS,
   Kind.FLEXIBLE,
   Kind.REFUSED,
   Kind.LIBRARY,
   Kind.WRONG,
-  Kind.NOT_IN_VERSION,
   Kind.TRANSPORT,
+  Kind.NOT_IN_VERSION,
+  Kind.NOT_RUN,
 ];
-
-/** One line of the summary table: the counts by kind of outcome. */
-function summaryLine(records: Record[], only: Config | null): string {
-  const counts = [];
-  for (const kind of SUMMARY_KINDS) {
-    counts.push(
-      records.filter(
-        (r) => (only === null || r.config === only) && (kind === null || r.outcome.kind === kind),
-      ).length,
-    );
-  }
-  return counts.map((c) => String(c)).join(' | ') + ' |\n';
-}
 
 /** " Claimed 2.0 | Claimed 2.1 |"  */
 function columns(name: string, versions: number[]): string {
@@ -400,7 +448,7 @@ export function render(run: Run): string {
   const versions = versionsOf(run.configs);
   const transports = TRANSPORTS.filter((t) => run.configs.some((c) => c.transport === t));
 
-  const title = `${server.name} ${server.version}`.trim() || 'KMIP server';
+  const title = server.name === '' ? 'KMIP server' : `${server.name} ${server.version}`.trim();
   w(`# ${cell(title)}: KMIP interoperability results\n\n`);
 
   const now = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
@@ -409,6 +457,12 @@ export function render(run: Run): string {
       `with KMIPKit ${kmipkit.libraryVersion()}, on ${now}. Do not edit it: run the ` +
       'verification again.\n\n',
   );
+  if (run.settings.warnings.length > 0) {
+    w(`> [!WARNING]\n> ${run.settings.warnings.map(cell).join('\n>\n> ')}\n\n`);
+  }
+  for (const note of run.settings.notes) {
+    w(`${cell(note)}\n\n`);
+  }
   w('| | |\n|---|---|\n');
   w(
     `| Server (from *Query*) | ${cell(server.name)} ${cell(server.version)}, ` +
@@ -442,7 +496,11 @@ export function render(run: Run): string {
       'write the request or read the response); **wrong result** (everything was ' +
       'exchanged, and the result is not what it must be); **not in this version** ' +
       '(KMIPKit says the request does not exist in that KMIP version, so nothing was ' +
-      'sent); **transport error**.\n\n',
+      'sent); **transport error**; **not run** (it needs an option of the run or an ' +
+      'operation of the server that is not there, and the report says which).\n\n' +
+      'Each suite has its own result, of the checks that were tried: what was not run, ' +
+      'or is not in a version of KMIP, is no failure and is in no total. The results of ' +
+      'the suites are not added: each says something else.\n\n',
   );
   w(
     'Every check is tried **the standard way** first. If it does not pass, it is ' +
@@ -453,18 +511,36 @@ export function render(run: Run): string {
       'a note ("the standard way: ...") when it was another.\n\n',
   );
   w(
-    '| Configuration | Checks | Pass | Pass, flexible only | Server refuses | ' +
-      'Library error | Wrong result | Not in this version | Transport error ' +
-      '|\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n',
+    '| Suite | Result | Pass | Flexible only | Fail | Not run |\n' +
+      '|---|---:|---:|---:|---:|---:|\n',
   );
-  for (const config of run.configs) {
-    w(`| ${configLabel(config)} | ${summaryLine(records, config)}`);
+  for (const suite of askedSuites()) {
+    const tally = tallyOf(records, suite);
+    const theirs = run.doubt && tally.failed > 0 ? MAY_BE_THEIRS : '';
+    w(
+      `| \`${suite.key}\` | ${tally.passed} of ${tally.tried}${theirs} ` +
+        `| ${tally.passed - tally.flexible} | ${tally.flexible} | ${tally.failed} ` +
+        `| ${tally.notRun} |\n`,
+    );
   }
-  w(`| **Total** | ${summaryLine(records, null)}`);
+  for (const suite of askedSuites()) {
+    w(
+      `\n### \`${suite.key}\` in each configuration\n\n${suite.tries}\n\n` +
+        '| Configuration | Pass | Pass, flexible only | Server refuses | Library error ' +
+        '| Wrong result | Transport error | Not in this version | Not run |\n' +
+        '|---|---:|---:|---:|---:|---:|---:|---:|---:|\n',
+    );
+    for (const config of run.configs) {
+      const kinds = ofSuite(records, suite, config).map(({ outcome }) => outcome.kind);
+      const numbers = SUMMARY_KINDS.map((kind) => kinds.filter((one) => one === kind).length);
+      w(`| ${configLabel(config)} | ${numbers.join(' | ')} |\n`);
+    }
+  }
   w(
     '\nA check that is the evidence for two tables (for example, *Query Server ' +
       'Information* for the operation *Query* and for the base object *Server ' +
-      'Information*) is counted in both.\n\n',
+      'Information*) is counted in both, and one of `post-quantum` also in the suite it ' +
+      'is of.\n\n',
   );
   if (run.leftBehind.length > 0) {
     w(`**Objects the verification could not destroy:** ${run.leftBehind.join(', ')}\n\n`);
@@ -483,7 +559,8 @@ export function render(run: Run): string {
     '- **Measured**: ✅ every check of the row passed the standard way; 🔧 every ' +
       'check passed, some of them only the flexible way; ❌ none passed either way; ' +
       '⚠️ some passed and some did not; N/A KMIPKit does not send it in that version ' +
-      'because the standard does not define it there; · nothing was tried. When the ' +
+      'because the standard does not define it there; · nothing was tried, or it was not ' +
+      'run and the list at the end says why. When the ' +
       'transports disagree the cell lists them.\n- **Passed**: checks passed / checks ' +
       'run for that version, over every transport; in brackets, how many of them ' +
       'only the flexible way.\n',
@@ -506,6 +583,8 @@ export function render(run: Run): string {
   // The rows that get a ≠, and their tables.
   const mismatches: [Table, string][] = [];
   for (const table of TABLES) {
+    const rows = askedRows(table);
+    if (rows.length === 0) continue;
     number += 1;
     w(`## ${number}. ${table.title}\n\n`);
     const source = claims !== null ? claims.sourceOf(table.area) : null;
@@ -523,7 +602,7 @@ export function render(run: Run): string {
     w(':---:|'.repeat(count));
     w('\n');
     let anyRemark = false;
-    for (const row of table.rows) {
+    for (const row of rows) {
       const found = collect(records, table.area, row);
       let differs = false;
       w(`| ${row} |`);
@@ -622,14 +701,29 @@ export function render(run: Run): string {
   }
 
   number += 1;
+  w(`## ${number}. Other checks: those not run, and why\n\n`);
+  const reasons = new Map<string, Set<string>>();
+  for (const { outcome, row } of records) {
+    if (outcome.kind !== Kind.NOT_RUN) continue;
+    const why = outcome.text.slice('not run: '.length);
+    reasons.set(why, (reasons.get(why) ?? new Set()).add(row));
+  }
+  for (const [reason, of] of reasons) {
+    w(`- ${cell(reason)}: ${[...of].join('; ')}.\n`);
+  }
+  w(reasons.size > 0 ? '\n' : 'None.\n\n');
+
+  number += 1;
   w(
     `## ${number}. Every check\n\nOne line per check: what was sent and, when the ` +
       'check noted something, what the server answered. "pass" without more means ' +
       'every configuration passed the standard way.\n\n',
   );
   for (const table of TABLES) {
+    const rows = askedRows(table);
+    if (rows.length === 0) continue;
     w(`### ${table.title}\n\n`);
-    for (const row of table.rows) {
+    for (const row of rows) {
       detail(out, run, table.area, row, true);
     }
   }

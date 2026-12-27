@@ -9,8 +9,9 @@ package io.github.kmipkit;
 public enum TextReading {
     /**
      * Two forms the Profiles do not define are read too (the default): a name
-     * that differs from KMIP's only in underscores ({@code SHA256} for {@code
-     * SHA_256}), and a hexadecimal number with fewer digits than its width.
+     * that differs from KMIP's only in underscores or in upper and lower case
+     * ({@code SHA256} for {@code SHA_256}), and a hexadecimal number with fewer
+     * digits than its width.
      * Neither can be read as something else.
      */
     LENIENT(Abi.TEXT_READING_LENIENT),

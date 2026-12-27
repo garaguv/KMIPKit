@@ -1345,6 +1345,36 @@ fn the_parts_of_a_document_are_found() {
     );
 }
 
+/// The function that a program copies to read a secret of its configuration
+/// (`examples/config_secret.h`), from `tests/c/config_secret.c` and in its
+/// example.
+#[test]
+fn a_secret_of_the_configuration_is_read_from_c() {
+    let ground = Ground::new("c-config-secret");
+    let profile = [("KMIP_PROFILE", "Cosmian KMS 5.30.0".to_string())];
+    assert_eq!(
+        ground.run_example_with("config_secret", &profile),
+        "a password of 13 characters\nwithout the secret, the program would not start\n"
+    );
+    assert_eq!(ground.stored(), 0);
+    assert_eq!(
+        ground.run_test_program("config_secret"),
+        "contraseña\n\
+         name=empty: it is empty\n\
+         name=binary: it is not text in UTF-8\n\
+         name=two: the KMS has 2 objects with that name\n\
+         name=none: the KMS has 0 objects with that name\n\
+         name=revoked: it was revoked or destroyed\n\
+         name=key: it is not a Secret Data\n"
+    );
+    ground.server.state.lock().unwrap().garbles = vec![Tag::State];
+    let garbled = [("KMIP_TEST_GARBLED", "1".to_string())];
+    assert_eq!(
+        ground.run_test_program_with("config_secret", &garbled),
+        "name=good: its state cannot be read\n"
+    );
+}
+
 /// A key of the KMS wrapped for each cloud, from C (`tests/c/byok.c`) and in its
 /// example: OpenSSL opens it as the cloud does.
 #[test]

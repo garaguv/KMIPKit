@@ -208,7 +208,7 @@ profile the library does not have is loaded from its file
 | `jsonDateTimes(JsonDateTimes)` | `TEXT` | In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`HEXADECIMAL`). |
 | `structureTypes(StructureTypes)` | `OMITTED` | In JSON and XML, whether a structure says its type (`WRITTEN`). |
 | `xmlNamespace(XmlNamespace)` | `OMITTED` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`WRITTEN`). |
-| `textReading(TextReading)` | `LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number (`STRICT`: only the forms of the Profiles). |
+| `textReading(TextReading)` | `LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number (`STRICT`: only the forms of the Profiles). |
 | `unreadableAttributes(UnreadableAttributes)` | `FAIL` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`KEEP`) is read without it, and the attribute is in `response.unreadAttributes()`. |
 | `negotiation(Negotiation)` | `UNREADABLE_IS_REFUSAL` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`ONLY_REFUSALS`). The connection's only: the version is agreed once. |
 | `vendor(Vendor)` | none, or the profile's | Which product the server is. It adds one: call it once per product ([vendor extensions](vendors.md)). |

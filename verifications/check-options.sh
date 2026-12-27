@@ -68,10 +68,15 @@ server="--host 127.0.0.1 --tls-port 1"
 # shellcheck disable=SC2086
 {
     try 1 "--suite ,: the list is empty" "$@" $server --suite ,
-    try 1 "--suite kimp: it is one of kmip, post-quantum, agility, data, signing, transfer, client" \
+    try 1 "--suite kimp: it is one of kmip, post-quantum, agility, data, signing, transfer, client, vendor" \
         "$@" $server --suite kmip,kimp
     try 1 "--suite client:polo: the parts of client are pool, async, cancel, batches, retry, hooks, errors, calls, listener, profile" \
         "$@" $server --suite client:polo
+    # What a product adds is of the one that --vendor names.
+    for suite in vendor kmip,vendor vendor:cosmian; do
+        try 1 "--suite vendor" "$@" $server --suite "$suite"
+        try 1 "needs --vendor NAME: cosmian" "$@" $server --suite "$suite"
+    done
     # Asked for in the environment, as the rest.
     try 1 "--suite kimp: it is one of" env KMIPKIT_INTEROP_SUITE=kimp "$@" $server
     # An option of a suite that is not asked for, before anything is sent.

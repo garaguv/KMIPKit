@@ -349,6 +349,127 @@ static void copy(Client from, Client to, String key) {
 }
 ```
 
+## A secret for the program's settings
+
+A password or a token that lives in the KMS, read when the program starts:
+the configuration has its name (`name=database-password`) or its Unique
+Identifier. The rules it follows, and how to change a secret, are in
+[secrets in a program's configuration](../config-secrets.md). With Spring Boot
+there is nothing to write: [its starter](spring-boot.md#secrets-from-the-kms)
+reads `${kmip@name=...}` in any setting. For another program, this function takes
+a *Secret Data*, and no other object of that page, and it accepts one whose
+*State* the KMS does not give. Copy the method `secret` of this program:
+
+<!-- java-example: bindings/java/examples/ConfigSecret.java -->
+```java
+import io.github.kmipkit.Attributes;
+import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
+import io.github.kmipkit.Item;
+import io.github.kmipkit.KmipException;
+import io.github.kmipkit.Structures;
+import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.SecretDataType;
+import io.github.kmipkit.spec.State;
+import io.github.kmipkit.spec.Tag;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * A setting of a program that comes from the KMS: the configuration has the
+ * name of the secret ({@code name=database-password}) and the program reads its
+ * value once, when it starts. If it cannot be read, the program does not start.
+ *
+ * <p>Copy {@code secret}. The rest registers a secret to read, and destroys it at
+ * the end. docs/config-secrets.md says what to look after.
+ */
+public final class ConfigSecret {
+    private ConfigSecret() {}
+
+    /**
+     * The text of the secret that {@code reference} names: {@code name=NAME}, or a
+     * Unique Identifier. It fails if there is not exactly one, if it was revoked, if
+     * its state cannot be read, if it is empty or if it is not text; no error has the
+     * value.
+     */
+    static String secret(Client client, String reference) {
+        byte[] value;
+        try {
+            Id id = Id.of(reference);
+            if (reference.startsWith("name=")) {
+                List<Id> found = client.locate().name(reference.substring("name=".length())).send().uniqueIdentifiers();
+                int count = found == null ? 0 : found.size();
+                if (count != 1) {
+                    throw new IllegalStateException(reference + ": the KMS has " + count + " objects with that name");
+                }
+                id = found.get(0);
+            }
+            var read = client.getAttributes(id).attribute(Tag.STATE).send();
+            // Set apart, and not an error, with UnreadableAttributes.KEEP or a profile that has it.
+            if (read.unreadAttributes().stream().anyMatch(item -> item.tag() == Tag.STATE)) {
+                throw new IllegalStateException(reference + ": its state cannot be read");
+            }
+            Attributes attributes = read.attributes();
+            Item said = attributes == null ? null : attributes.first(Tag.STATE);
+            Integer state = said == null ? null : said.enumerationValue();
+            if (state != null && state != State.PRE_ACTIVE && state != State.ACTIVE) {
+                throw new IllegalStateException(reference + ": it was revoked or destroyed");
+            }
+            Item object = client.get(id).send().object();
+            if (object.tag() != Tag.SECRET_DATA) {
+                throw new IllegalStateException(reference + ": it is not a Secret Data");
+            }
+            value = client.keyBytes(object);
+        } catch (KmipException failure) {
+            throw new IllegalStateException(reference + ": " + failure.getMessage(), failure);
+        }
+        if (value.length == 0) {
+            throw new IllegalStateException(reference + ": it is empty");
+        }
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(value)).toString();
+        } catch (CharacterCodingException failure) {
+            throw new IllegalStateException(reference + ": it is not text in UTF-8", failure);
+        } finally {
+            Arrays.fill(value, (byte) 0);
+        }
+    }
+
+    private static void example(Client client) {
+        String name = Common.uniqueName("database-password");
+        byte[] password = "correct horse".getBytes(StandardCharsets.UTF_8);
+        String registered = client.register(Structures.secretData(SecretDataType.PASSWORD,
+            Structures.keyBlock(KeyFormatType.OPAQUE, password))).name(name).send().uniqueIdentifier().text();
+        try {
+            System.out.println("a password of " + secret(client, "name=" + name).length() + " characters");
+            String missing = "name=" + name + "-of-another-program";
+            try {
+                secret(client, missing);
+            } catch (IllegalStateException failure) {
+                System.out.println("without the secret, the program would not start");
+                return;
+            }
+            throw new AssertionError("a secret that is not there was read");
+        } finally {
+            Common.retire(client, registered);
+        }
+    }
+
+    public static void main(String[] arguments) {
+        System.exit(Common.run(ConfigSecret::example));
+    }
+}
+```
+
+It gives a `String`, which any library of settings takes: `setPassword` of
+HikariCP, a `Properties`, or a field of your own class. Leave that field out of
+its `toString`: a record shows all of them. If the secret cannot be read it is an
+error, and the program should end there: do not go on with an empty password. For
+a new value, restart the program.
+
 ## Certificates
 
 Program: [`Certificate.java`](../../bindings/java/examples/Certificate.java).
