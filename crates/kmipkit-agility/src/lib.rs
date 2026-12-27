@@ -135,6 +135,8 @@ pub use policy::{FORMAT, Makes, Policy, PolicyError, Recipe};
 pub use reencryption::{Encrypted, ReencryptOptions};
 pub use rotation::{KeyError, RotateOptions, Rotated, RotationProblem, RotationProblemKind};
 pub use signature::{SIGNATURE_PREFIX, SignatureError, SigningKey, TrustedKey};
+#[doc(hidden)]
+pub use steps::identifier_kind;
 pub use steps::{Asked, Done, Next, SendAnswer, Step, Steps, StepsError};
 pub use store::{
     Change, ChangeKind, RECONNECT_BETWEEN, SHORTEST_INTERVAL, Source, Store, StoreBuilder,

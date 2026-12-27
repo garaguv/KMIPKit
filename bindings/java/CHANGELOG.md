@@ -19,6 +19,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ## [Unreleased]
 
+### Changed
+
+- `Id` is `Serializable`, as an exception that has one must be.
+
 ### Fixed
 
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond

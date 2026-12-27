@@ -13,7 +13,7 @@ using namespace kmipkit;
 static std::string make(Client& client, const agility::Guard& guard) {
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
     examples::retire(client, key.unique_identifier);
-    return examples::escaped(key.unique_identifier);
+    return examples::escaped(key.unique_identifier.text);
 }
 
 static void told(const agility::Change& change) {

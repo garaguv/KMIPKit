@@ -10,6 +10,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.EventKind;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.RequestHook;
 import io.github.kmipkit.Verdict;
@@ -73,11 +74,25 @@ class SameEverywhereTest {
                 """);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
-            String made = guard.createKey(client, "dek", "orders").uniqueIdentifier();
-            client.activate(made).send();
-            assertEquals(made, guard.key(client, "orders"));
+            Id key = guard.createKey(client, "dek", "orders").uniqueIdentifier();
+            assertEquals(IdKind.REFERENCE, key.kind());
+            client.activate(key).send();
+            assertEquals(key, guard.key(client, "orders"));
+            Encrypted kept = Encrypted.of(client.encrypt(key, new byte[] {1}).send(), null, null);
+            assertEquals(key, kept.id());
+            Rotated rotated = guard.rotate(client, "dek", "orders");
+            assertEquals(key, rotated.replaced().uniqueIdentifier());
+            assertEquals(guard.key(client, "orders"), rotated.created().uniqueIdentifier());
+            assertTrue(guard.inventory(client).keys().stream()
+                .allMatch(one -> one.uniqueIdentifier().kind() == IdKind.REFERENCE));
+            Id web = Certificates.list(client, Duration.ZERO).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            Renewed renewed = Certificates.renew(client, web, new RenewOptions());
+            assertEquals(web, renewed.replaced().uniqueIdentifier());
+            assertEquals(IdKind.REFERENCE, renewed.created().uniqueIdentifier().kind());
             // A key the program names so arrives so: the server wants no other.
-            String other = guard.createKey(client, "dek", "others").uniqueIdentifier();
+            String made = key.text();
+            String other = guard.createKey(client, "dek", "others").uniqueIdentifier().text();
             Function<Function<String, Id>, String> refused = name -> {
                 AgilityException why = assertThrows(AgilityException.class, () -> guard.verifyDual(client,
                     new byte[] {1}, List.of(new KeySignature(name.apply(made), new byte[] {1}, null),
@@ -224,7 +239,7 @@ class SameEverywhereTest {
     void aCancelledRenewalDoesNotLoseTheNewCertificate() throws Exception {
         int port = TestServer.get().certificates();
         try (Client client = Client.connect(TestServer.get().options().port(port))) {
-            String old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
+            Id old = Certificates.list(client, Duration.ZERO, 0).certificates().stream()
                 .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
             AtomicBoolean made = new AtomicBoolean();
             Renewed renewed = cancelled(port, message -> Verdict.send(), asked -> {
@@ -272,7 +287,7 @@ class SameEverywhereTest {
     @Test
     void aCancelledRotationDoesNotLoseTheNewKey() throws Exception {
         try (RotationTest.Connected on = RotationTest.connected()) {
-            String old = on.make("dek", "java-cancelled");
+            Id old = on.make("dek", "java-cancelled");
             CompletableFuture<Rotated> early = cancelled(on, "java-cancelled", asked -> asked == Operation.LOCATE);
             assertTrue(early.isCancelled());
             assertThrows(CancellationException.class, early::join);

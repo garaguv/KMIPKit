@@ -5,6 +5,7 @@
 //
 //     node policy-migrate.ts
 
+import type { Identifier } from 'kmipkit';
 import { BlockCipherMode, Client, CryptographicAlgorithm, cryptographicParameters } from 'kmipkit';
 import type { SignatureCheck } from 'kmipkit-agility';
 import {
@@ -42,10 +43,10 @@ recipes:
 const guard = new Guard(Policy.fromYaml(ARCHIVE));
 const client = await Client.connect(options(guard.hook));
 /** Each key made, to be destroyed at the end. */
-const mine: string[] = [];
+const mine: Identifier[] = [];
 
 /** An Active key, or a pair, by recipe. */
-async function make(recipe: string, name: string): Promise<string> {
+async function make(recipe: string, name: string): Promise<Identifier> {
   const { uniqueIdentifier, publicKey } = await guard.createKey(client, recipe, name);
   for (const key of publicKey === null ? [uniqueIdentifier] : [uniqueIdentifier, publicKey]) {
     mine.push(key);

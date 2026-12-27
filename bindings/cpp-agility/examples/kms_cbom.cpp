@@ -21,7 +21,7 @@ std::string cbom(Client& client) {
     const auto keys = agility::inventory(client);
     for (const auto& key : keys.keys) {
         if (key.error) {
-            std::cerr << "not read: " << examples::escaped(key.unique_identifier) << ": "
+            std::cerr << "not read: " << examples::escaped(key.unique_identifier.text) << ": "
                       << examples::escaped(*key.error) << '\n';
         }
     }

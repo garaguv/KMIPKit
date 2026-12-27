@@ -90,13 +90,13 @@ public sealed class CertificatesTest
     public void TheSameKeyAndANewOne()
     {
         using Client client = Connect();
-        string old = Named(client, "web").UniqueIdentifier;
+        Id old = Named(client, "web").UniqueIdentifier;
         Renewed renewed = Certificates.Renew(client, old);
         Assert.Empty(renewed.Problems);
         Assert.Equal(["web"], renewed.Created.Names);
         Assert.Equal(old, renewed.Replaced.UniqueIdentifier);
         Assert.Equal(State.Active, renewed.Replaced.State);
-        string id = renewed.Created.UniqueIdentifier;
+        Id id = renewed.Created.UniqueIdentifier;
         Assert.Equal(id, renewed.Replaced.ReplacedBy);
         Assert.Equal(id, Certificates.Renew(client, old).Created.UniqueIdentifier);
 
@@ -123,9 +123,9 @@ public sealed class CertificatesTest
     public void WhatCannotBeRenewed()
     {
         using Client client = Connect();
-        string broken = Named(client, "broken").UniqueIdentifier;
+        Id broken = Named(client, "broken").UniqueIdentifier;
         Fails(AgilityStatus.NotKnown, () => Certificates.Renew(client, broken));
-        string web = Named(client, "web").UniqueIdentifier;
+        Id web = Named(client, "web").UniqueIdentifier;
         Fails(AgilityStatus.Refused, () => Certificates.Renew(
             client, web, new RenewOptions { CertificateRequest = [1, 2, 3] }));
         Assert.ThrowsAny<KmipException>(() => Certificates.Renew(client, "no such one"));
@@ -144,7 +144,7 @@ public sealed class CertificatesTest
             made = message.Find(Tag.Operation)!.EnumerationValue == Operation.ReCertify;
             return Verdict.Send();
         });
-        string old = Named(client, "web").UniqueIdentifier;
+        Id old = Named(client, "web").UniqueIdentifier;
         Renewed renewed = Certificates.Renew(client, old);
         Assert.Contains(renewed.Problems, problem => problem.Kind == RotationProblemKind.Unread);
         made = false;

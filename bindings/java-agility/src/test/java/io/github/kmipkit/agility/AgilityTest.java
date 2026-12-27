@@ -235,15 +235,16 @@ class AgilityTest {
         }
     }
 
-    /** A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text. */
+    /** A name, as KMIP 3.0 has, will lead to another key: data is not kept with it. */
     @Test
-    void aNameOrAReferenceIsNotAnIdentifier() {
-        assertEquals("k", Guard.assigned(Id.of("k")));
-        for (Id id : new Id[] {null, Id.of(""), Id.name("k"), Id.reference("k"), Id.placeholder(1), Id.index(0)}) {
-            assertNull(Guard.assigned(id));
-            EncryptResponse answer = new EncryptResponse(id, new byte[1], null, null, null, null, null, null,
-                List.of(), List.of());
-            assertThrows(NullPointerException.class, () -> Encrypted.of(answer, null, null));
+    void dataIsKeptWithAnIdentifierOrAReference() {
+        Function<Id, Encrypted> of = id -> Encrypted.of(new EncryptResponse(id, new byte[1], null, null, null, null,
+            null, null, List.of(), List.of()), null, null);
+        for (Id id : List.of(Id.of("k"), Id.reference("k"))) {
+            assertEquals(id, of.apply(id).id());
+        }
+        for (Id id : new Id[] {null, Id.of(""), Id.reference(""), Id.name("k"), Id.placeholder(1), Id.index(0)}) {
+            assertThrows(IllegalArgumentException.class, () -> of.apply(id));
         }
     }
 
@@ -342,7 +343,7 @@ class AgilityTest {
             assertEquals(PolicyTag.APPLICATION_SPECIFIC_INFORMATION, guard.tag());
 
             // Allowed, and marked.
-            String allowed = client.send(aes(256)).uniqueIdentifier().text();
+            Id allowed = client.send(aes(256)).uniqueIdentifier();
             assertTrue(marked(client, allowed));
 
             // Refused by the rule: nothing is sent.
@@ -394,13 +395,13 @@ class AgilityTest {
 
             // The mark elsewhere, or nowhere.
             guard.setTag(PolicyTag.OFF);
-            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier().text()));
+            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier()));
             assertEquals(PolicyTag.OFF, guard.tag());
         }
     }
 
     /** Whether the object {@code id} has the mark of the policies. */
-    static boolean marked(Client client, String id) {
+    static boolean marked(Client client, Id id) {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes attributes = client.send(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(

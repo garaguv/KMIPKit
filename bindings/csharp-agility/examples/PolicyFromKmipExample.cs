@@ -21,18 +21,18 @@ internal static class PolicyFromKmipExample
 
     // [publish]
     /// <summary>Keeps <paramref name="text"/> on the server as an <em>Opaque Object</em> named <paramref name="name"/>.</summary>
-    private static string Publish(Client admin, string name, string text) =>
+    private static Id Publish(Client admin, string name, string text) =>
         admin.Register(Item.Structure(
                 Tag.OpaqueObject,
                 Item.Enumeration(Tag.OpaqueDataType, PolicyDataType),
                 Item.Bytes(Tag.OpaqueDataValue, System.Text.Encoding.UTF8.GetBytes(text))))
-            .WithName(name).Send().UniqueIdentifier!.Text!;
+            .WithName(name).Send().UniqueIdentifier!;
 
     /// <summary>
     /// Removes the object <paramref name="id"/>, once its <em>Get Attributes</em> says it is named <paramref name="name"/>:
     /// never an object of someone else's.
     /// </summary>
-    private static void RetirePolicy(Client admin, string id, string name)
+    private static void RetirePolicy(Client admin, Id id, string name)
     {
         if (admin.GetAttributes(id).WithAttribute(Tag.Name).Send().Attributes!.Name() == name)
         {
@@ -62,7 +62,7 @@ internal static class PolicyFromKmipExample
     // [/store]
 
     /// <summary><paramref name="kept"/> is the object of the policy on the server, which the caller removes.</summary>
-    private static int Example(Client admin, string name, string first, ref string? kept)
+    private static int Example(Client admin, string name, string first, ref Id? kept)
     {
         kept = Publish(admin, name, first);
         using Store store = Open(name);
@@ -79,7 +79,7 @@ internal static class PolicyFromKmipExample
         // A refresh in between finds no policy, and keeps the version in force
         // (or refuses, with WhenUnavailable.Refuse) until the next.
         string second = first.Replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-        string old = kept;
+        Id old = kept;
         kept = null;
         RetirePolicy(admin, old, name);
         kept = Publish(admin, name, second);
@@ -91,7 +91,7 @@ internal static class PolicyFromKmipExample
         {
             CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.ChaCha20, 256));
             Console.Error.WriteLine("the new version did not refuse ChaCha20");
-            Common.Retire(client, made.UniqueIdentifier!.Text!);
+            Common.Retire(client, made.UniqueIdentifier!);
             return 1;
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -112,7 +112,7 @@ internal static class PolicyFromKmipExample
         // kept as it came, so that the Name of an object can be checked on any
         // server before it is removed.
         using Client admin = Client.Connect(Common.Options().WithUnreadableAttributes(UnreadableAttributes.Keep));
-        string? kept = null;
+        Id? kept = null;
         try
         {
             return Example(admin, name, first, ref kept);

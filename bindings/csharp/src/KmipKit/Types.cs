@@ -82,6 +82,12 @@ public sealed class Id : IEquatable<Id>
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Kind, Text, Number);
 
+    /// <summary>Whether they are the same identifier, as <see cref="Equals(Id)"/>. From 1.5.0 on.</summary>
+    public static bool operator ==(Id? left, Id? right) => left?.Equals(right) ?? right is null;
+
+    /// <summary>Whether they are not the same identifier. From 1.5.0 on.</summary>
+    public static bool operator !=(Id? left, Id? right) => !(left == right);
+
     /// <inheritdoc />
     public override string ToString() => Kind switch
     {

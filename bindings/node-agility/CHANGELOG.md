@@ -8,6 +8,18 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an identifier of a result is an `Id.reference`, and not a `string`, if a server
+  of KMIP 3.0 names its keys with a *Reference*: in `Created`, `Rotated`, `InventoryKey`,
+  `InventoryCertificate`, `Unfinished`, and what `guard.key` gives. Before, such a server
+  made `createKey` fail with the key made, and the other results did not say that it was
+  one. With any other server they are a `string`, as before. The type is `Identifier`: the
+  requests and `renewCertificate` take it, and in TypeScript `String(identifier)` is needed
+  where a `string` is.
+- `encryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `reference`: it refused it.
+
 ### Added
 
 - Every task takes an `AsyncPool` where it took a `Client`, and keeps no thread while it waits:

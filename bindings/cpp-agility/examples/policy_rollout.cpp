@@ -44,9 +44,9 @@ static void report(const agility::Finding& finding) {
 // [/report]
 
 // An AES key of 128 bits: what the stricter policy retires.
-static std::string short_key(Client& client) {
+static Id short_key(Client& client) {
     return client.send(examples::symmetric_key(spec::CryptographicAlgorithm::AES, 128))
-        .unique_identifier.text;
+        .unique_identifier;
 }
 
 static int example(Client& client, agility::Guard& guard) {
@@ -54,7 +54,7 @@ static int example(Client& client, agility::Guard& guard) {
     // 1. Warn mode: the key is made, and the finding says what would be refused.
     guard.on_finding(report);
     const auto first = short_key(client);
-    std::cout << "warn mode: made " << examples::escaped(first) << '\n';
+    std::cout << "warn mode: made " << examples::escaped(first.text) << '\n';
     examples::retire(client, first);
 
     // 2. Enforced: the same request is refused, and nothing is sent.
@@ -72,7 +72,7 @@ static int example(Client& client, agility::Guard& guard) {
     //    it.
     guard.set_policy(agility::Policy::from_yaml(relaxed));
     const auto last = short_key(client);
-    std::cout << "policy relaxed: made " << examples::escaped(last) << '\n';
+    std::cout << "policy relaxed: made " << examples::escaped(last.text) << '\n';
     examples::retire(client, last);
     return 0;
     // [/rollout]

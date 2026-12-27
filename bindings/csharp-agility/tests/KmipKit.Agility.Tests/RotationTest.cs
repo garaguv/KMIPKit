@@ -33,20 +33,20 @@ public sealed class RotationTest
 
     internal static Connected On(int? port = null) => new(port ?? TestServer.Get().Port, Policy.FromYaml(Yaml));
 
-    private static void Date(Connected on, string id, uint tag, TimeSpan ago) =>
+    private static void Date(Connected on, Id id, uint tag, TimeSpan ago) =>
         on.Client.SetAttribute(id, Item.DateTime(tag, DateTimeOffset.UtcNow - ago)).Send();
 
     [Fact]
     public void AKeyIsRotatedAndFoundByItsName()
     {
         using Connected on = On();
-        string old = on.Make("dek", "csharp-orders");
+        Id old = on.Make("dek", "csharp-orders");
         Assert.Equal(old, on.Guard.Key(on.Client, "csharp-orders"));
         Assert.Null(on.Guard.RotateIfDue(on.Client, "dek", "csharp-orders"));
 
         on.Sent.Clear();
         Rotated rotated = on.Guard.Rotate(on.Client, "dek", "csharp-orders");
-        string id = rotated.Created.UniqueIdentifier;
+        Id id = rotated.Created.UniqueIdentifier;
         Assert.NotEqual(old, id);
         Assert.Equal(old, rotated.Replaced.UniqueIdentifier);
         Assert.Equal((State.Active, State.Active), (rotated.State, rotated.ReplacedState));
@@ -65,7 +65,7 @@ public sealed class RotationTest
         Assert.Equal(State.PreActive, later.State);
         Assert.Empty(later.Problems);
         AgilityException waits = Fails(AgilityStatus.NotFound, () => on.Guard.Key(on.Client, "csharp-orders"));
-        Assert.Contains(later.Created.UniqueIdentifier, waits.Message);
+        Assert.Contains(later.Created.UniqueIdentifier.Text!, waits.Message);
         foreach (long wrong in new[] { -1, 1L << 32 })
         {
             Assert.Throws<ArgumentOutOfRangeException>(
@@ -87,7 +87,7 @@ public sealed class RotationTest
         Assert.Equal(
             [State.Active, State.Active, State.Active, State.Active],
             [rotated.State, rotated.PublicState, rotated.ReplacedState, rotated.ReplacedPublicState]);
-        string publicKey = rotated.Created.PublicKey!;
+        Id publicKey = rotated.Created.PublicKey!;
         Assert.NotEqual(rotated.Replaced.PublicKey, publicKey);
         Assert.Equal(publicKey, on.Guard.Key(on.Client, "csharp-signer" + Guard.PublicSuffix));
         Inventory inventory = on.Guard.Inventory(on.Client);
@@ -95,7 +95,7 @@ public sealed class RotationTest
         Assert.Equal(MadeUnder.Other, One(inventory, rotated.Replaced.UniqueIdentifier).MadeUnder);
     }
 
-    private static InventoryKey One(Inventory inventory, string id) =>
+    private static InventoryKey One(Inventory inventory, Id id) =>
         Assert.Single(inventory.Keys, key => key.UniqueIdentifier == id);
 
     [Fact]
@@ -106,14 +106,14 @@ public sealed class RotationTest
         on.Make("dek", "csharp-twice");
         on.Make("dek", "csharp-twice");
         Fails(AgilityStatus.Several, () => on.Guard.Key(on.Client, "csharp-twice"));
-        string id = on.Make("short", "csharp-errors");
+        Id id = on.Make("short", "csharp-errors");
         Fails(AgilityStatus.NotAsRecipe, () => on.Guard.Rotate(on.Client, "dek", "csharp-errors"));
         Fails(AgilityStatus.Refused, () => on.Guard.Rotate(on.Client, "nothing", "csharp-errors"));
         Date(on, id, Tag.ProtectStopDate, TimeSpan.FromMinutes(1));
         Fails(AgilityStatus.Expired, () => on.Guard.Rotate(on.Client, "short", "csharp-errors"));
         Assert.DoesNotContain(Operation.ReKey, on.Sent);
         // In the future by more than a clock may be wrong.
-        string early = on.Make("dek", "csharp-early");
+        Id early = on.Make("dek", "csharp-early");
         Date(on, early, Tag.InitialDate, TimeSpan.FromDays(-1));
         Fails(AgilityStatus.NotKnown, () => on.Guard.RotateIfDue(on.Client, "dek", "csharp-early"));
         Assert.ThrowsAny<KmipException>(() => on.Guard.Key(on.Client, "a\0b"));
@@ -256,7 +256,7 @@ public sealed class RotationTest
     public void TheInventory()
     {
         using Connected on = On();
-        string mine = on.Make("dek", "csharp-inventory");
+        Id mine = on.Make("dek", "csharp-inventory");
         Inventory whole = on.Guard.Inventory(on.Client);
         Assert.True(whole.Complete);
         InventoryKey key = One(whole, mine);

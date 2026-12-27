@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are an `Id` of `kmipkit`, and not a `std::string`:
+  those of `Created`, `Rotated`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard::key` and `key_async` return. Before, a server of KMIP 3.0 that names its keys
+  with a *Reference* made `create_key` fail with the key made, and the other results did
+  not say that it was one. Write `const Id key = guard.key(client, name)`, and `key.text`
+  where a text is needed. The requests and `renew_certificate` take the `Id`.
+- `Encrypted::of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
+  in `reference`: it refused it.
+
 ### Added
 
 - `Inventory::cbom(certificates)` writes the CBOM with the certificates that

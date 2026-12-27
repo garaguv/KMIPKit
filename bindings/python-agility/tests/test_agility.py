@@ -904,7 +904,7 @@ def test_what_a_newer_library_says_is_not_lost() -> None:
 
     from kmipkit_agility import _ffi
     from kmipkit_agility._owned import known
-    from kmipkit_agility.guard import _id_text, _verdict, fits
+    from kmipkit_agility.guard import _made, _verdict, fits
     from kmipkit_agility.policy import _is_key
 
     def no_message() -> Item:
@@ -928,13 +928,14 @@ def test_what_a_newer_library_says_is_not_lost() -> None:
     assert known(FindingKind, 0) == 0
     assert known(ChangeKind, 8) == 8
     assert known(Mode, 7) == 7
-    # An identifier is its text.
+    # An identifier is as the server wrote it.
     from kmipkit import Id
 
-    assert _id_text("k2") == "k2"
-    for none in (Id.reference("k1"), Id.placeholder(), Id.index(1), "", None):
+    assert _made("k2") == "k2"
+    assert _made(Id.reference("k1")) == Id.reference("k1")
+    for none in (Id.reference(""), Id.placeholder(), Id.index(1), "", None):
         with pytest.raises(AgilityError, match="no identifier") as unnamed:
-            _id_text(none)
+            _made(none)
         assert unnamed.value.status == agility.INTERNAL
 
 

@@ -670,10 +670,23 @@ fn number(value: Option<impl Enumeration>) -> Json {
     value.map(Enumeration::value).into()
 }
 
+/// What an identifier is, as the `KMIP_ID_*` of the C library: a text unless
+/// a server of KMIP 3.0 wrote it as a reference to an object, or by its name.
+#[doc(hidden)]
+pub fn identifier_kind(id: &Identifier) -> u32 {
+    match id {
+        Identifier::Reference(_) => 1,
+        Identifier::Name(_) => 2,
+        _ => 0,
+    }
+}
+
 fn both(key: &Created, state: Option<State>, public_state: Option<State>) -> Json {
     json!({
         "unique_identifier": key.unique_identifier.to_string(),
+        "unique_identifier_kind": identifier_kind(&key.unique_identifier),
         "public_key": key.public_key.as_ref().map(Identifier::to_string),
+        "public_key_kind": key.public_key.as_ref().map(identifier_kind),
         "state": number(state),
         "public_state": number(public_state),
     })
@@ -714,6 +727,7 @@ fn renewed_json(renewed: &Renewed) -> Json {
 fn certificate_json(one: &InventoryCertificate) -> Json {
     json!({
         "unique_identifier": one.unique_identifier.to_string(),
+        "unique_identifier_kind": identifier_kind(&one.unique_identifier),
         "names": one.names,
         "state": number(one.state),
         "subject": one.subject,
@@ -726,7 +740,9 @@ fn certificate_json(one: &InventoryCertificate) -> Json {
         "not_before": one.not_before,
         "not_after": one.not_after,
         "public_key": one.public_key.as_ref().map(Identifier::to_string),
+        "public_key_kind": one.public_key.as_ref().map(identifier_kind),
         "replaced_by": one.replaced_by.as_ref().map(Identifier::to_string),
+        "replaced_by_kind": one.replaced_by.as_ref().map(identifier_kind),
         "expiring": one.expiring,
         "error": one.error,
     })
@@ -780,6 +796,7 @@ fn key_json(key: &InventoryKey) -> Json {
     };
     let mut json = json!({
         "unique_identifier": key.unique_identifier.to_string(),
+        "unique_identifier_kind": identifier_kind(&key.unique_identifier),
         "object_type": key.object_type.value(),
         "names": key.names,
         "state": number(key.state),

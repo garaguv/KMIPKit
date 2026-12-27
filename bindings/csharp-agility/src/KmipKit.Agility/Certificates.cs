@@ -38,7 +38,7 @@ namespace KmipKit.Agility;
 /// </param>
 /// <param name="Error">Why it, or its <i>State</i>, could not be read, or null.</param>
 public sealed record InventoryCertificate(
-    string UniqueIdentifier,
+    Id UniqueIdentifier,
     IReadOnlyList<string> Names,
     uint? State,
     string? Subject,
@@ -47,15 +47,15 @@ public sealed record InventoryCertificate(
     string? SerialNumber,
     DateTimeOffset? NotBefore,
     DateTimeOffset? NotAfter,
-    string? PublicKey,
-    string? ReplacedBy,
+    Id? PublicKey,
+    Id? ReplacedBy,
     bool? Expiring,
     string? Error)
 {
-    /// <summary>What <see cref="Of"/> reads.</summary>
+    /// <summary>What <see cref="Of"/> reads, but the kind of each identifier, which no export says.</summary>
     internal JsonObject Written() => new()
     {
-        ["unique_identifier"] = UniqueIdentifier,
+        ["unique_identifier"] = UniqueIdentifier.Text,
         ["names"] = Json.Texts(Names),
         ["state"] = State,
         ["subject"] = Subject,
@@ -64,8 +64,8 @@ public sealed record InventoryCertificate(
         ["serial_number"] = SerialNumber,
         ["not_before"] = NotBefore?.ToUnixTimeSeconds(),
         ["not_after"] = NotAfter?.ToUnixTimeSeconds(),
-        ["public_key"] = PublicKey,
-        ["replaced_by"] = ReplacedBy,
+        ["public_key"] = PublicKey?.Text,
+        ["replaced_by"] = ReplacedBy?.Text,
         ["expiring"] = Expiring,
         ["error"] = Error,
         ["signature_algorithm"] = SignatureAlgorithm,
@@ -74,7 +74,7 @@ public sealed record InventoryCertificate(
     };
 
     internal static InventoryCertificate Of(JsonElement json) => new(
-        json.Word("unique_identifier"),
+        json.Id("unique_identifier")!,
         json.GetProperty("names").All(name => name.GetString()!),
         json.Number("state"),
         json.Text("subject"),
@@ -83,8 +83,8 @@ public sealed record InventoryCertificate(
         json.Text("serial_number"),
         Date(json.Value("not_before")),
         Date(json.Value("not_after")),
-        json.Text("public_key"),
-        json.Text("replaced_by"),
+        json.Id("public_key"),
+        json.Id("replaced_by"),
         json.Value("expiring")?.GetBoolean(),
         json.Text("error"))
     {

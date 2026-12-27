@@ -36,7 +36,7 @@ func TestKeysOverAPool(t *testing.T) {
 	on := connect(t, port)
 	pool := on.pool(port, nil)
 	made := must(on.guard.CreateKeyAsync(on.ctx, pool, "dek", "go-async"))
-	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}))
+	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
 	if key := must(on.guard.KeyAsync(on.ctx, pool, "go-async")); key != made.UniqueIdentifier {
 		t.Fatalf("the key is %s, not %s", key, made.UniqueIdentifier)
 	}
@@ -80,7 +80,7 @@ func TestMigrationOverAPool(t *testing.T) {
 	pool := on.pool(port, nil)
 
 	pair := must(on.guard.CreateKeyAsync(on.ctx, pool, "signing", "go-async-pair"))
-	if pair.UniqueIdentifier == "" || pair.PublicKey == "" {
+	if pair.UniqueIdentifier.IsZero() || pair.PublicKey.IsZero() {
 		t.Fatalf("the pair is %+v", pair)
 	}
 	migrated := must(on.guard.MigrateAsync(on.ctx, pool, "dek", "go-async-old"))
@@ -92,7 +92,7 @@ func TestMigrationOverAPool(t *testing.T) {
 	}
 	// Several requests in one message.
 	moved := must(on.guard.ReencryptAsync(on.ctx, pool, "dek", "go-async-data", kept, nil))
-	if moved == nil || moved.UniqueIdentifier != on.key("go-async-data") {
+	if moved == nil || moved.ID() != on.key("go-async-data") {
 		t.Fatalf("moved %+v", moved)
 	}
 	on.reads(moved)
@@ -169,7 +169,7 @@ func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view 
 	defer cancel()
 	during = kmipkit.OperationCreate
 	given, over = with(ctx)
-	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier == "" {
+	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier.IsZero() {
 		t.Fatal("a key without an identifier")
 	}
 	// Before the Re-key the error is that of the context.
@@ -215,7 +215,7 @@ func TestTheRequestsOfATaskHaveItsContext(t *testing.T) {
 	}
 	// It is Active, for the rotation to have all its steps.
 	made := must(on.guard.CreateKey(on.ctx, on.client, "dek", "go-traced"))
-	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}))
+	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
 	told = map[any]int{}
 	must(on.guard.RotateAsync(named("asynchronous"), pool, "dek", "go-traced", nil))
 	of("a pool", "asynchronous")

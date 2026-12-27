@@ -1090,9 +1090,9 @@ test('what a newer library says is not lost', () => {
     () => keyRequestOf(request),
     (error) => error instanceof AgilityError && error.status === AgilityStatus.INTERNAL,
   );
-  // An identifier is its text.
-  assert.equal(identifierOf('k2'), 'k2');
-  for (const none of [Id.reference('k1'), Id.placeholder(), Id.index(1), '', null]) {
+  // An identifier is as the server wrote it.
+  for (const id of ['k2', Id.reference('k1')]) assert.equal(identifierOf(id), id);
+  for (const none of [Id.reference(''), Id.placeholder(), Id.index(1), '', null]) {
     assert.throws(() => identifierOf(none), /no identifier/);
   }
 });

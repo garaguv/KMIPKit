@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { after } from 'node:test';
 import { promisify } from 'node:util';
 
-import type { Batch, BatchResults, Options, Request, Response } from 'kmipkit';
+import type { Batch, BatchResults, Identifier, Options, Request, Response } from 'kmipkit';
 import {
   Attributes,
   Client,
@@ -116,7 +116,7 @@ export async function make(
   client: Client,
   recipe: string,
   name: string,
-): Promise<string> {
+): Promise<Identifier> {
   const { uniqueIdentifier, publicKey } = await guard.createKey(client, recipe, name);
   await client.activate(uniqueIdentifier);
   if (publicKey !== null) await client.activate(publicKey);

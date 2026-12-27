@@ -15,6 +15,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Changed
+
+- `==` and `!=` of two `Id` compare what they are, as `Equals`: they compared whether they
+  were the same object.
+
 ### Fixed
 
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a

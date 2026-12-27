@@ -11,6 +11,23 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are an `Id` of `kmipkit`, and not a `String`:
+  those of `Created`, `Rotated`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.key` and `keyAsync` return. Before, a server of KMIP 3.0 that names its keys with a
+  *Reference* made `createKey` fail with the key made, and the other results did not say
+  that it was one. Write `Id key = guard.key(client, name)`, and `key.text()` where a text
+  is needed. The requests, `Certificates.renew` and `RenewOptions.publicKey` take the `Id`.
+- Breaking: `InventoryKey` and `InventoryCertificate` have only their constructor with every
+  field: those with fewer, of older versions, are gone.
+- `Encrypted.of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
+  in `reference()`: it refused it.
+
+### Added
+
+- `Certificates.renew(client, id)` takes an `Id`, as `list` gives it.
+
 ### Added
 
 - `Inventory.cbom(certificates)` writes the CBOM with the certificates that

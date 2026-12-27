@@ -40,7 +40,7 @@ import {
 async function make(client: Client, guard: Guard): Promise<string> {
   const { uniqueIdentifier } = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
   await retire(client, uniqueIdentifier);
-  return uniqueIdentifier;
+  return String(uniqueIdentifier);
 }
 
 function told(change: Change): void {

@@ -258,8 +258,8 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
-    /// Whether *Locate* writes its identifiers as references, as KMIP 3.0
-    /// lets it, and *Get Attributes* wants them back so. False by default.
+    /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
+    /// wants it back so. False by default.
     pub refers: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
@@ -638,6 +638,22 @@ impl FakeServer {
     }
 
     fn result(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if !self.refers {
+            return self.answer_to(item, version);
+        }
+        let mut item = item.clone();
+        let asked: Result<Vec<_>, _> = item.payload.into_iter().map(dereferred).collect();
+        item.payload = match asked {
+            Ok(asked) => asked,
+            Err(why) => return failure(item.operation.known(), why),
+        };
+        let mut result = self.answer_to(&item, version);
+        let payload = result.payload.take();
+        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result
+    }
+
+    fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
@@ -694,15 +710,7 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) if self.refers => {
-                let asked = fields.iter().cloned().map(dereferred).collect();
-                let asked: Result<Vec<_>, _> = asked;
-                asked.and_then(|fields| self.get_attributes(&fields, version))
-            }
             Some(Operation::GetAttributes) => self.get_attributes(fields, version),
-            Some(Operation::Locate) if self.refers => self
-                .locate(fields, version)
-                .map(|found| found.into_iter().map(referred).collect()),
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -1831,21 +1839,31 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
 /// `field` with its identifier as a reference, and the other way round, which
 /// refuses what is not one: what [`FakeServer::refers`] says.
 fn referred(field: Ttlv) -> Ttlv {
-    match &field.value {
-        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
-        _ => field,
-    }
+    let value = match &field.value {
+        Value::Identifier(id) => Value::Reference(id.clone()),
+        // Of a Link too.
+        Value::Structure(fields) => {
+            Value::Structure(fields.iter().cloned().map(referred).collect())
+        }
+        _ => return field,
+    };
+    Ttlv::new(field.tag, value)
 }
 
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
-    match &field.value {
-        Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
-        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
-            ResultReason::ItemNotFound,
-            "it was given as a reference".into(),
-        )),
-        _ => Ok(field),
-    }
+    let value = match &field.value {
+        Value::Reference(id) => Value::Identifier(id.clone()),
+        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => {
+            let why = "it was given as a reference".into();
+            return Err((ResultReason::ItemNotFound, why));
+        }
+        Value::Structure(fields) => {
+            let fields: Result<_, _> = fields.iter().cloned().map(dereferred).collect();
+            Value::Structure(fields?)
+        }
+        _ => return Ok(field),
+    };
+    Ok(Ttlv::new(field.tag, value))
 }
 
 /// Whether `reference` names `attribute`: a standard reference (or one with

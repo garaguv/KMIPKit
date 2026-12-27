@@ -80,7 +80,7 @@ void the_cbom_has_them_and_needs_no_policy() {
     const auto found = certificates(client, 0s);
     const std::string cbom = keys.cbom(found);
     KMIP_CHECK(has(cbom, "CN=web.example.com, O=Example"));
-    KMIP_CHECK(has(cbom, "\"subjectPublicKeyRef\": \"key:" + web.public_key.value() + "\""));
+    KMIP_CHECK(has(cbom, "\"subjectPublicKeyRef\": \"key:" + web.public_key.value().text + "\""));
     const CertificateInventory made{found.certificates, true};
     KMIP_CHECK(made == found);
     // Those there are now, and not those that were read.
@@ -90,13 +90,13 @@ void the_cbom_has_them_and_needs_no_policy() {
 
 void the_same_key_and_a_new_one() {
     auto client = connect();
-    const std::string old = named(client, "web").unique_identifier;
+    const Id old = named(client, "web").unique_identifier;
     const auto renewed = renew_certificate(client, old);
     KMIP_CHECK(renewed.problems.empty());
     KMIP_CHECK((renewed.created.names == std::vector<std::string>{"web"}));
     KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
     KMIP_CHECK(renewed.replaced.state == spec::State::Active);
-    const std::string id = renewed.created.unique_identifier;
+    const Id id = renewed.created.unique_identifier;
     KMIP_CHECK_EQ(renewed.replaced.replaced_by.value(), id);
     KMIP_CHECK_EQ(renew_certificate(client, old).created.unique_identifier, id);
 
@@ -111,7 +111,7 @@ void the_same_key_and_a_new_one() {
     const auto wrong = renew_certificate(client, id, other);
     KMIP_CHECK(wrong.problems.at(0).kind == RotationProblem::Kind::NotAsReplaced);
     KMIP_CHECK_EQ(to_string(wrong.problems.at(0).kind), "NOT_AS_REPLACED");
-    KMIP_CHECK_EQ(wrong.created.public_key.value(), key);
+    KMIP_CHECK_EQ(wrong.created.public_key.value(), Id::of(key));
     KMIP_CHECK((wrong.created.names ==
                 std::vector<std::string>{"web" + std::string(kRenewingSuffix)}));
     KMIP_CHECK((wrong.replaced.names == std::vector<std::string>{"web"}));
@@ -128,9 +128,9 @@ void the_same_key_and_a_new_one() {
 
 void what_cannot_be_renewed() {
     auto client = connect();
-    const std::string broken = named(client, "broken").unique_identifier;
+    const Id broken = named(client, "broken").unique_identifier;
     fails(Status::NotKnown, [&] { renew_certificate(client, broken); });
-    const std::string web = named(client, "web").unique_identifier;
+    const Id web = named(client, "web").unique_identifier;
     RenewOptions wrong{};
     wrong.certificate_request = std::vector<std::uint8_t>{1, 2, 3};
     fails(Status::Refused, [&] { renew_certificate(client, web, wrong); });
@@ -155,7 +155,7 @@ void an_error_after_the_re_certify_loses_nothing() {
         made = operation_of(message) == Operation::ReCertify;
         return Verdict::send();
     }));
-    const std::string old = named(client, "web").unique_identifier;
+    const Id old = named(client, "web").unique_identifier;
     const auto renewed = renew_certificate(client, old);
     KMIP_CHECK(std::any_of(
         renewed.problems.begin(), renewed.problems.end(),
@@ -174,7 +174,7 @@ void the_same_over_an_asynchronous_pool() {
     const auto found = certificates_async(pool, kMonth).get();
     KMIP_CHECK(found.complete);
     KMIP_CHECK_EQ(found.certificates.size(), 3u);
-    const std::string old = named(client, "web").unique_identifier;
+    const Id old = named(client, "web").unique_identifier;
     const Renewed renewed = renew_certificate_async(pool, old).get();
     KMIP_CHECK(renewed.problems.empty());
     KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
@@ -196,7 +196,7 @@ void a_stop_does_not_lose_the_new_certificate() {
             return Verdict::send();
         }),
         1);
-    const std::string old = named(client, "web").unique_identifier;
+    const Id old = named(client, "web").unique_identifier;
     const Renewed renewed = renew_certificate_async(pool, old, {}, stop.get_token()).get();
     KMIP_CHECK_EQ(renewed.problems.size(), 1u);
     KMIP_CHECK_EQ(

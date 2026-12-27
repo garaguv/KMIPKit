@@ -48,7 +48,7 @@ func TestTheListSaysWhichExpire(t *testing.T) {
 	web := named(t, client, "web")
 	if web.Expiring == nil || !*web.Expiring || web.Subject != "CN=web.example.com, O=Example" ||
 		web.Issuer != "CN=Fake authority" || web.SerialNumber != "1234" || !active(web.State) ||
-		web.PublicKey == "" || web.ReplacedBy != "" || web.Failure != "" {
+		web.PublicKey.IsZero() || !web.ReplacedBy.IsZero() || web.Failure != "" {
 		t.Errorf("web: %+v", web)
 	}
 	left := time.Until(*web.NotAfter)
@@ -97,7 +97,7 @@ func TestTheCBOMHasThemAndNeedsNoPolicy(t *testing.T) {
 		t.Errorf("%s", alone)
 	}
 	cbom := must(keys.CBOMWith(must(agility.Certificates(ctx, client, 0, nil))))
-	for _, expected := range []string{"CN=web.example.com, O=Example", `"subjectPublicKeyRef": "key:` + web.PublicKey + `"`} {
+	for _, expected := range []string{"CN=web.example.com, O=Example", `"subjectPublicKeyRef": "key:` + web.PublicKey.Text + `"`} {
 		if !strings.Contains(cbom, expected) {
 			t.Errorf("no %s in %s", expected, cbom)
 		}
@@ -140,7 +140,7 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 	check(t, client.Send(ctx, &kmipkit.CreateKeyPairRequest{CommonAttributes: kmipkit.NewAttributes().Add(
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, uint32(kmipkit.CryptographicAlgorithmEC)),
 		kmipkit.Integer(kmipkit.TagCryptographicLength, 256))}, &pair))
-	key, hour := pair.PublicKeyUniqueIdentifier.String(), time.Hour
+	key, hour := pair.PublicKeyUniqueIdentifier, time.Hour
 	// Without the O of the old one: it does not take the name.
 	wrong := must(agility.RenewCertificate(ctx, client, id, &agility.RenewOptions{
 		PublicKey: key, Offset: &hour,
@@ -154,7 +154,7 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 
 	// Out of use, it replaces nothing: the old one warns again.
 	must(client.Revoke(ctx, &kmipkit.RevokeRequest{
-		UniqueIdentifier: kmipkit.TextID(id),
+		UniqueIdentifier: id,
 		RevocationReason: kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item(),
 	}))
 	for _, one := range must(agility.Certificates(ctx, client, month, nil)).Certificates {
@@ -180,7 +180,7 @@ func TestWhatCannotBeRenewed(t *testing.T) {
 		t.Errorf("a negative offset: %v", err)
 	}
 	var core *kmipkit.Error
-	if _, err := agility.RenewCertificate(ctx, client, "no such one", nil); !errors.As(err, &core) {
+	if _, err := agility.RenewCertificate(ctx, client, kmipkit.TextID("no such one"), nil); !errors.As(err, &core) {
 		t.Errorf("no such one: %v", err)
 	}
 }

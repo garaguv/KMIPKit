@@ -57,7 +57,10 @@ public sealed unsafe record Encrypted(
     public Id Id => Reference ? Id.Reference(UniqueIdentifier) : Id.Of(UniqueIdentifier);
 
     /// <summary>What <i>Encrypt</i> answered, with what an answer does not have.</summary>
-    /// <param name="answer">The answer, which has to name the key.</param>
+    /// <param name="answer">
+    /// The answer, which has to name the key with the identifier the server assigned, or a <i>Reference</i> of KMIP 3.0 to it: a
+    /// <i>Name</i> will lead to another key, and is refused.
+    /// </param>
     /// <param name="additionalData">
     /// The <i>Authenticated Encryption Additional Data</i> of the request, or null.
     /// </param>
@@ -67,7 +70,7 @@ public sealed unsafe record Encrypted(
     {
         ArgumentNullException.ThrowIfNull(answer);
         return new Encrypted(
-            Guard.Assigned(answer.UniqueIdentifier) ?? throw new ArgumentException("it does not name the key", nameof(answer)),
+            Guard.Named(answer.UniqueIdentifier) ?? throw new ArgumentException("it does not name the key", nameof(answer)),
             answer.Data ?? throw new ArgumentException("it has no data", nameof(answer)),
             answer.IvCounterNonce,
             answer.AuthenticatedEncryptionTag,

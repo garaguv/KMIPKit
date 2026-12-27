@@ -252,10 +252,9 @@ def flag(value: object, what: str) -> bool:
     return value
 
 
-def identifier_text(identifier: str | Id | None) -> str | None:
-    """The identifier a server gave an object, or None: a reference, a name, a
-    placeholder or an index is not one, nor is an empty text."""
-    return identifier if isinstance(identifier, str) and identifier else None
+def bare(identifier: str | Id | None) -> str | None:
+    """The text of `identifier`, whichever its kind."""
+    return identifier.text if isinstance(identifier, Id) else identifier
 
 
 def named(identifier: str | Id | None, what: str) -> tuple[bytes | None, int]:

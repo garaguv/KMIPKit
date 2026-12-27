@@ -87,7 +87,7 @@ replace github.com/garaguv/KMIPKit/bindings/go-agility => ../KMIPKit/bindings/go
 | `Mode` | `ModeOff`, `ModeWarn` (only report), `ModeEnforce`. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it. |
 | `Finding`, `FindingKind` | What a rule did or found: the policy, the rule, its kind (`FindingRefused`, `FindingWarned`, `FindingFilled`, `FindingUnavailable`, `FindingNotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; 0 or another number is a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. |
+| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. Each identifier that these results have (also those below) is a `kmipkit.ID`: a `TextID`, or a `ReferenceID` if a server of KMIP 3.0 names its keys with a *Reference*; the zero `ID` if there is none. A request takes it as it is; `Text` is its text. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.3.0 on). |
 | `Certificates`, `RenewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.2.0 on). |
 | `Source` (`SourceFolder`, `SourceKMIP`, `SourceCentral`), `Connection`, `NewStore`, `Store`, `StoreOptions`, `Unavailable` (`KeepLast`, `RefuseAll`), `Change`, `ChangeKind` (`ChangeApplied`, `ChangeInvalid`, `ChangeUnavailable`, `ChangeAvailable`, `ChangeDeprecated`, `ChangeWithdrawn`, `ChangeKept`), `Stored` | Policies kept outside the program, kept up to date. |
@@ -162,7 +162,7 @@ func example(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) 
 		return nil
 	}
 	if err == nil {
-		common.Retire(ctx, client, made.UniqueIdentifier.Text)
+		common.Retire(ctx, client, made.UniqueIdentifier)
 		return fmt.Errorf("the policy did not refuse a DES key")
 	}
 	return err
@@ -238,7 +238,7 @@ if err != nil {
 	return err
 }
 *mine = append(*mine, first.UniqueIdentifier)
-activate := &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(first.UniqueIdentifier)}
+activate := &kmipkit.ActivateRequest{UniqueIdentifier: first.UniqueIdentifier}
 if _, err := client.Activate(ctx, activate); err != nil {
 	return err
 }
@@ -250,7 +250,7 @@ if err != nil {
 	return err
 }
 order := []byte("order 1: 3 pens")
-encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(key), order, gcmRandomIV))
+encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, order, gcmRandomIV))
 if err != nil {
 	return err
 }
@@ -285,7 +285,7 @@ if err != nil {
 fmt.Println("the name leads to the new key:", now == rotated.Created.UniqueIdentifier)
 
 // With the identifier kept, what the old key encrypted is still read.
-read, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(key), encrypted.Data, gcm,
+read, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, encrypted.Data, gcm,
 	kmipkit.WithIV(encrypted.IVCounterNonce), kmipkit.WithTag(encrypted.AuthenticatedEncryptionTag)))
 if err != nil {
 	return err
@@ -373,10 +373,10 @@ is the one that failed. `policy.CheckAsync`, whose one request makes
 nothing, does not wait for it.
 
 ```go
-func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (string, error) {
+func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (kmipkit.ID, error) {
 	rotated, err := guard.RotateAsync(ctx, pool, "orders-dek", "orders", nil)
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	return rotated.Created.UniqueIdentifier, nil
 }
@@ -391,8 +391,8 @@ policy nor a guard: a client is enough.
 | Item | What it is |
 |---|---|
 | `agility.Certificates(ctx, client, within, options)` | The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
-| `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name. |
-| `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. `CertificateReference` and `PublicKeyReference`: that the certificate, and the public key, are a *Reference* of KMIP 3.0 (from 1.3.0 on). |
+| `agility.RenewCertificate(ctx, client, id, options)` | Has the server issue it again: a `*Renewed`. `id` is a `kmipkit.ID`, as `Certificates` gives it: a `TextID` or a `ReferenceID`. `options` may be nil. A new certificate made by a *Certify* is named with `agility.RenewingSuffix` until it takes the name. |
+| `RenewOptions` | `Offset`; `PublicKey`, that of a new pair of the server, a `kmipkit.ID` too; `CertificateRequest`, a PKCS#10 one, DER or PEM; and the `Attributes` of the request. |
 | `CertificateInventory`, `InventoryCertificate` | The `Certificates`, and whether they are `Complete`. Of each: `UniqueIdentifier`, `Names`, `State`, `Subject`, `AlternativeNames`, `Issuer`, `SerialNumber`, `NotBefore`, `NotAfter`, `PublicKey`, `ReplacedBy`, `Expiring` (nil if it is not known) and `Failure`; from 1.3.0 on, `SignatureAlgorithm` (its name in OpenSSL), `KeyAlgorithm` (that of its public key, its name in KMIP) and `KeyLength` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `ProblemNotAsReplaced` is only of a renewal. |
 
@@ -492,7 +492,7 @@ What each does, and what to be careful with, in every language:
 | `guard.Reencrypt(ctx, client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `*Encrypted`, or nil without an error if that key had encrypted it already. |
 | `guard.SignDual(ctx, client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). A nil `data` is signed as no bytes, so look first at the error of what gave it; nil `Data` in an `Encrypted` is an error. |
 | `guard.VerifyDual(ctx, client, data, signatures, options)` | No error if the two are what was asked for, and only then, with what each is: two `SignatureCheck`. With an error, both it returns are `SignatureUnknown`. |
-| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IVCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `*Item`). `EncryptedOf(answer)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IVCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `*Item`). `EncryptedOf(answer)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference*. Store all of it, and the old one until then. |
 | `SignWith` | A `Recipe`, a `Name`, and `CryptographicParameters` if needed. |
 | `KeySignature` | `PublicKey`, `Signature` and `CryptographicParameters`. From 1.3.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `Reference` says so, and `ID()` is the key as a request takes it. An `Encrypted` has the same two. |
 | `SignatureCheck`, `SignatureState` | The `State` (`SignatureValid`, `SignatureInvalid`, `SignatureDenied`, `SignatureUnknown`) and, of the last two, `Why`. The zero value, and what a later library says and this module does not know, is `SignatureUnknown`. |
@@ -511,7 +511,7 @@ They fail as a rotation does, and with four more kinds of `*agility.Error`:
 
 | `Kind` | What it is |
 |---|---|
-| `StatusUnfinished` | Of a migration: there are keys of an earlier one it does not go on with. The field `Unfinished` has them: the key `Named`, or ""; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do. |
+| `StatusUnfinished` | Of a migration: there are keys of an earlier one it does not go on with. The field `Unfinished` has them: the key `Named`, or the zero `ID`; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do. |
 | `StatusPlaintextNeeded` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `StatusWrongData` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `StatusNotVerified` | The signatures are not what was asked for. The field `Checks` is what each is; nil if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. |
@@ -572,7 +572,7 @@ if err != nil {
 }
 if moved != nil {
 	// Here a program stores all of moved, and only then drops kept.
-	decrypt := kmipkit.NewDecryptRequest(kmipkit.TextID(moved.UniqueIdentifier), moved.Data,
+	decrypt := kmipkit.NewDecryptRequest(moved.ID(), moved.Data,
 		kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(moved.IVCounterNonce), kmipkit.WithTag(moved.AuthenticatedEncryptionTag))
 	decrypt.AuthenticatedEncryptionAdditionalData = moved.AuthenticatedEncryptionAdditionalData
@@ -765,8 +765,8 @@ Reading the mark:
 // mark is the mark of a key, as the server keeps it; "" if it has none. A
 // key may have several Application Specific Information, each of a
 // namespace: the guard's is one.
-func mark(ctx context.Context, client *kmipkit.Client, key string) (string, error) {
-	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(key),
+func mark(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) (string, error) {
+	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(key,
 		kmipkit.WithAttributeReference(kmipkit.TagApplicationSpecificInformation)))
 	if err != nil {
 		return "", err
@@ -794,7 +794,7 @@ located, err := client.Locate(ctx, kmipkit.NewLocateRequest(kmipkit.WithAttribut
 if err != nil {
 	return err
 }
-among := slices.Contains(located.UniqueIdentifiers, kmipkit.TextID(key))
+among := slices.Contains(located.UniqueIdentifiers, key)
 fmt.Printf("a Locate by it finds %d key(s), %s among them: %t\n", len(located.UniqueIdentifiers), key, among)
 ```
 
@@ -1072,21 +1072,21 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- go-example: bindings/go-agility/examples/policy_from_kmip/main.go#publish -->
 ```go
 // publish keeps the text on the server as an Opaque Object with that name.
-func publish(ctx context.Context, admin *kmipkit.Client, name, text string) (string, error) {
+func publish(ctx context.Context, admin *kmipkit.Client, name, text string) (kmipkit.ID, error) {
 	policy := kmipkit.Structure(kmipkit.TagOpaqueObject,
 		kmipkit.Enumeration(kmipkit.TagOpaqueDataType, policyDataType),
 		kmipkit.Bytes(kmipkit.TagOpaqueDataValue, []byte(text)))
 	kept, err := admin.Register(ctx, kmipkit.NewRegisterRequest(policy, kmipkit.WithName(name)))
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	return kept.UniqueIdentifier.Text, nil
+	return kept.UniqueIdentifier, nil
 }
 
 // retirePolicy removes the object, once its Get Attributes says it has that
 // name: never an object of someone else's.
-func retirePolicy(ctx context.Context, admin *kmipkit.Client, id, name string) error {
-	answer, err := admin.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(id),
+func retirePolicy(ctx context.Context, admin *kmipkit.Client, id kmipkit.ID, name string) error {
+	answer, err := admin.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id,
 		kmipkit.WithAttributeReference(kmipkit.TagName)))
 	if err != nil {
 		return err
@@ -1110,7 +1110,7 @@ names are unique on a server:
 // refuses, with RefuseAll) until the next.
 second := strings.Replace(first, "[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]", 1)
 old := kept
-kept = ""
+kept = kmipkit.ID{}
 if err := retirePolicy(ctx, admin, old, name); err != nil {
 	return err
 }
@@ -1127,7 +1127,7 @@ for _, change := range changes {
 var made kmipkit.CreateResponse
 err = client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmChaCha20, 256), &made)
 if err == nil {
-	common.Retire(ctx, client, made.UniqueIdentifier.Text)
+	common.Retire(ctx, client, made.UniqueIdentifier)
 	return fmt.Errorf("the new version did not refuse ChaCha20")
 }
 refused := common.Refused(err)
@@ -1209,7 +1209,7 @@ fmt.Println("the store says:", changes[0].Message)
 var made kmipkit.CreateResponse
 err = client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmAES, 128), &made)
 if err == nil {
-	common.Retire(ctx, client, made.UniqueIdentifier.Text)
+	common.Retire(ctx, client, made.UniqueIdentifier)
 	return fmt.Errorf("an unsigned change was put in force")
 }
 if common.Refused(err) == "" {

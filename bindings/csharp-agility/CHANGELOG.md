@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are an `Id` of `KmipKit`, and not a `string`:
+  those of `Created`, `Rotated`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with a
+  *Reference* made `CreateKey` fail with the key made, and the other results did not say
+  that it was one. Write `Id key = guard.Key(client, name)`, and `key.Text` where a text is
+  needed. The requests, `Certificates.Renew` and `RenewOptions.PublicKeyId` take the `Id`.
+- `Encrypted.Of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `Reference`: it refused it.
+
 ### Added
 
 - `Inventory.Cbom(certificates)` writes the CBOM with the certificates that

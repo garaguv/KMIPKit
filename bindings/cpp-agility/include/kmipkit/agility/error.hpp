@@ -9,6 +9,8 @@
 #include <string_view>
 #include <vector>
 
+#include <kmipkit/types.hpp>
+
 namespace kmipkit::agility {
 
 /// What went wrong in a call of kmipkit-agility: the numbers of `kmipkit_agility.h`. One that
@@ -62,11 +64,11 @@ enum class Status : std::uint32_t {
 /// The keys of a migration `Guard::migrate` does not go on with (`Status::Unfinished`).
 struct Unfinished {
     /// The *Active* key with the name; none if none has it.
-    std::optional<std::string> named{};
+    std::optional<Id> named{};
     /// Those that **have the data, and are not to be destroyed**; empty if they are not known.
-    std::vector<std::string> replaced{};
+    std::vector<Id> replaced{};
     /// The new ones, which wait for the name.
-    std::vector<std::string> waiting{};
+    std::vector<Id> waiting{};
 
     bool operator==(const Unfinished&) const = default;
 };

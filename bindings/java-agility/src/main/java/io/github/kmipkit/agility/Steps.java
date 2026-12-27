@@ -83,7 +83,7 @@ final class Steps {
      * @param checks what each signature is
      * @param jsonText the JSON as the library wrote it, or null
      */
-    record Done(String key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
+    record Done(Id key, Map<?, ?> json, Encrypted encrypted, List<KeySignature> signatures,
             List<SignatureCheck> checks, String jsonText) {}
 
     /**
@@ -588,7 +588,7 @@ final class Steps {
                 Native.text(step.get(ADDRESS, at("check_whys", index)))));
         }
         MemorySegment encrypted = step.get(ADDRESS, Native.offset(Native.STEP, "encrypted"));
-        return new Done(text(step, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
+        return new Done(Native.id(step), json == null ? null : (Map<?, ?>) Json.read(json),
             encrypted.equals(MemorySegment.NULL) ? null
                 : encrypted(Native.at(encrypted, Native.ENCRYPTED.byteSize())),
             signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json);
@@ -642,8 +642,7 @@ final class Steps {
      */
     static Request<?> request(MemorySegment step) {
         int operation = step.get(JAVA_INT, Native.offset(Native.STEP, "operation"));
-        String named = text(step, "unique_identifier");
-        Id key = named == null ? null : Native.isReference(step) ? Id.reference(named) : Id.of(named);
+        Id key = Native.id(step);
         Integer offset = step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "has_offset"))
             ? step.get(JAVA_INT, Native.offset(Native.STEP, "offset")) : null;
         List<Item> items = items(step, "items");

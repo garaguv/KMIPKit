@@ -50,8 +50,8 @@ from kmipkit.operations import (
 )
 
 from . import _ffi
-from ._ffi import lib, needs_130
-from ._owned import Owned, c_text, known, made, owned_text, read_item, whole
+from ._ffi import identifier, kind_of, lib, needs_130
+from ._owned import Owned, bare, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
 
@@ -111,10 +111,11 @@ def now(task: Coroutine[Any, Any, _T]) -> _T:
 class Created:
     """The key `Guard.create_key` or `Guard.rotate` made: its *Unique
     Identifier* (of a pair, the private key's), and of a pair, the public
-    key's."""
+    key's. Each is as the server wrote it: an `Id.reference` if as a
+    *Reference* of KMIP 3.0."""
 
-    unique_identifier: str
-    public_key: str | None = None
+    unique_identifier: str | Id
+    public_key: str | Id | None = None
 
 
 class RotationProblemKind(Enum):
@@ -259,7 +260,7 @@ class InventoryKey:
     are None. There `error` also says which attribute the server gave and
     cannot be read."""
 
-    unique_identifier: str
+    unique_identifier: str | Id
     object_type: ObjectType | int
     names: list[str]
     state: State | int | None
@@ -362,7 +363,7 @@ _MAKE = (ROTATE, ROTATE_IF_DUE, MIGRATE)
 class Done:
     """What a task gave: each field, of the tasks that have it."""
 
-    key: str | None
+    key: str | Id | None
     answer: Any
     encrypted: Encrypted | None
     signatures: tuple[KeySignature, KeySignature] | None
@@ -533,7 +534,7 @@ def _done(step: _ffi.Step) -> Done:
     text = _text(step.json)
     one, other = step.signatures
     return Done(
-        _text(step.unique_identifier),
+        _named(step),
         None if text is None else json.loads(text),
         encrypted_of(step.encrypted),
         (signature_of(one), signature_of(other)) if one and other else None,
@@ -629,6 +630,14 @@ def _tell(
     lib().kmip_agility_steps_answer(steps, payload, len(payload or b""), told, lost)
 
 
+def _named(step: _ffi.Step) -> str | Id | None:
+    """The identifier of a step."""
+    text = _text(step.unique_identifier)
+    if text is None:
+        return None
+    return identifier(text, kind_of("kmip_agility_step_identifier_kind", byref(step)))
+
+
 def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
     """The next request, or the end; `failure` itself, that of the last
     request, if the task ends with it."""
@@ -645,15 +654,7 @@ def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
 def _request(step: _ffi.Step) -> Request[Any]:
     """The request of `step`, typed. A field this package does not know is an
     error: without it the request would ask for something else."""
-    operation, named = step.operation, _text(step.unique_identifier)
-    key: str | Id | None = named
-    # An older library does not say it. 1 is KMIP_ID_REFERENCE.
-    if (
-        named is not None
-        and hasattr(lib(), "kmip_agility_step_identifier_kind")
-        and lib().kmip_agility_step_identifier_kind(byref(step)) == 1
-    ):
-        key = Id.reference(named)
+    operation, key = step.operation, _named(step)
     offset = step.offset if step.has_offset else None
     items = list(read_item(step.items, step.items_len))
     fields = {field.tag: field for field in read_item(step.fields, step.fields_len)}
@@ -776,7 +777,15 @@ def state_of(number: int | None) -> State | int | None:
 
 
 def _key(value: dict[str, Any]) -> Created:
-    return Created(value["unique_identifier"], value["public_key"])
+    return Created(
+        identifier(value["unique_identifier"], value.get("unique_identifier_kind")),
+        identifier_in(value, "public_key"),
+    )
+
+
+def identifier_in(value: dict[str, Any], name: str) -> str | Id | None:
+    """The identifier `name` of the library's JSON, of the kind next to it."""
+    return None if value[name] is None else identifier(value[name], value.get(name + "_kind"))
 
 
 def rotated_of(value: dict[str, Any]) -> Rotated:
@@ -808,7 +817,8 @@ def inventory_of(value: dict[str, Any]) -> Inventory:
 
 
 def _key_json(key: InventoryKey) -> dict[str, Any]:
-    said = {**vars(key)}
+    # No export says the kind of the identifier.
+    said = {**vars(key), "unique_identifier": bare(key.unique_identifier)}
     if key.made_under is MadeUnder.NOT_ASKED:
         for name in ("made_under", "policies", "recipe", "today", "due"):
             del said[name]
@@ -823,7 +833,7 @@ def _inventory_key(key: dict[str, Any]) -> InventoryKey:
     # Without policies, what is said of them is not there.
     today, algorithm = key.get("today", {"rules": "not asked"}), key["algorithm"]
     return InventoryKey(
-        key["unique_identifier"],
+        identifier(key["unique_identifier"], key.get("unique_identifier_kind")),
         known(ObjectType, key["object_type"]),
         key["names"],
         state_of(key["state"]),

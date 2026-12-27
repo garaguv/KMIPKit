@@ -59,7 +59,7 @@ await inFolder('central', async (folder) => {
     console.log(`the central server listens on ${central.address}`);
     // [/server]
     const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-    console.log(`made ${key.uniqueIdentifier} as the recipe says`);
+    console.log(`made ${String(key.uniqueIdentifier)} as the recipe says`);
     await retire(client, key.uniqueIdentifier);
 
     // [push]

@@ -92,9 +92,9 @@ std::uint64_t serial(const Guard& guard) {
 }
 
 /// Whether the object `id` has the mark of the policies.
-bool marked(Client& client, const std::string& id) {
+bool marked(Client& client, const Id& id) {
     GetAttributesRequest get{};
-    get.unique_identifier = Id::of(id);
+    get.unique_identifier = id;
     get.attribute_references = {
         Item::enumeration(Tag::AttributeReference, Tag::ApplicationSpecificInformation)};
     // The fake server writes one attribute against KMIP: kept apart.
@@ -229,7 +229,7 @@ void the_guard() {
     KMIP_CHECK(guard.tag() == PolicyTag::ApplicationSpecificInformation);
 
     // Allowed, and marked.
-    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier));
     // Refused by the rule: nothing is sent, and the error says which.
     const auto refused = kmipkit::test::error_of<RefusedError>(
         [&] { (void)client.send(aes(128)); }, ErrorKind::Refused);
@@ -271,7 +271,7 @@ void the_guard() {
 
     // The mark elsewhere, or nowhere.
     guard.set_tag(PolicyTag::Off);
-    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier));
     KMIP_CHECK(guard.tag() == PolicyTag::Off);
 }
 
@@ -787,12 +787,14 @@ void a_key_without_an_identifier_is_an_error() {
     }
     EncryptResponse answer{};
     answer.data.emplace();
-    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference("k"), Id::at_index(1)}) {
+    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference(""), Id::at_index(1)}) {
         answer.unique_identifier = id;
         fails(Status::InvalidArgument, [&] { (void)Encrypted::of(answer); });
     }
-    answer.unique_identifier = Id::of("k");
-    KMIP_CHECK_EQ(Encrypted::of(answer).unique_identifier, "k");
+    for (const Id& id : {Id::of("k"), Id::reference("k")}) {
+        answer.unique_identifier = id;
+        KMIP_CHECK(Encrypted::of(answer).id() == id);
+    }
 }
 
 void what_a_newer_library_says_is_not_lost() {

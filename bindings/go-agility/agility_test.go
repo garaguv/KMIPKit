@@ -258,10 +258,10 @@ func TestSignatures(t *testing.T) {
 }
 
 // marked is whether the object id has the mark of the policies.
-func marked(t *testing.T, client *kmipkit.Client, id string) bool {
+func marked(t *testing.T, client *kmipkit.Client, id kmipkit.ID) bool {
 	t.Helper()
 	payload := must(client.SendRaw(context.Background(), &kmipkit.GetAttributesRequest{
-		UniqueIdentifier: kmipkit.TextID(id),
+		UniqueIdentifier: id,
 		AttributeReferences: []*kmipkit.Item{
 			kmipkit.Enumeration(kmipkit.TagAttributeReference, uint32(kmipkit.TagApplicationSpecificInformation)),
 		},
@@ -311,7 +311,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &created); err != nil {
 		t.Fatal(err)
 	}
-	if !marked(t, client, created.UniqueIdentifier.Text) {
+	if !marked(t, client, created.UniqueIdentifier) {
 		t.Fatal("not marked")
 	}
 
@@ -351,7 +351,7 @@ func TestTheGuard(t *testing.T) {
 
 	// A key by recipe, with the recipe in its mark.
 	key := must(guard.CreateKey(ctx, client, "payments-dek", "orders"))
-	if key.PublicKey != "" || !marked(t, client, key.UniqueIdentifier) {
+	if !key.PublicKey.IsZero() || !marked(t, client, key.UniqueIdentifier) {
 		t.Fatalf("key %+v", key)
 	}
 
@@ -384,7 +384,7 @@ func TestTheGuard(t *testing.T) {
 	if err := client.Send(ctx, aes(256), &unmarked); err != nil {
 		t.Fatal(err)
 	}
-	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier.Text) {
+	if guard.Tag() != agility.TagOff || marked(t, client, unmarked.UniqueIdentifier) {
 		t.Fatal("marked with the mark off")
 	}
 }

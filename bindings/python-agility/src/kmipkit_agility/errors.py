@@ -8,7 +8,9 @@ from dataclasses import dataclass
 from enum import Enum
 from itertools import count
 
-from ._ffi import lib
+from kmipkit import Id
+
+from ._ffi import identifier, kind_of, lib
 
 #: A server profile that does not exist, or a setting that cannot be used.
 CONFIGURATION = 1
@@ -66,11 +68,12 @@ class Unfinished:
     """The keys of a migration `Guard.migrate` does not go on with: the one
     `named`, *Active* (None if no key has the name); those `replaced`, which
     **have the data and are not to be destroyed** (empty if they are not
-    known); and the new ones, `waiting` for the name."""
+    known); and the new ones, `waiting` for the name. Each is as the server
+    wrote it: an `Id.reference` if as a *Reference* of KMIP 3.0."""
 
-    named: str | None
-    replaced: list[str]
-    waiting: list[str]
+    named: str | Id | None
+    replaced: list[str | Id]
+    waiting: list[str | Id]
 
 
 class SignatureState(Enum):
@@ -155,15 +158,21 @@ def check(call: Callable[[c_void_p], int]) -> None:
 
 
 def _unfinished(error: c_void_p) -> Unfinished:
-    def keys(function: Callable[[c_void_p, int], bytes | None]) -> list[str]:
-        found = (function(error, index) for index in count())
-        return [_text(key) for key in iter(lambda: next(found), None)]
+    def keys(function: str) -> list[str | Id]:
+        at: Callable[[c_void_p, int], bytes | None] = getattr(lib(), function)
+        found = (at(error, index) for index in count())
+        return [
+            identifier(_text(key), kind_of(function + "_kind", error, index))
+            for index, key in enumerate(iter(lambda: next(found), None))
+        ]
 
     named = lib().kmip_agility_error_named(error)
     return Unfinished(
-        None if named is None else _text(named),
-        keys(lib().kmip_agility_error_replaced),
-        keys(lib().kmip_agility_error_waiting),
+        None
+        if named is None
+        else identifier(_text(named), kind_of("kmip_agility_error_named_kind", error)),
+        keys("kmip_agility_error_replaced"),
+        keys("kmip_agility_error_waiting"),
     )
 
 

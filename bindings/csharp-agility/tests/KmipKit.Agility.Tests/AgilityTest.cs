@@ -273,7 +273,7 @@ public sealed class AgilityTest
     }
 
     /// <summary>Whether the object <paramref name="id"/> has the mark of the policies.</summary>
-    private static bool Marked(Client client, string id)
+    private static bool Marked(Client client, Id id)
     {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes? attributes = client.Send(
@@ -976,15 +976,15 @@ public sealed class AgilityTest
         inside.Wait(10_000);
     }
 
-    /// <summary>A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text.</summary>
+    /// <summary>A name, as KMIP 3.0 has, will lead to another key: data is not kept with it.</summary>
     [Fact]
-    public void ANameOrAReferenceIsNotAnIdentifier()
+    public void DataIsKeptWithAnIdentifierOrAReference()
     {
-        Assert.Equal("k", Guard.Assigned(Id.Of("k")));
-        foreach (Id? id in new[] { null, Id.Of(""), Id.Name("k"), Id.Reference("k"), Id.Placeholder(), Id.Index(0) })
+        static Encrypted Kept(Id? id) => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null));
+        Assert.All([Id.Of("k"), Id.Reference("k")], id => Assert.Equal(id, Kept(id).Id));
+        foreach (Id? id in new[] { null, Id.Of(""), Id.Reference(""), Id.Name("k"), Id.Placeholder(), Id.Index(0) })
         {
-            Assert.Null(Guard.Assigned(id));
-            Assert.Throws<ArgumentException>(() => Encrypted.Of(new EncryptResponse(id, new byte[1], null, null, null)));
+            Assert.Throws<ArgumentException>(() => Kept(id));
         }
     }
 

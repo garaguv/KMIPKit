@@ -86,12 +86,12 @@ func (on *connected) times(operation kmipkit.Operation) int {
 }
 
 // make makes an Active key, or pair, of recipe: its identifier.
-func (on *connected) make(recipe, name string) string {
+func (on *connected) make(recipe, name string) kmipkit.ID {
 	on.t.Helper()
 	made := must(on.guard.CreateKey(on.ctx, on.client, recipe, name))
-	for _, id := range []string{made.UniqueIdentifier, made.PublicKey} {
-		if id != "" {
-			request := &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(id)}
+	for _, id := range []kmipkit.ID{made.UniqueIdentifier, made.PublicKey} {
+		if !id.IsZero() {
+			request := &kmipkit.ActivateRequest{UniqueIdentifier: id}
 			check(on.t, on.client.Send(on.ctx, request, &kmipkit.ActivateResponse{}))
 		}
 	}
@@ -99,10 +99,10 @@ func (on *connected) make(recipe, name string) string {
 	return made.UniqueIdentifier
 }
 
-func (on *connected) date(id string, tag kmipkit.Tag, ago time.Duration) {
+func (on *connected) date(id kmipkit.ID, tag kmipkit.Tag, ago time.Duration) {
 	on.t.Helper()
 	request := &kmipkit.SetAttributeRequest{
-		UniqueIdentifier: kmipkit.TextID(id), NewAttribute: kmipkit.DateTime(tag, time.Now().Add(-ago)),
+		UniqueIdentifier: id, NewAttribute: kmipkit.DateTime(tag, time.Now().Add(-ago)),
 	}
 	check(on.t, on.client.Send(on.ctx, request, &kmipkit.SetAttributeResponse{}))
 }
@@ -128,9 +128,9 @@ func TestAKeyIsRotatedAndFoundByItsName(t *testing.T) {
 	on.sent = nil
 	rotated := must(on.guard.Rotate(on.ctx, on.client, "dek", "go-orders", nil))
 	id := rotated.Created.UniqueIdentifier
-	if id == "" || id == old || rotated.Replaced.UniqueIdentifier != old || len(rotated.Problems) != 0 ||
+	if id.IsZero() || id == old || rotated.Replaced.UniqueIdentifier != old || len(rotated.Problems) != 0 ||
 		!active(rotated.Created.State, rotated.Replaced.State) || rotated.Created.PublicState != nil ||
-		rotated.Created.PublicKey != "" || on.times(kmipkit.OperationReKey) != 1 {
+		!rotated.Created.PublicKey.IsZero() || on.times(kmipkit.OperationReKey) != 1 {
 		t.Fatalf("rotated %+v, sent %v", rotated, on.sent)
 	}
 	if now := must(on.guard.Key(on.ctx, on.client, "go-orders")); now != id {
@@ -151,7 +151,7 @@ func TestAKeyIsRotatedAndFoundByItsName(t *testing.T) {
 		t.Fatalf("with an offset: %+v", later)
 	}
 	if _, err := on.guard.Key(on.ctx, on.client, "go-orders"); kindOf(err) != agility.StatusNotFound ||
-		!strings.Contains(err.Error(), later.Created.UniqueIdentifier) {
+		!strings.Contains(err.Error(), later.Created.UniqueIdentifier.Text) {
 		t.Fatalf("it waits: %v", err)
 	}
 	for _, wrong := range []time.Duration{-1, time.Second << 32} {
@@ -161,7 +161,7 @@ func TestAKeyIsRotatedAndFoundByItsName(t *testing.T) {
 	}
 }
 
-func one(t *testing.T, inventory *agility.Inventory, id string) agility.InventoryKey {
+func one(t *testing.T, inventory *agility.Inventory, id kmipkit.ID) agility.InventoryKey {
 	t.Helper()
 	var found []agility.InventoryKey
 	for _, key := range inventory.Keys {
@@ -185,7 +185,7 @@ func TestAPairIsRotatedWholeAndMarkedAgain(t *testing.T) {
 	rotated := must(on.guard.Rotate(on.ctx, on.client, "signing", "go-signer", nil))
 	public := rotated.Created.PublicKey
 	if len(rotated.Problems) != 0 || on.times(kmipkit.OperationReKeyKeyPair) != 1 ||
-		on.times(kmipkit.OperationModifyAttribute) != 2 || public == "" || public == rotated.Replaced.PublicKey ||
+		on.times(kmipkit.OperationModifyAttribute) != 2 || public.IsZero() || public == rotated.Replaced.PublicKey ||
 		!active(rotated.Created.State, rotated.Created.PublicState, rotated.Replaced.State, rotated.Replaced.PublicState) {
 		t.Fatalf("rotated %+v, sent %v", rotated, on.sent)
 	}
@@ -260,7 +260,7 @@ func TestNoFailureAfterTheReKeyLosesTheNewKey(t *testing.T) {
 			}
 			continue
 		}
-		if rotated.Created.UniqueIdentifier == "" {
+		if rotated.Created.UniqueIdentifier.IsZero() {
 			t.Fatalf("rotated %+v", rotated)
 		}
 		if len(rotated.Problems) == 0 {
@@ -300,12 +300,12 @@ func TestWhatTheProgramEndsUnderWay(t *testing.T) {
 					return nil
 				}
 				rotated := must(on.guard.Rotate(ctx, on.client, "dek", name, nil))
-				if rotated.Created.UniqueIdentifier != "" && len(rotated.Problems) != 0 {
+				if !rotated.Created.UniqueIdentifier.IsZero() && len(rotated.Problems) != 0 {
 					return
 				}
 				// A mutex may let the requests that are left go before the
 				// Close that waits: then nothing was cut, and it is tried again.
-				if what != "the client is closed" || rotated.Created.UniqueIdentifier == "" || attempt == 10 {
+				if what != "the client is closed" || rotated.Created.UniqueIdentifier.IsZero() || attempt == 10 {
 					t.Fatalf("rotated %+v", rotated)
 				}
 			}
@@ -431,7 +431,7 @@ func TestTheInventory(t *testing.T) {
 	}
 	csv, cbom := must(whole.CSV()), must(whole.CBOM())
 	if !strings.HasPrefix(csv, "unique_identifier,object_type,names,") || !strings.Contains(csv, ",go-inventory,Active,AES,256,yes,") ||
-		!strings.Contains(cbom, `"specVersion": "1.6"`) || !strings.Contains(cbom, `"bom-ref": "key:`+mine+`"`) {
+		!strings.Contains(cbom, `"specVersion": "1.6"`) || !strings.Contains(cbom, `"bom-ref": "key:`+mine.Text+`"`) {
 		t.Fatalf("%s\n%s", csv, cbom)
 	}
 	// What is written is the Keys there are now, those a program left out or changed.

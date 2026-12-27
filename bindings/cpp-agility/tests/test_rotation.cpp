@@ -51,13 +51,13 @@ struct Orders : Connected {
     explicit Orders(std::uint16_t port = server().port)
         : Connected(port, Policy::from_yaml(kPolicy)) {}
 
-    void date(const std::string& id, Tag tag, std::chrono::hours ago) {
+    void date(const Id& id, Tag tag, std::chrono::hours ago) {
         client.set_attribute(id, Item::date_time(tag, std::chrono::system_clock::now() - ago))
             .send();
     }
 };
 
-const InventoryKey& one(const Inventory& inventory, const std::string& id) {
+const InventoryKey& one(const Inventory& inventory, const Id& id) {
     const auto found = std::find_if(
         inventory.keys.begin(), inventory.keys.end(),
         [&](const auto& key) { return key.unique_identifier == id; });
@@ -67,12 +67,12 @@ const InventoryKey& one(const Inventory& inventory, const std::string& id) {
 
 void a_key_is_rotated_and_found_by_its_name() {
     Orders on;
-    const std::string old = on.make("dek", "cpp-orders");
+    const Id old = on.make("dek", "cpp-orders");
     KMIP_CHECK_EQ(on.guard.key(on.client, "cpp-orders"), old);
     KMIP_CHECK(!on.guard.rotate_if_due(on.client, "dek", "cpp-orders"));
     on.sent.clear();
     const Rotated rotated = on.guard.rotate(on.client, "dek", "cpp-orders");
-    const std::string id = rotated.created.unique_identifier;
+    const Id id = rotated.created.unique_identifier;
     KMIP_CHECK(id != old);
     KMIP_CHECK_EQ(rotated.replaced.unique_identifier, old);
     KMIP_CHECK(rotated.state == spec::State::Active);
@@ -91,7 +91,7 @@ void a_key_is_rotated_and_found_by_its_name() {
     KMIP_CHECK(later.problems.empty());
     const auto waits =
         fails(Status::NotFound, [&] { (void)on.guard.key(on.client, "cpp-orders"); });
-    KMIP_CHECK(contains(waits.what(), later.created.unique_identifier));
+    KMIP_CHECK(contains(waits.what(), later.created.unique_identifier.text));
     for (const auto wrong : {std::chrono::seconds(-1), std::chrono::seconds(1LL << 32)}) {
         fails(Status::InvalidArgument,
               [&] { on.guard.rotate(on.client, "dek", "cpp-orders", wrong); });
@@ -111,7 +111,7 @@ void a_pair_is_rotated_whole_and_marked_again() {
                               rotated.replaced_public_state}) {
         KMIP_CHECK(state == spec::State::Active);
     }
-    const std::string public_key = rotated.created.public_key.value();
+    const Id public_key = rotated.created.public_key.value();
     KMIP_CHECK(rotated.replaced.public_key.value() != public_key);
     KMIP_CHECK_EQ(
         on.guard.key(on.client, "cpp-signer" + std::string(Guard::kPublicSuffix)), public_key);
@@ -134,7 +134,7 @@ void each_kind_of_error() {
     on.make("dek", "cpp-twice");
     on.make("dek", "cpp-twice");
     fails(Status::Several, key("cpp-twice"));
-    const std::string id = on.make("short", "cpp-errors");
+    const Id id = on.make("short", "cpp-errors");
     fails(Status::NotAsRecipe, rotate("dek", "cpp-errors"));
     fails(Status::Refused, rotate("nothing", "cpp-errors"));
     on.date(id, Tag::ProtectStopDate, 1h);
@@ -307,7 +307,7 @@ void a_serious_failure_is_not_taken_for_another() {
 
 void the_inventory() {
     Orders on;
-    const std::string mine = on.make("dek", "cpp-inventory");
+    const Id mine = on.make("dek", "cpp-inventory");
     const Inventory whole = on.guard.inventory(on.client);
     KMIP_CHECK(whole.complete);
     const InventoryKey key = one(whole, mine);
@@ -324,7 +324,7 @@ void the_inventory() {
     KMIP_CHECK(whole.csv().starts_with("unique_identifier,object_type,names,"));
     KMIP_CHECK(whole.csv().find(",cpp-inventory,Active,AES,256,yes,") != std::string::npos);
     KMIP_CHECK(whole.cbom().find("\"specVersion\": \"1.6\"") != std::string::npos);
-    KMIP_CHECK(whole.cbom().find("\"bom-ref\": \"key:" + mine + "\"") != std::string::npos);
+    KMIP_CHECK(whole.cbom().find("\"bom-ref\": \"key:" + mine.text + "\"") != std::string::npos);
     // What is written is the keys there are now: those of a server as it said them, and what a
     // program left out or changed.
     const auto exported = [&](std::uint32_t format) {
@@ -478,7 +478,7 @@ void a_request_this_package_does_not_know() {
 void the_same_over_an_asynchronous_pool() {
     Orders on;
     auto pool = pool_of(on.guard, server().port);
-    const std::string old =
+    const Id old =
         on.guard.create_key_async(pool, "dek", "cpp-async").get().unique_identifier;
     on.client.activate(old).send();
     KMIP_CHECK_EQ(on.guard.key_async(pool, "cpp-async").get(), old);

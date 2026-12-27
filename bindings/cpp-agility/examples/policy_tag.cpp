@@ -12,7 +12,7 @@ using namespace kmipkit;
 // [read]
 /// The mark of a key, as the server keeps it; none if it has none. A key may have several
 /// Application Specific Information, each of a namespace: the guard's is one.
-static std::optional<std::string> mark(Client& client, const std::string& key) {
+static std::optional<std::string> mark(Client& client, const Id& key) {
     const auto answer =
         client.get_attributes(key).attribute(Tag::ApplicationSpecificInformation).send();
     for (const Item* information : answer.attributes.all(Tag::ApplicationSpecificInformation)) {
@@ -27,13 +27,13 @@ static std::optional<std::string> mark(Client& client, const std::string& key) {
 }
 // [/read]
 
-static int example(Client& client, const std::string& key) {
+static int example(Client& client, const Id& key) {
     const auto found_mark = mark(client, key);
     if (!found_mark) {
         std::cerr << "the key has no mark\n";
         return 1;
     }
-    std::cout << examples::escaped(key) << " was made under " << examples::escaped(*found_mark)
+    std::cout << examples::escaped(key.text) << " was made under " << examples::escaped(*found_mark)
               << '\n';
     // [locate]
     // Every key made under the same versions, by recipe.
@@ -46,8 +46,8 @@ static int example(Client& client, const std::string& key) {
             .send()
             .unique_identifiers;
     const bool among =
-        std::any_of(found.begin(), found.end(), [&](const Id& id) { return id.text == key; });
-    std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key)
+        std::find(found.begin(), found.end(), key) != found.end();
+    std::cout << "a Locate by it finds " << found.size() << " key(s), " << examples::escaped(key.text)
               << " among them: " << (among ? "true" : "false") << '\n';
     // [/locate]
     return 0;
@@ -65,7 +65,7 @@ int main() {
         // kept apart: it does not hide the mark.
         options.unreadable_attributes = UnreadableAttributes::Keep;
         auto client = Client::connect(options);
-        const std::string key =
+        const Id key =
             guard.create_key(client, "payments-dek", examples::unique_name("dek")).unique_identifier;
         const int outcome = examples::run([&] { return example(client, key); });
         examples::retire(client, key);

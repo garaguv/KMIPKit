@@ -338,7 +338,7 @@ std::optional<Item> item_of(const kmip_bytes& bytes) {
 /// What a task gave, copied: the step is freed.
 Done done_of(const kmip_agility_step& step) {
     Done done{};
-    done.key = text(step.unique_identifier);
+    done.key = id_of(step).value_or(Id{});
     done.json = text(step.json);
     if (const kmip_agility_encrypted* data = step.encrypted) {
         done.encrypted = Encrypted{
@@ -437,11 +437,7 @@ private:
 } // namespace
 
 AnyRequest request_of(const kmip_agility_step& step) {
-    std::optional<Id> key;
-    if (step.unique_identifier != nullptr) {
-        key = is_reference(step) ? Id::reference(step.unique_identifier)
-                                 : Id::of(step.unique_identifier);
-    }
+    const std::optional<Id> key = id_of(step);
     const std::optional<std::uint32_t> offset =
         step.has_offset ? std::optional(step.offset) : std::nullopt;
     std::vector<Item> items = items_of(step.items, step.items_len);

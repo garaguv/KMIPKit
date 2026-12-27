@@ -10,6 +10,17 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: an identifier of a result is an `Id.reference`, and not a `str`, if a server of
+  KMIP 3.0 names its keys with a *Reference*: in `Created`, `Rotated`, `InventoryKey`,
+  `InventoryCertificate`, `Unfinished`, and what `Guard.key` and `key_async` return. Before,
+  such a server made `create_key` fail with the key made, and the other results did not
+  say that it was one. With any other server they are a `str`, as before. The requests and
+  `renew_certificate` take what is given; the type is `str | Id`.
+- `Encrypted.of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
+  in `reference`: it refused it.
+
 ### Added
 
 - `Inventory.cbom` takes the `CertificateInventory` of `certificates`, and then the CBOM

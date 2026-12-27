@@ -32,6 +32,9 @@ from ctypes import (
 from pathlib import Path
 from typing import Any
 
+from kmipkit import Id
+from kmipkit.constants import IdKind
+
 ENVIRONMENT = "KMIPKIT_AGILITY_LIBRARY"
 
 #: The binary interface this package is written for: KMIP_AGILITY_ABI_VERSION.
@@ -270,6 +273,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_error_named": (c_char_p, (_P,)),
     "kmip_agility_error_replaced": (c_char_p, (_P, c_size_t)),
     "kmip_agility_error_waiting": (c_char_p, (_P, c_size_t)),
+    "kmip_agility_error_named_kind": (c_uint32, (_P,)),
+    "kmip_agility_error_replaced_kind": (c_uint32, (_P, c_size_t)),
+    "kmip_agility_error_waiting_kind": (c_uint32, (_P, c_size_t)),
     "kmip_agility_error_check": (c_uint32, (_P, c_size_t)),
     "kmip_agility_error_check_why": (c_char_p, (_P, c_size_t)),
     "kmip_agility_error_free": (None, (_P,)),
@@ -394,6 +400,9 @@ LATER = frozenset(
         "kmip_agility_signing_key_sign_with",
         "kmip_agility_status_has_trouble",
         "kmip_agility_step_identifier_kind",
+        "kmip_agility_error_named_kind",
+        "kmip_agility_error_replaced_kind",
+        "kmip_agility_error_waiting_kind",
         "kmip_agility_connecting_use",
         "kmip_agility_connecting_fail",
     }
@@ -484,3 +493,16 @@ def needs_150() -> None:
     """Refuses a library that does not ask for a connection, as its 1.5.0 does."""
     if not hasattr(lib(), "kmip_agility_connecting_use"):
         raise NotImplementedError("the kmipkit_agility_c library is older than 1.5.0")
+
+
+def identifier(text: str, kind: int | None) -> str | Id:
+    """The identifier `text`, of the kind of number `kind` (`KMIP_ID_*`): the
+    text itself, or an `Id` if it is a *Reference* of KMIP 3.0."""
+    return Id(IdKind(kind), text) if kind else text
+
+
+def kind_of(function: str, *arguments: Any) -> int:
+    """What `function` says of an identifier; an older library lacks it, and
+    then it is a text."""
+    said = getattr(lib(), function, None)
+    return 0 if said is None else int(said(*arguments))

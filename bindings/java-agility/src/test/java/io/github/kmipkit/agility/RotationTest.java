@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Request;
@@ -87,7 +88,7 @@ class RotationTest {
         }
 
         /** An Active key, or pair, of {@code recipe}: its identifier. */
-        String make(String recipe, String name) {
+        Id make(String recipe, String name) {
             Created made = guard.createKey(client, recipe, name);
             client.activate(made.uniqueIdentifier()).send();
             if (made.publicKey() != null) {
@@ -97,7 +98,7 @@ class RotationTest {
             return made.uniqueIdentifier();
         }
 
-        void date(String id, int tag, Duration ago) {
+        void date(Id id, int tag, Duration ago) {
             client.setAttribute(id, Item.dateTime(tag, Instant.now().minus(ago).getEpochSecond())).send();
         }
 
@@ -115,13 +116,13 @@ class RotationTest {
     @Test
     void aKeyIsRotatedAndFoundByItsName() {
         try (Connected on = connected()) {
-            String old = on.make("dek", "java-orders");
+            Id old = on.make("dek", "java-orders");
             assertEquals(old, on.guard.key(on.client, "java-orders"));
             assertNull(on.guard.rotateIfDue(on.client, "dek", "java-orders"));
 
             on.sent.clear();
             Rotated rotated = on.guard.rotate(on.client, "dek", "java-orders");
-            String id = rotated.created().uniqueIdentifier();
+            Id id = rotated.created().uniqueIdentifier();
             assertNotEquals(old, id);
             assertEquals(old, rotated.replaced().uniqueIdentifier());
             assertEquals(State.ACTIVE, rotated.state());
@@ -144,7 +145,7 @@ class RotationTest {
             AgilityException waits = assertThrows(AgilityException.class,
                 () -> on.guard.key(on.client, "java-orders"));
             assertEquals(AgilityException.NOT_FOUND, waits.status());
-            assertTrue(waits.getMessage().contains(later.created().uniqueIdentifier()), waits.getMessage());
+            assertTrue(waits.getMessage().contains(later.created().uniqueIdentifier().text()), waits.getMessage());
             for (Duration wrong : List.of(Duration.ofSeconds(-1), Duration.ofSeconds(1L << 32))) {
                 assertThrows(IllegalArgumentException.class,
                     () -> on.guard.rotate(on.client, "dek", "java-orders", wrong));
@@ -166,7 +167,7 @@ class RotationTest {
             assertEquals(2, on.sent.stream().filter(sent -> sent == Operation.MODIFY_ATTRIBUTE).count());
             assertEquals(List.of(State.ACTIVE, State.ACTIVE, State.ACTIVE, State.ACTIVE), List.of(rotated.state(),
                 rotated.publicState(), rotated.replacedState(), rotated.replacedPublicState()));
-            String publicKey = rotated.created().publicKey();
+            Id publicKey = rotated.created().publicKey();
             assertNotEquals(rotated.replaced().publicKey(), publicKey);
             assertEquals(publicKey, on.guard.key(on.client, "java-signer" + Guard.PUBLIC_SUFFIX));
             Inventory inventory = on.guard.inventory(on.client);
@@ -186,7 +187,7 @@ class RotationTest {
         }
     }
 
-    private static InventoryKey one(Inventory inventory, String id) {
+    private static InventoryKey one(Inventory inventory, Id id) {
         List<InventoryKey> found = inventory.keys().stream()
             .filter(key -> key.uniqueIdentifier().equals(id)).toList();
         assertEquals(1, found.size());
@@ -205,14 +206,14 @@ class RotationTest {
             on.make("dek", "java-twice");
             on.make("dek", "java-twice");
             fails(AgilityException.SEVERAL, () -> on.guard.key(on.client, "java-twice"));
-            String id = on.make("short", "java-errors");
+            Id id = on.make("short", "java-errors");
             fails(AgilityException.NOT_AS_RECIPE, () -> on.guard.rotate(on.client, "dek", "java-errors"));
             fails(AgilityException.REFUSED, () -> on.guard.rotate(on.client, "nothing", "java-errors"));
             on.date(id, Tag.PROTECT_STOP_DATE, Duration.ofMinutes(1));
             fails(AgilityException.EXPIRED, () -> on.guard.rotate(on.client, "short", "java-errors"));
             assertFalse(on.sent.contains(Operation.RE_KEY));
             // In the future by more than a clock may be wrong.
-            String early = on.make("dek", "java-early");
+            Id early = on.make("dek", "java-early");
             on.date(early, Tag.INITIAL_DATE, Duration.ofDays(-1));
             fails(AgilityException.NOT_KNOWN, () -> on.guard.rotateIfDue(on.client, "dek", "java-early"));
             assertThrows(IllegalArgumentException.class, () -> on.guard.key(on.client, "a\0b"));
@@ -341,7 +342,7 @@ class RotationTest {
     @Test
     void theInventory() {
         try (Connected on = connected()) {
-            String mine = on.make("dek", "java-inventory");
+            Id mine = on.make("dek", "java-inventory");
             Inventory whole = on.guard.inventory(on.client);
             assertTrue(whole.complete());
             InventoryKey key = one(whole, mine);

@@ -10,6 +10,21 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: the identifiers of the results are a `kmipkit.ID`, and not a `string`: those of
+  `Created`, `RotatedKey`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
+  `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with
+  a *Reference* made `CreateKey` fail with the key made, and the other results did not say
+  that it was one. Write `UniqueIdentifier: key` where it was `kmipkit.TextID(key)`,
+  `key.Text` where a text is needed, and `key.IsZero()` where it was `key == ""`.
+- Breaking: `RenewCertificate` and `RenewCertificateAsync` take the certificate as a
+  `kmipkit.ID`, and so is `RenewOptions.PublicKey`; its fields `CertificateReference` and
+  `PublicKeyReference` are gone. Write `kmipkit.TextID(certificate)`, or
+  `kmipkit.ReferenceID(certificate)` where they were true.
+- `EncryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
+  `Reference`: it refused it.
+
 ### Added
 
 - `Inventory.CBOMWith` writes the CBOM with the certificates that `Certificates` gave, each

@@ -21,7 +21,7 @@ func (g *Guard) CreateKeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, rec
 
 // KeyAsync is Key over the connections of pool: the goroutine waits, and no
 // thread does. ctx may be nil.
-func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (string, error) {
+func (g *Guard) KeyAsync(ctx context.Context, pool *kmipkit.AsyncPool, name string) (kmipkit.ID, error) {
 	return g.keyWith(ctx, byPool(pool), name)
 }
 
@@ -142,6 +142,6 @@ func CertificatesAsync(ctx context.Context, pool *kmipkit.AsyncPool, within time
 
 // RenewCertificateAsync is RenewCertificate over the connections of pool:
 // the goroutine waits, and no thread does. ctx may be nil.
-func RenewCertificateAsync(ctx context.Context, pool *kmipkit.AsyncPool, certificate string, options *RenewOptions) (*Renewed, error) {
+func RenewCertificateAsync(ctx context.Context, pool *kmipkit.AsyncPool, certificate kmipkit.ID, options *RenewOptions) (*Renewed, error) {
 	return renewCertificateWith(ctx, byPool(pool), certificate, options)
 }

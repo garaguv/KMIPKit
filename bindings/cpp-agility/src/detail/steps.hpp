@@ -69,7 +69,7 @@ AsyncSender sender_of(AsyncPool& pool, std::stop_token stop);
 /// What a task gave: each field, of the tasks that have it.
 struct Done {
     /// The identifier of the key.
-    std::string key{};
+    Id key{};
     /// The rotation, the migration or the inventory; "" for none.
     std::string json{};
     /// The data encrypted again.

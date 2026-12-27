@@ -128,16 +128,16 @@ func (s *session) makeByRecipe(guard *agility.Guard, recipe, name string) (agili
 		return agility.Created{}, false
 	}
 	made, err := guard.CreateKey(ctx, s.client, recipe, name)
-	s.track(made.UniqueIdentifier)
-	s.track(made.PublicKey)
+	s.track(made.UniqueIdentifier.Text)
+	s.track(made.PublicKey.Text)
 	return made, s.settlePolicy("Create by recipe", err)
 }
 
 // makeActive is the same, Active.
 func (s *session) makeActive(guard *agility.Guard, recipe, name string) (agility.Created, bool) {
 	made, ok := s.makeByRecipe(guard, recipe, name)
-	return made, ok && s.activate(made.UniqueIdentifier) &&
-		(made.PublicKey == "" || s.activate(made.PublicKey))
+	return made, ok && s.activate(made.UniqueIdentifier.Text) &&
+		(made.PublicKey.IsZero() || s.activate(made.PublicKey.Text))
 }
 
 func (s *session) expectName(guard *agility.Guard, name, key string) bool {
@@ -146,14 +146,14 @@ func (s *session) expectName(guard *agility.Guard, name, key string) bool {
 	}
 	found, err := guard.Key(ctx, s.client, name)
 	return s.settlePolicy("the key by its name", err) &&
-		s.ensure(found == key, "%s leads to %s, not %s", name, found, key)
+		s.ensure(found == kmipkit.TextID(key), "%s leads to %s, not %s", name, found, key)
 }
 
 // trackRotated remembers the new key of a rotation or a migration.
 func (s *session) trackRotated(done *agility.Rotated) {
 	if done != nil {
-		s.track(done.Created.UniqueIdentifier)
-		s.track(done.Created.PublicKey)
+		s.track(done.Created.UniqueIdentifier.Text)
+		s.track(done.Created.PublicKey.Text)
 	}
 }
 
@@ -709,7 +709,7 @@ func (s *session) renew(old, commonName string) (*agility.Renewed, bool) {
 	if s.connection() == nil {
 		return nil, false
 	}
-	renewed, err := agility.RenewCertificate(ctx, s.client, old, nil)
+	renewed, err := agility.RenewCertificate(ctx, s.client, kmipkit.TextID(old), nil)
 	if s.settlePolicy("the renewal", err) {
 		return renewed, true
 	}
@@ -722,7 +722,7 @@ func (s *session) renew(old, commonName string) (*agility.Renewed, bool) {
 	if !s.localOK(ok) || s.connection() == nil {
 		return nil, false
 	}
-	renewed, err = agility.RenewCertificate(ctx, s.client, old, &agility.RenewOptions{CertificateRequest: request})
+	renewed, err = agility.RenewCertificate(ctx, s.client, kmipkit.TextID(old), &agility.RenewOptions{CertificateRequest: request})
 	if !s.settlePolicy("the renewal with a certificate request", err) {
 		s.failed, s.failure = true, refusal
 		return nil, false

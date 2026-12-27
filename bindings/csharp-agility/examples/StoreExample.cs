@@ -50,7 +50,7 @@ internal static class StoreExample
         {
             CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.ChaCha20, 256));
             Console.Error.WriteLine("the new version did not refuse ChaCha20");
-            Common.Retire(client, made.UniqueIdentifier!.Text!);
+            Common.Retire(client, made.UniqueIdentifier!);
             return 1;
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
