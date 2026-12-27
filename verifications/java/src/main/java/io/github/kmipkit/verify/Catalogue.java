@@ -69,7 +69,7 @@ public final class Catalogue {
 
     /** The area of a row of KMIP, or that of the product if the row is one of what it adds. */
     public static Area areaOf(String row, Area ofKmip) {
-        return VENDOR_COSMIAN_ROWS.contains(row) ? Area.VENDOR_COSMIAN : ofKmip;
+        return tableOf(Area.VENDOR_COSMIAN).rows().contains(row) ? Area.VENDOR_COSMIAN : ofKmip;
     }
 
     /** Every suite but those that only the program of Rust has, in the order of the report. */
