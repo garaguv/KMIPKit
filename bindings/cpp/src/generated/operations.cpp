@@ -1750,7 +1750,8 @@ ValidateRequest from_c(const kmip_validate_request& c) {
 
 /// The answer of a *Poll*, read as the response `C` of `operation`.
 template <typename C>
-auto from_poll(const PollResponse& polled, std::uint32_t operation) {
+auto from_poll(
+    const PollResponse& polled, std::uint32_t operation, std::optional<Version> version = {}) {
     Arena arena;
     kmip_poll_response given{};
     given.size = sizeof(given);
@@ -1761,7 +1762,10 @@ auto from_poll(const PollResponse& polled, std::uint32_t operation) {
     response.size = sizeof(response);
     const ResponseGuard guard(&response);
     kmip_error* error = nullptr;
-    const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);
+    const kmip_status status = version
+        ? KMIPKIT_C(kmip_from_poll_version)(
+              &given, operation, static_cast<std::uint32_t>(*version), &response, &error)
+        : KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);
     if (status != KMIP_STATUS_OK) {
         throw_error(status, error);
     }
@@ -1784,6 +1788,11 @@ void ActivateResponse::wipe() noexcept {
 ActivateResponse ActivateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_activate_response>(
         polled, spec::to_raw(spec::Operation::Activate));
+}
+
+ActivateResponse ActivateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_activate_response>(
+        polled, spec::to_raw(spec::Operation::Activate), version);
 }
 
 ActivateResponse Client::activate(const ActivateRequest& request, const CallOptions& call) {
@@ -1957,6 +1966,11 @@ void AddAttributeResponse::wipe() noexcept {
 AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_add_attribute_response>(
         polled, spec::to_raw(spec::Operation::AddAttribute));
+}
+
+AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_add_attribute_response>(
+        polled, spec::to_raw(spec::Operation::AddAttribute), version);
 }
 
 AddAttributeResponse Client::add_attribute(const AddAttributeRequest& request, const CallOptions& call) {
@@ -2135,6 +2149,11 @@ AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& p
         polled, spec::to_raw(spec::Operation::AdjustAttribute));
 }
 
+AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_adjust_attribute_response>(
+        polled, spec::to_raw(spec::Operation::AdjustAttribute), version);
+}
+
 AdjustAttributeResponse Client::adjust_attribute(const AdjustAttributeRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2307,6 +2326,11 @@ ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Archive));
 }
 
+ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_archive_response>(
+        polled, spec::to_raw(spec::Operation::Archive), version);
+}
+
 ArchiveResponse Client::archive(const ArchiveRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2477,6 +2501,11 @@ void CancelResponse::wipe() noexcept {
 CancelResponse CancelResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_cancel_response>(
         polled, spec::to_raw(spec::Operation::Cancel));
+}
+
+CancelResponse CancelResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_cancel_response>(
+        polled, spec::to_raw(spec::Operation::Cancel), version);
 }
 
 CancelResponse Client::cancel(const CancelRequest& request, const CallOptions& call) {
@@ -2654,6 +2683,11 @@ CertifyResponse CertifyResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Certify));
 }
 
+CertifyResponse CertifyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_certify_response>(
+        polled, spec::to_raw(spec::Operation::Certify), version);
+}
+
 CertifyResponse Client::certify(const CertifyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -2824,6 +2858,11 @@ void CheckResponse::wipe() noexcept {
 CheckResponse CheckResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_check_response>(
         polled, spec::to_raw(spec::Operation::Check));
+}
+
+CheckResponse CheckResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_check_response>(
+        polled, spec::to_raw(spec::Operation::Check), version);
 }
 
 CheckResponse Client::check(const CheckRequest& request, const CallOptions& call) {
@@ -2997,6 +3036,11 @@ void CreateResponse::wipe() noexcept {
 CreateResponse CreateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_create_response>(
         polled, spec::to_raw(spec::Operation::Create));
+}
+
+CreateResponse CreateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_response>(
+        polled, spec::to_raw(spec::Operation::Create), version);
 }
 
 CreateResponse Client::create(const CreateRequest& request, const CallOptions& call) {
@@ -3173,6 +3217,11 @@ CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse&
         polled, spec::to_raw(spec::Operation::CreateCredential));
 }
 
+CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_credential_response>(
+        polled, spec::to_raw(spec::Operation::CreateCredential), version);
+}
+
 CreateCredentialResponse Client::create_credential(const CreateCredentialRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3344,6 +3393,11 @@ void CreateGroupResponse::wipe() noexcept {
 CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_create_group_response>(
         polled, spec::to_raw(spec::Operation::CreateGroup));
+}
+
+CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_group_response>(
+        polled, spec::to_raw(spec::Operation::CreateGroup), version);
 }
 
 CreateGroupResponse Client::create_group(const CreateGroupRequest& request, const CallOptions& call) {
@@ -3530,6 +3584,11 @@ CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polle
         polled, spec::to_raw(spec::Operation::CreateKeyPair));
 }
 
+CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_key_pair_response>(
+        polled, spec::to_raw(spec::Operation::CreateKeyPair), version);
+}
+
 CreateKeyPairResponse Client::create_key_pair(const CreateKeyPairRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -3701,6 +3760,11 @@ void CreateSplitKeyResponse::wipe() noexcept {
 CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_create_split_key_response>(
         polled, spec::to_raw(spec::Operation::CreateSplitKey));
+}
+
+CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_split_key_response>(
+        polled, spec::to_raw(spec::Operation::CreateSplitKey), version);
 }
 
 CreateSplitKeyResponse Client::create_split_key(const CreateSplitKeyRequest& request, const CallOptions& call) {
@@ -3876,6 +3940,11 @@ CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::CreateUser));
 }
 
+CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_create_user_response>(
+        polled, spec::to_raw(spec::Operation::CreateUser), version);
+}
+
 CreateUserResponse Client::create_user(const CreateUserRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4049,6 +4118,11 @@ void DeactivateResponse::wipe() noexcept {
 DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_deactivate_response>(
         polled, spec::to_raw(spec::Operation::Deactivate));
+}
+
+DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_deactivate_response>(
+        polled, spec::to_raw(spec::Operation::Deactivate), version);
 }
 
 DeactivateResponse Client::deactivate(const DeactivateRequest& request, const CallOptions& call) {
@@ -4228,6 +4302,11 @@ void DecapsulateResponse::wipe() noexcept {
 DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_decapsulate_response>(
         polled, spec::to_raw(spec::Operation::Decapsulate));
+}
+
+DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_decapsulate_response>(
+        polled, spec::to_raw(spec::Operation::Decapsulate), version);
 }
 
 DecapsulateResponse Client::decapsulate(const DecapsulateRequest& request, const CallOptions& call) {
@@ -4411,6 +4490,11 @@ DecryptResponse DecryptResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Decrypt));
 }
 
+DecryptResponse DecryptResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_decrypt_response>(
+        polled, spec::to_raw(spec::Operation::Decrypt), version);
+}
+
 DecryptResponse Client::decrypt(const DecryptRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4591,6 +4675,11 @@ DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& pol
         polled, spec::to_raw(spec::Operation::DelegatedLogin));
 }
 
+DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_delegated_login_response>(
+        polled, spec::to_raw(spec::Operation::DelegatedLogin), version);
+}
+
 DelegatedLoginResponse Client::delegated_login(const DelegatedLoginRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4769,6 +4858,11 @@ DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& p
         polled, spec::to_raw(spec::Operation::DeleteAttribute));
 }
 
+DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_delete_attribute_response>(
+        polled, spec::to_raw(spec::Operation::DeleteAttribute), version);
+}
+
 DeleteAttributeResponse Client::delete_attribute(const DeleteAttributeRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -4943,6 +5037,11 @@ DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::DeriveKey));
 }
 
+DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_derive_key_response>(
+        polled, spec::to_raw(spec::Operation::DeriveKey), version);
+}
+
 DeriveKeyResponse Client::derive_key(const DeriveKeyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5113,6 +5212,11 @@ void DestroyResponse::wipe() noexcept {
 DestroyResponse DestroyResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_destroy_response>(
         polled, spec::to_raw(spec::Operation::Destroy));
+}
+
+DestroyResponse DestroyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_destroy_response>(
+        polled, spec::to_raw(spec::Operation::Destroy), version);
 }
 
 DestroyResponse Client::destroy(const DestroyRequest& request, const CallOptions& call) {
@@ -5293,6 +5397,11 @@ DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse&
         polled, spec::to_raw(spec::Operation::DiscoverVersions));
 }
 
+DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_discover_versions_response>(
+        polled, spec::to_raw(spec::Operation::DiscoverVersions), version);
+}
+
 DiscoverVersionsResponse Client::discover_versions(const DiscoverVersionsRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5470,6 +5579,11 @@ void EncapsulateResponse::wipe() noexcept {
 EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_encapsulate_response>(
         polled, spec::to_raw(spec::Operation::Encapsulate));
+}
+
+EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_encapsulate_response>(
+        polled, spec::to_raw(spec::Operation::Encapsulate), version);
 }
 
 EncapsulateResponse Client::encapsulate(const EncapsulateRequest& request, const CallOptions& call) {
@@ -5653,6 +5767,11 @@ EncryptResponse EncryptResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Encrypt));
 }
 
+EncryptResponse EncryptResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_encrypt_response>(
+        polled, spec::to_raw(spec::Operation::Encrypt), version);
+}
+
 EncryptResponse Client::encrypt(const EncryptRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -5828,6 +5947,11 @@ void ExportResponse::wipe() noexcept {
 ExportResponse ExportResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_export_response>(
         polled, spec::to_raw(spec::Operation::Export));
+}
+
+ExportResponse ExportResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_export_response>(
+        polled, spec::to_raw(spec::Operation::Export), version);
 }
 
 ExportResponse Client::export_object(const ExportRequest& request, const CallOptions& call) {
@@ -6006,6 +6130,11 @@ GetResponse GetResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Get));
 }
 
+GetResponse GetResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_get_response>(
+        polled, spec::to_raw(spec::Operation::Get), version);
+}
+
 GetResponse Client::get(const GetRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6179,6 +6308,11 @@ void GetAttributeListResponse::wipe() noexcept {
 GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_get_attribute_list_response>(
         polled, spec::to_raw(spec::Operation::GetAttributeList));
+}
+
+GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_get_attribute_list_response>(
+        polled, spec::to_raw(spec::Operation::GetAttributeList), version);
 }
 
 GetAttributeListResponse Client::get_attribute_list(const GetAttributeListRequest& request, const CallOptions& call) {
@@ -6357,6 +6491,11 @@ GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polle
         polled, spec::to_raw(spec::Operation::GetAttributes));
 }
 
+GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_get_attributes_response>(
+        polled, spec::to_raw(spec::Operation::GetAttributes), version);
+}
+
 GetAttributesResponse Client::get_attributes(const GetAttributesRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6532,6 +6671,11 @@ GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& pol
         polled, spec::to_raw(spec::Operation::GetConstraints));
 }
 
+GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_get_constraints_response>(
+        polled, spec::to_raw(spec::Operation::GetConstraints), version);
+}
+
 GetConstraintsResponse Client::get_constraints(const GetConstraintsRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -6702,6 +6846,11 @@ void GetUsageAllocationResponse::wipe() noexcept {
 GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_get_usage_allocation_response>(
         polled, spec::to_raw(spec::Operation::GetUsageAllocation));
+}
+
+GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_get_usage_allocation_response>(
+        polled, spec::to_raw(spec::Operation::GetUsageAllocation), version);
 }
 
 GetUsageAllocationResponse Client::get_usage_allocation(const GetUsageAllocationRequest& request, const CallOptions& call) {
@@ -6883,6 +7032,11 @@ HashResponse HashResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Hash));
 }
 
+HashResponse HashResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_hash_response>(
+        polled, spec::to_raw(spec::Operation::Hash), version);
+}
+
 HashResponse Client::hash(const HashRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7057,6 +7211,11 @@ ImportResponse ImportResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Import));
 }
 
+ImportResponse ImportResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_import_response>(
+        polled, spec::to_raw(spec::Operation::Import), version);
+}
+
 ImportResponse Client::import_object(const ImportRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7227,6 +7386,11 @@ void InteropResponse::wipe() noexcept {
 InteropResponse InteropResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_interop_response>(
         polled, spec::to_raw(spec::Operation::Interop));
+}
+
+InteropResponse InteropResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_interop_response>(
+        polled, spec::to_raw(spec::Operation::Interop), version);
 }
 
 InteropResponse Client::interop(const InteropRequest& request, const CallOptions& call) {
@@ -7404,6 +7568,11 @@ JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled)
         polled, spec::to_raw(spec::Operation::JoinSplitKey));
 }
 
+JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_join_split_key_response>(
+        polled, spec::to_raw(spec::Operation::JoinSplitKey), version);
+}
+
 JoinSplitKeyResponse Client::join_split_key(const JoinSplitKeyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7577,6 +7746,11 @@ LocateResponse LocateResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Locate));
 }
 
+LocateResponse LocateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_locate_response>(
+        polled, spec::to_raw(spec::Operation::Locate), version);
+}
+
 LocateResponse Client::locate(const LocateRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -7747,6 +7921,11 @@ void LogResponse::wipe() noexcept {
 LogResponse LogResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_log_response>(
         polled, spec::to_raw(spec::Operation::Log));
+}
+
+LogResponse LogResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_log_response>(
+        polled, spec::to_raw(spec::Operation::Log), version);
 }
 
 LogResponse Client::log(const LogRequest& request, const CallOptions& call) {
@@ -7928,6 +8107,11 @@ LoginResponse LoginResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Login));
 }
 
+LoginResponse LoginResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_login_response>(
+        polled, spec::to_raw(spec::Operation::Login), version);
+}
+
 LoginResponse Client::login(const LoginRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8099,6 +8283,11 @@ void LogoutResponse::wipe() noexcept {
 LogoutResponse LogoutResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_logout_response>(
         polled, spec::to_raw(spec::Operation::Logout));
+}
+
+LogoutResponse LogoutResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_logout_response>(
+        polled, spec::to_raw(spec::Operation::Logout), version);
 }
 
 LogoutResponse Client::logout(const LogoutRequest& request, const CallOptions& call) {
@@ -8279,6 +8468,11 @@ MACResponse MACResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::MAC));
 }
 
+MACResponse MACResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_mac_response>(
+        polled, spec::to_raw(spec::Operation::MAC), version);
+}
+
 MACResponse Client::mac(const MACRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8457,6 +8651,11 @@ MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::MACVerify));
 }
 
+MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_mac_verify_response>(
+        polled, spec::to_raw(spec::Operation::MACVerify), version);
+}
+
 MACVerifyResponse Client::mac_verify(const MACVerifyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8631,6 +8830,11 @@ void ModifyAttributeResponse::wipe() noexcept {
 ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_modify_attribute_response>(
         polled, spec::to_raw(spec::Operation::ModifyAttribute));
+}
+
+ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_modify_attribute_response>(
+        polled, spec::to_raw(spec::Operation::ModifyAttribute), version);
 }
 
 ModifyAttributeResponse Client::modify_attribute(const ModifyAttributeRequest& request, const CallOptions& call) {
@@ -8811,6 +9015,11 @@ NotifyResponse NotifyResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Notify));
 }
 
+NotifyResponse NotifyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_notify_response>(
+        polled, spec::to_raw(spec::Operation::Notify), version);
+}
+
 NotifyResponse Client::notify(const NotifyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -8981,6 +9190,11 @@ void ObliterateResponse::wipe() noexcept {
 ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_obliterate_response>(
         polled, spec::to_raw(spec::Operation::Obliterate));
+}
+
+ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_obliterate_response>(
+        polled, spec::to_raw(spec::Operation::Obliterate), version);
 }
 
 ObliterateResponse Client::obliterate(const ObliterateRequest& request, const CallOptions& call) {
@@ -9155,6 +9369,11 @@ ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::ObtainLease));
 }
 
+ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_obtain_lease_response>(
+        polled, spec::to_raw(spec::Operation::ObtainLease), version);
+}
+
 ObtainLeaseResponse Client::obtain_lease(const ObtainLeaseRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -9325,6 +9544,11 @@ void PingResponse::wipe() noexcept {
 PingResponse PingResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_ping_response>(
         polled, spec::to_raw(spec::Operation::Ping));
+}
+
+PingResponse PingResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_ping_response>(
+        polled, spec::to_raw(spec::Operation::Ping), version);
 }
 
 PingResponse Client::ping(const PingRequest& request, const CallOptions& call) {
@@ -9503,6 +9727,11 @@ void PKCS11Response::wipe() noexcept {
 PKCS11Response PKCS11Response::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_pkcs11_response>(
         polled, spec::to_raw(spec::Operation::PKCS11));
+}
+
+PKCS11Response PKCS11Response::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_pkcs11_response>(
+        polled, spec::to_raw(spec::Operation::PKCS11), version);
 }
 
 PKCS11Response Client::pkcs11(const PKCS11Request& request, const CallOptions& call) {
@@ -9847,6 +10076,11 @@ ProcessResponse ProcessResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Process));
 }
 
+ProcessResponse ProcessResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_process_response>(
+        polled, spec::to_raw(spec::Operation::Process), version);
+}
+
 ProcessResponse Client::process(const ProcessRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10021,6 +10255,11 @@ void PutResponse::wipe() noexcept {
 PutResponse PutResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_put_response>(
         polled, spec::to_raw(spec::Operation::Put));
+}
+
+PutResponse PutResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_put_response>(
+        polled, spec::to_raw(spec::Operation::Put), version);
 }
 
 PutResponse Client::put(const PutRequest& request, const CallOptions& call) {
@@ -10222,6 +10461,11 @@ QueryResponse QueryResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Query));
 }
 
+QueryResponse QueryResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_query_response>(
+        polled, spec::to_raw(spec::Operation::Query), version);
+}
+
 QueryResponse Client::query(const QueryRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10403,6 +10647,11 @@ QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(c
         polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests));
 }
 
+QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_query_asynchronous_requests_response>(
+        polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests), version);
+}
+
 QueryAsynchronousRequestsResponse Client::query_asynchronous_requests(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10578,6 +10827,11 @@ ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::ReCertify));
 }
 
+ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_re_certify_response>(
+        polled, spec::to_raw(spec::Operation::ReCertify), version);
+}
+
 ReCertifyResponse Client::re_certify(const ReCertifyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -10751,6 +11005,11 @@ void ReKeyResponse::wipe() noexcept {
 ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_re_key_response>(
         polled, spec::to_raw(spec::Operation::ReKey));
+}
+
+ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_re_key_response>(
+        polled, spec::to_raw(spec::Operation::ReKey), version);
 }
 
 ReKeyResponse Client::re_key(const ReKeyRequest& request, const CallOptions& call) {
@@ -10934,6 +11193,11 @@ ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled)
         polled, spec::to_raw(spec::Operation::ReKeyKeyPair));
 }
 
+ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_re_key_key_pair_response>(
+        polled, spec::to_raw(spec::Operation::ReKeyKeyPair), version);
+}
+
 ReKeyKeyPairResponse Client::re_key_key_pair(const ReKeyKeyPairRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11112,6 +11376,11 @@ ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::ReProvision));
 }
 
+ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_re_provision_response>(
+        polled, spec::to_raw(spec::Operation::ReProvision), version);
+}
+
 ReProvisionResponse Client::re_provision(const ReProvisionRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11282,6 +11551,11 @@ void RecoverResponse::wipe() noexcept {
 RecoverResponse RecoverResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_recover_response>(
         polled, spec::to_raw(spec::Operation::Recover));
+}
+
+RecoverResponse RecoverResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_recover_response>(
+        polled, spec::to_raw(spec::Operation::Recover), version);
 }
 
 RecoverResponse Client::recover(const RecoverRequest& request, const CallOptions& call) {
@@ -11456,6 +11730,11 @@ void RegisterResponse::wipe() noexcept {
 RegisterResponse RegisterResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_register_response>(
         polled, spec::to_raw(spec::Operation::Register));
+}
+
+RegisterResponse RegisterResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_register_response>(
+        polled, spec::to_raw(spec::Operation::Register), version);
 }
 
 RegisterResponse Client::register_object(const RegisterRequest& request, const CallOptions& call) {
@@ -11633,6 +11912,11 @@ RevokeResponse RevokeResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::Revoke));
 }
 
+RevokeResponse RevokeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_revoke_response>(
+        polled, spec::to_raw(spec::Operation::Revoke), version);
+}
+
 RevokeResponse Client::revoke(const RevokeRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -11804,6 +12088,11 @@ void RNGRetrieveResponse::wipe() noexcept {
 RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_rng_retrieve_response>(
         polled, spec::to_raw(spec::Operation::RNGRetrieve));
+}
+
+RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_rng_retrieve_response>(
+        polled, spec::to_raw(spec::Operation::RNGRetrieve), version);
 }
 
 RNGRetrieveResponse Client::rng_retrieve(const RNGRetrieveRequest& request, const CallOptions& call) {
@@ -11979,6 +12268,11 @@ RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::RNGSeed));
 }
 
+RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_rng_seed_response>(
+        polled, spec::to_raw(spec::Operation::RNGSeed), version);
+}
+
 RNGSeedResponse Client::rng_seed(const RNGSeedRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -12150,6 +12444,11 @@ void SetAttributeResponse::wipe() noexcept {
 SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_set_attribute_response>(
         polled, spec::to_raw(spec::Operation::SetAttribute));
+}
+
+SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_set_attribute_response>(
+        polled, spec::to_raw(spec::Operation::SetAttribute), version);
 }
 
 SetAttributeResponse Client::set_attribute(const SetAttributeRequest& request, const CallOptions& call) {
@@ -12327,6 +12626,11 @@ SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& pol
         polled, spec::to_raw(spec::Operation::SetConstraints));
 }
 
+SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_set_constraints_response>(
+        polled, spec::to_raw(spec::Operation::SetConstraints), version);
+}
+
 SetConstraintsResponse Client::set_constraints(const SetConstraintsRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -12502,6 +12806,11 @@ SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled) {
         polled, spec::to_raw(spec::Operation::SetDefaults));
 }
 
+SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_set_defaults_response>(
+        polled, spec::to_raw(spec::Operation::SetDefaults), version);
+}
+
 SetDefaultsResponse Client::set_defaults(const SetDefaultsRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -12672,6 +12981,11 @@ void SetEndpointRoleResponse::wipe() noexcept {
 SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_set_endpoint_role_response>(
         polled, spec::to_raw(spec::Operation::SetEndpointRole));
+}
+
+SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_set_endpoint_role_response>(
+        polled, spec::to_raw(spec::Operation::SetEndpointRole), version);
 }
 
 SetEndpointRoleResponse Client::set_endpoint_role(const SetEndpointRoleRequest& request, const CallOptions& call) {
@@ -12850,6 +13164,11 @@ void SignResponse::wipe() noexcept {
 SignResponse SignResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_sign_response>(
         polled, spec::to_raw(spec::Operation::Sign));
+}
+
+SignResponse SignResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_sign_response>(
+        polled, spec::to_raw(spec::Operation::Sign), version);
 }
 
 SignResponse Client::sign(const SignRequest& request, const CallOptions& call) {
@@ -13033,6 +13352,11 @@ SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& p
         polled, spec::to_raw(spec::Operation::SignatureVerify));
 }
 
+SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_signature_verify_response>(
+        polled, spec::to_raw(spec::Operation::SignatureVerify), version);
+}
+
 SignatureVerifyResponse Client::signature_verify(const SignatureVerifyRequest& request, const CallOptions& call) {
     detail::Arena arena;
     auto* c_req = detail::to_c(request, arena);
@@ -13206,6 +13530,11 @@ void ValidateResponse::wipe() noexcept {
 ValidateResponse ValidateResponse::from_poll(const PollResponse& polled) {
     return detail::from_poll<kmip_validate_response>(
         polled, spec::to_raw(spec::Operation::Validate));
+}
+
+ValidateResponse ValidateResponse::from_poll(const PollResponse& polled, Version version) {
+    return detail::from_poll<kmip_validate_response>(
+        polled, spec::to_raw(spec::Operation::Validate), version);
 }
 
 ValidateResponse Client::validate(const ValidateRequest& request, const CallOptions& call) {

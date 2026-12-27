@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 use kmipkit::profiles;
 use kmipkit::spec::{Enumeration, ResultStatus};
-use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, DecodeErrorKind};
 use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
@@ -56,6 +55,7 @@ pub struct kmip_error {
     correlation_value: Vec<u8>,
     nothing_was_sent: bool,
     connection_failure: bool,
+    closed_here: bool,
     not_in_version: bool,
     /// The start of an answer that could not be read, if the call kept it.
     unread_answer: Option<Unread>,
@@ -615,6 +615,7 @@ impl kmip_error {
             correlation_value: Vec::new(),
             nothing_was_sent: false,
             connection_failure: false,
+            closed_here: false,
             not_in_version: false,
             unread_answer: None,
             fields: None,
@@ -628,6 +629,10 @@ impl kmip_error {
         details.detail = error.detail().map(|detail| memory::c_string(&detail));
         details.nothing_was_sent = error.nothing_was_sent();
         details.connection_failure = error.is_connection_failure();
+        details.closed_here = matches!(
+            error.cause(),
+            Error::Transport(error) if transport::listener::is_closed_here(error)
+        );
         details.not_in_version = matches!(
             error.cause(),
             Error::InvalidRequest(protocol::Error::NotInVersion { .. })
@@ -664,11 +669,7 @@ impl kmip_error {
                 bytes: Secret::from(answer.bytes()),
                 text: terminated,
                 length: answer.length(),
-                encoding: match answer.encoding() {
-                    Encoding::Json => crate::item::KMIP_ENCODING_JSON,
-                    Encoding::Xml => crate::item::KMIP_ENCODING_XML,
-                    _ => crate::item::KMIP_ENCODING_TTLV,
-                },
+                encoding: crate::item::encoding_number(answer.encoding()),
             }
         });
         details
@@ -1015,6 +1016,16 @@ pub unsafe extern "C" fn kmip_error_is_connection_failure(error: *const kmip_err
     })
 }
 
+/// Whether the connection of a listener ended because the program closed it
+/// (`kmip_connection_close`), and not because it was lost: the end that was
+/// asked for. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_closed_here(error: *const kmip_error) -> bool {
+    guard_value(false, || {
+        details(error).is_some_and(|error| error.closed_here)
+    })
+}
+
 /// Whether the request was refused by the library because something it
 /// uses (a field, an attribute, a value) does not exist in the version of
 /// KMIP the connection speaks: a `KMIP_STATUS_INVALID_REQUEST` that another
@@ -1189,6 +1200,7 @@ mod tests {
 
     use kmipkit::client::{EnumerationNames, MaskNames, Sent, Settings};
     use kmipkit::spec::{ResultReason, ResultStatus};
+    use kmipkit::transport::Encoding;
 
     use super::*;
 
@@ -1330,6 +1342,9 @@ mod tests {
                 "the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does \
                  not have"
                     .into(),
+            )),
+            Error::Transport(transport::Error::Configuration(
+                "the transport sent nothing: the tunnel is not up".into(),
             )),
             io(io::ErrorKind::ConnectionRefused),
             io(io::ErrorKind::NotFound),

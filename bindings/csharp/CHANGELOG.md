@@ -27,6 +27,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   An object whose answer cannot be read no longer stops the transfer of the others: a note of
   the report says how many there are
   ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
   millisecond is one millisecond. It was zero, which turns the setting off.
 - `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
@@ -87,12 +91,21 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   password could be wrong, or the passphrase (docs/fips.md).
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
 - The example `ConfigSecretExample`: a function to copy that reads a password of the
   program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
   ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
+- `Batch.WithValuesAsGiven()`: that of a `Call`, for every request of a batch.
+- `Batch.Reset()`: leaves a batch as new, without its requests or its options.
+- `FromPoll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
+- `BatchResults.Error(receipt)`: the error of one request, or null, without
+  throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).
@@ -171,6 +184,21 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/csharp/concurrency.md)).
+- `ListenerOptions.AcceptTimeout` of `TimeSpan.Zero`: `Accept()` does not wait. It was
+  refused.
+- `Connection.Receive()` and `Reply(response)`: answering the requests of a server one
+  by one. `Kmip.Respond` with a time and limits: the time of the response and the
+  limits of the request.
+- A function of a handler can close its own `Connection`, and `ClosedHere` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`MaxMessageSize` and
+  `MaxDepth` of `IResponder`), and an asynchronous one is told the limit of a call
+  (`LimitNextExchange`).
+- The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
+- `Connection.Encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
+  Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -178,6 +206,20 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
   whether the request had not left.
+- Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UnknownMessageExtension` only if one it does not understand is critical.
+  It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `ErrorKind.Configuration` that a transport of
+  the program throws says that nothing was sent: the call fails with that kind and
+  `NothingWasSent`, and the transport stays open for the next one. For a transport whose
+  connection is lost, throw any other exception.
+- Breaking: `TlsDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.TtlvProblem` is the number of a problem that only a newer
+  library knows, without a name. It was null, which now is only no problem. A `switch`
+  over it needs a `default`.
 
 ## [1.3.0] - 2026-12-24
 

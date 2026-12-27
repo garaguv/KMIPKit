@@ -27,7 +27,8 @@ pip install "kmipkit[otel]"
 ```
 
 - `Telemetry()` uses the global meter and tracer providers;
-  `Telemetry(meter_provider, tracer_provider)` the ones given.
+  `Telemetry(meter_provider, tracer_provider)` the ones given. Its meter and
+  its tracer are named `kmipkit`, with the version of the library.
 - It is the trace function: `Options(trace=telemetry)`. To log the trace
   as well, call `telemetry(event)` from your own function.
 - `observe_pool(name, pool)` reports the connections of a `Pool` or an

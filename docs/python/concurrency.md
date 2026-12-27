@@ -310,9 +310,14 @@ async def through(host: str, port: int) -> AsyncPool:
 - The pool has one connection: `exchange` runs for one request at a time.
 - An exception `exchange` raises fails the request as a `ConnectionFailure`
   with its text; so does returning something that is not bytes.
+- A `ConfigurationError` that `exchange` raises says that nothing was sent: the
+  request raises one too, its `nothing_was_sent` is true, and the transport
+  stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the
   `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the
-  coroutine is cancelled.
+  coroutine is cancelled. A transport that passes the limit of a call on
+  defines `limit_next_exchange(timeout_ms)`, which is called before `exchange`
+  on a thread of the pool.
 - `close()` is called once: when an exchange fails or runs out of time,
   before its request is answered on that loop, or when the pool is closed
   (on the loop, or on the thread that closes the pool if the loop is not

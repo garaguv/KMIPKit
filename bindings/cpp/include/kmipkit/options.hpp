@@ -185,6 +185,8 @@ struct ListenerOptions {
     /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
     /// seconds; negative: for ever.
     std::optional<std::chrono::milliseconds> timeout{};
+    /// How long `Listener::accept` waits for a server to connect. None: 5 minutes; zero: it does
+    /// not wait, and takes one that has already connected; negative: for ever.
     std::optional<std::chrono::milliseconds> accept_timeout{};
     /// How long the whole TLS handshake with a server that connected may take, however its reads
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
@@ -215,6 +217,13 @@ struct ListenerOptions {
     /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. From 1.2.0
     /// on, as `message_timeout`.
     std::optional<std::string> cipher_suites{};
+    /// Whether the program is told of a request over HTTPS whose JSON or XML cannot be read.
+    /// False: it is not, and whoever sent it is answered `400 Bad Request`. True:
+    /// `Connection::receive` throws an `InvalidResponseError`, as it does without HTTPS, and the
+    /// connection goes on: the program answers with `Connection::reply`, which writes in the
+    /// encoding of the request (`Connection::encoding`), and receives again. From 1.5.0 on: with an
+    /// older kmipkit_c, which would ignore it, `Listener::bind` throws a `LibraryError`.
+    bool hand_over_unreadable{false};
 
     void wipe() noexcept {
         key_pem.wipe();

@@ -332,6 +332,10 @@ void the_answer_of_poll_is_the_response_of_the_operation_polled() {
     const auto refused =
         error_of<InvalidArgumentError>([&] { (void)DestroyResponse::from_poll(polled); });
     KMIP_CHECK(std::string(refused.what()).find("Object Type") != std::string::npos);
+    // KMIP 3.0 writes an identifier in another way.
+    KMIP_CHECK_EQ(CreateResponse::from_poll(polled, Version::V2_1).unique_identifier.text, "made-1");
+    (void)error_of<InvalidArgumentError>(
+        [&] { (void)CreateResponse::from_poll(polled, Version::V3_0); });
 }
 
 /// An Operation in the answer of a Query is an Integer.
@@ -359,6 +363,13 @@ void the_payload_of_a_response_that_cannot_be_read() {
     (void)error_of<InvalidResponseError>(
         [&] { (void)results.get(query); }, ErrorKind::InvalidResponse);
     KMIP_CHECK(!results.payload(query).children_with(Tag::Operation).empty());
+    const auto unreadable = results.error(query);
+    KMIP_CHECK(unreadable && unreadable->kind() == ErrorKind::InvalidResponse);
+    KMIP_CHECK(!unreadable->message().empty());
+    KMIP_CHECK(!results.error(read));
+    auto another = client.batch();
+    const auto foreign = another.add(DiscoverVersionsRequest{});
+    (void)error_of<InvalidArgumentError>([&] { (void)results.error(foreign); });
     (void)results.get(read);
     (void)error_of<InvalidArgumentError>([&] { (void)results.payload(read); });
 }

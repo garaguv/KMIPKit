@@ -276,7 +276,7 @@ internal static unsafe class Upcalls
             }
             catch (Exception ex)
             {
-                FailReply(reply, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+                FailReply(reply, ex);
                 return;
             }
             finally
@@ -319,7 +319,7 @@ internal static unsafe class Upcalls
             }
             catch (Exception ex)
             {
-                FailReply(reply, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+                FailReply(reply, ex);
                 return;
             }
             if (request is not null)
@@ -343,13 +343,38 @@ internal static unsafe class Upcalls
             }
             catch (Exception ex)
             {
-                FailReply(failure, string.IsNullOrEmpty(ex.Message) ? ex.ToString() : ex.Message);
+                FailReply(failure, ex);
             }
             finally
             {
                 CryptographicOperations.ZeroMemory(response);
             }
         });
+    }
+
+    internal static nint TransportTlsDetailsPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnTransportTlsDetails;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnTransportTlsDetails(nint user, nint details)
+    {
+        Guarded(() => TlsDetails.Give((Get(user) as ITransport)?.TlsDetails, details));
+    }
+
+    /// <summary>Whether what a transport threw says that nothing was sent, and the library can be told.</summary>
+    private static bool SentNothing(Exception failure) =>
+        failure is KmipException { Kind: ErrorKind.Configuration } && Library.Has("kmip_reply_fail_unsent");
+
+    private static void FailReply(nint reply, Exception failure)
+    {
+        string reason = string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message;
+        if (!SentNothing(failure))
+        {
+            FailReply(reply, reason);
+            return;
+        }
+        using var arena = new MarshalArena();
+        Native.kmip_reply_fail_unsent(reply, arena.WriteMessage(reason));
     }
 
     private static void FailReply(nint reply, string reason)
@@ -432,6 +457,26 @@ internal static unsafe class Upcalls
         }, pool: true);
     }
 
+    internal static nint AsyncTransportTlsDetailsPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, nint, void>)&OnAsyncTransportTlsDetails;
+
+    internal static nint AsyncTransportLimitPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, long, void>)&OnAsyncTransportLimit;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnAsyncTransportTlsDetails(nint user, nint details)
+    {
+        Guarded(() => TlsDetails.Give((Get(user) as Carrier)?.Transport.TlsDetails, details), pool: true);
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static void OnAsyncTransportLimit(nint user, long milliseconds)
+    {
+        Guarded(
+            () => (Get(user) as Carrier)?.Transport.LimitNextExchange(TimeSpan.FromMilliseconds(milliseconds)),
+            pool: true);
+    }
+
     /// <summary>An <see cref="IAsyncTransport"/> of the program, and the exchange it is in.</summary>
     internal sealed class Carrier(IAsyncTransport transport)
     {
@@ -492,12 +537,12 @@ internal static unsafe class Upcalls
             }
         }
 
-        internal void Fail(Exception failure) =>
-            Give(null, () => string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message);
+        internal void Fail(Exception failure) => Give(
+            null, () => string.IsNullOrEmpty(failure.Message) ? failure.ToString() : failure.Message, SentNothing(failure));
 
         internal void Fail(string reason) => Give(null, () => reason);
 
-        private void Give(byte[]? response, Func<string> reason)
+        private void Give(byte[]? response, Func<string> reason, bool unsent = false)
         {
             nint waiting = Interlocked.Exchange(ref _reply, 0);
             if (waiting == 0)
@@ -518,7 +563,14 @@ internal static unsafe class Upcalls
                 {
                     nint text = arena.WriteMessage(reason());
                     given = true;
-                    Native.kmip_async_reply_fail(waiting, text);
+                    if (unsent)
+                    {
+                        Native.kmip_async_reply_fail_unsent(waiting, text);
+                    }
+                    else
+                    {
+                        Native.kmip_async_reply_fail(waiting, text);
+                    }
                 }
             }
             catch when (!given)
@@ -575,8 +627,8 @@ internal static unsafe class Upcalls
     internal static nint OnMessagePtr =>
         (nint)(delegate* unmanaged[Cdecl]<nint, uint, void>)&OnMessage;
 
-    internal static nint OnMessageExtensionPtr =>
-        (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, uint, nint, nint, uint>)&OnMessageExtension;
+    internal static nint OnMessageExtensionsPtr =>
+        (nint)(delegate* unmanaged[Cdecl]<nint, uint, nint, uint, nint, nint, uint>)&OnMessageExtensions;
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static uint OnPut(nint user, nint requestPtr, nint refusal)
@@ -674,24 +726,26 @@ internal static unsafe class Upcalls
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static uint OnMessageExtension(
-        nint user, uint operation, nint extension, uint version, nint answerPtr, nint refusal)
+    private static uint OnMessageExtensions(
+        nint user, uint operation, nint extensions, uint version, nint answers, nint refusal)
     {
         uint result = ResultReason.GeneralFailure;
         Guarded(() =>
         {
-            if (Get(user) is not HandlerState state || state.Handler.MessageExtensionHandler is null)
+            if (Get(user) is not HandlerState state || state.Handler.MessageExtensionsHandler is null)
             {
                 result = ResultReason.UnknownMessageExtension;
                 return;
             }
             try
             {
-                var answer = state.Handler.MessageExtensionHandler(
-                    operation, Types.MessageExtension.Of(Item.FromNative(extension)), KmipVersionExtensions.FromNumber(version));
-                if (answer is not null)
+                var given = state.Handler.MessageExtensionsHandler(
+                    operation,
+                    Item.FromNative(extensions).Children.Select(Types.MessageExtension.Of).ToArray(),
+                    KmipVersionExtensions.FromNumber(version));
+                foreach (var answer in given ?? [])
                 {
-                    *(nint*)answerPtr = answer.ToItem().ToNative();
+                    Native.kmip_item_add(answers, answer.ToItem().ToNative());
                 }
                 result = 0;
             }

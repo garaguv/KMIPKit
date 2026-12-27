@@ -31,6 +31,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   An object whose answer cannot be read no longer stops the transfer of the others: a note of
   the report says how many there are
   ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero
@@ -88,9 +92,18 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   as C text cannot hold it. The text fields of a request still refuse one.
 - `ClientOptions.toString` shows also the ciphers, the groups, the versions of TLS, the limits
   of a message and `poolWait`: they were left out.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
+- `Batch.valuesAsGiven()`: that of a `Call`, for every request of a batch.
+- `Batch.reset()`: leaves a batch as new, without its requests or its options.
+- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
+  in the version of the connection and in no other.
+- `BatchResults.error(receipt)`: the error of one request, or null, without
+  throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).
@@ -169,11 +182,42 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/java/concurrency.md)).
+- `ListenerOptions.acceptTimeout(Duration.ZERO)`: `accept()` does not wait. It was
+  refused.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `Kmip.respond` with a time and limits: the time of the response and the limits
+  of the request.
+- A function of a handler can close its own `Connection`, and `closedHere()` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize()` and
+  `maxDepth()`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `reply`.
+  Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `CONFIGURATION` that a transport of the
+  program throws says that nothing was sent: the call fails with that kind and
+  `nothingWasSent()`, and the transport stays open for the next one. For a transport
+  whose connection is lost, throw any other exception.
+- Breaking: `tlsDetails()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
+  a newer library knows. It was null, which now is only no problem. A `switch` over
+  `TtlvProblem` needs a case for it.
 
 ## [1.3.0] - 2026-12-24
 

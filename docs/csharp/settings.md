@@ -265,8 +265,8 @@ methods:
 `WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message and preserved if the batch
 is reused ([batches](batches.md#the-settings-of-a-batch)). Here
 `WithKeepUnreadAnswer` takes an `int`, not null, and
-`WithClientCorrelationValue(null)` throws `ArgumentNullException`. It has no
-`WithValuesAsGiven`: send a request that needs it alone. `Extensions(receipt, items)`
+`WithClientCorrelationValue(null)` throws `ArgumentNullException`.
+`WithValuesAsGiven()`, from 1.5.0 on, is for every request in it. `Extensions(receipt, items)`
 gives fields of a vendor to one of its requests. `WithKeepPayloads(bool)`, off by
 default, says whether `BatchResults.Payload` gives the payload of every answer, from
 1.5.0 on ([each item has its own
@@ -314,7 +314,8 @@ var got = client.Send(new GetRequest().WithUniqueIdentifier("payroll"), small);
 | `MessageTimeout` / `WithMessageTimeout(TimeSpan?)` | 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
 | `MinimumTlsVersion` / `WithMinimumTlsVersion(TlsVersion?)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if it is set. |
 | `CipherList`, `CipherSuites` / `WithCipherList(string?)`, `WithCipherSuites(string?)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older `kmipkit_c`, `Listener.Bind` throws `NotSupportedException` if either is set. |
-| `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()` (`TimeSpan.Zero` refused). |
+| `AcceptTimeout` / `WithAcceptTimeout(TimeSpan?)` | 5 minutes | Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever. |
+| `HandOverUnreadable` / `WithHandOverUnreadable(bool)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `MaxMessageSize` / `WithMaxMessageSize(nuint)` | 16 MiB | Largest accepted request. |
 | `MaxDepth` / `WithMaxDepth(nuint)` | 64 (max 128) | Maximum structure nesting depth. |
 | `Naming` / `WithNaming(Naming?)` | standard | JSON/XML formatting and vendor names. |

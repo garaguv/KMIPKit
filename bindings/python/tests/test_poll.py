@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from kmipkit import Item
-from kmipkit.constants import ObjectType, Tag
+from kmipkit.constants import ObjectType, Tag, Version
 from kmipkit.errors import InvalidArgument
 from kmipkit.operations import CreateResponse, DestroyResponse, PollResponse
 
@@ -30,5 +30,9 @@ def test_the_answer_of_poll_is_the_response_of_the_operation_polled() -> None:
     assert (created.raw_ttlv, created.raw_json) == (b"\x01\x02", None)
     with pytest.raises(InvalidArgument, match="Object Type"):
         DestroyResponse.from_poll(polled)
+    # KMIP 3.0 writes an identifier in another way.
+    assert CreateResponse.from_poll(polled, Version.V2_1) == created
+    with pytest.raises(InvalidArgument):
+        CreateResponse.from_poll(polled, version=Version.V3_0)
     with pytest.raises(TypeError):
         CreateResponse.from_poll(created)  # type: ignore[arg-type]

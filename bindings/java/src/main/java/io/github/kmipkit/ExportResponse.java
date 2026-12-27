@@ -80,7 +80,21 @@ public record ExportResponse(
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
      */
     public static ExportResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.EXPORT, LAYOUT, ExportResponse::read);
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.EXPORT, null, LAYOUT, ExportResponse::read);
+    }
+
+    /**
+     * The same, read in the version of the connection and in no other. From 1.5.0 on.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
+     */
+    public static ExportResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.EXPORT, version, LAYOUT, ExportResponse::read);
     }
 
     /** Reads the C structure the library filled. */

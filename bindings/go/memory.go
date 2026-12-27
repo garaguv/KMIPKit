@@ -96,10 +96,19 @@ func (a *arena) cTextUnchecked(text string) *C.char {
 	return (*C.char)(pointer)
 }
 
-// cTextOrNil is nil for "", which the library takes as "not given".
+// EmptyText is an empty text that is given, for a field where "" means "not
+// given": with ClientCorrelationValue: kmipkit.EmptyText the header has a
+// Client Correlation Value, and it is empty. From 1.5.0 on.
+const EmptyText = "\x00"
+
+// cTextOrNil is nil for "", which the library takes as "not given", and
+// an empty text for EmptyText.
 func (a *arena) cTextOrNil(text string) *C.char {
-	if text == "" {
+	switch text {
+	case "":
 		return nil
+	case EmptyText:
+		text = ""
 	}
 	return a.cText(text)
 }

@@ -69,7 +69,9 @@ kmip_attributes_free(attributes);
   the connection before sending anything: one that cannot be written fails
   the whole send with `KMIP_STATUS_INVALID_REQUEST`, and nothing was sent.
   A batch with no request fails the same way. Whether it worked or not,
-  the batch is left empty.
+  the batch is left empty. To know before sending whether a request can be
+  written, check it with `kmip_request_validate`
+  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
   another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
@@ -86,7 +88,10 @@ kmip_attributes_free(attributes);
   keeps it; the client never sees the identifier in between.
 - **The batch borrows its client.** The client must outlive the batch,
   and is not used for anything else until the batch is sent or freed.
-  An emptied batch can be filled again; it is freed with
+  An emptied batch can be filled again, and keeps its options (what to do
+  after an error, the settings of its call...) until
+  `kmip_batch_reset(batch, &error)`, from 1.5.0 on, which leaves it as new,
+  without requests or options. It is freed with
   `kmip_batch_free` either way
   ([memory](memory.md#batches)).
 
@@ -143,10 +148,9 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
-  `asynchronous`, before those of the connection and its profile; the
-  call's `extensions` and `values_as_given` must be empty: send a request
-  that needs `values_as_given` on its own, with `kmip_send_with`
-  ([options](options.md#one-request-kmip_call)).
+  `asynchronous`, before those of the connection and its profile
+  ([options](options.md#one-request-kmip_call)). Its `values_as_given`, from
+  1.5.0 on, is for every request of the batch. Its `extensions` must be empty.
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.
 - **The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)`

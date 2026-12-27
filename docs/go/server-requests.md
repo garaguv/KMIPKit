@@ -24,25 +24,29 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
-called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is
+called once for each request that has any, before any request of the message is
+performed, with the operation, the slice of its extensions (each a
 `MessageExtension`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or nil. If
-not, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`: that
-extension is ignored, or the message refused if it is critical. Any other
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or nil. If it does not
+understand one that is critical, it returns a `Refusal` with
+`ResultReasonUnknownMessageExtension`, and the whole message is refused; the
+same refusal when none is critical means that they are ignored. Any other
 refusal refuses the whole message.
 
 ```go
-var handler = &kmipkit.Handler{OnMessageExtension: onExtension}
+var handler = &kmipkit.Handler{OnMessageExtensions: onExtensions}
 
-func onExtension(operation kmipkit.Operation, extension *kmipkit.MessageExtension,
-	version kmipkit.Version) (*kmipkit.MessageExtension, *kmipkit.Refusal) {
-	if extension.VendorIdentification != "acme" {
-		return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
+func onExtensions(operation kmipkit.Operation, extensions []*kmipkit.MessageExtension,
+	version kmipkit.Version) ([]*kmipkit.MessageExtension, *kmipkit.Refusal) {
+	for _, extension := range extensions {
+		if extension.VendorIdentification == "acme" {
+			fmt.Println(extension.VendorExtension)
+		} else if extension.CriticalityIndicator {
+			return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
+		}
 	}
-	fmt.Println(extension.VendorExtension)
 	return nil, nil // no extension in the response
 }
 ```
@@ -287,7 +291,9 @@ A server that is not accepted makes `listener.Accept()` fail with an
 `*Error` of the kind `StatusTLS`, and an accept timeout (5 minutes unless
 `ListenerOptions.AcceptTimeout` says otherwise) with one of the kind
 `StatusTimeout`, whose hint says "accept again": the listener is still
-usable either way, and the example goes on to the next connection.
+usable either way, and the example goes on to the next connection. With an
+`AcceptTimeout` of `kmipkit.NoWait` it does not wait: it takes a server that has
+already connected, or fails with `StatusTimeout` at once.
 `StatusListenerClosed` is the end: another goroutine closed the listener.
 
 `connection.Peer()` (the address, as text) and
@@ -376,7 +382,10 @@ that `Accept` to return, then releases the port, and `listener.Closed()` is
 true from then on. The connections already
 accepted are not touched: `connection.Close()`, from another goroutine, ends
 its `Serve`, which fails with `StatusConnection` at once (or when the
-function of the handler it is in returns), and waits for that. With a
+function of the handler it is in returns), and waits for that. A function of
+the handler may call it for its own connection: it returns at once, and `Serve`
+fails when that function has returned. `ClosedHere` of the error is true in
+both cases: the program closed the connection, it was not lost. With a
 `kmipkit_c` older than 1.2.0 it waits for the server to close the
 connection, or for the `Timeout`. A
 context does not interrupt `Accept` or `Serve`, which wait in C; `Close` is
@@ -480,7 +489,54 @@ func answer(handler *kmipkit.Handler, requestMessage []byte) ([]byte, error) {
 }
 ```
 
-The same function makes a `Transport` that answers like a client
+`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the
+*Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`,
+the limits the request is read with (0: 16 MiB and 64 levels). A request over
+them is answered with *Invalid Message*.
+
+On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve`
+does, one message at a time: for a program that does something between two of
+them. `Receive` returns nil when the server closed the connection. The times and
+the limits are those of the listener.
+
+```go
+func serveByHand(connection *kmipkit.Connection, handler *kmipkit.Handler) error {
+	for {
+		request, err := connection.Receive()
+		if err != nil || request == nil {
+			return err
+		}
+		response, _, err := kmipkit.Respond(handler, request)
+		if err != nil {
+			return err
+		}
+		if err := connection.Reply(response); err != nil {
+			return err
+		}
+	}
+}
+```
+
+Over HTTPS each request chooses its encoding: `Encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.HandOverUnreadable`, `Receive` gives an error of kind
+`StatusInvalidResponse`, as it does without HTTPS, and the connection goes on:
+answer with `Reply`, and receive again. `Serve` ends with that error,
+unanswered; after `Reply` it can be called again. The answer to give is that
+of `Respond` to what is not KMIP, *Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `Receive` and `Serve`
+fail with the kind `StatusHTTP`, and the connection is over: the next
+`Receive` gives nil.
+
+All of it is from 1.5.0 on.
+
+`Respond` also makes a `Transport` that answers like a client
 ([connecting](connecting.md#custom-transports)), which is how a test
 plays a server without one.
 

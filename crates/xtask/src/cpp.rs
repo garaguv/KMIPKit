@@ -980,7 +980,9 @@ fn write_payload_struct(
             out,
             "\n    /// The answer of a *Poll*, read as this response: that of the operation polled.\n\
              \x20   /// Throws `InvalidArgumentError` if it is of another operation.\n\
-             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled);"
+             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled);\n\
+             \x20   /// The same, read in the version of the connection and in no other. From 1.5.0 on.\n\
+             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled, Version version);"
         );
     }
     let _ = writeln!(
@@ -1130,7 +1132,8 @@ fn generate_operations_cpp(
     out.push_str(
         "\n/// The answer of a *Poll*, read as the response `C` of `operation`.\n\
          template <typename C>\n\
-         auto from_poll(const PollResponse& polled, std::uint32_t operation) {\n\
+         auto from_poll(\n\
+         \x20   const PollResponse& polled, std::uint32_t operation, std::optional<Version> version = {}) {\n\
          \x20   Arena arena;\n\
          \x20   kmip_poll_response given{};\n\
          \x20   given.size = sizeof(given);\n\
@@ -1141,7 +1144,10 @@ fn generate_operations_cpp(
          \x20   response.size = sizeof(response);\n\
          \x20   const ResponseGuard guard(&response);\n\
          \x20   kmip_error* error = nullptr;\n\
-         \x20   const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);\n\
+         \x20   const kmip_status status = version\n\
+         \x20       ? KMIPKIT_C(kmip_from_poll_version)(\n\
+         \x20             &given, operation, static_cast<std::uint32_t>(*version), &response, &error)\n\
+         \x20       : KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);\n\
          \x20   if (status != KMIP_STATUS_OK) {\n\
          \x20       throw_error(status, error);\n\
          \x20   }\n\
@@ -1178,6 +1184,10 @@ fn generate_operations_cpp(
                 "\n{res_name} {res_name}::from_poll(const PollResponse& polled) {{\n\
                  \x20   return detail::from_poll<kmip_{snake}_response>(\n\
                  \x20       polled, spec::to_raw(spec::Operation::{pascal}));\n\
+                 }}\n\n\
+                 {res_name} {res_name}::from_poll(const PollResponse& polled, Version version) {{\n\
+                 \x20   return detail::from_poll<kmip_{snake}_response>(\n\
+                 \x20       polled, spec::to_raw(spec::Operation::{pascal}), version);\n\
                  }}"
             );
         }
@@ -1593,9 +1603,13 @@ fn generate_c_names_cpp(
         ("kmip_incoming_free", "~Incoming"),
         ("kmip_listener_free", "~Listener"),
         ("kmip_connection_serve", "Connection::serve"),
+        ("kmip_connection_encoding", "Connection::encoding"),
+        ("kmip_connection_receive", "Connection::receive"),
+        ("kmip_connection_reply", "Connection::reply"),
         ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
+        ("kmip_respond_with", "respond"),
         ("kmip_message_length", "message_length"),
         ("kmip_profile_find", "Profile::find"),
         ("kmip_profile_detect", "Client::detect_profile"),

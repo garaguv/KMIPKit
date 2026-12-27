@@ -35,6 +35,9 @@ pub mod detect;
 pub mod envelope;
 #[rustfmt::skip]
 pub mod generated;
+#[cfg(test)]
+#[path = "../../kmipkit/tests/common/mod.rs"]
+mod common;
 pub mod item;
 pub mod jws;
 pub mod logs;

@@ -69,7 +69,21 @@ public record QueryAsynchronousRequestsResponse(
      * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
      */
     public static QueryAsynchronousRequestsResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY_ASYNCHRONOUS_REQUESTS, LAYOUT, QueryAsynchronousRequestsResponse::read);
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY_ASYNCHRONOUS_REQUESTS, null, LAYOUT, QueryAsynchronousRequestsResponse::read);
+    }
+
+    /**
+     * The same, read in the version of the connection and in no other. From 1.5.0 on.
+     *
+     * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
+     * @return the response the server would have given at once
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
+     */
+    public static QueryAsynchronousRequestsResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.QUERY_ASYNCHRONOUS_REQUESTS, version, LAYOUT, QueryAsynchronousRequestsResponse::read);
     }
 
     /** Reads the C structure the library filled. */

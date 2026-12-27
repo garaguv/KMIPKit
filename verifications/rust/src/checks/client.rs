@@ -772,7 +772,7 @@ fn errors(s: &mut Session) {
         },
     );
     // What is closed is moved or dropped, and a call of it does not compile
-    // (docs/languages.md, note 43). A pool that is closed is in `Pool`.
+    // (docs/languages.md, note 19). A pool that is closed is in `Pool`.
     s.not_run(
         Area::Errors,
         "Error: what was closed",

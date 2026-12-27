@@ -96,6 +96,9 @@ type Batch struct {
 	// then kept twice: without it, only that of a request of AddOperation and of
 	// an answer that could not be read. From 1.5.0 on.
 	KeepPayloads bool
+	// ValuesAsGiven sends the values of enumerations as the numbers given, in
+	// every request of the batch: that of CallOptions. From 1.5.0 on.
+	ValuesAsGiven bool
 
 	entries []batchEntry
 	// once is what a batch of NewBatchOnce has besides; nil in one of NewBatch.
@@ -416,6 +419,13 @@ type sentBatch struct {
 	keepPayloads bool
 }
 
+// failed is why the batch was not sent: that of one with no request is still
+// what it was before 1.5.0 for errors.Is.
+func (s *sentBatch) failed(failure *Error) *Error {
+	failure.empty = len(s.entries) == 0
+	return failure
+}
+
 // mark says of a request just added to a C batch what it was told besides:
 // ephemeral, and the fields of a vendor.
 func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error {
@@ -443,9 +453,6 @@ func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error
 
 // fill adds the requests of the batch to a C batch.
 func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
-	if len(b.entries) == 0 {
-		return nil, argumentError("the batch is empty")
-	}
 	if b.once != nil && b.once.sent.Load() {
 		return nil, errSentBefore()
 	}
@@ -472,9 +479,10 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,
 		b.UnreadableAttributes, b.KeepUnreadAnswer, b.IdentifierCheck, b.ExchangeTimeout,
 		b.ClientCorrelationValue, b.HeaderFields}
-	if settings != (callSettings{}) {
+	if settings != (callSettings{}) || b.ValuesAsGiven {
 		call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
 		call.size = C.sizeof_kmip_call
+		call.values_as_given = C.bool(b.ValuesAsGiven)
 		settings.write(a, call)
 		if a.err != nil {
 			return nil, a.err
@@ -603,7 +611,7 @@ func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, er
 		var out *C.kmip_batch_results
 		var failure *C.kmip_error
 		if status := C.kmip_batch_send(cBatch, &out, &failure); status != C.KMIP_STATUS_OK {
-			return newError(status, failure)
+			return sent.failed(newError(status, failure))
 		}
 		defer C.kmip_batch_results_free(out)
 		results = sent.read(out)

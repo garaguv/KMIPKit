@@ -95,6 +95,10 @@ class Batch(BatchOperations):
             request the library cannot write) can still be sent. False, the
             default: sent again, every request of it is performed again. From
             1.5.0 on.
+        values_as_given: Send the values of enumerations as the numbers
+            given, in every request of the batch, without checking that the
+            version of KMIP in use defines them, as `Call.values_as_given`
+            does. From 1.5.0 on.
 
     The settings `tag_names`, `enumeration_names`, `mask_names`,
     `extension_names`, `json_numbers`, `json_date_times`, `structure_types`,
@@ -134,6 +138,7 @@ class Batch(BatchOperations):
         any_order: bool = False,
         keep_payloads: bool = False,
         once: bool = False,
+        values_as_given: bool = False,
     ) -> None:
         self._requests: list[Request[Any]] = []
         self._ephemeral: set[int] = set()
@@ -160,6 +165,7 @@ class Batch(BatchOperations):
         self.any_order = any_order
         self.keep_payloads = keep_payloads
         self.once = once
+        self.values_as_given = values_as_given
         self._sent = False
 
     @property
@@ -365,7 +371,13 @@ def _fill(batch: Batch, handle: int) -> _Sent:
         call.header_fields = _convert.header_fields_to_c(
             batch.header_fields, header, "Batch.header_fields"
         )
-    if any(settings.values()) or correlation is not None or batch.header_fields is not None:
+    set_field(call, "values_as_given", batch.values_as_given, "Batch.values_as_given")
+    if (
+        any(settings.values())
+        or correlation is not None
+        or batch.header_fields is not None
+        or batch.values_as_given
+    ):
         error = c_void_p()
         check(c.kmip_batch_set_call(handle, byref(call), byref(error)), error)
     for index, request in enumerate(batch.requests):

@@ -346,7 +346,7 @@ print(kmipkit.__version__, kmipkit.library_version())  # the package, the native
 ```
 
 `kmipkit.abi_version()` is the binary interface of the native library
-loaded (`1`), the number that must match the package's
+loaded (`2`), the number that must match the package's
 ([releases](../releases.md#the-abi-of-the-c-library)), and
 `kmipkit.openssl_version()` (from 1.1.0 on) the OpenSSL it runs with
 ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).

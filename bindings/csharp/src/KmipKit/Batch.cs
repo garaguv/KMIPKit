@@ -233,6 +233,12 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>
+    /// Sends the values of enumerations as the numbers given, without checking that the version of KMIP in use defines
+    /// them, in every request of the batch (<see cref="Call.ValuesAsGiven"/>). From 1.5.0 on.
+    /// </summary>
+    public Batch WithValuesAsGiven() => ApplyCall(new Call().WithValuesAsGiven());
+
+    /// <summary>
     /// Whether <see cref="BatchResults.Payload"/> gives the payload of every answer of the batch, those
     /// <see cref="BatchResults.Get"/> reads too. Off by default, as each is then kept twice: without it, only that of an
     /// operation given by its number and of an answer that could not be read. From 1.5.0 on.
@@ -245,6 +251,24 @@ public sealed class Batch : IDisposable
 
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
+
+    /// <summary>
+    /// Leaves the batch as new: without its requests, and without what its <c>With...</c> methods said. A batch that was
+    /// sent has no requests, but keeps what they said for the requests added next: this takes it away. From 1.5.0 on.
+    /// </summary>
+    public Batch Reset()
+    {
+        Library.Require("kmip_batch_reset", "kmipkit_c 1.5.0");
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            KmipException.Check(Native.kmip_batch_reset(h, errPtr), errPtr);
+            _waiting.Clear();
+            _keepPayloads = false;
+        });
+        return this;
+    }
 
     /// <summary>Adds a request to the batch and returns a <see cref="Receipt{TResponse}"/> for its result.</summary>
     public unsafe Receipt<TResponse> Add<TResponse>(Request<TResponse> request) where TResponse : Response
@@ -339,7 +363,8 @@ public sealed class Batch : IDisposable
         }
     }
 
-    /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch.</summary>
+    /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch, which
+    /// keeps its options for the next one.</summary>
     public unsafe BatchResults Send()
     {
         if (_client is null)
@@ -493,6 +518,19 @@ public sealed class BatchResults
             throw failure;
         }
         return outcome;
+    }
+
+    /// <summary>
+    /// The error of the request of <paramref name="receipt"/>, which <see cref="Get"/> would throw, or null if it has a
+    /// response. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is of another batch.</exception>
+    public KmipException? Error(Receipt receipt)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        return _outcomes.TryGetValue(receipt, out object? outcome)
+            ? outcome as KmipException
+            : throw new ArgumentException($"{receipt} is not of these results", nameof(receipt));
     }
 
     /// <summary>Whether the operation for <paramref name="receipt"/> succeeded.</summary>

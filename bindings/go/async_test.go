@@ -56,6 +56,12 @@ func TestAsync(t *testing.T) {
 	expect(t, created == keys && refused == 1, "answers")
 
 	// A batch, the second naming the object of the first.
+	none, err := pool.GoBatch(kmipkit.NewBatch(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-none.Done
+	expect(t, kindOf(none.Err) == kmipkit.StatusInvalidRequest && errors.Is(none.Err, kmipkit.StatusInvalidArgument), "empty batch")
 	batch := kmipkit.NewBatch()
 	var made kmipkit.CreateResponse
 	var gone kmipkit.DestroyResponse

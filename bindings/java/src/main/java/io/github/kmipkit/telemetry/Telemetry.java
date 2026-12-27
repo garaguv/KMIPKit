@@ -3,6 +3,7 @@ package io.github.kmipkit.telemetry;
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Event;
 import io.github.kmipkit.EventKind;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.TraceContext;
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -72,13 +73,14 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
     private boolean observing;
 
     /**
-     * The instruments, made with {@code openTelemetry}'s meter and tracer.
+     * The instruments, made with {@code openTelemetry}'s meter and tracer,
+     * whose version is that of the library ({@link Kmip#libraryVersion()}).
      *
      * @param openTelemetry the program's OpenTelemetry
      */
     public Telemetry(OpenTelemetry openTelemetry) {
-        meter = openTelemetry.getMeter(SCOPE);
-        tracer = openTelemetry.getTracer(SCOPE);
+        meter = openTelemetry.meterBuilder(SCOPE).setInstrumentationVersion(Kmip.libraryVersion()).build();
+        tracer = openTelemetry.tracerBuilder(SCOPE).setInstrumentationVersion(Kmip.libraryVersion()).build();
         calls = meter.histogramBuilder("rpc.client.call.duration").setUnit("s")
             .setDescription("How long each KMIP call took, retries included.")
             .setExplicitBucketBoundariesAdvice(SECONDS).build();

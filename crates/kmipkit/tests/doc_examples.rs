@@ -485,7 +485,7 @@ mod docs_rust_batches_4 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer to Poll is that of the operation polled.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,
@@ -4747,7 +4747,7 @@ mod docs_rust_operations_poll_1 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer is that of the operation that was asked for.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,    // the server did it at once
@@ -4793,7 +4793,7 @@ mod docs_rust_operations_poll_2 {
                     return Err(format!("too slow; cancel: {}", answer.cancellation_result).into());
                 }
                 Err(Error::Pending(_)) => pause = (pause * 2).min(Duration::from_secs(5)),
-                polled => break polled?.payload(client.version())?,
+                polled => break polled?.response(client.version())?,
             }
         };
         println!("private key {}", pair.private_key_unique_identifier);

@@ -28,5 +28,10 @@ public class PollTest
         var other = Assert.ThrowsAny<KmipException>(() => DestroyResponse.FromPoll(polled));
         Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
         Assert.Contains("Object Type", other.Message);
+
+        // KMIP 3.0 writes an identifier in another way.
+        Assert.Equal("made-1", CreateResponse.FromPoll(polled, KmipVersion.V2_1).UniqueIdentifier!.Text);
+        other = Assert.ThrowsAny<KmipException>(() => CreateResponse.FromPoll(polled, KmipVersion.V3_0));
+        Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
     }
 }

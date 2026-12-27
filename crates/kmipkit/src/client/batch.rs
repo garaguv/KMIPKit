@@ -35,7 +35,7 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::time::{Duration, Instant};
 
-use super::core::{as_structure, operation_numbered};
+use super::core::{as_structure, operation_numbered, written};
 use super::header::HeaderFields;
 use super::identifiers::{self, Named};
 use super::{Client, Error, IdentifierCheck, Sent, Settings, UnreadableAttributes, result};
@@ -76,6 +76,8 @@ pub struct Batch<'c, C = Client> {
     header_fields: HeaderFields,
     /// [`Batch::any_order`].
     any_order: bool,
+    /// [`Batch::values_as_given`].
+    values_as_given: bool,
 }
 
 // How the message of the batch is written and read where servers differ,
@@ -192,6 +194,7 @@ impl<'c, C> Batch<'c, C> {
             client_correlation_value: None,
             header_fields: HeaderFields::new(),
             any_order: false,
+            values_as_given: false,
         }
     }
 
@@ -201,9 +204,7 @@ impl<'c, C> Batch<'c, C> {
     /// The fluent calls build requests too: finish them with
     /// [`Call::into_request`](super::Call::into_request) instead of `send`.
     pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
-        let payload = request
-            .encode(self.version)
-            .map_err(Error::InvalidRequest)?;
+        let payload = written(request, self.version, self.values_as_given)?;
         Ok(self.push(O::OPERATION.into(), payload))
     }
 
@@ -339,6 +340,19 @@ impl<'c, C> Batch<'c, C> {
     /// [`IdentifierCheck::Off`] too.
     pub fn any_order(mut self) -> Self {
         self.any_order = true;
+        self
+    }
+
+    /// Sends the values of enumerations as the numbers given, without
+    /// checking that the version of KMIP in use defines them: a value of KMIP
+    /// 3.0 in a message of 2.1, wherever it is in a request. Everything else
+    /// is checked as always. For what a server accepts and KMIP does not say,
+    /// and for testing servers; never needed for a value of a vendor, which is
+    /// always sent as given. Said before the
+    /// requests are added: [`add`](Batch::add) is what checks them. From 1.5.0
+    /// on.
+    pub fn values_as_given(mut self) -> Self {
+        self.values_as_given = true;
         self
     }
 

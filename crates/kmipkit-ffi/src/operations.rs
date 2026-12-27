@@ -4,10 +4,10 @@
 use std::ffi::{c_char, c_void};
 
 use kmipkit::client::{CallOptions, Pool, Settings};
-use kmipkit::protocol::operations::{Operation, Payload, Raw, RawMessages, Response};
+use kmipkit::protocol::operations::{Operation, Raw, RawMessages, Response};
 use kmipkit::spec::{AsynchronousIndicator, Enumeration, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version, protocol};
+use kmipkit::{Client, Error, Version};
 
 use crate::client::{SettingNumbers, kmip_client, kmip_header_fields, kmip_pool};
 use crate::convert::{Context, in_any_version};
@@ -205,22 +205,14 @@ pub struct kmip_call {
     pub header_fields: *const kmip_header_fields,
 }
 
-/// What a `kmip_call` says, read.
-pub(crate) struct Call {
-    /// The indicator, the extensions and the settings.
-    pub(crate) options: CallOptions,
-    values_as_given: bool,
-}
-
-impl Call {
+impl kmip_call {
+    /// What the call says.
+    ///
     /// # Safety
     /// `call` is null or points to a `kmip_call` the caller initialised.
-    unsafe fn read(call: *const kmip_call, context: Context) -> Result<Call, Failure> {
+    unsafe fn read(call: *const kmip_call, context: Context) -> Result<CallOptions, Failure> {
         if call.is_null() {
-            return Ok(Call {
-                options: CallOptions::new(),
-                values_as_given: false,
-            });
+            return Ok(CallOptions::new());
         }
         // SAFETY: the caller's promise; the structure starts with its size.
         let call: kmip_call = unsafe { memory::sized(call) }?;
@@ -240,10 +232,8 @@ impl Call {
         options.client_correlation_value = unsafe { memory::text(call.client_correlation_value) }?;
         // SAFETY: null or fields of the caller, which start with their size.
         options.header_fields = unsafe { crate::client::header_fields_of(call.header_fields) }?;
-        Ok(Call {
-            options,
-            values_as_given: call.values_as_given,
-        })
+        options.values_as_given = call.values_as_given;
+        Ok(options)
     }
 }
 
@@ -266,35 +256,6 @@ pub(crate) fn settings_of(call: &kmip_call) -> Result<Settings, Failure> {
     .settings()
 }
 
-/// A request as it is sent: the payload, written as the call says.
-#[derive(Debug)]
-pub(crate) struct Sent<O> {
-    request: O,
-    values_as_given: bool,
-}
-
-impl<O: Operation> Payload for Sent<O> {
-    fn encode(&self, version: Version) -> Result<Vec<Ttlv>, protocol::Error> {
-        if self.values_as_given {
-            protocol::as_received(|| self.request.encode(version))
-        } else {
-            self.request.encode(version)
-        }
-    }
-
-    fn decode(fields: &[Ttlv], version: Version) -> Result<Self, protocol::Error> {
-        Ok(Sent {
-            request: O::decode(fields, version)?,
-            values_as_given: false,
-        })
-    }
-}
-
-impl<O: Operation> Operation for Sent<O> {
-    const OPERATION: kmipkit::spec::Operation = O::OPERATION;
-    type Response = O::Response;
-}
-
 /// Reads a request structure and the call it is sent with.
 ///
 /// # Safety
@@ -304,22 +265,14 @@ pub(crate) unsafe fn called<Rq: Structure>(
     request_pointer: *const c_void,
     call: *const kmip_call,
     context: Context,
-) -> Result<(Sent<Rq::Rust>, Call), Failure> {
+) -> Result<(Rq::Rust, CallOptions), Failure> {
     // SAFETY: the caller's promises.
-    let (request, call) = unsafe {
-        (
+    unsafe {
+        Ok((
             request::<Rq>(request_pointer, context)?,
-            Call::read(call, context)?,
-        )
-    };
-    let values_as_given = call.values_as_given;
-    Ok((
-        Sent {
-            request,
-            values_as_given,
-        },
-        call,
-    ))
+            kmip_call::read(call, context)?,
+        ))
+    }
 }
 
 /// Where the answer of a request goes.
@@ -364,15 +317,15 @@ impl Visitor for Sending<'_> {
             Answer::Payload(_) => {}
         }
         // SAFETY: the structures are those of the operation (kmipkit.h).
-        let (request, call) = unsafe { called::<Rq>(self.request, self.call, context) }?;
+        let (request, options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
         match self.answer {
             Answer::Structure(response) => {
-                let answer = self.client.send_with(&request, &call.options)?;
+                let answer = self.client.send_with(&request, &options)?;
                 // SAFETY: as above.
                 unsafe { give::<Rs>(response, &answer, context) }
             }
             Answer::Payload(payload) => {
-                let item = self.client.send_raw(&request, &call.options)?;
+                let item = self.client.send_raw(&request, &options)?;
                 // SAFETY: the caller gave a place for one pointer.
                 unsafe { payload.write(Box::into_raw(Box::new(item))) };
                 Ok(())
@@ -479,6 +432,8 @@ pub unsafe extern "C" fn kmip_send_raw(
 
 struct FromPoll {
     polled: *const kmip_poll_response,
+    /// None: the first version it can be read in.
+    version: Option<Version>,
     response: *mut c_void,
 }
 
@@ -497,27 +452,30 @@ impl Visitor for FromPoll {
         // SAFETY: a structure of the caller, which starts with its size.
         let c = unsafe { memory::sized(self.polled) }.map_err(|failure| failure.at("polled"))?;
         // Items are copied as they are, whatever the version.
-        let polled = c
+        let mut polled = c
             .read(Context {
                 version: Version::V2_1,
             })
             .map_err(|failure| failure.at("polled"))?;
-        let fields = [polled.fields, polled.extensions].concat();
-        let (version, mut answer) = in_any_version(|version| {
-            Rs::Rust::decode(&fields, version).map(|answer| (version, answer))
-        })
-        .map_err(|why| Failure::detailed(&why))?;
         // SAFETY: bytes of the caller (kmipkit.h).
         let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() } {
             Some(message) => Raw::new(message.to_vec()),
             None => Raw::default(),
         };
-        answer.set_raw(RawMessages {
+        polled.set_raw(RawMessages {
             ttlv: raw(c.raw_ttlv),
             json: raw(c.raw_json),
             xml: raw(c.raw_xml),
         });
-        answer.set_unread_attributes(polled.unread_attributes);
+        let read = |version| {
+            let answer = polled.response::<Rs::Rust>(version);
+            answer.map(|answer| (version, answer))
+        };
+        let (version, answer) = match self.version {
+            Some(version) => read(version),
+            None => in_any_version(read),
+        }
+        .map_err(|why| Failure::detailed(&why))?;
         // SAFETY: as above.
         unsafe { give::<Rs>(self.response, &answer, Context { version }) }
     }
@@ -539,8 +497,34 @@ pub unsafe extern "C" fn kmip_from_poll(
     error: *mut *mut kmip_error,
 ) -> kmip_status {
     guard(error, || {
-        let polled = polled.cast();
-        dispatch(operation, FromPoll { polled, response })?
+        let from = FromPoll {
+            polled: polled.cast(),
+            version: None,
+            response,
+        };
+        dispatch(operation, from)?
+    })
+}
+
+/// `kmip_from_poll`, for a program that knows the KMIP version of the
+/// connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
+/// in that version and no other, as the server's answer at once is.
+/// `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_from_poll_version(
+    polled: *const c_void,
+    operation: u32,
+    version: u32,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let from = FromPoll {
+            polled: polled.cast(),
+            version: Some(crate::client::version(version)?),
+            response,
+        };
+        dispatch(operation, from)?
     })
 }
 
@@ -570,8 +554,7 @@ pub(crate) unsafe fn numbered_request(
 ) -> Result<(Vec<Ttlv>, CallOptions), Failure> {
     let payload = given_payload(payload)?;
     // SAFETY: the caller's promise.
-    let call = unsafe { Call::read(call, context) }?;
-    Ok((payload, call.options))
+    Ok((payload, unsafe { kmip_call::read(call, context) }?))
 }
 
 /// Asks for an operation by its number, with a payload the program writes
@@ -629,13 +612,13 @@ pub(crate) unsafe fn encoded<'a>(
     let message = unsafe { (kmip_bytes { data: message, len }).lent() }
         .ok_or_else(|| Failure::argument("message is required"))?;
     // SAFETY: the caller's promise.
-    let call = unsafe { Call::read(call, context) }?;
-    if call.values_as_given {
+    let options = unsafe { kmip_call::read(call, context) }?;
+    if options.values_as_given {
         return Err(Failure::argument(
             "values_as_given: a message already encoded is sent as it is",
         ));
     }
-    Ok((message, call.options))
+    Ok((message, options))
 }
 
 /// Sends a message the program encoded itself, the `message_len` bytes of
@@ -785,12 +768,11 @@ impl<C: Checks> Visitor for Checking<'_, C> {
             version: self.by.version(),
         };
         // SAFETY: the structure is the one of the operation (kmipkit.h).
-        let (request, call) = unsafe { called::<Rq>(self.request, self.call, context) }?;
-        let options = &call.options;
+        let (request, options) = unsafe { called::<Rq>(self.request, self.call, context) }?;
         let preview = check(
             self.asked.wants_text(),
-            || self.by.validate(&request, options),
-            || self.by.preview(&request, options),
+            || self.by.validate(&request, &options),
+            || self.by.preview(&request, &options),
         )?;
         self.asked.answer(preview);
         Ok(())
@@ -951,14 +933,19 @@ mod tests {
     use kmipkit::protocol::attributes::{Attribute, Name, RotateName};
     use kmipkit::protocol::objects::{KeyBlock, ManagedObject};
     use kmipkit::protocol::operations::{
-        LocateRequest, LocateResponse, QueryResponse, RegisterRequest, ServerInformation,
+        LocateRequest, LocateResponse, Payload, QueryResponse, RegisterRequest, ServerInformation,
     };
     use kmipkit::spec::{
         CryptographicAlgorithm, ObjectType, Operation as OperationName, StorageStatusMask,
     };
     use kmipkit::{Error, Version};
 
+    use kmipkit::protocol::as_received;
+    use kmipkit::protocol::message::ResponseMessage;
+    use kmipkit::protocol::operations::PollResponse;
+
     use super::*;
+    use crate::common;
     use crate::generated::locate::{kmip_locate_request, kmip_locate_response};
     use crate::generated::query::kmip_query_response;
     use crate::generated::register::kmip_register_request;
@@ -1013,7 +1000,7 @@ mod tests {
         assert_eq!(structure.unwrap().read(Version::V3_0).unwrap(), [rotated]);
         // What no version has is the fault of who answered.
         let none = |version| {
-            Err(protocol::Error::NotInVersion {
+            Err(kmipkit::protocol::Error::NotInVersion {
                 what: "it".into(),
                 version,
             })
@@ -1036,6 +1023,130 @@ mod tests {
         structure.write(&asked, &mut owner, context).unwrap();
         let read = structure.read(context).unwrap();
         assert!(read.attributes[0].encode(Version::V2_1).is_err());
+    }
+
+    /// Reads a payload as the response of an operation twice: as if the
+    /// server had answered at once, in `version`, and through a *Poll*. The
+    /// same is in C both times: read as each version, it gives the same.
+    struct AtOnceAndPolled<'a> {
+        fields: &'a [Ttlv],
+        version: Version,
+        /// The version `kmip_from_poll_version` is told; none, `kmip_from_poll`.
+        read_in: Option<Version>,
+    }
+
+    impl Visitor for AtOnceAndPolled<'_> {
+        type Output = Option<Result<(), String>>;
+
+        fn visit<Rq, Rs>(self) -> Self::Output
+        where
+            Rq: Structure,
+            Rs: Structure,
+            Rq::Rust: Operation<Response = Rs::Rust>,
+            Rs::Rust: Response,
+        {
+            let AtOnceAndPolled {
+                fields,
+                version,
+                read_in,
+            } = self;
+            // What the operation itself would refuse is not compared.
+            let at_once = Rs::Rust::decode(fields, version).ok()?;
+            let context = Context { version };
+            let (mut owner, mut owner_of_poll) = (kmip_owner::default(), kmip_owner::default());
+            let mut direct = Rs::empty();
+            direct.write(&at_once, &mut owner, context).unwrap();
+            let mut polled = kmip_poll_response::empty();
+            polled.size = size_of::<kmip_poll_response>();
+            let answer = PollResponse::decode(fields, version).unwrap();
+            polled.write(&answer, &mut owner_of_poll, context).unwrap();
+            let mut read = Rs::empty();
+            let place = std::ptr::from_mut(&mut read);
+            // SAFETY: every response starts with its size.
+            unsafe { place.cast::<usize>().write(size_of::<Rs>()) };
+            let visitor = FromPoll {
+                polled: &raw const polled,
+                version: read_in,
+                response: place.cast(),
+            };
+            if let Err(why) = visitor.visit::<Rq, Rs>() {
+                return Some(Err(format!("not read: {why:?}")));
+            }
+            let seen = |c: &Rs| {
+                Version::ALL.map(|version| {
+                    let read = c.read(Context { version }).ok()?;
+                    let written = as_received(|| Version::ALL.map(|v| read.encode(v).ok()));
+                    Some((written, read.extensions().to_vec()))
+                })
+            };
+            let expected = seen(&direct);
+            assert!(expected.iter().any(Option::is_some));
+            let same = expected == seen(&read);
+            // SAFETY: the response just filled.
+            unsafe { kmip_response_free(place.cast()) };
+            Some(same.then_some(()).ok_or_else(|| "another value".into()))
+        }
+    }
+
+    /// `kmip_from_poll` is not told the version of the connection, and reads
+    /// the answer in the first that can. Nothing is lost, changed or of
+    /// another type for it, whichever version the server wrote it in: every
+    /// response of the OASIS test cases, and every attribute there is.
+    #[test]
+    fn an_answer_polled_is_the_one_the_operation_gives_at_once() {
+        let vendors = Ttlv::new(
+            kmipkit::ttlv::TagId::new(0x54_0001).unwrap(),
+            Value::TextString("of a vendor".into()),
+        );
+        let mut compared = [0; 3];
+        let mut failures = Vec::new();
+        let mut compare = |name: &str, operation: u32, fields: &[Ttlv], version: Version| {
+            let mut fields = fields.to_vec();
+            fields.push(vendors.clone());
+            for read_in in [None, Some(version)] {
+                let visitor = AtOnceAndPolled {
+                    fields: &fields,
+                    version,
+                    read_in,
+                };
+                match dispatch(operation, visitor).unwrap() {
+                    Some(Ok(())) => {
+                        let place = Version::ALL.iter().position(|v| *v == version);
+                        compared[place.unwrap()] += 1;
+                    }
+                    Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
+                    None => {}
+                }
+            }
+        };
+        common::for_each_message(|name, message| {
+            let Ok(tree) = kmipkit::codec::xml::decode(message) else {
+                return;
+            };
+            let Ok(response) = ResponseMessage::decode(&tree) else {
+                return;
+            };
+            for item in response.batch_items {
+                let operation = item.operation.and_then(|operation| operation.known());
+                if let (Some(operation), Some(fields)) = (operation, item.payload) {
+                    let version = response.header.version;
+                    compare(name, operation.value(), &fields, version);
+                }
+            }
+        });
+        for (line, attribute) in crate::samples::attributes() {
+            for version in Version::ALL {
+                let Ok(item) = attribute.encode(version) else {
+                    continue;
+                };
+                let id = Identifier::from("id").encode(Tag::UniqueIdentifier, version);
+                let fields = [id.unwrap(), Ttlv::structure(Tag::Attributes, vec![item])];
+                let get = OperationName::GetAttributes.value();
+                compare(line, get, &fields, version);
+            }
+        }
+        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        assert!(compared.iter().all(|count| *count > 100), "{compared:?}");
     }
 
     #[test]

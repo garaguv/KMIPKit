@@ -48,6 +48,10 @@ export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven' 
    * connection (a request the library cannot write) can still be sent. False if not given: sent
    * again, every request of it is performed again. From 1.5.0 on. */
   once?: boolean | undefined;
+  /** Sends the values of enumerations as the numbers given, in every request of the batch, without
+   * checking that the KMIP version in use defines them, as `Call.valuesAsGiven` does. From 1.5.0
+   * on. */
+  valuesAsGiven?: boolean | undefined;
 }
 
 const OWN: ReadonlySet<string> = new Set([
@@ -71,6 +75,7 @@ const OWN: ReadonlySet<string> = new Set([
   'unreadableAttributes',
   'keepUnreadAnswer',
   'identifierCheck',
+  'valuesAsGiven',
 ]);
 
 const OPERATIONS: ReadonlySet<number> = new Set(Object.values(Operation));

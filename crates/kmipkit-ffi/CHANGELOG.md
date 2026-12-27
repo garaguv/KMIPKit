@@ -31,6 +31,11 @@ says so, and the heading of the release gives the new number.
   An object whose answer cannot be read no longer stops the transfer of the others: a note of
   the report says how many there are
   ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.
@@ -78,9 +83,18 @@ says so, and the heading of the release gives the new number.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
+- `kmip_batch_set_call` takes `values_as_given`, for every request of the
+  batch. It was refused before.
+- `kmip_batch_reset`: leaves a batch as new, without its requests or its
+  options.
+- `kmip_from_poll_version`: `kmip_from_poll` in the KMIP version of the
+  connection and in no other.
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
   `KMIP_ENVELOPE_MAX_REUSE_BYTES` and four more), and `kmip_envelope_key`, the
   identifier of the KMS key it seals with.
@@ -171,6 +185,29 @@ says so, and the heading of the release gives the new number.
 - `kmip_pool_request_validate` and `kmip_pool_request_preview`: `kmip_request_validate` and
   `kmip_request_preview` with a pool, without a connection of it
   ([docs/c/pools.md](../../docs/c/pools.md)).
+- `kmip_reply_fail_unsent` and `kmip_async_reply_fail_unsent`: a transport of the
+  program says that nothing was sent and that its connection is good. The call fails
+  with `KMIP_STATUS_CONFIGURATION` and the transport stays.
+- `tls_details` in `kmip_transport` and `kmip_async_transport`, with
+  `kmip_tls_details_set`: what TLS agreed on, asked each time. `limit_next_exchange` in
+  `kmip_async_transport`: told the limit of a call. `max_message_size` and `max_depth`
+  in `kmip_transport`: the limits of what `receive` gives.
+- `kmip_connection_receive` and `kmip_connection_reply`: answering the requests of a
+  server one by one. `kmip_respond_with`: the time of the response and the limits of the
+  request.
+- `on_message_extensions` in `kmip_handler`: the *Message Extensions* of a request, all
+  at once.
+- `kmip_error_closed_here`: whether the connection of a listener ended because the
+  program closed it.
+- `KMIP_NO_WAIT` in `accept_timeout_ms`: `kmip_listener_accept` does not wait.
+- The probe takes `max_message_size` and `max_depth` of its `connection`.
+- `kmip_otel_new_with` in `kmipkit_otel.h`: the providers of OpenTelemetry of the
+  program.
+- `kmip_connection_encoding`: the encoding of the last request of a connection, which
+  over HTTPS each request chooses.
+- `hand_over_unreadable` in `kmip_listener_options`: the program is told of a request
+  over HTTPS whose JSON or XML cannot be read, and answers it with
+  `kmip_connection_reply`.
 
 ### Changed
 
@@ -181,6 +218,15 @@ says so, and the heading of the release gives the new number.
   (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
   `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
   still waited for a connection had made no call, and tells none.
+- Breaking: a function that reads an attribute as a structure (`kmip_attributes_get_*`
+  with `found`) refuses a null `found` with `KMIP_STATUS_INVALID_ARGUMENT`. It wrote
+  through the null pointer. Give a place for it.
+- Breaking, in `kmipkit_otel.h`: a pool observed twice is reported once, under its last
+  name, and one that was closed reports nothing. For two names, use two pools. The meter
+  and the tracer have the version of the library.
+- Breaking: `on_message_extension` of `kmip_handler`, called for each *Message Extension*
+  by itself, is no more. Set `on_message_extensions`, called once with all those of a
+  request, and add the answers to its last structure with `kmip_item_add`.
 
 ### Changed
 
@@ -196,6 +242,10 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+- Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
+  `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an
+  earlier header does not start with it. Compile it again with the headers of this
+  version.
 
 ## [1.3.0] - 2026-12-24
 

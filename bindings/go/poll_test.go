@@ -41,6 +41,15 @@ func TestTheAnswerOfPoll(t *testing.T) {
 	if !errors.Is(err, kmipkit.StatusInvalidArgument) || !strings.Contains(err.Error(), "Object Type") {
 		t.Errorf("read as the answer of a Destroy: %v", err)
 	}
+	// KMIP 3.0 writes an identifier in another way.
+	if err := polled.IntoVersion(&created, kmipkit.Version21); err != nil {
+		t.Error(err)
+	}
+	for _, version := range []kmipkit.Version{kmipkit.Version30, 0, 7} {
+		if err := polled.IntoVersion(&created, version); !errors.Is(err, kmipkit.StatusInvalidArgument) {
+			t.Errorf("read in version %v: %v", version, err)
+		}
+	}
 	if polled.Into(nil) == nil || polled.Into((*kmipkit.DestroyResponse)(nil)) == nil {
 		t.Error("read into nothing")
 	}

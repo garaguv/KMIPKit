@@ -16,6 +16,7 @@ import {
   sayCarried,
   settingsStruct,
   tlsDetailsOf,
+  tlsOf,
   transportOf,
 } from './client.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
@@ -363,6 +364,7 @@ interface Taken {
   readonly requests: Pointer;
   readonly of: Life;
   readonly giveBack: () => void;
+  readonly tls: (() => TlsDetails | null) | undefined;
 }
 
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
@@ -400,6 +402,8 @@ export class AsyncPool extends Operations<'client'> {
   /** The pool C cancels the requests of this one in: itself, or the one a client was taken from. */
   readonly #requests: Pointer;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
+  /** What the transport of the program says, if it has one. */
+  readonly #tls: (() => TlsDetails | null) | undefined;
 
   /** @internal */
   constructor(
@@ -408,8 +412,10 @@ export class AsyncPool extends Operations<'client'> {
     life: { current?: Life | undefined },
     traced = false,
     taken?: Taken,
+    tls = taken?.tls,
   ) {
     super();
+    this.#tls = tls;
     this.#traced = traced;
     this.#requests = taken?.requests ?? handle;
     const releases = new Map<'trace' | 'hook', () => void>();
@@ -484,9 +490,13 @@ export class AsyncPool extends Operations<'client'> {
             exchangeWith(transport, request, closed.signal, answer, {
               set: (at, size) => lib().kmip_async_reply_set(reply, at, size),
               fail: (reason) => lib().kmip_async_reply_fail(reply, reason),
+              failUnsent: (reason) => lib().kmip_async_reply_fail_unsent(reply, reason),
             }),
           );
         void (life.current === undefined ? exchange() : life.current.during(exchange));
+      },
+      'kmip_async_transport.limit_next_exchange': (timeoutMs: bigint) => {
+        tell('Transport.limitNextExchange', () => transport.limitNextExchange?.(Number(timeoutMs)));
       },
       'kmip_async_transport.close': () => {
         closed.abort();
@@ -499,9 +509,12 @@ export class AsyncPool extends Operations<'client'> {
         .set('user', called.user)
         .set('exchange', called.function('kmip_async_transport.exchange'))
         .set('close', called.function('kmip_async_transport.close'));
+      if (transport.limitNextExchange !== undefined) {
+        c.set('limit_next_exchange', called.function('kmip_async_transport.limit_next_exchange'));
+      }
       const out = keep.cell('p');
       try {
-        sayCarried(transport, keep, loose(c));
+        sayCarried(transport, loose(c));
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );
@@ -509,7 +522,8 @@ export class AsyncPool extends Operations<'client'> {
         called.release();
         throw error;
       }
-      return new AsyncPool(out.get('value')!, [called], life);
+      const tls = tlsOf(transport, closed.signal);
+      return new AsyncPool(out.get('value')!, [called], life, false, undefined, tls);
     });
   }
 
@@ -542,14 +556,11 @@ export class AsyncPool extends Operations<'client'> {
   /** What TLS agreed on for the pool's connections: that of the one used last, known from the moment
    * the pool is made. Null when the transport is not TLS. It needs kmipkit_c 1.4.0. */
   tlsDetails(): TlsDetails | null {
+    const { handle } = this.#life;
+    if (this.#tls !== undefined) return this.#tls();
     return keepingNow((keep) => {
       const [version, suite, group] = [keep.cell('p'), keep.cell('p'), keep.cell('p')];
-      lib().kmip_async_pool_copy_tls_details(
-        this.#life.handle,
-        version.address,
-        suite.address,
-        group.address,
-      );
+      lib().kmip_async_pool_copy_tls_details(handle, version.address, suite.address, group.address);
       return tlsDetailsOf([version.get('value'), suite.get('value'), group.get('value')]);
     });
   }
@@ -899,7 +910,7 @@ export class AsyncPool extends Operations<'client'> {
             returned();
           };
           const handle = lib().kmip_async_client_pool(taken)!;
-          const of = { requests: this.#requests, of: this.#life, giveBack };
+          const of = { requests: this.#requests, of: this.#life, giveBack, tls: this.#tls };
           return new AsyncClient(handle, [], {}, this.#traced, of);
         },
         signal,

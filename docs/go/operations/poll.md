@@ -91,7 +91,9 @@ If the cancellation says *Completed*, the key was made after all:
 
 The answer of *Poll* does not say in which version it was written, so it is read
 in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`Extensions`).
+came with it are in the response (`Extensions`). With the version of the connection,
+`answer.IntoVersion(&created, client.Version())`, from 1.5.0 on, reads it in that
+version and no other, as an answer given at once.
 
 <!-- generated: reference -->
 

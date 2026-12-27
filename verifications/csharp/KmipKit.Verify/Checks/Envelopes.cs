@@ -140,7 +140,7 @@ public static class Envelopes
     {
         s.CheckIf(TableArea, "Envelope: streams read in pieces", "the 11 sizes of the common test",
             "Create; Activate; Encrypt; Decrypt (for each size)", Needs, StreamsInPieces);
-        // A stream of .NET takes all it is given or fails (docs/languages.md, note 44).
+        // A stream of .NET takes all it is given or fails (docs/languages.md, note 24).
         s.NotRun(TableArea, "Envelope: a writer that takes a part each time", "100000 bytes, 1000 at most each time",
             "Create; Activate; Encrypt; Decrypt", "C# has no such thing");
         s.CheckIf(TableArea, "Envelope: a writer that fails", "after 1000 bytes of 100000",

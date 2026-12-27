@@ -26,7 +26,7 @@ result reason.
 ## C ABI compatibility
 
 `kmipkit::cpp` checks compatibility against `kmipkit_c` via
-`kmipkit::kExpectedAbiVersion` (`1`) and `kmipkit::check_abi()`. It runs with
+`kmipkit::kExpectedAbiVersion` (`2`) and `kmipkit::check_abi()`. It runs with
 the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI.
 
 An older one of the same ABI may lack functions, or not know an option ([the

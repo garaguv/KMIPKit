@@ -594,6 +594,10 @@ pub struct CallOptions {
     /// Fields of the request's header, before those of the connection
     /// ([`Call::header_fields`](super::Call::header_fields)).
     pub header_fields: HeaderFields,
+    /// Whether the values of enumerations are sent as the numbers given
+    /// ([`Call::values_as_given`](super::Call::values_as_given)). From 1.5.0
+    /// on.
+    pub values_as_given: bool,
 }
 
 impl CallOptions {
@@ -629,6 +633,12 @@ impl CallOptions {
     /// Sets [`header_fields`](CallOptions::header_fields).
     pub fn header_fields(mut self, fields: HeaderFields) -> CallOptions {
         self.header_fields = fields;
+        self
+    }
+
+    /// Sets [`values_as_given`](CallOptions::values_as_given). From 1.5.0 on.
+    pub fn values_as_given(mut self) -> CallOptions {
+        self.values_as_given = true;
         self
     }
 }

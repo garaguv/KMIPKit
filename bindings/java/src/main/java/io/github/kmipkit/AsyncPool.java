@@ -286,7 +286,10 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
                 Library.encodingOfTransport(transport.encoding()));
-            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_ASYNC_TRANSPORT);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "tls_details"),
+                Upcalls.Carrier.TLS_DETAILS);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),
+                Upcalls.Carrier.LIMIT);
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);

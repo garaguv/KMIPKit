@@ -16,9 +16,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
+use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
+use kmipkit::spec::Operation;
 use kmipkit::transport::Encoding;
 use kmipkit::{Version, codec, ttlv};
-use openssl::ssl::{SslStream, SslVersion};
+use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
 
 use crate::certificates::Certificates;
 use crate::fake::FakeServer;
@@ -506,6 +508,66 @@ pub fn serve_https_as(
         }
     });
     (port, seen)
+}
+
+/// Posts to a listener over HTTPS on `port` what `what` says, one request after the
+/// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
+/// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
+/// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
+/// request of more bytes than anything may have. What every language tests its listener with.
+pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
+    let post = |media: &str, body: &[u8]| {
+        let head = format!(
+            "POST /kmip HTTP/1.1\r\nHost: localhost\r\nContent-Type: {media}\r\n\
+             Content-Length: {}\r\n\r\n",
+            body.len()
+        );
+        [head.as_bytes(), body].concat()
+    };
+    let query = RequestBatchItem::new(Operation::Query, Vec::new());
+    let query = RequestMessage::new(Version::V2_1, vec![query]).encode();
+    let query = ttlv::encode(&query.unwrap()).unwrap();
+    let requests = match what {
+        "unreadable" => vec![
+            post("application/json", b"{\"secret\": 1"),
+            post("text/xml", b"<A"),
+            post("application/octet-stream", &query),
+        ],
+        "head" => vec![b"POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\n".to_vec()],
+        "large" => {
+            let head = format!(
+                "POST /kmip HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
+                1u64 << 40
+            );
+            vec![head.into_bytes()]
+        }
+        _ => panic!("unreadable, head or large, not {what}"),
+    };
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    tls.set_certificate(&certificates.client.certificate)
+        .unwrap();
+    tls.set_private_key(&certificates.client.key).unwrap();
+    let tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
+        .unwrap();
+    let mut stream = BufReader::new(tls.build().connect("localhost", tcp).unwrap());
+    let mut answers = Vec::new();
+    for request in requests {
+        stream.get_mut().write_all(&request).unwrap();
+        let Some(answer) = read_request(&mut stream) else {
+            answers.push("closed".to_string());
+            break;
+        };
+        let status = answer
+            .line
+            .split(' ')
+            .nth(1)
+            .unwrap_or_default()
+            .to_string();
+        answers.push(format!("{status}:{}", answer.content_type));
+    }
+    answers.join(" ")
 }
 
 /// An HTTP request, as far as this server cares.

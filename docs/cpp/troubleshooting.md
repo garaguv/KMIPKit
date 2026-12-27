@@ -103,7 +103,7 @@ with MSVC). A compiler whose standard library lacks them is too old
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 `kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library
@@ -120,7 +120,7 @@ has more.
 
 ### Another ABI
 
-`LibraryError` with `kmipkit_c ABI version mismatch: expected 1, loaded 2`,
+`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`,
 when the program connects, opens a pool, sets the logger or runs the probe:
 the `kmipkit_c` it found is of another ABI than the one the binding was built
 for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or

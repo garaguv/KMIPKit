@@ -57,9 +57,9 @@ kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *c
     transport.exchange = kmipkit_go_exchange;
     transport.close = kmipkit_go_close;
     transport.encoding = carried->encoding;
-    transport.tls_version = carried->tls_version;
-    transport.tls_cipher_suite = carried->tls_cipher_suite;
-    transport.tls_group = carried->tls_group;
+    transport.tls_details = carried->tells_tls ? kmipkit_go_tls_details : NULL;
+    transport.max_message_size = carried->max_message_size;
+    transport.max_depth = carried->max_depth;
     transport.limit_next_exchange = carried->limits ? kmipkit_go_limit_next_exchange : NULL;
     transport.receive = carried->responds ? kmipkit_go_receive : NULL;
     transport.reply = carried->responds ? kmipkit_go_reply : NULL;
@@ -67,7 +67,7 @@ kmip_status kmipkit_go_client_over(uintptr_t handle, const kmipkit_go_carried *c
 }
 
 void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int on_notify,
-                        int on_query, int on_message, int on_message_extension)
+                        int on_query, int on_message, int on_message_extensions)
 {
     handler->size = sizeof *handler;
     handler->user = (void *)handle;
@@ -75,7 +75,8 @@ void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int
     handler->on_notify = on_notify ? kmipkit_go_on_notify : NULL;
     handler->on_query = on_query ? kmipkit_go_on_query : NULL;
     handler->on_message = on_message ? kmipkit_go_on_message : NULL;
-    handler->on_message_extension = on_message_extension ? kmipkit_go_on_message_extension : NULL;
+    handler->on_message_extensions =
+        on_message_extensions ? kmipkit_go_on_message_extensions : NULL;
 }
 
 uintptr_t kmipkit_go_thread(void)
@@ -131,6 +132,11 @@ void kmipkit_go_exchange(void *user, const uint8_t *request, size_t len, kmip_re
     goExchange((uintptr_t)user, (uint8_t *)request, len, reply);
 }
 
+void kmipkit_go_tls_details(void *user, kmip_tls_details *details)
+{
+    goTLSDetails((uintptr_t)user, details);
+}
+
 bool kmipkit_go_limit_next_exchange(void *user, int64_t timeout_ms)
 {
     return goLimitNextExchange((uintptr_t)user, timeout_ms) != 0;
@@ -168,10 +174,12 @@ uint32_t kmipkit_go_on_query(void *user, const kmip_query_request *request, uint
     return goOnQuery((uintptr_t)user, (kmip_query_request *)request, version, response, refusal);
 }
 
-uint32_t kmipkit_go_on_message_extension(void *user, uint32_t operation, const kmip_item *extension,
-                                         uint32_t version, kmip_item **answer, kmip_refusal *refusal)
+uint32_t kmipkit_go_on_message_extensions(void *user, uint32_t operation,
+                                          const kmip_item *extensions, uint32_t version,
+                                          kmip_item *answers, kmip_refusal *refusal)
 {
-    return goOnMessageExtension((uintptr_t)user, operation, (kmip_item *)extension, version, answer, refusal);
+    return goOnMessageExtensions((uintptr_t)user, operation, (kmip_item *)extensions, version,
+                                 answers, refusal);
 }
 
 void kmipkit_go_on_message(void *user, uint32_t version)
@@ -253,6 +261,20 @@ void kmipkit_go_async_close(void *user)
     on_a_pool_thread--;
 }
 
+void kmipkit_go_async_tls_details(void *user, kmip_tls_details *details)
+{
+    on_a_pool_thread++;
+    goTLSDetails((uintptr_t)user, details);
+    on_a_pool_thread--;
+}
+
+void kmipkit_go_async_limit_next_exchange(void *user, int64_t timeout_ms)
+{
+    on_a_pool_thread++;
+    goLimitNextExchange((uintptr_t)user, timeout_ms);
+    on_a_pool_thread--;
+}
+
 void kmipkit_go_async_options(kmip_options *options)
 {
     if (options->trace != NULL) {
@@ -286,9 +308,9 @@ kmip_status kmipkit_go_async_pool_over(uintptr_t handle, const kmipkit_go_carrie
     transport.exchange = kmipkit_go_async_exchange;
     transport.close = kmipkit_go_async_close;
     transport.encoding = carried->encoding;
-    transport.tls_version = carried->tls_version;
-    transport.tls_cipher_suite = carried->tls_cipher_suite;
-    transport.tls_group = carried->tls_group;
+    transport.tls_details = carried->tells_tls ? kmipkit_go_async_tls_details : NULL;
+    transport.limit_next_exchange =
+        carried->limits ? kmipkit_go_async_limit_next_exchange : NULL;
     return kmip_async_pool_over(&transport, version, pool, error);
 }
 
@@ -437,7 +459,18 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_count
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
+#pragma weak kmip_connection_encoding
+#pragma weak kmip_connection_receive
+#pragma weak kmip_connection_reply
+#pragma weak kmip_respond_with
+#pragma weak kmip_reply_fail_unsent
+#pragma weak kmip_error_closed_here
+#pragma weak kmip_tls_details_set
+#ifndef KMIP_NO_ASYNC
+#pragma weak kmip_async_reply_fail_unsent
+#endif
 #pragma weak kmip_from_poll
+#pragma weak kmip_from_poll_version
 #pragma weak kmip_type_to_item
 #pragma weak kmip_type_from_item
 #pragma weak kmip_type_free
@@ -916,6 +949,64 @@ void kmipkit_go_connection_close(const kmip_connection *connection)
     }
 }
 
+/* These came with 1.5.0. */
+int kmipkit_go_since_1_5(void)
+{
+    return KMIPKIT_GO_C(kmip_connection_receive) != NULL;
+}
+
+uint32_t kmipkit_go_connection_encoding(const kmip_connection *connection)
+{
+    return KMIPKIT_GO_C(kmip_connection_encoding)(connection);
+}
+
+kmip_status kmipkit_go_connection_receive(kmip_connection *connection, kmip_buffer *request,
+                                          kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_connection_receive)(connection, request, error);
+}
+
+kmip_status kmipkit_go_connection_reply(kmip_connection *connection, kmip_bytes response,
+                                        kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_connection_reply)(connection, response, error);
+}
+
+kmip_status kmipkit_go_respond_with(const kmip_handler *handler, kmip_bytes request,
+                                    const int64_t *time_stamp, size_t max_message_size,
+                                    size_t max_depth, kmip_buffer *reply, uint32_t *role,
+                                    kmip_error **error)
+{
+    return KMIPKIT_GO_C(kmip_respond_with)(handler, request, time_stamp, max_message_size,
+                                           max_depth, reply, role, error);
+}
+
+void kmipkit_go_reply_fail_unsent(kmip_reply *reply, const char *why)
+{
+    __typeof__(&kmip_reply_fail_unsent) unsent = KMIPKIT_GO_C(kmip_reply_fail_unsent);
+    (unsent != NULL ? unsent : kmip_reply_fail)(reply, why);
+}
+
+int kmipkit_go_error_closed_here(const kmip_error *error)
+{
+    __typeof__(&kmip_error_closed_here) closed = KMIPKIT_GO_C(kmip_error_closed_here);
+    return closed != NULL && closed(error);
+}
+
+void kmipkit_go_tls_details_set(kmip_tls_details *details, const char *version,
+                                const char *cipher_suite, const char *group)
+{
+    KMIPKIT_GO_C(kmip_tls_details_set)(details, version, cipher_suite, group);
+}
+
+#ifndef KMIP_NO_ASYNC
+void kmipkit_go_async_reply_fail_unsent(kmip_async_reply *reply, const char *why)
+{
+    __typeof__(&kmip_async_reply_fail_unsent) unsent = KMIPKIT_GO_C(kmip_async_reply_fail_unsent);
+    (unsent != NULL ? unsent : kmip_async_reply_fail)(reply, why);
+}
+#endif
+
 int kmipkit_go_since_1_4(void)
 {
     return KMIPKIT_GO_C(kmip_error_get_values) != NULL;
@@ -1138,10 +1229,18 @@ int kmipkit_go_from_poll_present(void)
     return KMIPKIT_GO_C(kmip_from_poll) != NULL;
 }
 
-kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, void *response,
-                                 kmip_error **error)
+int kmipkit_go_from_poll_version_present(void)
 {
-    return KMIPKIT_GO_C(kmip_from_poll)(polled, operation, response, error);
+    return KMIPKIT_GO_C(kmip_from_poll_version) != NULL;
+}
+
+kmip_status kmipkit_go_from_poll(const void *polled, uint32_t operation, uint32_t version,
+                                 void *response, kmip_error **error)
+{
+    if (version == 0) {
+        return KMIPKIT_GO_C(kmip_from_poll)(polled, operation, response, error);
+    }
+    return KMIPKIT_GO_C(kmip_from_poll_version)(polled, operation, version, response, error);
 }
 
 int kmipkit_go_types_present(void)
