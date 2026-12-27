@@ -94,9 +94,8 @@ resource "kmip_symmetric_key" "payments" {
 ```
 
 The settings have the environment variables of the
-[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...), and `KMIP_KEY_PASSPHRASE` for
-`key_passphrase`, so a pipeline can give them without writing them; only `insecure`,
-`timeout` and `vendors` have none. The certificates can be the PEM text itself, which is how
+[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...), so a pipeline can give them without
+writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how
 another provider gives them. A server with habits of its own is told as in the
 rest of KMIPKit: `profile = "Cosmian KMS 5.30.0"` ([profiles](profiles.md)), or
 only its names, `vendors = ["Cosmian KMS 5.30.0"]`.
@@ -117,7 +116,10 @@ object: changing one **replaces** the object, with a warning.
 
 From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](tls-recipes.md): `minimum_tls_version`,
 `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the
-[revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection.
+[revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection. Also from
+1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`,
+`connection = "per-request"` for a server that closes the connection after its answer, and the *Device* credential
+(`device_serial_number` and the rest). [All of them](../bindings/go-terraform/docs/index.md#arguments).
 
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
 KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`.
