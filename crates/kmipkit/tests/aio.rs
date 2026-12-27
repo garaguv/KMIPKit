@@ -1058,12 +1058,15 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             .await
             .is_err()
     );
+    // It opens another connection, which takes seconds on Windows: the batch finds it open.
+    slow.store(false, Ordering::SeqCst);
+    client.get(&id).send().await.unwrap();
+    slow.store(true, Ordering::SeqCst);
     let request = client.get(&id).into_request();
     let mut batch = client.batch();
     batch.add(&request).unwrap();
-    // Longer: it opens another connection before.
     assert!(
-        tokio::time::timeout(Duration::from_millis(150), batch.send())
+        tokio::time::timeout(Duration::from_millis(50), batch.send())
             .await
             .is_err()
     );
@@ -1118,6 +1121,7 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
         [
             "call Create None",
             "cancelled Get, sent: true",
+            "call Get None",
             "cancelled Batch, sent: true",
             "cancelled Get, sent: false",
             "call Get None"
