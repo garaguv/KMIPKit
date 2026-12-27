@@ -27,6 +27,8 @@ use crate::fake::FakeServer;
 pub struct Server {
     pub port: u16,
     pub state: Arc<Mutex<FakeServer>>,
+    /// What the client [`OTHER_CLIENT`] has, if it is not that.
+    pub others: Arc<Mutex<Option<FakeServer>>>,
     /// How many connections it has accepted.
     pub connections: Arc<AtomicUsize>,
     /// How many of them it has closed.
@@ -117,7 +119,8 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
 
 /// Two servers, of every version, that do as much as this one can and for
 /// real where it can: what the programs of `verifications/` run against, the
-/// second as the one keys are moved to.
+/// second as the one keys are moved to. Each has the certificate `authority`,
+/// for `--issuer`.
 pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
     let server = || {
         let server = serve(certificates, 0);
@@ -127,7 +130,11 @@ pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
         (state.issues, state.unique_names, state.computes) = (true, true, true);
         state.moves = crate::fake::moving::Moves::ExportAndImport;
         state.sends_unreadable_attribute = false;
+        state.stock_authority();
         drop(state);
+        let mut own = FakeServer::new(&[Version::V3_0, Version::V2_1, Version::V2_0]);
+        own.computes = true;
+        *server.others.lock().unwrap() = Some(own);
         server
     };
     [server(), server()]
@@ -241,6 +248,17 @@ pub fn serve_talkative(certificates: &Certificates) -> Server {
     })
 }
 
+/// The name in the certificate of a second client.
+pub const OTHER_CLIENT: &str = "other";
+
+fn is_other(stream: &SslStream<TcpStream>) -> bool {
+    let certificate = stream.ssl().peer_certificate();
+    certificate.is_some_and(|certificate| {
+        let mut names = certificate.subject_name().entries();
+        names.any(|name| name.data().as_slice() == OTHER_CLIENT.as_bytes())
+    })
+}
+
 /// A server as [`serve`] makes, whose every answer `rewrite` changes, given
 /// the request it answers.
 fn serve_rewriting(
@@ -258,6 +276,8 @@ fn serve_rewriting(
     let (closing, to_lose) = (Arc::clone(&closed), Arc::clone(&losing));
     let giving = Arc::<AtomicUsize>::default();
     let to_give = Arc::clone(&giving);
+    let others = Arc::<Mutex<Option<FakeServer>>>::default();
+    let of_others = Arc::clone(&others);
     thread::spawn(move || {
         for connection in listener.incoming() {
             let Ok(connection) = connection else {
@@ -272,10 +292,16 @@ fn serve_rewriting(
             let state = Arc::clone(&shared);
             let (closing, to_lose) = (Arc::clone(&closing), Arc::clone(&to_lose));
             let to_give = Arc::clone(&to_give);
+            let of_others = Arc::clone(&of_others);
             thread::spawn(move || {
                 let mut served = 0;
+                let other = is_other(&stream);
+                let answer = |request: &[u8]| match of_others.lock().unwrap().as_mut() {
+                    Some(own) if other => own.handle(request),
+                    _ => state.lock().unwrap().handle(request),
+                };
                 while let Some(request) = read_message(&mut stream) {
-                    let response = rewrite(&request, state.lock().unwrap().handle(&request));
+                    let response = rewrite(&request, answer(&request));
                     if to_give.load(Ordering::SeqCst) > 0 {
                         to_give.fetch_sub(1, Ordering::SeqCst);
                     } else if to_lose.load(Ordering::SeqCst) > 0 {
@@ -298,6 +324,7 @@ fn serve_rewriting(
     Server {
         port,
         state,
+        others,
         connections,
         closed,
         losing,

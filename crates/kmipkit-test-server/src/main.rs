@@ -14,7 +14,8 @@
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
 //! its certificate, in server.p12; and two revocation lists of the authority,
-//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate),
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate;
+//! and of two more clients, other.pem, and ended.pem, which ended yesterday),
 //! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
 //! its standard input with `stored <n>`: how many objects the TLS server
@@ -128,7 +129,9 @@
 //! The line `suites` starts two new servers each time, of every version of
 //! KMIP, that do as much as this one can (`servers::serve_suites`), and is
 //! answered with `suites <port> <port of the second>`: what the programs of
-//! `verifications/` run against, the second one for `--to-host`.
+//! `verifications/` run against, the second one for `--to-host`. Both have the
+//! certificate of an authority that signs, for `--issuer authority`. The client of
+//! other.pem has objects of its own, and no other sees them: for `--other-cert`.
 //!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
@@ -224,6 +227,12 @@ fn main() {
     write("ca.pem", certificates.authority.certificate_pem());
     write("client.pem", certificates.client.certificate_pem());
     write("client.key", certificates.client.key_pem());
+    let second = certificates::identity(servers::OTHER_CLIENT, Some(&certificates.authority), None);
+    write("other.pem", second.certificate_pem());
+    write("other.key", second.key_pem());
+    let ended = certificates::ended("ended", &certificates.authority);
+    write("ended.pem", ended.certificate_pem());
+    write("ended.key", ended.key_pem());
     write(
         "client-encrypted.key",
         certificates.client.encrypted_key_pem(),

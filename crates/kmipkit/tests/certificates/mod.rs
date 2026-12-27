@@ -118,6 +118,28 @@ pub fn certified(
     dns: Option<&str>,
     authority: bool,
 ) -> Identity {
+    let days = |days| Asn1Time::days_from_now(days).unwrap();
+    lasting(key, name, issuer, dns, authority, [days(0), days(1)])
+}
+
+/// A certificate of a client that ended yesterday.
+pub fn ended(name: &str, issuer: &Identity) -> Identity {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let ago = |days: i64| Asn1Time::from_unix(now.as_secs() as i64 - days * 86_400).unwrap();
+    let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    let key = PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap();
+    lasting(key, name, Some(issuer), None, false, [ago(2), ago(1)])
+}
+
+/// [`certified`], from one moment to another.
+fn lasting(
+    key: PKey<Private>,
+    name: &str,
+    issuer: Option<&Identity>,
+    dns: Option<&str>,
+    authority: bool,
+    [begin, end]: [Asn1Time; 2],
+) -> Identity {
     let mut subject = X509NameBuilder::new().unwrap();
     subject.append_entry_by_text("CN", name).unwrap();
     let subject = subject.build();
@@ -130,12 +152,8 @@ pub fn certified(
         .unwrap();
     builder.set_subject_name(&subject).unwrap();
     builder.set_pubkey(&key).unwrap();
-    builder
-        .set_not_before(&Asn1Time::days_from_now(0).unwrap())
-        .unwrap();
-    builder
-        .set_not_after(&Asn1Time::days_from_now(1).unwrap())
-        .unwrap();
+    builder.set_not_before(&begin).unwrap();
+    builder.set_not_after(&end).unwrap();
     match issuer {
         Some(issuer) => {
             builder

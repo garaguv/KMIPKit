@@ -328,6 +328,8 @@ pub struct FakeServer {
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
+    /// The one of [`FakeServer::stock_authority`].
+    authority: Option<authority::Authority>,
     /// How many objects were made (created or registered): each one's
     /// identifier, and the byte the key of a created one repeats.
     created: u64,
@@ -458,6 +460,7 @@ impl FakeServer {
             issues: false,
             issued_days: 365,
             certified_keys: HashMap::new(),
+            authority: None,
             misnames: None,
             names_certificates: true,
             signs: false,
