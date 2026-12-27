@@ -78,9 +78,10 @@ updates:
         patterns: ['*']
     labels: [dependencies, 'pkg: python']
 
-  # The C# binding tests (xUnit). The library and battery have zero NuGet dependencies.
+  # The C# binding tests (xUnit), those of its package of crypto-agility and
+  # those of KmipKit.AspNetCore. The library and battery have zero NuGet dependencies.
   - package-ecosystem: nuget
-    directories: [/bindings/csharp/tests/KmipKit.Tests, /bindings/csharp-aspnetcore/tests/KmipKit.AspNetCore.Tests]
+    directories: [/bindings/csharp/tests/KmipKit.Tests, /bindings/csharp-agility/tests/KmipKit.Agility.Tests, /bindings/csharp-aspnetcore/tests/KmipKit.AspNetCore.Tests]
     schedule:
       interval: weekly
       day: monday
@@ -99,11 +100,12 @@ updates:
     labels: [dependencies, 'pkg: csharp']
 
   # The Go module has no dependency today; this is here so that one added
-  # later is watched. (verifications/go takes the binding and
-  # its package of crypto-agility from this repository by a `replace`, and
-  # nothing else.)
+  # later is watched. Two modules of their own have one: that of
+  # OpenTelemetry, and the example of tokens (go-jose). (verifications/go
+  # takes the binding and its package of crypto-agility from this repository
+  # by a `replace`, and nothing else.)
   - package-ecosystem: gomod
-    directory: /bindings/go
+    directories: [/bindings/go, /bindings/go/otel, /bindings/go/examples/jwt]
     schedule:
       interval: weekly
       day: monday
