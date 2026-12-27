@@ -41,7 +41,10 @@ Cryptographic.
 | Option | |
 |---|---|
 | `--host HOST` | The server. Required. Its certificate must be for this name. |
-| `--port PORT` | Its port for TTLV over TLS. 5696 if not given. |
+| `--port PORT` | Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given. |
+| `--https` | Over HTTPS, and not straight over TLS. |
+| `--https-path PATH` | The same, on this path. `/kmip` if not given. |
+| `--encoding ENCODING` | `ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define. |
 | `--ca FILE` | The authority of the server's certificate, in PEM. |
 | `--cert FILE`, `--key FILE` | The client certificate and its key, in PEM. They go together. |
 | `--cases FOLDER` | The cases: every `*.txt` in the folder and in the folders in it. Required. |
@@ -100,7 +103,7 @@ serves runs with different `--only`.
 
 ## How a case is played
 
-- **One connection for each case**, TTLV over TLS, opened before its first
+- **One connection for each case**, opened before its first
   request and closed after its last.
 - Each request is sent as the case has it, as a raw tree. The player does
   not use the typed requests of the library, so it can send what they would
@@ -183,8 +186,9 @@ and CS-BC-M-1 to 3.
   three versions, `TC-CERTATTR-1`, `TC-PKCS12-1` and `TC-PKCS12-3-30`, and
   seven `TC-DLOGIN` cases. The player reports such a case as failed, with
   the reason.
-- **Only TTLV over TLS.** The cases of the HTTPS, JSON and XML profiles
-  (`MSGENC-*`) are played in TTLV like the others.
+- **It does not choose the encoding of a case.** Those of the HTTPS, JSON and
+  XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one
+  run for each, with `--only`.
 - **It does not prepare the server.** Some cases need objects, users or
   settings that exist before the first request.
 - **It sends the values of the case.** When a case encrypts with a
@@ -212,7 +216,8 @@ In `crates/kmipkit-oasis-player`, with no server but the player's own:
   time (`compare.rs`): some 79,000 answers that are not the case's are told
   apart, and the 5,500 the rules permit pass.
 - **The program**: its report, its status, `--expect-fail` in both
-  directions, and a run that plays nothing.
+  directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML
+  profiles, each in its encoding.
 
 ## As a library
 
