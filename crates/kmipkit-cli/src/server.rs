@@ -329,7 +329,8 @@ fn algorithms(
         tls = tls.minimum_version(minimum);
     }
     type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
-    let lists: [(&str, Try, fn(TlsConfig, String) -> TlsConfig); 4] = [
+    type Set = fn(TlsConfig, String) -> TlsConfig;
+    let lists: [(&str, Try, Set); 4] = [
         (
             "cipher-list",
             SslContextBuilder::set_cipher_list,
