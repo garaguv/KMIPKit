@@ -3,7 +3,7 @@ msgstr "Language: ru\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/website/SUMMARY.md
 msgid "This page is a translation: the one that counts is [the page in English](1)."
-msgstr "Эта страница — перевод: действует [страница на английском](1)."
+msgstr "Эта страница — перевод: основной считается [страница на английском](1)."
 
 #: docs/website/SUMMARY.md
 msgid "What is not translated yet is in English."
@@ -2919,7 +2919,7 @@ msgstr "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in 
 
 #: docs/rust/troubleshooting.md
 msgid "With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
-msgstr "С провайдером FIPS для OpenSSL: архив без PBMAC1 или ключ с `Proc-Type: 4,ENCRYPTED`. Без него: старый архив или ключ, с RC2 или DES. [Как записать их заново](1)."
+msgstr "С провайдером FIPS из OpenSSL: архив без PBMAC1 или ключ с `Proc-Type: 4,ENCRYPTED`. Без него: старый архив или ключ, с RC2 или DES. [Как записать их заново](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The host is refused"
@@ -3811,7 +3811,7 @@ msgstr "Поиск строки по значению"
 
 #: docs/rust/envelope.md
 msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr "Начиная с 1.3.0. Второй столбец содержит отпечаток значения, и запросы сравнивают его. **По нему видно, в каких строках значения равны**: прежде всего прочитайте, [что он раскрывает](1) и для каких столбцов его использовать нельзя."
+msgstr "Начиная с 1.3.0. Второй столбец содержит отпечаток значения, и запросы сравнивают его. **По нему видно, в каких строках значения равны**: прежде всего прочитайте, [что он раскрывает](1) и для каких столбцов его не использовать."
 
 #: docs/rust/envelope.md
 msgid "Error"
@@ -4767,7 +4767,7 @@ msgstr "Каждый вызов, завершившийся ошибкой: со
 
 #: docs/c/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
-msgstr "С чем библиотека смирилась или что подправила: запрос, отправленный повторно, соединение, открытое заново, ответ, в котором она что-то пропустила."
+msgstr "Что библиотека допустила или скорректировала: повторно отправленный запрос, заново открытое соединение, ответ, в котором она что-то пропустила."
 
 #: docs/c/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners."
@@ -5175,7 +5175,7 @@ msgstr "Для зашифрованного закрытого ключа PEM (`
 
 #: docs/java/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr "У `AsyncPool` он тоже есть (`pool.tlsDetails()`, начиная с 1.4.0): что согласовано для соединения, которое использовалось последним; это известно с момента создания пула."
+msgstr "У `AsyncPool` это тоже есть (`pool.tlsDetails()`, начиная с 1.4.0): что согласовано для соединения, которое использовалось последним; это известно с момента создания пула."
 
 #: docs/java/connecting.md
 msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
@@ -5815,7 +5815,7 @@ msgstr "5 минут"
 
 #: docs/java/settings.md
 msgid "120 seconds, or `timeout` if that is longer; none if that is off"
-msgstr "120 секунд или `timeout`, если он больше; нет, если он выключен"
+msgstr "120 секунд или `timeout`, если он больше; без ограничения, если он выключен"
 
 #: docs/java/settings.md
 msgid "null: TLS 1.2"
@@ -6603,7 +6603,7 @@ msgstr "`client.Exchange` отправляет целое сообщение с 
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
-msgstr "**`is protected with an algorithm that the OpenSSL in use does not have`** — об архиве PKCS#12 или о зашифрованном ключе. С провайдером FIPS для OpenSSL: архив без PBMAC1 или ключ с `Proc-Type: 4,ENCRYPTED`. Без него: старый архив или ключ, с RC2 или DES. [Как записать их заново](1)."
+msgstr "**`is protected with an algorithm that the OpenSSL in use does not have`** — об архиве PKCS#12 или о зашифрованном ключе. С провайдером FIPS из OpenSSL: архив без PBMAC1 или ключ с `Proc-Type: 4,ENCRYPTED`. Без него: старый архив или ключ, с RC2 или DES. [Как записать их заново](1)."
 
 #: docs/csharp/troubleshooting.md
 msgid "Symptom"
@@ -6715,7 +6715,7 @@ msgstr "Имена — как в OpenSSL, через двоеточие, пре�
 
 #: docs/cpp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr "В файле должен быть список **каждого** центра сертификации из цепочки, включая корневой. С отозванным сертификатом соединение не устанавливается (`TlsError`), как и с сертификатом, для центра которого списка нет, либо он просрочен или подписан кем-то другим. Все файлы TLS тогда читаются для каждого открываемого соединения, поэтому новый список не требует перезапуска; уже открытое соединение повторно не проверяется. Библиотека никогда не скачивает списки, а с `insecure_skip_verification` не проверяется ничего: [как поддерживать файл](1). Начиная с 1.5.0."
+msgstr "В файле должен быть список **каждого** центра сертификации из цепочки, включая корневой. С отозванным сертификатом соединение не устанавливается (`TlsError`), как и с сертификатом, для центра которого в файле нет списка либо этот список устарел или подписан кем-то другим. Все файлы TLS тогда читаются для каждого открываемого соединения, поэтому новый список не требует перезапуска; уже открытое соединение повторно не проверяется. Библиотека никогда не скачивает списки, а с `insecure_skip_verification` не проверяется ничего: [как поддерживать файл](1). Начиная с 1.5.0."
 
 #: docs/cpp/requests.md
 msgid "Every structure of KMIP by its fields"
@@ -7631,7 +7631,7 @@ msgstr "Там, где создаётся клиент, в его `Options`; х�
 
 #: docs/python/field-encryption.md
 msgid "Let the envelope reuse a data key and keep the opened ones ([what each setting costs](1)):"
-msgstr "Разрешите конверту повторно использовать ключ данных и хранить открытые ([чего стоит каждая настройка](1)):"
+msgstr "Разрешите конверту повторно использовать ключ данных и хранить уже открытые ([чего стоит каждая настройка](1)):"
 
 #: docs/python/safety.md
 msgid "Native code"

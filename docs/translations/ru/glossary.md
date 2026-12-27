@@ -259,3 +259,14 @@
 | warning (the block) | предупреждение |
 | wrap, unwrap, wrapped key | обернуть, развернуть, обёрнутый ключ |
 | wrapping, wrapping key | обёртывание, обёртывающий ключ |
+| CI job | задание |
+| critical (a *Message Extension*) | критичное |
+| draft (KMIP 3.0) | черновик |
+| identity (of a client) | кто такой клиент |
+| off by default | по умолчанию выключено |
+| OASIS test cases, case player | тесты OASIS, проигрыватель тестов |
+| only reads (a request) | только читает |
+| runtime, at run time | среда выполнения, во время выполнения |
+| target (a file that is written) | файл назначения |
+| to cost (a setting, in time or calls) | стоить |
+| unread (an item, a payload) | без разбора |
