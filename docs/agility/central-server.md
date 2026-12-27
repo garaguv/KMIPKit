@@ -105,6 +105,10 @@ for more, `KMIPKIT_LOG=warn` for less; `info` by default.
 The same program, with a command first, does what an administrator does
 by hand, without the network:
 
+> [!WARNING]
+> **`deprecate` and `restore` are for every program that has the policy.** With `deprecate`, each
+> stops applying it as soon as the server reads the file, and what only it refused is let through.
+
 ```bash
 kmipkit-agility-server validate --folder /etc/kmipkit/policies --trusted signing.pub.pem --state /var/lib/kmipkit
 kmipkit-agility-server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.pem
@@ -316,8 +320,8 @@ opened by the program, so that firewalls and NAT are no obstacle.
   keep `--ping` well under it.
 - **The server's certificate** must be one the program's client trusts,
   for the name it connects to.
-- **A dropped store** refuses what the server sends from then on; the
-  server closes its connection at its next question.
+- **A store that is closed**, or let go with no guard of it in use, refuses what
+  the server sends from then on; the server closes its connection at its next question.
 
 ## Security
 

@@ -46,10 +46,11 @@ kmipkit completions powershell >> $PROFILE
    ```
 
    ```text
-   host: kms.example.com (variable)
    ca: ca.pem (variable)
+   cert: me.pem (variable)
    ...
    connected.
+   TLS: TLSv1.3, TLS_AES_256_GCM_SHA384, X25519MLKEM768
    server: Cosmian KMS 5.30.0 (vendor Cosmian)
    KMIP versions: 2.1, 2.0 (this connection: 2.1)
    operations: Create, Create Key Pair, Register, ...
@@ -258,8 +259,12 @@ Revokes a key. `--reason` is required: `compromise`, `superseded`,
 `--message TEXT` adds a message. It asks first (below, [Safety](#safety)), and
 its answer says the state the key is left in.
 
+> [!WARNING]
+> **A revoked key is not activated again**, whatever the reason. It protects nothing new, and
+> whether it still decrypts what it encrypted is for the server to say.
+
 With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes
-*Compromised*, which cannot be undone; with any other reason, *Deactivated*.
+*Compromised*; with any other reason, *Deactivated*.
 In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so
 there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on;
 1.1.0 sent *Revoke*).
@@ -275,6 +280,9 @@ Type yes to go on: yes
 
 Destroys a key. A server destroys no *Active* key: revoke it first. It asks
 first.
+
+> [!WARNING]
+> **It cannot be undone**: what only that key opens is lost for ever, backups included.
 
 ### `kmipkit key rotate ID`
 
@@ -459,10 +467,12 @@ The whole rotation, without stopping the programs that use the key:
 5. `kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it
    becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs
    stop accepting it.
-6. **Before `kmipkit key destroy OLD`, repeat step 4**: a file put back from a
-   backup since then is under `OLD` again. Backups are not rewrapped, so keep
-   `OLD` while you may need one: what it sealed never opens again once it is
-   destroyed.
+6. Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a
+   backup since then is under `OLD` again.
+
+> [!WARNING]
+> **What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep
+> `OLD` while you may need one.
 
 ### `kmipkit transfer NAME`
 

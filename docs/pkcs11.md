@@ -53,7 +53,7 @@ glibc 2.34 or later. Without `ca` it trusts the authorities of the system.
   cannot read the file with the address.
 - **A program with an OpenSSL of its own may give it to this file**: the Node.js of nodejs.org does. The module
   then uses that one, and not the FIPS provider of the system.
-- The module does not say whether the provider is on. [What to check](fips.md#running-a-program-with-it)
+- The module says whether the provider is on only in its log, with `KMIPKIT_LOG=info` ([below](#safety)). [What to check](fips.md#running-a-program-with-it)
   is the configuration that the program sees. If it asks for the provider and there is none, nothing
   works: the module does not go on without it.
 
@@ -281,8 +281,8 @@ with open("web.key", "w") as file:
     file.write(f"-----BEGIN PKCS#11 PROVIDER URI-----\n{body}-----END PKCS#11 PROVIDER URI-----\n")
 ```
 
-It is for an address of up to 98 characters. The address has `token` (without it, the server
-called `default`), `object` or `id`, and `type=private`, and nothing else. It has to be of one key
+It is for an address of up to 98 characters. The address has `token` (without it, the first
+slot: the server that `default` names), `object` or `id`, and `type=private`, and nothing else. It has to be of one key
 alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`.
 
 It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing. A

@@ -84,7 +84,7 @@ Give the proxy a user, or a certificate, of its own, and only what it needs:
 
 | It needs | It must not have |
 |---|---|
-| *Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, and *Discover Versions* | *Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys |
+| *Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, *Discover Versions*, and *Query* if [the check below](#watch-the-kmip-server-apart) is made as this user | *Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys |
 
 ### 3. The module
 
@@ -263,8 +263,8 @@ promises nothing of yours**: the network is missing, and it may be the greater p
 - **The KMIP server is.** Two others, on that same laptop and with the settings they come with, took about 20 ms for one
   request, and 35 at worst: far from the 250 ms of AWS. With 20 clients they gave some hundreds a second, and some
   answer was over the 250 ms.
-- Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. An
-  encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*.
+- Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If
+  the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*.
 
 Measure your own before you count on it, and with many services on one key, first.
 

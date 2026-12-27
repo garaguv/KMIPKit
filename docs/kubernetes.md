@@ -159,6 +159,10 @@ refuses any other.
 | `Retain`, the default | The object stays in the KMS as it is |
 | `Destroy` | The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again |
 
+> [!WARNING]
+> **`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is
+> lost. Leave `Retain` for every key that protects data.
+
 With `Destroy`, the resource stays until the KMS has destroyed the object. If
 the KMS is gone for good, set `Retain` and the resource goes, once the attempt that
 is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed
@@ -167,6 +171,7 @@ object that has the name now and is as declared. The ones before it, which lost
 the name, stay. If the operator never had the object as declared, nothing is
 destroyed, and nothing holds the resource.
 
+> [!WARNING]
 > **Before you delete a namespace, delete its resources with `Destroy`**, and
 > wait for them to go: `kubectl delete kmipobjects --all --namespace team`.
 > Kubernetes deletes the contents of a namespace in no order, so the

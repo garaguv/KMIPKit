@@ -201,7 +201,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.RotateIfDue(ctx, client, recipe, name, options)` | The same if the key is older than the `rotate_every` of its recipe; if not, nil without an error. |
 | `guard.Inventory(ctx, client, options)` | Every key the client sees: an `*Inventory`. `options`, which may be nil, is an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500). |
 | `Rotated`, `RotatedKey` | `Created` and `Replaced`: of each, its `UniqueIdentifier` and, of a pair, its `PublicKey`, and the `State` and `PublicState` read afterwards (nil if one could not be read, or there is no public key); and the `Problems`. |
-| `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
+| `RotationProblem`, `RotationProblemKind` | The `Message`, with the identifier of the key, and the `Kind`: `ProblemNameNotMoved`, `ProblemNotActive`, `ProblemDates`, `ProblemReplacedNotActive`, `ProblemNotMarked`, `ProblemUnread`, `ProblemNotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `ProblemOther`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `Keys`, and whether they are `Complete`; `CSV()` and `CBOM()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.1.0 on): the `Keys` there are, those a program left out or changed too (from 1.3.0 on; before, what the server had said). Of each: `UniqueIdentifier`, `ObjectType`, `Names`, `State`, `Algorithm`, `Length`, `QuantumSafe` (whether it resists a quantum computer; nil if it is not known; from 1.1.0 on), `MadeUnder`, `Policies` and `Recipe` (those its mark names), `Today`, `Due` (nil if it is not known) and `Failure`, why it could not be read. |
 | `MadeUnder` | `MadeUnderInForce`, `MadeUnderOther`, `MadeUnderUnmarked`, `MadeUnderUnknown`; `MadeUnderNotAsked`, [without policies](#what-is-in-the-kms-without-policies). |
 | `RulesToday`, `Rules` | Whether the rules would allow the key today: `Rules` (`RulesAllowed`, `RulesRefused`, `RulesUnknown`; `RulesNotAsked`, [without policies](#what-is-in-the-kms-without-policies)), the `Policy` and the `Rule` that refuse it, and `Why`. |
@@ -483,6 +483,10 @@ return keys.CBOMWith(certificates)
 ```
 
 ## Migration, re-encryption and two signatures
+
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
 
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
@@ -1491,6 +1495,10 @@ The variables are those of the example above. The folder of the server is one
 of its own, removed at the end.
 
 ### Deprecating a policy, and restoring it
+
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
 
 `agility.Deprecate` writes a new version of the policy's file, with
 `deprecated: true` and its serial raised by one; its rules and recipes stay in

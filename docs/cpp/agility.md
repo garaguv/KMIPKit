@@ -454,6 +454,10 @@ std::string cbom(Client& client) {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with, in every language:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -1296,6 +1300,10 @@ The variables are those of the example above. The folder of the server is one
 of its own, removed at the end.
 
 ### Deprecating a policy, and restoring it
+
+> [!WARNING]
+> **It is for every program that has the policy**: each one that listens stops applying it, and
+> then nothing it refused is refused.
 
 `agility::deprecate` writes a new version of the policy's file, with
 `deprecated: true` and its serial raised by one; its rules and recipes stay in

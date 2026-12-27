@@ -789,6 +789,10 @@ fn main() -> ExitCode {
 
 ## Migration, re-encryption and two signatures
 
+> [!WARNING]
+> **The old key has the data.** Nothing here destroys a key: keep the old one while anything
+> is under it, and store what was encrypted again whole before you let go of what it replaces.
+
 What each does, and what to be careful with:
 [another algorithm: migration](../agility.md#another-algorithm-migration).
 
@@ -2076,8 +2080,8 @@ the store: "orders" Withdrawn: no longer given; no longer applied
 given: ["payments"]
 ```
 
-The store's connection to the server is not waited for when the store is
-dropped: from then on it refuses what the server sends, and the server
+The store's connection to the server is not waited for when the store is closed,
+or dropped with no guard of it in use: from then on it refuses what the server sends, and the server
 closes it at its next question.
 
 ## Whether a KMS can make the keys
