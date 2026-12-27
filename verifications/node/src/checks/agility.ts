@@ -11,7 +11,6 @@
 
 import {
   Attributes,
-  Batch,
   CreateKeyPairRequest,
   CreateRequest,
   CryptographicAlgorithm,

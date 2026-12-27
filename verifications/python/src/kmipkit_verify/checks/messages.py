@@ -265,7 +265,7 @@ def send_with_a_failure(s: Session, option: int) -> WithAFailure | None:
     client = s.client()
     if client is None:
         return None
-    batch = client.batch(error_continuation=option)
+    batch = Batch(client, error_continuation=option)
     first_receipt = add_create(batch, 256, first_name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     last_receipt = add_create(batch, 256, second_name, 0)
@@ -349,7 +349,7 @@ def undo(s: Session, argument: object) -> bool:
     client = s.client()
     if client is None:
         return False
-    batch = client.batch(error_continuation=BatchErrorContinuationOption.UNDO)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.UNDO)
     created_receipt = add_create(batch, 256, name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     results = send_batch(s, "Batch", batch)
