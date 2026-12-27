@@ -27,10 +27,11 @@ public sealed class ExamplesTest
     [InlineData("AsyncPoolExample", "80 messages encrypted by 8 tasks over 3 connections in ")]
     [InlineData("Diagnostics", "--- what would be sent ---", "--- not valid in KMIP ", "the server refused; kind: ")]
     [InlineData("TelemetryExample")]
+    [InlineData("ConfigSecretExample", "a password of 13 characters", "without it the program would not start: ")]
     public void RunsExampleAgainstTestServer(string exampleName, params string[] wanted)
     {
         // The test server adds an attribute that is not as KMIP defines it, as Cosmian KMS does.
-        string printed = Run(exampleName, ("KMIP_PROFILE", exampleName == "KeyLifecycle" ? "Cosmian KMS 5.30.0" : ""));
+        string printed = Run(exampleName, ("KMIP_PROFILE", exampleName is "KeyLifecycle" or "ConfigSecretExample" ? "Cosmian KMS 5.30.0" : ""));
         Assert.All(wanted, line => Assert.Contains(line, printed, StringComparison.Ordinal));
     }
 

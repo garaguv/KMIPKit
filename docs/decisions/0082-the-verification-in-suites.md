@@ -132,7 +132,7 @@ Each row of [what each language has](../languages.md).
 | A payload the program writes; a message already encoded; the answer as the server wrote it | `client:calls` |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process*; the answer of *Poll* | `kmip:messages`, `kmip:operations` |
 | *Client Correlation Value* | `kmip:messages` |
-| Fields and operations of a vendor | `kmip`, with `--vendor`. One that KMIPKit has no table for: none, since nobody knows what it answers |
+| Fields and operations of a vendor | `vendor`, with `--vendor`. One that KMIPKit has no table for: `vendor:cases`, with what its maker says it answers |
 | A header field that only the program can say | `kmip:messages` (*Maximum Response Size*) |
 | Checking and showing a request | `client:calls`, compared with what is then sent. With a pool that has no connection: none, it has no server |
 | **Tags, attributes and objects** | `kmip:objects`, `kmip:formats`, `kmip:attributes` |

@@ -156,8 +156,8 @@ public final class Naming {
 
     /**
      * Whether reading accepts only the forms the KMIP Profiles define, instead
-     * of also a name that differs from KMIP's only in underscores and a
-     * hexadecimal number with fewer digits than its width
+     * of also a name that differs from KMIP's only in underscores or in upper
+     * and lower case and a hexadecimal number with fewer digits than its width
      * ({@link TextReading#STRICT}).
      *
      * @param strict true to read only the forms of the Profiles

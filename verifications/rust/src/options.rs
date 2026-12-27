@@ -134,7 +134,7 @@ pub const FLAGS: &[Flag] = &[
         "vendor",
         "NAME",
         "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are \
-         written by name in the flexible way, and the checks of its extensions run.",
+         written by name in the flexible way, and the suite vendor runs too.",
     ),
     flag(
         "profile",
@@ -248,6 +248,12 @@ pub const FLAGS: &[Flag] = &[
         "LIST",
         "oasis: only the cases of these profiles, by the start of their names, separated by \
          commas: BL,SKLC. Default: all.",
+    ),
+    flag(
+        "vendor-cases",
+        "DIR",
+        "vendor: a folder with cases of your own, requests and right answers in the format of \
+         OASIS (docs/vendor-cases.md).",
     ),
     flag(
         "other-cert",
@@ -381,6 +387,12 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
         }
     }
     suites()?;
+    if let Some(folder) = option("vendor-cases") {
+        if !asks_suite("vendor") {
+            return Err("--vendor-cases is only for --suite vendor".into());
+        }
+        crate::checks::vendor::can_be_read(&folder)?;
+    }
     for suite_option in options_of_suites() {
         let of: Vec<&str> = SUITES
             .iter()
@@ -460,9 +472,21 @@ fn options_of_suites() -> Vec<&'static str> {
 /// The suites `--suite` asks for, each with its part if it names one.
 fn suites() -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
     let mut asked = Vec::new();
-    for name in list("suite").unwrap_or_else(|| vec!["kmip".into()]) {
+    let default = || {
+        let vendor = has_vendor().then_some("vendor");
+        ["kmip"]
+            .into_iter()
+            .chain(vendor)
+            .map(String::from)
+            .collect()
+    };
+    for name in list("suite").unwrap_or_else(default) {
         if name == "all" {
-            let all = SUITES.iter().filter(|suite| suite.key != "load");
+            let all = SUITES.iter().filter(|suite| match suite.key {
+                "load" => false,
+                "vendor" => has_vendor(),
+                _ => true,
+            });
             asked.extend(all.map(|suite| (suite.key, None)));
             continue;
         }
@@ -475,6 +499,14 @@ fn suites() -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
             let known: Vec<&str> = SUITES.iter().map(|suite| suite.key).collect();
             format!("--suite {name}: it is one of {}, or all", known.join(", "))
         })?;
+        if key == "vendor" && !has_vendor() {
+            let products = suite.parts.iter().map(|(part, _)| *part);
+            let products: Vec<&str> = products.filter(|part| *part != "cases").collect();
+            return Err(format!(
+                "--suite {name} needs --vendor NAME: {} (or --vendor-cases DIR)",
+                products.join(", ")
+            ));
+        }
         let Some(part) = part else {
             asked.push((suite.key, None));
             continue;
@@ -487,9 +519,23 @@ fn suites() -> Result<Vec<(&'static str, Option<&'static str>)>, String> {
                 known.join(", ")
             )
         })?;
+        if key == "vendor" && *part != "cases" && !vendor_is(part) {
+            return Err(format!("--suite {name} needs --vendor {part}"));
+        }
         asked.push((suite.key, Some(*part)));
     }
     Ok(asked)
+}
+
+/// Whether `--vendor` names this product, which is a part of `vendor`.
+pub fn vendor_is(product: &str) -> bool {
+    let vendor = vendor().ok().flatten();
+    vendor.is_some_and(|vendor| vendor.product.to_lowercase().starts_with(product))
+}
+
+/// Whether there is something for the suite `vendor`.
+fn has_vendor() -> bool {
+    option("vendor").is_some() || option("vendor-cases").is_some()
 }
 
 /// Whether the run is asked for something of this suite.
@@ -508,6 +554,10 @@ fn asks_part(suite: &str, part: &str) -> bool {
 
 /// Whether a row counts in this suite, in a part that the run asks for.
 pub fn asks_in(suite: &str, table: &Table, row: &str) -> bool {
+    // Of the products, only the one the server is.
+    if table.suite == "vendor" && table.part != "cases" && !vendor_is(table.part) {
+        return false;
+    }
     let places = catalogue::places(table, row);
     let mut places = places.into_iter();
     places.any(|(key, part)| key == suite && asks_part(suite, part))
@@ -532,7 +582,8 @@ pub fn number(name: &str, default: u64) -> u64 {
 pub fn suites_text() -> String {
     let mut text = String::from(
         "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n\
-         The default is kmip. all is every suite but load.\n",
+         The default is kmip, and vendor too with --vendor. all is every suite but load, and has\n\
+         vendor only with --vendor.\n",
     );
     for suite in SUITES {
         text.push_str(&format!(

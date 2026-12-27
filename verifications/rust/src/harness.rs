@@ -332,6 +332,8 @@ pub enum Area {
     Calls,
     Listener,
     Profile,
+    VendorCosmian,
+    VendorCases,
     OasisProfiles,
     OasisCases,
 }
@@ -581,10 +583,9 @@ impl Session {
         self.way == Way::Flexible
     }
 
-    /// Whether `--vendor` says the server is this product (`"cosmian"`):
-    /// the checks of what a product adds to KMIP run only against it.
+    /// Whether `--vendor` says the server is this product (`"cosmian"`).
     pub fn server_is(&self, product: &str) -> bool {
-        option("vendor").is_some_and(|vendor| vendor.eq_ignore_ascii_case(product))
+        options::vendor_is(product)
     }
 
     /// Another connection, that no check inherits.

@@ -13,6 +13,9 @@ servers: every request a check makes goes through it, never through the C API.
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
 cmake -S verifications/cpp -B verifications/cpp/build

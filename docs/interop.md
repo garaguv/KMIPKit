@@ -54,7 +54,7 @@ The settings that change what is written or read, each also on a call
 | `.unreadable_attributes(UnreadableAttributes::...)` | `Fail`: a response with an attribute that is not as KMIP defines it is not read. | `Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field. | A server whose attributes are not all as KMIP defines them. |
 | `.extension_names(ExtensionNames::...)` | `Hexadecimal`: a vendor's items have no name in KMIP. | `ByName`: the names of the declared vendors ([vendors.md](vendors.md)). | A product that only reads its own items by name. |
 | `.tag_names`, `.json_numbers`, `.json_date_times`, `.structure_types`, `.xml_namespace` | The forms of KMIP's examples. | The other forms the Profiles define. | A server that reads only those ([profiles.md](profiles.md#every-point-where-servers-differ)). |
-| `.text_reading(TextReading::...)` | `Lenient`: also reads a name that differs from KMIP's only in underscores, and a short hexadecimal number. | `Strict`: only the forms the Profiles define. | A test of a server's conformance. |
+| `.text_reading(TextReading::...)` | `Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number. | `Strict`: only the forms the Profiles define. | A test of a server's conformance. |
 | `.negotiation(Negotiation::...)`, the connection only | `UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version. | `OnlyRefusals`: it ends the agreement with its error. | To see that error. |
 
 Reading always accepts every form the Profiles define, whatever the
@@ -161,7 +161,8 @@ furthest the check got, with the standard way's failure as a note.
 The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each
 language's library, with the same options and the same report:
 [`verifications/`](../verifications/README.md) has them all, and
-`cargo xtask verify` with the same options runs the eight and compares them.
+`cargo xtask verify` with the same options runs the eight and compares them; with
+`--published`, on the packages that the registries serve.
 
 With `--profile FILE`, it takes the flexible way from a profile instead
 ([how](../verifications/rust/README.md#with-a-profile)). The whole way with a
@@ -241,7 +242,8 @@ needs nothing else.
 |---|---|---|
 | A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name. | `Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried. | `negotiation` |
 | In JSON, mask values written as bit names (`"Encrypt\|Decrypt"`) are rejected; numbers are required. | **Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both. | `mask_names` |
-| In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores. The encoders write the normalized name. | `text_reading` |
+| In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`). | `TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name. | `text_reading` |
+| In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](interop/cosmian-kms-5.30.0.md#d35-tags-of-a-certificate-in-another-case)). | The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV. | `text_reading` |
 | In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](interop/cosmian-kms-5.30.0.md#the-differences). It reads the numbers. | **Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too. | `enumeration_names` |
 | *Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`). | Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](vendors.md)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](vendors.md#vendor-structures-by-name)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them. | `extension_names` |
 | *Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`. | Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*. | none needed |
@@ -252,6 +254,7 @@ needs nothing else.
 | *Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included. | None needed by the caller: [taking a key to a cloud](byok.md) names none for them, checks the one that comes, and names PKCS#8 for private keys. | none needed |
 | The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
 | An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](interop/cosmian-kms-5.30.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)). | None: the key signs all the same. A pair that is [moved to it](transfer.md) is told as `differs`. | none needed |
+| A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](interop/cosmian-kms-5.30.0.md#d36-a-key-wrapped-with-aes-gcm-has-its-iv-inside)). | None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding. | none needed |
 
 When the server refuses a request for one of these reasons, the hint of the
 error ([diagnostics](diagnostics.md)) names the setting and the profile; a

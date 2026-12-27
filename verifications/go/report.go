@@ -30,6 +30,7 @@ type run struct {
 	configs    []config // the configurations the checks ran in
 	server     serverIdentity
 	leftBehind []string // objects the suite could not destroy
+	settings   told     // of the constraints and the defaults of the server
 	claims     *claims  // nil without --claims
 	vendor     string   // the product --vendor named, or ""
 	// profile is the one --profile gave: what the flexible way was; nil
@@ -121,7 +122,7 @@ const (
 	markNo
 	markPartial
 	markNotApplicable
-	markNothing // no check ran
+	markNothing // no check ran, or none could: the report says why
 )
 
 func (m mark) symbol() string {
@@ -271,24 +272,28 @@ func collect(all []record, a area, row string) []*variantRecords {
 	return found
 }
 
-// tally is what the checks of a row say for a version, over one transport
+// rowTally is what the checks of a row say for a version, over one transport
 // or over all.
-type tally struct {
-	run        int // checks that ran
+type rowTally struct {
+	run        int // checks that ran, or could not
+	notRun     int // of them, those that could not
 	applicable int // of them, those the version has
 	passed     int
 	standard   int // passed the standard way
 }
 
-func countOutcomes(found []*variantRecords, version kmipkit.Version, anyTransport bool, t transport) tally {
-	var result tally
+func countOutcomes(found []*variantRecords, version kmipkit.Version, anyTransport bool, t transport) rowTally {
+	var result rowTally
 	for _, v := range found {
 		for _, r := range v.list {
 			if r.config.version != version || (!anyTransport && r.config.transport != t) {
 				continue
 			}
 			result.run++
-			if r.outcome.kind == outcomeNotInVersion {
+			if r.outcome.kind == outcomeNotRun {
+				result.notRun++
+			}
+			if !r.outcome.counts() {
 				continue
 			}
 			result.applicable++
@@ -303,9 +308,9 @@ func countOutcomes(found []*variantRecords, version kmipkit.Version, anyTranspor
 	return result
 }
 
-func markOf(t tally) mark {
+func markOf(t rowTally) mark {
 	switch {
-	case t.run == 0:
+	case t.run == 0, t.applicable == 0 && t.notRun > 0:
 		return markNothing
 	case t.applicable == 0:
 		return markNotApplicable
@@ -450,40 +455,83 @@ func detail(w *strings.Builder, r *run, a area, row string, everything bool) {
 	}
 }
 
-// rowFails: some check of the row did not pass the standard way.
+// rowFails: some check of the row that was run did not pass the standard way.
 func rowFails(all []record, a area, row string) bool {
 	for i := range all {
-		if all[i].area == a && all[i].row == row && !all[i].outcome.isStandardPass() {
+		if all[i].area == a && all[i].row == row && all[i].outcome.kind != outcomeNotRun &&
+			!all[i].outcome.isStandardPass() {
 			return true
 		}
 	}
 	return false
 }
 
-func countRecords(all []record, only *config, kind string) int {
-	count := 0
-	for i := range all {
-		if only != nil && all[i].config != *only {
-			continue
-		}
-		if kind == "" || all[i].outcome.kind.name() == kind {
-			count++
-		}
-	}
-	return count
+// tally is what a suite came to: never added to that of another.
+type tally struct {
+	pass     int // with those that pass only the flexible way
+	flexible int
+	fail     int
+	notRun   int
 }
 
-// summaryLine is one line of the summary table: the counts by kind of outcome.
-func summaryLine(w *strings.Builder, all []record, only *config) {
-	kinds := []string{"", "pass", "pass, flexible only", "server refuses", "library error",
-		"wrong result", "not in this version", "transport error"}
-	for k, kind := range kinds {
-		if k > 0 {
-			w.WriteString(" | ")
+// tried is how many were tried.
+func (t tally) tried() int { return t.pass + t.fail }
+
+// recordsOf are the records that count in a suite, in one configuration or in
+// all (nil): post-quantum has those of others.
+func recordsOf(all []record, of suite, only *config) []*record {
+	var found []*record
+	for i := range all {
+		r := &all[i]
+		if (only == nil || r.config == *only) && asksIn(of.key, tableOf(r.area), r.row) {
+			found = append(found, r)
 		}
-		fmt.Fprintf(w, "%d", countRecords(all, only, kind))
 	}
-	w.WriteString(" |\n")
+	return found
+}
+
+func tallyOf(all []record, of suite, only *config) tally {
+	var t tally
+	for _, r := range recordsOf(all, of, only) {
+		switch {
+		case !r.outcome.counts():
+			t.notRun++
+		case r.outcome.isPass():
+			t.pass++
+			if !r.outcome.isStandardPass() {
+				t.flexible++
+			}
+		default:
+			t.fail++
+		}
+	}
+	return t
+}
+
+// String is the result of a suite in a line.
+func (t tally) String() string {
+	return fmt.Sprintf("%d of %d checks pass, %d of them only the flexible way; %d not run",
+		t.pass, t.tried(), t.flexible, t.notRun)
+}
+
+// doubt is what goes next to the result of a suite with failures, if the
+// server has constraints or defaults of its own, or nobody knows.
+func (t told) doubt(of tally) string {
+	if len(t.warnings) == 0 || of.fail == 0 {
+		return ""
+	}
+	return " (see the WARNING: a failure may be of the server's settings)"
+}
+
+// askedSuites are the suites the run was asked for, in their order.
+func askedSuites() []suite {
+	return slices.DeleteFunc(slices.Clone(suites), func(of suite) bool { return !asksSuite(of.key) })
+}
+
+// askedRows are the rows of a table that count in a suite the run was asked
+// for.
+func askedRows(t *table) []string {
+	return slices.DeleteFunc(slices.Clone(t.rows), func(row string) bool { return !asksRow(t, row) })
 }
 
 // addColumns writes " Claimed 2.0 | Claimed 2.1 |".
@@ -522,6 +570,16 @@ func (r *run) render() string {
 	fmt.Fprintf(w, "> **Generated file.** Written by `kmipkit-verify-go` (`verifications/go`), with "+
 		"KMIPKit %s, on %s. Do not edit it: run the verification again.\n\n",
 		kmipkit.LibraryVersion(), now)
+	if len(r.settings.warnings) > 0 {
+		warnings := make([]string, len(r.settings.warnings))
+		for i, text := range r.settings.warnings {
+			warnings[i] = cell(text)
+		}
+		fmt.Fprintf(w, "> [!WARNING]\n> %s\n\n", strings.Join(warnings, "\n>\n> "))
+	}
+	for _, note := range r.settings.notes {
+		fmt.Fprintf(w, "%s\n\n", cell(note))
+	}
 	w.WriteString("| | |\n|---|---|\n")
 	fmt.Fprintf(w, "| Server (from *Query*) | %s %s, vendor identification %s |\n",
 		cell(server.name), cell(server.version), codeSpan(server.vendor))
@@ -556,23 +614,47 @@ func (r *run) render() string {
 		"**server refuses** (a *Result Status* other than *Success*); **library error** (KMIPKit " +
 		"could not write the request or read the response); **wrong result** (everything was " +
 		"exchanged, and the result is not what it must be); **not in this version** (KMIPKit says " +
-		"the request does not exist in that KMIP version, so nothing was sent); **transport error**.\n\n")
+		"the request does not exist in that KMIP version, so nothing was sent); **transport error**; " +
+		"**not run** (it needs an option of the run or an operation of the server that is not " +
+		"there, and the report says which).\n\n" +
+		"Each suite has its own result, of the checks that were tried: what was not run, or is " +
+		"not in a version of KMIP, is no failure and is in no total. The results of the suites " +
+		"are not added: each says something else.\n\n")
 	w.WriteString("Every check is tried **the standard way** first. If it does not pass, it is tried again, " +
 		"from the start, **the flexible way**: " + r.flexibleWay() + ". Passing either way counts as " +
 		"compatible, and the outcome says which; a check fails only if both ways fail, and then " +
 		"the outcome shown is that of the flexible way, the furthest the check got, with the " +
 		"standard way's failure as a note (\"the standard way: ...\") when it was another.\n\n")
-	w.WriteString("| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library " +
-		"error | Wrong result | Not in this version | Transport error |\n" +
-		"|---|---:|---:|---:|---:|---:|---:|---:|---:|\n")
-	for i := range r.configs {
-		fmt.Fprintf(w, "| %s | ", r.configs[i].label())
-		summaryLine(w, all, &r.configs[i])
+	w.WriteString("| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|\n")
+	for _, of := range askedSuites() {
+		t := tallyOf(all, of, nil)
+		fmt.Fprintf(w, "| `%s` | %d of %d%s | %d | %d | %d | %d |\n", of.key, t.pass, t.tried(),
+			r.settings.doubt(t), t.pass-t.flexible, t.flexible, t.fail, t.notRun)
 	}
-	w.WriteString("| **Total** | ")
-	summaryLine(w, all, nil)
+	for _, of := range askedSuites() {
+		fmt.Fprintf(w, "\n### `%s` in each configuration\n\n%s\n\n"+
+			"| Configuration | Pass | Pass, flexible only | Server refuses | Library error | Wrong result | "+
+			"Transport error | Not in this version | Not run |\n"+
+			"|---|---:|---:|---:|---:|---:|---:|---:|---:|\n", of.key, of.tries)
+		for i := range r.configs {
+			fmt.Fprintf(w, "| %s |", r.configs[i].label())
+			found := recordsOf(all, of, &r.configs[i])
+			for _, kind := range []outcomeKind{outcomePass, outcomeFlexible, outcomeRefused, outcomeLibrary,
+				outcomeWrong, outcomeTransport, outcomeNotInVersion, outcomeNotRun} {
+				count := 0
+				for _, r := range found {
+					if r.outcome.kind == kind {
+						count++
+					}
+				}
+				fmt.Fprintf(w, " %d |", count)
+			}
+			w.WriteString("\n")
+		}
+	}
 	w.WriteString("\nA check that is the evidence for two tables (for example, *Query Server Information* " +
-		"for the operation *Query* and for the base object *Server Information*) is counted in both.\n\n")
+		"for the operation *Query* and for the base object *Server Information*) is counted in " +
+		"both, and one of `post-quantum` also in the suite it is of.\n\n")
 	if len(r.leftBehind) > 0 {
 		fmt.Fprintf(w, "**Objects the verification could not destroy:** %s\n\n", strings.Join(r.leftBehind, ", "))
 	}
@@ -585,7 +667,7 @@ func (r *run) render() string {
 	w.WriteString("- **Measured**: ✅ every check of the row passed the standard way; 🔧 every check passed, " +
 		"some of them only the flexible way; ❌ none passed either way; ⚠️ some passed and some did " +
 		"not; N/A KMIPKit does not send it in that version because the standard does not define it " +
-		"there; · nothing was tried. When the transports disagree the cell lists them.\n" +
+		"there; · nothing was tried, or it was not run and the list at the end says why. When the transports disagree the cell lists them.\n" +
 		"- **Passed**: checks passed / checks run for that version, over every transport; in " +
 		"brackets, how many of them only the flexible way.\n")
 	if r.claims != nil {
@@ -607,6 +689,10 @@ func (r *run) render() string {
 	var mismatches []mismatch
 	for t := range tables {
 		tb := &tables[t]
+		rows := askedRows(tb)
+		if len(rows) == 0 {
+			continue
+		}
 		number++
 		fmt.Fprintf(w, "## %d. %s\n\n", number, tb.title)
 		if r.claims != nil {
@@ -630,7 +716,7 @@ func (r *run) render() string {
 		}
 		w.WriteString("\n")
 		anyRemark := false
-		for _, row := range tb.rows {
+		for _, row := range rows {
 			found := collect(all, tb.area, row)
 			differs := false
 			fmt.Fprintf(w, "| %s |", row)
@@ -666,7 +752,7 @@ func (r *run) render() string {
 		}
 		if anyRemark {
 			w.WriteString("\n")
-			for _, row := range tb.rows {
+			for _, row := range rows {
 				if remark := r.claims.remark(tb.area, row); remark != "" {
 					fmt.Fprintf(w, "- **%s**: %s\n", row, remark)
 				}
@@ -728,13 +814,41 @@ func (r *run) render() string {
 	}
 
 	number++
+	fmt.Fprintf(w, "## %d. Other checks: those not run, and why\n\n", number)
+	var reasons []string
+	rowsOf := map[string][]string{}
+	for i := range all {
+		if all[i].outcome.kind != outcomeNotRun {
+			continue
+		}
+		why := strings.TrimPrefix(all[i].outcome.text, "not run: ")
+		if rowsOf[why] == nil {
+			reasons = append(reasons, why)
+		}
+		if !slices.Contains(rowsOf[why], all[i].row) {
+			rowsOf[why] = append(rowsOf[why], all[i].row)
+		}
+	}
+	for _, why := range reasons {
+		fmt.Fprintf(w, "- %s: %s.\n", cell(why), strings.Join(rowsOf[why], "; "))
+	}
+	if len(reasons) == 0 {
+		w.WriteString("None.\n")
+	}
+	w.WriteString("\n")
+
+	number++
 	fmt.Fprintf(w, "## %d. Every check\n\n"+
 		"One line per check: what was sent and, when the check noted something, what the "+
 		"server answered. \"pass\" without more means every configuration passed the "+
 		"standard way.\n\n", number)
 	for t := range tables {
+		rows := askedRows(&tables[t])
+		if len(rows) == 0 {
+			continue
+		}
 		fmt.Fprintf(w, "### %s\n\n", tables[t].title)
-		for _, row := range tables[t].rows {
+		for _, row := range rows {
 			detail(w, r, tables[t].area, row, true)
 		}
 	}

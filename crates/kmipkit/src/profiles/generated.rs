@@ -30,7 +30,7 @@ use crate::vendors::{ProductVersion, Vendor};
 /// - `enumeration_names`: `EnumerationNames::Hexadecimal` (since 5.30.0). Every enumeration value of KMIP is written as its number in hexadecimal ("0x00000006") instead of by name. Reading accepts both.
 /// - `extension_names`: `ExtensionNames::ByName` (since 5.30.0). The server's own items (tag 540001, Certificate Attributes; its values of KMIP's enumerations) are written by the names it gives them instead of in hexadecimal.
 /// - `unreadable_attributes`: `UnreadableAttributes::Keep` (since 5.30.0). A response is read without the attributes that cannot be read, which are kept, as they arrived, in its unread_attributes field, instead of failing.
-/// - `text_reading`: `TextReading::Lenient` (since 5.30.0). When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one value has a name that differs from it only in underscores. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)
+/// - `text_reading`: `TextReading::Lenient` (since 5.30.0). When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one tag or value has a name that differs from it only in underscores or in upper and lower case. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)
 /// - `negotiation`: `Negotiation::UnreadableIsRefusal` (since 5.30.0). An answer to Discover Versions that cannot be read (InvalidResponse, Decode, DecodeText) also counts as a refusal of the version it was asked in, and the next one is tried. (It is also the default: the profile says it so that the default may change without breaking this server.)
 pub fn cosmian_kms(version: &str) -> Result<Profile, Error> {
     COSMIAN_KMS.at(version)
@@ -105,10 +105,10 @@ pub static COSMIAN_KMS: Table = Table {
             until: None,
             note: Note {
                 date: "2026-12-07",
-                change: "When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one value has a name that differs from it only in underscores. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)",
-                reason: "The server writes \"SHA256\" and \"Invalid_Message\" in its JSON responses (K3).",
-                standard: "The normalized names are \"SHA_256\" and \"InvalidMessage\" (KMIP Profiles 2.1 §5.4.1.1 for XML and §5.5.1.1 for JSON, Normalizing Names).",
-                tested: "enumeration_names_are_read_with_or_without_underscores (codec/tests.rs); strict_reading_reads_only_the_forms_of_the_profiles (codec/tests.rs)",
+                change: "When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one tag or value has a name that differs from it only in underscores or in upper and lower case. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)",
+                reason: "The server writes \"SHA256\" and \"Invalid_Message\" in its JSON responses (K3) and, of a certificate, tags such as \"CertificateSubjectCn\" (D35; seen on 5.31.0 on 2026-12-27).",
+                standard: "The normalized names are \"SHA_256\", \"InvalidMessage\" and \"CertificateSubjectCN\" (KMIP Profiles 2.1 §5.4.1.1 for XML and §5.5.1.1 for JSON, Normalizing Names).",
+                tested: "enumeration_names_are_read_with_or_without_underscores_and_in_any_case (codec/tests.rs); tag_names_are_read_with_or_without_underscores_and_in_any_case (codec/tests.rs); strict_reading_reads_only_the_forms_of_the_profiles (codec/tests.rs)",
             },
         },
         Entry {

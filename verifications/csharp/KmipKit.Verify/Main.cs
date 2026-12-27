@@ -16,6 +16,14 @@ namespace KmipKit.Verify;
 /// Verifies what a KMIP server does: tries everything KMIP defines against it
 /// with KMIPKit, through its C# binding, check by check, and writes what it
 /// found as a report.
+///
+/// --suite says what is tried (--list-suites): what KMIP defines, by default. Each
+/// suite has its own result. A check that needs an option or an operation that is not
+/// there is not run, which is no failure.
+///
+/// The process ends with 0 when the verification was done, whatever the server
+/// supports; with 1 when it could not be done, left objects on the server, or the
+/// constraints or the defaults of the server are not those of before.
 /// </summary>
 public static class Program
 {
@@ -165,7 +173,8 @@ public static class Program
 
     private static string Command()
     {
-        string[] shown = ["host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name"];
+        string[] shown = ["host", "transports", "versions", "tls-port", "https-port", "https-path", "connection", "vendor", "name",
+            "suite", "file-size", "concurrency"];
         var parts = new List<string>();
         foreach (string name in shown)
         {
@@ -173,6 +182,10 @@ public static class Program
             {
                 parts.Add($"--{name} {val}");
             }
+        }
+        if (Options.Option("server-settings") is not null)
+        {
+            parts.Add("--server-settings");
         }
         foreach (string name in new[] { "profile", "claims" })
         {
@@ -194,6 +207,11 @@ public static class Program
             Console.Write(Options.Usage());
             return 0;
         }
+        if (Options.Option("list-suites") is not null)
+        {
+            Console.Write(Options.SuitesText());
+            return 0;
+        }
         if (Options.Option("host") is null)
         {
             throw new Problem("--host is required (--help lists the options)");
@@ -212,6 +230,7 @@ public static class Program
         try
         {
             profile = Options.LoadProfile();
+            Options.LoadProfile("to-profile");
         }
         catch (ArgumentException e)
         {
@@ -274,6 +293,12 @@ public static class Program
                 configs.Add(new Config(v, t));
             }
         }
+        // Before anything else is asked, whatever the suites.
+        var had = new ServerSettings(configs);
+        Told told = had.Before();
+        told.Notes.ForEach(Console.WriteLine);
+        told.Warnings.ForEach(warning => Console.WriteLine($"WARNING: {warning}"));
+
         var all = new List<Record>();
         var leftBehind = new List<string>();
         foreach (Config c in configs)
@@ -291,17 +316,32 @@ public static class Program
             Checks.Agility.Run(s);
             Policies.Run(s);
             Envelopes.Run(s);
-            int passed = s.Records.Count(x => x.Outcome.IsPass);
-            int flexible = s.Records.Count(x => x.Outcome.IsPass && !x.Outcome.IsStandardPass);
-            Console.WriteLine($"{c.Label()}: {passed} of {s.Records.Count} checks pass, {flexible} of them only the flexible way");
+            DataChecks.Run(s);
+            Signing.Run(s);
+            Transfers.Run(s);
+            ClientChecks.Run(s);
+            foreach (Catalogue.Suite suite in Options.AskedSuites())
+            {
+                Console.WriteLine($"{suite.Key}, {c.Label()}: {Report.SuiteTally.Of(s.Records, suite, c)}");
+            }
             all.AddRange(s.Records);
             leftBehind.AddRange(s.LeftBehind);
         }
 
+        List<string> changed = had.Changed(new ServerSettings(configs));
+        told.Warnings.AddRange(changed);
+        Console.WriteLine("--- result of each suite ---");
+        foreach (Catalogue.Suite suite in Options.AskedSuites())
+        {
+            Report.SuiteTally tally = Report.SuiteTally.Of(all, suite, null);
+            Console.WriteLine($"{suite.Key}: {tally}{told.Beside(tally)}");
+        }
+        changed.ForEach(warning => Console.WriteLine($"WARNING: {warning}"));
+
         string document;
         try
         {
-            document = Report.Render(new Report.Run(all, configs, server, leftBehind, documented, product, profile,
+            document = Report.Render(new Report.Run(all, configs, server, leftBehind, told, documented, product, profile,
                 Command()));
         }
         catch (InvalidOperationException e)
@@ -329,7 +369,7 @@ public static class Program
             Console.WriteLine($"report written to {directory}/{file}");
         }
 
-        int result = 0;
+        int result = changed.Count > 0 ? 1 : 0;
         if (leftBehind.Count > 0)
         {
             Console.Error.WriteLine("objects left on the server: " + string.Join(", ", leftBehind));

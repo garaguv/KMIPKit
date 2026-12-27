@@ -39,9 +39,7 @@ pub fn run(s: &mut Session) {
     }
 }
 
-/// The cases of a row. What one leaves in the server is for the ones after
-/// it (SASED-M-3 finds what SASED-M-2 registered): it is destroyed after the
-/// last.
+/// The cases of a row.
 fn group(s: &mut Session, area: Area, row: &str) {
     let version = s.version();
     let folder = Path::new(CASES).join(version.to_string());
@@ -59,9 +57,17 @@ fn group(s: &mut Session, area: Area, row: &str) {
             Err(Fail(Outcome::NotInVersion(none.clone())))
         });
     }
+    cases.retain(|file| asked(&name_of(file)));
+    play_all(s, area, row, cases);
+}
+
+/// Plays the cases of a row in their order. What one leaves in the server is for
+/// the ones after it (SASED-M-3 finds what SASED-M-2 registered): it is destroyed
+/// after the last.
+pub(super) fn play_all(s: &mut Session, area: Area, row: &str, mut cases: Vec<PathBuf>) {
     cases.sort_by_key(|file| order(&name_of(file)));
     let mut made = Made::default();
-    for file in cases.iter().filter(|file| asked(&name_of(file))) {
+    for file in &cases {
         one(s, area, row, file, &mut made);
     }
     clean_up(s, &made.alive);
@@ -87,6 +93,14 @@ fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
             return s.not_run(area, row, &variant, &sent, why);
         }
     };
+    if let Some(version) = case.version()
+        && version != s.version().to_string()
+    {
+        return s.check(area, row, &variant, &sent, |_| {
+            let why = format!("the case is of KMIP {version}");
+            Err(Fail(Outcome::NotInVersion(why)))
+        });
+    }
     let whole = |operation: &str| text.contains(&format!("value=\"{operation}\""));
     let (defaults, constraints) = (whole("SetDefaults"), whole("SetConstraints"));
     let needs = if defaults || constraints {

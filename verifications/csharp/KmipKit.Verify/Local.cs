@@ -1838,7 +1838,9 @@ public static class Local
     /// <paramref name="hashingAlgorithm"/> (0: none, as EdDSA wants). For ECDSA the
     /// signature is DER; RSA-PSS takes any salt length.
     /// </summary>
-    public static bool Verify(LocalPublicKey key, uint hashingAlgorithm, RsaScheme? scheme, byte[] data, byte[] signature)
+    /// <param name="mask">The hash of the mask of RSA-PSS (0: that of the data).</param>
+    public static bool Verify(LocalPublicKey key, uint hashingAlgorithm, RsaScheme? scheme, byte[] data, byte[] signature,
+        uint mask = 0)
     {
         try
         {
@@ -1850,7 +1852,7 @@ public static class Local
             {
                 if (scheme == RsaScheme.Pss)
                 {
-                    return PssVerify(rsaKey, hashingAlgorithm, data, signature);
+                    return PssVerify(rsaKey, hashingAlgorithm, mask == 0 ? hashingAlgorithm : mask, data, signature);
                 }
                 using RSA rsa = RSA.Create();
                 rsa.ImportParameters(rsaKey.ToParameters());
@@ -1891,7 +1893,7 @@ public static class Local
         }
     }
 
-    private static bool PssVerify(RsaPublicKey key, uint hashingAlgorithm, byte[] data, byte[] signature)
+    private static bool PssVerify(RsaPublicKey key, uint hashingAlgorithm, uint maskHash, byte[] data, byte[] signature)
     {
         byte[]? mHash = Hashed(hashingAlgorithm, data);
         if (mHash is null)
@@ -1920,7 +1922,7 @@ public static class Local
         {
             return false;
         }
-        byte[] mask = Mgf1(hashingAlgorithm, h, maskedDb.Length);
+        byte[] mask = Mgf1(maskHash, h, maskedDb.Length);
         byte[] db = (byte[])maskedDb.Clone();
         Xor(db, mask);
         db[0] &= (byte)(0xFF >> topBits);
@@ -1957,6 +1959,61 @@ public static class Local
         }
         return output;
     }
+
+    // .NET has OAEP and PSS only with the hash of the data in the mask too: with another they are
+    // made here, with the numbers of the key. For the keys of a run, which are thrown away:
+    // BigInteger.ModPow takes a time that depends on the key.
+
+    /// <summary>EMSA-PSS-ENCODE of RFC 8017, 9.1.1, with a salt as long as the digest, and RSASP1.</summary>
+    private static byte[] PssSign(RsaPrivateKey key, uint hashingAlgorithm, uint maskHash, byte[] data)
+    {
+        byte[] digest = DigestOf(hashingAlgorithm, data);
+        byte[] salt = RandomNumberGenerator.GetBytes(digest.Length);
+        byte[] h = DigestOf(hashingAlgorithm, [.. new byte[8], .. digest, .. salt]);
+        int bits = (int)key.Modulus.GetBitLength() - 1;
+        byte[] db = new byte[(bits + 7) / 8 - h.Length - 1];
+        db[^(salt.Length + 1)] = 1;
+        salt.CopyTo(db, db.Length - salt.Length);
+        Xor(db, Mgf1(maskHash, h, db.Length));
+        db[0] &= (byte)(0xFF >> (8 * ((bits + 7) / 8) - bits));
+        return RsaPower([.. db, .. h, 0xBC], key.PrivateExponent, key.Modulus);
+    }
+
+    /// <summary>RSAES-OAEP-ENCRYPT of RFC 8017, 7.1.1, without a label.</summary>
+    private static byte[] OaepEncrypt(RsaPublicKey key, uint hashingAlgorithm, uint maskHash, byte[] data)
+    {
+        byte[] label = DigestOf(hashingAlgorithm, []);
+        byte[] db = new byte[ModulusBytes(key.Modulus) - label.Length - 1];
+        label.CopyTo(db, 0);
+        db[^(data.Length + 1)] = 1;
+        data.CopyTo(db, db.Length - data.Length);
+        byte[] seed = RandomNumberGenerator.GetBytes(label.Length);
+        Xor(db, Mgf1(maskHash, seed, db.Length));
+        Xor(seed, Mgf1(maskHash, db, seed.Length));
+        return RsaPower([0, .. seed, .. db], key.PublicExponent, key.Modulus);
+    }
+
+    /// <summary>RSAES-OAEP-DECRYPT of RFC 8017, 7.1.2, without a label.</summary>
+    private static byte[] OaepDecrypt(RsaPrivateKey key, uint hashingAlgorithm, uint maskHash, byte[] ciphertext)
+    {
+        byte[] label = DigestOf(hashingAlgorithm, []);
+        byte[] message = RsaPower(ciphertext, key.PrivateExponent, key.Modulus);
+        byte[] seed = message[1..(1 + label.Length)];
+        byte[] db = message[(1 + label.Length)..];
+        Xor(seed, Mgf1(maskHash, db, seed.Length));
+        Xor(db, Mgf1(maskHash, seed, db.Length));
+        int start = Array.FindIndex(db, label.Length, one => one != 0);
+        if (message[0] != 0 || !db.AsSpan().StartsWith(label) || start < 0 || db[start] != 1)
+        {
+            throw Failed("the OAEP padding is not right");
+        }
+        return db[(start + 1)..];
+    }
+
+    private static int ModulusBytes(BigInteger modulus) => (int)((modulus.GetBitLength() + 7) / 8);
+
+    private static byte[] RsaPower(byte[] number, BigInteger exponent, BigInteger modulus) =>
+        Ec.Fixed(BigInteger.ModPow(Big(number), exponent, modulus), ModulusBytes(modulus));
 
     // ---- Ed25519 and Ed448 verification (RFC 8032)
 
@@ -2164,7 +2221,8 @@ public static class Local
     }
 
     /// <summary>Signs <paramref name="data"/> hashed with <paramref name="hashingAlgorithm"/> (0: none).</summary>
-    public static byte[] Sign(LocalPrivateKey key, uint hashingAlgorithm, RsaScheme? scheme, byte[] data)
+    /// <param name="mask">The hash of the mask of RSA-PSS (0: that of the data).</param>
+    public static byte[] Sign(LocalPrivateKey key, uint hashingAlgorithm, RsaScheme? scheme, byte[] data, uint mask = 0)
     {
         try
         {
@@ -2174,6 +2232,10 @@ public static class Local
             }
             if (key is RsaPrivateKey rsaKey)
             {
+                if (mask != 0 && mask != hashingAlgorithm)
+                {
+                    return PssSign(rsaKey, hashingAlgorithm, mask, data);
+                }
                 using RSA rsa = RSA.Create();
                 rsa.ImportParameters(rsaKey.ToParameters());
                 RSASignaturePadding pad = scheme == RsaScheme.Pss ? RSASignaturePadding.Pss : RSASignaturePadding.Pkcs1;
@@ -2214,7 +2276,9 @@ public static class Local
         _ => throw Failed("OAEP with a digest this runtime does not have"),
     };
 
-    public static byte[] RsaEncrypt(LocalPublicKey key, uint hashingAlgorithm, byte[] data)
+    /// <summary>RSA encryption with OAEP or, with <paramref name="hashingAlgorithm"/> 0, PKCS#1 v1.5.</summary>
+    /// <param name="mask">The hash of the mask of OAEP (0: that of the data).</param>
+    public static byte[] RsaEncrypt(LocalPublicKey key, uint hashingAlgorithm, byte[] data, uint mask = 0)
     {
         if (key is not RsaPublicKey rsaKey)
         {
@@ -2222,6 +2286,10 @@ public static class Local
         }
         try
         {
+            if (mask != 0 && mask != hashingAlgorithm)
+            {
+                return OaepEncrypt(rsaKey, hashingAlgorithm, mask, data);
+            }
             using RSA rsa = RSA.Create();
             rsa.ImportParameters(rsaKey.ToParameters());
             return rsa.Encrypt(data, RsaEncryptionPaddingOf(hashingAlgorithm));
@@ -2232,7 +2300,8 @@ public static class Local
         }
     }
 
-    public static byte[] RsaDecrypt(LocalPrivateKey key, uint hashingAlgorithm, byte[] data)
+    /// <summary>What <see cref="RsaEncrypt"/> encrypted.</summary>
+    public static byte[] RsaDecrypt(LocalPrivateKey key, uint hashingAlgorithm, byte[] data, uint mask = 0)
     {
         if (key is not RsaPrivateKey rsaKey)
         {
@@ -2240,6 +2309,10 @@ public static class Local
         }
         try
         {
+            if (mask != 0 && mask != hashingAlgorithm)
+            {
+                return OaepDecrypt(rsaKey, hashingAlgorithm, mask, data);
+            }
             using RSA rsa = RSA.Create();
             rsa.ImportParameters(rsaKey.ToParameters());
             return rsa.Decrypt(data, RsaEncryptionPaddingOf(hashingAlgorithm));
@@ -2252,7 +2325,7 @@ public static class Local
 
     // ---- Certificates
 
-    private static byte[] SubjectDer(string commonName) => Der.Sequence(
+    internal static byte[] SubjectDer(string commonName) => Der.Sequence(
         Der.Set(Der.Sequence(Der.Oid("2.5.4.6"), Der.Printable("ES"))),
         Der.Set(Der.Sequence(Der.Oid("2.5.4.10"), Der.Utf8("KMIPKit interoperability"))),
         Der.Set(Der.Sequence(Der.Oid("2.5.4.3"), Der.Utf8(commonName))));
@@ -2289,6 +2362,31 @@ public static class Local
             Der.Sequence(Der.UtcTime(now), Der.UtcTime(now.AddDays(30))), name, key.Public.GetEncoded());
         var (signedAlg, sig) = SignSha256(key.Private, tbs);
         return Der.Sequence(tbs, signedAlg, Der.BitString(sig));
+    }
+
+    /// <summary>
+    /// A certificate of this machine alone (127.0.0.1) and its key, in PEM: its own
+    /// authority, for a server and a client that this program starts.
+    /// </summary>
+    public static (string Certificate, string Key) OfThisMachine()
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var request = new CertificateRequest(new X500DistinguishedName(SubjectDer("127.0.0.1")), key,
+            HashAlgorithmName.SHA256);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        var address = new SubjectAlternativeNameBuilder();
+        address.AddIpAddress(System.Net.IPAddress.Loopback);
+        request.CertificateExtensions.Add(address.Build());
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        using X509Certificate2 made = request.CreateSelfSigned(now, now.AddDays(1));
+        return (made.ExportCertificatePem(), key.ExportPkcs8PrivateKeyPem());
+    }
+
+    /// <summary>A new key that signs, and its public key, in PEM. .NET 8 has no Ed25519: it is ECDSA.</summary>
+    public static (string Private, string Public) SigningPem()
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        return (key.ExportPkcs8PrivateKeyPem(), key.ExportSubjectPublicKeyInfoPem());
     }
 
     /// <summary>A PKCS#10 certificate request for <paramref name="key"/>, DER encoded.</summary>

@@ -100,6 +100,10 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
     --name acme-kms-8.5.0 --output reports/
 ```
 
+That builds the library of this repository. With the published packages, in the language you
+have and without Rust, the options are the same: [how, language by
+language](../verifications/README.md#with-the-published-packages).
+
 Give `--transports` those the probe found. It takes a few minutes for each
 version and transport.
 

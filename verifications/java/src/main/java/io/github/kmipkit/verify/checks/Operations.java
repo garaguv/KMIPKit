@@ -1,7 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
-import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.AddAttributeRequest;
+import io.github.kmipkit.AdjustAttributeRequest;
 import io.github.kmipkit.ArchiveRequest;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.CancelRequest;
@@ -62,7 +62,6 @@ import io.github.kmipkit.ReCertifyRequest;
 import io.github.kmipkit.ReKeyKeyPairRequest;
 import io.github.kmipkit.ReKeyKeyPairResponse;
 import io.github.kmipkit.ReKeyRequest;
-import io.github.kmipkit.ReProvisionRequest;
 import io.github.kmipkit.RecoverRequest;
 import io.github.kmipkit.RevokeRequest;
 import io.github.kmipkit.RngRetrieveRequest;
@@ -111,6 +110,7 @@ import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Reach;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
 import java.io.ByteArrayInputStream;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
@@ -223,7 +223,7 @@ public final class Operations {
      */
     static Item gcmRandomIv() {
         return new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
+            .algorithm(CryptographicAlgorithm.AES).randomIv(true).tagLength(16).item();
     }
 
     /**
@@ -360,7 +360,10 @@ public final class Operations {
             case QueryFunction.QUERY_PROFILES -> answer.profileInformation();
             default -> answer.capabilityInformation();
         };
-        Session.ensure(!listOf(carried).isEmpty(), "the response has no " + asked.baseObject());
+        if (listOf(carried).isEmpty()) {
+            // It has none to tell of, which is an answer.
+            throw Fail.notRun("the server offers no " + asked.baseObject());
+        }
     }
 
     private static void discovery(Session s) {
@@ -1071,13 +1074,11 @@ public final class Operations {
     private static void encryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(6, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         // Random IV is how a client asks the server for the IV (KMIP 2.1, section 4.16): without it a
         // server may refuse.
-        Item parameters = new Kit.Parameters().mode(io.github.kmipkit.spec.BlockCipherMode.GCM)
-            .algorithm(CryptographicAlgorithm.AES).randomIv(true).item();
         EncryptResponse encrypted = s.go("Encrypt", new EncryptRequest().uniqueIdentifier(id)
-            .cryptographicParameters(parameters).data(OperationData.of(plaintext)));
+            .cryptographicParameters(gcmRandomIv()).data(OperationData.of(plaintext)));
         if (encrypted.data() == null) {
             throw Fail.wrong("no Data");
         }
@@ -1101,7 +1102,7 @@ public final class Operations {
     private static void decryptGcm(Session s) throws Fail {
         byte[] material = Kit.bytes(7, 32);
         String id = Kit.registerSymmetric(s, CryptographicAlgorithm.AES, material, Kit.CIPHER_USAGE);
-        byte[] plaintext = Kit.text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.text("a message for one reader");
         byte[] iv = Kit.bytes(8, 12);
         Local.Sealed sealed = Local.seal(Local.aesGcm(material), material, iv, new byte[0], plaintext);
         DecryptResponse decrypted = s.go("Decrypt", new DecryptRequest().uniqueIdentifier(id)
@@ -1125,8 +1126,7 @@ public final class Operations {
         if (signed.signatureData() == null) {
             throw Fail.wrong("no Signature Data");
         }
-        Item block = Kit.getBlock(s, pair.publicId(), KeyFormatType.PKCS_8);
-        byte[] spki = Kit.blockBytes(block);
+        byte[] spki = Kit.publicKeyInfo(s, pair.publicId());
         PublicKey key = Local.publicKeyFromDer(spki);
         boolean valid = Local.verify(key, HashingAlgorithm.SHA_256, Local.RsaScheme.PSS, data, signed.signatureData());
         Session.ensure(valid, "OpenSSL does not accept the server's signature");
@@ -1450,7 +1450,7 @@ public final class Operations {
     }
 
     /** Certify the public key {@code publicId} (null: the request says which) with these attributes. */
-    private static String certify(Session s, String step, String publicId, int certificateRequestType,
+    static String certify(Session s, String step, String publicId, int certificateRequestType,
             byte[] certificateRequest, Attributes attributes) throws Fail {
         CertifyRequest request = new CertifyRequest().certificateRequestType(certificateRequestType)
             .certificateRequestValue(certificateRequest).attributes(attributes);
@@ -1927,7 +1927,7 @@ public final class Operations {
      * none) and not the credential of the run, if it has one.
      */
     private static void createWithTicket(Session s, Item ticket) throws Fail {
-        s.reach(new Reach(null, null, null, true, null));
+        s.reach(new Reach(null, null, null, null, true, null));
         try {
             if (ticket != null) {
                 s.withCredential(ticketCredential(ticket));
@@ -1988,35 +1988,22 @@ public final class Operations {
         s.go("Delegated Login", new DelegatedLoginRequest().rights(rights));
     }
 
-    /** Set Constraints; null clears them. */
-    static void setConstraints(Session s, String step, Item constraints) throws Fail {
-        s.go(step, new SetConstraintsRequest().constraints(constraints));
-    }
-
     /**
-     * Set Constraints with none, so that the server does not keep those of a
-     * check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-     * server refuses that, with an empty Constraints (2.1 Table 325 has the
-     * field REQUIRED).
+     * What a check that changes the settings of the whole server needs: nobody
+     * runs it by accident where there are other clients.
      */
-    static void clearConstraints(Session s) throws Fail {
-        try {
-            setConstraints(s, "Set Constraints (none)", null);
-        } catch (Fail none) {
-            setConstraints(s, "Set Constraints (empty)", Item.structure(Tag.CONSTRAINTS));
-        }
+    static final List<String> OF_THE_SERVER = List.of("--server-settings");
+
+    /** Set Constraints. */
+    static void setConstraints(Session s, Item constraints) throws Fail {
+        s.go("Set Constraints", new SetConstraintsRequest().constraints(constraints));
     }
 
     private static Item getConstraints(Session s) throws Fail {
         return s.go("Get Constraints", new GetConstraintsRequest()).constraints();
     }
 
-    /** Whether a server with these Constraints has none. */
-    private static boolean noConstraints(Item constraints) {
-        return constraints == null || constraints.count() == 0;
-    }
-
-    private static void setConstraintsAndClear(Session s) throws Fail {
+    private static void setConstraintsAndBack(Session s) throws Fail {
         int[] objectTypes = {ObjectType.CERTIFICATE, ObjectType.SYMMETRIC_KEY, ObjectType.PUBLIC_KEY,
             ObjectType.PRIVATE_KEY, ObjectType.SPLIT_KEY, ObjectType.SECRET_DATA, ObjectType.OPAQUE_OBJECT,
             ObjectType.PGP_KEY, ObjectType.CERTIFICATE_REQUEST};
@@ -2027,30 +2014,11 @@ public final class Operations {
         Item constraints = Item.structure(Tag.CONSTRAINTS,
             Item.structure(Tag.CONSTRAINT, Item.structure(Tag.OBJECT_TYPES, types)));
 
-        setConstraints(s, "Set Constraints", constraints);
-        Item set = null;
-        Fail first = null;
-        try {
-            set = getConstraints(s);
-        } catch (Fail f) {
-            first = f;
-        }
-        // Whatever happened, the server must not keep the constraints.
-        try {
-            clearConstraints(s);
-        } catch (Fail f) {
-            if (first == null) {
-                first = f;
-            }
-        }
-        if (first != null) {
-            // The first of the two failures is the one that counts.
-            throw first;
-        }
-        Item got = set;
+        Item got = s.keeping(Settings.CONSTRAINTS, () -> {
+            setConstraints(s, constraints);
+            return getConstraints(s);
+        });
         Session.ensure(constraints.equals(got), () -> "Get Constraints returned " + maybeLine(got));
-        Item none = getConstraints(s);
-        Session.ensure(noConstraints(none), () -> "after clearing, Get Constraints returned " + maybeLine(none));
     }
 
     private static void getNoConstraints(Session s) throws Fail {
@@ -2066,9 +2034,8 @@ public final class Operations {
         Item defaults = Item.structure(Tag.DEFAULTS_INFORMATION, Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
-        // Back to the server's own.
-        s.go("Set Defaults (none)", new SetDefaultsRequest());
+        s.keeping(Settings.DEFAULTS,
+            () -> s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults)));
     }
 
     private static void sessions(Session s) {
@@ -2083,16 +2050,17 @@ public final class Operations {
         s.check(OP, "Delegated Login", "rights over one operation", "Delegated Login (Rights: Operations [Get])",
             Operations::delegatedLogin);
 
-        s.check(OP, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-            "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else "
-                + "empty); Get Constraints",
-            Operations::setConstraintsAndClear);
+        s.checkIf(OP, "Set Constraints", "a constraint every object of this suite satisfies, then those of before",
+            "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
+                + "(those of before, none or else empty); Get Constraints",
+            OF_THE_SERVER, Operations::setConstraintsAndBack);
         s.check(OP, "Get Constraints", "with no constraints set by the client", "Get Constraints",
             Operations::getNoConstraints);
 
-        s.check(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
-            Operations::setDefaultLength);
+        s.checkIf(OP, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+            OF_THE_SERVER, Operations::setDefaultLength);
     }
 
     // ---- Operations the server is expected to refuse
@@ -2115,14 +2083,6 @@ public final class Operations {
             // If the server agreed, the connection is now the other way round.
             s.reconnect();
         }
-    }
-
-    private static void reProvision(Session s) throws Fail {
-        byte[] der = Local.certificateRequest(Local.rsa(), "kmipkit-interop-client");
-        Item certificateRequest = Item.structure(Tag.CERTIFICATE_REQUEST,
-            Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
-            Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, der));
-        s.go("Re-Provision", new ReProvisionRequest().certificateRequest(certificateRequest));
     }
 
     /** A request about an asynchronous request nobody made. */
@@ -2195,7 +2155,8 @@ public final class Operations {
             x -> x.go("PKCS#11", new Pkcs11Request().function(io.github.kmipkit.spec.Pkcs11Function.C_INITIALIZE).inputParameters(new byte[] {1})));
         s.check(OP, "Interop", "Begin", "Interop (Begin, an identifier)", x -> x.go("Interop",
             new InteropRequest().interopFunction(InteropFunction.BEGIN).interopIdentifier("kmipkit-interop")));
-        s.check(OP, "Re-Provision", "with a certificate request", "Re-Provision (Certificate Request: PKCS#10)",
-            Operations::reProvision);
+        // Never sent, whatever the options: the server that does it makes invalid
+        // the credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+        s.notRun(OP, "Re-Provision", "never sent", "nothing", "it would make the credential of this run invalid");
     }
 }

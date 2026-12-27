@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An example of a case (docs/vendor-cases.md): a key with a name of its own,
+     read, destroyed and read again, for which there are two right answers. -->
+<KMIP>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Create"/>
+      <RequestPayload>
+        <ObjectType type="Enumeration" value="SymmetricKey"/>
+        <Attributes>
+          <CryptographicAlgorithm type="Enumeration" value="AES"/>
+          <CryptographicLength type="Integer" value="256"/>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+          <Name>
+            <NameValue type="TextString" value="$KMIPKIT-INTEROP-NAME"/>
+            <NameType type="Enumeration" value="UninterpretedTextString"/>
+          </Name>
+        </Attributes>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Create"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <ObjectType type="Enumeration" value="SymmetricKey"/>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Locate"/>
+      <RequestPayload>
+        <Attributes>
+          <Name>
+            <NameValue type="TextString" value="$KMIPKIT-INTEROP-NAME"/>
+            <NameType type="Enumeration" value="UninterpretedTextString"/>
+          </Name>
+        </Attributes>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Locate"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Destroy"/>
+      <RequestPayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Destroy"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Get"/>
+      <RequestPayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Get"/>
+      <ResultStatus type="Enumeration" value="OperationFailed"/>
+      <ResultReason type="Enumeration" value="ItemNotFound"/>
+    </BatchItem>
+  </ResponseMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Get"/>
+      <ResultStatus type="Enumeration" value="OperationFailed"/>
+      <ResultReason type="Enumeration" value="ObjectDestroyed"/>
+    </BatchItem>
+  </ResponseMessage>
+</KMIP>

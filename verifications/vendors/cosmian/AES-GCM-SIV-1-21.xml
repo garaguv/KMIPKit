@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AES-256-GCM-SIV, a Block Cipher Mode that Cosmian KMS adds to KMIP
+     (0x80000002), with the first values of RFC 8452, appendix C.2. -->
+<KMIP>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Register"/>
+      <RequestPayload>
+        <ObjectType type="Enumeration" value="SymmetricKey"/>
+        <Attributes>
+          <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+          <ActivationDate type="DateTime" value="$NOW-3600"/>
+          <Name>
+            <NameValue type="TextString" value="$KMIPKIT-INTEROP-NAME"/>
+            <NameType type="Enumeration" value="UninterpretedTextString"/>
+          </Name>
+        </Attributes>
+        <SymmetricKey>
+          <KeyBlock>
+            <KeyFormatType type="Enumeration" value="Raw"/>
+            <KeyValue>
+              <KeyMaterial type="ByteString" value="0100000000000000000000000000000000000000000000000000000000000000"/>
+            </KeyValue>
+            <CryptographicAlgorithm type="Enumeration" value="AES"/>
+            <CryptographicLength type="Integer" value="256"/>
+          </KeyBlock>
+        </SymmetricKey>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Register"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Encrypt"/>
+      <RequestPayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        <CryptographicParameters>
+          <BlockCipherMode type="Enumeration" value="0x80000002"/>
+          <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        </CryptographicParameters>
+        <Data type="ByteString" value="0100000000000000"/>
+        <IVCounterNonce type="ByteString" value="030000000000000000000000"/>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Encrypt"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        <Data type="ByteString" value="c2ef328e5c71c83b"/>
+        <AuthenticatedEncryptionTag type="ByteString" value="843122130f7364b761e0b97427e3df28"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Revoke"/>
+      <RequestPayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        <RevocationReason>
+          <RevocationReasonCode type="Enumeration" value="CessationOfOperation"/>
+        </RevocationReason>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Revoke"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+  <RequestMessage>
+    <RequestHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <BatchCount type="Integer" value="1"/>
+    </RequestHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Destroy"/>
+      <RequestPayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </RequestPayload>
+    </BatchItem>
+  </RequestMessage>
+  <ResponseMessage>
+    <ResponseHeader>
+      <ProtocolVersion>
+        <ProtocolVersionMajor type="Integer" value="2"/>
+        <ProtocolVersionMinor type="Integer" value="1"/>
+      </ProtocolVersion>
+      <TimeStamp type="DateTime" value="$NOW"/>
+      <BatchCount type="Integer" value="1"/>
+    </ResponseHeader>
+    <BatchItem>
+      <Operation type="Enumeration" value="Destroy"/>
+      <ResultStatus type="Enumeration" value="Success"/>
+      <ResponsePayload>
+        <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+      </ResponsePayload>
+    </BatchItem>
+  </ResponseMessage>
+</KMIP>

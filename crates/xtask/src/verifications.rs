@@ -126,7 +126,10 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
         }
         let (tables, views) = read(&root.join(folder).join(catalogue))?;
         let sources = sources(&root.join(folder), catalogue)?;
-        for table in tables.iter().filter(|table| table.suite != "kmip") {
+        // The cases of OASIS are found by the start of their names, and the
+        // program itself proves that each is of one row.
+        let named = |table: &&Table| !["kmip", "oasis"].contains(&table.suite.as_str());
+        for table in tables.iter().filter(named) {
             for row in &table.rows {
                 let quoted = [format!("\"{row}\""), format!("'{row}'")];
                 if !sources
