@@ -819,7 +819,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Creare una chiave, trovarla per nome, attivarla, ruotarla e ritirarla con `client.Retire` (la revoca solo se è Active, poi la distrugge)."
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
@@ -1091,7 +1091,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CRLFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "Di default nulla controlla se il certificato del server è stato revocato. `CRLFile` è un file PEM con le liste di revoca (CRL) delle autorità, e attiva quel controllo:"
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -1099,7 +1099,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CRLPEM` prende le stesse liste dalla memoria, per un programma che non ha un disco in cui tenerle. Non cambiano finché vive il client o il pool; con entrambe le impostazioni, valgono le liste di tutte e due."
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -3847,7 +3847,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
-msgstr ""
+msgstr "**Nuovi tentativi.** Dopo una connessione persa, un batch si invia di nuovo solo se tutte le sue richieste si limitano a leggere, o sono di un'operazione che `Retry` nomina (`Also`) ([connections.md](1))."
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
-msgstr ""
+msgstr "`0`, o `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
@@ -4603,7 +4603,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The profile, as text; `\"\"` if it could not be written."
-msgstr ""
+msgstr "Il profilo, come testo; `\"\"` se non è stato possibile scriverlo."
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."
@@ -4999,7 +4999,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
-msgstr ""
+msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezza e `NewCreateKeyPairRequest(algorithm, length)` non si usa:"
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."

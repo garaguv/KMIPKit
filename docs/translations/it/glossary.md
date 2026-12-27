@@ -1,0 +1,195 @@
+# Glossario dell'italiano
+
+Come si dice ogni cosa nella documentazione in italiano, perché la stessa
+parola inglese sia sempre la stessa in tutte le pagine. Le regole per tutte
+le lingue sono in [Translating](../../translating.md). Chi ha bisogno di una
+parola che qui manca la aggiunge nella stessa modifica.
+
+## La forma
+
+- L'italiano di chi sviluppa: le parole inglesi che si usano davvero restano
+  in inglese, le altre no. Niente verbi inglesi con la desinenza italiana
+  (*wrappare*, *settare*, *droppare*, *committare*).
+- Frasi brevi, con il soggetto vicino al verbo. Se una frase inglese viene
+  lunga, diventa due frasi.
+- Prima la forma impersonale («si crea una chiave», «per connettersi serve»).
+  Quando ci si rivolge a chi legge, si dà del tu («il tuo server»), mai del
+  lei né del voi.
+- I passi di un elenco sono all'imperativo, seconda persona: «Esegui», «Apri».
+- I titoli hanno la maiuscola solo alla prima parola, e nessun punto finale.
+  «What it does» è «Cosa fa»; un titolo con un verbo in *-ing* è un nome o un
+  infinito («Installazione», «Aprire una connessione»).
+- Virgolette "così" quando l'inglese le ha; negli esempi di questa pagina,
+  «così».
+- Le parole inglesi non prendono la *s* del plurale: i file, i thread, i token.
+- *È* con l'accento, mai *E'*; *perché*, *poiché*, *né*, *sé*.
+- La *d* eufonica solo davanti alla stessa vocale: «ed è», «ad avere», ma «e
+  apre», «a ogni».
+- I nomi delle operazioni sono maschili, o senza articolo: «un *Create*»,
+  «*Locate* trova».
+- Le cifre e le unità restano come in inglese: 1.5.0, 200 ms, 5696.
+- *may* è «può»; *must*, «deve»; *should*, «dovrebbe» o «conviene». Non si
+  scambiano: in un avviso, la differenza protegge delle chiavi.
+- *From 1.5.0 on* è «Dalla 1.5.0».
+
+## Ciò che resta in inglese
+
+| Termine | Perché |
+|---|---|
+| Ciò che è in corsivo con la maiuscola: *Create*, *Unique Identifier*, *Active* | Sono nomi dello standard KMIP, e così appaiono nella specifica, nelle tracce e negli errori. |
+| Tutto ciò che è `codice`, i comandi, le impostazioni, i testi degli errori | Si scrivono così come sono. |
+| I tipi di KMIP: Text String, Byte String, Long Integer, Date Time | Sono nomi dello standard. |
+| KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, IV, *nonce*, *hash* | In italiano si dicono così. |
+| file, server, client, thread, pool, token, ticket, proxy, plugin, script, hook, binding, driver, runtime, pod, crate, buffer, log, tag, timeout, handshake, handler, listener, payload, header, padding, batch, stack, heap, stream, backup, audit, test, container, workflow, changelog, journal, span, exporter, flag, envelope, wrapping, lease, item | Chi sviluppa in Italia le dice così. Sono maschili. |
+| password, passphrase, cache, directory, callback, policy, release, build, wheel, suite, supply chain, pull request | Come sopra, ma femminili. |
+| post-quantum, thread-safe | Come aggettivi, invariabili: «chiavi post-quantum». |
+| blind index | Il nome italiano non è in uso, e la classe si chiama `BlindIndex`. |
+| Rust, Java, Spring Boot, Terraform... e i nomi dei prodotti | Sono nomi propri. |
+
+## I termini
+
+| Inglese | Italiano |
+|---|---|
+| activate, active | attivare, attiva |
+| agree on (a version, a group) | negoziare |
+| answer (noun, verb) | risposta, rispondere |
+| application | applicazione |
+| argument | argomento |
+| attacker | attaccante |
+| attribute | attributo |
+| authentication tag | tag di autenticazione |
+| authority (of certificates) | autorità |
+| balancer | bilanciatore |
+| C ABI | ABI C: «l'ABI C» |
+| batch, batch item | batch, elemento del batch |
+| blocking | bloccante |
+| breaking change | modifica incompatibile |
+| build (to), building | compilare, compilazione |
+| call | chiamata |
+| certificate, client certificate, server's certificate | certificato, certificato client, certificato del server |
+| cipher suite | suite di cifratura |
+| ciphertext, plaintext | testo cifrato, testo in chiaro |
+| claim (of a server) | ciò che dichiara, dichiarazione |
+| command line | riga di comando |
+| compromise (the reason of a *Revoke*) | compromissione |
+| connect, connection | connettersi, connessione |
+| credential | credenziale |
+| crypto-agility | agilità crittografica |
+| cryptography | crittografia |
+| data key | chiave dati, plurale «chiavi dati» |
+| database, row, column | database, riga, colonna |
+| default (noun), by default | valore predefinito, di default |
+| delete, remove | eliminare, rimuovere |
+| dependency | dipendenza |
+| deprecated | deprecato |
+| derive | derivare |
+| destroy | distruggere |
+| directory, folder | directory, cartella |
+| encoding | codifica |
+| encrypt, decrypt, encryption | cifrare, decifrare, cifratura; mai *criptare* |
+| envelope encryption | cifratura envelope |
+| environment variable | variabile d'ambiente |
+| erase (a secret) | cancellare |
+| error kind | tipo di errore |
+| evidence | prova |
+| exit code, exit status | codice di uscita |
+| expire, end (a certificate) | scadere, scadenza |
+| failure | errore; «non è un errore». Con il verbo: «non riesce» |
+| fake server | server simulato |
+| feature (of the library; of Cargo) | funzionalità; feature |
+| field | campo |
+| fingerprint (of a value) | impronta |
+| free (memory) | liberare |
+| guard (of crypto-agility) | guardia |
+| guide | guida |
+| harmless | innocuo |
+| hint | suggerimento |
+| identifier | identificatore |
+| idle (a connection) | inattiva |
+| in flight | in corso |
+| in the clear, plain | in chiaro |
+| install | installare, installazione |
+| integer, enumeration, structure (not as a name of KMIP) | intero, enumerazione, struttura |
+| inventory | inventario |
+| issue (a certificate) | emettere |
+| item (of a message; of a list) | item; elemento |
+| keep (a record; a key) | conservare |
+| key block | blocco della chiave |
+| key exchange group | gruppo di scambio delle chiavi |
+| key manager | gestore di chiavi |
+| key material | materiale della chiave |
+| key, key pair | chiave, coppia di chiavi |
+| known gap | lacuna nota |
+| ledger (of the probe) | registro degli oggetti creati |
+| lenient | tollerante |
+| library, shared library | libreria, libreria condivisa |
+| life of a key | ciclo di vita di una chiave |
+| lock | lock |
+| managed object | oggetto gestito |
+| mask, usage mask | maschera, maschera d'uso |
+| measure | misurare |
+| memory | memoria |
+| message | messaggio |
+| move (keys to a server) | trasferire |
+| mutual TLS | TLS reciproco (mTLS) |
+| nesting | annidamento |
+| object | oggetto |
+| off, on | disattivato, attivato |
+| operation | operazione |
+| option, setting | opzione, impostazione |
+| perform (a request) | eseguire |
+| placeholder | segnaposto |
+| preview (a request) | vedere in anteprima, anteprima |
+| private key, public key | chiave privata, chiave pubblica |
+| probe | sonda; «sondare» |
+| program | programma |
+| receipt | ricevuta |
+| recipe | ricetta |
+| refinements, to refine (a shortcut) | affinamenti, affinare |
+| refuse | rifiutare |
+| rehearsal | simulazione |
+| release (noun, verb) | release, pubblicare |
+| renew, renewal | rinnovare, rinnovo |
+| report | rapporto; una segnalazione, se è di un problema |
+| request, response | richiesta, risposta |
+| request hook | hook delle richieste |
+| retire (an object) | ritirare |
+| retry | nuovo tentativo, ritentare |
+| revocation list | lista di revoca |
+| revoke | revocare |
+| rewrap | rifare il wrapping |
+| rotate, rotation | ruotare, rotazione |
+| round trip | round trip |
+| row, column | riga, colonna |
+| run (of the probe, of a transfer) | esecuzione |
+| sample | esempio |
+| seal, open (an envelope) | sigillare, aprire |
+| secret | segreto |
+| server profile | profilo del server; «i profili dei server» |
+| shared secret | segreto condiviso |
+| shortcut | scorciatoia |
+| sign, signature, verify | firmare, firma, verificare |
+| signature algorithm | algoritmo di firma |
+| source, target (of a transfer) | origine, destinazione |
+| specification, standard | specifica, standard |
+| split key, share | chiave divisa, parte |
+| state | stato |
+| store (of policies, of keys) | archivio |
+| store (to) | salvare |
+| straight over TLS | direttamente su TLS |
+| support (to) | supportare |
+| tag (of KMIP; of Git) | tag |
+| test vector | vettore di test |
+| threat model | modello delle minacce |
+| throwaway certificates | certificati usa e getta |
+| trace | traccia |
+| transport | trasporto |
+| trusted (a certificate, an authority) | attendibile |
+| upgrade | aggiornare, aggiornamento |
+| usage limits | limiti d'uso |
+| vendor, vendor extension | produttore, estensione del produttore |
+| verification | verifica |
+| warning (the block) | avviso |
+| wrap, unwrap | fare il wrapping, annullare il wrapping |
+| wrapped key | chiave con wrapping |
+| wrapping key | chiave di wrapping |

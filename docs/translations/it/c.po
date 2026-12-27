@@ -903,7 +903,7 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Creare una chiave, trovarla per nome, attivarla, ruotarla e ritirarla con `kmip_retire` (la revoca solo se è Active, poi la distrugge)."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."
@@ -7079,7 +7079,7 @@ msgstr ""
 
 #: docs/c/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `kmip_create_key_pair_request_set_algorithm` is not used:"
-msgstr ""
+msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezza e `kmip_create_key_pair_request_set_algorithm` non si usa:"
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -7099,7 +7099,7 @@ msgstr ""
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`kmip_jws_key_sign` prende ciò che JWS firma, `base64url(header) + \".\" + base64url(claims)`, e l'*Unique Identifier* della chiave privata. La risposta è la terza parte del token, prima di base64url:"
 
 #: docs/c/jwt.md
 msgid "Free the signature with `kmip_buffer_free`."

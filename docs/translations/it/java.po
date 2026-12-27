@@ -1667,7 +1667,7 @@ msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
-msgstr ""
+msgstr "`.compromisedAt(seconds)`, o `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
@@ -2399,7 +2399,7 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "`cannot copy /native/... out of the jar`, or `failed to map segment from shared object`"
-msgstr ""
+msgstr "`cannot copy /native/... out of the jar`, o `failed to map segment from shared object`"
 
 #: docs/java/troubleshooting.md
 msgid "The temporary directory is not writable, or is mounted `noexec`: name another with `-Dkmipkit.library.extractDir=<directory>`."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "Dalla 1.5.0, `Kmip.fipsState()` interroga l'OpenSSL con cui la libreria funziona: per il log di un programma all'avvio, o per rifiutarsi di partire senza il modulo."
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
@@ -4499,7 +4499,7 @@ msgstr ""
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezza e `client.createKeyPair(algorithm, length)` non si usa:"
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."

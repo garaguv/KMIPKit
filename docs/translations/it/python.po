@@ -4815,7 +4815,7 @@ msgstr ""
 
 #: docs/python/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "Dalla 1.5.0, `kmipkit.fips_state()` interroga l'OpenSSL con cui la libreria funziona: per il log di un programma all'avvio, o per rifiutarsi di partire senza il modulo."
 
 #: docs/python/diagnostics.md
 msgid "It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`. It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."

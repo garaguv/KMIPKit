@@ -787,7 +787,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CrlFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "Di default nulla controlla se il certificato del server è stato revocato. `CrlFile` è un file PEM con le liste di revoca (CRL) delle autorità, e attiva quel controllo:"
 
 #: docs/csharp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -795,7 +795,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CrlPem` prende le stesse liste dalla memoria, per un programma che non ha un disco in cui tenerle. Non cambiano finché vive il client o il pool; con entrambe le impostazioni, valgono le liste di tutte e due."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -4867,7 +4867,7 @@ msgstr ""
 
 #: docs/csharp/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "Dalla 1.5.0, `Kmip.FipsState()` interroga l'OpenSSL con cui la libreria funziona: per il log di un programma all'avvio, o per rifiutarsi di partire senza il modulo."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and traces in C#"
@@ -4919,7 +4919,7 @@ msgstr ""
 
 #: docs/csharp/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.CreateKeyPair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezza e `client.CreateKeyPair(algorithm, length)` non si usa:"
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."

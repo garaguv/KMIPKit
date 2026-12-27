@@ -695,7 +695,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
-msgstr ""
+msgstr "`kmip_profile_find(product, version, &profile, &error)`, o `kmip_profile_check`"
 
 #: docs/profiles.md
 msgid "...what it sets, and why"

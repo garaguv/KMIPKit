@@ -3807,7 +3807,7 @@ msgstr ""
 
 #: docs/node/envelope.md
 msgid "64 KiB"
-msgstr ""
+msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
@@ -4139,7 +4139,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
-msgstr ""
+msgstr "`await object.close()`, o `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."

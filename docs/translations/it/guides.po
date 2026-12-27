@@ -8443,7 +8443,7 @@ msgstr ""
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
-msgstr ""
+msgstr "`new Envelope(key, { suite: 2 })`, o `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
@@ -8527,7 +8527,7 @@ msgstr ""
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
-msgstr ""
+msgstr "`Integrity`, o `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
@@ -12723,7 +12723,7 @@ msgstr ""
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
-msgstr ""
+msgstr "`batch.add(request)`, o `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
@@ -15199,7 +15199,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
-msgstr ""
+msgstr "`Event::Cancelled { operation, duration, sent }`, o `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
@@ -15215,7 +15215,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
-msgstr ""
+msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, o `&created.unique_identifier`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
@@ -15327,7 +15327,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
-msgstr ""
+msgstr "`client.batch(options)`, o `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
