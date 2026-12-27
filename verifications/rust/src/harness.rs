@@ -511,18 +511,14 @@ fn reason_name(reason: Option<protocol::Enumerated<ResultReason>>) -> String {
 }
 
 /// Whether an error of this kind is a failure to exchange the message: the
-/// connection, TLS, HTTP or its settings. What arrived and is not KMIP
+/// connection, TLS or HTTP. What arrived and is not KMIP
 /// ([`ErrorKind::InvalidResponse`], a transport error in Rust's [`Error`]
 /// when JSON or XML cannot be read) is a response that cannot be read, as
 /// the other languages, which have only the kind, see it.
 fn is_transport_failure(kind: ErrorKind) -> bool {
     matches!(
         kind,
-        ErrorKind::Configuration
-            | ErrorKind::Connection
-            | ErrorKind::Timeout
-            | ErrorKind::Tls
-            | ErrorKind::Http
+        ErrorKind::Connection | ErrorKind::Timeout | ErrorKind::Tls | ErrorKind::Http
     )
 }
 
@@ -546,6 +542,11 @@ fn classify(step: &str, error: Error, encoding: bool) -> Outcome {
             Outcome::NotInVersion(format!("{what} does not exist in KMIP {version}"))
         }
         error if is_transport_failure(error.kind()) => Outcome::Transport {
+            step,
+            error: error.to_string(),
+        },
+        // What it cannot do with what it has: a public key it cannot read.
+        error if error.kind() == ErrorKind::Configuration => Outcome::Library {
             step,
             error: error.to_string(),
         },
@@ -1263,6 +1264,11 @@ mod tests {
         assert_eq!(classify("Get", lost, false).kind(), "transport error");
         let status = Error::Transport(transport::Error::Http("404".into()));
         assert_eq!(classify("Get", status, false).kind(), "transport error");
+        let unread = Error::Key("the public key is none".into());
+        assert_eq!(
+            classify("SigningKey", unread, false).to_string(),
+            "library error at SigningKey: KMIPKit: the public key is none"
+        );
     }
 
     #[test]

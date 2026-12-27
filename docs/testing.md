@@ -308,7 +308,8 @@ A request that is wrong is always answered: a cipher, a length or an IV that it
 does not take is a refusal, and the server goes on.
 
 `ci.yml` also runs the Rust verification program against it: every suite but `kmip`,
-`post-quantum`, `oasis` and `load` with `verifications/check-suites.sh`, where each check that runs has to pass, and the part
+`post-quantum`, `oasis` and `load` with `verifications/check-suites.sh`, where each check that runs has to pass (and where a public
+key that is none, of the line `suites spoiled`, has to be a *library error* in the report), and the part
 `algorithms` of `kmip` with a script that allows a refusal:
 
 ```bash
