@@ -4243,1363 +4243,1363 @@ msgstr "`kmip_request_validate`、`kmip_request_preview`（[诊断](1)）"
 
 #: docs/c/shortcuts.md
 msgid "the attribute *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "属性 *Cryptographic Usage Mask*"
 
 #: docs/c/shortcuts.md
 msgid "Where they are tested"
-msgstr ""
+msgstr "在哪里测试"
 
 #: docs/c/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this file:"
-msgstr ""
+msgstr "存放在 KMS 中的密码或令牌，在程序启动时读取：配置中只有它的名称（`name=database-password`）或它的 Unique Identifier。它遵循的规则以及如何更换机密，见[程序配置中的机密](1)。它只接受 *Secret Data*，不接受该页面中的其他任何对象；如果 KMS 不给出对象的 *State*，它也会接受。复制这个文件："
 
 #: docs/c/cryptography.md
 msgid "Chaining operations in a batch"
-msgstr ""
+msgstr "在批处理中串联操作"
 
 #: docs/c/errors.md
 msgid "Number"
-msgstr ""
+msgstr "编号"
 
 #: docs/c/errors.md
 msgid "What happened"
-msgstr ""
+msgstr "发生了什么"
 
 #: docs/c/errors.md
 msgid "Perhaps."
-msgstr ""
+msgstr "可能。"
 
 #: docs/c/errors.md
 msgid "The TLS handshake failed."
-msgstr ""
+msgstr "TLS 握手失败。"
 
 #: docs/c/errors.md
 msgid "No."
-msgstr ""
+msgstr "否。"
 
 #: docs/c/errors.md
 msgid "The request is not one KMIP allows in the connection's version, is too large, cannot be written in the connection's XML (a control character in a text), or uses what the declared product lacks."
-msgstr ""
+msgstr "该请求在连接的版本中不为 KMIP 所允许，或者过大，或者无法用连接的 XML 写出（文本中有控制字符），或者使用了所声明的产品没有的功能。"
 
 #: docs/c/errors.md
 msgid "Yes: the server may have done it."
-msgstr ""
+msgstr "是：服务器可能已经执行了它。"
 
 #: docs/c/errors.md
 msgid "Yes."
-msgstr ""
+msgstr "是。"
 
 #: docs/c/errors.md
 msgid "A request of a batch the server skipped because an earlier one failed."
-msgstr ""
+msgstr "批处理中的一个请求，因前面的请求失败而被服务器跳过。"
 
 #: docs/c/errors.md
 msgid "Yes, and not done."
-msgstr ""
+msgstr "是，且未执行。"
 
 #: docs/c/errors.md
 msgid "The server speaks none of the client's KMIP versions."
-msgstr ""
+msgstr "服务器不支持客户端的任何 KMIP 版本。"
 
 #: docs/c/errors.md
 msgid "Only *Discover Versions*."
-msgstr ""
+msgstr "只发送了 *Discover Versions*。"
 
 #: docs/c/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on."
-msgstr ""
+msgstr "[信封加密](1)的密封数据无法解封：数据被改动过，或者上下文或 KMS 密钥与密封时使用的不同，这几种情况给出同一条消息，不说明是哪一种；或者它不是密封数据，此时消息会说明哪里不对。自 1.1.0 起。"
 
 #: docs/c/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing."
-msgstr ""
+msgstr "可能发送了对数据密钥的 *Decrypt*，它不会改变任何内容。"
 
 #: docs/c/errors.md
 msgid "Where an error comes from"
-msgstr ""
+msgstr "错误来自哪里"
 
 #: docs/c/errors.md
 msgid "The message and the detail"
-msgstr ""
+msgstr "消息与详细信息"
 
 #: docs/c/errors.md
 msgid "What is wrong with the TTLV"
-msgstr ""
+msgstr "TTLV 哪里不对"
 
 #: docs/c/errors.md
 msgid "The bytes end in the middle of an item."
-msgstr ""
+msgstr "字节在一个条目中间就结束了。"
 
 #: docs/c/errors.md
 msgid "Bytes remain after the message."
-msgstr ""
+msgstr "消息之后还有剩余的字节。"
 
 #: docs/c/errors.md
 msgid "The tag is in a range KMIP leaves unused."
-msgstr ""
+msgstr "标签处于 KMIP 未使用的范围内。"
 
 #: docs/c/errors.md
 msgid "The type is not one of KMIP."
-msgstr ""
+msgstr "类型不是 KMIP 的类型。"
 
 #: docs/c/errors.md
 msgid "The type of the item cannot have that length."
-msgstr ""
+msgstr "该条目的类型不可能有这样的长度。"
 
 #: docs/c/errors.md
 msgid "A boolean is neither 0 nor 1."
-msgstr ""
+msgstr "布尔值既不是 0 也不是 1。"
 
 #: docs/c/errors.md
 msgid "A text is not UTF-8."
-msgstr ""
+msgstr "文本不是 UTF-8。"
 
 #: docs/c/errors.md
 msgid "What a structure contains does not end where it does."
-msgstr ""
+msgstr "结构的内容没有在结构结束的地方结束。"
 
 #: docs/c/errors.md
 msgid "The message does not start with a structure."
-msgstr ""
+msgstr "消息不是以结构开头。"
 
 #: docs/c/errors.md
 msgid "In a log"
-msgstr ""
+msgstr "在日志中"
 
 #: docs/c/troubleshooting.md
 msgid "[A library without the asynchronous pool or the probe](1)"
-msgstr ""
+msgstr "[不含异步连接池或探测工具的库](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The program does not find the library when it starts](1)"
-msgstr ""
+msgstr "[程序启动时找不到库](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[A thread waits forever](1)"
-msgstr ""
+msgstr "[线程一直等待](1)"
 
 #: docs/c/troubleshooting.md
 msgid "Building and linking"
-msgstr ""
+msgstr "构建与链接"
 
 #: docs/c/troubleshooting.md
 msgid "A library without the asynchronous pool or the probe"
-msgstr ""
+msgstr "不含异步连接池或探测工具的库"
 
 #: docs/c/troubleshooting.md
 msgid "The program does not find the library when it starts"
-msgstr ""
+msgstr "程序启动时找不到库"
 
 #: docs/c/troubleshooting.md
 msgid "Check"
-msgstr ""
+msgstr "检查"
 
 #: docs/c/troubleshooting.md
 msgid "Message"
-msgstr ""
+msgstr "消息"
 
 #: docs/c/troubleshooting.md
 msgid "The two files are not a pair."
-msgstr ""
+msgstr "这两个文件不是一对。"
 
 #: docs/c/troubleshooting.md
 msgid "TTLV over TLS"
-msgstr ""
+msgstr "基于 TLS 的 TTLV"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS"
-msgstr ""
+msgstr "HTTPS"
 
 #: docs/c/troubleshooting.md
 msgid "JSON or XML"
-msgstr ""
+msgstr "JSON 或 XML"
 
 #: docs/c/troubleshooting.md
 msgid "A thread waits forever"
-msgstr ""
+msgstr "线程一直等待"
 
 #: docs/c/operations.md
 msgid "Names"
-msgstr ""
+msgstr "名称"
 
 #: docs/c/operations.md
 msgid "[What the server supports](1)"
-msgstr ""
+msgstr "[服务器支持什么](1)"
 
 #: docs/c/operations.md
 msgid "[Asynchronous operations](1)"
-msgstr ""
+msgstr "[异步操作](1)"
 
 #: docs/c/options.md
 msgid "Server address and client identity"
-msgstr ""
+msgstr "服务器地址和客户端身份"
 
 #: docs/c/options.md
 msgid "Timeouts"
-msgstr ""
+msgstr "超时"
 
 #: docs/c/options.md
 msgid "0: no wait"
-msgstr ""
+msgstr "0：不等待"
 
 #: docs/c/options.md
 msgid "The size of a pool"
-msgstr ""
+msgstr "连接池的大小"
 
 #: docs/c/options.md
 msgid "What is accepted"
-msgstr ""
+msgstr "接受什么"
 
 #: docs/c/options.md
 msgid "2.0, 2.1 and 3.0"
-msgstr ""
+msgstr "2.0、2.1 和 3.0"
 
 #: docs/c/options.md
 msgid "16 MiB"
-msgstr ""
+msgstr "16 MiB"
 
 #: docs/c/options.md
 msgid "64 levels"
-msgstr ""
+msgstr "64 层"
 
 #: docs/c/options.md
 msgid "nothing is checked"
-msgstr ""
+msgstr "不检查任何内容"
 
 #: docs/c/options.md
 msgid "Server compatibility"
-msgstr ""
+msgstr "服务器兼容性"
 
 #: docs/c/options.md
 msgid "0: nothing is kept"
-msgstr ""
+msgstr "0：不保留任何内容"
 
 #: docs/c/options.md
 msgid "Keeping an answer that cannot be read"
-msgstr ""
+msgstr "保留无法解析的响应"
 
 #: docs/c/options.md
 msgid "positive"
-msgstr ""
+msgstr "正数"
 
 #: docs/c/options.md
 msgid "A response about another object"
-msgstr ""
+msgstr "属于另一个对象的响应"
 
 #: docs/c/options.md
 msgid "Does"
-msgstr ""
+msgstr "作用"
 
 #: docs/c/options.md
 msgid "Checks the text as loading would, without loading it, and without comparing it with the profiles the library has."
-msgstr ""
+msgstr "像加载时那样检查文本，但不加载它，也不与库已有的 profile 比较。"
 
 #: docs/c/options.md
 msgid "All of it in one sentence, for people."
-msgstr ""
+msgstr "用一句话说明全部内容，供人阅读。"
 
 #: docs/c/options.md
 msgid "Tracing and diagnostics"
-msgstr ""
+msgstr "跟踪与诊断"
 
 #: docs/c/options.md
 msgid "Null"
-msgstr ""
+msgstr "Null"
 
 #: docs/c/options.md
 msgid "Whether the version below is given."
-msgstr ""
+msgstr "是否给出了下面的版本。"
 
 #: docs/c/options.md
 msgid "null: none is sent"
-msgstr ""
+msgstr "null：不发送"
 
 #: docs/c/options.md
 msgid "The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
-msgstr ""
+msgstr "请求头中的 *Client Correlation Value*：程序自定的文本，服务器可以把它写入日志，以便在日志中找到这个请求做了什么。它不是异步操作的关联值。自 1.2.0 起。"
 
 #: docs/c/options.md
 msgid "null: the connection's"
-msgstr ""
+msgstr "null：使用连接的值"
 
 #: docs/c/options.md
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "请求头的其他字段，例如 *Maximum Response Size*（[见下文](1)）。自 1.4.0 起。"
 
 #: docs/c/options.md
 msgid "`certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password`"
-msgstr ""
+msgstr "`certificate_file` 和 `key_file`，或 `certificate_pem` 和 `key_pem`，或 `pkcs12` 和 `pkcs12_password`"
 
 #: docs/c/options.md
 msgid "none: one of the three is required"
-msgstr ""
+msgstr "无：三者必填其一"
 
 #: docs/c/options.md
 msgid "none: required, unless `insecure_accept_anyone`"
-msgstr ""
+msgstr "无：必填，除非设置了 `insecure_accept_anyone`"
 
 #: docs/c/options.md
 msgid "Structure"
-msgstr ""
+msgstr "结构"
 
 #: docs/c/options.md
 msgid "[Custom transports](1)"
-msgstr ""
+msgstr "[自定义传输](1)"
 
 #: docs/c/options.md
 msgid "The probe"
-msgstr ""
+msgstr "探测工具"
 
 #: docs/c/options.md
 msgid "What is not a setting"
-msgstr ""
+msgstr "哪些不是设置"
 
 #: docs/c/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
-msgstr ""
+msgstr "*Decrypt* 使用第一个 *Encrypt* 返回的 IV 和认证标签（AES-GCM 两者都有），新的密文要与它自己的 IV 和认证标签一起保存：缺少它们，两份密文都无法解密。`gcm` 是三个操作共用的 *Cryptographic Parameters*：模式、GCM 必需的 *Tag Length*，以及让服务器生成 IV 的 *Random IV*。"
 
 #: docs/c/pools.md
 msgid "A request"
-msgstr ""
+msgstr "一个请求"
 
 #: docs/c/pools.md
 msgid "Needs"
-msgstr ""
+msgstr "需要"
 
 #: docs/c/pools.md
 msgid "The first connection agrees the KMIP version with the server; the others speak it without asking."
-msgstr ""
+msgstr "第一个连接与服务器协商 KMIP 版本；其他连接直接使用该版本，不再询问。"
 
 #: docs/c/pools.md
 msgid "Hold a client for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "只在一个工作单元内持有客户端，不要在线程的整个生命周期内一直持有，否则其他线程就得等待。"
 
 #: docs/c/pools.md
 msgid "Argument"
-msgstr ""
+msgstr "参数"
 
 #: docs/c/pools.md
 msgid "Cancelling a request"
-msgstr ""
+msgstr "取消请求"
 
 #: docs/c/pools.md
 msgid "Keeping one connection"
-msgstr ""
+msgstr "保留一个连接"
 
 #: docs/c/pools.md
 msgid "Nothing was sent"
-msgstr ""
+msgstr "没有发送任何内容"
 
 #: docs/c/pools.md
 msgid "The version"
-msgstr ""
+msgstr "版本"
 
 #: docs/c/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*."
-msgstr ""
+msgstr "对于服务器发送的其他任何操作，都会以 *Operation Not Supported* 拒绝。"
 
 #: docs/c/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. Unless the program reads them, the library ignores them, or, if one is marked critical, refuses the whole message with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed."
-msgstr ""
+msgstr "服务器可以在请求中加入 *Message Extension*，即厂商为 KMIP 增加的内容。除非程序读取它们，否则库会忽略它们；如果其中有标记为关键的，则按 KMIP 的要求，以 *Unknown Message Extension* 拒绝整条消息，其中任何内容都不会执行。"
 
 #: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
-msgstr ""
+msgstr "直接通过 TLS；`/kmip`"
 
 #: docs/c/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "消息以 HTTPS `POST` 请求的形式到达该路径。指定路径会自动开启 `https`。"
 
 #: docs/c/server-requests.md
 msgid "0: 5 minutes"
-msgstr ""
+msgstr "0：5 分钟"
 
 #: docs/c/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
-msgstr ""
+msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多久，无论其间的读写如何分布：超过这个时间，握手失败，连接关闭，这样偶尔发送一个字节的一方就无法一直占用连接。负数：除了每次读写的 `timeout_ms` 之外，没有其他上限。"
 
 #: docs/c/server-requests.md
 msgid "0: TLS 1.2"
-msgstr ""
+msgstr "0：TLS 1.2"
 
 #: docs/c/server-requests.md
 msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "null：Mozilla 为服务器推荐的“intermediate”列表（ECDHE 和 DHE，配合 AES-GCM 或 ChaCha20-Poly1305）；TLS 1.3 的三个套件"
 
 #: docs/c/server-requests.md
 msgid "false"
-msgstr ""
+msgstr "false"
 
 #: docs/c/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests."
-msgstr ""
+msgstr "接受任何对端，无论有没有证书。这样，任何能访问该端口的人都可以向程序推送密钥。仅用于测试。"
 
 #: docs/c/server-requests.md
 msgid "Carrying the messages yourself"
-msgstr ""
+msgstr "自行传送消息"
 
 #: docs/c/probe.md
 msgid "There are two ways:"
-msgstr ""
+msgstr "有两种方式："
 
 #: docs/c/probe.md
 msgid "The options"
-msgstr ""
+msgstr "选项"
 
 #: docs/c/probe.md
 msgid "If not set"
-msgstr ""
+msgstr "未设置时"
 
 #: docs/c/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS."
-msgstr ""
+msgstr "基于 TLS 和基于 HTTPS 的 KMIP 端口。"
 
 #: docs/c/probe.md
 msgid "5696 both"
-msgstr ""
+msgstr "两者都是 5696"
 
 #: docs/c/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run` and the `date` of its run."
-msgstr ""
+msgstr "要回放的会话记录，用来代替与服务器通信，并给出当时那次运行的 `run` 和 `date`。"
 
 #: docs/c/probe.md
 msgid "What the server said of itself."
-msgstr ""
+msgstr "服务器对自身的说明。"
 
 #: docs/c/probe.md
 msgid "The exchanges, if `record` asked for them."
-msgstr ""
+msgstr "各次交互（如果 `record` 要求保留）。"
 
 #: docs/c/probe.md
 msgid "The server needs `value`."
-msgstr ""
+msgstr "服务器需要 `value`。"
 
 #: docs/c/probe.md
 msgid "Not measured: `why`."
-msgstr ""
+msgstr "未测量：`why`。"
 
 #: docs/c/probe.md
 msgid "One transport or version needs what another refuses: `why`."
-msgstr ""
+msgstr "某种传输方式或某个版本需要的，正是另一种所拒绝的：`why`。"
 
 #: docs/c/probe.md
 msgid "It is as KMIP says."
-msgstr ""
+msgstr "符合 KMIP 的规定。"
 
 #: docs/c/probe.md
 msgid "It departs from KMIP, and no setting changes it."
-msgstr ""
+msgstr "偏离 KMIP，而且没有设置可以改变它。"
 
 #: docs/c/probe.md
 msgid "The server does not have it and says so, as KMIP allows."
-msgstr ""
+msgstr "服务器没有该功能，并且如实说明，这是 KMIP 允许的。"
 
 #: docs/c/probe.md
 msgid "The answer does not tell."
-msgstr ""
+msgstr "从响应中无法判断。"
 
 #: docs/c/diagnostics.md
 msgid "To find out"
-msgstr ""
+msgstr "想了解什么"
 
 #: docs/c/diagnostics.md
 msgid "Use"
-msgstr ""
+msgstr "使用"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it"
-msgstr ""
+msgstr "可能的解决方法"
 
 #: docs/c/diagnostics.md
 msgid "What was sent and what came back"
-msgstr ""
+msgstr "发送了什么，返回了什么"
 
 #: docs/c/diagnostics.md
 msgid "[A trace](1)"
-msgstr ""
+msgstr "[跟踪](1)"
 
 #: docs/c/diagnostics.md
 msgid "The exact bytes the server sent"
-msgstr ""
+msgstr "服务器发送的原始字节"
 
 #: docs/c/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden."
-msgstr ""
+msgstr "发送或接收的消息，以文本形式，隐藏机密信息。"
 
 #: docs/c/diagnostics.md
 msgid "Where the client connects again."
-msgstr ""
+msgstr "客户端重新连接的目标。"
 
 #: docs/c/diagnostics.md
 msgid "Which attempt this is, and how many there may be."
-msgstr ""
+msgstr "这是第几次尝试，以及最多可以尝试几次。"
 
 #: docs/c/diagnostics.md
 msgid "The error, as text."
-msgstr ""
+msgstr "错误的文本。"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it, or null."
-msgstr ""
+msgstr "可能的解决方法，或 null。"
 
 #: docs/c/diagnostics.md
 msgid "The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on."
-msgstr ""
+msgstr "调用的操作，使用 KMIP 的名称；批处理则为 `Batch`。自 1.2.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "A request failed."
-msgstr ""
+msgstr "请求失败。"
 
 #: docs/c/diagnostics.md
 msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
-msgstr ""
+msgstr "连接池的所有连接都在使用中，某个调用等待了一个连接。自 1.2.0 起。"
 
 #: docs/c/diagnostics.md
 msgid "What a trace never shows"
-msgstr ""
+msgstr "跟踪绝不显示的内容"
 
 #: docs/c/diagnostics.md
 msgid "The [shared page](1) says what is kept, what is not, and why it is off by default."
-msgstr ""
+msgstr "[通用页面](1)说明保留什么、不保留什么，以及为什么默认关闭。"
 
 #: docs/c/diagnostics.md
 msgid "Each call that failed: its message, where it comes from, its kind and its hint."
-msgstr ""
+msgstr "每个失败的调用：它的消息、错误来自哪里、错误类别和提示。"
 
 #: docs/c/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
-msgstr ""
+msgstr "库容忍或调整的事项：重新发送的请求、重新打开的连接、略过问题后仍读取的响应。"
 
 #: docs/c/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners."
-msgstr ""
+msgstr "打开和关闭的连接、连接池、profile、监听器。"
 
 #: docs/c/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure."
-msgstr ""
+msgstr "每个请求和响应的摘要、生效的设置、每次失败的技术细节。"
 
 #: docs/c/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS and of the transport."
-msgstr ""
+msgstr "每条消息的文本（不含机密信息），以及 TLS 和传输的各个步骤。"
 
 #: docs/c/telemetry.md
 msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "测量哪些内容，以及指标后端应该使用哪些名称，见[适用于所有语言的页面](1)。自 1.2.0 起。"
 
 #: docs/c/telemetry.md
 msgid "The connections of a pool"
-msgstr ""
+msgstr "连接池中的连接"
 
 #: docs/c/telemetry.md
 msgid "The parent of a span"
-msgstr ""
+msgstr "span 的父级"
 
 #: docs/c/post-quantum.md
 msgid "Then activate both keys. For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "然后激活两个密钥。对于 ML-KEM，请使用算法 ML-KEM-768，并为两个密钥都设置用途 *Key Agreement*。"
 
 #: docs/c/jwt.md
 msgid "Another"
-msgstr ""
+msgstr "其他"
 
 #: docs/c/platform-keys.md
 msgid "With a library that signs with a callback"
-msgstr ""
+msgstr "与使用回调来签名的库配合"
 
 #: docs/c/platform-keys.md
 msgid "The example"
-msgstr ""
+msgstr "示例"
 
 #: docs/c/byok.md
 msgid "The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS"
-msgstr ""
+msgstr "该云平台不能导入这种密钥，或者包装密钥不是该平台的密钥。没有在 KMS 中创建任何内容"
 
 #: docs/c/byok.md
 msgid "The KMS did not wrap the key as it was asked. It is not given"
-msgstr ""
+msgstr "KMS 没有按要求包装密钥。不会返回该密钥"
 
 #: docs/c/transfer.md
 msgid "Secret material may pass through the memory of this process in clear"
-msgstr ""
+msgstr "机密材料可能以明文形式经过本进程的内存"
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
-msgstr ""
+msgstr "是否运行到了最后、所有对象都已在目标中，并且两台服务器对每个对象的描述都没有差异。无法比较的内容记录在各个对象中"
 
 #: docs/c/transfer.md
 msgid "What there is to say of the run as a whole"
-msgstr ""
+msgstr "关于整次运行需要说明的内容"
 
 #: docs/c/transfer.md
 msgid "The report for people and for a program, and the table of identifiers"
-msgstr ""
+msgstr "供人阅读的报告、供程序使用的报告，以及标识符对照表"
 
 #: docs/c/transfer.md
 msgid "Of the last two, why"
-msgstr ""
+msgstr "后两种结果的原因"
 
 #: docs/c/transfer.md
 msgid "Lists of texts: what the target does not have, what both say the same of, and what could not be compared"
-msgstr ""
+msgstr "文本列表：目标中没有的内容、两台服务器描述一致的内容，以及无法比较的内容"
 
 #: docs/c/transfer.md
 msgid "The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made"
-msgstr ""
+msgstr "名称、转移记录或包装密钥无法使用，或者目标不能创建对象。没有创建任何内容"
 
 #: docs/c/transfer.md
 msgid "The source could not be listed, or a connection was lost before the first object"
-msgstr ""
+msgstr "无法列出源中的对象，或者在处理第一个对象之前连接就已断开"
 
 #: docs/c/request-hook.md
 msgid "Refusing"
-msgstr ""
+msgstr "拒绝"
 
 #: docs/c/request-hook.md
 msgid "Filling"
-msgstr ""
+msgstr "填写"
 
 #: docs/c/request-hook.md
 msgid "Those of [every hook](1), and:"
-msgstr ""
+msgstr "[所有钩子](1)共有的那些，以及："
 
 #: docs/c/agility.md
 msgid "From the root of the repository:"
-msgstr ""
+msgstr "在仓库根目录下："
 
 #: docs/c/agility.md
 msgid "Key"
-msgstr ""
+msgstr "密钥"
 
 #: docs/c/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "也能解封用另一个 KMS 密钥密封的数据：例如轮换之后的旧密钥。"
 
 #: docs/c/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB."
-msgstr ""
+msgstr "密封时的分段大小，16 字节到 16 MiB。"
 
 #: docs/c/envelope.md
 msgid "64 KiB."
-msgstr ""
+msgstr "64 KiB."
 
 #: docs/c/envelope.md
 msgid "How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "重复使用的一个数据密钥最多可以密封多少字节，上限为 1 TiB（自 1.3.0 起）。设为零则关闭重复使用。"
 
 #: docs/c/envelope.md
 msgid "1 GiB."
-msgstr ""
+msgstr "1 GiB。"
 
 #: docs/c/envelope.md
 msgid "Streams"
-msgstr ""
+msgstr "流"
 
 #: docs/c/envelope.md
 msgid "Files"
-msgstr ""
+msgstr "文件"
 
 #: docs/c/safety.md
 msgid "One thread at a time, which need not be the one that accepted it."
-msgstr ""
+msgstr "同一时间只能由一个线程使用，但不必是接受连接的那个线程。"
 
 #: docs/c/stability.md
 msgid "Said here so that nobody looks for it:"
-msgstr ""
+msgstr "在此说明，以免有人去找："
 
 #: docs/c/bindings.md
 msgid "Source"
-msgstr ""
+msgstr "源代码"
 
 #: docs/c/bindings.md
 msgid "The Foreign Function & Memory API"
-msgstr ""
+msgstr "Foreign Function & Memory API"
 
 #: docs/c/bindings.md
 msgid "cgo"
-msgstr ""
+msgstr "cgo"
 
 #: docs/c/bindings.md
 msgid "An addon in C, through Node-API"
-msgstr ""
+msgstr "C 编写的 addon，通过 Node-API"
 
 #: docs/c/bindings.md
 msgid "The library"
-msgstr ""
+msgstr "库"
 
 #: docs/c/bindings.md
 msgid "Functions the library calls"
-msgstr ""
+msgstr "由库调用的函数"
 
 #: docs/c/bindings.md
 msgid "Binding"
-msgstr ""
+msgstr "绑定"
 
 #: docs/java.md
 msgid "**How it is made**"
-msgstr ""
+msgstr "**实现方式**"
 
 #: docs/java.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr ""
+msgstr "**手边没有 KMIP 服务器？** 仓库中有测试所用的服务器。它支持 *Discover Versions*、*Create*、*Get* 和 *Destroy*，这正是本程序所需要的；还支持密钥的生命周期、属性、*Locate*，以及只做 XOR 运算的 *Encrypt* 和 *Decrypt*，对象都保存在内存中（[支持哪些](1)）；它不是 KMS。在克隆的仓库中运行："
 
 #: docs/java.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
-msgstr ""
+msgstr "它已把证书颁发机构、服务器证书和客户端证书写入 `/tmp/kmipkit-certs`，并在第一个端口上监听（基于 TLS 的 KMIP；第二个是 HTTPS），直到其标准输入关闭。在另一个终端中，使用第一个端口："
 
 #: docs/java.md
 msgid "**Against your server**, the same command with its address and your certificates:"
-msgstr ""
+msgstr "**对你自己的服务器**，使用同样的命令，换成它的地址和你的证书："
 
 #: docs/java.md
 msgid "A request is started with a shortcut, refined, and sent:"
-msgstr ""
+msgstr "用快捷方法发起请求，加上附加设置，然后发送："
 
 #: docs/java.md
 msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr ""
+msgstr "请求形式适用于没有快捷方法的操作（*Query*、*Export*、*Derive Key*……）、快捷方法没有覆盖的字段，以及要处理任意操作的请求的代码（[请求](1)）。"
 
 #: docs/java.md
 msgid "[Installing and running](1)"
-msgstr ""
+msgstr "[安装与运行](1)"
 
 #: docs/java.md
 msgid "Write the requests programs write most in one line, as in Rust"
-msgstr ""
+msgstr "像在 Rust 中一样，用一行代码写出程序最常用的请求"
 
 #: docs/java.md
 msgid "Build any request, read a response; attributes; any structure of KMIP"
-msgstr ""
+msgstr "构造任意请求，读取响应；属性；KMIP 的任意结构"
 
 #: docs/java.md
 msgid "Take a password of the program's settings from the KMS"
-msgstr ""
+msgstr "从 KMS 获取程序配置中的密码"
 
 #: docs/java.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; stop listening"
-msgstr ""
+msgstr "接收服务器发送的内容：*Put*、*Notify*、*Query*；停止监听"
 
 #: docs/java.md
 msgid "[Answering the server](1), [stopping](2)"
-msgstr ""
+msgstr "[响应服务器的请求](1)、[停止](2)"
 
 #: docs/java.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
-msgstr ""
+msgstr "与只读取某些形式的服务器通信：它的 profile，以及针对连接、调用或批处理的设置"
 
 #: docs/java.md
 msgid "[Connecting: a server's profile](1), [every setting](2), [profiles.md](3)"
-msgstr ""
+msgstr "[连接：服务器的 profile](1)、[全部设置](2)、[profiles.md](3)"
 
 #: docs/java.md
 msgid "Ask a server which profile it needs; load a profile from a file"
-msgstr ""
+msgstr "询问服务器需要哪个 profile；从文件加载 profile"
 
 #: docs/java.md
 msgid "[Detecting a server's profile](1), [loading one](2)"
-msgstr ""
+msgstr "[检测服务器的 profile](1)、[加载 profile](2)"
 
 #: docs/java.md
 msgid "[Encrypted columns](1)"
-msgstr ""
+msgstr "[加密列](1)"
 
 #: docs/java.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on)"
-msgstr ""
+msgstr "了解 KMS 中哪些证书即将到期，并让服务器重新签发（自 1.3.0 起）"
 
 #: docs/java.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on)"
-msgstr ""
+msgstr "无需任何策略即可了解 KMS 中有哪些密钥和证书，并为它们生成 CycloneDX CBOM（自 1.4.0 起）"
 
 #: docs/java.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "更换算法而无需修改程序：由策略文件规定每个密钥如何创建、拒绝什么；轮换和迁移密钥；跟随文件夹、KMS 或中央服务器中的策略（独立的包）"
 
 #: docs/java.md
 msgid "What happens when a connection is lost; what is sent again; pools"
-msgstr ""
+msgstr "连接断开时会发生什么；哪些请求会重新发送；连接池"
 
 #: docs/java.md
 msgid "Every operation and its method"
-msgstr ""
+msgstr "每个操作及其方法"
 
 #: docs/java.md
 msgid "Every shortcut, with its Rust name"
-msgstr ""
+msgstr "每个快捷方法及其 Rust 名称"
 
 #: docs/java.md
 msgid "Every exception, its cause and what to do"
-msgstr ""
+msgstr "每种异常、原因和处理方法"
 
 #: docs/java.md
 msgid "How the binding is made, generated and tested"
-msgstr ""
+msgstr "绑定如何实现、生成和测试"
 
 #: docs/java.md
 msgid "Every class, method and constant"
-msgstr ""
+msgstr "每个类、方法和常量"
 
 #: docs/java/install.md
 msgid "Installing and running"
-msgstr ""
+msgstr "安装与运行"
 
 #: docs/java/install.md
 msgid "Where the program runs:"
-msgstr ""
+msgstr "程序运行的位置："
 
 #: docs/java/install.md
 msgid "3.0 or later, or none"
-msgstr ""
+msgstr "3.0 或更高版本，或者没有"
 
 #: docs/java/install.md
 msgid "Building the native library ([platforms.md](1))."
-msgstr ""
+msgstr "构建原生库（[platforms.md](1)）。"
 
 #: docs/java/install.md
 msgid "OpenSSL's headers"
-msgstr ""
+msgstr "OpenSSL 的头文件"
 
 #: docs/java/install.md
 msgid "3.0 or later"
-msgstr ""
+msgstr "3.0 或更高版本"
 
 #: docs/java/install.md
 msgid "Building the native library."
-msgstr ""
+msgstr "构建原生库。"
 
 #: docs/java/install.md
 msgid "The file, in the unpacked archive"
-msgstr ""
+msgstr "解压后的归档中的文件"
 
 #: docs/java/install.md
 msgid "Links to the system's OpenSSL 3."
-msgstr ""
+msgstr "链接到系统的 OpenSSL 3。"
 
 #: docs/java/install.md
 msgid "OpenSSL inside."
-msgstr ""
+msgstr "内含 OpenSSL。"
 
 #: docs/java/install.md
 msgid "Building from source"
-msgstr ""
+msgstr "从源代码构建"
 
 #: docs/java/install.md
 msgid "Flag"
-msgstr ""
+msgstr "标志"
 
 #: docs/java/install.md
 msgid "Finding the native library"
-msgstr ""
+msgstr "查找原生库"
 
 #: docs/java/install.md
 msgid "Meant for"
-msgstr ""
+msgstr "适用场景"
 
 #: docs/java/install.md
 msgid "The file named by the environment variable `KMIPKIT_LIBRARY`"
-msgstr ""
+msgstr "环境变量 `KMIPKIT_LIBRARY` 指定的文件"
 
 #: docs/java/install.md
 msgid "Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](1)."
-msgstr ""
+msgstr "最先尝试：发行版对 OpenSSL 的更新及其配置都会生效；[配合 FIPS provider](1)。"
 
 #: docs/java/install.md
 msgid "Used when the first does not load (no `libssl.so.3`)."
-msgstr ""
+msgstr "第一个无法加载时使用（没有 `libssl.so.3`）。"
 
 #: docs/java/install.md
 msgid "macOS, Windows"
-msgstr ""
+msgstr "macOS、Windows"
 
 #: docs/java/install.md
 msgid "None: the system has no OpenSSL to link to."
-msgstr ""
+msgstr "无：系统没有可供链接的 OpenSSL。"
 
 #: docs/java/install.md
 msgid "Used."
-msgstr ""
+msgstr "使用。"
 
 #: docs/java/install.md
 msgid "A library of your own"
-msgstr ""
+msgstr "使用你自己的库"
 
 #: docs/java/install.md
 msgid "What to ship"
-msgstr ""
+msgstr "需要随程序交付什么"
 
 #: docs/java/install.md
 msgid "Linux x86-64 (`ubuntu-latest`)"
-msgstr ""
+msgstr "Linux x86-64 (`ubuntu-latest`)"
 
 #: docs/java/install.md
 msgid "macOS arm64 (`macos-latest`)"
-msgstr ""
+msgstr "macOS arm64 (`macos-latest`)"
 
 #: docs/java/install.md
 msgid "Windows x86-64 (`windows-latest`)"
-msgstr ""
+msgstr "Windows x86-64 (`windows-latest`)"
 
 #: bindings/java/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
-msgstr ""
+msgstr "后量子密钥：用 ML-DSA 签名和验证，用 ML-KEM 共享秘密，直到一方加密的消息由另一方解密（[指南](1)）。需要 KMIP 3.0 服务器。自 1.2.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
-msgstr ""
+msgstr "由 KMS 为 AWS、Azure 或 Google 包装 KMS 中的一个密钥，写成它们可导入的文件（[指南](1)）。需要 `WRAPPING_KEY`，即包含云平台所给公钥的文件。自 1.3.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
-msgstr ""
+msgstr "用环境变量指定服务器，与 Rust 和 C 的示例相同："
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on, `Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "自 1.1.0 起，`Envelope` 在程序中用数据自己的密钥密封数据，该密钥由 KMS 密钥保护；轮换 KMS 密钥时无需重新加密数据（[信封加密](1)）。"
 
 #: bindings/java/README.md
 msgid "Running"
-msgstr ""
+msgstr "运行"
 
 #: bindings/java/README.md
 msgid "What is in it"
-msgstr ""
+msgstr "包含什么"
 
 #: docs/java/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. A server that does not follow KMIP in everything also needs its profile, one line more ([a server's profile](1)):"
-msgstr ""
+msgstr "这就是端口 5696 上基于 TLS 的 TTLV，每台 KMIP 服务器都提供。如果服务器没有完全遵循 KMIP，还需要它的 profile，只多一行（[服务器的 profile](1)）："
 
 #: docs/java/connecting.md
 msgid "TLS is done by OpenSSL inside the native library. So:"
-msgstr ""
+msgstr "TLS 由原生库内部的 OpenSSL 完成。因此："
 
 #: docs/java/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase:"
-msgstr ""
+msgstr "已加密的 PEM 私钥（`BEGIN ENCRYPTED PRIVATE KEY`）需要提供口令："
 
 #: docs/java/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "`AsyncPool` 也有（`pool.tlsDetails()`，自 1.4.0 起）：最近使用的连接所商定的内容，从连接池创建之时起就可以得知。"
 
 #: docs/java/connecting.md
 msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
-msgstr ""
+msgstr "`signatureAlgorithms` 指定服务器可以用哪些算法为 TLS 握手签名；如果本客户端有证书，也适用于本客户端。默认使用 OpenSSL 列表中的算法："
 
 #: docs/java/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `crlFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "默认情况下，不会检查服务器证书是否已被吊销。`crlFile` 是一个 PEM 文件，包含各 CA 的吊销列表（CRL），设置后就会开启这项检查："
 
 #: docs/java/connecting.md
 msgid "`crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`crlPem` 从内存中读取同样的列表，适用于没有磁盘可存放它们的程序。在客户端或连接池存在期间，这些列表不会改变；两个设置同时使用时，两者的列表都有效。"
 
 #: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "服务器可能以 HTTPS 请求的形式接收消息，并使用 JSON 或 XML 代替 TTLV。每一种都只需一行，程序的其他部分无需改动。未指定端口时为 5696，与通过 TLS 时相同；Cosmian KMS 的 HTTPS 使用 9998，如下所示："
 
 #: docs/java/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr ""
+msgstr "这是测试服务器（`kmipkit-test-server`）给出的结果，它不说明自己是什么产品。Cosmian KMS 5.30.0 会说明，此时输出的是 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`（[检测服务器的 profile](1)）。"
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
-msgstr ""
+msgstr "检测服务器的 profile"
 
 #: docs/java/connecting.md
 msgid "Loading a profile from a file"
-msgstr ""
+msgstr "从文件加载 profile"
 
 #: docs/java/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded at run time:"
-msgstr ""
+msgstr "如果库没有某台服务器的 profile，或者没有测量过它的版本，可以把 profile 写成文件，格式与内置的相同（[profiles/format.md](1)），并在运行时加载："
 
 #: docs/java/connecting.md
 msgid "Load it, every version, without giving one: `Profile.find` names it after."
-msgstr ""
+msgstr "不指定版本即加载其全部版本：之后用 `Profile.find` 按名称取得。"
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr ""
+msgstr "**同一个 profile 加载两次，得到的仍是第一次的那个**，即相等的 `Profile`。如果库已经有该产品和版本的 profile，加载会遭到拒绝，除非两者内容完全相同：加载的 profile 绝不会取代已有的 profile。一个程序最多可加载 256 个 profile 文件。"
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
-msgstr ""
+msgstr "除证书之外，服务器还可能要求每个请求都带有凭据。在选项中设置后，每个请求都会发送它："
 
 #: docs/java/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure."
-msgstr ""
+msgstr "用这些选项建立的每个连接都会发送它们：包括 `Pool` 或 `AsyncPool` 的连接，以及失败后重新打开的连接。"
 
 #: docs/java/connecting.md
 msgid "What it says"
-msgstr ""
+msgstr "提供的信息"
 
 #: docs/java/connecting.md
 msgid "Without it"
-msgstr ""
+msgstr "缺少它时"
 
 #: docs/java/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "`receive` 可以返回的最大请求，以及请求的最大嵌套深度。超过时 `serve` 会结束。由 `over` 询问一次。自 1.5.0 起。"
 
 #: docs/java/connecting.md
 msgid "16 MiB and 64 levels"
-msgstr ""
+msgstr "16 MiB 和 64 层"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
-msgstr ""
+msgstr "发送一个操作，其载荷由你编写（[见下文](1)）。"
 
 #: docs/java/requests.md
 msgid "Sends a message you encoded ([below](1))."
-msgstr ""
+msgstr "发送一条由你编码的消息（[见下文](1)）。"
 
 #: docs/java/requests.md
 msgid "The fields of an operation"
-msgstr ""
+msgstr "操作的字段"
 
 #: docs/java/requests.md
 msgid "Field of KMIP"
-msgstr ""
+msgstr "KMIP 的字段"
 
 #: docs/java/requests.md
 msgid "A number, an enumeration, a mask"
-msgstr ""
+msgstr "数字、枚举、掩码"
 
 #: docs/java/requests.md
 msgid "Text"
-msgstr ""
+msgstr "文本"
 
 #: docs/java/requests.md
 msgid "Bytes (*IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "字节（*IV/Counter/Nonce*……）"
 
 #: docs/java/requests.md
 msgid "*Data*"
-msgstr ""
+msgstr "*Data*"
 
 #: docs/java/requests.md
 msgid "*Attributes*"
-msgstr ""
+msgstr "*Attributes*"
 
 #: docs/java/requests.md
 msgid "Several of one"
-msgstr ""
+msgstr "同一字段的多个值"
 
 #: docs/java/requests.md
 msgid "The object with that identifier."
-msgstr ""
+msgstr "具有该标识符的对象。"
 
 #: docs/java/requests.md
 msgid "The object of the previous request of the batch ([batches](1)). Other values of `UniqueIdentifier` name other objects the server remembers."
-msgstr ""
+msgstr "批处理中前一个请求的对象（[批处理](1)）。`UniqueIdentifier` 的其他值表示服务器记住的其他对象。"
 
 #: docs/java/requests.md
 msgid "An object by its *Name*."
-msgstr ""
+msgstr "按 *Name* 指定的对象。"
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "自 1.4.0 起，KMIP 的每个属性还各有一个添加它的方法，参数为该属性值的类型，以及一个读取它的同名方法，因此不需要标签："
 
 #: docs/java/requests.md
 msgid "Build"
-msgstr ""
+msgstr "构造"
 
 #: docs/java/requests.md
 msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
-msgstr ""
+msgstr "条目的文本可以含有零字符（`\"\\0\"`），因此读取的条目可以原样写回；XML 除外，因为 XML 没有这种字符。请求或结构的文本字段仍然会在发送任何内容之前拒绝它。自 1.4.0 起。"
 
 #: docs/java/requests.md
 msgid "The structures every program builds"
-msgstr ""
+msgstr "每个程序都会构造的结构"
 
 #: docs/java/requests.md
 msgid "*Revocation Reason*"
-msgstr ""
+msgstr "*Revocation Reason*"
 
 #: docs/java/requests.md
 msgid "*Cryptographic Domain Parameters*"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*"
 
 #: docs/java/requests.md
 msgid "*Protocol Version*"
-msgstr ""
+msgstr "*Protocol Version*"
 
 #: docs/java/requests.md
 msgid "Every structure as a class"
-msgstr ""
+msgstr "每个结构都有一个类"
 
 #: docs/java/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**其中两个类有 `tag`**，因为它们的条目可能带有两种标签之一。`KeyInformation` 是 *Encryption Key Information*，使用 `Tag.MAC_SIGNATURE_KEY_INFORMATION` 时则是 *MAC/Signature Key Information*；`RngParameters` 是 *RNG Parameters*，使用 `Tag.RANDOM_NUMBER_GENERATOR` 时则是 *Random Number Generator*。0 表示前一种。读取条目时会填写它，因此读到的内容会以同样的标签写出；位于另一个结构内部时，由所在字段决定。"
 
 #: docs/java/requests.md
 msgid "More than the fields: a `Call`"
-msgstr ""
+msgstr "不只是字段：`Call`"
 
 #: docs/java/requests.md
 msgid "How this request is written"
-msgstr ""
+msgstr "这个请求如何写出"
 
 #: docs/java/requests.md
 msgid "Payloads the library does not read"
-msgstr ""
+msgstr "库不解析的载荷"
 
 #: docs/java/requests.md
 msgid "`client.exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.exchange` 通过客户端的连接发送一条由程序编码的完整 TTLV 请求消息，并以 TTLV 返回响应：可用于重新发送保存下来的消息，或查看服务器如何处理无效的消息。自 1.5.0 起。"
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
-msgstr ""
+msgstr "操作 *Re-key Key Pair*"
 
 #: docs/java/requests.md
 msgid "The field *Unique Identifier*"
-msgstr ""
+msgstr "字段 *Unique Identifier*"
 
 #: docs/java/requests.md
 msgid "The tag *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "标签 *Cryptographic Usage Mask*"
 
 #: docs/java/requests.md
 msgid "The value *Symmetric Key* of *Object Type*"
-msgstr ""
+msgstr "*Object Type* 的值 *Symmetric Key*"
 
 #: docs/java/requests.md
 msgid "The bit *Encrypt* of *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask* 的位 *Encrypt*"
 
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
-msgstr ""
+msgstr "快捷方法的结构"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
-msgstr ""
+msgstr "附加设置"
 
 #: docs/java/shortcuts.md
 msgid "the six cryptographic calls"
-msgstr ""
+msgstr "六个密码运算调用"
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has"
-msgstr ""
+msgstr "每个快捷方法都具备什么"
 
 #: docs/java/shortcuts.md
 msgid "Without waiting: an AsyncPool"
-msgstr ""
+msgstr "不等待：AsyncPool"
 
 #: docs/java/shortcuts.md
 msgid "In a batch"
-msgstr ""
+msgstr "在批处理中"
 
 #: docs/java/shortcuts.md
 msgid "Checking and previewing"
-msgstr ""
+msgstr "检查和预览"
 
 #: docs/java/shortcuts.md
 msgid "What a request is sent with"
-msgstr ""
+msgstr "请求随附的内容"
 
 #: docs/java/shortcuts.md
 msgid "A field no shortcut covers"
-msgstr ""
+msgstr "快捷方法没有覆盖的字段"
 
 #: docs/java/shortcuts.md
 msgid "The classes"
-msgstr ""
+msgstr "各个类"
 
 #: docs/java/shortcuts.md
 msgid "Class"
-msgstr ""
+msgstr "类"
 
 #: docs/java/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无论原因是什么（§6.1.51）。要停止使用一个没有泄露的密钥，应使用 *Deactivate*（`client.deactivate(...)`），2.0 和 2.1 没有这个操作。`client.retire(...)` 会根据连接的版本发送应该使用的那一个。"
 
 #: docs/java/errors.md
 msgid "Exceptions"
-msgstr ""
+msgstr "异常"
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing."
-msgstr ""
+msgstr "是否可以确定服务器什么都没有收到。"
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "监听器的 `Connection` 是否因本程序关闭它而结束，而不是断开（[停止](1)）。自 1.5.0 起。"
 
 #: docs/java/errors.md
 msgid "Whether the connection is what failed."
-msgstr ""
+msgstr "失败的是否是连接。"
 
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
-msgstr ""
+msgstr "请求是否使用了连接的 KMIP 版本所没有的内容。"
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
-msgstr ""
+msgstr "无法解析的响应"
 
 #: docs/java/errors.md
 msgid "The `Encoding` the answer arrived in."
-msgstr ""
+msgstr "响应到达时使用的 `Encoding`。"
 
 #: docs/java/errors.md
 msgid "The length of the whole answer, in bytes."
-msgstr ""
+msgstr "整个响应的长度，以字节为单位。"
 
 #: docs/java/errors.md
 msgid "Every kind"
-msgstr ""
+msgstr "全部类别"
 
 #: docs/java/errors.md
 msgid "Sent?"
-msgstr ""
+msgstr "是否已发送？"
 
 #: docs/java/errors.md
 msgid "The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks."
-msgstr ""
+msgstr "请求无法用连接的 KMIP 版本或其 XML 写出（文本中有控制字符），或者过大，或者使用了所声明的产品没有的功能。"
 
 #: docs/java/errors.md
 msgid "The server refused or failed."
-msgstr ""
+msgstr "服务器拒绝请求，或执行失败。"
 
 #: docs/java/errors.md
 msgid "The server offers none of the KMIP versions the client may speak."
-msgstr ""
+msgstr "服务器不提供客户端可使用的任何 KMIP 版本。"
 
 #: docs/java/errors.md
 msgid "Exceptions that are not `KmipException`"
-msgstr ""
+msgstr "不属于 `KmipException` 的异常"
 
 #: docs/java/errors.md
 msgid "Exception"
-msgstr ""
+msgstr "异常"
 
 #: docs/java/errors.md
 msgid "Hints, and the names in them"
-msgstr ""
+msgstr "提示，以及其中的名称"
 
 #: docs/java/errors.md
 msgid "What is not an exception"
-msgstr ""
+msgstr "哪些不是异常"
 
 #: docs/java/errors.md
 msgid "What the library does, each failure included, is in its own logs when they are turned on ([the library's logs](1))."
-msgstr ""
+msgstr "开启库自身的日志后，库所做的事情（包括每次失败）都会写入其中（[库的日志](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "[The library is found but cannot be loaded](1)"
-msgstr ""
+msgstr "[找到了库但无法加载](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library has another ABI](1)"
-msgstr ""
+msgstr "[库的 ABI 不同](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [the name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[服务器证书不受信任](1)、[证书上的名称不是该主机](2)"
 
 #: docs/java/troubleshooting.md
 msgid "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting"
-msgstr ""
+msgstr "连接时出现 `alert certificate required`、`alert unknown ca`、`the other end closed the connection`"
 
 #: docs/java/troubleshooting.md
 msgid "The first request waits and then fails, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "第一个请求等待后失败，`the server did not answer in time`、`the other end closed the connection`、`404 Not Found`"
 
 #: docs/java/troubleshooting.md
 msgid "[The first request fails or hangs](1)"
-msgstr ""
+msgstr "[第一个请求失败或一直挂起](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The KMIP version](1)"
-msgstr ""
+msgstr "[KMIP 版本](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server does not read a form KMIP allows](1)"
-msgstr ""
+msgstr "[服务器不读取 KMIP 允许的某种形式](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server has no profile for that version](1)"
-msgstr ""
+msgstr "[服务器没有该版本的 profile](1)"
 
 #: docs/java/troubleshooting.md
 msgid "The library is found but cannot be loaded"
-msgstr ""
+msgstr "找到了库但无法加载"
 
 #: docs/java/troubleshooting.md
 msgid "The library has another ABI"
-msgstr ""
+msgstr "库的 ABI 不同"
 
 #: docs/java/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one connected to, as happens when connecting by address or through a tunnel. Say which name it has:"
-msgstr ""
+msgstr "`IP address mismatch` 或 `hostname mismatch`：证书受信任，但签发时使用的名称与所连接的名称不同，通过地址或隧道连接时就会这样。请指明证书上的名称："
 
 #: docs/java/troubleshooting.md
 msgid "Against the test server of the repository, a client without a certificate sees:"
-msgstr ""
+msgstr "对仓库的测试服务器，没有证书的客户端会看到："
 
 #: docs/java/troubleshooting.md
 msgid "With TLS 1.3 the refusal arrives after the handshake, with the first message, so the kind is `CONNECTION` and not `TLS`. If the certificate is right and the server still refuses, the server's log says why: the client sees only the alert."
-msgstr ""
+msgstr "使用 TLS 1.3 时，拒绝会在握手之后随第一条消息到达，因此类别是 `CONNECTION` 而不是 `TLS`。如果证书没有问题而服务器仍然拒绝，服务器的日志会说明原因：客户端只能看到这个警报。"
 
 #: docs/java/troubleshooting.md
 msgid "They are read when connecting, and the kind is `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "它们在连接时读取，类别是 `CONFIGURATION`：没有发送任何内容。"
 
 #: docs/java/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate given twice, or a key in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
-msgstr ""
+msgstr "该文件不是 PEM 私钥：可能两次都给了证书，或者密钥是 DER 格式（`openssl pkey -inform DER -in key.der -out key.pem`）。"
 
 #: docs/java/troubleshooting.md
 msgid "The first request fails or hangs"
-msgstr ""
+msgstr "第一个请求失败或一直挂起"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing until the timeout, then `the server did not answer in time`, kind `TIMEOUT`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "超时之前没有任何响应，然后出现 `the server did not answer in time`，类别 `TIMEOUT`。服务器在等待 HTTP 请求。"
 
 #: docs/java/troubleshooting.md
 msgid "`the other end closed the connection`, kind `CONNECTION`."
-msgstr ""
+msgstr "`the other end closed the connection`，类别 `CONNECTION`。"
 
 #: docs/java/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `HTTP`."
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`，类别 `HTTP`。"
 
 #: docs/java/troubleshooting.md
 msgid "What each prints, with its hint:"
-msgstr ""
+msgstr "每种情况的输出及其提示："
 
 #: docs/java/troubleshooting.md
 msgid "The server does not read a form KMIP allows"
-msgstr ""
+msgstr "服务器不读取 KMIP 允许的某种形式"
 
 #: docs/java/troubleshooting.md
 msgid "What to do, the first that applies:"
-msgstr ""
+msgstr "处理方法，采用第一个适用的："
 
 #: docs/java/troubleshooting.md
 msgid "The server has no profile for that version"
-msgstr ""
+msgstr "服务器没有该版本的 profile"
 
 #: docs/java/troubleshooting.md
 msgid "The server sent nothing for as long as the timeout."
-msgstr ""
+msgstr "在整个超时时间内，服务器没有发送任何内容。"
 
 #: docs/java/troubleshooting.md
 msgid "What to send in a report"
-msgstr ""
+msgstr "报告中应包含什么"
 
 #: docs/java/troubleshooting.md
 msgid "The issue tracker of the repository is where to report. Say:"
-msgstr ""
+msgstr "请在仓库的 issue 跟踪器中报告。请说明："
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr ""
+msgstr "交互的跟踪（[诊断](1)）。跟踪绝不会显示密钥材料，但其中有标识符、名称和服务器的消息：发布之前请先通读一遍。"
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
-msgstr ""
+msgstr "安全问题不要公开报告：[SECURITY.md](1) 说明了报告方式。"
 
 #: docs/java/operations.md
 msgid "Attributes of an object"
