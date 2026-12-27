@@ -1,0 +1,7970 @@
+msgid ""
+msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+#: docs/website/SUMMARY.md
+msgid "This page is a translation: the one that counts is [the page in English](1)."
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "What is not translated yet is in English."
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Language of the documentation"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "A client library for KMIP, in Rust, C, Java, C#, C++, Python, Go and Node.js."
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Toggle Table of Contents"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Table of contents"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Change theme"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Search (`/`)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Search this book ..."
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Toggle Searchbar"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Suggest an edit"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Git repository"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Previous chapter"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Next chapter"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Warning"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Caution"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Important"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Note"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Tip"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Summary"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[KMIPKit](1) [Where to start](2)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Introduction"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[What KMIP is](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Glossary](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Platforms and requirements](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[What each language has](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Programming with it"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Rust](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Introduction](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Installation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Examples](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Basic](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Connecting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Requests, responses and attributes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Shortcuts](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Keys, certificates and attributes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Cryptography on the server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Errors](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Troubleshooting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Operations](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Making and storing objects](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create Key Pair](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Register](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Import](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Derive Key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create Split Key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Join Split Key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Reading and finding objects](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Get](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Export](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Locate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Check](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Life of an object](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Activate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Revoke](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Deactivate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Destroy](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Obliterate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Archive](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Recover](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Re-key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Re-key Key Pair](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Obtain Lease](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Get Usage Allocation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Attributes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Get Attributes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Get Attribute List](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Add Attribute](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Set Attribute](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Modify Attribute](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Delete Attribute](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Adjust Attribute](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypt](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Decrypt](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Sign](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Signature Verify](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[MAC](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[MAC Verify](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Hash](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encapsulate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Decapsulate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[RNG Retrieve](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[RNG Seed](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Certificates](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Certify](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Re-certify](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Validate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Re-Provision](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The server and the session](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Discover Versions](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Query](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Ping](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Log](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Login](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Delegated Login](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Logout](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Set Endpoint Role](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Get Constraints](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Set Constraints](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Set Defaults](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[PKCS#11](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Interop](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Requests answered later](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Poll](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Cancel](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Process](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Query Asynchronous Requests](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Users, groups and credentials](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create User](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create Group](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Create Credential](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Sent by the server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Put](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Notify](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Advanced](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Every setting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Batches and asynchronous operations](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Threads, pools and asynchronous code](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Answering the server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The probe](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Vendor extensions](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Diagnostics](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Metrics and traces](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Post-quantum keys](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Signing JSON Web Tokens](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[A key of the KMS as a private key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Taking a key to a cloud](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Moving keys to another server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Checking requests before they leave](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Crypto-agility: policies](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Envelope encryption](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Guarantees and internals](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[What is safe](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Stability](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[How it is made and tested](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[C](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Building, installing and linking](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[How KMIP looks in C](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Memory: who frees what](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Every option and its default](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Pools](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[For binding authors](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Java](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted columns: JPA](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Spring Boot](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The starter's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[C#](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Threads, pools and tasks](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted columns: Entity Framework Core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[ASP.NET Core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[C++](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Threads, pools and futures](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Python](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted columns: SQLAlchemy](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Go](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted columns: database/sql](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Node.js](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Pools and the event loop](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted fields](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[A key of the KMS that signs](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Advanced, in every language"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Configuration](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Connections, retries and pools](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[A key of the KMS as a private key of the platform](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Taking a key to AWS, Azure or Google](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Moving the keys of a server to another](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Certificates: which end soon, and their renewal](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The format of sealed data](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Encrypted columns of a database](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Searching an encrypted column](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Crypto-agility: policies outside the program](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The format of a policy](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Sample policies](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Policies for standards](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[PCI DSS](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[NIST SP 800-57](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[CNSA 2.0](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[ENS (Spain)](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The central server of policies](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Who is given which policy: clients.yaml](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The crate's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The C library's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The Java package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The C# package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The C++ package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The Python package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The Go module's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The Node.js package's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Secrets in a program's configuration](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The command line: kmipkit](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Its README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Terraform](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The provider's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Its settings](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[kmip_symmetric_key](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[kmip_key_pair](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[kmip_secret_data](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[kmip_object](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Kubernetes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[An external key store of AWS KMS](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Editors](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[VS Code: the extension's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[JetBrains IDEs: the plugin's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The shortcuts, language by language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Server profiles and settings](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The format of a server profile](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The profile probe](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The probe's README](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[A server KMIPKit does not know yet](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Servers that are not strict](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The OASIS case player](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The KMIP client profiles](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Verifying a server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Trying your KMS with KMIPKit](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Cases of your own, without code](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Cosmian KMS in a container](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The PQCToday KMIP server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[A key pair of ML-DSA-65 and one of ML-KEM-768](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Tested KMS servers"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The servers, at a glance](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Cosmian KMS 5.31.0](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Utimaco ESKM 8.54.9](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[PQCToday KMIP server 0.17.0](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "Others"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Evaluating KMIPKit](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Adoption: scope, fit, leaving](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Licensing](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Governance and maintenance](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Performance](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[AWS: without a network](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[AWS: the instant server, same machine](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[AWS: the instant server, over the network](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[AWS: Cosmian KMS 5.30.0](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Laptop: without a network](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Laptop: the instant server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Security](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Secrets in memory](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[FIPS 140](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[TLS settings for lists of algorithms](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The stack of the caller's thread](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Supply chain](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Preparing an audit](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Security policy](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[How it is made](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Architecture](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[KMIP versions](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Code generation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The scenarios of the probe's tests](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Versions and releases](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Upgrading from 1.4.0 to 1.5.0](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Rust](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: C](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Java](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: C#](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: C++](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Python](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Go](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Node.js](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: the probe](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: the command line](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Spring Boot](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: ASP.NET Core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Terraform](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: Kubernetes](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: PKCS#11](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: VS Code](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: JetBrains IDEs](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in C](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in Java](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in C#](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in C++](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in Python](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in Go](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Changelog: crypto-agility in Node.js](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Contributing](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Code of conduct](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Branches, pull requests and releases](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Adding an operation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Testing](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The website](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Translating the documentation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Language bindings](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Fuzzers](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Specification tables](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[OASIS test vectors](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Server profiles (data)](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Vendor tables](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Architecture decision records](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0001. Rewrite from the specification](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0002. Scope: a complete KMIP 2.0/2.1/3.0 client](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0003. Repository layout](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0004. One type per concept, with version metadata](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0005. No hand-written protocol constants](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0006. One Request and Response type per operation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0007. Synchronous first, I/O-free core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0008. TLS with OpenSSL](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0009. Commit directly to `master`](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0010. HTTPS and the text encodings live in the transport](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0011. Secrets are erased from memory with `zeroize`](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0012. Vendor extensions are tables per vendor, named by type](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0013. The standard is the default; flexibility is an option](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0014. The client reconnects; it repeats only what only reads](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0015. Async is a second client over the same core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0016. Verifying a server is a project of its own, for any server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0017. What the client decides has a default and a setting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0018. An error has a kind, and the kind has a number](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0019. The C ABI: a function per operation, generated from the Rust source](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0020. The bindings: a generated layer and a small runtime over the C ABI](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0021. Versions and releases: one line per package, an ABI number, tags made by CI](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0022. Server profiles, and the settings of a call before the connection's](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0023. A listener can be closed and waits 5 minutes; every structure starts with its size; types that grow are non-exhaustive](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0024. An answer that cannot be read can be kept in the error, on request](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0025. Publishing to the registries: after the release, with an approval, the files of the release](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0026. Branches and contributions: `main`, branches named for a package's release, pull requests, the DCO](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0027. Branch names: seven prefixes, the merges each allows, enforced by a check](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0028. The shortcuts of the Rust client, in every binding, in the idiom of each](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0029. A response must name the object its request named](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0030. The documentation website: mdBook, from the Markdown of the repository](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0031. Discovering server profiles, and loading them at run time](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0032. Where an error comes from, and the library's logs](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0033. The profile probe: what it measures, and no trace on the server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0034. The stack of the caller's thread is made ready, on Windows](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0035. The documentation: by language, then by level, with a page for each operation](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0036. Crypto-agility: a package of its own, driven by policies kept outside the application](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0037. The central server, version 2: each client gets its own policies, and nothing is deleted](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0038. The central server asks its programs what their KMS can do](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0039. Keys by name, rotation and an inventory, as the policy says](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0040. Migration: another algorithm, re-encryption and two signatures](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0041. The asynchronous pool can be changed, and takes a transport](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0042. The C library inside the Java and C# packages, and a command for Go and C++](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0043. Envelope encryption: a format of its own, sealed here, the data key wrapped by the KMS](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0044. The command line kmipkit: a crate over the library, for administrators and scripts](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0045. Integrations with Spring Boot and ASP.NET Core: thin packages of their own](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0046. Help in the editor: schemas, and two thin plugins](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0047. Metrics and traces: one more event of the trace, and an optional adapter per language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0048. No more native async in Python and Java: the asynchronous pool already is it](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0050. A Terraform provider over the Go binding](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0052. Policies for standards are files to copy, not names in the library](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0053. Kubernetes: an operator and a CSI provider in one Rust program](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0054. The limits of a data key that is kept](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0055. A PKCS#11 module over the Rust crate that signs, encrypts and changes nothing](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0057. Secrets in a program's configuration: named in it, read at the start, never by default without them](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0058. Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0059. Certificates: read to know when they end, renewed in steps that can be repeated](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0060. A key of the KMS through the interface each platform has for keys](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0061. Bring your own key: the KMS wraps it for the cloud, in one function without options](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0062. Moving the keys of a server to another: a transfer, in one function of the core](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0063. The Node.js binding: an addon in C that loads the C library, and promises](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0064. The PKCS#11 module is also a provider of OpenSSL](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0065. A type for every structure of KMIP, generated, in every language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0068. The span of a call is under the span of the program, in every language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0070. The same failure in every language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0071. Envelope suite 2: nonces made inside the cryptographic module, and a key derivation for symmetric keys](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0072. Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0074. A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0076. The signature algorithms of TLS are a setting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0077. Whether the KMS's certificate was revoked: a list the program gives](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0078. One release for every package](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0079. The connection of a store is asked for, each time](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0080. The safe way beside the old one, until the next major version](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0081. One list of tests for every language](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0082. The verification in suites: every function of KMIPKit against a server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0083. The verification with the published packages: the program of the same tag](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0085. Revocation lists from memory, and the settings of TLS checked before connecting](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0086. Crypto-agility does the same in the eight languages](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[0088. The documentation in several languages](1)"
+msgstr ""
+
+#: README.md
+msgid "KMIPKit"
+msgstr ""
+
+#: README.md
+msgid "What it does"
+msgstr ""
+
+#: README.md
+msgid "KMIP versions"
+msgstr ""
+
+#: README.md
+msgid "Operations"
+msgstr ""
+
+#: README.md
+msgid "Transports"
+msgstr ""
+
+#: README.md
+msgid "Envelope encryption"
+msgstr ""
+
+#: README.md
+msgid "Post-quantum keys"
+msgstr ""
+
+#: README.md
+msgid "Certificates"
+msgstr ""
+
+#: README.md
+msgid "When it fails"
+msgstr ""
+
+#: README.md
+msgid "Language"
+msgstr ""
+
+#: README.md
+msgid "It needs"
+msgstr ""
+
+#: README.md
+msgid "Install"
+msgstr ""
+
+#: README.md
+msgid "Guide"
+msgstr ""
+
+#: README.md
+msgid "Rust"
+msgstr ""
+
+#: README.md
+msgid "C"
+msgstr ""
+
+#: README.md
+msgid "Java"
+msgstr ""
+
+#: README.md
+msgid "C++"
+msgstr ""
+
+#: README.md
+msgid "Python"
+msgstr ""
+
+#: README.md
+msgid "Go"
+msgstr ""
+
+#: README.md
+msgid "Node.js"
+msgstr ""
+
+#: README.md
+msgid "Where to go next"
+msgstr ""
+
+#: README.md
+msgid "Path"
+msgstr ""
+
+#: README.md
+msgid "License"
+msgstr ""
+
+#: docs/README.md
+msgid "Read"
+msgstr ""
+
+#: docs/README.md
+msgid "For"
+msgstr ""
+
+#: docs/README.md
+msgid "From"
+msgstr ""
+
+#: docs/README.md
+msgid "Examples"
+msgstr ""
+
+#: docs/README.md
+msgid "[c-abi.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[java.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[csharp.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[cpp.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[python.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[go.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[node.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "Every operation"
+msgstr ""
+
+#: docs/README.md
+msgid "Sent by the server"
+msgstr ""
+
+#: docs/README.md
+msgid "C#"
+msgstr ""
+
+#: docs/README.md
+msgid "[connections.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "Reference"
+msgstr ""
+
+#: docs/README.md
+msgid "[secrets.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "When"
+msgstr ""
+
+#: docs/README.md
+msgid "[versioning.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "[codegen.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "Version"
+msgstr ""
+
+#: docs/README.md
+msgid "Profiles"
+msgstr ""
+
+#: docs/kmip.md
+msgid "Transport"
+msgstr ""
+
+#: docs/glossary.md
+msgid "KMIP"
+msgstr ""
+
+#: docs/glossary.md
+msgid "Meaning"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Needed"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Why"
+msgstr ""
+
+#: docs/platforms.md
+msgid "OpenSSL"
+msgstr ""
+
+#: docs/platforms.md
+msgid "A C compiler"
+msgstr ""
+
+#: docs/platforms.md
+msgid "`cc`, `clang` or MSVC"
+msgstr ""
+
+#: docs/platforms.md
+msgid "1.94 or later"
+msgstr ""
+
+#: docs/platforms.md
+msgid "22 or later"
+msgstr ""
+
+#: docs/platforms.md
+msgid ".NET 8 (LTS) or later"
+msgstr ""
+
+#: docs/platforms.md
+msgid "3.10 or later"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Linux"
+msgstr ""
+
+#: docs/platforms.md
+msgid "macOS"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Windows"
+msgstr ""
+
+#: docs/platforms.md
+msgid "The same"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Where it is tested"
+msgstr ""
+
+#: docs/platforms.md
+msgid "What"
+msgstr ""
+
+#: docs/platforms.md
+msgid "Workflow"
+msgstr ""
+
+#: docs/platforms.md
+msgid "yes"
+msgstr ""
+
+#: docs/languages.md
+msgid "Versions"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Create*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Create Key Pair*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Register*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Re-key*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Certify*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Locate*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Get*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Get Attributes*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Add Attribute*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Modify Attribute*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Delete Attribute*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Activate*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Revoke*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Destroy*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Query*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Notify*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Put*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Re-key Key Pair*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Discover Versions*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Encrypt*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Decrypt*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Sign*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Signature Verify*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*MAC*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*MAC Verify*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Set Attribute*"
+msgstr ""
+
+#: docs/languages.md
+msgid "*Set Endpoint Role*"
+msgstr ""
+
+#: docs/languages.md
+msgid "Servers that differ"
+msgstr ""
+
+#: docs/languages.md
+msgid "[Crypto-agility](1)"
+msgstr ""
+
+#: docs/languages.md
+msgid "What to do"
+msgstr ""
+
+#: docs/languages.md
+msgid "Notes"
+msgstr ""
+
+#: docs/rust.md
+msgid "**KMIP**"
+msgstr ""
+
+#: docs/rust.md
+msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting."
+msgstr ""
+
+#: docs/rust.md
+msgid "**Operations**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**On the wire**"
+msgstr ""
+
+#: docs/rust.md
+msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL."
+msgstr ""
+
+#: docs/rust.md
+msgid "**Shape**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**Needs**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**Systems**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**Brings in**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**Is not**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**State**"
+msgstr ""
+
+#: docs/rust.md
+msgid "**License**"
+msgstr ""
+
+#: docs/rust.md
+msgid "Apache-2.0."
+msgstr ""
+
+#: docs/rust.md
+msgid "Installation"
+msgstr ""
+
+#: docs/rust.md
+msgid "The first request"
+msgstr ""
+
+#: docs/rust.md
+msgid "Run it against your server:"
+msgstr ""
+
+#: docs/rust.md
+msgid "The identifier is whatever the server chose; `fake-1` is what the test server of this repository answers."
+msgstr ""
+
+#: docs/rust.md
+msgid "**When it fails** it says why, and usually what to check:"
+msgstr ""
+
+#: docs/rust.md
+msgid "How calls work"
+msgstr ""
+
+#: docs/rust.md
+msgid "There is one pattern, and the sixty-odd operations follow it:"
+msgstr ""
+
+#: docs/rust.md
+msgid "Guides"
+msgstr ""
+
+#: docs/rust.md
+msgid "To"
+msgstr ""
+
+#: docs/rust.md
+msgid "Program"
+msgstr ""
+
+#: docs/rust.md
+msgid "Basic"
+msgstr ""
+
+#: docs/rust.md
+msgid "What almost every program needs."
+msgstr ""
+
+#: docs/rust.md
+msgid "Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Requests, responses, attributes and items](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Create a key, find it, activate it, rotate it, retire it"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keys: the life of a key](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Read and change attributes; find objects with *Locate*"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keys: attributes](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Store a key you have; take one out, wrapped or in the clear"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keys: getting keys in and out](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Have the server issue a certificate"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keys: certificates](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Encrypt and decrypt with a key that stays on the server"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Cryptography](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Sign and verify; MAC; hash; random bytes"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Diagnostics](1), [the library's logs](2), [Troubleshooting](3)"
+msgstr ""
+
+#: docs/rust.md
+msgid "A page for each operation of KMIP, with a basic and an advanced example, its fields and what can go wrong: the ones [the client sends](1), and the ones [the server sends](2)."
+msgstr ""
+
+#: docs/rust.md
+msgid "Advanced"
+msgstr ""
+
+#: docs/rust.md
+msgid "What a program needs when it grows, or when its server is particular. None of it is needed to start."
+msgstr ""
+
+#: docs/rust.md
+msgid "Send several requests in one message; let the server answer later"
+msgstr ""
+
+#: docs/rust.md
+msgid "Use the server from several threads"
+msgstr ""
+
+#: docs/rust.md
+msgid "Change the key under encrypted data without the plaintext reaching the program"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keeping an output on the server](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Encrypt data, fields of a database or files here, with a key of their own that a KMS key protects; rotate the KMS key without encrypting the data again"
+msgstr ""
+
+#: docs/rust.md
+msgid "Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Key exchange groups](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "See calls, latency, failures and the pool's connections in Prometheus, Grafana or any OpenTelemetry backend"
+msgstr ""
+
+#: docs/rust.md
+msgid "Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Move the keys of a server to another (from 1.3.0 on)"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Certificates that expire, and their renewal](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "[What is in the KMS, without policies](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Check every request before it leaves: refuse what a rule does not allow, add a field every request must have"
+msgstr ""
+
+#: docs/rust.md
+msgid "Ask for a key by its name, rotate it and list the keys that are no longer as the policy says"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Keys by name, rotation and the inventory](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Replace a key by one of another algorithm or length, encrypt its data again, and sign with two algorithms"
+msgstr ""
+
+#: docs/rust.md
+msgid "[Migration, re-encryption and two signatures](1)"
+msgstr ""
+
+#: docs/rust.md
+msgid "Use what a product adds to KMIP"
+msgstr ""
+
+#: docs/rust.md
+msgid "Where"
+msgstr ""
+
+#: docs/rust.md
+msgid "What happens when a connection is lost; what is sent again"
+msgstr ""
+
+#: docs/rust.md
+msgid "Every operation and its call"
+msgstr ""
+
+#: docs/rust.md
+msgid "Every kind of error, its cause and what to do"
+msgstr ""
+
+#: docs/rust.md
+msgid "Secrets in memory and in logs"
+msgstr ""
+
+#: docs/rust.md
+msgid "KMIP versions: how one is chosen, what differs"
+msgstr ""
+
+#: docs/rust.md
+msgid "Every type, function and constant"
+msgstr ""
+
+#: docs/rust.md
+msgid "Switching to another library"
+msgstr ""
+
+#: docs/rust/install.md
+msgid "[Requirements](1)"
+msgstr ""
+
+#: docs/rust/install.md
+msgid "Requirements"
+msgstr ""
+
+#: docs/rust/install.md
+msgid "If the build does not find OpenSSL, see [troubleshooting](1)."
+msgstr ""
+
+#: docs/rust/install.md
+msgid "From a clone"
+msgstr ""
+
+#: docs/rust/install.md
+msgid "From a release's files"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Example"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "What it shows"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a real server.**"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed)."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Create a key pair; sign (RSASSA-PSS) on the server and verify."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "A password of the program's settings that lives in the KMS: a function to copy, that reads it when the program starts ([the guide](1))."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Take a key out of the server wrapped with another key (AES Key Wrap)."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Share a pool of connections between threads; retries."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Several requests in one message: a request that uses the object of the one before it, and a batch that goes on after a failure."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server; from 1.2.0 on"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Running them"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Variable"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Default"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Host name of the server."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Port."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "PEM file with the authority that signed the server's certificate."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "the system's authorities"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "PEM files with the client certificate and its private key."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "no client certificate"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Set to anything to print every message exchanged, without its secrets."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "off"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "`per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "`KMIP_PORT`, TLS"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "none"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Without a KMIP server"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "The server"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "The listener"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "The address and port to listen on."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "PEM files with the certificate this program presents and its private key."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "required"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "PEM file with the authority that signed the certificates of the servers allowed to connect."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Tested against"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Date"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Server"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Result"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "The test server of this repository (`kmipkit-test-server`), TTLV over TLS, KMIP 2.1"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Status"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Features"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "On the wire"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "TLS"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Connections"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Errors"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Diagnostics"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Secrets"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Systems"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Feature"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Adds"
+msgstr ""
+
+#: crates/kmipkit/README.md
+msgid "Documentation"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Connecting"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The server's certificate"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The client verifies the server's certificate and that it is for the host it connected to. That is always on; what can be said is against what:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The server's certificate is signed by"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Say"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "An authority the system trusts"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Your own authority, in a PEM file"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The same, held in memory"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "When the certificate is for another name than the one used to connect (an IP address, a tunnel), say the name it is for:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Client certificates: mutual TLS"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Most KMIP servers identify the user by the certificate the client presents. The certificate and its private key are given in one of three forms:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "When the files are read"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "TLS versions and cipher suites"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "TLS 1.2 and 1.3 are accepted, with the cipher suites OpenSSL offers by default. KMIP allows nothing older than 1.2, so nothing older can be asked for."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Key exchange groups and post-quantum TLS"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The key exchange group decides how the two ends agree on the keys of the connection. A hybrid post-quantum group, such as `X25519MLKEM768`, mixes a classical curve with ML-KEM. A connection recorded today then stays safe even if a quantum computer can later break the curve. The library offers the groups OpenSSL offers by default (with OpenSSL 3.5 or later, that includes `X25519MLKEM768`). Telling it which groups to offer, and checking which one was agreed on, is a setting:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "**The names** are those of the IANA registry of TLS Supported Groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `x25519`, `secp256r1`), or OpenSSL's aliases (`P-256`), separated by colons, the first preferred."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "**The group agreed on** is read from the connection, with the version and the cipher suite. It has the same names, and a group with none is its number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport or finite-field Diffie-Hellman. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Signature algorithms"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Revoked certificates"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Check the settings before connecting"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The error is the one that connecting would give. It says which setting by a word that is the same in every language ([the list](1)). What only the server can say, as whether it accepts the certificate, is not checked. A private key in an HSM may be asked for: its module is loaded and may log in. From 1.5.0 on."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "HTTPS, JSON and XML"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "A server's profile"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting the profile of a server](1))."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "User names, passwords and other credentials"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The KMIP version"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "What the server supports"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Timeouts, retries and reconnection"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Closing"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "Custom transports"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Requests, responses, attributes and items"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Main types"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Type"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "What it is"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Requests and shortcuts"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Identifiers"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "all"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Fields of every response"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Field"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "What it holds"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Attributes"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "Items: any structure of KMIP"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "A payload you write yourself"
+msgstr ""
+
+#: docs/rust/requests.md
+msgid "A message already encoded"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "Shortcuts"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "Starting calls"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "Refinements"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "On"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "Fills"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "*Name*"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "the same"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "*Cryptographic Parameters*"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "every call"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "the calls that take attributes"
+msgstr ""
+
+#: docs/rust/shortcuts.md
+msgid "Retiring an object"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "Keys, certificates and attributes"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "[The life of a key](1)"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "[Other key types](1)"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "[Importing and exporting keys](1)"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "[A secret for the program's settings](1)"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "The life of a key"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "enforces it: it refuses with *Wrong Key Lifecycle State* ([verification](1));"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "refuses to revoke a key that is still Pre-Active, unless the reason is a compromise: the only *Revoke* the state model has for that state;"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "leaves the old key Deactivated after a *Re-key* ([what was tested](1)), so it is destroyed without revoking it. KMIP itself says nothing that changes the state of the old key (KMIP 2.1 §6.1.46)."
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "Other key types"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "**Reading them.**"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "**Changing them.**"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "Finding objects: Locate"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "A program usually keeps the name it gave a key, not the identifier the server chose. *Locate* returns the identifiers of the objects that have every attribute given:"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "A server may ignore an attribute it does not search by, and then *Locate* finds more objects than were asked for, not fewer (the three [servers tested](1) do): check what was found before destroying it."
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "Importing and exporting keys"
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
+msgstr ""
+
+#: docs/rust/keys.md
+msgid "A secret for the program's settings"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "Cryptography on the server"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "Encrypt and decrypt"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "Sign and verify"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "MAC, hash and random bytes"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "Data in several parts"
+msgstr ""
+
+#: docs/rust/cryptography.md
+msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back:"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The server's or the library's"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "An error comes from one of two places, and the first question is which:"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "Three questions, three methods"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "Was anything sent?"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The question that matters after a failed *Create* or *Destroy* is whether the server may have done it:"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "What the server said"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "Kind"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "It means"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The HTTPS request was answered with a status other than 200, or with something that is not HTTP."
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The server will perform the request later: not a failure ([batches](1))."
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "A request of a batch the server skipped after an earlier one failed."
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "An answer that cannot be read"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "Gives"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "The length of the whole answer."
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "Hints"
+msgstr ""
+
+#: docs/rust/errors.md
+msgid "What is not an error"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Troubleshooting"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "What is seen"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Go to"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The build does not find OpenSSL](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The server's certificate is not trusted](1), [The name in the certificate is not the host](2)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The server does not accept the client](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The certificate or key files cannot be read](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The host is refused](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[Nothing answers](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The first request hangs, or the server closes the connection](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[No KMIP version in common](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The request is not of the connection's version](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The server refuses](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The server answers something the library does not read](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The response is about another object](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Not a failure: [accept again](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "[The pool has no free connection](1)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The build does not find OpenSSL"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "System"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The server's certificate is not trusted"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The name in the certificate is not the host"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The server does not accept the client"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The certificate or key files cannot be read"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Seen"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Cause"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The passphrase is not the key's, or the key file is not the one meant."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...`"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The host is refused"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Nothing answers"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The first request hangs, or the server closes the connection"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The client"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The port"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Sends straight over TLS (the default)"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Is the server's HTTPS port"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Is the server's KMIP port"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Reads only TTLV"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Sends HTTPS to a path the server does not have"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Is HTTPS"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "No KMIP version in common"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The request is not of the connection's version"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The server refuses"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Reason"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Usually"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Operation Not Supported*"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Item Not Found*, *Object Not Found*"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "No such identifier, or the object belongs to another user: a server may answer the same to both."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Wrong Key Lifecycle State*"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The object's state does not allow it: a key that is not *Active* does not encrypt; an *Active* key is not destroyed before it is revoked. Revoke it first, or `client.retire(id, reason)`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Permission Denied*"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Invalid Field*, \"Certify from Subject: the subject name is not found\""
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "*Invalid Field*, *Invalid Message*, *Feature Not Supported*"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The server does not take something the request has: an attribute, a parameter, a key format. [A preview](1) shows what is sent."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The server answers something the library does not read"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "If the server is a product with items of its own, see [vendor extensions](1)."
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The response is about another object"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "The pool has no free connection"
+msgstr ""
+
+#: docs/rust/troubleshooting.md
+msgid "Still stuck"
+msgstr ""
+
+#: docs/rust/operations.md
+msgid "Operation"
+msgstr ""
+
+#: docs/rust/operations.md
+msgid "Call"
+msgstr ""
+
+#: docs/rust/operations.md
+msgid "How"
+msgstr ""
+
+#: docs/rust/operations.md
+msgid "Several requests in one message"
+msgstr ""
+
+#: docs/rust/operations/create.md
+msgid "Request"
+msgstr ""
+
+#: docs/rust/operations/create.md
+msgid "Response"
+msgstr ""
+
+#: docs/rust/operations/create.md
+msgid "What can go wrong"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Settings"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Given to"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "How names and numbers are written and read in JSON and XML, as flags."
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Limits"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "The fields of the request header"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Not said"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "none is sent"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "*Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one."
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "*Attestation Type*: the kinds of attestation the client supports."
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "*Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it."
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "only in a *Put* and a *Notify*, which must have one"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Changing a connected client"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Method"
+msgstr ""
+
+#: docs/rust/settings.md
+msgid "Environment variables"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Batches and asynchronous operations"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on the object of the request before it without the client knowing its identifier yet."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Each request has its own outcome"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "The server performed it."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "The server refused or failed this request."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "The server never got to it: an earlier request failed and the batch stopped there."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "The server will perform it later ([below](1))."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Caveats"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`also`) ([connections.md](1))."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "**Credentials** of the client are sent with the batch as with any request."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Keeping an output on the server (Ephemeral)"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Requests that do not depend on one another"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "Asynchronous operations"
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "must answer now."
+msgstr ""
+
+#: docs/rust/batches.md
+msgid "must perform it asynchronously."
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "While a request waits"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "One connection"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "Up to *n* connections, lent one at a time"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "yes: up to *n* at once"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "One client, one connection"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "A pool for several threads"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "Pool"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "A transport of your own"
+msgstr ""
+
+#: docs/rust/concurrency.md
+msgid "Changing the pool"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Answering the server: Put, Notify, Query"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Who answers"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "pushes an object to the client, new or replacing another."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "says attributes of an object changed or were deleted."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "asks what the client supports."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "asks which KMIP versions the client speaks."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The library: 3.0, 2.1 and 2.0."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "exchanges the roles of the two ends of a connection."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The library."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "A batch of the server stops at the first request that fails, as KMIP says, unless it asks to continue (*Batch Error Continuation Option*); one that asks to undo is refused whole (*Feature Not Supported*), because what a handler did cannot be undone."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Running a listener"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "and accepts the connections the server opens:"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "What the listener accepts"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "What it decides"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "none: required"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The certificate and private key this end presents."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "none: an encrypted PEM key is an error of `bind`"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "TTLV"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The encoding of the messages, straight over TLS."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "straight over TLS"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "30 seconds"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "the `timeout`"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "TLS 1.2"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "16 MiB, 64 levels"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "the forms of the standard, KMIP's names only"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "More than one server at a time"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Behind a balancer"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "**Ask for no byte that is not of the header: one too many, and the handshake fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes: 12 that are always the same, 2 that say what follows, and the length of the rest in the last 2. The second is of the rest. That length comes from outside, so the program puts a bound on it before it asks for that many:"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Believe that header only if nobody but the balancer can reach the port: whoever can reach it writes there the address they want."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Stopping"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Answering on the client's connection"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "Customising the Query answer"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "**Credentials in the server's requests are not looked at.** The server is authenticated by TLS when the connection is opened."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "**Vendor fields in a request the server sends are not kept** ([vendors.md](1))."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The command"
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Ctrl-C and SIGTERM, as many times as they come, stop the measuring: the command destroys what it had made and ends with 1 ([the rule](1)). If it has to be killed, `--cleanup` [finishes](2)."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "A run"
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The server."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Required."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "None."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The four."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The [vendor tables](1) of the product, `\"cosmian\"`."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "None, and `extension_names` is not measured."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "What the profile says the product is, its version and who makes it."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The identifier of the run, in the names of its objects: letters and digits, at most 32."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "A new one."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The date of the notes of the profile, `YYYY-MM-DD`."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Today, in UTC."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The file that lists the run's objects as it goes ([below](1))."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Send nothing that creates or changes anything."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Objects are made where a setting needs one, and destroyed."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Not kept."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Talk to the server."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Nobody is told."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Nothing stops it."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Whether it was stopped while it measured or cleaned up ([below](1))."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The identifier of the run."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The profile, as text; `None` if it could not be written."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The report, in Markdown."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Where a run played back differed from its transcript."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Means"
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The form of the standard works."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "None does: for a person."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "No answer needed the setting."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "The server knows nothing of it."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "A record in the state *Destroyed*, [which KMIP cannot erase](1)."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Nothing that can be used; the server does not say more."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "It may still be usable: [clean up](1)."
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "Stopping it"
+msgstr ""
+
+#: docs/rust/probe.md
+msgid "If the process ends in the middle"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Vendor extensions"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Sending"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Vendor attributes by vendor and name"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Value"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Type of KMIP"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Text String"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Integer"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Long Integer"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Boolean"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Date Time, to the second"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Byte String"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Cosmian KMS: the subject of a certificate"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Receiving"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Declaring the server's product"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "JSON and XML"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Defining your own vendor"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Operations of a vendor"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "Message Extensions"
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "A *Message Extension* is what a vendor lets a client say of a request beside its payload: its *Vendor Identification*, whether it is critical, and its fields. A server that does not know a critical one refuses the whole message, and may go on without one that is not critical."
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "Error kinds"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "Checking and previewing a request"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "Tracing every exchange"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "The library's logs"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "The raw message"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "Whether the FIPS module is in use"
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
+msgstr ""
+
+#: docs/rust/diagnostics.md
+msgid "It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
+msgstr ""
+
+#: docs/rust/telemetry.md
+msgid "What is measured, and the names, are on the [page for every language](1). From 1.2.0 on."
+msgstr ""
+
+#: docs/rust/telemetry.md
+msgid "The events"
+msgstr ""
+
+#: docs/rust/telemetry.md
+msgid "OpenTelemetry"
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](1). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "A key pair"
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "The algorithm fixes the sizes, so the request has no length and `client.create_key_pair(algorithm, length)` is not used:"
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "Sign and verify with ML-DSA"
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "An altered document is an answer, not an error: anything but *Valid* is a refusal."
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "Share a secret with ML-KEM"
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "Then each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
+msgstr ""
+
+#: docs/rust/post-quantum.md
+msgid "The whole of it"
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "From 1.3.0 on. The algorithms, how a key is changed, how long the JWKS may be cached and what each token costs are on the [page for every language](1)."
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "The key"
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "A `JwsKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens:"
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "Sign"
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "`sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
+msgstr ""
+
+#: docs/rust/jwt.md
+msgid "The JWK Set"
+msgstr ""
+
+#: docs/rust/platform-keys.md
+msgid "From 1.3.0 on. What it signs with, who hashes and what does not work are on the [page for every language](1)."
+msgstr ""
+
+#: docs/rust/platform-keys.md
+msgid "Decrypting"
+msgstr ""
+
+#: docs/rust/platform-keys.md
+msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1):"
+msgstr ""
+
+#: docs/rust/byok.md
+msgid "From 1.3.0 on. What each cloud takes, its commands before and after, what a KMS has to support and what does not work are on the [page for every language](1)."
+msgstr ""
+
+#: docs/rust/byok.md
+msgid "What it gives"
+msgstr ""
+
+#: docs/rust/byok.md
+msgid "The encrypted key material, for `aws kms import-key-material`"
+msgstr ""
+
+#: docs/rust/byok.md
+msgid "The wrapped key, for `gcloud kms keys versions import`"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "Option"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "A rehearsal: nothing is written in either server, nor in the journal"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "All the client can see"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "Only these objects, by their identifier in the source. An empty list moves none"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "None"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "The AES key, in both servers, that wraps the others on the way"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "*Register* also where the target has *Import*"
+msgstr ""
+
+#: docs/rust/transfer.md
+msgid "Uses each key: the target encrypts or signs, the key of the source decrypts or verifies"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "Checking requests before they leave"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "The function"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "What happens"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "The message is sent as it is."
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "This message is sent instead: the same one with fields added ([the rules](1))."
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "Giving it to a client"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "The error"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "A whole program"
+msgstr ""
+
+#: docs/rust/request-hook.md
+msgid "A rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. It runs against any server, and against the [test server](1):"
+msgstr ""
+
+#: docs/rust/agility.md
+msgid "Item"
+msgstr ""
+
+#: docs/rust/agility.md
+msgid "The default"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Sealing and opening bytes"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "A column of a database"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Finding a row by its value"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Error"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Any other"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Only the envelope's key."
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Opens data sealed with any key the client may use."
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Off."
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on."
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Rotating the KMS key: rewrap"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "Many files, and a run that can stop"
+msgstr ""
+
+#: docs/rust/envelope.md
+msgid "What sealed data says of itself"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "Threads"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "Use from threads"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "Blocking and timeouts"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "What a faulty or malicious server can do"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "The server's certificate is verified, and its name, unless the program turns that off."
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "**In logs.**"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "Printing"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "Shows"
+msgstr ""
+
+#: docs/rust/safety.md
+msgid "**Everything**: the message as it arrived."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Current status"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Today"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Releases"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Changelog"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Compatibility promise"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What does not change"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "These are fixed, and a test or a generator holds each:"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Why it can be relied on"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What is sent by default"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](1))."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "The oldest Rust that builds it"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What can change"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "The format of a server profile file is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "How the interface grows without breaking"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What may be added"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "What it adds"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Upgrading from one version to another"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "Known gaps"
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "A long-term-support branch or backports."
+msgstr ""
+
+#: docs/c-abi.md
+msgid "From source"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "It writes a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, prints `ready` and two ports (the first is KMIP over TLS, the second HTTPS), and serves until its standard input is closed. In another terminal, with the first port:"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "There is one pattern, and the sixty-six operations follow it:"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "A list of attributes."
+msgstr ""
+
+#: docs/c-abi.md
+msgid "An item of a message: a value with its tag, or a structure of items."
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Create a key, find it, activate it, rotate it, retire it; attributes and *Locate*"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Find out why something fails"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Measure what a server needs beyond the standard, and write its profile"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Give a TLS library a private key that stays in the KMS (from 1.3.0 on)"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Every operation and its function"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "How it is made"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "File"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "What it has"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "How it is tested"
+msgstr ""
+
+#: docs/c-abi.md
+msgid "Test"
+msgstr ""
+
+#: docs/c/building.md
+msgid "pkg-config"
+msgstr ""
+
+#: docs/c/building.md
+msgid "Optional"
+msgstr ""
+
+#: docs/c/building.md
+msgid "empty"
+msgstr ""
+
+#: docs/c/building.md
+msgid "From a release archive"
+msgstr ""
+
+#: docs/c/building.md
+msgid "Platform"
+msgstr ""
+
+#: docs/c/building.md
+msgid "Static linking"
+msgstr ""
+
+#: docs/c/building.md
+msgid "Yes"
+msgstr ""
+
+#: docs/c/building.md
+msgid "No"
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](1)). From 1.3.0 on"
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on"
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "Building them"
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "What they share"
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "Address and port to listen on."
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "PEM file with the authority that signed the certificates of the servers to accept."
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "Every example removes what it creates. When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
+msgstr ""
+
+#: crates/kmipkit-ffi/examples/README.md
+msgid "How the examples are written"
+msgstr ""
+
+#: crates/kmipkit-ffi/README.md
+msgid "Installing"
+msgstr ""
+
+#: crates/kmipkit-ffi/README.md
+msgid "Building"
+msgstr ""
+
+#: crates/kmipkit-ffi/README.md
+msgid "Developing"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "Fields"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "Form"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "`certificate_file` and `key_file`"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "`certificate_pem` and `key_pem`"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "The same two, in memory."
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "`pkcs12` and `pkcs12_password`"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crl_file`](2) they are read for each connection."
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "the newest"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "OpenSSL's"
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "The wait for the connection to open."
+msgstr ""
+
+#: docs/c/connecting.md
+msgid "Function"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Nothing."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "In the specification"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "In C"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "*Unique Identifier*"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "null"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Enumeration"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "List"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "The nth identifier of the batch, counting from 0; a negative number counts back."
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Constants"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Name"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Tag"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Every attribute by its name"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Structures from named fields"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "Date Time"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "What to know of them ([decision 0065](1)):"
+msgstr ""
+
+#: docs/c/messages.md
+msgid "**The version is not asked for.** An item is written as KMIP 2.1 writes it, or as 3.0 if it has something only 3.0 has, and a request sends it as its connection's version does, or fails if that version cannot say it. One of a response is read whatever its version."
+msgstr ""
+
+#: docs/c/memory.md
+msgid "What you give"
+msgstr ""
+
+#: docs/c/memory.md
+msgid "Rule"
+msgstr ""
+
+#: docs/c/memory.md
+msgid "Returned by"
+msgstr ""
+
+#: docs/c/memory.md
+msgid "The list"
+msgstr ""
+
+#: docs/c/memory.md
+msgid "Batches"
+msgstr ""
+
+#: docs/c/memory.md
+msgid "Object"
+msgstr ""
+
+#: docs/c/shortcuts.md
+msgid "`kmip_request_validate`, `kmip_request_preview` ([diagnostics](1))"
+msgstr ""
+
+#: docs/c/shortcuts.md
+msgid "the attribute *Cryptographic Usage Mask*"
+msgstr ""
+
+#: docs/c/shortcuts.md
+msgid "Where they are tested"
+msgstr ""
+
+#: docs/c/keys.md
+msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this file:"
+msgstr ""
+
+#: docs/c/cryptography.md
+msgid "Chaining operations in a batch"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Number"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "What happened"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Perhaps."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The TLS handshake failed."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "No."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The request is not one KMIP allows in the connection's version, is too large, cannot be written in the connection's XML (a control character in a text), or uses what the declared product lacks."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Yes: the server may have done it."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Yes."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "A request of a batch the server skipped because an earlier one failed."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Yes, and not done."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The server speaks none of the client's KMIP versions."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Only *Discover Versions*."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "*Decrypt* of the data key, perhaps, which changes nothing."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Where an error comes from"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The message and the detail"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "What is wrong with the TTLV"
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The bytes end in the middle of an item."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "Bytes remain after the message."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The tag is in a range KMIP leaves unused."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The type is not one of KMIP."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The type of the item cannot have that length."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "A boolean is neither 0 nor 1."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "A text is not UTF-8."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "What a structure contains does not end where it does."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The message does not start with a structure."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "In a log"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "[A library without the asynchronous pool or the probe](1)"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "[The program does not find the library when it starts](1)"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "[A thread waits forever](1)"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "Building and linking"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "A library without the asynchronous pool or the probe"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "The program does not find the library when it starts"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "Check"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "Message"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "The two files are not a pair."
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "TTLV over TLS"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "HTTPS"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "JSON or XML"
+msgstr ""
+
+#: docs/c/troubleshooting.md
+msgid "A thread waits forever"
+msgstr ""
+
+#: docs/c/operations.md
+msgid "Names"
+msgstr ""
+
+#: docs/c/operations.md
+msgid "[What the server supports](1)"
+msgstr ""
+
+#: docs/c/operations.md
+msgid "[Asynchronous operations](1)"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Server address and client identity"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Timeouts"
+msgstr ""
+
+#: docs/c/options.md
+msgid "0: no wait"
+msgstr ""
+
+#: docs/c/options.md
+msgid "The size of a pool"
+msgstr ""
+
+#: docs/c/options.md
+msgid "What is accepted"
+msgstr ""
+
+#: docs/c/options.md
+msgid "2.0, 2.1 and 3.0"
+msgstr ""
+
+#: docs/c/options.md
+msgid "16 MiB"
+msgstr ""
+
+#: docs/c/options.md
+msgid "64 levels"
+msgstr ""
+
+#: docs/c/options.md
+msgid "nothing is checked"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Server compatibility"
+msgstr ""
+
+#: docs/c/options.md
+msgid "0: nothing is kept"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Keeping an answer that cannot be read"
+msgstr ""
+
+#: docs/c/options.md
+msgid "positive"
+msgstr ""
+
+#: docs/c/options.md
+msgid "A response about another object"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Does"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Checks the text as loading would, without loading it, and without comparing it with the profiles the library has."
+msgstr ""
+
+#: docs/c/options.md
+msgid "All of it in one sentence, for people."
+msgstr ""
+
+#: docs/c/options.md
+msgid "Tracing and diagnostics"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Null"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Whether the version below is given."
+msgstr ""
+
+#: docs/c/options.md
+msgid "null: none is sent"
+msgstr ""
+
+#: docs/c/options.md
+msgid "The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
+msgstr ""
+
+#: docs/c/options.md
+msgid "null: the connection's"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
+msgstr ""
+
+#: docs/c/options.md
+msgid "`certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password`"
+msgstr ""
+
+#: docs/c/options.md
+msgid "none: one of the three is required"
+msgstr ""
+
+#: docs/c/options.md
+msgid "none: required, unless `insecure_accept_anyone`"
+msgstr ""
+
+#: docs/c/options.md
+msgid "Structure"
+msgstr ""
+
+#: docs/c/options.md
+msgid "[Custom transports](1)"
+msgstr ""
+
+#: docs/c/options.md
+msgid "The probe"
+msgstr ""
+
+#: docs/c/options.md
+msgid "What is not a setting"
+msgstr ""
+
+#: docs/c/batches.md
+msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
+msgstr ""
+
+#: docs/c/pools.md
+msgid "A request"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Needs"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "The first connection agrees the KMIP version with the server; the others speak it without asking."
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Hold a client for one unit of work, not for the life of a thread, or the other threads wait."
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Argument"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Cancelling a request"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Keeping one connection"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "Nothing was sent"
+msgstr ""
+
+#: docs/c/pools.md
+msgid "The version"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "Any other operation the server sends is refused with *Operation Not Supported*."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. Unless the program reads them, the library ignores them, or, if one is marked critical, refuses the whole message with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "straight over TLS; `/kmip`"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "0: 5 minutes"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "0: TLS 1.2"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "false"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "Carrying the messages yourself"
+msgstr ""
+
+#: docs/c/probe.md
+msgid "There are two ways:"
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The options"
+msgstr ""
+
+#: docs/c/probe.md
+msgid "If not set"
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The ports of KMIP over TLS and over HTTPS."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "5696 both"
+msgstr ""
+
+#: docs/c/probe.md
+msgid "A transcript to play back instead of talking to a server, with the `run` and the `date` of its run."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "What the server said of itself."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The exchanges, if `record` asked for them."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The server needs `value`."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "Not measured: `why`."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "One transport or version needs what another refuses: `why`."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "It is as KMIP says."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "It departs from KMIP, and no setting changes it."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The server does not have it and says so, as KMIP allows."
+msgstr ""
+
+#: docs/c/probe.md
+msgid "The answer does not tell."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "To find out"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Use"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "What may fix it"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "What was sent and what came back"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "[A trace](1)"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "The exact bytes the server sent"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "The message sent or received, as text, secrets hidden."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Where the client connects again."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Which attempt this is, and how many there may be."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "The error, as text."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "What may fix it, or null."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "A request failed."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "What a trace never shows"
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "The [shared page](1) says what is kept, what is not, and why it is off by default."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Each call that failed: its message, where it comes from, its kind and its hint."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Connections opened and closed, pools, profiles, listeners."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Each request and response in short, the settings in force, the technical detail of each failure."
+msgstr ""
+
+#: docs/c/diagnostics.md
+msgid "Each message as text without its secrets, and the steps of TLS and of the transport."
+msgstr ""
+
+#: docs/c/telemetry.md
+msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
+msgstr ""
+
+#: docs/c/telemetry.md
+msgid "The connections of a pool"
+msgstr ""
+
+#: docs/c/telemetry.md
+msgid "The parent of a span"
+msgstr ""
+
+#: docs/c/post-quantum.md
+msgid "Then activate both keys. For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
+msgstr ""
+
+#: docs/c/jwt.md
+msgid "Another"
+msgstr ""
+
+#: docs/c/platform-keys.md
+msgid "With a library that signs with a callback"
+msgstr ""
+
+#: docs/c/platform-keys.md
+msgid "The example"
+msgstr ""
+
+#: docs/c/byok.md
+msgid "The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS"
+msgstr ""
+
+#: docs/c/byok.md
+msgid "The KMS did not wrap the key as it was asked. It is not given"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "Secret material may pass through the memory of this process in clear"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "What there is to say of the run as a whole"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "The report for people and for a program, and the table of identifiers"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "Of the last two, why"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "Lists of texts: what the target does not have, what both say the same of, and what could not be compared"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made"
+msgstr ""
+
+#: docs/c/transfer.md
+msgid "The source could not be listed, or a connection was lost before the first object"
+msgstr ""
+
+#: docs/c/request-hook.md
+msgid "Refusing"
+msgstr ""
+
+#: docs/c/request-hook.md
+msgid "Filling"
+msgstr ""
+
+#: docs/c/request-hook.md
+msgid "Those of [every hook](1), and:"
+msgstr ""
+
+#: docs/c/agility.md
+msgid "From the root of the repository:"
+msgstr ""
+
+#: docs/c/agility.md
+msgid "Key"
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "Also opens data sealed with another KMS key: an older one, after a rotation."
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "The size of the segments it seals, 16 bytes to 16 MiB."
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "64 KiB."
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off."
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "1 GiB."
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "Streams"
+msgstr ""
+
+#: docs/c/envelope.md
+msgid "Files"
+msgstr ""
+
+#: docs/c/safety.md
+msgid "One thread at a time, which need not be the one that accepted it."
+msgstr ""
+
+#: docs/c/stability.md
+msgid "Said here so that nobody looks for it:"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "Source"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "The Foreign Function & Memory API"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "cgo"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "An addon in C, through Node-API"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "The library"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "Functions the library calls"
+msgstr ""
+
+#: docs/c/bindings.md
+msgid "Binding"
+msgstr ""
+
+#: docs/java.md
+msgid "**How it is made**"
+msgstr ""
+
+#: docs/java.md
+msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
+msgstr ""
+
+#: docs/java.md
+msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
+msgstr ""
+
+#: docs/java.md
+msgid "**Against your server**, the same command with its address and your certificates:"
+msgstr ""
+
+#: docs/java.md
+msgid "A request is started with a shortcut, refined, and sent:"
+msgstr ""
+
+#: docs/java.md
+msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgstr ""
+
+#: docs/java.md
+msgid "[Installing and running](1)"
+msgstr ""
+
+#: docs/java.md
+msgid "Write the requests programs write most in one line, as in Rust"
+msgstr ""
+
+#: docs/java.md
+msgid "Build any request, read a response; attributes; any structure of KMIP"
+msgstr ""
+
+#: docs/java.md
+msgid "Take a password of the program's settings from the KMS"
+msgstr ""
+
+#: docs/java.md
+msgid "Receive what a server sends: *Put*, *Notify*, *Query*; stop listening"
+msgstr ""
+
+#: docs/java.md
+msgid "[Answering the server](1), [stopping](2)"
+msgstr ""
+
+#: docs/java.md
+msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
+msgstr ""
+
+#: docs/java.md
+msgid "[Connecting: a server's profile](1), [every setting](2), [profiles.md](3)"
+msgstr ""
+
+#: docs/java.md
+msgid "Ask a server which profile it needs; load a profile from a file"
+msgstr ""
+
+#: docs/java.md
+msgid "[Detecting a server's profile](1), [loading one](2)"
+msgstr ""
+
+#: docs/java.md
+msgid "[Encrypted columns](1)"
+msgstr ""
+
+#: docs/java.md
+msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on)"
+msgstr ""
+
+#: docs/java.md
+msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on)"
+msgstr ""
+
+#: docs/java.md
+msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own)"
+msgstr ""
+
+#: docs/java.md
+msgid "What happens when a connection is lost; what is sent again; pools"
+msgstr ""
+
+#: docs/java.md
+msgid "Every operation and its method"
+msgstr ""
+
+#: docs/java.md
+msgid "Every shortcut, with its Rust name"
+msgstr ""
+
+#: docs/java.md
+msgid "Every exception, its cause and what to do"
+msgstr ""
+
+#: docs/java.md
+msgid "How the binding is made, generated and tested"
+msgstr ""
+
+#: docs/java.md
+msgid "Every class, method and constant"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Installing and running"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Where the program runs:"
+msgstr ""
+
+#: docs/java/install.md
+msgid "3.0 or later, or none"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Building the native library ([platforms.md](1))."
+msgstr ""
+
+#: docs/java/install.md
+msgid "OpenSSL's headers"
+msgstr ""
+
+#: docs/java/install.md
+msgid "3.0 or later"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Building the native library."
+msgstr ""
+
+#: docs/java/install.md
+msgid "The file, in the unpacked archive"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Links to the system's OpenSSL 3."
+msgstr ""
+
+#: docs/java/install.md
+msgid "OpenSSL inside."
+msgstr ""
+
+#: docs/java/install.md
+msgid "Building from source"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Flag"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Finding the native library"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Meant for"
+msgstr ""
+
+#: docs/java/install.md
+msgid "The file named by the environment variable `KMIPKIT_LIBRARY`"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](1)."
+msgstr ""
+
+#: docs/java/install.md
+msgid "Used when the first does not load (no `libssl.so.3`)."
+msgstr ""
+
+#: docs/java/install.md
+msgid "macOS, Windows"
+msgstr ""
+
+#: docs/java/install.md
+msgid "None: the system has no OpenSSL to link to."
+msgstr ""
+
+#: docs/java/install.md
+msgid "Used."
+msgstr ""
+
+#: docs/java/install.md
+msgid "A library of your own"
+msgstr ""
+
+#: docs/java/install.md
+msgid "What to ship"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Linux x86-64 (`ubuntu-latest`)"
+msgstr ""
+
+#: docs/java/install.md
+msgid "macOS arm64 (`macos-latest`)"
+msgstr ""
+
+#: docs/java/install.md
+msgid "Windows x86-64 (`windows-latest`)"
+msgstr ""
+
+#: bindings/java/examples/README.md
+msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
+msgstr ""
+
+#: bindings/java/examples/README.md
+msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
+msgstr ""
+
+#: bindings/java/examples/README.md
+msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
+msgstr ""
+
+#: bindings/java/README.md
+msgid "From 1.1.0 on, `Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
+msgstr ""
+
+#: bindings/java/README.md
+msgid "Running"
+msgstr ""
+
+#: bindings/java/README.md
+msgid "What is in it"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. A server that does not follow KMIP in everything also needs its profile, one line more ([a server's profile](1)):"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "TLS is done by OpenSSL inside the native library. So:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "By default nothing looks whether the server's certificate was revoked. `crlFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "`crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Detecting a server's profile"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Loading a profile from a file"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded at run time:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Load it, every version, without giving one: `Profile.find` names it after."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "What it says"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "Without it"
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "16 MiB and 64 levels"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Sends an operation with a payload you write ([below](1))."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Sends a message you encoded ([below](1))."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The fields of an operation"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Field of KMIP"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "A number, an enumeration, a mask"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Text"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Bytes (*IV/Counter/Nonce*...)"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "*Data*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "*Attributes*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Several of one"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The object with that identifier."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The object of the previous request of the batch ([batches](1)). Other values of `UniqueIdentifier` name other objects the server remembers."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "An object by its *Name*."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name that reads it, so that no tag is needed:"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Build"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The structures every program builds"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "*Revocation Reason*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "*Cryptographic Domain Parameters*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "*Protocol Version*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Every structure as a class"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "More than the fields: a `Call`"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "How this request is written"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "Payloads the library does not read"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "`client.exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The operation *Re-key Key Pair*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The field *Unique Identifier*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The tag *Cryptographic Usage Mask*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The value *Symmetric Key* of *Object Type*"
+msgstr ""
+
+#: docs/java/requests.md
+msgid "The bit *Encrypt* of *Cryptographic Usage Mask*"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "How a shortcut is shaped"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "The refinements"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "the six cryptographic calls"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "What every shortcut has"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "Without waiting: an AsyncPool"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "In a batch"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "Checking and previewing"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "What a request is sent with"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "A field no shortcut covers"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "The classes"
+msgstr ""
+
+#: docs/java/shortcuts.md
+msgid "Class"
+msgstr ""
+
+#: docs/java/keys.md
+msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Exceptions"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Whether it is certain the server received nothing."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Whether the connection is what failed."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Whether the request uses what the connection's KMIP version lacks."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The answer that could not be read"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The `Encoding` the answer arrived in."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The length of the whole answer, in bytes."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Every kind"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Sent?"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The server refused or failed."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "The server offers none of the KMIP versions the client may speak."
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Exceptions that are not `KmipException`"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Exception"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "Hints, and the names in them"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "What is not an exception"
+msgstr ""
+
+#: docs/java/errors.md
+msgid "What the library does, each failure included, is in its own logs when they are turned on ([the library's logs](1))."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The library is found but cannot be loaded](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The library has another ABI](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The server's certificate is not trusted](1), [the name in the certificate is not the host](2)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The first request waits and then fails, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The first request fails or hangs](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The KMIP version](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The server does not read a form KMIP allows](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "[The server has no profile for that version](1)"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The library is found but cannot be loaded"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The library has another ABI"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one connected to, as happens when connecting by address or through a tunnel. Say which name it has:"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "Against the test server of the repository, a client without a certificate sees:"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "With TLS 1.3 the refusal arrives after the handshake, with the first message, so the kind is `CONNECTION` and not `TLS`. If the certificate is right and the server still refuses, the server's log says why: the client sees only the alert."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "They are read when connecting, and the kind is `CONFIGURATION`: nothing was sent."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The file is not a PEM private key: the certificate given twice, or a key in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The first request fails or hangs"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "Nothing until the timeout, then `the server did not answer in time`, kind `TIMEOUT`. The server is waiting for an HTTP request."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "`the other end closed the connection`, kind `CONNECTION`."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `HTTP`."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "What each prints, with its hint:"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The server does not read a form KMIP allows"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "What to do, the first that applies:"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The server has no profile for that version"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The server sent nothing for as long as the timeout."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "What to send in a report"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "The issue tracker of the repository is where to report. Say:"
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
+msgstr ""
+
+#: docs/java/troubleshooting.md
+msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
+msgstr ""
+
+#: docs/java/operations.md
+msgid "Attributes of an object"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Every setting"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A program that sets nothing but the host and the certificates gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "none: it is required"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The server's port."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "the authorities OpenSSL finds on the system"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The same, in memory."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "the host, an IPv6 address without its zone"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The name the server's certificate must have."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "false: verify"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Whether the server's certificate is checked at all. Only for tests."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "How to use each: [Connecting](1)."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "the timeout"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "120 seconds"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "for as long as it takes"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The default."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Zero"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Does not wait."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "One millisecond."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Retries"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "once, at once, the requests that only read"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Fields of the header of every request, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "false: straight over TLS"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Whether messages travel as HTTPS `POST` requests."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "one of `versions` is agreed on"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The TLS 1.2 cipher suites, in OpenSSL's format."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The TLS 1.3 cipher suites, in OpenSSL's format."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The signature algorithms of the handshake, by OpenSSL's names (`\"ecdsa_secp384r1_sha384\"`), of the server and of this client ([signature algorithms](1)). From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](1)). From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "none: the standard"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "none, or the profile's"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Settings as one value"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "What a profile sets."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "nothing"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Keeps"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "One more credential sent with every request from now on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A call"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "0: not said, which a server takes as prohibited"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "false: checked"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Sends enumeration values as the numbers given, without checking that the connection's KMIP version defines them. Everything else is checked as always. For what a server accepts and KMIP does not say, and for testing servers."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The same."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A batch"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "A listener"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "none: required, in one of the three forms"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The passphrase of the PEM private key, if it is encrypted."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "none: required, in one of the two forms"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The authorities whose servers are accepted, a PEM file."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "More such files. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "5 minutes"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "120 seconds, or `timeout` if that is longer; none if that is off"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "null: TLS 1.2"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](1)). From 1.5.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The largest request read."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The most deeply nested request read. At most 128."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "Naming"
+msgstr ""
+
+#: docs/java/settings.md
+msgid "false: lenient"
+msgstr ""
+
+#: docs/java/batches.md
+msgid "The settings of a batch"
+msgstr ""
+
+#: docs/java/batches.md
+msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.get` throws for them. Use it with those whose output another request takes."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Threads, pools and futures"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "You have"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "A request cannot be interrupted"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Several threads: a pool"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "A client whose connection fails is not thrown away: it reconnects by itself when next used."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Without blocking: the asynchronous pool"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "**It is an `AsyncPool` of one connection**, with every method of a pool. Its requests go one after the other, however many you send at once."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "**What you change on it is its own** (a credential, the settings, the trace, the request hook) and ends when it is closed."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "**If its connection is lost**, or a request of it is cancelled half way, the next one opens another, as in a pool. What the server kept of the first is gone."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Changing the asynchronous pool"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "A change holds for the requests that take a connection after it, whoever sends them. A request already on a connection keeps what it had."
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "The asynchronous pool over a transport of your own"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Which thread runs your functions"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "Runs on"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "A trace of an `AsyncPool`"
+msgstr ""
+
+#: docs/java/concurrency.md
+msgid "A request hook of an `AsyncPool`"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "What a handler's function does"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "The server is answered"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "Success."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "throws `new KmipRefusal(reason, message)`"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "*Put* and *Notify*: *Operation Not Supported*. *Query*: the library's own answer."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "The forms of JSON and XML"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "The handshake apart"
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.readExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "Over HTTPS each request chooses its encoding: `encoding()` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "All of it is from 1.5.0 on."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "**Blocking only.** `AsyncPool` does not answer the server's requests."
+msgstr ""
+
+#: docs/java/server-requests.md
+msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS on the loopback interface."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "Its [options](1), its files, its output and its exit codes are those of the command of every other language: all of it is in the library. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "Why it did not end with `DONE`."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "A `ProbeFinding` for each setting."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "A `ProbeObservation` for each thing it saw that no setting changes."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "A `ProbeObject` for each object it made."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "A `ProbeLost` where it cannot know whether an object is there: `names` and `why`."
+msgstr ""
+
+#: docs/java/probe.md
+msgid "`ProbeFinding` has the `setting` by its name in a profile, the `outcome`, `text` (the outcome in words), `evidence` (the numbers of the requests that show it in the report) and `details` (what happened on each transport and version):"
+msgstr ""
+
+#: docs/java/probe.md
+msgid "`ProbeObservation` is [something else it looked at](1): the `subject` by its name in KMIP (`Query Extension Map`), the `transport` and the `version` it was seen in, what was seen in `text`, the requests that show it in `evidence`, and the `verdict`, a `ProbeVerdict`:"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "\"The server is this product\", in any version or in that one."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "A vendor's attribute, sent among the others."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](1))."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "The same, for one request of a batch."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "The vendor's fields of a response, as items."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "Reading and writing an item in JSON or XML with a vendor's names."
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). Its name is a `VendorAttributeName`:"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "The value is one of these; anything else is refused:"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "`Item` with the tag `Tag.ATTRIBUTE_VALUE`"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "that of the item"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "Cosmian KMS: Certificate Attributes"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "A client that is told checks what the product's version has before sending, and reads the product's names in JSON and XML (writing them is [a setting of its own](1)) ([the version of the product](2)):"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "Names at run time"
+msgstr ""
+
+#: docs/java/vendors.md
+msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.sendOperation` (or `AsyncPool.sendOperation`). What comes back is the *Response Payload* as the server sent it:"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "Whether the server refused, or there was no answer to act on"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "What sort of failure it is, and what to do"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "What OpenSSL or the system said"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "Whether a request is valid, and what would be sent, without a server"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "What the library did: connections, pools, profiles, each request in short"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "The failures met first, with what each looks like, are in [troubleshooting](1)."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "Also in the `Event`"
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "A request message is sent."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "A response message arrived."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "The connection is opened again."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "A call ended, once, retries included ([metrics and traces](1)). From 1.2.0 on."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "**Secrets.** Every Byte String and Big Integer is shown as its size, and passwords are hidden. Identifiers, names and the server's messages are shown ([what a trace never shows](1))."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. The logs are off by default, and cost nothing then."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "A line never carries a secret: keys, passwords, plaintext and ciphertext are left out, as in a trace. It does carry host names, names and identifiers of objects: the logs are for developing and diagnosing, and a program in production leaves them off or at `error`."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "A trace is the program's, for one client, as events it can read field by field; the logs are the library's, for every client, as lines for a person. The same in every language: [the library's logs](1)."
+msgstr ""
+
+#: docs/java/diagnostics.md
+msgid "Without a server"
+msgstr ""
+
+#: docs/java/telemetry.md
+msgid "Spring Boot"
+msgstr ""
+
+#: docs/java/telemetry.md
+msgid "An example"
+msgstr ""
+
+#: docs/java/telemetry.md
+msgid "This example keeps the metrics in memory and prints them; a program uses the exporter of its backend instead:"
+msgstr ""
+
+#: docs/java/jwt.md
+msgid "A `JwsKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
+msgstr ""
+
+#: docs/java/jwt.md
+msgid "With another library, or none"
+msgstr ""
+
+#: docs/java/jwt.md
+msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published."
+msgstr ""
+
+#: docs/java/jwt.md
+msgid "A `KmipException`, of these [kinds](1) besides those of any request:"
+msgstr ""
+
+#: docs/java/platform-keys.md
+msgid "Ed25519"
+msgstr ""
+
+#: docs/java/byok.md
+msgid "The KMS refused a step, which the message names. `hint()` says what it lacks"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "Its identifier in each server"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "Its *Object Type*, by its name in KMIP, and its first *Name*"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "Why it was not moved, or differs"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "What the target does not have of it, each with its reason"
+msgstr ""
+
+#: docs/java/transfer.md
+msgid "Both clients are the same one. Nothing was sent"
+msgstr ""
+
+#: docs/java/request-hook.md
+msgid "It returns"
+msgstr ""
+
+#: docs/java/request-hook.md
+msgid "This hook refuses every *Destroy*:"
+msgstr ""
+
+#: docs/java/request-hook.md
+msgid "Where the client is made, in its `ClientOptions`; every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
+msgstr ""
+
+#: docs/java/request-hook.md
+msgid "**It runs in the thread that makes the call**, inside it: every client of a `Pool`, perhaps several at once, so it must be safe for threads."
+msgstr ""
+
+#: docs/java/request-hook.md
+msgid "**The message holds the request's values**, key material included for a *Register*: the bytes it was read from are erased when the hook returns, but the `Item` stays in memory until it is collected."
+msgstr ""
+
+#: docs/java/agility.md
+msgid "Without blocking a thread"
+msgstr ""
+
+#: docs/java/agility.md
+msgid "Setting"
+msgstr ""
+
+#: docs/java/envelope.md
+msgid "An envelope is used by many threads at once, each with its own client: `pool.get()` gives them ([threads and pools](1))."
+msgstr ""
+
+#: docs/java/envelope.md
+msgid "A blind index"
+msgstr ""
+
+#: docs/java/envelope.md
+msgid "From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted columns](2) use it with a database library."
+msgstr ""
+
+#: docs/java/envelope.md
+msgid "Each returns the envelope, and waits for the calls running."
+msgstr ""
+
+#: docs/java/envelope.md
+msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too."
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "Marking a column"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "Adding it to a column with data, or changing its key"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "Fewer calls to the KMS"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "After a rotation of the KMS key"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "What you see"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "The string has half a surrogate pair, which UTF-8 cannot hold."
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "The text column holds something that is not sealed, such as a value in clear."
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "The value was changed, or belongs to another column."
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "A query by the column finds nothing"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "[Sealed values cannot be compared](1): [compare its fingerprint](2)."
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "A query by the fingerprint finds nothing"
+msgstr ""
+
+#: docs/java/field-encryption.md
+msgid "The value is written in another way, the key or the context is another, or the row was written [without its fingerprint](1)."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The smallest application"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "5696, also over HTTPS, which Cosmian KMS has on 9998"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Its port."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "the system's"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The CA certificates (PEM) the server is verified with."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The client certificate and its key (PEM), together."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The passphrase of the key, when it is encrypted. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "the host"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The name the server's certificate is checked against."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "1.2; the newest there is"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "`1.2` or `1.3`: the oldest TLS accepted and the newest offered. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The cipher suites of TLS 1.2 and those of TLS 1.3, separated by colons ([lists of a policy](1)). From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The key exchange groups, the first preferred. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The signature algorithms of the handshake. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "negotiated"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "`2.0`, `2.1` or `3.0`."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "standard KMIP"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The server's [profile](1), product and version: `Cosmian KMS 5.30.0`."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "`ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The path of the requests over HTTPS. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "the library's, 30 seconds"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "the library's, 120 seconds"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The longest that a request and its whole answer may take. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "`per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "A user name and password sent with every request, together."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The most connections at once."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The [suite](1) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Secrets from the KMS"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Health"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "What the server answers"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The *Query*"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "*Permission Denied* or *Operation Not Supported*"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The same, and `query`, which of the two"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Another error"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Nothing in time, or no connection"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Tokens signed by the KMS"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Tests of your application"
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "That setting is missing or wrong: the message names it and says why."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The server cannot be reached, or the TLS settings are wrong, and you asked to know at the start."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "The server does not take the certificate, the user name, the password or the device of the settings."
+msgstr ""
+
+#: bindings/java-spring-boot/README.md
+msgid "From a clone of the repository:"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "What is safe: closing, callbacks, native code, secrets"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Here"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Memory"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Waits for"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "`AsyncClient`, taken from an `AsyncPool`"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Frees the envelope and erases the data keys it kept."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "The calls running with it."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Frees the index and erases its key."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Rules for all of them:"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "When native code fails"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "**In memory.**"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "What happens to a secret there"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "The library's own memory"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Erased (overwritten with zeros) when freed, as [secrets.md](1) lists."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Keep the PEM, the archive and the password they were given for as long as they are reachable."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "The library's logs, at any level ([diagnostics](1))"
+msgstr ""
+
+#: docs/java/safety.md
+msgid "No key, password or data: a message as a trace shows it. Hosts, names and identifiers are shown: keep their file as the program's other logs."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "**Everything**: that is what encoding is."
+msgstr ""
+
+#: docs/java/safety.md
+msgid "**Everything.**"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "Part of the interface, as the numbers are ([decision 0032](1))."
+msgstr ""
+
+#: docs/java/stability.md
+msgid "What a program does about it"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "A value of an enumeration of KMIP, or a vendor's"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "A kind of error"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "An event of the trace"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "A setting"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "Raising the minimum"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "Upgrading from one release to another"
+msgstr ""
+
+#: docs/java/stability.md
+msgid "The changelog says what each release changed or removed, and how to move."
+msgstr ""
+
+#: docs/java/stability.md
+msgid "A program that keeps the binding behind an interface of its own has one place to change ([how](1))."
+msgstr ""
+
+#: docs/csharp.md
+msgid "The identifier is whatever the server chose; `fake-1` is what the test server answers."
+msgstr ""
+
+#: docs/csharp/install.md
+msgid "The native library"
+msgstr ""
+
+#: bindings/csharp/examples/README.md
+msgid "`5696` (Cosmian KMS: `9998`)"
+msgstr ""
+
+#: bindings/csharp/examples/README.md
+msgid "what the server says"
+msgstr ""
+
+#: docs/csharp/connecting.md
+msgid "`SignatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
+msgstr ""
+
+#: docs/csharp/connecting.md
+msgid "Member"
+msgstr ""
+
+#: docs/csharp/requests.md
+msgid "Property"
+msgstr ""
+
+#: docs/csharp/requests.md
+msgid "`client.SendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
+msgstr ""
+
+#: docs/csharp/requests.md
+msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
+msgstr ""
+
+#: docs/csharp/troubleshooting.md
+msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
+msgstr ""
+
+#: docs/csharp/troubleshooting.md
+msgid "Symptom"
+msgstr ""
+
+#: docs/csharp/settings.md
+msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). From 1.4.0 on."
+msgstr ""
+
+#: docs/csharp/settings.md
+msgid "30 s"
+msgstr ""
+
+#: docs/csharp/settings.md
+msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
+msgstr ""
+
+#: docs/csharp/concurrency.md
+msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
+msgstr ""
+
+#: docs/csharp/server-requests.md
+msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
+msgstr ""
+
+#: docs/csharp/envelope.md
+msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
+msgstr ""
+
+#: docs/csharp/envelope.md
+msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
+msgstr ""
+
+#: docs/csharp/envelope.md
+msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
+msgstr ""
+
+#: docs/csharp/aspnetcore.md
+msgid "ASP.NET Core"
+msgstr ""
+
+#: docs/csharp/vendors.md
+msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). A pair of texts is its name wherever one is taken:"
+msgstr ""
+
+#: docs/csharp/vendors.md
+msgid "These convert into the value:"
+msgstr ""
+
+#: docs/csharp/vendors.md
+msgid "The extensions of the answer that are not critical come in `MessageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.MessageExtensions` gives them to one request. `SendRaw` and `SendOperation` send them and give only the payload of the answer. From 1.5.0 on."
+msgstr ""
+
+#: docs/csharp/jwt.md
+msgid "`Sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
+msgstr ""
+
+#: docs/csharp/jwt.md
+msgid "From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
+msgstr ""
+
+#: docs/csharp/platform-keys.md
+msgid "Any"
+msgstr ""
+
+#: docs/csharp/byok.md
+msgid "`kekId` is missing for Azure, or given for another. Nothing was sent"
+msgstr ""
+
+#: docs/csharp/byok.md
+msgid "The KMS refused a step, which the message names. `Hint` says what it lacks"
+msgstr ""
+
+#: docs/csharp/byok.md
+msgid "A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
+msgstr ""
+
+#: docs/csharp/transfer.md
+msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
+msgstr ""
+
+#: docs/cpp.md
+msgid "[Installing and building](1)"
+msgstr ""
+
+#: docs/cpp/install.md
+msgid "Installing and building"
+msgstr ""
+
+#: docs/cpp/install.md
+msgid "Purpose"
+msgstr ""
+
+#: docs/cpp/install.md
+msgid "`ON` when top-level"
+msgstr ""
+
+#: bindings/cpp/README.md
+msgid "Licence"
+msgstr ""
+
+#: bindings/cpp/README.md
+msgid "Licensed under the Apache License, Version 2.0. See [`LICENSE`](1)."
+msgstr ""
+
+#: docs/cpp/connecting.md
+msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ConfigurationError` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
+msgstr ""
+
+#: docs/cpp/connecting.md
+msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
+msgstr ""
+
+#: docs/cpp/requests.md
+msgid "Every structure of KMIP by its fields"
+msgstr ""
+
+#: docs/cpp/requests.md
+msgid "**The key of a `KeyBlock` is one of three**: `key_material`, the bytes of most formats; `key_material_structure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrapped_key_value`, with `key_wrapping_data`."
+msgstr ""
+
+#: docs/cpp/requests.md
+msgid "`client.send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Create"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Register"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Locate"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Get"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Encrypt"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "Decrypt"
+msgstr ""
+
+#: docs/cpp/shortcuts.md
+msgid "*Encrypt*, *Decrypt*"
+msgstr ""
+
+#: docs/cpp/cryptography.md
+msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `KmipKey` says them by itself ([keys of the platform](1))."
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "A *Username and Password* credential sent with every request."
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "one attempt"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1)). `set_request_hook` of a `Client` or an `AsyncPool` changes it later."
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "no profile"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "0: never"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "Standard"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "nothing is kept"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "none: TLS 1.2"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "none: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "Structures are written with their type."
+msgstr ""
+
+#: docs/cpp/settings.md
+msgid "XML only: the root element is in KMIP's namespace."
+msgstr ""
+
+#: docs/cpp/server-requests.md
+msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
+msgstr ""
+
+#: docs/cpp/probe.md
+msgid "The report"
+msgstr ""
+
+#: docs/cpp/byok.md
+msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
+msgstr ""
+
+#: docs/cpp/envelope.md
+msgid "`seal_file` and `open_file` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
+msgstr ""
+
+#: docs/cpp/envelope.md
+msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
+msgstr ""
+
+#: docs/cpp/safety.md
+msgid "What is safe"
+msgstr ""
+
+#: docs/cpp/stability.md
+msgid "Stability"
+msgstr ""
+
+#: docs/python.md
+msgid "**Servers that are not strict**"
+msgstr ""
+
+#: docs/python.md
+msgid "Write a request and read a response: fields, identifiers, attributes, items, constants, `Call`"
+msgstr ""
+
+#: docs/python/install.md
+msgid "In a clone of the repository:"
+msgstr ""
+
+#: docs/python/install.md
+msgid "Works"
+msgstr ""
+
+#: docs/python/install.md
+msgid "The package and the library"
+msgstr ""
+
+#: docs/python/install.md
+msgid "How the library is found"
+msgstr ""
+
+#: docs/python/install.md
+msgid "The path in the environment variable `KMIPKIT_LIBRARY`."
+msgstr ""
+
+#: docs/python/install.md
+msgid "Job"
+msgstr ""
+
+#: docs/python/install.md
+msgid "Linux, macOS, Windows"
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project."
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server.**"
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others."
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1)). From 1.3.0 on."
+msgstr ""
+
+#: bindings/python/examples/README.md
+msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints."
+msgstr ""
+
+#: bindings/python/README.md
+msgid "[The examples](1): one complete program per task."
+msgstr ""
+
+#: bindings/python/README.md
+msgid "Apache-2.0, as the rest of KMIPKit."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Trust the server's certificate"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[The server's certificate](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Present a client certificate"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[Client certificates: mutual TLS](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Restrict TLS versions and suites"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[TLS versions and cipher suites](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Use HTTPS, JSON or XML"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[HTTPS, JSON and XML](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[A server that is not strict: its profile](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Send a user name and password"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Choose the KMIP version"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Know what the server supports"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Bound the waits; survive a lost connection"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "[Timeouts, retries and reconnection](1)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Carry KMIP over something else"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "The client verifies the server's certificate against the authorities it is given, and that the certificate is for the host:"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "neither"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "No verification at all. Only for a test with throwaway certificates."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Options"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "Format"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "`0`: TLS 1.2"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`. KMIP allows nothing older than 1.2."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "A server that is not strict: its profile"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "several (`[Version.V2_1, Version.V2_0]`)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "one (`[Version.V2_1]`)"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "What a server says it supports and what it does are not always the same: the [verification battery](1) tries everything and writes what it found."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "A transport may have more than `exchange` and `close`. From 1.4.0 on."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "`Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "`receive()` and `reply(response)`"
+msgstr ""
+
+#: docs/python/connecting.md
+msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Know what type a field takes and gives"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Fields](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Name an object"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Identifiers](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Give an object its attributes, or read them"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Write or read any structure of KMIP"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Items](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Find a tag, an enumeration value, a mask bit"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Constants](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Requests as objects](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Send a request with more than its fields"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Check and see requests without a server"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "[Without a server](1)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "In a request"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "In a response"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "A date"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Made with"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "ID Placeholder"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Index"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "a Byte String"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "the attribute *Name* (an *Uninterpreted Text String* unless `NameType` says otherwise)"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "any item: a structure (*Cryptographic Parameters*, *Link*, a vendor's attribute) or a value built with `Item`"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and a property that reads it, so that no tag is needed:"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Items"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "To build"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "A structure, with copies of the items given"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Integer, Long Integer, Big Integer"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Enumeration, mask, Boolean"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Text String, Byte String"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Date Time, Date Time Extended, Interval"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "KMIP 3.0's Identifier, Reference, Name Reference"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "An item from TTLV, JSON or XML"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The same, from data the program does not trust"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "To read"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Its tag and type"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "A value"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "What is inside a structure"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "The key of an object"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "It as text for a person"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "It encoded"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Where it goes"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "an attribute of Create Key Pair"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Add Attribute, Modify Attribute"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "inside the objects below"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "*Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on."
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Objects"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "And the numbers of the library itself:"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Members"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Used by"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Names at run time, from the library's tables:"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Requests as objects"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Method of `Client`"
+msgstr ""
+
+#: docs/python/requests.md
+msgid "Other fields of the request header, such as the *Maximum Response Size* ([settings](1))."
+msgstr ""
+
+#: docs/python/shortcuts.md
+msgid "*Create* of a *Symmetric Key*"
+msgstr ""
+
+#: docs/python/shortcuts.md
+msgid "*Register*, the *Object Type* read from the object"
+msgstr ""
+
+#: docs/python/shortcuts.md
+msgid "the six cryptographic starts"
+msgstr ""
+
+#: docs/python/shortcuts.md
+msgid "What a shortcut fills"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Create, find, activate, rotate, revoke and destroy a key"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Read, set, change and delete attributes"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Find objects by what they are"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Read a password when the program starts"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Bring a key you have; take one out, in the clear or wrapped"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Have a key pair certified"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "The usage mask says what the key may do; the server refuses the rest."
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Locate* finds the objects that have the attributes given:"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "Built with"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Symmetric Key*"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Private Key*"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Public Key*"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "`KeyFormatType.X_509` (SubjectPublicKeyInfo)"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Secret Data*"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "*Certificate*"
+msgstr ""
+
+#: docs/python/keys.md
+msgid "DER"
+msgstr ""
+
+#: docs/python/cryptography.md
+msgid "AES in GCM mode, which authenticates as well as encrypts:"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "To know"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Whether the server refused, or something failed before its answer"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[The server's or the library's](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[What a `KmipError` says](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Whether the server may have done it"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[Was anything sent?](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "How to see an answer that could not be read"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[An answer that cannot be read](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[The program's mistakes](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "What to catch"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "[What to catch](1)"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Reached the server?"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Yes, and not done"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Only *Discover Versions*"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "Maybe"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "What a `KmipError` says"
+msgstr ""
+
+#: docs/python/errors.md
+msgid "The `Status`."
+msgstr ""
+
+#: docs/python/errors.md
+msgid "The program's mistakes"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "`Could not find directory of OpenSSL installation` while building the library"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "The library is not found"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "The server wants a client certificate"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "The certificate or key cannot be read"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "A path that is not there:"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "Nothing answers, or the connection is closed"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "Nothing listens at that port:"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "A call that hangs"
+msgstr ""
+
+#: docs/python/troubleshooting.md
+msgid "Still not working"
+msgstr ""
+
+#: docs/python/operations.md
+msgid "Arguments"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Server address and TLS"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Its private key, a PEM file."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Do not verify the server's certificate. For tests only."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "The protocol"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "The response must name the object of the request."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Retry"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "The longest wait. 0: no wait."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Vendor"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Profile"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Batch"
+msgstr ""
+
+#: docs/python/settings.md
+msgid "The same, for the header of the batch. From 1.4.0 on."
+msgstr ""
+
+#: docs/python/settings.md
+msgid "Lets the server perform the requests in any order ([batches](1)). From 1.4.0 on."
+msgstr ""
+
+#: docs/python/batches.md
+msgid "Build, send and read a batch"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "[Several requests in one message](1)"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "Know what a failed request does to the others"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "[Each request has its own outcome](1)"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "Use what one request made in the next"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "Let the server answer later"
+msgstr ""
+
+#: docs/python/batches.md
+msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `InvalidResponse`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
+msgstr ""
+
+#: docs/python/concurrency.md
+msgid "Whether a client can be shared between threads"
+msgstr ""
+
+#: docs/python/concurrency.md
+msgid "Changing the settings of a client"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Accept the connections a server opens"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[Running a listener](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[What a handler does](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[What the listener accepts](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Answer on the client's own connection"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Change the answer to *Query*"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[Customising the Query answer](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Answer messages carried some other way"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[Carrying the messages yourself](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Know what is not done"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "[Limits](1)"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "What a handler does"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "To accept"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "To refuse"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "return"
+msgstr ""
+
+#: docs/python/server-requests.md
+msgid "Over HTTPS each request chooses its encoding: `encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
+msgstr ""
+
+#: docs/python/vendors.md
+msgid "Sending and reading"
+msgstr ""
+
+#: docs/python/vendors.md
+msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
+msgstr ""
+
+#: docs/python/diagnostics.md
+msgid "Also in the event"
+msgstr ""
+
+#: docs/python/diagnostics.md
+msgid "`message`: the message as text"
+msgstr ""
+
+#: docs/python/diagnostics.md
+msgid "**Without touching the program**, `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only):"
+msgstr ""
+
+#: docs/python/diagnostics.md
+msgid "The versions in use"
+msgstr ""
+
+#: docs/python/platform-keys.md
+msgid "RSA, 2048 bits or more"
+msgstr ""
+
+#: docs/python/byok.md
+msgid "`byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
+msgstr ""
+
+#: docs/python/byok.md
+msgid "The KMS refused a step, which the message names. `hint` says what it lacks"
+msgstr ""
+
+#: docs/python/transfer.md
+msgid "Another `KmipError`"
+msgstr ""
+
+#: docs/python/request-hook.md
+msgid "Where the client is made, in its `Options`; every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
+msgstr ""
+
+#: docs/python/field-encryption.md
+msgid "Let the envelope reuse a data key and keep the opened ones ([what each setting costs](1)):"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "Native code"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "Values"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "Refused"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "Bytes"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "a number"
+msgstr ""
+
+#: docs/python/safety.md
+msgid "What is erased"
+msgstr ""
+
+#: docs/python/stability.md
+msgid "The names of the operations and fields"
+msgstr ""
+
+#: docs/python/stability.md
+msgid "What KMIP says. What a particular server needs is a setting, off by default ([decision 0013](1))."
+msgstr ""
+
+#: docs/python/stability.md
+msgid "The public interface"
+msgstr ""
+
+#: docs/python/stability.md
+msgid "The text of an error"
+msgstr ""
+
+#: docs/python/stability.md
+msgid "A kind of event of the trace"
+msgstr ""
+
+#: docs/go/install.md
+msgid "no"
+msgstr ""
+
+#: docs/go/install.md
+msgid "On Windows"
+msgstr ""
+
+#: docs/go/connecting.md
+msgid "Detecting the profile of a server"
+msgstr ""
+
+#: docs/go/connecting.md
+msgid "The *Server Version*, when it is `major.minor.patch`."
+msgstr ""
+
+#: docs/go/connecting.md
+msgid "Loading a profile at run time"
+msgstr ""
+
+#: docs/go/connecting.md
+msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded without building the library again:"
+msgstr ""
+
+#: docs/go/troubleshooting.md
+msgid "It says"
+msgstr ""
+
+#: docs/go/troubleshooting.md
+msgid "What it means"
+msgstr ""
+
+#: docs/go/settings.md
+msgid "Step"
+msgstr ""
+
+#: docs/go/settings.md
+msgid "The wait before the first repetition."
+msgstr ""
+
+#: docs/go/settings.md
+msgid "The longest wait, however much it has grown."
+msgstr ""
+
+#: docs/go/settings.md
+msgid "\"\": Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
+msgstr ""
+
+#: docs/go/concurrency.md
+msgid "The asynchronous pool"
+msgstr ""
+
+#: docs/go/platform-keys.md
+msgid "Time"
+msgstr ""
+
+#: docs/node.md
+msgid "What does not work, and what to use then"
+msgstr ""
+
+#: docs/node/install.md
+msgid "Import"
+msgstr ""
+
+#: bindings/node/examples/README.md
+msgid "Required"
+msgstr ""
+
+#: bindings/node/README.md
+msgid "Windows 10 or newer"
+msgstr ""
+
+#: docs/node/settings.md
+msgid "Read by"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "The oldest TLS accepted"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "16 MiB, 64"
+msgstr ""
+
+#: docs/node/probe.md
+msgid "Off"
+msgstr ""
+
+#: docs/node/diagnostics.md
+msgid "Level"
+msgstr ""
+
+#: docs/node/telemetry.md
+msgid "Metrics and traces"
+msgstr ""
+
+#: docs/node/envelope.md
+msgid "1 GiB"
+msgstr ""
+
+#: docs/node/field-encryption.md
+msgid "Rotating the KMS key"
+msgstr ""
+
+#: docs/configuration.md
+msgid "verify"
+msgstr ""
+
+#: docs/configuration.md
+msgid "Per call"
+msgstr ""
+
+#: docs/configuration.md
+msgid "none: no signature asked for"
+msgstr ""
+
+#: docs/post-quantum.md
+msgid "KMIP 3.0"
+msgstr ""
+
+#: docs/jwt.md
+msgid "What the program does"
+msgstr ""
+
+#: docs/byok.md
+msgid "Cosmian KMS 5.30.0"
+msgstr ""
+
+#: docs/byok.md
+msgid "Utimaco ESKM 8.54.9"
+msgstr ""
+
+#: docs/transfer.md
+msgid "State"
+msgstr ""
+
+#: docs/certificates.md
+msgid "The command line"
+msgstr ""
+
+#: docs/certificates.md
+msgid "Nothing"
+msgstr ""
+
+#: docs/certificates.md
+msgid "What it does not do"
+msgstr ""
+
+#: docs/envelope.md
+msgid "From the terminal"
+msgstr ""
+
+#: docs/envelope/format.md
+msgid "Suite"
+msgstr ""
+
+#: docs/blind-index.md
+msgid "The format"
+msgstr ""
+
+#: docs/agility.md
+msgid "Answer"
+msgstr ""
+
+#: docs/agility.md
+msgid "In each language"
+msgstr ""
+
+#: docs/agility.md
+msgid "Page"
+msgstr ""
+
+#: docs/agility/policy-format.md
+msgid "Rules"
+msgstr ""
+
+#: docs/agility/samples.md
+msgid "The signature"
+msgstr ""
+
+#: docs/agility/packs/pci-dss.md
+msgid "The rules"
+msgstr ""
+
+#: docs/agility/packs/ens.md
+msgid "Measure"
+msgstr ""
+
+#: docs/agility/packs/ens.md
+msgid "mp.info.3, electronic signature"
+msgstr ""
+
+#: docs/agility/central-server.md
+msgid "Running it"
+msgstr ""
+
+#: docs/agility/central-server.md
+msgid "Command"
+msgstr ""
+
+#: docs/agility/central-server.md
+msgid "Exit code"
+msgstr ""
+
+#: docs/agility/central-server.md
+msgid "Programs"
+msgstr ""
+
+#: docs/agility/central-server.md
+msgid "Security"
+msgstr ""
+
+#: docs/agility/clients-format.md
+msgid "In Rust"
+msgstr ""
+
+#: crates/kmipkit-agility/README.md
+msgid "Licensed under Apache-2.0."
+msgstr ""
+
+#: docs/cli.md
+msgid "The connection"
+msgstr ""
+
+#: docs/cli.md
+msgid "JSON"
+msgstr ""
+
+#: docs/terraform.md
+msgid "Destroying"
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "The keys"
+msgstr ""
+
+#: docs/aws-external-key-store.md
+msgid "Load"
+msgstr ""
+
+#: docs/aws-external-key-store.md
+msgid "Run it"
+msgstr ""
+
+#: docs/shortcuts.md
+msgid "A tag"
+msgstr ""
+
+#: docs/profiles.md
+msgid "Point"
+msgstr ""
+
+#: docs/probe.md
+msgid "[Running it](1)"
+msgstr ""
+
+#: docs/probe.md
+msgid "[As a library](1)"
+msgstr ""
+
+#: docs/probe.md
+msgid "As a library"
+msgstr ""
+
+#: docs/client-profiles.md
+msgid "Cipher suites of TLS 1.3"
+msgstr ""
+
+#: docs/client-profiles.md
+msgid "Key exchange groups"
+msgstr ""
+
+#: docs/client-profiles.md
+msgid "What the library does"
+msgstr ""
+
+#: verifications/README.md
+msgid "Run"
+msgstr ""
+
+#: docs/evaluating/security.md
+msgid "Secrets in memory"
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Calls C with"
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Direct C ABI (`extern \"C\"` inside `.cpp` units)"
+msgstr ""
