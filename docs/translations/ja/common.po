@@ -3,3367 +3,3367 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/website/SUMMARY.md
 msgid "This page is a translation: the one that counts is [the page in English](1)."
-msgstr ""
+msgstr "このページは翻訳です。正式な内容は[英語のページ](1)です。"
 
 #: docs/website/SUMMARY.md
 msgid "What is not translated yet is in English."
-msgstr ""
+msgstr "まだ翻訳されていない部分は英語です。"
 
 #: docs/website/SUMMARY.md
 msgid "Language of the documentation"
-msgstr ""
+msgstr "ドキュメントの言語"
 
 #: docs/website/SUMMARY.md
 msgid "A client library for KMIP, in Rust, C, Java, C#, C++, Python, Go and Node.js."
-msgstr ""
+msgstr "KMIP のクライアントライブラリ。Rust、C、Java、C#、C++、Python、Go、Node.js に対応。"
 
 #: docs/website/SUMMARY.md
 msgid "Toggle Table of Contents"
-msgstr ""
+msgstr "目次の表示を切り替える"
 
 #: docs/website/SUMMARY.md
 msgid "Table of contents"
-msgstr ""
+msgstr "目次"
 
 #: docs/website/SUMMARY.md
 msgid "Change theme"
-msgstr ""
+msgstr "テーマを変更する"
 
 #: docs/website/SUMMARY.md
 msgid "Search (`/`)"
-msgstr ""
+msgstr "検索（`/`）"
 
 #: docs/website/SUMMARY.md
 msgid "Search this book ..."
-msgstr ""
+msgstr "このドキュメントを検索..."
 
 #: docs/website/SUMMARY.md
 msgid "Toggle Searchbar"
-msgstr ""
+msgstr "検索バーの表示を切り替える"
 
 #: docs/website/SUMMARY.md
 msgid "Suggest an edit"
-msgstr ""
+msgstr "編集を提案する"
 
 #: docs/website/SUMMARY.md
 msgid "Git repository"
-msgstr ""
+msgstr "Git リポジトリ"
 
 #: docs/website/SUMMARY.md
 msgid "Previous chapter"
-msgstr ""
+msgstr "前の章"
 
 #: docs/website/SUMMARY.md
 msgid "Next chapter"
-msgstr ""
+msgstr "次の章"
 
 #: docs/website/SUMMARY.md
 msgid "Warning"
-msgstr ""
+msgstr "警告"
 
 #: docs/website/SUMMARY.md
 msgid "Caution"
-msgstr ""
+msgstr "注意"
 
 #: docs/website/SUMMARY.md
 msgid "Important"
-msgstr ""
+msgstr "重要"
 
 #: docs/website/SUMMARY.md
 msgid "Note"
-msgstr ""
+msgstr "補足"
 
 #: docs/website/SUMMARY.md
 msgid "Tip"
-msgstr ""
+msgstr "ヒント"
 
 #: docs/website/SUMMARY.md
 msgid "Summary"
-msgstr ""
+msgstr "概要"
 
 #: docs/website/SUMMARY.md
 msgid "[KMIPKit](1) [Where to start](2)"
-msgstr ""
+msgstr "[KMIPKit](1) [どこから始めるか](2)"
 
 #: docs/website/SUMMARY.md
 msgid "Introduction"
-msgstr ""
+msgstr "はじめに"
 
 #: docs/website/SUMMARY.md
 msgid "[What KMIP is](1)"
-msgstr ""
+msgstr "[KMIP とは](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Glossary](1)"
-msgstr ""
+msgstr "[用語集](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Platforms and requirements](1)"
-msgstr ""
+msgstr "[プラットフォームと要件](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What each language has](1)"
-msgstr ""
+msgstr "[言語ごとの対応状況](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Programming with it"
-msgstr ""
+msgstr "KMIPKit を使ったプログラミング"
 
 #: docs/website/SUMMARY.md
 msgid "[Rust](1)"
-msgstr ""
+msgstr "[Rust](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Introduction](1)"
-msgstr ""
+msgstr "[はじめに](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Installation](1)"
-msgstr ""
+msgstr "[インストール](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Examples](1)"
-msgstr ""
+msgstr "[サンプルコード](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The package's README](1)"
-msgstr ""
+msgstr "[パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Basic](1)"
-msgstr ""
+msgstr "[基本](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Connecting](1)"
-msgstr ""
+msgstr "[接続](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Requests, responses and attributes](1)"
-msgstr ""
+msgstr "[リクエスト、レスポンス、属性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Shortcuts](1)"
-msgstr ""
+msgstr "[ショートカット](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Keys, certificates and attributes](1)"
-msgstr ""
+msgstr "[鍵、証明書、属性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cryptography on the server](1)"
-msgstr ""
+msgstr "[サーバー上の暗号処理](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Errors](1)"
-msgstr ""
+msgstr "[エラー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Troubleshooting](1)"
-msgstr ""
+msgstr "[トラブルシューティング](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Operations](1)"
-msgstr ""
+msgstr "[操作](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Making and storing objects](1)"
-msgstr ""
+msgstr "[オブジェクトの作成と保存](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create](1)"
-msgstr ""
+msgstr "[Create](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create Key Pair](1)"
-msgstr ""
+msgstr "[Create Key Pair](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Register](1)"
-msgstr ""
+msgstr "[Register](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Import](1)"
-msgstr ""
+msgstr "[Import](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Derive Key](1)"
-msgstr ""
+msgstr "[Derive Key](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create Split Key](1)"
-msgstr ""
+msgstr "[Create Split Key](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Join Split Key](1)"
-msgstr ""
+msgstr "[Join Split Key](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Reading and finding objects](1)"
-msgstr ""
+msgstr "[オブジェクトの読み取りと検索](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Get](1)"
-msgstr ""
+msgstr "[Get](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Export](1)"
-msgstr ""
+msgstr "[Export](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Locate](1)"
-msgstr ""
+msgstr "[Locate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Check](1)"
-msgstr ""
+msgstr "[Check](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Life of an object](1)"
-msgstr ""
+msgstr "[オブジェクトのライフサイクル](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Activate](1)"
-msgstr ""
+msgstr "[Activate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Revoke](1)"
-msgstr ""
+msgstr "[Revoke](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Deactivate](1)"
-msgstr ""
+msgstr "[Deactivate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Destroy](1)"
-msgstr ""
+msgstr "[Destroy](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Obliterate](1)"
-msgstr ""
+msgstr "[Obliterate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Archive](1)"
-msgstr ""
+msgstr "[Archive](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Recover](1)"
-msgstr ""
+msgstr "[Recover](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Re-key](1)"
-msgstr ""
+msgstr "[Re-key](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Re-key Key Pair](1)"
-msgstr ""
+msgstr "[Re-key Key Pair](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Obtain Lease](1)"
-msgstr ""
+msgstr "[Obtain Lease](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Get Usage Allocation](1)"
-msgstr ""
+msgstr "[Get Usage Allocation](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Attributes](1)"
-msgstr ""
+msgstr "[属性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Get Attributes](1)"
-msgstr ""
+msgstr "[Get Attributes](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Get Attribute List](1)"
-msgstr ""
+msgstr "[Get Attribute List](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Add Attribute](1)"
-msgstr ""
+msgstr "[Add Attribute](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Set Attribute](1)"
-msgstr ""
+msgstr "[Set Attribute](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Modify Attribute](1)"
-msgstr ""
+msgstr "[Modify Attribute](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Delete Attribute](1)"
-msgstr ""
+msgstr "[Delete Attribute](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Adjust Attribute](1)"
-msgstr ""
+msgstr "[Adjust Attribute](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypt](1)"
-msgstr ""
+msgstr "[Encrypt](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Decrypt](1)"
-msgstr ""
+msgstr "[Decrypt](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Sign](1)"
-msgstr ""
+msgstr "[Sign](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Signature Verify](1)"
-msgstr ""
+msgstr "[Signature Verify](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[MAC](1)"
-msgstr ""
+msgstr "[MAC](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[MAC Verify](1)"
-msgstr ""
+msgstr "[MAC Verify](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Hash](1)"
-msgstr ""
+msgstr "[Hash](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encapsulate](1)"
-msgstr ""
+msgstr "[Encapsulate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Decapsulate](1)"
-msgstr ""
+msgstr "[Decapsulate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[RNG Retrieve](1)"
-msgstr ""
+msgstr "[RNG Retrieve](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[RNG Seed](1)"
-msgstr ""
+msgstr "[RNG Seed](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Certificates](1)"
-msgstr ""
+msgstr "[証明書](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Certify](1)"
-msgstr ""
+msgstr "[Certify](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Re-certify](1)"
-msgstr ""
+msgstr "[Re-certify](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Validate](1)"
-msgstr ""
+msgstr "[Validate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Re-Provision](1)"
-msgstr ""
+msgstr "[Re-Provision](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The server and the session](1)"
-msgstr ""
+msgstr "[サーバーとセッション](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Discover Versions](1)"
-msgstr ""
+msgstr "[Discover Versions](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Query](1)"
-msgstr ""
+msgstr "[Query](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Ping](1)"
-msgstr ""
+msgstr "[Ping](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Log](1)"
-msgstr ""
+msgstr "[Log](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Login](1)"
-msgstr ""
+msgstr "[Login](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Delegated Login](1)"
-msgstr ""
+msgstr "[Delegated Login](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Logout](1)"
-msgstr ""
+msgstr "[Logout](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Set Endpoint Role](1)"
-msgstr ""
+msgstr "[Set Endpoint Role](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Get Constraints](1)"
-msgstr ""
+msgstr "[Get Constraints](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Set Constraints](1)"
-msgstr ""
+msgstr "[Set Constraints](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Set Defaults](1)"
-msgstr ""
+msgstr "[Set Defaults](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[PKCS#11](1)"
-msgstr ""
+msgstr "[PKCS#11](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Interop](1)"
-msgstr ""
+msgstr "[Interop](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Requests answered later](1)"
-msgstr ""
+msgstr "[後から応答されるリクエスト](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Poll](1)"
-msgstr ""
+msgstr "[Poll](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cancel](1)"
-msgstr ""
+msgstr "[Cancel](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Process](1)"
-msgstr ""
+msgstr "[Process](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Query Asynchronous Requests](1)"
-msgstr ""
+msgstr "[Query Asynchronous Requests](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Users, groups and credentials](1)"
-msgstr ""
+msgstr "[ユーザー、グループ、認証情報](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create User](1)"
-msgstr ""
+msgstr "[Create User](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create Group](1)"
-msgstr ""
+msgstr "[Create Group](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Create Credential](1)"
-msgstr ""
+msgstr "[Create Credential](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Sent by the server](1)"
-msgstr ""
+msgstr "[サーバーから送られるもの](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Put](1)"
-msgstr ""
+msgstr "[Put](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Notify](1)"
-msgstr ""
+msgstr "[Notify](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Advanced](1)"
-msgstr ""
+msgstr "[応用](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Every setting](1)"
-msgstr ""
+msgstr "[すべての設定](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Batches and asynchronous operations](1)"
-msgstr ""
+msgstr "[バッチと非同期操作](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Threads, pools and asynchronous code](1)"
-msgstr ""
+msgstr "[スレッド、プール、非同期コード](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Answering the server](1)"
-msgstr ""
+msgstr "[サーバーへの応答](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The probe](1)"
-msgstr ""
+msgstr "[プローブ](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Vendor extensions](1)"
-msgstr ""
+msgstr "[ベンダー拡張](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Diagnostics](1)"
-msgstr ""
+msgstr "[診断](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Metrics and traces](1)"
-msgstr ""
+msgstr "[メトリクスとトレース](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Post-quantum keys](1)"
-msgstr ""
+msgstr "[耐量子暗号の鍵](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Signing JSON Web Tokens](1)"
-msgstr ""
+msgstr "[JSON Web Token の署名](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key of the KMS as a private key](1)"
-msgstr ""
+msgstr "[KMS の鍵を秘密鍵として使う](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Taking a key to a cloud](1)"
-msgstr ""
+msgstr "[鍵をクラウドへ持ち込む](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Moving keys to another server](1)"
-msgstr ""
+msgstr "[鍵を別のサーバーへ移す](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Checking requests before they leave](1)"
-msgstr ""
+msgstr "[送信前のリクエストの検査](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Crypto-agility: policies](1)"
-msgstr ""
+msgstr "[クリプトアジリティ: ポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Envelope encryption](1)"
-msgstr ""
+msgstr "[エンベロープ暗号化](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Guarantees and internals](1)"
-msgstr ""
+msgstr "[保証と内部構造](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What is safe](1)"
-msgstr ""
+msgstr "[何が安全か](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Stability](1)"
-msgstr ""
+msgstr "[安定性](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How it is made and tested](1)"
-msgstr ""
+msgstr "[仕組みとテスト（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[C](1)"
-msgstr ""
+msgstr "[C](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Building, installing and linking](1)"
-msgstr ""
+msgstr "[ビルド、インストール、リンク](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How KMIP looks in C](1)"
-msgstr ""
+msgstr "[C での KMIP の表し方](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Memory: who frees what](1)"
-msgstr ""
+msgstr "[メモリ: 誰が何を解放するか](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Every option and its default](1)"
-msgstr ""
+msgstr "[すべてのオプションとデフォルト](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Pools](1)"
-msgstr ""
+msgstr "[プール](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[For binding authors](1)"
-msgstr ""
+msgstr "[バインディングの作者向け](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Java](1)"
-msgstr ""
+msgstr "[Java](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns: JPA](1)"
-msgstr ""
+msgstr "[暗号化列: JPA](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Spring Boot](1)"
-msgstr ""
+msgstr "[Spring Boot](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The starter's README](1)"
-msgstr ""
+msgstr "[スターターの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[C#](1)"
-msgstr ""
+msgstr "[C#](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Threads, pools and tasks](1)"
-msgstr ""
+msgstr "[スレッド、プール、タスク](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns: Entity Framework Core](1)"
-msgstr ""
+msgstr "[暗号化列: Entity Framework Core](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[ASP.NET Core](1)"
-msgstr ""
+msgstr "[ASP.NET Core](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[C++](1)"
-msgstr ""
+msgstr "[C++](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Threads, pools and futures](1)"
-msgstr ""
+msgstr "[スレッド、プール、future](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Python](1)"
-msgstr ""
+msgstr "[Python](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns: SQLAlchemy](1)"
-msgstr ""
+msgstr "[暗号化列: SQLAlchemy](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Go](1)"
-msgstr ""
+msgstr "[Go](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns: database/sql](1)"
-msgstr ""
+msgstr "[暗号化列: database/sql](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Node.js](1)"
-msgstr ""
+msgstr "[Node.js](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Pools and the event loop](1)"
-msgstr ""
+msgstr "[プールとイベントループ](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted fields](1)"
-msgstr ""
+msgstr "[暗号化フィールド](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key of the KMS that signs](1)"
-msgstr ""
+msgstr "[KMS の鍵で署名する](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Advanced, in every language"
-msgstr ""
+msgstr "応用（全言語共通）"
 
 #: docs/website/SUMMARY.md
 msgid "[Configuration](1)"
-msgstr ""
+msgstr "[設定](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Connections, retries and pools](1)"
-msgstr ""
+msgstr "[接続、再試行、プール](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key of the KMS as a private key of the platform](1)"
-msgstr ""
+msgstr "[KMS の鍵をプラットフォームの秘密鍵として使う](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Taking a key to AWS, Azure or Google](1)"
-msgstr ""
+msgstr "[鍵を AWS、Azure、Google へ持ち込む](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Moving the keys of a server to another](1)"
-msgstr ""
+msgstr "[サーバーの鍵を別のサーバーへ移す](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Certificates: which end soon, and their renewal](1)"
-msgstr ""
+msgstr "[証明書: 期限が近いものの確認と更新](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The format of sealed data](1)"
-msgstr ""
+msgstr "[シールしたデータの形式](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Encrypted columns of a database](1)"
-msgstr ""
+msgstr "[データベースの暗号化列](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Searching an encrypted column](1)"
-msgstr ""
+msgstr "[暗号化列の検索](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Crypto-agility: policies outside the program](1)"
-msgstr ""
+msgstr "[クリプトアジリティ: プログラムの外に置くポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The format of a policy](1)"
-msgstr ""
+msgstr "[ポリシーの形式](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Sample policies](1)"
-msgstr ""
+msgstr "[サンプルポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Policies for standards](1)"
-msgstr ""
+msgstr "[規格ごとのポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[PCI DSS](1)"
-msgstr ""
+msgstr "[PCI DSS](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[NIST SP 800-57](1)"
-msgstr ""
+msgstr "[NIST SP 800-57](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[CNSA 2.0](1)"
-msgstr ""
+msgstr "[CNSA 2.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[ENS (Spain)](1)"
-msgstr ""
+msgstr "[ENS（スペイン）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The central server of policies](1)"
-msgstr ""
+msgstr "[ポリシーの中央サーバー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Who is given which policy: clients.yaml](1)"
-msgstr ""
+msgstr "[どのクライアントにどのポリシーを渡すか: clients.yaml](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The crate's README](1)"
-msgstr ""
+msgstr "[クレートの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The C library's README](1)"
-msgstr ""
+msgstr "[C ライブラリの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The Java package's README](1)"
-msgstr ""
+msgstr "[Java パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The C# package's README](1)"
-msgstr ""
+msgstr "[C# パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The C++ package's README](1)"
-msgstr ""
+msgstr "[C++ パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The Python package's README](1)"
-msgstr ""
+msgstr "[Python パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The Go module's README](1)"
-msgstr ""
+msgstr "[Go モジュールの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The Node.js package's README](1)"
-msgstr ""
+msgstr "[Node.js パッケージの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Secrets in a program's configuration](1)"
-msgstr ""
+msgstr "[プログラムの設定に含まれるシークレット](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The command line: kmipkit](1)"
-msgstr ""
+msgstr "[コマンドライン: kmipkit](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Its README](1)"
-msgstr ""
+msgstr "[kmipkit の README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Terraform](1)"
-msgstr ""
+msgstr "[Terraform](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The provider's README](1)"
-msgstr ""
+msgstr "[プロバイダーの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Its settings](1)"
-msgstr ""
+msgstr "[プロバイダーの設定](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[kmip_symmetric_key](1)"
-msgstr ""
+msgstr "[kmip_symmetric_key](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[kmip_key_pair](1)"
-msgstr ""
+msgstr "[kmip_key_pair](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[kmip_secret_data](1)"
-msgstr ""
+msgstr "[kmip_secret_data](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[kmip_object](1)"
-msgstr ""
+msgstr "[kmip_object](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Kubernetes](1)"
-msgstr ""
+msgstr "[Kubernetes](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[An external key store of AWS KMS](1)"
-msgstr ""
+msgstr "[AWS KMS の外部キーストア](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Editors](1)"
-msgstr ""
+msgstr "[エディター](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[VS Code: the extension's README](1)"
-msgstr ""
+msgstr "[VS Code: 拡張機能の README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[JetBrains IDEs: the plugin's README](1)"
-msgstr ""
+msgstr "[JetBrains IDE: プラグインの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The shortcuts, language by language](1)"
-msgstr ""
+msgstr "[ショートカットの言語別一覧](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Server profiles and settings](1)"
-msgstr ""
+msgstr "[サーバープロファイルと設定](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The format of a server profile](1)"
-msgstr ""
+msgstr "[サーバープロファイルの形式](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The profile probe](1)"
-msgstr ""
+msgstr "[プロファイルのプローブ](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The probe's README](1)"
-msgstr ""
+msgstr "[プローブの README](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A server KMIPKit does not know yet](1)"
-msgstr ""
+msgstr "[KMIPKit がまだ知らないサーバー（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Servers that are not strict](1)"
-msgstr ""
+msgstr "[標準に厳密でないサーバー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The OASIS case player](1)"
-msgstr ""
+msgstr "[OASIS テストケースプレーヤー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The KMIP client profiles](1)"
-msgstr ""
+msgstr "[KMIP クライアントプロファイル](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Verifying a server](1)"
-msgstr ""
+msgstr "[サーバーの検証](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Trying your KMS with KMIPKit](1)"
-msgstr ""
+msgstr "[自分の KMS を KMIPKit で試す](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cases of your own, without code](1)"
-msgstr ""
+msgstr "[コードを書かずに作る独自のケース](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cosmian KMS in a container](1)"
-msgstr ""
+msgstr "[コンテナで動かす Cosmian KMS](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The PQCToday KMIP server](1)"
-msgstr ""
+msgstr "[PQCToday KMIP サーバー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A key pair of ML-DSA-65 and one of ML-KEM-768](1)"
-msgstr ""
+msgstr "[ML-DSA-65 の鍵ペアと ML-KEM-768 の鍵ペア](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Tested KMS servers"
-msgstr ""
+msgstr "テスト済みの KMS サーバー"
 
 #: docs/website/SUMMARY.md
 msgid "[The servers, at a glance](1)"
-msgstr ""
+msgstr "[サーバーの一覧（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
-msgstr ""
+msgstr "[Cosmian KMS 5.31.0（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Utimaco ESKM 8.54.9](1)"
-msgstr ""
+msgstr "[Utimaco ESKM 8.54.9（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[PQCToday KMIP server 0.17.0](1)"
-msgstr ""
+msgstr "[PQCToday KMIP サーバー 0.17.0（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "Others"
-msgstr ""
+msgstr "その他"
 
 #: docs/website/SUMMARY.md
 msgid "[Evaluating KMIPKit](1)"
-msgstr ""
+msgstr "[KMIPKit の評価](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Adoption: scope, fit, leaving](1)"
-msgstr ""
+msgstr "[導入: 範囲、適性、やめるとき](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Licensing](1)"
-msgstr ""
+msgstr "[ライセンス](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Governance and maintenance](1)"
-msgstr ""
+msgstr "[ガバナンスと保守](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Performance](1)"
-msgstr ""
+msgstr "[性能](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[AWS: without a network](1)"
-msgstr ""
+msgstr "[AWS: ネットワークなし](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[AWS: the instant server, same machine](1)"
-msgstr ""
+msgstr "[AWS: 即時応答サーバー、同じマシン](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[AWS: the instant server, over the network](1)"
-msgstr ""
+msgstr "[AWS: 即時応答サーバー、ネットワーク経由](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[AWS: Cosmian KMS 5.30.0](1)"
-msgstr ""
+msgstr "[AWS: Cosmian KMS 5.30.0](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Laptop: without a network](1)"
-msgstr ""
+msgstr "[ノート PC: ネットワークなし](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Laptop: the instant server](1)"
-msgstr ""
+msgstr "[ノート PC: 即時応答サーバー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Security](1)"
-msgstr ""
+msgstr "[セキュリティ](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Secrets in memory](1)"
-msgstr ""
+msgstr "[メモリ内のシークレット](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[FIPS 140](1)"
-msgstr ""
+msgstr "[FIPS 140](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[TLS settings for lists of algorithms](1)"
-msgstr ""
+msgstr "[アルゴリズムのリストに合わせた TLS 設定](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The stack of the caller's thread](1)"
-msgstr ""
+msgstr "[呼び出し元スレッドのスタック](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Supply chain](1)"
-msgstr ""
+msgstr "[サプライチェーン](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Preparing an audit](1)"
-msgstr ""
+msgstr "[監査の準備](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Security policy](1)"
-msgstr ""
+msgstr "[セキュリティポリシー](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[How it is made](1)"
-msgstr ""
+msgstr "[仕組み](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Architecture](1)"
-msgstr ""
+msgstr "[アーキテクチャ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[KMIP versions](1)"
-msgstr ""
+msgstr "[KMIP のバージョン](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Code generation](1)"
-msgstr ""
+msgstr "[コード生成（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The scenarios of the probe's tests](1)"
-msgstr ""
+msgstr "[プローブのテストのシナリオ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Versions and releases](1)"
-msgstr ""
+msgstr "[バージョンとリリース（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.4.0 to 1.5.0](1)"
-msgstr ""
+msgstr "[1.4.0 から 1.5.0 へのアップグレード](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
-msgstr ""
+msgstr "[変更履歴: Rust（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: C](1)"
-msgstr ""
+msgstr "[変更履歴: C（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Java](1)"
-msgstr ""
+msgstr "[変更履歴: Java（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: C#](1)"
-msgstr ""
+msgstr "[変更履歴: C#（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: C++](1)"
-msgstr ""
+msgstr "[変更履歴: C++（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Python](1)"
-msgstr ""
+msgstr "[変更履歴: Python（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Go](1)"
-msgstr ""
+msgstr "[変更履歴: Go（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Node.js](1)"
-msgstr ""
+msgstr "[変更履歴: Node.js（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: the probe](1)"
-msgstr ""
+msgstr "[変更履歴: プローブ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: the command line](1)"
-msgstr ""
+msgstr "[変更履歴: コマンドライン（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Spring Boot](1)"
-msgstr ""
+msgstr "[変更履歴: Spring Boot（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: ASP.NET Core](1)"
-msgstr ""
+msgstr "[変更履歴: ASP.NET Core（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Terraform](1)"
-msgstr ""
+msgstr "[変更履歴: Terraform（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Kubernetes](1)"
-msgstr ""
+msgstr "[変更履歴: Kubernetes（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: PKCS#11](1)"
-msgstr ""
+msgstr "[変更履歴: PKCS#11（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: VS Code](1)"
-msgstr ""
+msgstr "[変更履歴: VS Code（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: JetBrains IDEs](1)"
-msgstr ""
+msgstr "[変更履歴: JetBrains IDE（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility](1)"
-msgstr ""
+msgstr "[変更履歴: クリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in C](1)"
-msgstr ""
+msgstr "[変更履歴: C のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in Java](1)"
-msgstr ""
+msgstr "[変更履歴: Java のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in C#](1)"
-msgstr ""
+msgstr "[変更履歴: C# のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in C++](1)"
-msgstr ""
+msgstr "[変更履歴: C++ のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in Python](1)"
-msgstr ""
+msgstr "[変更履歴: Python のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in Go](1)"
-msgstr ""
+msgstr "[変更履歴: Go のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: crypto-agility in Node.js](1)"
-msgstr ""
+msgstr "[変更履歴: Node.js のクリプトアジリティ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Contributing](1)"
-msgstr ""
+msgstr "[コントリビューション（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Code of conduct](1)"
-msgstr ""
+msgstr "[行動規範（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Branches, pull requests and releases](1)"
-msgstr ""
+msgstr "[ブランチ、プルリクエスト、リリース（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Adding an operation](1)"
-msgstr ""
+msgstr "[操作の追加（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Testing](1)"
-msgstr ""
+msgstr "[テスト（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The website](1)"
-msgstr ""
+msgstr "[ウェブサイト（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Translating the documentation](1)"
-msgstr ""
+msgstr "[ドキュメントの翻訳（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Language bindings](1)"
-msgstr ""
+msgstr "[言語バインディング](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Fuzzers](1)"
-msgstr ""
+msgstr "[ファザー（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Specification tables](1)"
-msgstr ""
+msgstr "[仕様の表（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[OASIS test vectors](1)"
-msgstr ""
+msgstr "[OASIS テストベクトル（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Server profiles (data)](1)"
-msgstr ""
+msgstr "[サーバープロファイルのデータ（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Vendor tables](1)"
-msgstr ""
+msgstr "[ベンダーテーブル（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Architecture decision records](1)"
-msgstr ""
+msgstr "[アーキテクチャ決定記録（英語）](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0001. Rewrite from the specification](1)"
-msgstr ""
+msgstr "[0001. Rewrite from the specification](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0002. Scope: a complete KMIP 2.0/2.1/3.0 client](1)"
-msgstr ""
+msgstr "[0002. Scope: a complete KMIP 2.0/2.1/3.0 client](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0003. Repository layout](1)"
-msgstr ""
+msgstr "[0003. Repository layout](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0004. One type per concept, with version metadata](1)"
-msgstr ""
+msgstr "[0004. One type per concept, with version metadata](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0005. No hand-written protocol constants](1)"
-msgstr ""
+msgstr "[0005. No hand-written protocol constants](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0006. One Request and Response type per operation](1)"
-msgstr ""
+msgstr "[0006. One Request and Response type per operation](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0007. Synchronous first, I/O-free core](1)"
-msgstr ""
+msgstr "[0007. Synchronous first, I/O-free core](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0008. TLS with OpenSSL](1)"
-msgstr ""
+msgstr "[0008. TLS with OpenSSL](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0009. Commit directly to `master`](1)"
-msgstr ""
+msgstr "[0009. Commit directly to `master`](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0010. HTTPS and the text encodings live in the transport](1)"
-msgstr ""
+msgstr "[0010. HTTPS and the text encodings live in the transport](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0011. Secrets are erased from memory with `zeroize`](1)"
-msgstr ""
+msgstr "[0011. Secrets are erased from memory with `zeroize`](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0012. Vendor extensions are tables per vendor, named by type](1)"
-msgstr ""
+msgstr "[0012. Vendor extensions are tables per vendor, named by type](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0013. The standard is the default; flexibility is an option](1)"
-msgstr ""
+msgstr "[0013. The standard is the default; flexibility is an option](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0014. The client reconnects; it repeats only what only reads](1)"
-msgstr ""
+msgstr "[0014. The client reconnects; it repeats only what only reads](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0015. Async is a second client over the same core](1)"
-msgstr ""
+msgstr "[0015. Async is a second client over the same core](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0016. Verifying a server is a project of its own, for any server](1)"
-msgstr ""
+msgstr "[0016. Verifying a server is a project of its own, for any server](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0017. What the client decides has a default and a setting](1)"
-msgstr ""
+msgstr "[0017. What the client decides has a default and a setting](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0018. An error has a kind, and the kind has a number](1)"
-msgstr ""
+msgstr "[0018. An error has a kind, and the kind has a number](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0019. The C ABI: a function per operation, generated from the Rust source](1)"
-msgstr ""
+msgstr "[0019. The C ABI: a function per operation, generated from the Rust source](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0020. The bindings: a generated layer and a small runtime over the C ABI](1)"
-msgstr ""
+msgstr "[0020. The bindings: a generated layer and a small runtime over the C ABI](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0021. Versions and releases: one line per package, an ABI number, tags made by CI](1)"
-msgstr ""
+msgstr "[0021. Versions and releases: one line per package, an ABI number, tags made by CI](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0022. Server profiles, and the settings of a call before the connection's](1)"
-msgstr ""
+msgstr "[0022. Server profiles, and the settings of a call before the connection's](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0023. A listener can be closed and waits 5 minutes; every structure starts with its size; types that grow are non-exhaustive](1)"
-msgstr ""
+msgstr "[0023. A listener can be closed and waits 5 minutes; every structure starts with its size; types that grow are non-exhaustive](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0024. An answer that cannot be read can be kept in the error, on request](1)"
-msgstr ""
+msgstr "[0024. An answer that cannot be read can be kept in the error, on request](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0025. Publishing to the registries: after the release, with an approval, the files of the release](1)"
-msgstr ""
+msgstr "[0025. Publishing to the registries: after the release, with an approval, the files of the release](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0026. Branches and contributions: `main`, branches named for a package's release, pull requests, the DCO](1)"
-msgstr ""
+msgstr "[0026. Branches and contributions: `main`, branches named for a package's release, pull requests, the DCO](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0027. Branch names: seven prefixes, the merges each allows, enforced by a check](1)"
-msgstr ""
+msgstr "[0027. Branch names: seven prefixes, the merges each allows, enforced by a check](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0028. The shortcuts of the Rust client, in every binding, in the idiom of each](1)"
-msgstr ""
+msgstr "[0028. The shortcuts of the Rust client, in every binding, in the idiom of each](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0029. A response must name the object its request named](1)"
-msgstr ""
+msgstr "[0029. A response must name the object its request named](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0030. The documentation website: mdBook, from the Markdown of the repository](1)"
-msgstr ""
+msgstr "[0030. The documentation website: mdBook, from the Markdown of the repository](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0031. Discovering server profiles, and loading them at run time](1)"
-msgstr ""
+msgstr "[0031. Discovering server profiles, and loading them at run time](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0032. Where an error comes from, and the library's logs](1)"
-msgstr ""
+msgstr "[0032. Where an error comes from, and the library's logs](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0033. The profile probe: what it measures, and no trace on the server](1)"
-msgstr ""
+msgstr "[0033. The profile probe: what it measures, and no trace on the server](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0034. The stack of the caller's thread is made ready, on Windows](1)"
-msgstr ""
+msgstr "[0034. The stack of the caller's thread is made ready, on Windows](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0035. The documentation: by language, then by level, with a page for each operation](1)"
-msgstr ""
+msgstr "[0035. The documentation: by language, then by level, with a page for each operation](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0036. Crypto-agility: a package of its own, driven by policies kept outside the application](1)"
-msgstr ""
+msgstr "[0036. Crypto-agility: a package of its own, driven by policies kept outside the application](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0037. The central server, version 2: each client gets its own policies, and nothing is deleted](1)"
-msgstr ""
+msgstr "[0037. The central server, version 2: each client gets its own policies, and nothing is deleted](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0038. The central server asks its programs what their KMS can do](1)"
-msgstr ""
+msgstr "[0038. The central server asks its programs what their KMS can do](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0039. Keys by name, rotation and an inventory, as the policy says](1)"
-msgstr ""
+msgstr "[0039. Keys by name, rotation and an inventory, as the policy says](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0040. Migration: another algorithm, re-encryption and two signatures](1)"
-msgstr ""
+msgstr "[0040. Migration: another algorithm, re-encryption and two signatures](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0041. The asynchronous pool can be changed, and takes a transport](1)"
-msgstr ""
+msgstr "[0041. The asynchronous pool can be changed, and takes a transport](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0042. The C library inside the Java and C# packages, and a command for Go and C++](1)"
-msgstr ""
+msgstr "[0042. The C library inside the Java and C# packages, and a command for Go and C++](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0043. Envelope encryption: a format of its own, sealed here, the data key wrapped by the KMS](1)"
-msgstr ""
+msgstr "[0043. Envelope encryption: a format of its own, sealed here, the data key wrapped by the KMS](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0044. The command line kmipkit: a crate over the library, for administrators and scripts](1)"
-msgstr ""
+msgstr "[0044. The command line kmipkit: a crate over the library, for administrators and scripts](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0045. Integrations with Spring Boot and ASP.NET Core: thin packages of their own](1)"
-msgstr ""
+msgstr "[0045. Integrations with Spring Boot and ASP.NET Core: thin packages of their own](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0046. Help in the editor: schemas, and two thin plugins](1)"
-msgstr ""
+msgstr "[0046. Help in the editor: schemas, and two thin plugins](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0047. Metrics and traces: one more event of the trace, and an optional adapter per language](1)"
-msgstr ""
+msgstr "[0047. Metrics and traces: one more event of the trace, and an optional adapter per language](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0048. No more native async in Python and Java: the asynchronous pool already is it](1)"
-msgstr ""
+msgstr "[0048. No more native async in Python and Java: the asynchronous pool already is it](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](1)"
-msgstr ""
+msgstr "[0049. Encrypted columns: an adapter over the envelope where each ecosystem converts values](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0050. A Terraform provider over the Go binding](1)"
-msgstr ""
+msgstr "[0050. A Terraform provider over the Go binding](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](1)"
-msgstr ""
+msgstr "[0051. The OASIS case player: a crate of its own, in Rust only, over raw trees](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0052. Policies for standards are files to copy, not names in the library](1)"
-msgstr ""
+msgstr "[0052. Policies for standards are files to copy, not names in the library](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0053. Kubernetes: an operator and a CSI provider in one Rust program](1)"
-msgstr ""
+msgstr "[0053. Kubernetes: an operator and a CSI provider in one Rust program](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0054. The limits of a data key that is kept](1)"
-msgstr ""
+msgstr "[0054. The limits of a data key that is kept](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0055. A PKCS#11 module over the Rust crate that signs, encrypts and changes nothing](1)"
-msgstr ""
+msgstr "[0055. A PKCS#11 module over the Rust crate that signs, encrypts and changes nothing](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](1)"
-msgstr ""
+msgstr "[0056. A blind index: an equality fingerprint with a key of its own, sealed by the envelope](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0057. Secrets in a program's configuration: named in it, read at the start, never by default without them](1)"
-msgstr ""
+msgstr "[0057. Secrets in a program's configuration: named in it, read at the start, never by default without them](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0058. Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library](1)"
-msgstr ""
+msgstr "[0058. Signing tokens: the signature and the JWK of a key of the KMS, not a JWT library](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0059. Certificates: read to know when they end, renewed in steps that can be repeated](1)"
-msgstr ""
+msgstr "[0059. Certificates: read to know when they end, renewed in steps that can be repeated](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0060. A key of the KMS through the interface each platform has for keys](1)"
-msgstr ""
+msgstr "[0060. A key of the KMS through the interface each platform has for keys](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0061. Bring your own key: the KMS wraps it for the cloud, in one function without options](1)"
-msgstr ""
+msgstr "[0061. Bring your own key: the KMS wraps it for the cloud, in one function without options](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0062. Moving the keys of a server to another: a transfer, in one function of the core](1)"
-msgstr ""
+msgstr "[0062. Moving the keys of a server to another: a transfer, in one function of the core](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0063. The Node.js binding: an addon in C that loads the C library, and promises](1)"
-msgstr ""
+msgstr "[0063. The Node.js binding: an addon in C that loads the C library, and promises](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0064. The PKCS#11 module is also a provider of OpenSSL](1)"
-msgstr ""
+msgstr "[0064. The PKCS#11 module is also a provider of OpenSSL](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0065. A type for every structure of KMIP, generated, in every language](1)"
-msgstr ""
+msgstr "[0065. A type for every structure of KMIP, generated, in every language](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0068. The span of a call is under the span of the program, in every language](1)"
-msgstr ""
+msgstr "[0068. The span of a call is under the span of the program, in every language](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0070. The same failure in every language](1)"
-msgstr ""
+msgstr "[0070. The same failure in every language](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0071. Envelope suite 2: nonces made inside the cryptographic module, and a key derivation for symmetric keys](1)"
-msgstr ""
+msgstr "[0071. Envelope suite 2: nonces made inside the cryptographic module, and a key derivation for symmetric keys](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0072. Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate](1)"
-msgstr ""
+msgstr "[0072. Whether the FIPS module is in use is asked of OpenSSL, and is not a certificate](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0074. A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL](1)"
-msgstr ""
+msgstr "[0074. A second file of the PKCS#11 module for Linux, linked to the system's OpenSSL](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0076. The signature algorithms of TLS are a setting](1)"
-msgstr ""
+msgstr "[0076. The signature algorithms of TLS are a setting](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0077. Whether the KMS's certificate was revoked: a list the program gives](1)"
-msgstr ""
+msgstr "[0077. Whether the KMS's certificate was revoked: a list the program gives](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0078. One release for every package](1)"
-msgstr ""
+msgstr "[0078. One release for every package](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0079. The connection of a store is asked for, each time](1)"
-msgstr ""
+msgstr "[0079. The connection of a store is asked for, each time](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0080. The safe way beside the old one, until the next major version](1)"
-msgstr ""
+msgstr "[0080. The safe way beside the old one, until the next major version](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0081. One list of tests for every language](1)"
-msgstr ""
+msgstr "[0081. One list of tests for every language](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0082. The verification in suites: every function of KMIPKit against a server](1)"
-msgstr ""
+msgstr "[0082. The verification in suites: every function of KMIPKit against a server](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0083. The verification with the published packages: the program of the same tag](1)"
-msgstr ""
+msgstr "[0083. The verification with the published packages: the program of the same tag](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](1)"
-msgstr ""
+msgstr "[0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0085. Revocation lists from memory, and the settings of TLS checked before connecting](1)"
-msgstr ""
+msgstr "[0085. Revocation lists from memory, and the settings of TLS checked before connecting](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0086. Crypto-agility does the same in the eight languages](1)"
-msgstr ""
+msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
-msgstr ""
+msgstr "[0088. The documentation in several languages](1)"
 
 #: README.md
 msgid "KMIPKit"
-msgstr ""
+msgstr "KMIPKit"
 
 #: README.md
 msgid "What it does"
-msgstr ""
+msgstr "できること"
 
 #: README.md
 msgid "KMIP versions"
-msgstr ""
+msgstr "KMIP のバージョン"
 
 #: README.md
 msgid "Operations"
-msgstr ""
+msgstr "操作"
 
 #: README.md
 msgid "Transports"
-msgstr ""
+msgstr "トランスポート"
 
 #: README.md
 msgid "Envelope encryption"
-msgstr ""
+msgstr "エンベロープ暗号化"
 
 #: README.md
 msgid "Post-quantum keys"
-msgstr ""
+msgstr "耐量子暗号の鍵"
 
 #: README.md
 msgid "Certificates"
-msgstr ""
+msgstr "証明書"
 
 #: README.md
 msgid "When it fails"
-msgstr ""
+msgstr "失敗したとき"
 
 #: README.md
 msgid "Language"
-msgstr ""
+msgstr "言語"
 
 #: README.md
 msgid "It needs"
-msgstr ""
+msgstr "必要なもの"
 
 #: README.md
 msgid "Install"
-msgstr ""
+msgstr "インストール"
 
 #: README.md
 msgid "Guide"
-msgstr ""
+msgstr "ガイド"
 
 #: README.md
 msgid "Rust"
-msgstr ""
+msgstr "Rust"
 
 #: README.md
 msgid "C"
-msgstr ""
+msgstr "C"
 
 #: README.md
 msgid "Java"
-msgstr ""
+msgstr "Java"
 
 #: README.md
 msgid "C++"
-msgstr ""
+msgstr "C++"
 
 #: README.md
 msgid "Python"
-msgstr ""
+msgstr "Python"
 
 #: README.md
 msgid "Go"
-msgstr ""
+msgstr "Go"
 
 #: README.md
 msgid "Node.js"
-msgstr ""
+msgstr "Node.js"
 
 #: README.md
 msgid "Where to go next"
-msgstr ""
+msgstr "次に読むもの"
 
 #: README.md
 msgid "Path"
-msgstr ""
+msgstr "パス"
 
 #: README.md
 msgid "License"
-msgstr ""
+msgstr "ライセンス"
 
 #: docs/README.md
 msgid "Read"
-msgstr ""
+msgstr "読むページ"
 
 #: docs/README.md
 msgid "For"
-msgstr ""
+msgstr "用途"
 
 #: docs/README.md
 msgid "From"
-msgstr ""
+msgstr "言語"
 
 #: docs/README.md
 msgid "Examples"
-msgstr ""
+msgstr "サンプルコード"
 
 #: docs/README.md
 msgid "[c-abi.md](1)"
-msgstr ""
+msgstr "[c-abi.md](1)"
 
 #: docs/README.md
 msgid "[java.md](1)"
-msgstr ""
+msgstr "[java.md](1)"
 
 #: docs/README.md
 msgid "[csharp.md](1)"
-msgstr ""
+msgstr "[csharp.md](1)"
 
 #: docs/README.md
 msgid "[cpp.md](1)"
-msgstr ""
+msgstr "[cpp.md](1)"
 
 #: docs/README.md
 msgid "[python.md](1)"
-msgstr ""
+msgstr "[python.md](1)"
 
 #: docs/README.md
 msgid "[go.md](1)"
-msgstr ""
+msgstr "[go.md](1)"
 
 #: docs/README.md
 msgid "[node.md](1)"
-msgstr ""
+msgstr "[node.md](1)"
 
 #: docs/README.md
 msgid "Every operation"
-msgstr ""
+msgstr "すべての操作"
 
 #: docs/README.md
 msgid "Sent by the server"
-msgstr ""
+msgstr "サーバーから送られるもの"
 
 #: docs/README.md
 msgid "C#"
-msgstr ""
+msgstr "C#"
 
 #: docs/README.md
 msgid "[connections.md](1)"
-msgstr ""
+msgstr "[connections.md](1)"
 
 #: docs/README.md
 msgid "Reference"
-msgstr ""
+msgstr "リファレンス"
 
 #: docs/README.md
 msgid "[secrets.md](1)"
-msgstr ""
+msgstr "[secrets.md](1)"
 
 #: docs/README.md
 msgid "When"
-msgstr ""
+msgstr "どんなとき"
 
 #: docs/README.md
 msgid "[versioning.md](1)"
-msgstr ""
+msgstr "[versioning.md](1)"
 
 #: docs/README.md
 msgid "[codegen.md](1)"
-msgstr ""
+msgstr "[codegen.md](1)"
 
 #: docs/README.md
 msgid "Version"
-msgstr ""
+msgstr "バージョン"
 
 #: docs/README.md
 msgid "Profiles"
-msgstr ""
+msgstr "プロファイル"
 
 #: docs/kmip.md
 msgid "Transport"
-msgstr ""
+msgstr "トランスポート"
 
 #: docs/glossary.md
 msgid "KMIP"
-msgstr ""
+msgstr "KMIP"
 
 #: docs/glossary.md
 msgid "Meaning"
-msgstr ""
+msgstr "意味"
 
 #: docs/platforms.md
 msgid "Needed"
-msgstr ""
+msgstr "必要"
 
 #: docs/platforms.md
 msgid "Why"
-msgstr ""
+msgstr "理由"
 
 #: docs/platforms.md
 msgid "OpenSSL"
-msgstr ""
+msgstr "OpenSSL"
 
 #: docs/platforms.md
 msgid "A C compiler"
-msgstr ""
+msgstr "C コンパイラ"
 
 #: docs/platforms.md
 msgid "`cc`, `clang` or MSVC"
-msgstr ""
+msgstr "`cc`、`clang`、または MSVC"
 
 #: docs/platforms.md
 msgid "1.94 or later"
-msgstr ""
+msgstr "1.94 以降"
 
 #: docs/platforms.md
 msgid "22 or later"
-msgstr ""
+msgstr "22 以降"
 
 #: docs/platforms.md
 msgid ".NET 8 (LTS) or later"
-msgstr ""
+msgstr ".NET 8（LTS）以降"
 
 #: docs/platforms.md
 msgid "3.10 or later"
-msgstr ""
+msgstr "3.10 以降"
 
 #: docs/platforms.md
 msgid "Linux"
-msgstr ""
+msgstr "Linux"
 
 #: docs/platforms.md
 msgid "macOS"
-msgstr ""
+msgstr "macOS"
 
 #: docs/platforms.md
 msgid "Windows"
-msgstr ""
+msgstr "Windows"
 
 #: docs/platforms.md
 msgid "The same"
-msgstr ""
+msgstr "同じ"
 
 #: docs/platforms.md
 msgid "Where it is tested"
-msgstr ""
+msgstr "テストしている環境"
 
 #: docs/platforms.md
 msgid "What"
-msgstr ""
+msgstr "内容"
 
 #: docs/platforms.md
 msgid "Workflow"
-msgstr ""
+msgstr "ワークフロー"
 
 #: docs/platforms.md
 msgid "yes"
-msgstr ""
+msgstr "はい"
 
 #: docs/languages.md
 msgid "Versions"
-msgstr ""
+msgstr "バージョン"
 
 #: docs/languages.md
 msgid "*Create*"
-msgstr ""
+msgstr "*Create*"
 
 #: docs/languages.md
 msgid "*Create Key Pair*"
-msgstr ""
+msgstr "*Create Key Pair*"
 
 #: docs/languages.md
 msgid "*Register*"
-msgstr ""
+msgstr "*Register*"
 
 #: docs/languages.md
 msgid "*Re-key*"
-msgstr ""
+msgstr "*Re-key*"
 
 #: docs/languages.md
 msgid "*Certify*"
-msgstr ""
+msgstr "*Certify*"
 
 #: docs/languages.md
 msgid "*Locate*"
-msgstr ""
+msgstr "*Locate*"
 
 #: docs/languages.md
 msgid "*Get*"
-msgstr ""
+msgstr "*Get*"
 
 #: docs/languages.md
 msgid "*Get Attributes*"
-msgstr ""
+msgstr "*Get Attributes*"
 
 #: docs/languages.md
 msgid "*Add Attribute*"
-msgstr ""
+msgstr "*Add Attribute*"
 
 #: docs/languages.md
 msgid "*Modify Attribute*"
-msgstr ""
+msgstr "*Modify Attribute*"
 
 #: docs/languages.md
 msgid "*Delete Attribute*"
-msgstr ""
+msgstr "*Delete Attribute*"
 
 #: docs/languages.md
 msgid "*Activate*"
-msgstr ""
+msgstr "*Activate*"
 
 #: docs/languages.md
 msgid "*Revoke*"
-msgstr ""
+msgstr "*Revoke*"
 
 #: docs/languages.md
 msgid "*Destroy*"
-msgstr ""
+msgstr "*Destroy*"
 
 #: docs/languages.md
 msgid "*Query*"
-msgstr ""
+msgstr "*Query*"
 
 #: docs/languages.md
 msgid "*Notify*"
-msgstr ""
+msgstr "*Notify*"
 
 #: docs/languages.md
 msgid "*Put*"
-msgstr ""
+msgstr "*Put*"
 
 #: docs/languages.md
 msgid "*Re-key Key Pair*"
-msgstr ""
+msgstr "*Re-key Key Pair*"
 
 #: docs/languages.md
 msgid "*Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions*"
 
 #: docs/languages.md
 msgid "*Encrypt*"
-msgstr ""
+msgstr "*Encrypt*"
 
 #: docs/languages.md
 msgid "*Decrypt*"
-msgstr ""
+msgstr "*Decrypt*"
 
 #: docs/languages.md
 msgid "*Sign*"
-msgstr ""
+msgstr "*Sign*"
 
 #: docs/languages.md
 msgid "*Signature Verify*"
-msgstr ""
+msgstr "*Signature Verify*"
 
 #: docs/languages.md
 msgid "*MAC*"
-msgstr ""
+msgstr "*MAC*"
 
 #: docs/languages.md
 msgid "*MAC Verify*"
-msgstr ""
+msgstr "*MAC Verify*"
 
 #: docs/languages.md
 msgid "*Set Attribute*"
-msgstr ""
+msgstr "*Set Attribute*"
 
 #: docs/languages.md
 msgid "*Set Endpoint Role*"
-msgstr ""
+msgstr "*Set Endpoint Role*"
 
 #: docs/languages.md
 msgid "Servers that differ"
-msgstr ""
+msgstr "標準と異なるサーバー"
 
 #: docs/languages.md
 msgid "[Crypto-agility](1)"
-msgstr ""
+msgstr "[クリプトアジリティ](1)"
 
 #: docs/languages.md
 msgid "What to do"
-msgstr ""
+msgstr "対処"
 
 #: docs/languages.md
 msgid "Notes"
-msgstr ""
+msgstr "注記"
 
 #: docs/rust.md
 msgid "**KMIP**"
-msgstr ""
+msgstr "**KMIP**"
 
 #: docs/rust.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). Not 1.x. The version is agreed with the server when connecting."
-msgstr ""
+msgstr "2.0、2.1、3.0（3.0 は OASIS でまだドラフトです）。1.x には対応しません。バージョンは接続時にサーバーと合意します。"
 
 #: docs/rust.md
 msgid "**Operations**"
-msgstr ""
+msgstr "**操作**"
 
 #: docs/rust.md
 msgid "**On the wire**"
-msgstr ""
+msgstr "**通信**"
 
 #: docs/rust.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL."
-msgstr ""
+msgstr "TTLV、JSON、XML。TLS で直接（ポート 5696）、または HTTPS リクエストとして送ります。TLS は 1.2 と 1.3 で、OpenSSL を使います。"
 
 #: docs/rust.md
 msgid "**Shape**"
-msgstr ""
+msgstr "**API の形**"
 
 #: docs/rust.md
 msgid "**Needs**"
-msgstr ""
+msgstr "**必要なもの**"
 
 #: docs/rust.md
 msgid "**Systems**"
-msgstr ""
+msgstr "**システム**"
 
 #: docs/rust.md
 msgid "**Brings in**"
-msgstr ""
+msgstr "**依存関係**"
 
 #: docs/rust.md
 msgid "**Is not**"
-msgstr ""
+msgstr "**対象外**"
 
 #: docs/rust.md
 msgid "**State**"
-msgstr ""
+msgstr "**現状**"
 
 #: docs/rust.md
 msgid "**License**"
-msgstr ""
+msgstr "**ライセンス**"
 
 #: docs/rust.md
 msgid "Apache-2.0."
-msgstr ""
+msgstr "Apache-2.0。"
 
 #: docs/rust.md
 msgid "Installation"
-msgstr ""
+msgstr "インストール"
 
 #: docs/rust.md
 msgid "The first request"
-msgstr ""
+msgstr "最初のリクエスト"
 
 #: docs/rust.md
 msgid "Run it against your server:"
-msgstr ""
+msgstr "自分のサーバーに対して実行します。"
 
 #: docs/rust.md
 msgid "The identifier is whatever the server chose; `fake-1` is what the test server of this repository answers."
-msgstr ""
+msgstr "識別子はサーバーが決めた値になります。`fake-1` は、このリポジトリのテストサーバーが返す値です。"
 
 #: docs/rust.md
 msgid "**When it fails** it says why, and usually what to check:"
-msgstr ""
+msgstr "**失敗したとき**は、その理由と、たいていは何を確認すればよいかを表示します。"
 
 #: docs/rust.md
 msgid "How calls work"
-msgstr ""
+msgstr "呼び出しの仕組み"
 
 #: docs/rust.md
 msgid "There is one pattern, and the sixty-odd operations follow it:"
-msgstr ""
+msgstr "パターンは 1 つだけで、60 あまりの操作がすべてそれに従います。"
 
 #: docs/rust.md
 msgid "Guides"
-msgstr ""
+msgstr "ガイド"
 
 #: docs/rust.md
 msgid "To"
-msgstr ""
+msgstr "目的"
 
 #: docs/rust.md
 msgid "Program"
-msgstr ""
+msgstr "プログラム"
 
 #: docs/rust.md
 msgid "Basic"
-msgstr ""
+msgstr "基本"
 
 #: docs/rust.md
 msgid "What almost every program needs."
-msgstr ""
+msgstr "ほとんどのプログラムに必要なことです。"
 
 #: docs/rust.md
 msgid "Connect: TLS, a client certificate, HTTPS, JSON or XML, a user name and password, a KMIP version"
-msgstr ""
+msgstr "接続する: TLS、クライアント証明書、HTTPS、JSON または XML、ユーザー名とパスワード、KMIP のバージョン"
 
 #: docs/rust.md
 msgid "[Requests, responses, attributes and items](1)"
-msgstr ""
+msgstr "[リクエスト、レスポンス、属性、アイテム](1)"
 
 #: docs/rust.md
 msgid "Create a key, find it, activate it, rotate it, retire it"
-msgstr ""
+msgstr "鍵を作成し、検索し、アクティブ化し、ローテーションし、廃止する"
 
 #: docs/rust.md
 msgid "[Keys: the life of a key](1)"
-msgstr ""
+msgstr "[鍵: 鍵のライフサイクル](1)"
 
 #: docs/rust.md
 msgid "Read and change attributes; find objects with *Locate*"
-msgstr ""
+msgstr "属性を読み取り、変更する。*Locate* でオブジェクトを検索する"
 
 #: docs/rust.md
 msgid "[Keys: attributes](1)"
-msgstr ""
+msgstr "[鍵: 属性](1)"
 
 #: docs/rust.md
 msgid "Store a key you have; take one out, wrapped or in the clear"
-msgstr ""
+msgstr "手元の鍵を保存する。鍵を、ラップして、または平文で取り出す"
 
 #: docs/rust.md
 msgid "[Keys: getting keys in and out](1)"
-msgstr ""
+msgstr "[鍵: 鍵の取り込みと取り出し](1)"
 
 #: docs/rust.md
 msgid "Have the server issue a certificate"
-msgstr ""
+msgstr "サーバーに証明書を発行させる"
 
 #: docs/rust.md
 msgid "[Keys: certificates](1)"
-msgstr ""
+msgstr "[鍵: 証明書](1)"
 
 #: docs/rust.md
 msgid "Encrypt and decrypt with a key that stays on the server"
-msgstr ""
+msgstr "サーバーに置いたままの鍵で暗号化し、復号する"
 
 #: docs/rust.md
 msgid "[Cryptography](1)"
-msgstr ""
+msgstr "[暗号処理](1)"
 
 #: docs/rust.md
 msgid "Sign and verify; MAC; hash; random bytes"
-msgstr ""
+msgstr "署名と検証、MAC、ハッシュ、乱数"
 
 #: docs/rust.md
 msgid "[Diagnostics](1), [the library's logs](2), [Troubleshooting](3)"
-msgstr ""
+msgstr "[診断](1)、[ライブラリのログ](2)、[トラブルシューティング](3)"
 
 #: docs/rust.md
 msgid "A page for each operation of KMIP, with a basic and an advanced example, its fields and what can go wrong: the ones [the client sends](1), and the ones [the server sends](2)."
-msgstr ""
+msgstr "KMIP の操作ごとに 1 ページあり、基本と応用の例、フィールド、起こりうる問題を載せています。[クライアントが送る操作](1)と、[サーバーが送る操作](2)があります。"
 
 #: docs/rust.md
 msgid "Advanced"
-msgstr ""
+msgstr "応用"
 
 #: docs/rust.md
 msgid "What a program needs when it grows, or when its server is particular. None of it is needed to start."
-msgstr ""
+msgstr "プログラムが大きくなったとき、またはサーバーに固有の事情があるときに必要なことです。使い始めるときには、どれも要りません。"
 
 #: docs/rust.md
 msgid "Send several requests in one message; let the server answer later"
-msgstr ""
+msgstr "複数のリクエストを 1 つのメッセージで送る。サーバーに後から応答させる"
 
 #: docs/rust.md
 msgid "Use the server from several threads"
-msgstr ""
+msgstr "複数のスレッドからサーバーを使う"
 
 #: docs/rust.md
 msgid "Change the key under encrypted data without the plaintext reaching the program"
-msgstr ""
+msgstr "平文をプログラムに渡さずに、暗号化したデータの鍵を替える"
 
 #: docs/rust.md
 msgid "[Keeping an output on the server](1)"
-msgstr ""
+msgstr "[出力をサーバーに残す](1)"
 
 #: docs/rust.md
 msgid "Encrypt data, fields of a database or files here, with a key of their own that a KMS key protects; rotate the KMS key without encrypting the data again"
-msgstr ""
+msgstr "データ、データベースのフィールド、ファイルを、KMS の鍵で保護した専用の鍵を使ってプログラム側で暗号化する。データを暗号化し直さずに KMS の鍵をローテーションする"
 
 #: docs/rust.md
 msgid "Offer a post-quantum key exchange (`X25519MLKEM768`) and see which one TLS agreed on"
-msgstr ""
+msgstr "耐量子の鍵交換（`X25519MLKEM768`）を提示し、TLS がどれで合意したかを確認する"
 
 #: docs/rust.md
 msgid "[Key exchange groups](1)"
-msgstr ""
+msgstr "[鍵交換グループ](1)"
 
 #: docs/rust.md
 msgid "See calls, latency, failures and the pool's connections in Prometheus, Grafana or any OpenTelemetry backend"
-msgstr ""
+msgstr "呼び出し、レイテンシ、失敗、プールの接続を、Prometheus、Grafana、または任意の OpenTelemetry バックエンドで見る"
 
 #: docs/rust.md
 msgid "Sign with ML-DSA; share a secret with ML-KEM (post-quantum keys, KMIP 3.0)"
-msgstr ""
+msgstr "ML-DSA で署名する。ML-KEM でシークレットを共有する（耐量子暗号の鍵、KMIP 3.0）"
 
 #: docs/rust.md
 msgid "Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS の鍵で JSON Web Token に署名し、その JWK Set を公開する（1.3.0 以降）"
 
 #: docs/rust.md
 msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS の鍵を、インポート用にラップして AWS、Azure、Google へ持ち込む（1.3.0 以降）"
 
 #: docs/rust.md
 msgid "Move the keys of a server to another (from 1.3.0 on)"
-msgstr ""
+msgstr "サーバーの鍵を別のサーバーへ移す（1.3.0 以降）"
 
 #: docs/rust.md
 msgid "[Certificates that expire, and their renewal](1)"
-msgstr ""
+msgstr "[期限が切れる証明書とその更新](1)"
 
 #: docs/rust.md
 msgid "[What is in the KMS, without policies](1)"
-msgstr ""
+msgstr "[KMS にあるもの（ポリシーなし）](1)"
 
 #: docs/rust.md
 msgid "Check every request before it leaves: refuse what a rule does not allow, add a field every request must have"
-msgstr ""
+msgstr "すべてのリクエストを送信前に検査する。規則が許さないものを拒否し、どのリクエストにも必要なフィールドを追加する"
 
 #: docs/rust.md
 msgid "Ask for a key by its name, rotate it and list the keys that are no longer as the policy says"
-msgstr ""
+msgstr "名前で鍵を要求し、ローテーションし、ポリシーに合わなくなった鍵を一覧にする"
 
 #: docs/rust.md
 msgid "[Keys by name, rotation and the inventory](1)"
-msgstr ""
+msgstr "[名前で指定する鍵、ローテーション、インベントリ](1)"
 
 #: docs/rust.md
 msgid "Replace a key by one of another algorithm or length, encrypt its data again, and sign with two algorithms"
-msgstr ""
+msgstr "鍵を別のアルゴリズムまたは長さの鍵に置き換え、そのデータを暗号化し直し、2 つのアルゴリズムで署名する"
 
 #: docs/rust.md
 msgid "[Migration, re-encryption and two signatures](1)"
-msgstr ""
+msgstr "[移行、再暗号化、2 つの署名](1)"
 
 #: docs/rust.md
 msgid "Use what a product adds to KMIP"
-msgstr ""
+msgstr "製品が KMIP に追加したものを使う"
 
 #: docs/rust.md
 msgid "Where"
-msgstr ""
+msgstr "場所"
 
 #: docs/rust.md
 msgid "What happens when a connection is lost; what is sent again"
-msgstr ""
+msgstr "接続が失われたときに起こること。何が再送されるか"
 
 #: docs/rust.md
 msgid "Every operation and its call"
-msgstr ""
+msgstr "すべての操作とその呼び出し"
 
 #: docs/rust.md
 msgid "Every kind of error, its cause and what to do"
-msgstr ""
+msgstr "すべてのエラーの種類、その原因と対処"
 
 #: docs/rust.md
 msgid "Secrets in memory and in logs"
-msgstr ""
+msgstr "メモリとログの中のシークレット"
 
 #: docs/rust.md
 msgid "KMIP versions: how one is chosen, what differs"
-msgstr ""
+msgstr "KMIP のバージョン: どう選ばれ、何が違うか"
 
 #: docs/rust.md
 msgid "Every type, function and constant"
-msgstr ""
+msgstr "すべての型、関数、定数"
 
 #: docs/rust.md
 msgid "Switching to another library"
-msgstr ""
+msgstr "別のライブラリへの切り替え"
 
 #: docs/rust/install.md
 msgid "[Requirements](1)"
-msgstr ""
+msgstr "[要件](1)"
 
 #: docs/rust/install.md
 msgid "Requirements"
-msgstr ""
+msgstr "要件"
 
 #: docs/rust/install.md
 msgid "If the build does not find OpenSSL, see [troubleshooting](1)."
-msgstr ""
+msgstr "ビルドが OpenSSL を見つけられない場合は、[トラブルシューティング](1)を参照してください。"
 
 #: docs/rust/install.md
 msgid "From a clone"
-msgstr ""
+msgstr "クローンから"
 
 #: docs/rust/install.md
 msgid "From a release's files"
-msgstr ""
+msgstr "リリースのファイルから"
 
 #: crates/kmipkit/examples/README.md
 msgid "Example"
-msgstr ""
+msgstr "サンプル"
 
 #: crates/kmipkit/examples/README.md
 msgid "What it shows"
-msgstr ""
+msgstr "内容"
 
 #: crates/kmipkit/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a real server.**"
-msgstr ""
+msgstr "相互 TLS で接続し、サーバーが提供する KMIP のバージョン、操作、オブジェクトを問い合わせ、合意した TLS のバージョン、暗号スイート、鍵交換グループを表示します。**実際のサーバーに対しては、まずこれを実行してください。**"
 
 #: crates/kmipkit/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "鍵を作成し、名前で検索し、アクティブ化し、ローテーションし、`client.retire` で廃止します（Active の場合に限り失効させ、その後で破棄します）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server."
-msgstr ""
+msgstr "サーバーの外に出ない鍵で暗号化し、復号します（AES-GCM、追加認証データ付き）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Create a key pair; sign (RSASSA-PSS) on the server and verify."
-msgstr ""
+msgstr "鍵ペアを作成し、サーバー上で署名（RSASSA-PSS）し、検証します。"
 
 #: crates/kmipkit/examples/README.md
 msgid "A password of the program's settings that lives in the KMS: a function to copy, that reads it when the program starts ([the guide](1))."
-msgstr ""
+msgstr "プログラムの設定に使うパスワードを KMS に置きます。プログラムの起動時にそれを読み取る、コピーして使える関数です（[ガイド](1)）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Take a key out of the server wrapped with another key (AES Key Wrap)."
-msgstr ""
+msgstr "別の鍵でラップした鍵をサーバーから取り出します（AES Key Wrap）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used."
-msgstr ""
+msgstr "鍵ペアの X.509 証明書をサーバーに発行させ、PEM で書き出します。ベンダー拡張の使い方も示します。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Share a pool of connections between threads; retries."
-msgstr ""
+msgstr "接続プールをスレッド間で共有します。再試行も示します。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Several requests in one message: a request that uses the object of the one before it, and a batch that goes on after a failure."
-msgstr ""
+msgstr "複数のリクエストを 1 つのメッセージで送ります。直前のリクエストのオブジェクトを使うリクエストと、失敗しても続行するバッチを示します。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))."
-msgstr ""
+msgstr "エンベロープ暗号化。KMS の鍵で保護した専用の鍵を使って、データをプログラム側でシールし、開き、別のコンテキストが拒否されることを確認します（[ガイド](1)）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one."
-msgstr ""
+msgstr "平文をプログラムに渡さずに、暗号化したデータの鍵を 1 つのバッチで替えます。古い鍵による一時的な *Decrypt* と、その出力に対する新しい鍵による *Encrypt* です。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own."
-msgstr ""
+msgstr "必要なものが異なる 2 台のサーバーを、同じコードで扱います。1 台は KMIP のとおりに、もう 1 台はサーバープロファイル（Cosmian KMS 5.30.0）で扱います。独自の設定を付けたリクエストも 1 つあります。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server; from 1.2.0 on"
-msgstr ""
+msgstr "耐量子暗号の鍵。ML-DSA で署名と検証をし、ML-KEM でシークレットを共有し、一方が暗号化したメッセージをもう一方が復号するところまで行います（[ガイド](1)）。KMIP 3.0 のサーバーが必要です。1.2.0 以降"
 
 #: crates/kmipkit/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on"
-msgstr ""
+msgstr "KMS の鍵を、AWS、Azure、Google 向けに KMS がラップし、それぞれがインポートするファイルにします（[ガイド](1)）。クラウドから渡された公開鍵のファイル `WRAPPING_KEY` が必要です。1.3.0 以降"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
-msgstr ""
+msgstr "逆方向です。接続してきてオブジェクトをプッシュ（*Put*）し、通知（*Notify*）を送るサーバーを待ち受けます。専用の変数があります（[下記](1)）。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Running them"
-msgstr ""
+msgstr "実行方法"
 
 #: crates/kmipkit/examples/README.md
 msgid "Variable"
-msgstr ""
+msgstr "変数"
 
 #: crates/kmipkit/examples/README.md
 msgid "Default"
-msgstr ""
+msgstr "デフォルト"
 
 #: crates/kmipkit/examples/README.md
 msgid "Host name of the server."
-msgstr ""
+msgstr "サーバーのホスト名。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Port."
-msgstr ""
+msgstr "ポート。"
 
 #: crates/kmipkit/examples/README.md
 msgid "PEM file with the authority that signed the server's certificate."
-msgstr ""
+msgstr "サーバーの証明書に署名した認証局の PEM ファイル。"
 
 #: crates/kmipkit/examples/README.md
 msgid "the system's authorities"
-msgstr ""
+msgstr "システムの認証局"
 
 #: crates/kmipkit/examples/README.md
 msgid "PEM files with the client certificate and its private key."
-msgstr ""
+msgstr "クライアント証明書とその秘密鍵の PEM ファイル。"
 
 #: crates/kmipkit/examples/README.md
 msgid "no client certificate"
-msgstr ""
+msgstr "クライアント証明書なし"
 
 #: crates/kmipkit/examples/README.md
 msgid "Set to anything to print every message exchanged, without its secrets."
-msgstr ""
+msgstr "何か値を設定すると、やり取りしたすべてのメッセージを、シークレットを除いて表示します。"
 
 #: crates/kmipkit/examples/README.md
 msgid "off"
-msgstr ""
+msgstr "無効"
 
 #: crates/kmipkit/examples/README.md
 msgid "`per-request`: a connection for each request, for a server that closes it after each answer; or `persistent`."
-msgstr ""
+msgstr "`per-request`: リクエストごとに 1 つの接続を使います。レスポンスのたびに接続を閉じるサーバー向けです。または `persistent`。"
 
 #: crates/kmipkit/examples/README.md
 msgid "`KMIP_PORT`, TLS"
-msgstr ""
+msgstr "`KMIP_PORT`、TLS"
 
 #: crates/kmipkit/examples/README.md
 msgid "none"
-msgstr ""
+msgstr "なし"
 
 #: crates/kmipkit/examples/README.md
 msgid "Without a KMIP server"
-msgstr ""
+msgstr "KMIP サーバーがない場合"
 
 #: crates/kmipkit/examples/README.md
 msgid "The server"
-msgstr ""
+msgstr "サーバー"
 
 #: crates/kmipkit/examples/README.md
 msgid "The listener"
-msgstr ""
+msgstr "リスナー"
 
 #: crates/kmipkit/examples/README.md
 msgid "The address and port to listen on."
-msgstr ""
+msgstr "待ち受けるアドレスとポート。"
 
 #: crates/kmipkit/examples/README.md
 msgid "PEM files with the certificate this program presents and its private key."
-msgstr ""
+msgstr "このプログラムが提示する証明書とその秘密鍵の PEM ファイル。"
 
 #: crates/kmipkit/examples/README.md
 msgid "required"
-msgstr ""
+msgstr "必須"
 
 #: crates/kmipkit/examples/README.md
 msgid "PEM file with the authority that signed the certificates of the servers allowed to connect."
-msgstr ""
+msgstr "接続を許可するサーバーの証明書に署名した認証局の PEM ファイル。"
 
 #: crates/kmipkit/examples/README.md
 msgid "Tested against"
-msgstr ""
+msgstr "テスト済みのサーバー"
 
 #: crates/kmipkit/examples/README.md
 msgid "Date"
-msgstr ""
+msgstr "日付"
 
 #: crates/kmipkit/examples/README.md
 msgid "Server"
-msgstr ""
+msgstr "サーバー"
 
 #: crates/kmipkit/examples/README.md
 msgid "Result"
-msgstr ""
+msgstr "結果"
 
 #: crates/kmipkit/examples/README.md
 msgid "Cosmian KMS 5.30.0, TTLV over TLS, KMIP 2.1"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0、TLS 上の TTLV、KMIP 2.1"
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository (`kmipkit-test-server`), TTLV over TLS, KMIP 2.1"
-msgstr ""
+msgstr "このリポジトリのテストサーバー（`kmipkit-test-server`）、TLS 上の TTLV、KMIP 2.1"
 
 #: crates/kmipkit/README.md
 msgid "Status"
-msgstr ""
+msgstr "現状"
 
 #: crates/kmipkit/README.md
 msgid "Features"
-msgstr ""
+msgstr "機能"
 
 #: crates/kmipkit/README.md
 msgid "On the wire"
-msgstr ""
+msgstr "通信"
 
 #: crates/kmipkit/README.md
 msgid "TLS"
-msgstr ""
+msgstr "TLS"
 
 #: crates/kmipkit/README.md
 msgid "Connections"
-msgstr ""
+msgstr "接続"
 
 #: crates/kmipkit/README.md
 msgid "Errors"
-msgstr ""
+msgstr "エラー"
 
 #: crates/kmipkit/README.md
 msgid "Diagnostics"
-msgstr ""
+msgstr "診断"
 
 #: crates/kmipkit/README.md
 msgid "Secrets"
-msgstr ""
+msgstr "シークレット"
 
 #: crates/kmipkit/README.md
 msgid "Systems"
-msgstr ""
+msgstr "システム"
 
 #: crates/kmipkit/README.md
 msgid "Feature"
-msgstr ""
+msgstr "feature"
 
 #: crates/kmipkit/README.md
 msgid "Adds"
-msgstr ""
+msgstr "追加されるもの"
 
 #: crates/kmipkit/README.md
 msgid "Documentation"
-msgstr ""
+msgstr "ドキュメント"
 
 #: docs/rust/connecting.md
 msgid "Connecting"
-msgstr ""
+msgstr "接続"
 
 #: docs/rust/connecting.md
 msgid "The server's certificate"
-msgstr ""
+msgstr "サーバーの証明書"
 
 #: docs/rust/connecting.md
 msgid "The client verifies the server's certificate and that it is for the host it connected to. That is always on; what can be said is against what:"
-msgstr ""
+msgstr "クライアントは、サーバーの証明書を検証し、それが接続先のホストのものであることも確認します。この検証は常に有効です。指定できるのは、何に照らして検証するかです。"
 
 #: docs/rust/connecting.md
 msgid "The server's certificate is signed by"
-msgstr ""
+msgstr "サーバー証明書の署名者"
 
 #: docs/rust/connecting.md
 msgid "Say"
-msgstr ""
+msgstr "指定"
 
 #: docs/rust/connecting.md
 msgid "An authority the system trusts"
-msgstr ""
+msgstr "システムが信頼する認証局"
 
 #: docs/rust/connecting.md
 msgid "Your own authority, in a PEM file"
-msgstr ""
+msgstr "PEM ファイルにある独自の認証局"
 
 #: docs/rust/connecting.md
 msgid "The same, held in memory"
-msgstr ""
+msgstr "同じものをメモリに保持"
 
 #: docs/rust/connecting.md
 msgid "When the certificate is for another name than the one used to connect (an IP address, a tunnel), say the name it is for:"
-msgstr ""
+msgstr "接続に使う名前とは別の名前に対して証明書が発行されている場合（IP アドレス、トンネル）は、証明書の名前を指定します。"
 
 #: docs/rust/connecting.md
 msgid "Client certificates: mutual TLS"
-msgstr ""
+msgstr "クライアント証明書: 相互 TLS"
 
 #: docs/rust/connecting.md
 msgid "Most KMIP servers identify the user by the certificate the client presents. The certificate and its private key are given in one of three forms:"
-msgstr ""
+msgstr "ほとんどの KMIP サーバーは、クライアントが提示する証明書でユーザーを識別します。証明書とその秘密鍵は、次の 3 つの形式のどれかで渡します。"
 
 #: docs/rust/connecting.md
 msgid "When the files are read"
-msgstr ""
+msgstr "ファイルが読み取られるとき"
 
 #: docs/rust/connecting.md
 msgid "TLS versions and cipher suites"
-msgstr ""
+msgstr "TLS のバージョンと暗号スイート"
 
 #: docs/rust/connecting.md
 msgid "TLS 1.2 and 1.3 are accepted, with the cipher suites OpenSSL offers by default. KMIP allows nothing older than 1.2, so nothing older can be asked for."
-msgstr ""
+msgstr "TLS 1.2 と 1.3 を、OpenSSL がデフォルトで提示する暗号スイートで受け付けます。KMIP は 1.2 より古いものを認めていないので、それより古いものは要求できません。"
 
 #: docs/rust/connecting.md
 msgid "Key exchange groups and post-quantum TLS"
-msgstr ""
+msgstr "鍵交換グループと耐量子 TLS"
 
 #: docs/rust/connecting.md
 msgid "The key exchange group decides how the two ends agree on the keys of the connection. A hybrid post-quantum group, such as `X25519MLKEM768`, mixes a classical curve with ML-KEM. A connection recorded today then stays safe even if a quantum computer can later break the curve. The library offers the groups OpenSSL offers by default (with OpenSSL 3.5 or later, that includes `X25519MLKEM768`). Telling it which groups to offer, and checking which one was agreed on, is a setting:"
-msgstr ""
+msgstr "鍵交換グループは、接続の両端が接続の鍵についてどのように合意するかを決めます。`X25519MLKEM768` のようなハイブリッドの耐量子グループは、従来の曲線と ML-KEM を組み合わせます。そのため、今日記録された接続は、将来量子コンピューターがその曲線を破れるようになっても安全なままです。ライブラリは、OpenSSL がデフォルトで提示するグループを提示します（OpenSSL 3.5 以降では `X25519MLKEM768` を含みます）。提示するグループの指定と、合意したグループの確認は、設定で行います。"
 
 #: docs/rust/connecting.md
 msgid "**The names** are those of the IANA registry of TLS Supported Groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `x25519`, `secp256r1`), or OpenSSL's aliases (`P-256`), separated by colons, the first preferred."
-msgstr ""
+msgstr "**名前**は、IANA の TLS Supported Groups レジストリのもの（`X25519MLKEM768`、`SecP256r1MLKEM768`、`x25519`、`secp256r1`）、または OpenSSL の別名（`P-256`）です。コロンで区切り、優先するものを先に書きます。"
 
 #: docs/rust/connecting.md
 msgid "**The group agreed on** is read from the connection, with the version and the cipher suite. It has the same names, and a group with none is its number (`0x11ee`). There is no group when TLS 1.2 used RSA key transport or finite-field Diffie-Hellman. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "**合意したグループ**は、バージョンと暗号スイートとともに接続から読み取ります。名前は上と同じで、名前のないグループは番号（`0x11ee`）になります。TLS 1.2 が RSA 鍵転送または有限体の Diffie-Hellman を使った場合、グループはありません。HTTPS では、詳細は最後に開いた接続のものです。リクエストごとに接続する場合は、リクエストの後で最後に閉じた接続のものです。"
 
 #: docs/rust/connecting.md
 msgid "Signature algorithms"
-msgstr ""
+msgstr "署名アルゴリズム"
 
 #: docs/rust/connecting.md
 msgid "`signature_algorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
-msgstr ""
+msgstr "`signature_algorithms` は、サーバーが TLS ハンドシェイクの署名に使ってもよいアルゴリズムを指定します。証明書を持つ場合は、このクライアントにも適用されます。デフォルトは OpenSSL のリストです。"
 
 #: docs/rust/connecting.md
 msgid "Revoked certificates"
-msgstr ""
+msgstr "失効した証明書"
 
 #: docs/rust/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `crl_file` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "デフォルトでは、サーバーの証明書が失効しているかどうかを確認しません。`crl_file` は、認証局の失効リスト（CRL）を収めた PEM ファイルで、指定するとこの確認が有効になります。"
 
 #: docs/rust/connecting.md
 msgid "`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`crl_pem` は、同じリストをメモリから受け取ります。リストを置くディスクがないプログラム向けです。クライアントまたはプールが存続する間、リストは変わりません。両方の設定を使うと、両方のリストが有効です。"
 
 #: docs/rust/connecting.md
 msgid "Check the settings before connecting"
-msgstr ""
+msgstr "接続前の設定の確認"
 
 #: docs/rust/connecting.md
 msgid "The error is the one that connecting would give. It says which setting by a word that is the same in every language ([the list](1)). What only the server can say, as whether it accepts the certificate, is not checked. A private key in an HSM may be asked for: its module is loaded and may log in. From 1.5.0 on."
-msgstr ""
+msgstr "エラーは、接続したときに返るものと同じです。どの設定が原因かを、すべての言語で同じ語で示します（[一覧](1)）。証明書を受け入れるかどうかなど、サーバーにしかわからないことは確認しません。HSM 内の秘密鍵にはアクセスすることがあります。そのモジュールが読み込まれ、ログインする場合があります。1.5.0 以降。"
 
 #: docs/rust/connecting.md
 msgid "HTTPS, JSON and XML"
-msgstr ""
+msgstr "HTTPS、JSON、XML"
 
 #: docs/rust/connecting.md
 msgid "The library sends any of the three encodings either way. Which combinations a server takes is the server's to say: Cosmian KMS 5.30.0, for one, takes TTLV over both and JSON over HTTPS only ([interop.md](1)). A combination the server does not offer shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr ""
+msgstr "ライブラリは、3 つのエンコーディングのどれも、どちらの方法でも送れます。どの組み合わせを受け付けるかはサーバーが決めます。たとえば Cosmian KMS 5.30.0 は、TTLV を両方の方法で受け付けますが、JSON は HTTPS だけです（[interop.md](1)）。サーバーが提供しない組み合わせは、接続の切断、HTTP ステータス、またはタイムアウトとして現れます（[トラブルシューティング](2)）。"
 
 #: docs/rust/connecting.md
 msgid "A server's profile"
-msgstr ""
+msgstr "サーバーのプロファイル"
 
 #: docs/rust/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting the profile of a server](1))."
-msgstr ""
+msgstr "これはテストサーバー（`kmipkit-test-server`）が伝える内容で、このサーバーは自分がどの製品かを伝えません。Cosmian KMS 5.30.0 は伝えるので、その行は `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` になります（[サーバーのプロファイルの検出](1)）。"
 
 #: docs/rust/connecting.md
 msgid "User names, passwords and other credentials"
-msgstr ""
+msgstr "ユーザー名、パスワード、その他の認証情報"
 
 #: docs/rust/connecting.md
 msgid "The KMIP version"
-msgstr ""
+msgstr "KMIP のバージョン"
 
 #: docs/rust/connecting.md
 msgid "What the server supports"
-msgstr ""
+msgstr "サーバーが対応するもの"
 
 #: docs/rust/connecting.md
 msgid "Timeouts, retries and reconnection"
-msgstr ""
+msgstr "タイムアウト、再試行、再接続"
 
 #: docs/rust/connecting.md
 msgid "Closing"
-msgstr ""
+msgstr "終了"
 
 #: docs/rust/connecting.md
 msgid "Custom transports"
-msgstr ""
+msgstr "独自のトランスポート"
 
 #: docs/rust/requests.md
 msgid "Requests, responses, attributes and items"
-msgstr ""
+msgstr "リクエスト、レスポンス、属性、アイテム"
 
 #: docs/rust/requests.md
 msgid "Main types"
-msgstr ""
+msgstr "主な型"
 
 #: docs/rust/requests.md
 msgid "Type"
-msgstr ""
+msgstr "型"
 
 #: docs/rust/requests.md
 msgid "What it is"
-msgstr ""
+msgstr "説明"
 
 #: docs/rust/requests.md
 msgid "Requests and shortcuts"
-msgstr ""
+msgstr "リクエストとショートカット"
 
 #: docs/rust/requests.md
 msgid "Identifiers"
-msgstr ""
+msgstr "識別子"
 
 #: docs/rust/requests.md
 msgid "all"
-msgstr ""
+msgstr "すべて"
 
 #: docs/rust/requests.md
 msgid "Fields of every response"
-msgstr ""
+msgstr "すべてのレスポンスにあるフィールド"
 
 #: docs/rust/requests.md
 msgid "Field"
-msgstr ""
+msgstr "フィールド"
 
 #: docs/rust/requests.md
 msgid "What it holds"
-msgstr ""
+msgstr "保持するもの"
 
 #: docs/rust/requests.md
 msgid "Attributes"
-msgstr ""
+msgstr "属性"
 
 #: docs/rust/requests.md
 msgid "Items: any structure of KMIP"
-msgstr ""
+msgstr "アイテム: KMIP の任意の構造体"
 
 #: docs/rust/requests.md
 msgid "A payload you write yourself"
-msgstr ""
+msgstr "自分で書くペイロード"
 
 #: docs/rust/requests.md
 msgid "A message already encoded"
-msgstr ""
+msgstr "エンコード済みのメッセージ"
 
 #: docs/rust/shortcuts.md
 msgid "Shortcuts"
-msgstr ""
+msgstr "ショートカット"
 
 #: docs/rust/shortcuts.md
 msgid "Starting calls"
-msgstr ""
+msgstr "開始の呼び出し"
 
 #: docs/rust/shortcuts.md
 msgid "Refinements"
-msgstr ""
+msgstr "追加の指定"
 
 #: docs/rust/shortcuts.md
 msgid "On"
-msgstr ""
+msgstr "対象"
 
 #: docs/rust/shortcuts.md
 msgid "Fills"
-msgstr ""
+msgstr "設定するもの"
 
 #: docs/rust/shortcuts.md
 msgid "*Name*"
-msgstr ""
+msgstr "*Name*"
 
 #: docs/rust/shortcuts.md
 msgid "the same"
-msgstr ""
+msgstr "同じ"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Parameters*"
-msgstr ""
+msgstr "*Cryptographic Parameters*"
 
 #: docs/rust/shortcuts.md
 msgid "every call"
-msgstr ""
+msgstr "すべての呼び出し"
 
 #: docs/rust/shortcuts.md
 msgid "the calls that take attributes"
-msgstr ""
+msgstr "属性を受け取る呼び出し"
 
 #: docs/rust/shortcuts.md
 msgid "Retiring an object"
-msgstr ""
+msgstr "オブジェクトの廃止"
 
 #: docs/rust/keys.md
 msgid "Keys, certificates and attributes"
-msgstr ""
+msgstr "鍵、証明書、属性"
 
 #: docs/rust/keys.md
 msgid "[The life of a key](1)"
-msgstr ""
+msgstr "[鍵のライフサイクル](1)"
 
 #: docs/rust/keys.md
 msgid "[Other key types](1)"
-msgstr ""
+msgstr "[その他の種類の鍵](1)"
 
 #: docs/rust/keys.md
 msgid "[Importing and exporting keys](1)"
-msgstr ""
+msgstr "[鍵のインポートとエクスポート](1)"
 
 #: docs/rust/keys.md
 msgid "[A secret for the program's settings](1)"
-msgstr ""
+msgstr "[プログラムの設定に使うシークレット](1)"
 
 #: docs/rust/keys.md
 msgid "The life of a key"
-msgstr ""
+msgstr "鍵のライフサイクル"
 
 #: docs/rust/keys.md
 msgid "enforces it: it refuses with *Wrong Key Lifecycle State* ([verification](1));"
-msgstr ""
+msgstr "これを強制します。*Wrong Key Lifecycle State* で拒否します（[検証](1)）。"
 
 #: docs/rust/keys.md
 msgid "refuses to revoke a key that is still Pre-Active, unless the reason is a compromise: the only *Revoke* the state model has for that state;"
-msgstr ""
+msgstr "まだ Pre-Active の鍵の失効を、理由が危殆化である場合を除いて拒否します。この状態に対して状態モデルが定める *Revoke* は、それだけです。"
 
 #: docs/rust/keys.md
 msgid "leaves the old key Deactivated after a *Re-key* ([what was tested](1)), so it is destroyed without revoking it. KMIP itself says nothing that changes the state of the old key (KMIP 2.1 §6.1.46)."
-msgstr ""
+msgstr "*Re-key* の後、古い鍵を Deactivated にします（[テストした内容](1)）。そのため、失効させずに破棄できます。KMIP 自体は、古い鍵の状態を変えることを何も定めていません（KMIP 2.1 §6.1.46）。"
 
 #: docs/rust/keys.md
 msgid "Other key types"
-msgstr ""
+msgstr "その他の種類の鍵"
 
 #: docs/rust/keys.md
 msgid "**Reading them.**"
-msgstr ""
+msgstr "**読み取り。**"
 
 #: docs/rust/keys.md
 msgid "**Changing them.**"
-msgstr ""
+msgstr "**変更。**"
 
 #: docs/rust/keys.md
 msgid "Finding objects: Locate"
-msgstr ""
+msgstr "オブジェクトの検索: Locate"
 
 #: docs/rust/keys.md
 msgid "A program usually keeps the name it gave a key, not the identifier the server chose. *Locate* returns the identifiers of the objects that have every attribute given:"
-msgstr ""
+msgstr "プログラムは普通、サーバーが決めた識別子ではなく、鍵に付けた名前を保存しておきます。*Locate* は、指定した属性をすべて持つオブジェクトの識別子を返します。"
 
 #: docs/rust/keys.md
 msgid "A server may ignore an attribute it does not search by, and then *Locate* finds more objects than were asked for, not fewer (the three [servers tested](1) do): check what was found before destroying it."
-msgstr ""
+msgstr "サーバーは、検索に使わない属性を無視することがあります。その場合 *Locate* が見つけるオブジェクトは、求めたものより少なくなるのではなく、多くなります（[テストした 3 台のサーバー](1)はどれもそうです）。破棄する前に、見つかったものを確認してください。"
 
 #: docs/rust/keys.md
 msgid "Importing and exporting keys"
-msgstr ""
+msgstr "鍵のインポートとエクスポート"
 
 #: docs/rust/keys.md
 msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
-msgstr ""
+msgstr "**平文での取り出し。** *Get* はオブジェクトを返します。サーバーが鍵を外に出すのは、鍵が抽出可能で、かつ機微でない場合だけです。多くの鍵は、そのどちらにもするべきではありません。"
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
-msgstr ""
+msgstr "プログラムの設定に使うシークレット"
 
 #: docs/rust/cryptography.md
 msgid "Cryptography on the server"
-msgstr ""
+msgstr "サーバー上の暗号処理"
 
 #: docs/rust/cryptography.md
 msgid "Encrypt and decrypt"
-msgstr ""
+msgstr "暗号化と復号"
 
 #: docs/rust/cryptography.md
 msgid "Sign and verify"
-msgstr ""
+msgstr "署名と検証"
 
 #: docs/rust/cryptography.md
 msgid "MAC, hash and random bytes"
-msgstr ""
+msgstr "MAC、ハッシュ、乱数"
 
 #: docs/rust/cryptography.md
 msgid "Data in several parts"
-msgstr ""
+msgstr "複数に分けたデータ"
 
 #: docs/rust/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back:"
-msgstr ""
+msgstr "1 つのメッセージに収まらないデータや、分割されて届くデータは、複数のリクエストで送り、サーバーがつなぎ合わせます。最初のリクエストでそのことを伝えます。各レスポンスには *Correlation Value* があり、次のリクエストがそれを返します。"
 
 #: docs/rust/errors.md
 msgid "The server's or the library's"
-msgstr ""
+msgstr "サーバーのエラーか、ライブラリのエラーか"
 
 #: docs/rust/errors.md
 msgid "An error comes from one of two places, and the first question is which:"
-msgstr ""
+msgstr "エラーの発生元は 2 つのどちらかです。最初に確認するのは、どちらかということです。"
 
 #: docs/rust/errors.md
 msgid "Three questions, three methods"
-msgstr ""
+msgstr "3 つの問いと 3 つのメソッド"
 
 #: docs/rust/errors.md
 msgid "Was anything sent?"
-msgstr ""
+msgstr "何か送信されたか"
 
 #: docs/rust/errors.md
 msgid "The question that matters after a failed *Create* or *Destroy* is whether the server may have done it:"
-msgstr ""
+msgstr "*Create* や *Destroy* が失敗した後で重要なのは、サーバーがそれを実行した可能性があるかどうかです。"
 
 #: docs/rust/errors.md
 msgid "What the server said"
-msgstr ""
+msgstr "サーバーが伝えた内容"
 
 #: docs/rust/errors.md
 msgid "Kind"
-msgstr ""
+msgstr "種類"
 
 #: docs/rust/errors.md
 msgid "It means"
-msgstr ""
+msgstr "意味"
 
 #: docs/rust/errors.md
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
-msgstr ""
+msgstr "TLS ハンドシェイクに失敗しました。一方の証明書をもう一方が受け入れなかったか、共通のバージョンまたは暗号スイートがありません。"
 
 #: docs/rust/errors.md
 msgid "The HTTPS request was answered with a status other than 200, or with something that is not HTTP."
-msgstr ""
+msgstr "HTTPS リクエストに、200 以外のステータス、または HTTP ではないものが返されました。"
 
 #: docs/rust/errors.md
 msgid "The server will perform the request later: not a failure ([batches](1))."
-msgstr ""
+msgstr "サーバーはリクエストを後で実行します。失敗ではありません（[バッチ](1)）。"
 
 #: docs/rust/errors.md
 msgid "A request of a batch the server skipped after an earlier one failed."
-msgstr ""
+msgstr "先のリクエストが失敗したため、サーバーがスキップしたバッチ内のリクエスト。"
 
 #: docs/rust/errors.md
 msgid "An answer that cannot be read"
-msgstr ""
+msgstr "読み取れないレスポンス"
 
 #: docs/rust/errors.md
 msgid "Gives"
-msgstr ""
+msgstr "返すもの"
 
 #: docs/rust/errors.md
 msgid "The length of the whole answer."
-msgstr ""
+msgstr "レスポンス全体の長さ。"
 
 #: docs/rust/errors.md
 msgid "Hints"
-msgstr ""
+msgstr "ヒント"
 
 #: docs/rust/errors.md
 msgid "What is not an error"
-msgstr ""
+msgstr "エラーではないもの"
 
 #: docs/rust/troubleshooting.md
 msgid "Troubleshooting"
-msgstr ""
+msgstr "トラブルシューティング"
 
 #: docs/rust/troubleshooting.md
 msgid "What is seen"
-msgstr ""
+msgstr "症状"
 
 #: docs/rust/troubleshooting.md
 msgid "Go to"
-msgstr ""
+msgstr "参照先"
 
 #: docs/rust/troubleshooting.md
 msgid "[The build does not find OpenSSL](1)"
-msgstr ""
+msgstr "[ビルドが OpenSSL を見つけられない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [The name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[サーバーの証明書が信頼されない](1)、[証明書の名前がホストと異なる](2)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server does not accept the client](1)"
-msgstr ""
+msgstr "[サーバーがクライアントを受け入れない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The certificate or key files cannot be read](1)"
-msgstr ""
+msgstr "[証明書または鍵のファイルを読み取れない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The host is refused](1)"
-msgstr ""
+msgstr "[ホストが拒否される](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[Nothing answers](1)"
-msgstr ""
+msgstr "[何も応答しない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The first request hangs, or the server closes the connection](1)"
-msgstr ""
+msgstr "[最初のリクエストが止まる、またはサーバーが接続を閉じる](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[No KMIP version in common](1)"
-msgstr ""
+msgstr "[共通の KMIP バージョンがない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The request is not of the connection's version](1)"
-msgstr ""
+msgstr "[リクエストが接続のバージョンに合わない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server refuses](1)"
-msgstr ""
+msgstr "[サーバーが拒否する](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server answers something the library does not read](1)"
-msgstr ""
+msgstr "[ライブラリが読み取れないものをサーバーが返す](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The response is about another object](1)"
-msgstr ""
+msgstr "[レスポンスが別のオブジェクトのもの](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "Not a failure: [accept again](1)"
-msgstr ""
+msgstr "失敗ではありません。[もう一度 accept する](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The pool has no free connection](1)"
-msgstr ""
+msgstr "[プールに空いている接続がない](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build does not find OpenSSL"
-msgstr ""
+msgstr "ビルドが OpenSSL を見つけられない"
 
 #: docs/rust/troubleshooting.md
 msgid "System"
-msgstr ""
+msgstr "システム"
 
 #: docs/rust/troubleshooting.md
 msgid "The server's certificate is not trusted"
-msgstr ""
+msgstr "サーバーの証明書が信頼されない"
 
 #: docs/rust/troubleshooting.md
 msgid "The name in the certificate is not the host"
-msgstr ""
+msgstr "証明書の名前がホストと異なる"
 
 #: docs/rust/troubleshooting.md
 msgid "The server does not accept the client"
-msgstr ""
+msgstr "サーバーがクライアントを受け入れない"
 
 #: docs/rust/troubleshooting.md
 msgid "The certificate or key files cannot be read"
-msgstr ""
+msgstr "証明書または鍵のファイルを読み取れない"
 
 #: docs/rust/troubleshooting.md
 msgid "Seen"
-msgstr ""
+msgstr "症状"
 
 #: docs/rust/troubleshooting.md
 msgid "Cause"
-msgstr ""
+msgstr "原因"
 
 #: docs/rust/troubleshooting.md
 msgid "The passphrase is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "パスフレーズがその鍵のものではないか、鍵のファイルを取り違えています。"
 
 #: docs/rust/troubleshooting.md
 msgid "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...`"
-msgstr ""
+msgstr "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` または `the encrypted private key is ...`"
 
 #: docs/rust/troubleshooting.md
 msgid "With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
-msgstr ""
+msgstr "OpenSSL の FIPS プロバイダーを使う場合: PBMAC1 のないアーカイブ、または `Proc-Type: 4,ENCRYPTED` の付いた鍵です。使わない場合: RC2 または DES を使った古いアーカイブまたは鍵です。[書き直す方法](1)。"
 
 #: docs/rust/troubleshooting.md
 msgid "The host is refused"
-msgstr ""
+msgstr "ホストが拒否される"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing answers"
-msgstr ""
+msgstr "何も応答しない"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request hangs, or the server closes the connection"
-msgstr ""
+msgstr "最初のリクエストが止まる、またはサーバーが接続を閉じる"
 
 #: docs/rust/troubleshooting.md
 msgid "The client"
-msgstr ""
+msgstr "クライアント"
 
 #: docs/rust/troubleshooting.md
 msgid "The port"
-msgstr ""
+msgstr "ポート"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends straight over TLS (the default)"
-msgstr ""
+msgstr "TLS で直接送る（デフォルト）"
 
 #: docs/rust/troubleshooting.md
 msgid "Is the server's HTTPS port"
-msgstr ""
+msgstr "サーバーの HTTPS ポートである"
 
 #: docs/rust/troubleshooting.md
 msgid "Is the server's KMIP port"
-msgstr ""
+msgstr "サーバーの KMIP ポートである"
 
 #: docs/rust/troubleshooting.md
 msgid "Reads only TTLV"
-msgstr ""
+msgstr "TTLV だけを読み取る"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS to a path the server does not have"
-msgstr ""
+msgstr "サーバーにないパスへ HTTPS を送る"
 
 #: docs/rust/troubleshooting.md
 msgid "Is HTTPS"
-msgstr ""
+msgstr "HTTPS である"
 
 #: docs/rust/troubleshooting.md
 msgid "No KMIP version in common"
-msgstr ""
+msgstr "共通の KMIP バージョンがない"
 
 #: docs/rust/troubleshooting.md
 msgid "The request is not of the connection's version"
-msgstr ""
+msgstr "リクエストが接続のバージョンに合わない"
 
 #: docs/rust/troubleshooting.md
 msgid "The server refuses"
-msgstr ""
+msgstr "サーバーが拒否する"
 
 #: docs/rust/troubleshooting.md
 msgid "Reason"
-msgstr ""
+msgstr "理由"
 
 #: docs/rust/troubleshooting.md
 msgid "Usually"
-msgstr ""
+msgstr "多くの場合"
 
 #: docs/rust/troubleshooting.md
 msgid "*Operation Not Supported*"
-msgstr ""
+msgstr "*Operation Not Supported*"
 
 #: docs/rust/troubleshooting.md
 msgid "*Item Not Found*, *Object Not Found*"
-msgstr ""
+msgstr "*Item Not Found*、*Object Not Found*"
 
 #: docs/rust/troubleshooting.md
 msgid "No such identifier, or the object belongs to another user: a server may answer the same to both."
-msgstr ""
+msgstr "その識別子が存在しないか、オブジェクトが別のユーザーのものです。サーバーは、どちらの場合にも同じ応答をすることがあります。"
 
 #: docs/rust/troubleshooting.md
 msgid "*Wrong Key Lifecycle State*"
-msgstr ""
+msgstr "*Wrong Key Lifecycle State*"
 
 #: docs/rust/troubleshooting.md
 msgid "The object's state does not allow it: a key that is not *Active* does not encrypt; an *Active* key is not destroyed before it is revoked. Revoke it first, or `client.retire(id, reason)`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "オブジェクトの状態がそれを許しません。*Active* でない鍵は暗号化できません。*Active* の鍵は、失効させるまで破棄されません。先に失効させるか、`client.retire(id, reason)` を使ってください。これは、鍵が Active の場合に限り失効させ、その後で破棄します（[鍵のライフサイクル](1)）。各状態で何ができるかは、ヒントが示します。"
 
 #: docs/rust/troubleshooting.md
 msgid "*Permission Denied*"
-msgstr ""
+msgstr "*Permission Denied*"
 
 #: docs/rust/troubleshooting.md
 msgid "*Invalid Field*, \"Certify from Subject: the subject name is not found\""
-msgstr ""
+msgstr "*Invalid Field*、「Certify from Subject: the subject name is not found」"
 
 #: docs/rust/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*, *Feature Not Supported*"
-msgstr ""
+msgstr "*Invalid Field*、*Invalid Message*、*Feature Not Supported*"
 
 #: docs/rust/troubleshooting.md
 msgid "The server does not take something the request has: an attribute, a parameter, a key format. [A preview](1) shows what is sent."
-msgstr ""
+msgstr "リクエストに含まれる属性、パラメーター、鍵の形式のどれかを、サーバーが受け付けません。[プレビュー](1)で、送信される内容を確認できます。"
 
 #: docs/rust/troubleshooting.md
 msgid "The server answers something the library does not read"
-msgstr ""
+msgstr "ライブラリが読み取れないものをサーバーが返す"
 
 #: docs/rust/troubleshooting.md
 msgid "If the server is a product with items of its own, see [vendor extensions](1)."
-msgstr ""
+msgstr "サーバーが独自のアイテムを持つ製品である場合は、[ベンダー拡張](1)を参照してください。"
 
 #: docs/rust/troubleshooting.md
 msgid "The response is about another object"
-msgstr ""
+msgstr "レスポンスが別のオブジェクトのもの"
 
 #: docs/rust/troubleshooting.md
 msgid "The pool has no free connection"
-msgstr ""
+msgstr "プールに空いている接続がない"
 
 #: docs/rust/troubleshooting.md
 msgid "Still stuck"
-msgstr ""
+msgstr "それでも解決しない場合"
 
 #: docs/rust/operations.md
 msgid "Operation"
-msgstr ""
+msgstr "操作"
 
 #: docs/rust/operations.md
 msgid "Call"
-msgstr ""
+msgstr "呼び出し"
 
 #: docs/rust/operations.md
 msgid "How"
-msgstr ""
+msgstr "方法"
 
 #: docs/rust/operations.md
 msgid "Several requests in one message"
-msgstr ""
+msgstr "1 つのメッセージで複数のリクエスト"
 
 #: docs/rust/operations/create.md
 msgid "Request"
-msgstr ""
+msgstr "リクエスト"
 
 #: docs/rust/operations/create.md
 msgid "Response"
-msgstr ""
+msgstr "レスポンス"
 
 #: docs/rust/operations/create.md
 msgid "What can go wrong"
-msgstr ""
+msgstr "起こりうる問題"
 
 #: docs/rust/settings.md
 msgid "Settings"
-msgstr ""
+msgstr "設定"
 
 #: docs/rust/settings.md
 msgid "Given to"
-msgstr ""
+msgstr "渡す先"
 
 #: docs/rust/settings.md
 msgid "How names and numbers are written and read in JSON and XML, as flags."
-msgstr ""
+msgstr "JSON と XML での名前と数値の書き方と読み方を、フラグで指定します。"
 
 #: docs/rust/settings.md
 msgid "Limits"
-msgstr ""
+msgstr "上限"
 
 #: docs/rust/settings.md
 msgid "The fields of the request header"
-msgstr ""
+msgstr "リクエストヘッダーのフィールド"
 
 #: docs/rust/settings.md
 msgid "Not said"
-msgstr ""
+msgstr "指定しない場合"
 
 #: docs/rust/settings.md
 msgid "none is sent"
-msgstr ""
+msgstr "送りません"
 
 #: docs/rust/settings.md
 msgid "*Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one."
-msgstr ""
+msgstr "*Attestation Capable Indicator*: サーバーが求めた場合に、クライアントがアテステーションを生成できるかどうか。"
 
 #: docs/rust/settings.md
 msgid "*Attestation Type*: the kinds of attestation the client supports."
-msgstr ""
+msgstr "*Attestation Type*: クライアントが対応するアテステーションの種類。"
 
 #: docs/rust/settings.md
 msgid "*Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it."
-msgstr ""
+msgstr "*Server Correlation Value*: サーバーが自分のログのために渡したテキスト。そのサーバーの以前のレスポンスに関連するリクエストで使います。"
 
 #: docs/rust/settings.md
 msgid "only in a *Put* and a *Notify*, which must have one"
-msgstr ""
+msgstr "*Put* と *Notify* だけに付けます。この 2 つには必須です"
 
 #: docs/rust/settings.md
 msgid "Changing a connected client"
-msgstr ""
+msgstr "接続済みのクライアントの変更"
 
 #: docs/rust/settings.md
 msgid "Method"
-msgstr ""
+msgstr "メソッド"
 
 #: docs/rust/settings.md
 msgid "Environment variables"
-msgstr ""
+msgstr "環境変数"
 
 #: docs/rust/batches.md
 msgid "Batches and asynchronous operations"
-msgstr ""
+msgstr "バッチと非同期操作"
 
 #: docs/rust/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on the object of the request before it without the client knowing its identifier yet."
-msgstr ""
+msgstr "KMIP のメッセージは 1 つ以上のリクエストを運びます。サーバーはそれらを順に実行し、1 つのメッセージで応答します。これにより往復が減ります。また、クライアントがまだ識別子を知らなくても、直前のリクエストのオブジェクトに対して次のリクエストを実行できます。"
 
 #: docs/rust/batches.md
 msgid "Each request has its own outcome"
-msgstr ""
+msgstr "リクエストごとに結果がある"
 
 #: docs/rust/batches.md
 msgid "The server performed it."
-msgstr ""
+msgstr "サーバーが実行しました。"
 
 #: docs/rust/batches.md
 msgid "The server refused or failed this request."
-msgstr ""
+msgstr "サーバーがこのリクエストを拒否したか、実行に失敗しました。"
 
 #: docs/rust/batches.md
 msgid "The server never got to it: an earlier request failed and the batch stopped there."
-msgstr ""
+msgstr "サーバーはここまで到達しませんでした。先のリクエストが失敗し、バッチがそこで止まりました。"
 
 #: docs/rust/batches.md
 msgid "The server will perform it later ([below](1))."
-msgstr ""
+msgstr "サーバーは後で実行します（[下記](1)）。"
 
 #: docs/rust/batches.md
 msgid "Caveats"
-msgstr ""
+msgstr "注意点"
 
 #: docs/rust/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`also`) ([connections.md](1))."
-msgstr ""
+msgstr "**再試行。** 接続が失われた後にバッチが再送されるのは、その中のすべてのリクエストが、読み取るだけのものであるか、`Retry` が（`also` で）指定した操作のものである場合に限ります（[connections.md](1)）。"
 
 #: docs/rust/batches.md
 msgid "**Credentials** of the client are sent with the batch as with any request."
-msgstr ""
+msgstr "クライアントの**認証情報**は、ほかのリクエストと同じように、バッチと一緒に送られます。"
 
 #: docs/rust/batches.md
 msgid "Keeping an output on the server (Ephemeral)"
-msgstr ""
+msgstr "出力をサーバーに残す（Ephemeral）"
 
 #: docs/rust/batches.md
 msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
-msgstr ""
+msgstr "**サーバーがこれを行うかどうか**は、サーバーしだいです。*Ephemeral* を無視するサーバーは、それでも平文を返します。出力を残さないサーバーは、*Encrypt* を拒否することがあります。Cosmian KMS 5.30.0 のように、別のものを暗号化するサーバーもあります（[D27](1)）。これに頼る前に、テスト用の鍵を使って、サーバーごとに一度試してください。[サーバーの検証](2)は、*Crypto-agility* の表でこの 3 つをすべて測定します。"
 
 #: docs/rust/batches.md
 msgid "Requests that do not depend on one another"
-msgstr ""
+msgstr "互いに依存しないリクエスト"
 
 #: docs/rust/batches.md
 msgid "Asynchronous operations"
-msgstr ""
+msgstr "非同期操作"
 
 #: docs/rust/batches.md
 msgid "must answer now."
-msgstr ""
+msgstr "今すぐ応答しなければなりません。"
 
 #: docs/rust/batches.md
 msgid "must perform it asynchronously."
-msgstr ""
+msgstr "非同期で実行しなければなりません。"
 
 #: docs/rust/concurrency.md
 msgid "While a request waits"
-msgstr ""
+msgstr "リクエストの待機中"
 
 #: docs/rust/concurrency.md
 msgid "One connection"
-msgstr ""
+msgstr "1 つの接続"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections, lent one at a time"
-msgstr ""
+msgstr "最大 *n* 個の接続を、1 つずつ貸し出します"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once"
-msgstr ""
+msgstr "はい: 同時に *n* 個まで"
 
 #: docs/rust/concurrency.md
 msgid "One client, one connection"
-msgstr ""
+msgstr "1 つのクライアントに 1 つの接続"
 
 #: docs/rust/concurrency.md
 msgid "A pool for several threads"
-msgstr ""
+msgstr "複数のスレッドのためのプール"
 
 #: docs/rust/concurrency.md
 msgid "Pool"
-msgstr ""
+msgstr "プール"
 
 #: docs/rust/concurrency.md
 msgid "A transport of your own"
-msgstr ""
+msgstr "独自のトランスポート"
 
 #: docs/rust/concurrency.md
 msgid "Changing the pool"
-msgstr ""
+msgstr "プールの変更"
 
 #: docs/rust/server-requests.md
 msgid "Answering the server: Put, Notify, Query"
-msgstr ""
+msgstr "サーバーへの応答: Put、Notify、Query"
 
 #: docs/rust/server-requests.md
 msgid "Who answers"
-msgstr ""
+msgstr "応答するもの"
 
 #: docs/rust/server-requests.md
 msgid "pushes an object to the client, new or replacing another."
-msgstr ""
+msgstr "新しいオブジェクト、または別のオブジェクトを置き換えるオブジェクトを、クライアントにプッシュします。"
 
 #: docs/rust/server-requests.md
 msgid "says attributes of an object changed or were deleted."
-msgstr ""
+msgstr "オブジェクトの属性が変更または削除されたことを伝えます。"
 
 #: docs/rust/server-requests.md
 msgid "asks what the client supports."
-msgstr ""
+msgstr "クライアントが何に対応しているかを問い合わせます。"
 
 #: docs/rust/server-requests.md
 msgid "asks which KMIP versions the client speaks."
-msgstr ""
+msgstr "クライアントがどの KMIP バージョンを使えるかを問い合わせます。"
 
 #: docs/rust/server-requests.md
 msgid "The library: 3.0, 2.1 and 2.0."
-msgstr ""
+msgstr "ライブラリ: 3.0、2.1、2.0。"
 
 #: docs/rust/server-requests.md
 msgid "exchanges the roles of the two ends of a connection."
-msgstr ""
+msgstr "接続の両端の役割を入れ替えます。"
 
 #: docs/rust/server-requests.md
 msgid "The library."
-msgstr ""
+msgstr "ライブラリ。"
 
 #: docs/rust/server-requests.md
 msgid "A batch of the server stops at the first request that fails, as KMIP says, unless it asks to continue (*Batch Error Continuation Option*); one that asks to undo is refused whole (*Feature Not Supported*), because what a handler did cannot be undone."
-msgstr ""
+msgstr "サーバーのバッチは、続行を求めている場合（*Batch Error Continuation Option*）を除き、KMIP の定めのとおり、最初に失敗したリクエストで止まります。元に戻すことを求めるバッチは、全体を拒否します（*Feature Not Supported*）。ハンドラーが行ったことは元に戻せないからです。"
 
 #: docs/rust/server-requests.md
 msgid "Running a listener"
-msgstr ""
+msgstr "リスナーの実行"
 
 #: docs/rust/server-requests.md
 msgid "and accepts the connections the server opens:"
-msgstr ""
+msgstr "そして、サーバーが開く接続を受け付けます。"
 
 #: docs/rust/server-requests.md
 msgid "What the listener accepts"
-msgstr ""
+msgstr "リスナーが受け付けるもの"
 
 #: docs/rust/server-requests.md
 msgid "What it decides"
-msgstr ""
+msgstr "決めること"
 
 #: docs/rust/server-requests.md
 msgid "none: required"
-msgstr ""
+msgstr "なし: 必須"
 
 #: docs/rust/server-requests.md
 msgid "The certificate and private key this end presents."
-msgstr ""
+msgstr "こちら側が提示する証明書と秘密鍵。"
 
 #: docs/rust/server-requests.md
 msgid "none: an encrypted PEM key is an error of `bind`"
-msgstr ""
+msgstr "なし: 暗号化された PEM の鍵は `bind` のエラーになります"
 
 #: docs/rust/server-requests.md
 msgid "The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "秘密鍵が暗号化されている場合のパスフレーズ。端末で入力を求めることはありません。"
 
 #: docs/rust/server-requests.md
 msgid "TTLV"
-msgstr ""
+msgstr "TTLV"
 
 #: docs/rust/server-requests.md
 msgid "The encoding of the messages, straight over TLS."
-msgstr ""
+msgstr "TLS で直接送受信するときのメッセージのエンコーディング。"
 
 #: docs/rust/server-requests.md
 msgid "straight over TLS"
-msgstr ""
+msgstr "TLS で直接"
 
 #: docs/rust/server-requests.md
 msgid "30 seconds"
-msgstr ""
+msgstr "30 秒"
 
 #: docs/rust/server-requests.md
 msgid "the `timeout`"
-msgstr ""
+msgstr "`timeout` の値"
 
 #: docs/rust/server-requests.md
 msgid "TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2"
 
 #: docs/rust/server-requests.md
 msgid "16 MiB, 64 levels"
-msgstr ""
+msgstr "16 MiB、64 階層"
 
 #: docs/rust/server-requests.md
 msgid "the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "標準の形式、KMIP の名前だけ"
 
 #: docs/rust/server-requests.md
 msgid "More than one server at a time"
-msgstr ""
+msgstr "同時に複数のサーバー"
 
 #: docs/rust/server-requests.md
 msgid "Behind a balancer"
-msgstr ""
+msgstr "ロードバランサーの背後"
 
 #: docs/rust/server-requests.md
 msgid "**Ask for no byte that is not of the header: one too many, and the handshake fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes: 12 that are always the same, 2 that say what follows, and the length of the rest in the last 2. The second is of the rest. That length comes from outside, so the program puts a bound on it before it asks for that many:"
-msgstr ""
+msgstr "**ヘッダーに属さないバイトは 1 つも要求しないでください。1 バイトでも多いと、ハンドシェイクが失敗します。** プロトコルのバージョン 2 は、2 回の読み取りが必要です。最初は 16 バイトです。12 バイトは常に同じ値、2 バイトは後に続くものを示す値、最後の 2 バイトは残りの長さです。2 回目は残りの部分です。この長さは外部から届く値なので、プログラムは、その長さを要求する前に上限を設けます。"
 
 #: docs/rust/server-requests.md
 msgid "Believe that header only if nobody but the balancer can reach the port: whoever can reach it writes there the address they want."
-msgstr ""
+msgstr "このヘッダーを信じてよいのは、ロードバランサー以外の誰もポートに到達できない場合だけです。到達できる者は誰でも、望みのアドレスをそこに書けます。"
 
 #: docs/rust/server-requests.md
 msgid "Stopping"
-msgstr ""
+msgstr "停止"
 
 #: docs/rust/server-requests.md
 msgid "Answering on the client's connection"
-msgstr ""
+msgstr "クライアントの接続での応答"
 
 #: docs/rust/server-requests.md
 msgid "Customising the Query answer"
-msgstr ""
+msgstr "Query への応答のカスタマイズ"
 
 #: docs/rust/server-requests.md
 msgid "**Credentials in the server's requests are not looked at.** The server is authenticated by TLS when the connection is opened."
-msgstr ""
+msgstr "**サーバーのリクエストに含まれる認証情報は確認しません。** サーバーは、接続を開くときに TLS で認証されます。"
 
 #: docs/rust/server-requests.md
 msgid "**Vendor fields in a request the server sends are not kept** ([vendors.md](1))."
-msgstr ""
+msgstr "**サーバーが送るリクエストに含まれるベンダーのフィールドは、保持しません**（[vendors.md](1)）。"
 
 #: docs/rust/probe.md
 msgid "The command"
