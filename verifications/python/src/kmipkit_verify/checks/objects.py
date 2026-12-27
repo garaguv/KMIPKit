@@ -50,9 +50,15 @@ from kmipkit.operations import (
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Reach, Session
+from ..harness import Reach, Session, Way
 from ..options import option
-from .operations import certificate_der, expect_invalid, get_certificate, register_password
+from .operations import (
+    certificate_der,
+    expect_invalid,
+    gcm_random_iv,
+    get_certificate,
+    register_password,
+)
 
 SIGN = CryptographicUsageMask.SIGN
 VERIFY = CryptographicUsageMask.VERIFY
@@ -343,6 +349,23 @@ def _get_is_key(
     if expected != 0 and not _expect_format(s, block, expected):
         return False
     return _same_key(s, _key_of(s, block, private), key)
+
+
+def _public_key_is(s: Session, identifier: str, key: Any) -> bool:
+    """Whether a public key of the server is `key`."""
+    der = kit.public_key_info(s, identifier)
+    return der is not None and _same_key(s, local.read_public_key(s, der), key)
+
+
+def _of_private_keys(s: Session, passed: bool) -> bool:
+    """KMIP says of PKCS#8 that it is an encoded private key: a server that
+    refuses to have a public key so does nothing wrong. The first time, the
+    standard way, it may be refused for something else."""
+    if passed or not s.was_refused() or s.way is not Way.FLEXIBLE:
+        return passed
+    refused = s.set_aside()
+    assert refused is not None
+    return s.fail_not_in_version(f"KMIP has PKCS#8 for private keys only ({refused.text})")
 
 
 def _traditional_private_der(key: Any) -> bytes | None:
@@ -976,7 +999,7 @@ def _additional_data(s: Session, argument: Any) -> bool:
         EncryptRequest(
             unique_identifier=identifier,
             data=plaintext,
-            cryptographic_parameters=_gcm(),
+            cryptographic_parameters=gcm_random_iv(),
             authenticated_encryption_additional_data=aad,
         ),
     )
@@ -1245,8 +1268,8 @@ def _base_objects(s: Session) -> None:
         area,
         "Authenticated Encryption Additional Data",
         "AES-GCM with additional data",
-        "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt "
-        "with the same Additional Data, then with other (must fail)",
+        "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; "
+        "Decrypt with the same Additional Data, then with other (must fail)",
         _additional_data,
     )
 
@@ -1508,9 +1531,7 @@ def _transparent_rsa_public(s: Session, argument: Any) -> bool:
     )
     if identifier is None:
         return False
-    return _get_is_key(
-        s, identifier, KeyFormatType.PKCS_8, 0, False, local.rsa_key()
-    ) and _get_is_key(
+    return _public_key_is(s, identifier, local.rsa_key()) and _get_is_key(
         s,
         identifier,
         KeyFormatType.TRANSPARENT_RSA_PUBLIC_KEY,
@@ -1675,7 +1696,7 @@ def _transparent_keys(s: Session) -> None:
         area,
         "RSA Public Key",
         "Register in this structure and Get",
-        "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA "
+        "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA "
         "Public Key)",
         _transparent_rsa_public,
     )
@@ -2020,8 +2041,8 @@ class _RegisterCase:
 
 
 def _register_in_format(s: Session, argument: Any) -> bool:
-    """Register a key in the format of the case and Get it in the format
-    every key can be returned in."""
+    """Register a key in the format of the case and Get it: a private key in
+    PKCS#8, a public one in X.509."""
     case: _RegisterCase = argument
     key = _local_key(case.key)
     if case.der is _Der.TRADITIONAL:
@@ -2046,11 +2067,23 @@ def _register_in_format(s: Session, argument: Any) -> bool:
     )
     if identifier is None:
         return False
-    # KMIP defines PKCS#8 as a format of private keys.
-    returned = KeyFormatType.PKCS_8
-    if not case.key.private and case.key.ec and case.key.format_type != KeyFormatType.PKCS_8:
-        returned = KeyFormatType.TRANSPARENT_EC_PUBLIC_KEY
-    return _get_is_key(s, identifier, returned, returned, case.key.private, key)
+    if not case.key.private:
+        return _public_key_is(s, identifier, key)
+    return _get_is_key(s, identifier, KeyFormatType.PKCS_8, KeyFormatType.PKCS_8, True, key)
+
+
+def _public_pkcs8(case: _FormatCase) -> bool:
+    return not case.private and case.format_type == KeyFormatType.PKCS_8
+
+
+def _fetch(s: Session, argument: Any) -> bool:
+    passed = _fetch_in_format(s, argument)
+    return _of_private_keys(s, passed) if _public_pkcs8(argument) else passed
+
+
+def _register(s: Session, argument: Any) -> bool:
+    passed = _register_in_format(s, argument)
+    return _of_private_keys(s, passed) if _public_pkcs8(argument.key) else passed
 
 
 def _fetch_checks(s: Session, cases: tuple[_FormatCase, ...], registered: str) -> None:
@@ -2065,7 +2098,7 @@ def _fetch_checks(s: Session, cases: tuple[_FormatCase, ...], registered: str) -
             case.row,
             "Get and Export asking for the format",
             sent,
-            _fetch_in_format,
+            _fetch,
             case,
         )
 
@@ -2077,7 +2110,7 @@ def _register_checks(s: Session, cases: tuple[_RegisterCase, ...]) -> None:
             case.key.row,
             "Register in the format and Get",
             case.key.sent or "",
-            _register_in_format,
+            _register,
             case,
         )
 
@@ -2163,7 +2196,7 @@ def _rsa_formats(s: Session) -> None:
                     False,
                     False,
                     KeyFormatType.PKCS_1,
-                    "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)",
+                    "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)",
                 ),
                 _Der.PKCS1_PUBLIC,
             ),
@@ -2173,7 +2206,7 @@ def _rsa_formats(s: Session) -> None:
                     False,
                     False,
                     KeyFormatType.PKCS_8,
-                    "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+                    "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
                 ),
                 _Der.SPKI,
             ),
@@ -2183,7 +2216,7 @@ def _rsa_formats(s: Session) -> None:
                     False,
                     False,
                     KeyFormatType.X_509,
-                    "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)",
+                    "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)",
                 ),
                 _Der.SPKI,
             ),
@@ -2324,7 +2357,7 @@ def _ec_formats(s: Session) -> None:
                     True,
                     False,
                     KeyFormatType.PKCS_8,
-                    "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+                    "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
                 ),
                 _Der.SPKI,
             ),
@@ -2334,8 +2367,7 @@ def _ec_formats(s: Session) -> None:
                     True,
                     False,
                     KeyFormatType.X_509,
-                    "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent "
-                    "EC Public Key)",
+                    "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)",
                 ),
                 _Der.SPKI,
             ),

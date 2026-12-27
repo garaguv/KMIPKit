@@ -11,6 +11,7 @@ order, with the same rows, variants and texts.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Any
@@ -32,7 +33,6 @@ from kmipkit.constants import (
     KeyFormatType,
     KeyWrapType,
     LinkType,
-    MaskGenerator,
     ObjectType,
     PaddingMethod,
     RecommendedCurve,
@@ -58,7 +58,7 @@ from kmipkit.vendors import Cosmian
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Session, is_transport_failure
+from ..harness import Kind, Session, is_transport_failure
 from ..kit import CIPHER_USAGE, MAC_USAGE, WRAP_USAGE, CryptoParameters
 from . import objects, operations
 
@@ -422,6 +422,16 @@ def curve_text(key: Any) -> tuple[str, int]:
     return ("None" if nid == 0 else f"Some(Nid({nid}))"), nid
 
 
+def public_key_info(s: Session, raw: bytes) -> bytes | None:
+    """The SubjectPublicKeyInfo of a post-quantum public key that came as its
+    bytes, told by how many there are."""
+    for start, length in SPKI.values():
+        if length == len(raw):
+            return start + raw
+    s.fail_wrong(f"the public key came as {len(raw)} bytes, of no known algorithm")
+    return None
+
+
 def create_key_pair(s: Session, pair: KeyPair) -> bool:
     private_usage, public_usage = SIGN, VERIFY
     if pair.kind is PairKind.OTHER and pair.expected in (EVP_PKEY_X25519, EVP_PKEY_X448):
@@ -449,10 +459,7 @@ def create_key_pair(s: Session, pair: KeyPair) -> bool:
         s, private, LinkType.PUBLIC_KEY_LINK, public
     ) or not operations.expect_link(s, public, LinkType.PRIVATE_KEY_LINK, private):
         return False
-    block = kit.get_block(s, public, KeyFormatType.PKCS_8)
-    if block is None:
-        return False
-    der = kit.block_bytes(s, block)
+    der = kit.public_key_info(s, public)
     if der is None:
         return False
     if pair.kind is PairKind.SPKI:
@@ -461,11 +468,9 @@ def create_key_pair(s: Session, pair: KeyPair) -> bool:
             der.startswith(start) and len(der) == len(start) + length,
             f"the public key is not a SubjectPublicKeyInfo of {pair.row}: {kit.hex_of(der)}",
         )
-    key = local.public_key_from_der(der)
+    key = local.read_public_key(s, der)
     if key is None:
-        reason = local._last_error
-        local._last_error = "no error was recorded"
-        return s.fail_wrong(f"OpenSSL cannot read the public key: {reason}")
+        return False
     kind = _key_type(key)
     sized = {
         PairKind.RSA: EVP_PKEY_RSA,
@@ -528,9 +533,7 @@ AES = CryptographicAlgorithm.AES
 
 
 def aes_mode(mode: int, padding: int = 0) -> CryptoParameters:
-    return CryptoParameters(
-        cryptographic_algorithm=AES, block_cipher_mode=mode, padding_method=padding
-    )
+    return kit.mode_fields(AES, mode, padding)
 
 
 def plain(algorithm: int) -> CryptoParameters:
@@ -839,6 +842,39 @@ def symmetric_cipher(s: Session, cipher: Symmetric) -> bool:
     )
 
 
+def gcm_without_tag_length(s: Session, argument: None) -> bool:
+    material = kit.kit_bytes(50, 32)
+    identifier = kit.register_symmetric(s, AES, material, CIPHER_USAGE)
+    if identifier is None:
+        return False
+    plaintext, iv = kit.kit_bytes(51, 45), kit.kit_bytes(52, 12)
+    encrypted = s.go(
+        "Encrypt",
+        EncryptRequest(
+            unique_identifier=identifier,
+            cryptographic_parameters=kit.make_parameters(
+                replace(aes_mode(_M.GCM), tag_length=None)
+            ),
+            data=plaintext,
+            iv_counter_nonce=iv,
+        ),
+    )
+    if encrypted is None:
+        if not s.was_refused():
+            return False
+        s.note(f"refused with {s.refusal_reason()}: KMIP 2.1 (4.16) says that it SHALL be provided")
+        s.forgive()
+        return True
+    sealed = local.ok(s, local.seal("aes-256-gcm", material, iv, b"", plaintext))
+    if sealed is None:
+        return False
+    tag = encrypted.authenticated_encryption_tag or b""
+    s.note(f"the server takes it, with a tag of {len(tag)} bytes")
+    return s.ensure(
+        len(tag) >= 4 and sealed[1].startswith(tag), "the tag is not the one OpenSSL computes"
+    )
+
+
 def symmetric_encryption(s: Session) -> None:
     for cipher in SYMMETRIC:
         # KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
@@ -863,6 +899,15 @@ def symmetric_encryption(s: Session) -> None:
             "data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext"
         )
         s.check(Area.ENCRYPTION, cipher.row, cipher.variant, sent, symmetric_cipher, cipher)
+    # What a server does then says something of it, and is no failure.
+    s.check(
+        Area.ENCRYPTION,
+        "AES-GCM",
+        "AES-256, without Tag Length",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
+        "Length): it is refused, or the tag is the one OpenSSL computes",
+        gcm_without_tag_length,
+    )
 
 
 def round_trip(
@@ -913,26 +958,39 @@ _H = HashingAlgorithm
 RSA = CryptographicAlgorithm.RSA
 
 
-def oaep(hashing: int) -> CryptoParameters:
-    return CryptoParameters(
-        padding_method=_P.OAEP, hashing_algorithm=hashing, cryptographic_algorithm=RSA
-    )
-
-
-def oaep_mgf1(hashing: int) -> CryptoParameters:
-    return CryptoParameters(
-        padding_method=_P.OAEP,
-        hashing_algorithm=hashing,
-        cryptographic_algorithm=RSA,
-        mask_generator=MaskGenerator.MGF1,
-        mask_generator_hashing_algorithm=hashing,
-    )
-
-
 def rsa_padded(padding: int, hashing: int) -> CryptoParameters:
-    return CryptoParameters(
-        padding_method=padding, hashing_algorithm=hashing, cryptographic_algorithm=RSA
-    )
+    return kit.padded_fields(RSA, padding, hashing)
+
+
+def oaep(hashing: int) -> CryptoParameters:
+    return rsa_padded(_P.OAEP, hashing)
+
+
+def maskless(parameters: CryptoParameters) -> CryptoParameters:
+    """The same parameters with nothing of the mask."""
+    return replace(parameters, mask_generator=0, mask_generator_hashing_algorithm=0)
+
+
+def with_either_mask(s: Session, body: Callable[[int], bool]) -> bool:
+    """A check whose request leaves out the Mask Generator Hashing Algorithm,
+    with SHA-256 for the message. The standard says two things of it: SHA-1
+    (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is right,
+    and a note says which it is."""
+    mask = _H.SHA_1
+    passed = body(mask)
+    if not passed:
+        failure = s.set_aside()
+        if failure is None or failure.kind is not Kind.WRONG:
+            s.put_back(failure)
+            return False
+        mask = _H.SHA_256
+        passed = body(mask)
+    if passed:
+        s.note(
+            "without a Mask Generator Hashing Algorithm this server takes "
+            f"{s.enum_name(Tag.HASHING_ALGORITHM, mask)}"
+        )
+    return passed
 
 
 @dataclass(frozen=True)
@@ -944,6 +1002,8 @@ class RsaEncryption:
     parameters: CryptoParameters
     # What OpenSSL pads with: OAEP with this hash, or PKCS#1 v1.5 (0).
     hash: int
+    # The hash of the mask (0: the same).
+    mask: int = 0
 
 
 RSA_ENCRYPTION = (
@@ -951,12 +1011,6 @@ RSA_ENCRYPTION = (
     RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-256", oaep(_H.SHA_256), _H.SHA_256),
     RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-384", oaep(_H.SHA_384), _H.SHA_384),
     RsaEncryption("RSA-OAEP", "Hashing Algorithm SHA-512", oaep(_H.SHA_512), _H.SHA_512),
-    RsaEncryption(
-        "RSA-OAEP",
-        "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-        oaep_mgf1(_H.SHA_256),
-        _H.SHA_256,
-    ),
     RsaEncryption("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsa_padded(_P.PKCS1_V1_5, 0), 0),
 )
 
@@ -978,13 +1032,15 @@ def rsa_encrypt_both_ways(s: Session, scheme: RsaEncryption) -> bool:
         return False
     if encrypted.data is None:
         return s.fail_wrong("no Data")
-    opened = local.rsa_decrypt(local.rsa_key(), scheme.hash, encrypted.data)
+    opened = local.rsa_decrypt(local.rsa_key(), scheme.hash, encrypted.data, scheme.mask)
     if not s.ensure(
         opened is not None and opened == plaintext,
         "OpenSSL cannot decrypt what the server encrypted with these parameters",
     ):
         return False
-    ciphertext = local.ok(s, local.rsa_encrypt(local.rsa_key(), scheme.hash, plaintext))
+    ciphertext = local.ok(
+        s, local.rsa_encrypt(local.rsa_key(), scheme.hash, plaintext, scheme.mask)
+    )
     if ciphertext is None:
         return False
     decrypted = s.go(
@@ -998,6 +1054,11 @@ def rsa_encrypt_both_ways(s: Session, scheme: RsaEncryption) -> bool:
     return s.ensure(
         decrypted.data is not None and decrypted.data == plaintext, "Decrypt returned other data"
     )
+
+
+def oaep_without_mask(s: Session, argument: None) -> bool:
+    asked = RsaEncryption("", "", maskless(oaep(_H.SHA_256)), _H.SHA_256)
+    return with_either_mask(s, lambda mask: rsa_encrypt_both_ways(s, replace(asked, mask=mask)))
 
 
 def rsa_hybrid(s: Session, argument: None) -> bool:
@@ -1053,6 +1114,13 @@ def asymmetric_encryption(s: Session) -> None:
             rsa_encrypt_both_ways,
             scheme,
         )
+    s.check(
+        Area.ENCRYPTION,
+        "RSA-OAEP",
+        "SHA-256, without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        oaep_without_mask,
+    )
 
     # KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
     # KMS adds, tried only against it (`--vendor cosmian`).
@@ -1097,11 +1165,12 @@ def verify_here(
     scheme: local.RsaScheme,
     data: bytes,
     signature: bytes,
+    mask: int = 0,
 ) -> bool | None:
     """Verifies with OpenSSL. An ECDSA signature may come as the two numbers
     one after the other instead of as the usual DER structure. None only if
     this side failed; else whether the signature is valid."""
-    if local.verify(key, hashing, scheme, data, signature):
+    if local.verify(key, hashing, scheme, data, signature, mask):
         return True
     public = local.public_of(key)
     if isinstance(public, ec.EllipticCurvePublicKey) and len(signature) == 2 * (
@@ -1174,9 +1243,11 @@ def sign_both_ways(
     parameters: Item | None,
     hashing: int,
     scheme: local.RsaScheme,
+    mask: int = 0,
 ) -> bool:
     """Signs on the server and verifies here, signs here and verifies on the
-    server, and checks that the server rejects a signature of other data."""
+    server, and checks that the server rejects a signature of other data.
+    `mask` is as in `local.verify`."""
     data = b"the message both ends sign"
     signed = s.go(
         "Sign",
@@ -1186,7 +1257,7 @@ def sign_both_ways(
         return False
     if signed.signature_data is None:
         return s.fail_wrong("no Signature Data")
-    valid = verify_here(s, key, hashing, scheme, data, signed.signature_data)
+    valid = verify_here(s, key, hashing, scheme, data, signed.signature_data, mask)
     if valid is None:
         return False
     if not valid:
@@ -1195,7 +1266,7 @@ def sign_both_ways(
             f"{what_it_is(s, key, data, signed.signature_data)}"
         )
 
-    signature = local.ok(s, local.sign(key, hashing, scheme, data))
+    signature = local.ok(s, local.sign(key, hashing, scheme, data, mask))
     if signature is None:
         return False
     indicator = signature_verify(s, "Signature Verify", public, parameters, data, signature)
@@ -1228,10 +1299,7 @@ def server_signature(
         return s.fail_wrong("no Signature Data")
     s.note(f"a signature of {len(signature)} bytes")
     if here:
-        block = kit.get_block(s, public, KeyFormatType.PKCS_8)
-        if block is None:
-            return False
-        spki = kit.block_bytes(s, block)
+        spki = kit.public_key_info(s, public)
         if spki is None:
             return False
         key = local.ok(s, local.public_key_from_der(spki))
@@ -1344,7 +1412,12 @@ RSA_SIGNATURES = (
         "RSASSA-PSS, SHA-256",
         "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm",
         None,
-        CryptoParameters(hashing_algorithm=_H.SHA_256, digital_signature_algorithm=_D.RSASSA_PSS),
+        replace(
+            rsa_padded(_P.PSS, _H.SHA_256),
+            padding_method=0,
+            cryptographic_algorithm=0,
+            digital_signature_algorithm=_D.RSASSA_PSS,
+        ),
         _H.SHA_256,
         _PSS,
     ),
@@ -1637,6 +1710,22 @@ def sign_token(s: Session, signer: JwsSigner) -> bool:
     return True
 
 
+def pss_without_mask(s: Session, argument: None) -> bool:
+    def body(mask: int) -> bool:
+        pair = objects.register_rsa(s)
+        return pair is not None and sign_both_ways(
+            s,
+            *pair,
+            local.rsa_key(),
+            kit.make_parameters(maskless(rsa_padded(_P.PSS, _H.SHA_256))),
+            _H.SHA_256,
+            _PSS,
+            mask,
+        )
+
+    return with_either_mask(s, body)
+
+
 def signatures(s: Session) -> None:
     for case in RSA_SIGNATURES:
         s.check(
@@ -1648,6 +1737,13 @@ def signatures(s: Session) -> None:
             sign_with_local_key,
             case,
         )
+    s.check(
+        Area.SIGNATURE,
+        "RSASSA-PSS, SHA-256",
+        "without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        pss_without_mask,
+    )
     for case in EC_SIGNATURES:
         s.check(
             Area.SIGNATURE,
@@ -2337,7 +2433,7 @@ def scheme_parameters(scheme: WrapScheme) -> CryptoParameters:
         if scheme is WrapScheme.KEY_WRAP_PADDED
         else _M.GCM
     )
-    return CryptoParameters(cryptographic_algorithm=AES, block_cipher_mode=mode)
+    return aes_mode(mode)
 
 
 def scheme_unwrap(

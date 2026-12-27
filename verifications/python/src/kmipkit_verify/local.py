@@ -433,6 +433,17 @@ def public_key_from_der(der: bytes) -> PublicKey | None:
         return None
 
 
+def read_public_key(s: Session, der: bytes) -> PublicKey | None:
+    """The key in a SubjectPublicKeyInfo of the server, or the failure of the
+    check."""
+    global _last_error
+    key = public_key_from_der(der)
+    if key is None:
+        s.fail_wrong(f"OpenSSL cannot read the public key: {_last_error}")
+        _last_error = "no error was recorded"
+    return key
+
+
 def public_key_to_der(key: PrivateKey | PublicKey) -> bytes | None:
     """The SubjectPublicKeyInfo of a key, in DER."""
     try:
@@ -527,10 +538,12 @@ def verify(
     scheme: RsaScheme,
     data: bytes,
     signature: bytes,
+    mask: int = 0,
 ) -> bool | None:
     """Whether `signature` is good for `data` hashed with `hashing_algorithm`
-    (0: none, as EdDSA wants). For ECDSA the signature is DER. None if this
-    side could not tell."""
+    (0: none, as EdDSA wants). For ECDSA the signature is DER. `mask` is the
+    hash of the mask of PSS (0: that of the message). None if this side could
+    not tell."""
     public = public_of(key)
     try:
         if hashing_algorithm != 0 and hash_of(hashing_algorithm) is None:
@@ -539,7 +552,7 @@ def verify(
             if isinstance(public, rsa.RSAPublicKey):
                 digest = _hash_or_default(hashing_algorithm)
                 padding: Any = (
-                    rsa_padding.PSS(rsa_padding.MGF1(digest), rsa_padding.PSS.AUTO)
+                    rsa_padding.PSS(rsa_padding.MGF1(hash_of(mask) or digest), rsa_padding.PSS.AUTO)
                     if scheme is RsaScheme.PSS
                     else rsa_padding.PKCS1v15()
                 )
@@ -561,15 +574,20 @@ def verify(
         return None
 
 
-def sign(key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes) -> bytes | None:
-    """Signs `data` hashed with `hashing_algorithm` (0: none)."""
+def sign(
+    key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes, mask: int = 0
+) -> bytes | None:
+    """Signs `data` hashed with `hashing_algorithm` (0: none), with `mask` as in
+    `verify`."""
     try:
         if hashing_algorithm != 0 and hash_of(hashing_algorithm) is None:
             raise ValueError(f"no digest for hashing algorithm {hashing_algorithm}")
         if isinstance(key, rsa.RSAPrivateKey):
             digest = _hash_or_default(hashing_algorithm)
             padding: Any = (
-                rsa_padding.PSS(rsa_padding.MGF1(digest), rsa_padding.PSS.DIGEST_LENGTH)
+                rsa_padding.PSS(
+                    rsa_padding.MGF1(hash_of(mask) or digest), rsa_padding.PSS.DIGEST_LENGTH
+                )
                 if scheme is RsaScheme.PSS
                 else rsa_padding.PKCS1v15()
             )
@@ -586,28 +604,33 @@ def sign(key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes
         return None
 
 
-def _rsa_padding(hashing_algorithm: int) -> Any:
+def _rsa_padding(hashing_algorithm: int, mask: int) -> Any:
     digest = hash_of(hashing_algorithm) if hashing_algorithm != 0 else None
     if hashing_algorithm != 0 and digest is None:
         raise ValueError(f"no digest for hashing algorithm {hashing_algorithm}")
     if digest is not None:
-        return rsa_padding.OAEP(rsa_padding.MGF1(digest), digest, None)
+        return rsa_padding.OAEP(rsa_padding.MGF1(hash_of(mask) or digest), digest, None)
     return rsa_padding.PKCS1v15()
 
 
-def rsa_encrypt(key: PrivateKey | PublicKey, hashing_algorithm: int, data: bytes) -> bytes | None:
-    """RSA encryption with OAEP (`hashing_algorithm` given) or PKCS#1 v1.5 (0)."""
+def rsa_encrypt(
+    key: PrivateKey | PublicKey, hashing_algorithm: int, data: bytes, mask: int = 0
+) -> bytes | None:
+    """RSA encryption with OAEP (`hashing_algorithm` given, that of the mask too
+    unless `mask` says another) or PKCS#1 v1.5 (0)."""
     try:
-        return bytes(public_of(key).encrypt(data, _rsa_padding(hashing_algorithm)))
+        return bytes(public_of(key).encrypt(data, _rsa_padding(hashing_algorithm, mask)))
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
 
 
-def rsa_decrypt(key: PrivateKey, hashing_algorithm: int, data: bytes) -> bytes | None:
-    """RSA decryption with OAEP (`hashing_algorithm` given) or PKCS#1 v1.5 (0)."""
+def rsa_decrypt(
+    key: PrivateKey, hashing_algorithm: int, data: bytes, mask: int = 0
+) -> bytes | None:
+    """RSA decryption, padded as in `rsa_encrypt`."""
     try:
-        return bytes(key.decrypt(data, _rsa_padding(hashing_algorithm)))
+        return bytes(key.decrypt(data, _rsa_padding(hashing_algorithm, mask)))
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
@@ -792,6 +815,11 @@ def _name_of(name: x509.Name) -> str:
         value = attribute.value if isinstance(attribute.value, str) else ""
         parts.append(f'{field} = "{value}"')
     return "[" + ", ".join(parts) + "]"
+
+
+def post_quantum(name: str) -> bytes:
+    """A file of verifications/post-quantum, the keys that everybody has."""
+    return (Path(__file__).parents[3] / "post-quantum" / name).read_bytes()
 
 
 def common_data(case: str) -> list[list[str]]:

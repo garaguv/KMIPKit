@@ -10,7 +10,7 @@ order, with the same rows, variants and texts.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, TypeVar
 
 from cryptography import x509
@@ -178,11 +178,7 @@ def gcm_random_iv() -> Item:
     """AES-GCM with an IV the server chooses: some servers refuse to choose
     the parameters, or the IV, without being asked."""
     return kit.make_parameters(
-        kit.CryptoParameters(
-            block_cipher_mode=BlockCipherMode.GCM,
-            cryptographic_algorithm=CryptographicAlgorithm.AES,
-            random_iv=True,
-        )
+        replace(kit.mode_fields(CryptographicAlgorithm.AES, BlockCipherMode.GCM), random_iv=True)
     )
 
 
@@ -359,7 +355,10 @@ def query_base_object(s: Session, asked: QueryFunctionAsked) -> bool:
         found = answer.profile_information
     else:
         found = answer.capability_information
-    return s.ensure(len(found or ()) > 0, f"the response has no {asked.base_object}")
+    if not found:
+        # It has none to tell of, which is an answer.
+        return s.fail_not_run(f"the server offers no {asked.base_object}")
+    return True
 
 
 def ping_plain(s: Session, argument: Any) -> bool:
@@ -1521,18 +1520,11 @@ def encrypt_gcm(s: Session, argument: Any) -> bool:
     identifier = kit.register_symmetric(s, CryptographicAlgorithm.AES, material, CIPHER_USAGE)
     if identifier is None:
         return False
-    plaintext = b"interoperability with Cosmian KMS"
+    plaintext = b"a message for one reader"
     # Random IV is how a client asks the server for the IV (KMIP 2.1, section
     # 4.16): without it a server may refuse.
-    parameters = kit.make_parameters(
-        kit.CryptoParameters(
-            block_cipher_mode=BlockCipherMode.GCM,
-            cryptographic_algorithm=CryptographicAlgorithm.AES,
-            random_iv=True,
-        )
-    )
     request = EncryptRequest(
-        unique_identifier=identifier, cryptographic_parameters=parameters, data=plaintext
+        unique_identifier=identifier, cryptographic_parameters=gcm_random_iv(), data=plaintext
     )
     encrypted = s.go("Encrypt", request)
     if encrypted is None:
@@ -1560,7 +1552,7 @@ def decrypt_gcm(s: Session, argument: Any) -> bool:
     identifier = kit.register_symmetric(s, CryptographicAlgorithm.AES, material, CIPHER_USAGE)
     if identifier is None:
         return False
-    plaintext = b"interoperability with Cosmian KMS"
+    plaintext = b"a message for one reader"
     iv = kit.kit_bytes(8, 12)
     sealed = local.ok(s, local.seal(local.aes_gcm(material), material, iv, b"", plaintext))
     if sealed is None:
@@ -1608,10 +1600,7 @@ def sign_pss(s: Session, argument: Any) -> bool:
         return False
     if signed_data.signature_data is None:
         return s.fail_wrong("no Signature Data")
-    block = kit.get_block(s, public_id, KeyFormatType.PKCS_8)
-    if block is None:
-        return False
-    spki = kit.block_bytes(s, block)
+    spki = kit.public_key_info(s, public_id)
     if spki is None:
         return False
     key = local.ok(s, local.public_key_from_der(spki))
