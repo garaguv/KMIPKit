@@ -999,8 +999,6 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [The profile probe](../probe.md)
   - [The probe's README](../../crates/kmipkit-probe/README.md)
   - [A server KMIPKit does not know yet](../adding-a-server.md)
-- [Trying your KMS with KMIPKit](../verifying-your-server.md)
-  - [Cases of your own, without code](../vendor-cases.md)
 - [Servers that are not strict](../interop.md)
 - [The OASIS case player](../oasis-player.md)
 - [The KMIP client profiles](../client-profiles.md)
