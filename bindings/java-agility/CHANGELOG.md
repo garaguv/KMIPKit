@@ -23,6 +23,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
   field: those with fewer, of older versions, are gone.
 - `Encrypted.of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
   in `reference()`: it refused it.
+- Breaking: to cancel the future of a task over an `AsyncPool` that makes no key
+  nor certificate (`keyAsync`, `inventoryAsync`, `Inventory.readAsync`,
+  `Certificates.listAsync`, `reencryptAsync`, `signDualAsync`, `verifyDualAsync`)
+  cancels the request under way too, and `cancel` returns `true`. Before, it waited
+  for the answer. A program has nothing to write; one that counted on `false` and
+  on waiting for the end takes the future as cancelled at once.
+- Breaking: the own listener of a store may close it. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an
+  `IllegalStateException`. A program that counted on that error has to ask for it itself.
 
 ### Added
 

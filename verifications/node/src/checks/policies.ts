@@ -198,7 +198,7 @@ async function makeActive(
 ): Promise<Created> {
   const made = await make(s, guard, recipe, name);
   for (const key of [made.uniqueIdentifier, made.publicKey]) {
-    if (key !== null && !(await kit.activate(s, key))) {
+    if (key !== null && !(await kit.activate(s, String(key)))) {
       throw new Stop();
     }
   }
@@ -206,13 +206,13 @@ async function makeActive(
 }
 
 async function expectName(s: Session, guard: Guard, name: string, key: string): Promise<void> {
-  const found = await step(s, 'the key by its name', (c) => guard.key(c, name));
+  const found = String(await step(s, 'the key by its name', (c) => guard.key(c, name)));
   ensure(s, found === key, `${name} leads to ${found}, not ${key}`);
 }
 
 /** What a rotation or a migration made, with nothing left to look at. */
 async function replaced(s: Session, guard: Guard, name: string, done: Rotated): Promise<string> {
-  const fresh = done.created.uniqueIdentifier;
+  const fresh = String(done.created.uniqueIdentifier);
   s.track(fresh);
   if (done.created.publicKey !== null) s.track(done.created.publicKey);
   for (const problem of done.problems) {
@@ -269,7 +269,7 @@ async function expectDecrypts(s: Session, encrypted: Encrypted): Promise<void> {
 // ---- Recipes ------------------------------------------------------------------
 async function keyByRecipe(s: Session, guard: Guard): Promise<void> {
   const name = s.newName();
-  const key = (await make(s, guard, 'dek', name)).uniqueIdentifier;
+  const key = String((await make(s, guard, 'dek', name)).uniqueIdentifier);
   const read = need(
     await kit.attributes(s, key, [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]),
   );
@@ -289,8 +289,8 @@ async function pairByRecipe(s: Session, guard: Guard): Promise<void> {
   if (made.publicKey === null) {
     throw wrong(s, 'no public key was given');
   }
-  await expectName(s, guard, name, made.uniqueIdentifier);
-  await expectName(s, guard, name + PUBLIC_SUFFIX, made.publicKey);
+  await expectName(s, guard, name, String(made.uniqueIdentifier));
+  await expectName(s, guard, name + PUBLIC_SUFFIX, String(made.publicKey));
 }
 
 async function whetherItCan(s: Session, guard: Guard): Promise<void> {
@@ -377,7 +377,7 @@ async function warned(s: Session, guard: Guard): Promise<void> {
 
 // ---- What the keys say --------------------------------------------------------
 async function mark(s: Session, guard: Guard): Promise<void> {
-  const key = (await make(s, guard, 'dek', s.newName())).uniqueIdentifier;
+  const key = String((await make(s, guard, 'dek', s.newName())).uniqueIdentifier);
   const read = need(await kit.attributes(s, key, [Tag.APPLICATION_SPECIFIC_INFORMATION]));
   const marks = read
     .filter((item) => kit.childText(item, Tag.APPLICATION_NAMESPACE) === TAG_NAMESPACE)
@@ -407,13 +407,13 @@ async function inventory(s: Session): Promise<boolean> {
   }
 
   const body = async (s: Session, guard: Guard): Promise<void> => {
-    const fresh = (await make(s, guard, 'dek', s.newName())).uniqueIdentifier;
+    const fresh = String((await make(s, guard, 'dek', s.newName())).uniqueIdentifier);
     const inventory = await step(s, 'the inventory', (c) => guard.inventory(c));
     ensure(s, inventory.complete, 'the inventory is not complete');
 
     function of(identifier: string): InventoryKey {
       for (const key of inventory.keys) {
-        if (key.uniqueIdentifier === identifier) {
+        if (String(key.uniqueIdentifier) === identifier) {
           return key;
         }
       }
@@ -464,7 +464,7 @@ async function fromFolder(s: Session): Promise<boolean> {
     // Without `everyMs` it is read again when the check says.
     const store = new Store(Source.folder(folder));
     try {
-      const guard = await store.guard();
+      const guard = await store.guard(Mode.ENFORCE);
       async function body(): Promise<void> {
         for (const length of [128, 256]) {
           if (length === 256) {
@@ -476,7 +476,7 @@ async function fromFolder(s: Session): Promise<boolean> {
               `the new version was not applied: ${JSON.stringify(changes)}`,
             );
           }
-          const key = (await make(s, guard, 'dek', s.newName())).uniqueIdentifier;
+          const key = String((await make(s, guard, 'dek', s.newName())).uniqueIdentifier);
           await expectLength(s, key, length);
         }
       }
@@ -496,7 +496,7 @@ async function fromFolder(s: Session): Promise<boolean> {
 // ---- Rotation, migration, encrypting again --------------------------------------
 async function rotated(s: Session, guard: Guard): Promise<void> {
   const name = s.newName();
-  const old = (await makeActive(s, guard, 'dek', name)).uniqueIdentifier;
+  const old = String((await makeActive(s, guard, 'dek', name)).uniqueIdentifier);
   const before = await encrypt(s, old);
   const rotated = await step(s, 'Re-key by policy', (c) => guard.rotate(c, 'dek', name));
   const fresh = await replaced(s, guard, name, rotated);
@@ -525,7 +525,7 @@ async function notDue(s: Session, guard: Guard): Promise<void> {
 
 async function migrated(s: Session, guard: Guard): Promise<void> {
   const name = s.newName();
-  const old = (await makeActive(s, guard, 'dek', name)).uniqueIdentifier;
+  const old = String((await makeActive(s, guard, 'dek', name)).uniqueIdentifier);
   const before = await encrypt(s, old);
   guard.setPolicy(Policy.fromYaml(policyText(256)));
   const migrated = await step(s, 'the migration', (c) => guard.migrate(c, 'dek', name));
@@ -545,10 +545,10 @@ async function migrated(s: Session, guard: Guard): Promise<void> {
 function encryptedAgain(throughTheClient: boolean): (s: Session, guard: Guard) => Promise<void> {
   async function body(s: Session, guard: Guard): Promise<void> {
     const name = s.newName();
-    const old = (await makeActive(s, guard, 'dek', name)).uniqueIdentifier;
+    const old = String((await makeActive(s, guard, 'dek', name)).uniqueIdentifier);
     const before = await encrypt(s, old);
     const rotated = await step(s, 'Re-key by policy', (c) => guard.rotate(c, 'dek', name));
-    const fresh = rotated.created.uniqueIdentifier;
+    const fresh = String(rotated.created.uniqueIdentifier);
     s.track(fresh);
     const moved = await step(s, 'encrypting again', (c) =>
       guard.reencrypt(c, 'dek', name, before, {
@@ -636,7 +636,7 @@ async function certificateEndsSoon(s: Session): Promise<boolean> {
   const days = 60 * 24 * 60 * 60 * 1000;
   const listed = await step(s, 'the certificates', (c) => certificates(c, days));
   ensure(s, listed.complete, 'the list is not complete');
-  const one = listed.certificates.find((each) => each.uniqueIdentifier === identifier);
+  const one = listed.certificates.find((each) => String(each.uniqueIdentifier) === identifier);
   if (one === undefined) return s.failWrong(`${identifier} is not in the list`);
   return s.ensure(
     one.expiring === true && one.notAfter !== null,
@@ -677,12 +677,12 @@ async function certificateIssuedAgain(s: Session): Promise<boolean> {
   // Whether the server activates certificates or not does not matter.
   if (!(await kit.activate(s, old))) s.forgive();
   const { created, replaced, problems } = await renew(s, old, commonName);
-  const fresh = created.uniqueIdentifier;
+  const fresh = String(created.uniqueIdentifier);
   s.track(fresh);
   for (const { kind, message } of problems) s.note(`${kind}: ${message}`);
   // Issued one after the other, the two can end at the same time.
   const kinds = problems.map(({ kind }) => kind).filter((kind) => kind !== 'dates');
-  const by = replaced.replacedBy;
+  const by = String(replaced.replacedBy);
   return (
     s.ensure(
       kinds.length === 0,

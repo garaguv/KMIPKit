@@ -7,7 +7,6 @@ import contextlib
 import ctypes
 import dataclasses
 import gc
-import json
 import os
 import pickle
 import queue
@@ -18,7 +17,7 @@ import threading
 import time
 import weakref
 from collections.abc import Callable, Iterator
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -153,7 +152,7 @@ def test_policies(tmp_path: Path) -> None:
     closed.close()
     closed.close()
     with pytest.raises(ValueError, match="closed"):
-        Guard(closed)
+        Guard(closed, Mode.ENFORCE)
 
 
 def keys(folder: Path, name: str) -> tuple[bytes, bytes]:
@@ -316,7 +315,7 @@ def test_the_guard(server: Server) -> None:
     findings: list[agility.Finding] = []
     with (
         Policy.from_yaml(POLICY) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(server, request_hook=guard.hook)) as client,
     ):
         guard.on_finding(findings.append)
@@ -401,7 +400,7 @@ def test_the_store(tmp_path: Path, server: Server) -> None:
     told: list[agility.Change] = []
     with Store(Source.folder(tmp_path)) as store:
         store.on_change(told.append)
-        with store.guard() as guard:
+        with store.guard(Mode.ENFORCE) as guard:
             assert [change.kind for change in told] == [ChangeKind.APPLIED]
             [stored] = store.policies()
             assert stored.policy.name == "payments"
@@ -425,7 +424,7 @@ def test_the_store(tmp_path: Path, server: Server) -> None:
     # A folder that does not exist: the first guard says so.
     with Store(Source.folder(tmp_path / "nothing"), when_unavailable=Unavailable.REFUSE) as store:
         with pytest.raises(AgilityError) as unavailable:
-            store.guard()
+            store.guard(Mode.ENFORCE)
         assert unavailable.value.status == agility.UNAVAILABLE
 
     # A source given to a store cannot be used again.
@@ -491,7 +490,10 @@ def client_of(central: CentralServer, which: Callable[[ClientReport], bool]) -> 
 
 
 def test_the_central_server(tmp_path: Path, server: Server) -> None:
-    with central_and_store(tmp_path, server) as (central, store), store.guard() as guard:
+    with (
+        central_and_store(tmp_path, server) as (central, store),
+        store.guard(Mode.ENFORCE) as guard,
+    ):
         assert agility.validate(tmp_path) == []
         assert agility.validate(tmp_path / "nothing") != []
         assert central.address.startswith("127.0.0.1:"), central.address
@@ -515,7 +517,7 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         store.refresh()
         assert serial(guard) == 3
         # The answer to the version in force, which may come after the store has it.
-        version = central.status()["policies"][0]["version"]
+        version = agility.CentralStatus.of(central.status()).policies[0].version
         applied = Delivery("payments", version, DeliveryAnswer.APPLIED, None)
         assert client_of(central, lambda client: applied in client.deliveries).listening
         assert central.policies() == [PublishedPolicy("payments", version)]
@@ -523,15 +525,16 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         with pytest.raises(AgilityError) as failed:
             agility.deprecate(tmp_path, "nothing")
         assert failed.value.status == agility.FAILED
-        status = central.status()
-        assert "payments" in str(status) and "client" in str(status), status
+        status = agility.CentralStatus.of(central.status())
+        assert [policy.name for policy in status.policies] == ["payments"]
+        assert status.clients[0].cn == "client" and status.clients[0].policies
 
 
 def test_listeners_are_replaced_and_a_closed_guard_refuses(server: Server) -> None:
     first: list[agility.Finding] = []
     second: list[agility.Finding] = []
     with Policy.from_yaml(POLICY) as policy:
-        guard = Guard(policy)
+        guard = Guard(policy, Mode.ENFORCE)
     with Client(options(server, request_hook=guard.hook)) as client:
         guard.on_finding(first.append)
         guard.on_finding(second.append)
@@ -560,7 +563,7 @@ def test_a_store_reads_on_its_own_and_its_guards_keep_it(tmp_path: Path) -> None
                 floor=floor,
                 signed_by=[trusted],
                 remember_serials=serials,
-            ).guard()
+            ).guard(Mode.ENFORCE)
         gc.collect()
         write(folder, signing.sign(version(2, "DES")))
     deadline = time.monotonic() + 10
@@ -597,17 +600,46 @@ def test_the_options_of_a_central_server_arrive(tmp_path: Path, server: Server) 
         max_message_size=1 << 20,
         max_depth=32,
     ) as central:
-        status = central.status()
-        assert not agility.status_has_trouble(status)
+        status = agility.CentralStatus.of(central.status())
+        assert not status.has_trouble and status.problems == [] and status.clients == []
+        assert [(one.name, one.serial, one.deprecated) for one in status.policies] == [
+            ("payments", 1, False)
+        ]
+        assert datetime.now(timezone.utc) - status.policies[0].since < timedelta(hours=1)
         with Client(options(server, port=central.port)):
             pass
         address, port = central.address, central.port
     # Of a server that is closed, those it had.
     assert (central.address, central.port) == (address, port)
-    status["problems"].append("a file left out")
-    assert agility.status_has_trouble(json.dumps(status))
+    refused = agility.CentralStatus.of(
+        '{"policies": [{"name": "p", "version": "v", "serial": 18446744073709551615,'
+        ' "state": "deprecated", "since": 10}], "problems": ["left out"], "clients": [{"number": 1,'
+        ' "identity": "CN=a", "cn": "a", "line": null, "connected": true, "since": 10, "policies":'
+        ' [{"policy": "p", "state": "refused", "why": "old"}, {"policy": "q", "state": "new",'
+        ' "why": null}]}]}'
+    )
+    then = datetime.fromtimestamp(10, timezone.utc)
+    assert refused == agility.CentralStatus(
+        [agility.PolicyStatus("p", "v", 2**64 - 1, True, then)],
+        [
+            agility.ClientStatus(
+                1,
+                "CN=a",
+                "a",
+                None,
+                True,
+                then,
+                [
+                    agility.PolicyStanding("p", agility.StandingState.REFUSED, "old"),
+                    agility.PolicyStanding("q", agility.StandingState.OTHER, None),
+                ],
+            )
+        ],
+        ["left out"],
+        True,
+    )
     with pytest.raises(AgilityError, match="not a status"):
-        agility.status_has_trouble({})
+        agility.CentralStatus.of("{}")
     # A message too large for it: the limits are the listener's.
     files = (server.file("server.pem"), server.file("server.key"), server.file("ca.pem"))
     with (
@@ -943,7 +975,7 @@ def test_an_object_the_program_marked_itself_is_found_not_marked(server: Server)
     findings: list[agility.Finding] = []
     with (
         Policy.from_yaml(POLICY) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(server, request_hook=guard.hook)) as client,
     ):
         guard.on_finding(findings.append)
@@ -1065,15 +1097,34 @@ def test_a_listener_uses_its_own_guard_or_store_but_does_not_change_itself(
 
         def changed(change: agility.Change) -> None:
             said.append(store.refresh())
-            for change_it in (lambda: store.on_change(None), store.close):
-                try:
-                    change_it()
-                except AgilityError as error:
-                    said.append(error.status)
+            with pytest.raises(AgilityError) as refused:
+                store.on_change(None)
+            said.append(refused.value.status)
+            store.close()
+            with pytest.raises(ValueError, match="the Store is closed"):
+                store.refresh()
+            said.append("closed")
 
         store.on_change(changed)
-        store.guard().close()
-    assert said == [[], agility.INVALID_ARGUMENT, agility.INVALID_ARGUMENT]
+        store.guard(Mode.ENFORCE).close()
+    assert said == [[], agility.INVALID_ARGUMENT, "closed"]
+
+
+def test_a_store_is_closed_by_its_own_listener(tmp_path: Path) -> None:
+    """On the thread of the store too, where no call of the program is under way."""
+    closed = threading.Event()
+    write(tmp_path, version(1, "DES"))
+    store = Store(Source.folder(tmp_path), every=timedelta(milliseconds=20))
+
+    def changed(change: agility.Change) -> None:
+        store.close()
+        closed.set()
+
+    with store.guard(Mode.ENFORCE) as guard:
+        store.on_change(changed)
+        write(tmp_path, version(2, "DES"))
+        assert closed.wait(10)
+        assert len(guard.policies()) == 1
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Windows does not replace a link to a folder")
@@ -1100,7 +1151,7 @@ def test_a_store_let_go_by_its_own_listener_calls_nothing_freed(tmp_path: Path) 
 
     put(1)
     held = [Store(Source.folder(tmp_path / "now"), every=timedelta(milliseconds=20))]
-    held[0].guard().close()
+    held[0].guard(Mode.ENFORCE).close()
     gone = weakref.ref(changed)
     held[0].on_change(changed)
     del changed
@@ -1190,7 +1241,7 @@ def test_what_is_not_of_its_class_is_refused(tmp_path: Path, server: Server) -> 
     """Before the library reads a pointer as that of something else, or a
     number cut short as another."""
     wrong: Any
-    with Policy.from_yaml(POLICY) as policy, Guard(policy) as guard:
+    with Policy.from_yaml(POLICY) as policy, Guard(policy, Mode.ENFORCE) as guard:
         with Source.folder(tmp_path) as source:
             for wrong in (
                 lambda: Guard(source),
@@ -1270,7 +1321,7 @@ def texts(item: Item) -> list[str]:
 def test_each_place_of_the_mark_and_each_finding(server: Server) -> None:
     findings: list[agility.Finding] = []
     sent: list[list[str]] = []
-    with Policy.from_yaml(EACH) as policy, Guard(policy) as guard:
+    with Policy.from_yaml(EACH) as policy, Guard(policy, Mode.ENFORCE) as guard:
         guard.on_finding(findings.append)
 
         def hook(message: Item) -> Any:
@@ -1321,7 +1372,7 @@ recipes:
     object_type: Symmetric Key
     attributes: {Cryptographic Algorithm: AES, Rotate Automatic: true}
 """
-    with Policy.from_yaml(recipes) as policy, Guard(policy) as guard:
+    with Policy.from_yaml(recipes) as policy, Guard(policy, Mode.ENFORCE) as guard:
         pair = guard.key_request("pair", "signer", Version.V2_1)
         assert isinstance(pair, CreateKeyPairRequest)
         for attributes, usage, name in (
@@ -1382,7 +1433,10 @@ def test_a_policy_kept_in_a_kms(server: Server) -> None:
                     ),
                 )
             )
-        with Store(Source.kmip(reached, ["kept-in-the-kms"])) as store, store.guard() as guard:
+        with (
+            Store(Source.kmip(reached, ["kept-in-the-kms"])) as store,
+            store.guard(Mode.ENFORCE) as guard,
+        ):
             assert [held.name for held in guard.policies()] == ["kept-in-the-kms"]
             assert serial(guard) == 5
     with pytest.raises(ValueError, match="trace"):
@@ -1426,7 +1480,7 @@ def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> Non
         # It would wait for itself.
         for use in (
             store.refresh,
-            store.guard,
+            lambda: store.guard(Mode.ENFORCE),
             store.close,
             lambda: store.check_with("x", good),
             lambda: store.on_change(None),
@@ -1458,11 +1512,11 @@ def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> Non
         assert calls == 0
         for turn, (_, why) in enumerate(turns, 1):
             if why is None:
-                with store.guard() as guard:
+                with store.guard(Mode.ENFORCE) as guard:
                     assert serial(guard) == 5
             else:
                 with pytest.raises(AgilityError, match=why) as failed:
-                    store.guard()
+                    store.guard(Mode.ENFORCE)
                 assert failed.value.status == agility.UNAVAILABLE
             assert calls == turn
     # A source no store took asks nothing.
@@ -1484,7 +1538,7 @@ def test_a_store_closed_while_it_asks_for_a_connection(tmp_path: Path, server: S
 
     with central_and_store(tmp_path, server) as (central, _):
         store = Store(Source.central(of_now))
-        store.guard().close()
+        store.guard(Mode.ENFORCE).close()
         assert asked.wait(10)
         store.close()
         assert calls == ["in", "out"] * 2
@@ -1523,7 +1577,7 @@ def test_each_change_of_a_folder_and_what_a_floor_refuses(tmp_path: Path, server
             when_unavailable=Unavailable.REFUSE,
             reconnect=(timedelta(milliseconds=20), timedelta(milliseconds=40)),
         ) as store,
-        store.guard() as guard,
+        store.guard(Mode.ENFORCE) as guard,
         Client(options(server, request_hook=guard.hook)) as client,
     ):
         guard.on_finding(lambda finding: found.append(finding.kind))
@@ -1588,7 +1642,7 @@ def test_signed_policies_of_a_central_server(tmp_path: Path, server: Server) -> 
             clients=clients,
             state=state,
         ) as central:
-            assert "unsigned.yaml" in str(central.status()["problems"])
+            assert "unsigned.yaml" in str(agility.CentralStatus.of(central.status()).problems)
             for signed_by, expected, left in (
                 ([], ChangeKind.WITHDRAWN, 1),
                 ([trusted], ChangeKind.KEPT, 2),
@@ -1597,7 +1651,10 @@ def test_signed_policies_of_a_central_server(tmp_path: Path, server: Server) -> 
                 give("other", "payments")
                 central.refresh()
                 source = Source.central(connection(server, central.port))
-                with Store(source, signed_by=signed_by) as store, store.guard() as guard:
+                with (
+                    Store(source, signed_by=signed_by) as store,
+                    store.guard(Mode.ENFORCE) as guard,
+                ):
                     assert len(guard.policies()) == 2
                     store.on_change(told.put)
                     give("payments")

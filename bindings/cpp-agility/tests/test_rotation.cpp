@@ -570,9 +570,46 @@ void a_stop_does_not_lose_the_new_key() {
     };
     cancelled(on.guard.rotate_async(pool, "dek", "cpp-async-stop", {}, stop.get_token()));
     cancelled(on.guard.create_key_async(pool, "dek", "cpp-async-none", stop.get_token()));
-    stop = std::stop_source();
-    at = Operation::GetAttributes;
-    cancelled(on.guard.inventory_async(pool, 0, stop.get_token()));
+}
+
+/// The request under way is abandoned: the hook lets it go only once the task has ended.
+void what_makes_no_key_is_not_waited_for() {
+    Orders on;
+    on.make("dek", "cpp-async-read");
+    const auto cut = [&](const auto& read) {
+        std::promise<void> asked;
+        std::promise<void> release;
+        std::atomic<bool> first{true};
+        auto pool = pool_of(
+            on.guard, server().port, [&, held = release.get_future().share()](Operation) {
+                if (first.exchange(false)) {
+                    asked.set_value();
+                    held.wait_for(20s);
+                }
+            });
+        std::stop_source stop;
+        auto future = read(pool, stop.get_token());
+        asked.get_future().wait();
+        stop.request_stop();
+        KMIP_CHECK(future.wait_for(10s) == std::future_status::ready);
+        release.set_value();
+        bool cancelled = false;
+        try {
+            (void)future.get();
+        } catch (const CancelledError&) {
+            cancelled = true;
+        }
+        KMIP_CHECK(cancelled);
+    };
+    cut([&](AsyncPool& pool, std::stop_token stop) {
+        return on.guard.key_async(pool, "cpp-async-read", std::move(stop));
+    });
+    cut([&](AsyncPool& pool, std::stop_token stop) {
+        return on.guard.inventory_async(pool, 0, std::move(stop));
+    });
+    cut([&](AsyncPool& pool, std::stop_token stop) {
+        return certificates_async(pool, std::chrono::hours(24), 0, std::move(stop));
+    });
 }
 
 /// Not as a key that is not there: the second Locate, which fails too, only says more of it.
@@ -620,6 +657,7 @@ int main() {
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"the_caller_is_not_blocked", the_caller_is_not_blocked},
          {"a_stop_does_not_lose_the_new_key", a_stop_does_not_lose_the_new_key},
+         {"what_makes_no_key_is_not_waited_for", what_makes_no_key_is_not_waited_for},
          {"what_is_stopped_ends_as_stopped", what_is_stopped_ends_as_stopped},
          {"a_newer_library_is_read", a_newer_library_is_read},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},

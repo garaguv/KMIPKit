@@ -877,11 +877,31 @@ public sealed class AgilityTest
             {
                 said.Enqueue(store.Refresh().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => store.OnChange(null)).Status);
-                said.Enqueue(Assert.Throws<InvalidOperationException>(store.Dispose).Message);
+                store.Dispose();
+                said.Enqueue(Assert.Throws<ObjectDisposedException>(() => store.Refresh()).Message);
             });
             store.Guard(Mode.Enforce).Dispose();
         }
-        Assert.Equal([0, AgilityStatus.InvalidArgument, "the store cannot be closed by its own listener"], said);
+        Assert.Equal([0, AgilityStatus.InvalidArgument, "the Store is closed"], said);
+    }
+
+    /// <summary>On the thread of the store too, where no call of the program is under way.</summary>
+    [Fact]
+    public void AStoreIsClosedByItsOwnListener()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("payments.yaml"), Yaml);
+        using var closed = new ManualResetEventSlim();
+        var store = new Store(Source.Folder(folder.Path), new StoreOptions { Every = TimeSpan.FromMilliseconds(20) });
+        using Guard guard = store.Guard(Mode.Enforce);
+        store.OnChange(change =>
+        {
+            store.Dispose();
+            closed.Set();
+        });
+        File.WriteAllText(folder.At("payments.yaml"), Yaml + "# changed\n");
+        Assert.True(closed.Wait(10_000));
+        Assert.Single(guard.Policies());
     }
 
     /// <summary>Another thread that changes the listener, or disposes the guard, while it runs: neither waits for ever.</summary>

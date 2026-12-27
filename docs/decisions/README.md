@@ -83,6 +83,7 @@ under the table says so.
 | [0078](0078-one-release-for-every-package.md) | One release for every package | Accepted |
 | [0079](0079-the-connection-of-a-store-is-asked-for.md) | The connection of a policy store is asked for, each time: a function of the program describes it | Accepted |
 | [0080](0080-the-safe-way-beside-the-old-one.md) | The safe way beside the old one, until the next major version | Accepted |
+| [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -219,6 +220,7 @@ and not one.
 | How does JavaScript reach a C library, and what never waits on its thread? | [0063](0063-the-node-binding.md) |
 | What must every language do with the same mistake of a program? | [0070](0070-the-same-failure-in-every-language.md) |
 | Why are there two ways of making a batch, or of closing a pool, and which one is to be used? | [0080](0080-the-safe-way-beside-the-old-one.md) |
+| What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |

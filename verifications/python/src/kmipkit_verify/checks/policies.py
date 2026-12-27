@@ -192,19 +192,19 @@ def _make_active(s: Session, guard: Guard, recipe: str, name: str) -> Created:
     """The same, *Active*."""
     made = _make(s, guard, recipe, name)
     for key in (made.unique_identifier, made.public_key):
-        if key is not None and not kit.activate(s, key):
+        if key is not None and not kit.activate(s, str(key)):
             raise _Stop
     return made
 
 
 def _expect_name(s: Session, guard: Guard, name: str, key: str) -> None:
-    found = _step(s, "the key by its name", lambda c: guard.key(c, name))
+    found = str(_step(s, "the key by its name", lambda c: guard.key(c, name)))
     _ensure(s, found == key, f"{name} leads to {found}, not {key}")
 
 
 def _replaced(s: Session, guard: Guard, name: str, done: Rotated) -> str:
     """What a rotation or a migration made, with nothing left to look at."""
-    new = done.created.unique_identifier
+    new = str(done.created.unique_identifier)
     s.track(new)
     s.track(done.created.public_key)
     for problem in done.problems:
@@ -254,7 +254,7 @@ def _expect_decrypts(s: Session, encrypted: Encrypted) -> None:
 
 def _key_by_recipe(s: Session, guard: Guard) -> None:
     name = s.new_name()
-    key = _make(s, guard, "dek", name).unique_identifier
+    key = str(_make(s, guard, "dek", name).unique_identifier)
     read = _need(kit.attributes(s, key, [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]))
     for expected in (
         Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
@@ -274,8 +274,8 @@ def _pair_by_recipe(s: Session, guard: Guard) -> None:
     made = _make_active(s, guard, "signing", name)
     if made.public_key is None:
         raise _wrong(s, "no public key was given")
-    _expect_name(s, guard, name, made.unique_identifier)
-    _expect_name(s, guard, name + PUBLIC_SUFFIX, made.public_key)
+    _expect_name(s, guard, name, str(made.unique_identifier))
+    _expect_name(s, guard, name + PUBLIC_SUFFIX, str(made.public_key))
 
 
 def _whether_it_can(s: Session, guard: Guard) -> None:
@@ -358,7 +358,7 @@ def _warned(s: Session, guard: Guard) -> None:
 
 
 def _mark(s: Session, guard: Guard) -> None:
-    key = _make(s, guard, "dek", s.new_name()).unique_identifier
+    key = str(_make(s, guard, "dek", s.new_name()).unique_identifier)
     read = _need(kit.attributes(s, key, [Tag.APPLICATION_SPECIFIC_INFORMATION]))
     marks = (
         kit.child_text(item, Tag.APPLICATION_DATA)
@@ -388,13 +388,13 @@ def _inventory(s: Session, argument: Any) -> bool:
         return False
 
     def body(s: Session, guard: Guard) -> None:
-        new = _make(s, guard, "dek", s.new_name()).unique_identifier
+        new = str(_make(s, guard, "dek", s.new_name()).unique_identifier)
         inventory = _step(s, "the inventory", guard.inventory)
         _ensure(s, inventory.complete, "the inventory is not complete")
 
         def of(identifier: str) -> InventoryKey:
             for key in inventory.keys:
-                if key.unique_identifier == identifier:
+                if str(key.unique_identifier) == identifier:
                     return key
             raise _wrong(s, f"{identifier} is not in the inventory")
 
@@ -440,7 +440,7 @@ def _from_folder(s: Session, argument: Any) -> bool:
         file.write_text(_policy_text(128), encoding="utf-8")
         try:
             # Without `every` it is read again when the check says.
-            with Store(Source.folder(folder)) as store, store.guard() as guard:
+            with Store(Source.folder(folder)) as store, store.guard(Mode.ENFORCE) as guard:
 
                 def body() -> None:
                     for length in (128, 256):
@@ -452,7 +452,7 @@ def _from_folder(s: Session, argument: Any) -> bool:
                                 any(change.kind == ChangeKind.APPLIED for change in changes),
                                 f"the new version was not applied: {changes}",
                             )
-                        key = _make(s, guard, "dek", s.new_name()).unique_identifier
+                        key = str(_make(s, guard, "dek", s.new_name()).unique_identifier)
                         _expect_length(s, key, length)
 
                 return _guarded(s, guard, body)
@@ -465,7 +465,7 @@ def _from_folder(s: Session, argument: Any) -> bool:
 
 def _rotated(s: Session, guard: Guard) -> None:
     name = s.new_name()
-    old = _make_active(s, guard, "dek", name).unique_identifier
+    old = str(_make_active(s, guard, "dek", name).unique_identifier)
     before = _encrypt(s, old)
     rotated = _step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
     new = _replaced(s, guard, name, rotated)
@@ -491,7 +491,7 @@ def _not_due(s: Session, guard: Guard) -> None:
 
 def _migrated(s: Session, guard: Guard) -> None:
     name = s.new_name()
-    old = _make_active(s, guard, "dek", name).unique_identifier
+    old = str(_make_active(s, guard, "dek", name).unique_identifier)
     before = _encrypt(s, old)
     with Policy.from_yaml(_policy_text(256)) as policy:
         guard.set_policy(policy)
@@ -510,10 +510,10 @@ def _migrated(s: Session, guard: Guard) -> None:
 def _encrypted_again(through_the_client: bool) -> Callable[[Session, Guard], None]:
     def body(s: Session, guard: Guard) -> None:
         name = s.new_name()
-        old = _make_active(s, guard, "dek", name).unique_identifier
+        old = str(_make_active(s, guard, "dek", name).unique_identifier)
         before = _encrypt(s, old)
         rotated = _step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
-        new = rotated.created.unique_identifier
+        new = str(rotated.created.unique_identifier)
         s.track(new)
         moved = _step(
             s,
@@ -530,7 +530,9 @@ def _encrypted_again(through_the_client: bool) -> Callable[[Session, Guard], Non
         if moved is None:
             raise _wrong(s, "the data was taken for encrypted already")
         _ensure(
-            s, moved.unique_identifier == new, f"it is under {moved.unique_identifier}, not {new}"
+            s,
+            moved.unique_identifier == new,
+            f"it is under {moved.unique_identifier}, not {new}",
         )
         _expect_decrypts(s, moved)
 
@@ -589,7 +591,9 @@ def _certificate_ends_soon(s: Session, argument: Any) -> bool:
         return False
     if not s.ensure(listed.complete, "the list is not complete"):
         return False
-    one = next((one for one in listed.certificates if one.unique_identifier == identifier), None)
+    one = next(
+        (one for one in listed.certificates if str(one.unique_identifier) == identifier), None
+    )
     if one is None:
         return s.fail_wrong(f"{identifier} is not in the list")
     return s.ensure(
@@ -633,13 +637,13 @@ def _certificate_issued_again(s: Session, argument: Any) -> bool:
         renewed = _renew(s, old, common_name)
     except _Stop:
         return False
-    new = renewed.created.unique_identifier
+    new = str(renewed.created.unique_identifier)
     s.track(new)
     for problem in renewed.problems:
         s.note(f"{problem.kind.value}: {problem.message}")
     # Issued one after the other, the two can end at the same time.
     kinds = [p.kind.value for p in renewed.problems if p.kind is not RotationProblemKind.DATES]
-    by = renewed.replaced.replaced_by
+    by = str(renewed.replaced.replaced_by)
     return s.ensure(
         not kinds, f"the new certificate was made, with problems: {', '.join(kinds)}"
     ) and s.ensure(new != old and by == new, f"{old} is replaced by {by}, and the new one is {new}")

@@ -13,6 +13,7 @@ import {
   AgilityStatus,
   encryptedOf,
   Guard,
+  Mode,
   Policy,
   SignatureState,
 } from 'kmipkit-agility';
@@ -40,7 +41,7 @@ recipes:
     public_key_attributes: {Cryptographic Usage Mask: [Verify]}
 `;
 
-const guard = new Guard(Policy.fromYaml(ARCHIVE));
+const guard = new Guard(Policy.fromYaml(ARCHIVE), Mode.ENFORCE);
 const client = await Client.connect(options(guard.hook));
 /** Each key made, to be destroyed at the end. */
 const mine: Identifier[] = [];

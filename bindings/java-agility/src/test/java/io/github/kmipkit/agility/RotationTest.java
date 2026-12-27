@@ -514,7 +514,7 @@ class RotationTest {
             set(arena, step, "fields", none);
             step.set(ValueLayout.ADDRESS, Native.offset(Native.STEP, "unique_identifier"), arena.allocateFrom("k"));
             fails(AgilityException.INTERNAL,
-                () -> Steps.together(step, Steps.Sender.of(client)));
+                () -> Steps.together(step, Steps.Sender.of(client), sent -> { }));
             assertEquals(List.of(), messages);
         }
     }

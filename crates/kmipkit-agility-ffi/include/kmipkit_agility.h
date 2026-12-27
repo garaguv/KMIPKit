@@ -2456,7 +2456,9 @@ kmip_status kmip_agility_store_new(
 
 /**
  * Frees a store: its thread stops, once a refresh in progress ends; its
- * guards keep the policies they have. Null is accepted.
+ * guards keep the policies they have. Until then the store goes on, whoever
+ * has its guards. Null is accepted. A listener of the store may free it
+ * (kmip_agility_change_listener).
  */
 void kmip_agility_store_free(kmip_agility_store *store);
 
@@ -2672,9 +2674,12 @@ void kmip_agility_changes_free(kmip_agility_changes *changes);
  * store's, the program's (kmip_agility_store_refresh, the first
  * kmip_agility_store_guard) or the connection to a central server, maybe
  * two at once. It must be safe to call from several threads. It may use
- * its store (a refresh tells its changes on the same thread), but not free
- * it, nor change any listener, nor may two listeners each free the other's
- * guard or store (kmip_agility_finding_listener).
+ * its store (a refresh tells its changes on the same thread), and free it,
+ * from 1.5.0 on: no other call begins, but nothing is waited for, so what
+ * `user` points to has to live until this call, and one in progress on
+ * another thread, return. It may not change any listener, nor may two
+ * listeners each free the other's guard or store
+ * (kmip_agility_finding_listener).
  */
 typedef void (*kmip_agility_change_listener)(void *user, const kmip_agility_change *change);
 

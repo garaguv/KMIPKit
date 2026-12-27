@@ -16,7 +16,6 @@ itself.
 
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import sys
@@ -29,7 +28,7 @@ from kmipkit import Attributes, Client, KmipError, Options, RequestHook, Revocat
 from kmipkit.constants import ObjectType, RevocationReasonCode, Tag
 from kmipkit.operations import CreateRequest
 
-from kmipkit_agility import CentralServer, Change, ChangeKind, Connection, Source
+from kmipkit_agility import CentralServer, CentralStatus, Change, ChangeKind, Connection, Source
 
 #: The sample policy.
 SAMPLE = Path(__file__).resolve().parents[3] / "docs" / "agility" / "samples" / "payments.yaml"
@@ -124,7 +123,7 @@ def central_source(central: CentralServer) -> Source:
 def wait_listening(central: CentralServer) -> None:
     """Waits until the program listens to the server."""
     for _ in range(100):
-        if '"connected": true' in json.dumps(central.status()):
+        if any(client.connected for client in CentralStatus.of(central.status()).clients):
             return
         time.sleep(0.1)
     raise RuntimeError("the program does not listen")

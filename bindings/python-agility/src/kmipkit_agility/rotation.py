@@ -515,7 +515,7 @@ async def _run(
                 if step.operation == 0:
                     return _done(step)
                 if not stops:
-                    failure = await _exchange(client, steps, step, stops)
+                    failure = await _exchange(client, steps, step, stops, makes)
                     if failure is not None and not isinstance(failure, Exception):
                         stops.append(failure)
                 elif makes:
@@ -542,11 +542,14 @@ def _done(step: _ffi.Step) -> Done:
     )
 
 
-async def answered(client: Sender, kind: str, sent: Any, stops: list[BaseException]) -> Any:
+async def answered(
+    client: Sender, kind: str, sent: Any, stops: list[BaseException], makes: bool = True
+) -> Any:
     """What `client.send` (`kind` is ""), `send_raw` ("_raw") or `send_batch`
     ("_batch") gives for `sent`. The end of the asyncio task waits for it in
-    `stops`, as a signal does: the answer may name a new key."""
-    if isinstance(client, Now):
+    `stops`, as a signal does, if the task `makes` an object: the answer may
+    name a new key. If not, it ends the request."""
+    if isinstance(client, Now) or not makes:
         return await getattr(client, "send" + kind)(sent)
     # The future of the pool, and not a task made for it: who cancels every
     # task, as the end of `asyncio.run` does, would cancel the request too,
@@ -561,14 +564,14 @@ async def answered(client: Sender, kind: str, sent: Any, stops: list[BaseExcepti
 
 
 async def _exchange(
-    client: Sender, steps: c_void_p, step: _ffi.Step, stops: list[BaseException]
+    client: Sender, steps: c_void_p, step: _ffi.Step, stops: list[BaseException], makes: bool
 ) -> BaseException | None:
     """Sends the request of `step`, or all in one message if there are
     several, and tells the library their answers, or what was raised instead:
     that of the first that failed is returned."""
     try:
         if not step.next and not step.ephemeral:
-            answer = await answered(client, "_raw", _request(step), stops)
+            answer = await answered(client, "_raw", _request(step), stops, makes)
             _tell(steps, answer.encode(), None)
             return None
         batch = Batch()
@@ -581,7 +584,7 @@ async def _exchange(
             if part.contents.ephemeral:
                 batch.ephemeral(receipts[-1])
             part = part.contents.next
-        results = await answered(client, "_batch", batch, stops)
+        results = await answered(client, "_batch", batch, stops, makes)
         failures = [results.error(receipt) for receipt in receipts]
         payloads = [
             None if failure is not None else _payload(results.get(receipt))

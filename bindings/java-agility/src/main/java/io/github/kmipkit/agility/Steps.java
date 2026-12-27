@@ -53,6 +53,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -113,9 +114,10 @@ final class Steps {
 
     /**
      * What a task over a pool gives. To cancel it asks the task to stop, and
-     * does not end it by itself: a request on its way is waited for, since its
-     * answer may name a new key, and no other is sent. It then fails with a
-     * {@link CancellationException}, unless there is something to give.
+     * does not end it by itself: no other request is sent, and the one on its
+     * way is cancelled, or waited for in a task that makes an object, since its
+     * answer may name it. It then fails with a {@link CancellationException},
+     * unless there is something to give.
      */
     static final class Stoppable<T> extends CompletableFuture<T> {
         private final Runnable stop;
@@ -248,7 +250,7 @@ final class Steps {
 
     /** A task in progress: one request after the other, on the thread that has the answer of the last. */
     private static final class Task {
-        final Stoppable<Done> ended = new Stoppable<>(() -> this.cancelled = true);
+        final Stoppable<Done> ended = new Stoppable<>(this::cancel);
         private final MemorySegment steps;
         private final Sender sender;
         private final boolean makes;
@@ -260,12 +262,29 @@ final class Steps {
         private volatile boolean over;
         /** Set by whoever cancels {@code ended}: looked at before each request. */
         private volatile boolean cancelled;
+        /** The last request, as the pool gave it: to cancel it reaches the library. */
+        private volatile CompletableFuture<?> request = CompletableFuture.completedFuture(null);
 
         Task(MemorySegment steps, Sender sender, boolean makes, Runnable last) {
             this.steps = steps;
             this.sender = sender;
             this.makes = makes;
             this.last = last;
+        }
+
+        private void cancel() {
+            cancelled = true;
+            if (!makes) {
+                request.cancel(true);
+            }
+        }
+
+        private void sent(CompletableFuture<?> given) {
+            request = given;
+            // Cancelled between the look at it and here.
+            if (cancelled) {
+                cancel();
+            }
         }
 
         /** Goes on until an answer has to be waited for, or the end. */
@@ -280,7 +299,7 @@ final class Steps {
                                 end(done(step), null);
                                 return;
                             }
-                            told = (cancelled ? stopped() : answers(step, sender)).thenAccept(this::tell);
+                            told = (cancelled ? stopped() : answers(step, sender, this::sent)).thenAccept(this::tell);
                         } finally {
                             Native.run(Native.STEP_FREE, step);
                         }
@@ -374,16 +393,20 @@ final class Steps {
 
     /**
      * Sends the request of {@code step}, or all in one message if there are
-     * several: their answers, or one that is what was thrown. The step can be
-     * freed once this returns.
+     * several: their answers, or one that is what was thrown. {@code sent} is
+     * told what the sender gave. The step can be freed once this returns.
      */
-    private static CompletableFuture<List<Answer>> answers(MemorySegment step, Sender sender) {
+    private static CompletableFuture<List<Answer>> answers(
+            MemorySegment step, Sender sender, Consumer<CompletableFuture<?>> sent) {
         CompletableFuture<List<Answer>> answers;
         try {
-            answers = next(step).equals(MemorySegment.NULL) && !ephemeral(step)
-                ? sender.send().apply(request(step))
-                    .thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)))
-                : together(step, sender);
+            if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
+                CompletableFuture<Item> request = sender.send().apply(request(step));
+                answers = request.thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)));
+                sent.accept(request);
+            } else {
+                answers = together(step, sender, sent);
+            }
         } catch (RuntimeException | Error why) {
             answers = CompletableFuture.failedFuture(why);
         }
@@ -391,7 +414,8 @@ final class Steps {
     }
 
     /** Sends {@code step} and those that follow it in one message: of each, its payload or its failure. */
-    static CompletableFuture<List<Answer>> together(MemorySegment step, Sender sender) {
+    static CompletableFuture<List<Answer>> together(
+            MemorySegment step, Sender sender, Consumer<CompletableFuture<?>> sent) {
         Batch batch = sender.batch().get();
         try {
             List<Receipt<?>> receipts = new ArrayList<>();
@@ -407,8 +431,11 @@ final class Steps {
                     batch.ephemeral(receipt);
                 }
             }
-            return sender.together().apply(batch).thenApply(results -> payloads(results, receipts))
-                .whenComplete((answers, why) -> batch.close());
+            CompletableFuture<BatchResults> request = sender.together().apply(batch);
+            CompletableFuture<List<Answer>> answers = request.thenApply(results -> payloads(results, receipts))
+                .whenComplete((given, why) -> batch.close());
+            sent.accept(request);
+            return answers;
         } catch (RuntimeException | Error why) {
             batch.close();
             throw why;

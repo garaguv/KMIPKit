@@ -138,9 +138,9 @@ agility::Created make(
 agility::Created make_active(
     Session& s, const agility::Guard& guard, const std::string& recipe, const std::string& name) {
     agility::Created made = make(s, guard, recipe, name);
-    kit::activate(s, made.unique_identifier);
+    kit::activate(s, made.unique_identifier.text);
     if (made.public_key) {
-        kit::activate(s, *made.public_key);
+        kit::activate(s, made.public_key->text);
     }
     return made;
 }
@@ -148,7 +148,7 @@ agility::Created make_active(
 void expect_name(
     Session& s, const agility::Guard& guard, const std::string& name, const std::string& key) {
     const std::string found =
-        step(s, "the key by its name", [&](Client& c) { return guard.key(c, name); });
+        step(s, "the key by its name", [&](Client& c) { return guard.key(c, name); }).text;
     ensure(found == key, [&] { return std::format("{} leads to {}, not {}", name, found, key); });
 }
 
@@ -167,8 +167,8 @@ std::string replaced(
     ensure(kinds.empty(), [&] {
         return std::format("the new key was made, with problems: {}", kit::join(kinds));
     });
-    expect_name(s, guard, name, done.created.unique_identifier);
-    return done.created.unique_identifier;
+    expect_name(s, guard, name, done.created.unique_identifier.text);
+    return done.created.unique_identifier.text;
 }
 
 void expect_length(Session& s, const std::string& key, std::int32_t length) {
@@ -210,7 +210,7 @@ std::vector<Id> locate_by_name(Session& s, const std::string& name) {
 
 void key_by_recipe(Session& s, agility::Guard& guard) {
     const std::string name = s.name();
-    const std::string key = make(s, guard, "dek", name).unique_identifier;
+    const std::string key = make(s, guard, "dek", name).unique_identifier.text;
     const std::vector<Item> read =
         kit::attributes(s, key, {Tag::CryptographicAlgorithm, Tag::CryptographicLength});
     for (const Item& expected :
@@ -230,8 +230,8 @@ void pair_by_recipe(Session& s, agility::Guard& guard) {
     const std::string name = s.name();
     const agility::Created made = make_active(s, guard, "signing", name);
     ensure(made.public_key.has_value(), "no public key was given");
-    expect_name(s, guard, name, made.unique_identifier);
-    expect_name(s, guard, name + std::string(agility::Guard::kPublicSuffix), *made.public_key);
+    expect_name(s, guard, name, made.unique_identifier.text);
+    expect_name(s, guard, name + std::string(agility::Guard::kPublicSuffix), made.public_key->text);
 }
 
 void whether_it_can(Session& s, agility::Guard& guard) {
@@ -346,7 +346,7 @@ void rules(Session& s) {
 
 void mark(Session& s, agility::Guard& guard) {
     const std::string space(agility::Guard::kTagNamespace);
-    const std::string key = make(s, guard, "dek", s.name()).unique_identifier;
+    const std::string key = make(s, guard, "dek", s.name()).unique_identifier.text;
     std::optional<std::string> written;
     for (const Item& item : kit::attributes(s, key, {Tag::ApplicationSpecificInformation})) {
         if (!written && kit::child_text(item, Tag::ApplicationNamespace) == space) {
@@ -371,7 +371,7 @@ void mark(Session& s, agility::Guard& guard) {
 
 const agility::InventoryKey& in(const agility::Inventory& inventory, const std::string& id) {
     const auto found =
-        std::ranges::find(inventory.keys, id, &agility::InventoryKey::unique_identifier);
+        std::ranges::find(inventory.keys, Id::of(id), &agility::InventoryKey::unique_identifier);
     ensure(found != inventory.keys.end(), [&] { return id + " is not in the inventory"; });
     return *found;
 }
@@ -379,7 +379,7 @@ const agility::InventoryKey& in(const agility::Inventory& inventory, const std::
 void the_inventory(Session& s) {
     const std::string old = create_aes(s, 128, {});
     under_policy([&old](Session& session, agility::Guard& guard) {
-        const std::string made = make(session, guard, "dek", session.name()).unique_identifier;
+        const std::string made = make(session, guard, "dek", session.name()).unique_identifier.text;
         const agility::Inventory inventory = step(
             session, "the inventory", [&](Client& c) { return guard.inventory(c); });
         ensure(inventory.complete, "the inventory is not complete");
@@ -475,7 +475,7 @@ void from_folder(Session& s) {
         const agility::Store store(agility::Source::folder(folder.path()));
         agility::Guard guard = store.guard(agility::Mode::Enforce);
         guarded(s, guard, [&](Session&, agility::Guard&) {
-            expect_length(s, make(s, guard, "dek", s.name()).unique_identifier, 128);
+            expect_length(s, make(s, guard, "dek", s.name()).unique_identifier.text, 128);
             folder.write_policy(256);
             ensure(
                 std::ranges::any_of(
@@ -484,7 +484,7 @@ void from_folder(Session& s) {
                         return change.kind == agility::Change::Kind::Applied;
                     }),
                 "the new version was not applied");
-            expect_length(s, make(s, guard, "dek", s.name()).unique_identifier, 256);
+            expect_length(s, make(s, guard, "dek", s.name()).unique_identifier.text, 256);
         });
     } catch (const agility::AgilityError& error) {
         throw Fail::wrong(std::format("the store: {}", error.what()));
@@ -503,7 +503,7 @@ void new_versions(Session& s) {
 
 void rotated(Session& s, agility::Guard& guard) {
     const std::string name = s.name();
-    const std::string old = make_active(s, guard, "dek", name).unique_identifier;
+    const std::string old = make_active(s, guard, "dek", name).unique_identifier.text;
     const agility::Encrypted before = encrypt(s, old);
     const agility::Rotated done =
         step(s, "Re-key by policy", [&](Client& c) { return guard.rotate(c, "dek", name); });
@@ -552,7 +552,7 @@ void rotation(Session& s) {
 
 void migrated(Session& s, agility::Guard& guard) {
     const std::string name = s.name();
-    const std::string old = make_active(s, guard, "dek", name).unique_identifier;
+    const std::string old = make_active(s, guard, "dek", name).unique_identifier.text;
     const agility::Encrypted before = encrypt(s, old);
     guard.set_policy(agility::Policy::from_yaml(policy_text(256)));
     const auto migrate = [&](Client& c) { return guard.migrate(c, "dek", name); };
@@ -582,7 +582,7 @@ void migration(Session& s) {
 
 void encrypted_again(Session& s, agility::Guard& guard, bool through_the_client) {
     const std::string name = s.name();
-    const std::string old = make_active(s, guard, "dek", name).unique_identifier;
+    const std::string old = make_active(s, guard, "dek", name).unique_identifier.text;
     const agility::Encrypted before = encrypt(s, old);
     const agility::Created key = step(s, "Re-key by policy", [&](Client& c) {
                                      return guard.rotate(c, "dek", name);
@@ -594,9 +594,9 @@ void encrypted_again(Session& s, agility::Guard& guard, bool through_the_client)
         return guard.reencrypt(c, "dek", name, before, options);
     });
     ensure(moved.has_value(), "the data was taken for encrypted already");
-    ensure(moved->unique_identifier == key.unique_identifier, [&] {
+    ensure(moved->unique_identifier == key.unique_identifier.text, [&] {
         return std::format(
-            "it is under {}, not {}", moved->unique_identifier, key.unique_identifier);
+            "it is under {}, not {}", moved->unique_identifier, key.unique_identifier.text);
     });
     expect_decrypts(s, *moved);
 }
@@ -679,7 +679,7 @@ void certificate_ends_soon(Session& s) {
     });
     ensure(list.complete, "the list is not complete");
     const auto one = std::ranges::find(
-        list.certificates, id, &agility::InventoryCertificate::unique_identifier);
+        list.certificates, Id::of(id), &agility::InventoryCertificate::unique_identifier);
     ensure(one != list.certificates.end(), [&] { return id + " is not in the list"; });
     ensure(one->expiring == true && one->not_after.has_value(), [&] {
         return std::format(
@@ -726,7 +726,7 @@ void certificate_issued_again(Session& s) {
         // Forgiven.
     }
     const agility::Renewed renewed = renew(s, old, common_name);
-    const std::string& made = renewed.created.unique_identifier;
+    const std::string made = renewed.created.unique_identifier.text;
     s.track(made);
     std::vector<std::string> kinds;
     for (const agility::RotationProblem& problem : renewed.problems) {
@@ -740,7 +740,7 @@ void certificate_issued_again(Session& s) {
     ensure(kinds.empty(), [&] {
         return std::format("the new certificate was made, with problems: {}", kit::join(kinds));
     });
-    const std::string by = renewed.replaced.replaced_by.value_or("none");
+    const std::string by = renewed.replaced.replaced_by.value_or(Id::of("none")).text;
     ensure(made != old && by == made, [&] {
         return std::format("{} is replaced by {}, and the new one is {}", old, by, made);
     });

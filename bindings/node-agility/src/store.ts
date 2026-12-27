@@ -359,7 +359,7 @@ function changeOf(at: Pointer): Change {
  * it, and keep it alive. Close it when done.
  *
  *     const store = new Store(Source.folder('policies'), { everyMs: 60_000 });
- *     const guard = await store.guard();
+ *     const guard = await store.guard(Mode.ENFORCE);
  */
 export class Store {
   readonly #life: Life;
@@ -437,13 +437,13 @@ export class Store {
 
   /** A guard of every policy of the store, in `mode`, which follows it. The first one reads them:
    * `AgilityError` with `UNAVAILABLE` if the source cannot give them. */
-  async guard(mode: Mode = Mode.ENFORCE): Promise<Guard> {
+  async guard(mode: Mode): Promise<Guard> {
     const as = number(mode, 'uint32_t', 'mode');
     return await this.#life.use(async (store) => {
       const handle = await madeOff((_, out, error) =>
         off().kmip_agility_store_guard(store, as, out, error),
       );
-      return new Guard(new OfStore(handle, this) as unknown as Policy);
+      return new Guard(new OfStore(handle, this) as unknown as Policy, mode);
     });
   }
 

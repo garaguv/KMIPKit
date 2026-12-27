@@ -190,12 +190,12 @@ internal sealed class Listening<T>
         }
     }
 
-    /// <summary>To free the owner waits for its listener to end, so its listener cannot dispose it.</summary>
-    internal void ThrowIfInside(string owner)
+    /// <summary>The listener of a guard cannot dispose it.</summary>
+    internal void ThrowIfInside()
     {
         if (_inside.Value > 0)
         {
-            throw new InvalidOperationException($"the {owner} cannot be closed by its own listener");
+            throw new InvalidOperationException("the guard cannot be closed by its own listener");
         }
     }
 

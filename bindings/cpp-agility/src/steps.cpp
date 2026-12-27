@@ -569,23 +569,24 @@ Sender sender_of(Client& client) {
         [bound] { return bound.lock()->batch(); }};
 }
 
-AsyncSender sender_of(AsyncPool& pool, std::stop_token stop) {
+AsyncSender sender_of(AsyncPool& pool, std::stop_token stop, bool makes) {
     // As above.
     const kmipkit::detail::Bound<AsyncPool> bound(pool);
     return AsyncSender{
         pool.version(),
-        [bound, stop](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
+        [bound, stop, makes](const AnyRequest& any, std::function<void(Item)> on_ok, OnError on_error) {
             const auto open = bound.lock();
             std::visit(
                 [&](const auto& request) {
                     open->send_raw_then(
-                        request, {}, before(stop), std::move(on_ok), std::move(on_error));
+                        request, {}, makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
                 },
                 any);
         },
         [bound] { return bound.lock()->batch(); },
-        [stop](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
-            batch.send_async_then(before(stop), std::move(on_ok), std::move(on_error));
+        [stop, makes](Batch& batch, std::function<void(BatchResults)> on_ok, OnError on_error) {
+            batch.send_async_then(
+                makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
         },
         stop};
 }

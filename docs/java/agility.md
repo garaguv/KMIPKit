@@ -316,14 +316,15 @@ guard.rotateAsync(pool, "orders-dek", "orders", null).thenAccept(rotated ->
 ```
 
 What follows runs on the thread of the pool, which must not wait there.
-To cancel the future stops the task before its next request: the one under way is
-waited for, because its answer may name a new key. The future then fails with a
-`CancellationException`; if there is a new key, it gives the result instead, with
-what was not done in its `problems()`. If it is that request that fails in a
-task that makes a key or a certificate, the future fails with its error: the
-server may have made it. So `cancel` returns `false` until the task
-has ended. `policy.checkAsync`, whose one request makes nothing, does not wait
-for it. An `orTimeout` does not stop the task and loses its result: to give up
+To cancel the future stops the task: it sends nothing more, and fails with a
+`CancellationException`. What only reads, encrypts, signs or verifies cancels the
+request under way too, and `cancel` returns `true`. `createKeyAsync`,
+`rotateAsync`, `rotateIfDueAsync`, `migrateAsync` and `renewAsync` wait for it,
+because its answer may name a new key, and `cancel` returns `false` until they
+have ended. If there is a new key, or a new certificate, the future does not fail:
+it gives the result, with what was not done in its `problems()`. If it is that
+request that fails, the future fails with its error: the server may have made
+it. An `orTimeout` does not stop the task and loses its result: to give up
 waiting, do it on a `copy()` of the future and keep the first.
 
 ## Certificates that expire, and their renewal
@@ -874,10 +875,10 @@ has the `policy()` and the `fingerprint()` of the text it was read from.
 The listener of `onChange` is called on the thread that read the policy:
 the store's, the program's (`refresh`, the first `guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener (`INVALID_ARGUMENT`) nor close the store
-(`IllegalStateException`). Closing the store stops its thread; its guards
-keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, close it,
+but not change any listener (`INVALID_ARGUMENT`). Closing the store stops its
+thread; its guards keep the policies they have. Until then the store goes on,
+while the program has one of its guards.
 
 ### From a KMIP server, and replacing it
 

@@ -260,6 +260,8 @@ struct State {
 #[derive(Clone)]
 pub struct Guard {
     state: Arc<RwLock<State>>,
+    /// Of a [`Store`], what keeps it up to date as long as it is in use.
+    store: Option<Arc<store::Running>>,
 }
 
 impl std::fmt::Debug for Guard {
@@ -299,6 +301,7 @@ impl Guard {
                 listener: None,
                 unavailable: None,
             })),
+            store: None,
         }
     }
 
@@ -377,6 +380,7 @@ impl Guard {
     pub(crate) fn as_it_is(&self) -> Guard {
         Guard {
             state: Arc::new(RwLock::new(self.read().clone())),
+            store: None,
         }
     }
 

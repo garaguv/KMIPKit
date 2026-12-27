@@ -861,7 +861,7 @@ public final class Guard extends Owned {
      */
     @Override
     public void close() {
-        listening.refuseClose("guard");
+        listening.refuseClose();
         super.close();
     }
 }

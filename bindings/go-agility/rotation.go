@@ -670,10 +670,14 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 
 // runSteps does the task start begins: the library says each request and
 // what the answers mean, and client sends it (decision 0039). makes says
-// whether it makes an object. What a request fails with is told to the
+// whether it makes an object: one that makes none is not waited for in a pool
+// once its context ends. What a request fails with is told to the
 // library, which knows whether it was made: only then does it not end the
 // task.
 func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint32_t, **C.kmip_agility_steps, **C.kmip_agility_error) C.kmip_status) (result, error) {
+	if pool, is := client.(onPool); is && !makes {
+		client = pool.AsyncPool
+	}
 	var steps *C.kmip_agility_steps
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {
 		return start(C.uint32_t(client.Version()), &steps, e)

@@ -134,7 +134,7 @@ for (const recipe of ['dek', 'signing']) {
           replaced: [old],
           waiting: [uniqueIdentifier],
         });
-        assert.ok(why.message.includes(old) && why.checks === null);
+        assert.ok(why.message.includes(String(old)) && why.checks === null);
         unfinished += 1;
         continue;
       }

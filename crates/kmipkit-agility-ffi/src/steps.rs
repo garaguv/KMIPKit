@@ -1112,22 +1112,20 @@ pub unsafe extern "C" fn kmip_agility_step_free(step: *mut kmip_agility_step) {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_step_identifier_kind(step: *const kmip_agility_step) -> u32 {
     // SAFETY: the caller's contract, passed on.
-    unsafe { kind_in(step, 0) }
+    guard_value(0, || unsafe { kind_in(step, 0) })
 }
 
 /// What the `public_key` of a step is, in the same way.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_step_public_key_kind(step: *const kmip_agility_step) -> u32 {
     // SAFETY: the caller's contract, passed on.
-    unsafe { kind_in(step, 1) }
+    guard_value(0, || unsafe { kind_in(step, 1) })
 }
 
 unsafe fn kind_in(step: *const kmip_agility_step, which: usize) -> u32 {
-    guard_value(0, || {
-        // SAFETY: null or a step of this library, whose owner is null or its.
-        let owner = unsafe { step.as_ref().and_then(|step| step.owner.as_ref()) };
-        owner.map_or(0, |owner| owner.kinds[which])
-    })
+    // SAFETY: null or a step of this library, whose owner is null or its.
+    let owner = unsafe { step.as_ref().and_then(|step| step.owner.as_ref()) };
+    owner.map_or(0, |owner| owner.kinds[which])
 }
 
 /// Frees a task under way, ended or not. Null is accepted.

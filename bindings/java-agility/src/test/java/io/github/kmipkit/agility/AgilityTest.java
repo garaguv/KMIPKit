@@ -1049,7 +1049,8 @@ class AgilityTest {
     }
 
     @Test
-    void aListenerUsesItsOwnGuardOrStoreButDoesNotChangeNorCloseItself(@TempDir Path folder) throws Exception {
+    @SuppressWarnings("try") // The store is closed inside its own block on purpose.
+    void aListenerUsesItsOwnGuardOrStoreAndOnlyTheStoreIsClosedByIt(@TempDir Path folder) throws Exception {
         TestServer server = TestServer.get();
         List<Object> said = Collections.synchronizedList(new ArrayList<>());
         try (Policy policy = Policy.fromYaml(POLICY);
@@ -1073,12 +1074,29 @@ class AgilityTest {
             store.onChange(change -> {
                 said.add(store.refresh().size());
                 said.add(assertThrows(AgilityException.class, () -> store.onChange(null)).status());
-                said.add(assertThrows(IllegalStateException.class, store::close).getMessage());
+                store.close();
+                said.add(assertThrows(IllegalStateException.class, store::refresh).getMessage());
             });
             store.guard(Mode.ENFORCE).close();
         }
-        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT,
-            "the store cannot be closed by its own listener"), said);
+        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT, "Store is closed"), said);
+    }
+
+    /** On the thread of the store too, where no call of the program is under way. */
+    @Test
+    void aStoreIsClosedByItsOwnListener(@TempDir Path folder) throws Exception {
+        Files.writeString(folder.resolve("payments.yaml"), POLICY);
+        CompletableFuture<Boolean> closed = new CompletableFuture<>();
+        Store store = Store.builder(Source.folder(folder)).every(Duration.ofMillis(20)).build();
+        try (Guard guard = store.guard(Mode.ENFORCE)) {
+            store.onChange(change -> {
+                store.close();
+                closed.complete(true);
+            });
+            Files.writeString(folder.resolve("payments.yaml"), POLICY + "# changed\n");
+            assertTrue(closed.get(10, TimeUnit.SECONDS));
+            assertEquals(1, guard.policies().size());
+        }
     }
 
     /** Closed by another thread while a call with it runs, it is freed when that one ends, and takes no new one. */

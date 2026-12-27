@@ -253,7 +253,7 @@ const stores = new WeakMap<Guard, object>();
  * Policies applied to every request of the clients it is the request hook of (`hook`), and keys made
  * by recipe (`createKey`). Disposed of, it refuses every request.
  *
- *     const guard = new Guard(Policy.fromFile('payments.yaml'));
+ *     const guard = new Guard(Policy.fromFile('payments.yaml'), Mode.ENFORCE);
  *     const client = await Client.connect({ ...options, requestHook: guard.hook });
  *     const key = await guard.createKey(client, 'payments-dek', 'orders-2026');
  */
@@ -264,7 +264,7 @@ export class Guard extends Held {
   readonly hook: RequestHook;
 
   /** A guard with `policy` (copied: dispose of yours when you like) in `mode`. */
-  constructor(policy: Policy, mode: Mode = Mode.ENFORCE) {
+  constructor(policy: Policy, mode: Mode) {
     const given: unknown = policy;
     const last: { release?: () => void } = {};
     super(

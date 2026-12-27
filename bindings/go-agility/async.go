@@ -70,6 +70,7 @@ func byPool(pool *kmipkit.AsyncPool) sender {
 // onPool is a pool that, as a Client, looks at the context, given or of the
 // view, before a request and not while it waits for the answer: it may name a
 // new key, and what waits in the pool drops the answer when its context ends.
+// A task that makes none is given the pool as it is (runSteps).
 type onPool struct{ *kmipkit.AsyncPool }
 
 // of is the pool for ctx, or as it is without one.

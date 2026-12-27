@@ -102,8 +102,8 @@ the value is no longer reachable, its listener too. A guard or a store whose
 listener uses it (captures it) stays reachable through it: close that one,
 since nothing else will. `Close` may be called
 from any goroutine, and waits for the calls in progress on the same value;
-from inside its own listener it is an `*Error` of `StatusInvalidArgument`,
-and closes nothing. A copy of one of these structs, which `go vet` reports, is
+from inside the own listener of a guard it is an `*Error` of
+`StatusInvalidArgument`, and closes nothing. A copy of one of these structs, which `go vet` reports, is
 the same object. A closed guard refuses every request; its `Mode` and its
 `Tag`, and the `Address` and the `Port` of a closed central server, are those
 it had. A guard of a store keeps the store alive, so that it keeps following
@@ -364,13 +364,15 @@ request.
 | [`policy.Check`](#whether-a-kms-can-make-the-keys) | `policy.CheckAsync` |
 
 With both, `ctx`, or that of `WithContext` if it is `nil`, is looked at before
-each request: the one under way is waited for, within the
-[timeouts](settings.md#timeouts-and-retries) of the pool, because its answer
+each request. With a pool, what only reads, encrypts, signs or verifies does not
+wait for the request under way once it ends. With a client, and in
+`CreateKeyAsync`, `RotateAsync`, `RotateIfDueAsync`, `MigrateAsync` and
+`RenewCertificateAsync`, that request is waited for, within the
+[timeouts](settings.md#timeouts-and-retries), because its answer
 may be the identifier of a new key. If the server had already made it, or the
 new certificate, the call gives it, with a nil error and what was left to do in
 its `Problems`; if not, the error is that of `ctx`, or that of the request if it
-is the one that failed. `policy.CheckAsync`, whose one request makes
-nothing, does not wait for it.
+is the one that failed.
 
 ```go
 func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Guard) (kmipkit.ID, error) {
@@ -1032,10 +1034,11 @@ func told(change agility.Change) {
 The listener of `OnChange` is called on the goroutine that read the
 policy: the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same goroutine), but not change any
-listener nor close the store (an `*Error` of
-`StatusInvalidArgument`). Closing the store stops its goroutine; its guards keep the policies
-they have.
+(a refresh tells its changes on the same goroutine) and, from 1.5.0 on, close
+it, which waits for nothing there, but not change any listener (an `*Error` of
+`StatusInvalidArgument`). Closing the store stops its goroutine; its guards keep
+the policies they have. Until then the store goes on, while the program has one
+of its guards.
 
 ### From a KMIP server, and replacing it
 

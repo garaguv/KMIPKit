@@ -37,7 +37,7 @@ a commit that is not released, build it from the repository, as the
 | `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `new Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Python asks for the mode, so give it, as the examples here do. |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. A guard always asks for it: there is no mode by default. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
 | `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. Each identifier that these results have (also those below) is an `Identifier`: the text or, if a server of KMIP 3.0 names its keys with a *Reference*, an `Id.reference` (from 1.5.0 on). A request takes it as it is; `String(identifier)` is its text. |
@@ -963,10 +963,13 @@ worker (`node:worker_threads`) ends with it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
-(its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
-`statusHasTrouble(status)` says whether something in it, or in the text of a
-`status.json`, needs a person: a problem, a program that no line of
-`clients.yaml` names, or a policy that a program refused (from 1.4.0 on).
+(the JSON of its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
+`CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies`
+(a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
+and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a
+person: a problem, a program that no line of `clients.yaml` names (its `line` is
+`null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would
+round a `serial` over 2^53: there it is a `bigint`.
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
 
@@ -1148,8 +1151,7 @@ try {
 // Where the program stands, once its answer is there.
 await setTimeout(500);
 console.log('what the server knows:');
-const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-console.log(JSON.stringify(await central.status(), plain, 2));
+process.stdout.write(await central.status());
 
 // Restored: the next version, as it was.
 await restore(folder, 'payments');
@@ -1199,7 +1201,7 @@ and the server:
 // The program says which of its KMSs may be checked: here two names for one
 // KMS.
 for (const name of ['main', 'backup']) await store.checkWith(name, kms);
-const guard = await store.guard();
+const guard = await store.guard(Mode.ENFORCE);
 // The server asks every program, for 30 seconds at most. Just started, the
 // program may not listen yet: asked again, for 10 seconds.
 let answers: CheckAnswer[] = [];

@@ -24,7 +24,7 @@ import {
 import type { Server } from '../../node/tests/server.ts';
 import { built, closing, ROOT, WINDOWS } from '../../node/tests/server.ts';
 import type { Connection } from '../src/index.ts';
-import { AgilityError, Guard, Policy } from '../src/index.ts';
+import { AgilityError, Guard, Policy, Mode } from '../src/index.ts';
 
 export { closing, ROOT, Server } from '../../node/tests/server.ts';
 
@@ -104,7 +104,7 @@ export async function connected(
   port = server.tls,
 ): Promise<{ guard: Guard; client: Client }> {
   const read = Policy.fromYaml(policy);
-  const guard = new Guard(read);
+  const guard = new Guard(read, Mode.ENFORCE);
   read.dispose();
   const client = closing(await Client.connect(options(server, { port, requestHook: guard.hook })));
   return { guard, client };

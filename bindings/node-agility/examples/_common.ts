@@ -28,7 +28,7 @@ import {
   Tag,
 } from 'kmipkit';
 import type { Change } from 'kmipkit-agility';
-import { CentralServer, ChangeKind, Source } from 'kmipkit-agility';
+import { CentralServer, CentralStatus, ChangeKind, Source } from 'kmipkit-agility';
 
 /** The sample policy. */
 export const SAMPLE = join(import.meta.dirname, '../../../docs/agility/samples/payments.yaml');
@@ -127,7 +127,7 @@ export function centralSource(central: CentralServer): Source {
 /** Waits until the program listens to the server. */
 export async function waitListening(central: CentralServer): Promise<void> {
   for (let tries = 0; tries < 100; tries += 1) {
-    const clients = (await central.status())['clients'] as { connected: boolean }[];
+    const { clients } = CentralStatus.of(await central.status());
     if (clients.some(({ connected }) => connected)) return;
     await setTimeout(100);
   }

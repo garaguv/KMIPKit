@@ -19,6 +19,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
   compiled again is not affected.
 - `kmip_agility_created` has `identifier_kind` and `public_key_kind` at its end. Only
   functions of the header use it, so the number of the ABI is the same.
+- `kmip_agility_store_free` may be called by the own listener of the store: nothing is
+  waited for there. Before, it waited for itself.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client. A path without `https` was ignored, and the
+  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
 
 ### Added
 

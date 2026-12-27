@@ -24,6 +24,15 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `kmipkit.ReferenceID(certificate)` where they were true.
 - `EncryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
   `Reference`: it refused it.
+- Breaking: a context that ends in a task over an `AsyncPool` that makes no key nor
+  certificate (`KeyAsync`, `InventoryAsync`, `ReadInventoryAsync`,
+  `CertificatesAsync`, `ReencryptAsync`, `SignDualAsync`, `VerifyDualAsync`) abandons
+  the request under way too. Before, its answer was waited for. A program has nothing
+  to write.
+- Breaking: the own listener of a store may close it, as that of another
+  value may. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an `*Error` of
+  `StatusInvalidArgument`. A program that counted on that error has to ask for it itself.
 
 ### Added
 

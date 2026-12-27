@@ -19,6 +19,16 @@ follow [Semantic Versioning](https://semver.org/) as
   where a `string` is.
 - `encryptedOf` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
   `reference`: it refused it.
+- Breaking: `new Guard(policy, mode)` and `store.guard(mode)` ask for the mode, as in
+  the other languages: whether a policy is enforced or only reported is said where it
+  is put in force. Before, they enforced without it: write `Mode.ENFORCE`.
+- Breaking: `CentralServer.status` gives the JSON of the `status.json` as a text, and
+  `CentralStatus.of(json)`, which is new, reads it and the text of a `status.json`, as
+  in Java, C# and C++: `policies`, `clients`, `problems` and `hasTrouble`. Each
+  `serial` is a `bigint` with all its digits. Before, it gave an object:
+  `(await central.status()).policies` is now
+  `CentralStatus.of(await central.status()).policies`.
+- Breaking: `statusHasTrouble` is gone: write `CentralStatus.of(json).hasTrouble`.
 
 ### Added
 

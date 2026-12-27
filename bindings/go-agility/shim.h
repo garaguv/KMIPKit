@@ -66,6 +66,8 @@ kmip_status kmipkit_agility_go_status_has_trouble(const char *json, bool *troubl
  * same way, only if kmipkit_agility_go_from_150 is not 0.
  */
 int kmipkit_agility_go_from_150(void);
+/* Whether this thread is in a function that gives a connection. */
+int kmipkit_agility_go_connecting(void);
 /* Has connection ask the function of handle. */
 void kmipkit_agility_go_ask(kmip_agility_connection *connection, uintptr_t handle);
 kmip_status kmipkit_agility_go_connecting_use(kmip_agility_connecting *connecting,

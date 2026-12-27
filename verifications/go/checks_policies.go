@@ -174,7 +174,7 @@ func (s *session) replaced(guard *agility.Guard, name string, done *agility.Rota
 		kinds = append(kinds, string(problem.Kind))
 	}
 	return s.ensure(len(kinds) == 0, "the new key was made, with problems: %s", strings.Join(kinds, ", ")) &&
-		s.expectName(guard, name, done.Created.UniqueIdentifier)
+		s.expectName(guard, name, done.Created.UniqueIdentifier.Text)
 }
 
 func (s *session) expectLength(id string, length int32) bool {
@@ -215,7 +215,7 @@ func policyKeyByRecipe(s *session, guard *agility.Guard) bool {
 	if !ok {
 		return false
 	}
-	read, ok := s.attributes(made.UniqueIdentifier, kmipkit.TagCryptographicAlgorithm, kmipkit.TagCryptographicLength)
+	read, ok := s.attributes(made.UniqueIdentifier.Text, kmipkit.TagCryptographicAlgorithm, kmipkit.TagCryptographicLength)
 	if !ok {
 		return false
 	}
@@ -228,16 +228,16 @@ func policyKeyByRecipe(s *session, guard *agility.Guard) bool {
 		}
 	}
 	found, ok := s.locate(named(name), nil, nil)
-	return ok && s.ensure(onlyID(found.UniqueIdentifiers, made.UniqueIdentifier),
+	return ok && s.ensure(onlyID(found.UniqueIdentifiers, made.UniqueIdentifier.Text),
 		"Locate by its Name does not give the key alone")
 }
 
 func policyPairByRecipe(s *session, guard *agility.Guard) bool {
 	name := s.newName()
 	made, ok := s.makeActive(guard, "signing", name)
-	return ok && s.ensure(made.PublicKey != "", "no public key was given") &&
-		s.expectName(guard, name, made.UniqueIdentifier) &&
-		s.expectName(guard, name+agility.PublicSuffix, made.PublicKey)
+	return ok && s.ensure(!made.PublicKey.IsZero(), "no public key was given") &&
+		s.expectName(guard, name, made.UniqueIdentifier.Text) &&
+		s.expectName(guard, name+agility.PublicSuffix, made.PublicKey.Text)
 }
 
 func policyWhetherItCan(s *session, guard *agility.Guard) bool {
@@ -361,7 +361,7 @@ func policyMark(s *session, guard *agility.Guard) bool {
 	if !ok {
 		return false
 	}
-	read, ok := s.attributes(made.UniqueIdentifier, kmipkit.TagApplicationSpecificInformation)
+	read, ok := s.attributes(made.UniqueIdentifier.Text, kmipkit.TagApplicationSpecificInformation)
 	if !ok {
 		return false
 	}
@@ -380,7 +380,7 @@ func policyMark(s *session, guard *agility.Guard) bool {
 		kmipkit.Text(kmipkit.TagApplicationNamespace, agility.TagNamespace),
 		kmipkit.Text(kmipkit.TagApplicationData, mark))), nil, nil)
 	return ok && s.ensure(slices.ContainsFunc(found.UniqueIdentifiers, func(id kmipkit.ID) bool {
-		return id.Text == made.UniqueIdentifier
+		return id == made.UniqueIdentifier
 	}), "Locate by the mark does not find the key: %s", idsLine(found.UniqueIdentifiers))
 }
 
@@ -400,9 +400,9 @@ func policyInventory(s *session) bool {
 			return false
 		}
 		var keys [2]agility.InventoryKey
-		for i, id := range []string{made.UniqueIdentifier, old} {
+		for i, id := range []string{made.UniqueIdentifier.Text, old} {
 			at := slices.IndexFunc(inventory.Keys, func(key agility.InventoryKey) bool {
-				return key.UniqueIdentifier == id
+				return key.UniqueIdentifier.Text == id
 			})
 			if !s.ensure(at >= 0, "%s is not in the inventory", id) {
 				return false
@@ -426,9 +426,9 @@ func policyInventory(s *session) bool {
 			return false
 		}
 		return s.ensure(len(strings.Split(strings.TrimSuffix(csv, "\r\n"), "\r\n")) == len(inventory.Keys)+1 &&
-			strings.Contains(csv, made.UniqueIdentifier+",Symmetric Key,"), "the CSV has not a row for each key") &&
+			strings.Contains(csv, made.UniqueIdentifier.Text+",Symmetric Key,"), "the CSV has not a row for each key") &&
 			s.ensure(strings.Contains(cbom, `"specVersion": "1.6"`) &&
-				strings.Contains(cbom, `"bom-ref": "key:`+made.UniqueIdentifier+`"`), "the CBOM has not the key")
+				strings.Contains(cbom, `"bom-ref": "key:`+made.UniqueIdentifier.Text+`"`), "the CBOM has not the key")
 	})(s)
 }
 
@@ -475,7 +475,7 @@ func policyFromFolder(s *session) bool {
 	defer guard.Close()
 	makes := func(length int32) bool {
 		made, ok := s.makeByRecipe(guard, "dek", s.newName())
-		return ok && s.expectLength(made.UniqueIdentifier, length)
+		return ok && s.expectLength(made.UniqueIdentifier.Text, length)
 	}
 	return s.guarded(guard, func(s *session) bool {
 		if !makes(128) || !write(256) {
@@ -504,7 +504,7 @@ func policyRotated(s *session, guard *agility.Guard) bool {
 	if !ok {
 		return false
 	}
-	before, ok := s.encryptGCM(old.UniqueIdentifier)
+	before, ok := s.encryptGCM(old.UniqueIdentifier.Text)
 	if !ok {
 		return false
 	}
@@ -512,7 +512,7 @@ func policyRotated(s *session, guard *agility.Guard) bool {
 	if !ok || !s.replaced(guard, name, done) || !s.expectDecrypts(before) {
 		return false
 	}
-	after, ok := s.encryptGCM(done.Created.UniqueIdentifier)
+	after, ok := s.encryptGCM(done.Created.UniqueIdentifier.Text)
 	return ok && s.expectDecrypts(after)
 }
 
@@ -563,7 +563,7 @@ func policyMigrated(s *session, guard *agility.Guard) bool {
 	if !ok {
 		return false
 	}
-	before, ok := s.encryptGCM(old.UniqueIdentifier)
+	before, ok := s.encryptGCM(old.UniqueIdentifier.Text)
 	if !ok {
 		return false
 	}
@@ -577,7 +577,7 @@ func policyMigrated(s *session, guard *agility.Guard) bool {
 	}
 	done, ok := s.migrateByName(guard, "the migration", name)
 	if !ok || !s.ensure(done != nil, "the AES-128 key was not migrated") ||
-		!s.replaced(guard, name, done) || !s.expectLength(done.Created.UniqueIdentifier, 256) ||
+		!s.replaced(guard, name, done) || !s.expectLength(done.Created.UniqueIdentifier.Text, 256) ||
 		!s.expectDecrypts(before) {
 		return false
 	}
@@ -602,7 +602,7 @@ func policyEncryptedAgain(throughTheClient bool) checkBody {
 		if !ok {
 			return false
 		}
-		before, ok := s.encryptGCM(old.UniqueIdentifier)
+		before, ok := s.encryptGCM(old.UniqueIdentifier.Text)
 		if !ok {
 			return false
 		}
@@ -614,7 +614,7 @@ func policyEncryptedAgain(throughTheClient bool) checkBody {
 			&agility.ReencryptOptions{ThroughTheClient: throughTheClient, CryptographicParameters: gcmRandomIV()})
 		return s.settlePolicy("encrypting again", err) &&
 			s.ensure(moved != nil, "the data was taken for encrypted already") &&
-			s.ensure(moved.UniqueIdentifier == done.Created.UniqueIdentifier, "it is under %s, not %s",
+			s.ensure(moved.UniqueIdentifier == done.Created.UniqueIdentifier.Text, "it is under %s, not %s",
 				moved.UniqueIdentifier, done.Created.UniqueIdentifier) &&
 			s.expectDecrypts(*moved)
 	})
@@ -693,7 +693,7 @@ func certificateEndsSoon(s *session) bool {
 		return false
 	}
 	at := slices.IndexFunc(list.Certificates, func(one agility.InventoryCertificate) bool {
-		return one.UniqueIdentifier == id
+		return one.UniqueIdentifier.Text == id
 	})
 	if !s.ensure(at >= 0, "%s is not in the list", id) {
 		return false
@@ -745,7 +745,7 @@ func certificateIssuedAgain(s *session) bool {
 	if !ok {
 		return false
 	}
-	made, by := renewed.Created.UniqueIdentifier, renewed.Replaced.ReplacedBy
+	made, by := renewed.Created.UniqueIdentifier.Text, renewed.Replaced.ReplacedBy.Text
 	s.track(made)
 	var kinds []string
 	for _, problem := range renewed.Problems {

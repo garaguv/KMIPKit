@@ -88,8 +88,7 @@ await inFolder('central', async (folder) => {
     //    (status.json in its state folder says the same).
     console.log('what the server knows:');
     // A serial is a bigint, which JSON.stringify does not write.
-    const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-    console.log(JSON.stringify(await central.status(), plain, 2));
+    process.stdout.write(await central.status());
   } finally {
     await client?.close();
     await store.close();

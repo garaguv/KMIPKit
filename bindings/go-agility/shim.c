@@ -10,9 +10,15 @@ static void change(void *user, const kmip_agility_change *changed) {
     goAgilityChange((uintptr_t)user, (kmip_agility_change *)changed);
 }
 
+static _Thread_local int connecting_now;
+
 static void connect_function(void *user, kmip_agility_connecting *connecting) {
+    connecting_now++;
     goAgilityConnect((uintptr_t)user, connecting);
+    connecting_now--;
 }
+
+int kmipkit_agility_go_connecting(void) { return connecting_now; }
 
 void kmipkit_agility_go_ask(kmip_agility_connection *connection, uintptr_t handle) {
     connection->connect = connect_function;

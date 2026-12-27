@@ -64,7 +64,8 @@ inline std::stop_token before(const std::stop_token& stop) {
     return stop.stop_requested() ? stop : std::stop_token();
 }
 
-AsyncSender sender_of(AsyncPool& pool, std::stop_token stop);
+/// `makes` says whether the task makes an object: if not, a stop abandons the request under way.
+AsyncSender sender_of(AsyncPool& pool, std::stop_token stop, bool makes);
 
 /// What a task gave: each field, of the tasks that have it.
 struct Done {
@@ -123,7 +124,7 @@ struct Later {
         auto promise = std::make_shared<std::promise<Result>>();
         auto future = promise->get_future();
         begin(
-            sender_of(pool, stop), makes, start,
+            sender_of(pool, stop, makes), makes, start,
             [promise, read](Done done) {
                 try {
                     promise->set_value(read(std::move(done)));

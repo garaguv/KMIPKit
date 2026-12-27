@@ -20,6 +20,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   needed. The requests, `Certificates.Renew` and `RenewOptions.PublicKeyId` take the `Id`.
 - `Encrypted.Of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so in
   `Reference`: it refused it.
+- Breaking: the own listener of a store may dispose it. Nothing is waited for there,
+  and the last call in progress frees it. Before, it failed with an
+  `InvalidOperationException`. A program that counted on that error has to ask for it itself.
 
 ### Added
 

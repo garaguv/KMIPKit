@@ -178,13 +178,13 @@ class Guard(Owned):
     hook of (`hook`), and keys made by recipe (`create_key`). Its methods may
     be called from any thread; closed, it refuses every request.
 
-        with Policy.from_file("payments.yaml") as policy, Guard(policy) as guard:
+        with Policy.from_file("payments.yaml") as policy, Guard(policy, Mode.ENFORCE) as guard:
             options.request_hook = guard.hook
             with Client(options) as client:
                 key = guard.create_key(client, "payments-dek", "orders-2026")
     """
 
-    def __init__(self, policy: Policy, mode: Mode = Mode.ENFORCE) -> None:
+    def __init__(self, policy: Policy, mode: Mode) -> None:
         """A guard with `policy` (copied: close yours when you like) in `mode`."""
         expect(Policy, policy, "policy")
         number = whole(mode, "mode")

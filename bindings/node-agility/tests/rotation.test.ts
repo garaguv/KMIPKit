@@ -37,6 +37,7 @@ import {
   Inventory,
   Policy,
   renewCertificate,
+  Mode,
 } from '../src/index.ts';
 import { lib } from '../src/library.ts';
 import { encryptedFromC, encryptedToC, signatureFromC, signatureToC } from '../src/migration.ts';
@@ -465,7 +466,7 @@ test('every request of a task is told in the context the task was started in', a
 test('a reference stays one', async () => {
   // A server of KMIP 3.0 that names what it finds by reference wants it back so.
   const read = Policy.fromYaml(POLICY);
-  const guard = new Guard(read);
+  const guard = new Guard(read, Mode.ENFORCE);
   read.dispose();
   const client = closing(
     await Client.connect(

@@ -902,10 +902,10 @@ the `Fingerprint` of the text it was read from.
 The listener of `OnChange` is called on the thread that read the policy:
 the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener (`InvalidArgument`) nor dispose the store
-(`InvalidOperationException`). Disposing the store stops its thread; its
-guards keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, dispose it,
+but not change any listener (`InvalidArgument`). Disposing the store stops its
+thread; its guards keep the policies they have. Until then the store goes on,
+while the program has one of its guards.
 
 ### From a KMIP server, and replacing it
 

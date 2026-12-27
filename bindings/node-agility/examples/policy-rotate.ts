@@ -14,7 +14,7 @@ import {
   Tag,
   valueName,
 } from 'kmipkit';
-import { Guard, Policy } from 'kmipkit-agility';
+import { Guard, Mode, Policy } from 'kmipkit-agility';
 
 import { options, retire, uniqueName } from './_common.ts';
 
@@ -114,7 +114,7 @@ async function example(
   // [/inventory]
 }
 
-const guard = new Guard(Policy.fromYaml(ORDERS));
+const guard = new Guard(Policy.fromYaml(ORDERS), Mode.ENFORCE);
 const client = await Client.connect(options(guard.hook));
 const mine: Identifier[] = [];
 try {

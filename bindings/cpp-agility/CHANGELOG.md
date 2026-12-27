@@ -20,6 +20,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   where a text is needed. The requests and `renew_certificate` take the `Id`.
 - `Encrypted::of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so
   in `reference`: it refused it.
+- Breaking: a stop of a task over an `AsyncPool` that makes no key nor certificate
+  (`key_async`, `inventory_async`, `certificates_async`, `reencrypt_async`,
+  `sign_dual_async`, `verify_dual_async`) abandons the request under way too. Before,
+  its answer was waited for. A program has nothing to write.
 
 ### Added
 

@@ -1131,8 +1131,8 @@ async fn example(guard: &Guard, pool: &Pool) -> Result<(), Error> {
 
 **A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it
 was, as any of Rust: nothing says whether the server had made the key, nor its
-identifier. In the other languages a task that is cancelled waits for the
-request under way and tells it. For the same here, do the task in one of its
+identifier. In the other languages a task that makes a key or a certificate, if it
+is cancelled, waits for the request under way and tells it. For the same here, do the task in one of its
 own, `tokio::spawn`, and give the limit of time to the wait for its
 `JoinHandle`, by reference: the task goes on to its end, and its handle still
 has the answer. The timeouts of the client limit each request.
@@ -1159,8 +1159,10 @@ each new version in force in the guards it gives
 | `store.refresh()` | Reads the source again, and returns the `Change`s: what changed, not what did not. |
 | `store.on_change(function)` | Calls `function` with every `Change`: `policy`, `kind` and `message`. The kinds: `Applied` (a new version in force), `Invalid` (a version not put in force; the previous one stays; or, with `policy` empty, a file of the folder whose policy cannot be known), `Deprecated` (a new version says `deprecated: true`, and the policy is no longer applied), `Withdrawn` (a central server no longer gives the policy; from a folder, a file removed is `Invalid` and the policy stays), `Kept` (the server no longer gives it, and it stays in force: with signatures, or because the others do not go together without it), `Unavailable` and `Available` (the source cannot be read, and can again). On the thread that read the policy (the store's, or the program's in `refresh` and in the first `guard` of a policy), with no lock of the store held; when the program refreshes while the thread does, the two may tell in either order. A function that panics is logged at `error`, `a listener of changes failed; the store goes on`. |
 
-Dropping the store stops its thread, once a refresh in progress ends; its
-guards keep the policy they have. The client `Source::kmip` makes must not
+`store.close()` stops its thread, once a refresh in progress ends; its guards keep
+the policy they have. A listener of the store may close it: nothing is waited for
+there. A store that is dropped goes on while one of its guards, a clone of it or
+its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not
 have the store's guards as its hook.
 What the store does is logged under `kmipkit::agility` too: versions
 applied and policies available again at `info`, invalid versions,

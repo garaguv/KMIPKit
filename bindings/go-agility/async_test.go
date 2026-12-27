@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
@@ -175,6 +176,45 @@ func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view 
 	// Before the Re-key the error is that of the context.
 	if _, err := on.guard.RotateAsync(given, over, "dek", name, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("with ctx done: %v", err)
+	}
+}
+
+// What makes no key does not wait for the request under way.
+func TestAContextThatEndsOverAPoolCutsWhatOnlyReads(t *testing.T) {
+	port := needServer(t).port
+	on := connect(t, port)
+	on.make("dek", "go-async-read")
+	for what, read := range map[string]func(context.Context, *kmipkit.AsyncPool) error{
+		"Key": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := on.guard.KeyAsync(ctx, pool, "go-async-read")
+			return err
+		},
+		"Inventory": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := on.guard.InventoryAsync(ctx, pool, nil)
+			return err
+		},
+		"Certificates": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := agility.CertificatesAsync(ctx, pool, month, nil)
+			return err
+		},
+	} {
+		ctx, cancel := context.WithCancel(on.ctx)
+		ended := make(chan struct{})
+		late := false
+		pool := on.pool(port, func(kmipkit.Operation) {
+			cancel()
+			select {
+			case <-ended:
+			case <-time.After(20 * time.Second):
+				late = true
+			}
+		})
+		err := read(ctx, pool)
+		close(ended)
+		pool.Close()
+		if !errors.Is(err, context.Canceled) || late {
+			t.Errorf("%s: %v, waited for: %v", what, err, late)
+		}
 	}
 }
 

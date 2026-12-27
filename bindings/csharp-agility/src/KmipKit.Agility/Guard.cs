@@ -690,7 +690,7 @@ public sealed unsafe class Guard : NativeObject
     /// <exception cref="InvalidOperationException">Its listener called it.</exception>
     public override void Dispose()
     {
-        _listening.ThrowIfInside("guard");
+        _listening.ThrowIfInside();
         base.Dispose();
     }
 }

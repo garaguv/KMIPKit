@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import sys
+import threading
 from collections.abc import AsyncIterator, Coroutine
 from contextlib import asynccontextmanager
 from typing import Any
@@ -193,6 +194,37 @@ def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
     with connected(server) as (guard, client):
         make(guard, client, "dek", "python-cancelled")
         asyncio.run(tasks(guard, client))
+
+
+def test_a_cancelled_task_that_makes_nothing_does_not_wait(server: Server) -> None:
+    async def tasks(guard: Guard) -> None:
+        loop, go = asyncio.get_running_loop(), threading.Event()
+
+        def hook(message: Item) -> Verdict:
+            loop.call_soon_threadsafe(asked.set)
+            assert go.wait(20)
+            return guard.decide(message)
+
+        async with await AsyncPool.connect(options(server, request_hook=hook), 1) as pool:
+            for task in (
+                guard.key_async(pool, "python-reads"),
+                guard.inventory_async(pool),
+                agility.inventory_async(pool),
+                agility.certificates_async(pool, MONTH),
+            ):
+                asked = asyncio.Event()
+                go.clear()
+                running = asyncio.ensure_future(task)
+                await asked.wait()
+                running.cancel()
+                # The hook goes on only once it has ended.
+                loop.call_later(0.1, go.set)
+                with pytest.raises(asyncio.CancelledError):
+                    await running
+
+    with connected(server) as (guard, client):
+        make(guard, client, "dek", "python-reads")
+        asyncio.run(tasks(guard))
 
 
 @pytest.mark.skipif(sys.version_info < (3, 11), reason="asyncio.timeout is of Python 3.11")

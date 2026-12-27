@@ -1839,31 +1839,21 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
 /// `field` with its identifier as a reference, and the other way round, which
 /// refuses what is not one: what [`FakeServer::refers`] says.
 fn referred(field: Ttlv) -> Ttlv {
-    let value = match &field.value {
-        Value::Identifier(id) => Value::Reference(id.clone()),
-        // Of a Link too.
-        Value::Structure(fields) => {
-            Value::Structure(fields.iter().cloned().map(referred).collect())
-        }
-        _ => return field,
-    };
-    Ttlv::new(field.tag, value)
+    match &field.value {
+        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
+        _ => field,
+    }
 }
 
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
-    let value = match &field.value {
-        Value::Reference(id) => Value::Identifier(id.clone()),
-        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => {
-            let why = "it was given as a reference".into();
-            return Err((ResultReason::ItemNotFound, why));
-        }
-        Value::Structure(fields) => {
-            let fields: Result<_, _> = fields.iter().cloned().map(dereferred).collect();
-            Value::Structure(fields?)
-        }
-        _ => return Ok(field),
-    };
-    Ok(Ttlv::new(field.tag, value))
+    match &field.value {
+        Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
+        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
+            ResultReason::ItemNotFound,
+            "it was given as a reference".into(),
+        )),
+        _ => Ok(field),
+    }
 }
 
 /// Whether `reference` names `attribute`: a standard reference (or one with

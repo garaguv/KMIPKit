@@ -85,7 +85,11 @@ def test_a_reference_stays_one(server: Server) -> None:
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
     )
     references = options(server, port=server.another("references"), versions=(Version.V3_0,))
-    with Policy.from_yaml(text) as one, Guard(one) as guard, Client(references) as client:
+    with (
+        Policy.from_yaml(text) as one,
+        Guard(one, Mode.ENFORCE) as guard,
+        Client(references) as client,
+    ):
         key = guard.create_key(client, "dek", "orders").unique_identifier
         assert isinstance(key, Id)
         assert key == Id.reference(str(key))
@@ -97,7 +101,9 @@ def test_a_reference_stays_one(server: Server) -> None:
         assert rotated.replaced.unique_identifier == key
         assert rotated.created.unique_identifier == guard.key(client, "orders")
         assert all(isinstance(one.unique_identifier, Id) for one in guard.inventory(client).keys)
-        web = next(one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"])
+        web = next(
+            one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"]
+        )
         renewed = renew_certificate(client, web.unique_identifier)
         assert renewed.replaced.unique_identifier == web.unique_identifier
         assert isinstance(renewed.created.unique_identifier, Id)
