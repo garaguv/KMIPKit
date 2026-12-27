@@ -86,7 +86,7 @@ def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
     client.activate(made.unique_identifier)
     if made.public_key is not None:
         client.activate(made.public_key)
-    return made.unique_identifier
+    return str(made.unique_identifier)
 
 
 @contextmanager
@@ -124,7 +124,7 @@ def test_a_key_is_rotated_and_found_by_its_name(server: Server) -> None:
         with pytest.raises(AgilityError) as waits:
             guard.key(client, "python-orders")
         assert waits.value.status == agility.NOT_FOUND
-        assert later.created.unique_identifier in str(waits.value)
+        assert str(later.created.unique_identifier) in str(waits.value)
         for wrong in (-1, 1 << 32):
             with pytest.raises(ValueError):
                 guard.rotate(client, "dek", "python-orders", offset=wrong)

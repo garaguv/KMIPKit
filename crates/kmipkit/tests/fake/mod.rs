@@ -1111,9 +1111,11 @@ impl FakeServer {
         }
         let length = stored.object.key_bytes().map_or(0, |key| key.len() * 8);
         let length = i32::try_from(length).unwrap_or(i32::MAX);
-        // The bytes of a private key are not only the key.
+        // The bytes of a key of a pair are not only the key.
         let length = match &stored.object {
-            ManagedObject::PrivateKey(_) => length_of(&stored.attributes).unwrap_or(length),
+            ManagedObject::PrivateKey(_) | ManagedObject::PublicKey(_) => {
+                length_of(&stored.attributes).unwrap_or(length)
+            }
             _ => length,
         };
         let mut attributes = vec![Attribute::CryptographicLength(length)];

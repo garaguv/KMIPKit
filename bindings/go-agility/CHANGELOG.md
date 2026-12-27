@@ -128,6 +128,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `Inventory.CSV`, `CBOM` and `CBOMWith` write the keys, and the certificates, there are when
   they are called: what a program left out or changed was written as the server had said it,
   and an inventory without its `JSON` was an error.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 

@@ -76,6 +76,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the request goes on`, and that is what the request does: the panic went on to the program that
   sent it. One of changes was logged already, and now is as `a listener of changes failed; the
   store goes on`.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 

@@ -101,6 +101,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   inventory without its `json` was an error.
 - `CentralServer::address` and `port` of a server that was closed give those it had. They
   threw.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ### Changed
 

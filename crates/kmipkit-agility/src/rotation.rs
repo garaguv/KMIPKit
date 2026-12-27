@@ -626,35 +626,49 @@ pub(crate) const TO_ROTATE: [Tag; 10] = [
     Tag::DeactivationDate,
 ];
 
-/// The object a link leads to, as a request names it: KMIP 3.0 writes a
-/// link as a *Reference*, and a *Unique Identifier* as an *Identifier*.
-fn linked(to: &Identifier) -> Identifier {
-    match to {
-        Identifier::Reference(id) => Identifier::Id(id.clone()),
-        other => other.clone(),
+/// The object `id`, which a link of `of` leads to, as a request names it.
+///
+/// KMIP 3.0 writes every link as a *Reference* (section 4.35), also on a server
+/// that names its objects by *Identifiers* and takes nothing else back: the link
+/// does not say which. So the object is named as `of` was in the request that
+/// read the link, which the server took.
+pub(crate) fn linked(id: String, of: &Identifier) -> Identifier {
+    match of {
+        Identifier::Reference(_) => Identifier::Reference(id),
+        _ => Identifier::Id(id),
     }
 }
 
-/// The identifier of the public key of the private key with `attributes`.
-pub(crate) fn public_key(attributes: &[Attribute]) -> Option<Identifier> {
-    attributes.iter().find_map(|attribute| match attribute {
+/// The public key of the private key `id`, which has `attributes`.
+pub(crate) fn public_key(id: &Identifier, attributes: &[Attribute]) -> Option<Identifier> {
+    let to = attributes.iter().find_map(|attribute| match attribute {
         Attribute::Link(link) if link.link_type == LinkType::PublicKeyLink => {
-            Some(linked(&link.linked_object))
+            Some(&link.linked_object)
         }
-        Attribute::PublicKeyLink(id) => Some(linked(id)),
+        Attribute::PublicKeyLink(to) => Some(to),
         _ => None,
-    })
+    })?;
+    Some(named_by(to, id))
 }
 
-/// The identifier of the private key of the public key with `attributes`.
-pub(crate) fn private_key(attributes: &[Attribute]) -> Option<Identifier> {
-    attributes.iter().find_map(|attribute| match attribute {
+/// The private key of the public key `id`, which has `attributes`.
+pub(crate) fn private_key(id: &Identifier, attributes: &[Attribute]) -> Option<Identifier> {
+    let to = attributes.iter().find_map(|attribute| match attribute {
         Attribute::Link(link) if link.link_type == LinkType::PrivateKeyLink => {
-            Some(linked(&link.linked_object))
+            Some(&link.linked_object)
         }
-        Attribute::PrivateKeyLink(id) => Some(linked(id)),
+        Attribute::PrivateKeyLink(to) => Some(to),
         _ => None,
-    })
+    })?;
+    Some(named_by(to, id))
+}
+
+/// What a link of `of` holds, as a request names it ([`linked`]).
+fn named_by(to: &Identifier, of: &Identifier) -> Identifier {
+    match to {
+        Identifier::Id(id) | Identifier::Reference(id) => linked(id.clone(), of),
+        other => other.clone(),
+    }
 }
 
 /// Its names.
@@ -834,7 +848,7 @@ async fn in_use(
     as_recipe(&read, recipe, kind, place, client.version(), &who)?;
     lasts(&read, pair, offset, &who)?;
     let key = Created {
-        public_key: public_key(&read.attributes).filter(|_| pair),
+        public_key: public_key(&id, &read.attributes).filter(|_| pair),
         unique_identifier: id,
     };
     if pair && key.public_key.is_none() {
@@ -1403,11 +1417,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_link_that_is_a_reference_names_the_object_in_a_request() {
-        // As KMIP 3.0 writes it.
+    fn a_link_names_the_object_as_the_one_that_has_it() {
+        // As KMIP 3.0 writes it, whatever the server names its objects by.
         let link = || Identifier::Reference("7".into());
-        let id = Some(Identifier::Id("7".into()));
-        assert_eq!(public_key(&[Attribute::PublicKeyLink(link())]), id);
-        assert_eq!(private_key(&[Attribute::PrivateKeyLink(link())]), id);
+        for id in [Identifier::Id as fn(String) -> _, Identifier::Reference] {
+            let (of, to) = (id("1".into()), Some(id("7".into())));
+            assert_eq!(public_key(&of, &[Attribute::PublicKeyLink(link())]), to);
+            assert_eq!(private_key(&of, &[Attribute::PrivateKeyLink(link())]), to);
+        }
     }
 }

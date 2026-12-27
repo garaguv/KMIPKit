@@ -79,8 +79,15 @@ int main(void)
     kmip_agility_created_free(&made);
     CHECK(made.unique_identifier == NULL && made.identifier_kind == KMIP_ID_TEXT);
 
-    /* Not the pair: the server of the test links to its public key by an
-     * identifier it does not take back. */
+    /* The pair: its public key is found by a link. */
+    kmip_agility_step pair = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_rotate(client, guard, "signing", "k", NULL, &pair, NULL, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(kmip_agility_step_identifier_kind(&pair) == KMIP_ID_REFERENCE);
+    CHECK(kmip_agility_step_public_key_kind(&pair) == KMIP_ID_REFERENCE);
+    CHECK(pair.json != NULL && strstr(pair.json, "\"problems\":[]") != NULL);
+    kmip_agility_step_free(&pair);
+
     CHECK(kmip_agility_create_key(client, guard, "dek", "d", &made, NULL, NULL)
           == KMIP_STATUS_OK);
     CHECK(made.identifier_kind == KMIP_ID_REFERENCE && made.public_key == NULL);

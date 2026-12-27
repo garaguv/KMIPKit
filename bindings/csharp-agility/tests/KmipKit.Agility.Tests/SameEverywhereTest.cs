@@ -50,6 +50,9 @@ public class SameEverywhereTest
               dek:
                 object_type: Symmetric Key
                 attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
+              signing:
+                object_type: Key Pair
+                attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}
 
             """);
         using var guard = new Guard(policy, Mode.Enforce);
@@ -63,6 +66,14 @@ public class SameEverywhereTest
         Rotated rotated = guard.Rotate(client, "dek", "orders");
         Assert.Equal(key, rotated.Replaced.UniqueIdentifier);
         Assert.Equal(guard.Key(client, "orders"), rotated.Created.UniqueIdentifier);
+        // The public key of a pair is found by a link, and named as the pair is.
+        Created pair = guard.CreateKey(client, "signing", "contracts");
+        client.Activate(pair.UniqueIdentifier).Send();
+        client.Activate(pair.PublicKey!).Send();
+        rotated = guard.Rotate(client, "signing", "contracts");
+        Assert.Equal(pair.PublicKey, rotated.Replaced.PublicKey);
+        Assert.Equal(IdKind.Reference, rotated.Created.PublicKey!.Kind);
+        Assert.Empty(rotated.Problems);
         Assert.All(guard.Inventory(client).Keys, one => Assert.Equal(IdKind.Reference, one.UniqueIdentifier.Kind));
         Id web = Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web")).UniqueIdentifier;
         Renewed renewed = Certificates.Renew(client, web);

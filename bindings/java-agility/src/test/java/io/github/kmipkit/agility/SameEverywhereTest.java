@@ -71,6 +71,9 @@ class SameEverywhereTest {
                   dek:
                     object_type: Symmetric Key
                     attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
+                  signing:
+                    object_type: Key Pair
+                    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}
                 """);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
@@ -83,6 +86,14 @@ class SameEverywhereTest {
             Rotated rotated = guard.rotate(client, "dek", "orders");
             assertEquals(key, rotated.replaced().uniqueIdentifier());
             assertEquals(guard.key(client, "orders"), rotated.created().uniqueIdentifier());
+            // The public key of a pair is found by a link, and named as the pair is.
+            Created pair = guard.createKey(client, "signing", "contracts");
+            client.activate(pair.uniqueIdentifier()).send();
+            client.activate(pair.publicKey()).send();
+            rotated = guard.rotate(client, "signing", "contracts");
+            assertEquals(pair.publicKey(), rotated.replaced().publicKey());
+            assertEquals(IdKind.REFERENCE, rotated.created().publicKey().kind());
+            assertEquals(List.of(), rotated.problems());
             assertTrue(guard.inventory(client).keys().stream()
                 .allMatch(one -> one.uniqueIdentifier().kind() == IdKind.REFERENCE));
             Id web = Certificates.list(client, Duration.ZERO).certificates().stream()

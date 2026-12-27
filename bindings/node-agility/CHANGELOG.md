@@ -106,6 +106,10 @@ follow [Semantic Versioning](https://semver.org/) as
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A central server ends with the worker (`node:worker_threads`) that started it, if it did not
   close it: it went on listening, with nobody to stop it, until the end of the process.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.3.0] - 2026-12-24
 

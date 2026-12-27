@@ -83,6 +83,8 @@ def test_a_reference_stays_one(server: Server) -> None:
     text = (
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
+        "  signing:\n    object_type: Key Pair\n"
+        "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"
     )
     references = options(server, port=server.another("references"), versions=(Version.V3_0,))
     with (
@@ -100,6 +102,14 @@ def test_a_reference_stays_one(server: Server) -> None:
         rotated = guard.rotate(client, "dek", "orders")
         assert rotated.replaced.unique_identifier == key
         assert rotated.created.unique_identifier == guard.key(client, "orders")
+        # The public key of a pair is found by a link, and named as the pair is.
+        pair = guard.create_key(client, "signing", "contracts")
+        for each in (pair.unique_identifier, pair.public_key):
+            assert each is not None
+            client.activate(each)
+        rotated = guard.rotate(client, "signing", "contracts")
+        assert (rotated.replaced.public_key, rotated.problems) == (pair.public_key, [])
+        assert isinstance(rotated.created.public_key, Id)
         assert all(isinstance(one.unique_identifier, Id) for one in guard.inventory(client).keys)
         web = next(
             one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"]

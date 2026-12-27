@@ -102,6 +102,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 

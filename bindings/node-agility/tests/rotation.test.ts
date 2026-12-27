@@ -482,6 +482,14 @@ test('a reference stays one', async () => {
   const rotated = await guard.rotate(client, 'dek', 'node-referred');
   assert.deepEqual(rotated.replaced.uniqueIdentifier, key);
   assert.deepEqual(rotated.created.uniqueIdentifier, await guard.key(client, 'node-referred'));
+  // The public key of a pair is found by a link, and named as the pair is.
+  const pair = await guard.createKey(client, 'signing', 'node-referred-pair');
+  await client.activate(pair.uniqueIdentifier);
+  await client.activate(pair.publicKey);
+  const both = await guard.rotate(client, 'signing', 'node-referred-pair');
+  assert.deepEqual(both.replaced.publicKey, pair.publicKey);
+  assert.ok(both.created.publicKey instanceof Id);
+  assert.deepEqual(both.problems, []);
   const { keys } = await guard.inventory(client);
   assert.ok(keys.every(({ uniqueIdentifier }) => uniqueIdentifier instanceof Id));
   const web = (await certificates(client, 0)).certificates.find(({ names }) => names[0] === 'web')!;
