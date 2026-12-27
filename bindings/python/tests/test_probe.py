@@ -352,6 +352,8 @@ def progress(number, what):
             threading.Timer(0.1 + 0.03 * n, interrupt, [signum]).start()
 
 signal.signal(signal.SIGTERM, told)
+# What a shell starts in the background ignores Ctrl-C, and so do its children.
+signal.signal(signal.SIGINT, signal.default_int_handler)
 options = ProbeOptions(
     connection=Options(
         host="127.0.0.1", server_name="localhost", ca_file=f"{directory}/ca.pem",

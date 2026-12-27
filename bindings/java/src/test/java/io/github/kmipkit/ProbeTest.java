@@ -434,7 +434,10 @@ class ProbeTest {
         for (String signal : List.of("INT", "TERM")) {
             Server server = Server.start("cosmian");
             Path directory = Files.createDirectory(root.resolve(signal));
-            Process command = java(directory, "io.github.kmipkit.Probe", server.arguments(directory)).start();
+            ProcessBuilder probe = java(directory, "io.github.kmipkit.Probe", server.arguments(directory));
+            // What a shell starts in the background ignores SIGINT, and so do its children.
+            probe.command().addAll(0, List.of("perl", "-e", "$SIG{INT} = 'DEFAULT'; exec @ARGV"));
+            Process command = probe.start();
             waitForTheObject(directory, command::isAlive);
             signal(command, signal);
             // As many times as wanted: the cleanup is not cut.
