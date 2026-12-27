@@ -8,6 +8,14 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
+  Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
+  keys signed verified. The name was taken for an identifier, and no object was found, or the
+  signature was given and then refused. The object that has that *Name* is looked for now, with
+  a *Locate*.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

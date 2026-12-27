@@ -322,7 +322,8 @@ impl AnyClient<'_> {
     }
 
     /// The attributes `wanted` of `id`, without those this version of KMIP
-    /// does not have.
+    /// does not have. A link by a *Name Reference* is given with the identifier
+    /// of the object that has the name.
     pub(crate) async fn attributes(
         &mut self,
         id: &Identifier,
@@ -355,7 +356,57 @@ impl AnyClient<'_> {
             item.tag != Tag::Name
                 || !matches!(&item.value, Value::Structure(fields) if fields.is_empty())
         });
+        for to in read.attributes.iter_mut().filter_map(link_to) {
+            if let Identifier::Name(name) = &*to
+                && let Some(id) = self.named(name).await?
+            {
+                *to = id;
+            }
+        }
         Ok(read)
+    }
+
+    /// The object that a *Name Reference* to `name` leads to: the one that has
+    /// that *Name* now (KMIP 3.0, section 4.35). It is looked for, since not every
+    /// server takes a *Name Reference* in a request. `None` if it is not known:
+    /// the object of a link may not exist.
+    async fn named(&mut self, name: &str) -> Result<Option<Identifier>, Failed> {
+        let request = LocateRequest {
+            maximum_items: Some(2),
+            offset_items: None,
+            storage_status_mask: None,
+            object_group_member: None,
+            object_class_mask: None,
+            attributes: vec![Attribute::Name(Name::new(name))],
+        };
+        let found = match self.send(&request).await {
+            Err(why) if why.lost() => return Err(why),
+            found => found.map_or(Vec::new(), |found| found.unique_identifiers),
+        };
+        let mut own = None;
+        for id in found {
+            let request = GetAttributesRequest {
+                unique_identifier: Some(id.clone()),
+                attribute_references: vec![Tag::Name.into(), Tag::State.into()],
+            };
+            let read = match self.send(&request).await {
+                Err(why) if why.lost() => return Err(why),
+                Err(_) => return Ok(None),
+                Ok(read) => read.attributes,
+            };
+            // A server may ignore what a Locate asks for.
+            let destroyed = matches!(
+                state(&read),
+                Some(State::Destroyed | State::DestroyedCompromised)
+            );
+            if !destroyed && names_in(&read).iter().any(|its| its == name) {
+                if own.is_some() {
+                    return Ok(None);
+                }
+                own = Some(id);
+            }
+        }
+        Ok(own)
     }
 
     /// In one message, pairs of a *Decrypt* whose *Data* the server is asked
@@ -625,6 +676,18 @@ pub(crate) const TO_ROTATE: [Tag; 10] = [
     Tag::ProtectStopDate,
     Tag::DeactivationDate,
 ];
+
+/// What `attribute` leads to, if it is a link of KMIP 3.0 that is followed here.
+fn link_to(attribute: &mut Attribute) -> Option<&mut Identifier> {
+    match attribute {
+        Attribute::PublicKeyLink(to)
+        | Attribute::PrivateKeyLink(to)
+        | Attribute::CertificateLink(to)
+        | Attribute::ReplacementObjectLink(to)
+        | Attribute::ReplacedObjectLink(to) => Some(to),
+        _ => None,
+    }
+}
 
 /// The object `id`, which a link of `of` leads to, as a request names it.
 ///

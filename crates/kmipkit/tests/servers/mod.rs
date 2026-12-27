@@ -110,6 +110,14 @@ pub fn serve_references(certificates: &Certificates) -> Server {
     server
 }
 
+/// A server as [`serve_references`] makes, whose links say the *Name* of the
+/// object they lead to ([`crate::fake::FakeServer::links_by_name`]).
+pub fn serve_links_by_name(certificates: &Certificates) -> Server {
+    let server = serve_references(certificates);
+    server.state.lock().unwrap().links_by_name = true;
+    server
+}
+
 /// A server as [`serve`] makes, of KMIP 3.0 and 2.1, whose key pairs and
 /// signatures are real ([`crate::fake::jose`]): what the tests of signing
 /// tokens send to.

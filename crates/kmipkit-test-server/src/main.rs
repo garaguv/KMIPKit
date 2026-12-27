@@ -161,6 +161,11 @@
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
 //!
+//! The line `links-by-name` starts a new server each time, like that one, whose
+//! links say the *Name* of the object they lead to, if it has one (a *Name
+//! Reference*). It is answered with `links-by-name <port>`: what the tests of
+//! renewing a certificate send to.
+//!
 //! The line `settings <what>` starts a new server each time, like the first,
 //! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
 //! `some`, if it has constraints and defaults from the start, `constraints` or
@@ -440,6 +445,12 @@ fn main() {
             _ if line == "references" => {
                 let server = servers::serve_references(&certificates);
                 let answer = format!("references {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "links-by-name" => {
+                let server = servers::serve_links_by_name(&certificates);
+                let answer = format!("links-by-name {}", server.port);
                 authorities.push(server);
                 answer
             }

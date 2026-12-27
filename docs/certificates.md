@@ -143,7 +143,9 @@ copies them.
 5. It writes the links KMIP gives a replacement (*Replacement Object Link*,
    *Replaced Object Link*) if the server did not, and moves the names of the old
    one to it, so that a program that looks for the certificate by name finds
-   the new one.
+   the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to,
+   in place of its identifier: the object that has that name at that moment is looked for,
+   with a *Locate*, here and in every step.
 6. It reads both again and says how they were left.
 
 From step 3 on it does not fail: the server has a certificate, and its identifier

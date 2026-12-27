@@ -279,6 +279,10 @@ pub struct FakeServer {
     /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
     /// wants it back so. False by default.
     pub refers: bool,
+    /// Whether it then says the object of a link by its *Name*, if it has one (a
+    /// *Name Reference*, KMIP 3.0 section 4.35), and not by its identifier.
+    /// False by default.
+    pub links_by_name: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
@@ -533,6 +537,7 @@ impl FakeServer {
             hides: Vec::new(),
             garbles: Vec::new(),
             refers: false,
+            links_by_name: false,
             sends_names: false,
             longest_page: usize::MAX,
             ignores_offset_items: false,
@@ -713,8 +718,43 @@ impl FakeServer {
         };
         let mut result = self.answer_to(&item, version);
         let payload = result.payload.take();
-        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result.payload = payload.map(|all| {
+            let fields = all.into_iter();
+            fields.map(|field| self.referred(field)).collect()
+        });
         result
+    }
+
+    /// `field` with its identifier as a reference: what [`FakeServer::refers`]
+    /// says. The identifiers among the *Attributes* are as KMIP writes them, but
+    /// for what [`FakeServer::links_by_name`] says.
+    fn referred(&self, field: Ttlv) -> Ttlv {
+        let value = match &field.value {
+            Value::Identifier(id) => Value::Reference(id.clone()),
+            Value::Structure(fields) if field.tag == Tag::Attributes && self.links_by_name => {
+                // Among the attributes, only a link has a reference.
+                let by_name = |field: &Ttlv| match &field.value {
+                    Value::Reference(id) => self
+                        .name_of(id)
+                        .map(|name| Ttlv::new(field.tag, Value::NameReference(name))),
+                    _ => None,
+                };
+                let fields = fields.iter();
+                let fields = fields.map(|field| by_name(field).unwrap_or_else(|| field.clone()));
+                Value::Structure(fields.collect())
+            }
+            _ => return field,
+        };
+        Ttlv::new(field.tag, value)
+    }
+
+    /// The first *Name* of the object `id`, if it has one.
+    fn name_of(&self, id: &str) -> Option<String> {
+        let mut attributes = self.objects.get(id)?.attributes.iter();
+        attributes.find_map(|attribute| match attribute {
+            Attribute::Name(name) => Some(name.value.clone()),
+            _ => None,
+        })
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
@@ -2200,16 +2240,7 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
     certificate.build().to_der().unwrap()
 }
 
-/// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`FakeServer::refers`] says. The identifiers
-/// among the *Attributes* are as KMIP writes them.
-fn referred(field: Ttlv) -> Ttlv {
-    match &field.value {
-        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
-        _ => field,
-    }
-}
-
+/// The identifier `field` names by a reference; it refuses what is not one.
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
     match &field.value {
         Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),

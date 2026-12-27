@@ -522,6 +522,19 @@ test('common_agility_reference_stays_one', async () => {
   await assert.rejects(renewCertificate(client, Id.byName(made)), /not another Id/);
 });
 
+test('common_agility_link_by_name', async () => {
+  // The links of a server of KMIP 3.0 may say the name of the object they lead to.
+  const port = await server.another('links-by-name');
+  const client = closing(await Client.connect(options(server, { port, version: Version.V3_0 })));
+  const web = (await certificates(client, 0)).certificates.find(({ names }) => names[0] === 'web')!;
+  const made = (await renewCertificate(client, web.uniqueIdentifier)).created.uniqueIdentifier;
+  const again = await renewCertificate(client, web.uniqueIdentifier);
+  assert.deepEqual(again.problems, []);
+  assert.deepEqual(again.created.uniqueIdentifier, made);
+  assert.deepEqual(again.replaced.replacedBy, made);
+  assert.deepEqual(again.created.publicKey, again.replaced.publicKey);
+});
+
 test('what a step gives says if its key is a reference', () => {
   // The identifier is a text always, and goes back as it came.
   for (const one of [{}, { reference: true }]) {

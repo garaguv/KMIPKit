@@ -5,14 +5,15 @@
 mod keys;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
 
 use keys::{At, active, connected, fake, over, sent};
-use kmipkit::Version;
 use kmipkit::protocol::Identifier;
 use kmipkit::spec::Operation;
+use kmipkit::{Client, Version};
 use kmipkit_agility::{
-    Guard, InventoryOptions, KeyError, KeySignature, Mode, Policy, PolicyError, SignWith, Status,
-    VerifyOptions,
+    Guard, InventoryOptions, KeyError, KeySignature, Mode, Policy, PolicyError, RenewOptions,
+    SignWith, Status, VerifyOptions, certificates, renew_certificate,
 };
 
 /// The fields of each `data` line of the case `name`.
@@ -151,6 +152,33 @@ fn common_agility_reference_stays_one() {
         assert!(matches!(error, KeyError::NotVerified { .. }), "{error:?}");
         assert!(error.to_string().contains(expected), "{error}");
     }
+}
+
+#[test]
+fn common_agility_link_by_name() {
+    let shared = fake::Shared::new(&[Version::V3_0]);
+    let mut server = shared.0.lock().unwrap();
+    server.issues = true;
+    server.stock_certificates(Version::V3_0);
+    (server.refers, server.links_by_name) = (true, true);
+    drop(server);
+    let mut client = Client::over(shared, Version::V3_0);
+    let found = certificates(&mut client, Duration::ZERO, InventoryOptions::default());
+    let found = found.unwrap().certificates;
+    let web = found.iter().find(|one| one.names == ["web"]).unwrap();
+    let mut made = Vec::new();
+    for _ in 0..2 {
+        let options = RenewOptions::default();
+        let renewed = renew_certificate(&mut client, &web.unique_identifier, &options).unwrap();
+        assert_eq!(renewed.problems, []);
+        assert_eq!(renewed.created.public_key, renewed.replaced.public_key);
+        assert_eq!(
+            renewed.replaced.replaced_by.as_ref(),
+            Some(&renewed.created.unique_identifier)
+        );
+        made.push(renewed.created.unique_identifier);
+    }
+    assert_eq!(made[0], made[1]);
 }
 
 #[test]

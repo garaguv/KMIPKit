@@ -114,6 +114,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         _ => servers::serve(&certificates, 0),
     };
     let references = servers::serve_references(&certificates);
+    let links = servers::serve_links_by_name(&certificates);
     {
         let mut state = server.state.lock().unwrap();
         state.certifies = true; // answers Create Key Pair
@@ -154,6 +155,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
         .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
+        .env("KMIP_TEST_LINKS_PORT", links.port.to_string())
         .env(
             "KMIP_TEST_CASES",
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt"),

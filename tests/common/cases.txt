@@ -558,6 +558,12 @@ server test
 do On a server of KMIP 3.0 that names by reference what it finds, makes two active keys by recipe, and verifies a double signature that names them with texts, and then with references.
 then The first is an error that says `given as a reference`; with references the keys are found, and the error says `of one kind`.
 
+case agility_link_by_name
+row The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*
+server test
+do On a server of KMIP 3.0 whose links say the Name of the object they lead to, renews the certificate named `web`, and then asks for it again.
+then Both renewals have no problem and give the same new certificate, which the old one says replaces it, of the same public key.
+
 case agility_cancelled_check_ends_its_request
 row A task over the asynchronous pool that makes nothing
 server test

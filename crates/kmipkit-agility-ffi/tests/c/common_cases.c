@@ -274,6 +274,40 @@ static void common_agility_reference_stays_one(void)
     disconnect(on);
 }
 
+static void common_agility_link_by_name(void)
+{
+    struct connected on =
+        connected("KMIP_TEST_LINKS_PORT", KMIP_VERSION_3_0, DEK, kmip_agility_hook);
+    kmip_attributes *web = kmip_attributes_new();
+    kmip_attributes_add_name(web, "web", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
+    request.attributes = web;
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    CHECK(kmip_locate(on.client, &request, &found, NULL) == KMIP_STATUS_OK);
+    CHECK(found.unique_identifiers.count == 1);
+    kmip_agility_step made[2] = {KMIP_AGILITY_STEP_INIT, KMIP_AGILITY_STEP_INIT};
+    for (size_t turn = 0; turn < 2 && found.unique_identifiers.count == 1; turn++) {
+        kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+        renewal.certificate = found.unique_identifiers.items[0];
+        CHECK(kmip_agility_renew_certificate(on.client, &renewal, &made[turn], NULL, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(made[turn].problems == 0 && made[turn].unique_identifier.text != NULL);
+    }
+    if (made[0].unique_identifier.text != NULL && made[1].unique_identifier.text != NULL) {
+        CHECK(strcmp(made[0].unique_identifier.text, made[1].unique_identifier.text) == 0);
+        /* What replaces the old one, as its link says. */
+        char replaced_by[128];
+        snprintf(replaced_by, sizeof replaced_by, "\"replaced_by\":\"%s\"",
+                 made[0].unique_identifier.text);
+        CHECK(strstr(made[1].json, replaced_by) != NULL);
+    }
+    kmip_agility_step_free(&made[0]);
+    kmip_agility_step_free(&made[1]);
+    kmip_response_free(&found);
+    kmip_attributes_free(web);
+    disconnect(on);
+}
+
 static void common_agility_page_of_size_zero(struct connected on)
 {
     kmip_agility_created key = make(on, "dek", "c-common-page");
@@ -464,6 +498,7 @@ int main(void)
     common_agility_interval_of_a_recipe();
     common_agility_two_policies_do_not_sign_together();
     common_agility_reference_stays_one();
+    common_agility_link_by_name();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

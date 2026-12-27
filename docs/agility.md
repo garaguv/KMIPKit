@@ -511,7 +511,8 @@ recipe changes, a migration replaces the key:
 
 If the key is what the recipe says already, nothing is done. Of a pair, both
 keys are looked at, and both are replaced: each has to lead to the other by
-its link. An object of another type, or a key whose mark names
+its link, which in KMIP 3.0 may say the *Name* of the other in place of its identifier. An
+object of another type, or a key whose mark names
 another recipe in force, is refused.
 
 **Look at the problems of the answer**, as after a rotation. Once there is a

@@ -251,6 +251,11 @@ wraps them on the way. With `import` both have *Export* and *Import*, and with `
 they have neither. To `holds <port>` it answers `holds <n>`, how many objects one of the two
 has. They are for the tests of [moving keys to another server](transfer.md) of every language.
 
+To the line `references` it answers `references <port>`: a new server, of KMIP 3.0, that names
+every object by a *Reference* and wants it back so. That of `links-by-name` is the same, and
+its links say the *Name* of the object they lead to. They are for the tests of
+[crypto-agility](agility.md) of every language.
+
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
 many times as needed), it also starts, for each, a server like the first,
 over TLS, whose answer to *Query Server Information* says it is `VENDOR`
