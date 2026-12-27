@@ -37,7 +37,7 @@ void work(const Pool& pool, const std::string& key, int worker) {
         EncryptRequest request{};
         request.unique_identifier = Id::of(key);
         request.cryptographic_parameters = parameters.to_item();
-        request.data = examples::bytes(data);
+        request.data = OperationData::of(examples::bytes(data));
         // The pool takes a connection for one request and has it back at the end: get() is for
         // several in a row. Waits here if the three connections are in use.
         (void)pool.send(request);

@@ -369,7 +369,7 @@ std::vector<std::uint8_t> Incoming::read_exactly(std::size_t length) {
     std::vector<std::uint8_t> data(length);
     kmip_error* err = nullptr;
     detail::check(
-        KMIPKIT_C(kmip_incoming_read_exactly)(handle_.get(), data.data(), length, &err), &err);
+        kmip_incoming_read_exactly(handle_.get(), data.data(), length, &err), &err);
     return data;
 }
 

@@ -7,8 +7,10 @@ import { after, before, test } from 'node:test';
 
 import type { Identifier, Request, Response } from 'kmipkit';
 import {
+  BlockCipherMode,
   Client,
   CryptographicAlgorithm,
+  cryptographicParameters,
   DecryptRequest,
   EncryptRequest,
   EventKind,
@@ -478,7 +480,12 @@ test('common_agility_reference_stays_one', async () => {
   assert.deepEqual(key, Id.reference(String(key)));
   await client.activate(key);
   assert.deepEqual(await guard.key(client, 'node-referred'), key);
-  const kept = encryptedOf(await client.encrypt(key, Buffer.from('data')));
+  const gcm = { blockCipherMode: BlockCipherMode.GCM, tagLength: 16, randomIv: true };
+  const kept = encryptedOf(
+    await client.encrypt(key, Buffer.from('data'), {
+      cryptographicParameters: cryptographicParameters(gcm),
+    }),
+  );
   assert.deepEqual([kept.uniqueIdentifier, kept.reference], [String(key), true]);
   const rotated = await guard.rotate(client, 'dek', 'node-referred');
   assert.deepEqual(rotated.replaced.uniqueIdentifier, key);

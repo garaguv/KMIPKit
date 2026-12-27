@@ -62,7 +62,8 @@ public class SameEverywhereTest
         Assert.Equal(IdKind.Reference, key.Kind);
         client.Activate(key).Send();
         Assert.Equal(key, guard.Key(client, "orders"));
-        Assert.Equal(key, Encrypted.Of(client.Encrypt(key, [1]).Send()).Id);
+        Assert.Equal(key, Encrypted.Of(client.Send(
+            new EncryptRequest { UniqueIdentifier = key, Data = new byte[] { 1 }, CryptographicParameters = MigrationTest.Gcm() })).Id);
         Rotated rotated = guard.Rotate(client, "dek", "orders");
         Assert.Equal(key, rotated.Replaced.UniqueIdentifier);
         Assert.Equal(guard.Key(client, "orders"), rotated.Created.UniqueIdentifier);
