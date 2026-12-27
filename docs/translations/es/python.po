@@ -2751,51 +2751,51 @@ msgstr "Cosmian KMS 5.30.0 solo lee el sujeto de *Certify* de su propia estructu
 
 #: docs/python/troubleshooting.md
 msgid "How to read the reason in code: [exceptions](1)."
-msgstr ""
+msgstr "Cómo leer el motivo en código: [excepciones](1)."
 
 #: docs/python/troubleshooting.md
 msgid "Over JSON and XML, KMIP allows two forms of some values, and a server must read both: a mask by the names of its bits (`\"Encrypt|Decrypt\"`) or as its number (`12`), an enumeration value by name or in hexadecimal. The client writes the first, as KMIP's own test cases do. A server that reads only the second refuses the request; when its message sounds like it, the hint says which setting writes the other form and which profiles the library has: `mask_names = MaskNames.NUMBER` in `Options` or `Call` writes their numbers instead ... its profile (`Options.profile`) sets everything it needs: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, `Profile.find(\"Utimaco ESKM\", \"8.54.9\")`. `Client.detect_profile` asks the server which product it is and names the profile there is for it, built in or loaded .... A request refused as malformed in JSON or XML, on a connection without a profile, when nothing more precise is known, has a hint of its own: servers differ in the forms of JSON or XML they read."
-msgstr ""
+msgstr "En JSON y XML, KMIP permite dos formas para algunos valores, y un servidor debe leer las dos: una máscara con los nombres de sus bits (`\"Encrypt|Decrypt\"`) o con su número (`12`), un valor de una enumeración por su nombre o en hexadecimal. El cliente escribe la primera, como hacen los casos de prueba del propio KMIP. Un servidor que solo lee la segunda rechaza la petición; cuando su mensaje parece hablar de eso, la pista dice qué ajuste escribe la otra forma y qué perfiles tiene la biblioteca: `mask_names = MaskNames.NUMBER` in `Options` or `Call` writes their numbers instead ... its profile (`Options.profile`) sets everything it needs: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, `Profile.find(\"Utimaco ESKM\", \"8.54.9\")`. `Client.detect_profile` asks the server which product it is and names the profile there is for it, built in or loaded .... Una petición rechazada por estar mal formada en JSON o XML, en una conexión sin perfil, cuando no se sabe nada más preciso, tiene su propia pista: los servidores difieren en las formas de JSON o XML que leen."
 
 #: docs/python/troubleshooting.md
 msgid "If the server is one the library has a profile for, give it as `Options.profile` ([connecting](1)). A version the profile does not know is refused with the versions it knows; choose one explicitly. If which product the server is is not known, `client.detect_profile()` asks it, and names its profile if there is one ([detecting a server's profile](2))."
-msgstr ""
+msgstr "Si la biblioteca tiene un perfil para el servidor, dalo en `Options.profile` ([conectar](1)). Una versión que el perfil no conoce se rechaza nombrando las que conoce; elige una de forma explícita. Si no se sabe qué producto es el servidor, `client.detect_profile()` se lo pregunta, y nombra su perfil si hay uno ([detectar el perfil de un servidor](2))."
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "La biblioteca no tiene ningún perfil para él: se puede escribir uno y cargarlo, `Profile.from_file(path, version)` ([cargar un perfil](1))."
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."
-msgstr ""
+msgstr "Si no, pon el campo que nombra la pista en `Options`, o en el `Call` de la petición que lo necesita ([ajustes](1))."
 
 #: docs/python/troubleshooting.md
 msgid "Over TTLV none of this arises: TTLV has one form."
-msgstr ""
+msgstr "En TTLV no pasa nada de esto: TTLV tiene una sola forma."
 
 #: docs/python/troubleshooting.md
 msgid "`InvalidResponse` (`Status.INVALID_RESPONSE`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse` (`Status.INVALID_RESPONSE`): la respuesta no es lo que KMIP define para esa petición. Puede que el servidor haya hecho lo que se le pidió."
 
 #: docs/python/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. JSON or XML that is not KMIP, and TTLV that is not valid (step 3), are not in it: the trace has only the failure, and the message of the error says where and what was found. To see that answer, `keep_unread_answer` keeps its start in the error, as `error.unread_answer` ([diagnostics](2)); only while diagnosing, since it can hold secrets."
-msgstr ""
+msgstr "Activa [una traza](1) y mira el mensaje. Un JSON o XML que no es KMIP, y un TTLV que no es válido (el paso 3), no aparecen en ella: la traza solo tiene el fallo, y el mensaje del error dice dónde y qué se encontró. Para ver esa respuesta, `keep_unread_answer` guarda su comienzo en el error, en `error.unread_answer` ([diagnóstico](2)); solo mientras diagnosticas, porque puede contener secretos."
 
 #: docs/python/troubleshooting.md
 msgid "If the message names attributes that are not as KMIP defines them, the hint names the setting: `unreadable_attributes=UnreadableAttributes.KEEP` in `Options` (or in the `Call` of one request) reads the rest and keeps those attributes as they arrived, in the response's `unread_attributes`."
-msgstr ""
+msgstr "Si el mensaje nombra atributos que no son como los define KMIP, la pista nombra el ajuste: `unreadable_attributes=UnreadableAttributes.KEEP` en `Options` (o en el `Call` de una petición) lee el resto y conserva esos atributos tal como llegaron, en los `unread_attributes` de la respuesta."
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is not KMIP in JSON` (or `in XML`), the answer arrived whole but is not KMIP in that encoding: a name KMIP does not define, a document that is not JSON or XML. A server that writes names of its own is read with its profile (`Options.profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either, and `keep_unread_answer` is what shows it. This is not a failure of the connection: the exchange worked."
-msgstr ""
+msgstr "Si el mensaje dice `the server's answer is not KMIP in JSON` (o `in XML`), la respuesta llegó entera pero no es KMIP en esa codificación: un nombre que KMIP no define, un documento que no es JSON o XML. Un servidor que escribe nombres suyos se lee con su perfil (`Options.profile`, [conectar](1)). La misma petición en TTLV, que no tiene nombres, puede que se lea, y allí `client.send_raw` (más abajo) enseña qué respondió el servidor; en JSON o XML un envío sin leer tampoco puede leer esta respuesta, y lo que la enseña es `keep_unread_answer`. No es un fallo de la conexión: el intercambio funcionó."
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is about the object ..., not the one the request named`, the server answered about another object than the request named, and may have done what was asked to either: check that object before going on. For a server known to write identifiers in a form of its own, the hint names the setting: `identifier_check=IdentifierCheck.OFF` in `Options` (or in the `Call` of one request) stops the comparison ([settings](1))."
-msgstr ""
+msgstr "Si el mensaje dice `the server's answer is about the object ..., not the one the request named`, el servidor respondió sobre otro objeto que el que nombró la petición, y puede haber hecho lo que se le pidió con cualquiera de los dos: comprueba ese objeto antes de seguir. Para un servidor del que se sabe que escribe los identificadores con una forma propia, la pista nombra el ajuste: `identifier_check=IdentifierCheck.OFF` en `Options` (o en el `Call` de una petición) deja de compararlos ([ajustes](1))."
 
 #: docs/python/troubleshooting.md
 msgid "If the server is a product with items of its own, see [vendors](1)."
-msgstr ""
+msgstr "Si el servidor es un producto con items propios, mira [fabricantes](1)."
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
@@ -2803,131 +2803,131 @@ msgstr "Para ver como items lo que respondió el servidor, `client.send_raw(requ
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
-msgstr ""
+msgstr "El `await async_pool.send_raw(request)` de un `AsyncPool` hace lo mismo, con la misma garantía."
 
 #: docs/python/troubleshooting.md
 msgid "A profile is prepared for the versions of the product it was measured against, and `Profile.find` refuses any other:"
-msgstr ""
+msgstr "Un perfil está preparado para las versiones del producto con las que se midió, y `Profile.find` rechaza cualquier otra:"
 
 #: docs/python/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around, or broken something else: the library does not guess. If the server behaves as the version named did, ask for that one; if not, set the fields of `Options` it needs ([settings](1)), or write a profile for that version and load it ([loading a profile](2)). `client.detect_profile()` on such a server gives no profile, and in `nearest` the one of the nearest older version: only for the program to decide to try."
-msgstr ""
+msgstr "Una versión más nueva puede haber corregido lo que el perfil evita, o haber roto otra cosa: la biblioteca no lo adivina. Si el servidor se comporta como la versión que se nombra, pide esa; si no, pon los campos de `Options` que necesite ([ajustes](1)), o escribe un perfil para esa versión y cárgalo ([cargar un perfil](2)). Con un servidor así, `client.detect_profile()` no da ningún perfil, y da en `nearest` el de la versión anterior más cercana: solo para que el programa decida si lo prueba."
 
 #: docs/python/troubleshooting.md
 msgid "Every connection was lent for longer than `pool_wait_ms` (here 1 ms):"
-msgstr ""
+msgstr "Todas las conexiones estuvieron prestadas durante más de `pool_wait_ms` (aquí, 1 ms):"
 
 #: docs/python/troubleshooting.md
 msgid "Give clients back sooner (the end of their `with` block), make the pool larger, or wait longer ([concurrency](1)). By default a pool waits forever, which looks like a call that hangs."
-msgstr ""
+msgstr "Devuelve antes los clientes (al final de su bloque `with`), haz más grande el pool, o espera más ([concurrencia](1)). Por defecto un pool espera para siempre, y eso parece una llamada que se ha quedado colgada."
 
 #: docs/python/troubleshooting.md
 msgid "A call waits for the server for `timeout_ms` (30 seconds by default) for each read and write; a server that answers a few bytes at a time can make one exchange last longer, up to `exchange_timeout_ms` (120 seconds by default, no bound if negative; [waiting](1)). Ctrl+C is not seen until it returns ([concurrency](2)). A `Pool.get` waits forever unless `pool_wait_ms` says otherwise, and a listener's `accept` 5 minutes unless `accept_timeout_ms` says otherwise (another thread can end it within a few milliseconds with `listener.close()`: [stopping](3)). A trace shows the last thing that happened ([diagnostics](4)); in a program that is stuck, `py-spy dump --pid` shows where each thread is (and a program started with `python -X faulthandler` prints it when sent `SIGABRT`, which also ends it)."
-msgstr ""
+msgstr "Una llamada espera al servidor durante `timeout_ms` (30 segundos por defecto) en cada lectura y cada escritura; un servidor que responde unos pocos bytes cada vez puede hacer que un intercambio dure más, hasta `exchange_timeout_ms` (120 segundos por defecto, sin límite si es negativo; [las esperas](1)). Ctrl+C no se atiende hasta que la llamada termina ([concurrencia](2)). Un `Pool.get` espera para siempre a menos que `pool_wait_ms` diga otra cosa, y el `accept` de un listener, 5 minutos a menos que `accept_timeout_ms` diga otra cosa (otro hilo puede terminarlo en unos milisegundos con `listener.close()`: [parar](3)). Una traza muestra lo último que ocurrió ([diagnóstico](4)); en un programa atascado, `py-spy dump --pid` muestra dónde está cada hilo (y un programa arrancado con `python -X faulthandler` lo imprime cuando se le envía `SIGABRT`, que además lo termina)."
 
 #: docs/python/troubleshooting.md
 msgid "`InternalError` (kind `INTERNAL`, `the library panicked: this is a defect, report it`) is a defect of the native library, not of the program: the call failed and the process goes on. Close that client and make another, and report it with the request that caused it, as `client.preview_request(request)` prints it."
-msgstr ""
+msgstr "`InternalError` (tipo `INTERNAL`, `the library panicked: this is a defect, report it`) es un defecto de la biblioteca nativa, no del programa: la llamada falló y el proceso sigue. Cierra ese cliente y crea otro, e informa del defecto con la petición que lo causó, tal como la imprime `client.preview_request(request)`."
 
 #: docs/python/troubleshooting.md
 msgid "[Diagnostics](1) has the tools in the order that finds things soonest. The project has one maintainer: when reporting what is wrong, give the exception with its `detail`, the library's logs at `debug` (`KMIPKIT_LOG=debug`; they show no key material, but they do show hosts and names: read them first) and the versions: `python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`."
-msgstr ""
+msgstr "[Diagnóstico](1) tiene las herramientas en el orden en que antes se encuentran las cosas. El proyecto lo mantiene una sola persona: al informar de lo que va mal, da la excepción con su `detail`, los logs de la biblioteca en `debug` (`KMIPKIT_LOG=debug`; no muestran material de clave, pero sí hosts y nombres: léelos antes) y las versiones: `python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`."
 
 #: docs/python/settings.md
 msgid "Every setting of the package, with its default. The settings are dataclasses with keyword arguments; a field left as it is (`0`, `None`, `False`, empty) takes the library's default, the same in every language. Why each default is what it is, and when to change it, is in [configuration.md](1)."
-msgstr ""
+msgstr "Todos los ajustes del paquete, con su valor por defecto. Los ajustes son dataclasses con argumentos con nombre; un campo que se deja como está (`0`, `None`, `False`, vacío) toma el valor por defecto de la biblioteca, que es el mismo en todos los lenguajes. Por qué cada valor por defecto es el que es, y cuándo cambiarlo, está en [configuration.md](1)."
 
 #: docs/python/settings.md
 msgid "Everything about a connection to a server."
-msgstr ""
+msgstr "Todo lo de una conexión con un servidor."
 
 #: docs/python/settings.md
 msgid "When to send a request again after the connection failed."
-msgstr ""
+msgstr "Cuándo se envía otra vez una petición después de que falle la conexión."
 
 #: docs/python/settings.md
 msgid "A product the server is."
-msgstr ""
+msgstr "Un producto que es el servidor."
 
 #: docs/python/settings.md
 msgid "A server product at a version, whose settings the library keeps."
-msgstr ""
+msgstr "Un producto de servidor en una versión, cuyos ajustes guarda la biblioteca."
 
 #: docs/python/settings.md
 msgid "The settings of `Options`, a `Call` or a profile as one value."
-msgstr ""
+msgstr "Los ajustes de `Options`, de un `Call` o de un perfil como un solo valor."
 
 #: docs/python/settings.md
 msgid "What one request is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "Con qué se envía una petición además de sus campos, y sus propios ajustes."
 
 #: docs/python/settings.md
 msgid "`call=` of every operation"
-msgstr ""
+msgstr "El `call=` de cada operación"
 
 #: docs/python/settings.md
 msgid "What the server does with a batch, and the batch's own settings."
-msgstr ""
+msgstr "Qué hace el servidor con un lote, y los ajustes propios del lote."
 
 #: docs/python/settings.md
 msgid "Where servers connect to."
-msgstr ""
+msgstr "Adónde se conectan los servidores."
 
 #: docs/python/settings.md
 msgid "`Options` is not frozen (a program may build it step by step), but a client reads it once, when it is made: changing it afterwards changes nothing. `dataclasses.replace(options, ...)` makes a changed copy for another client. Values of the wrong type or out of range are refused when the client is made, before anything is sent ([values](1))."
-msgstr ""
+msgstr "`Options` no es inmutable (un programa puede montarlo paso a paso), pero un cliente lo lee una sola vez, al crearse: cambiarlo después no cambia nada. `dataclasses.replace(options, ...)` hace una copia cambiada para otro cliente. Los valores de un tipo equivocado o fuera de rango se rechazan al crear el cliente, antes de enviar nada ([valores](1))."
 
 #: docs/python/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`)."
-msgstr ""
+msgstr "El servidor: un nombre, una dirección IPv4, o una dirección IPv6 sin corchetes (`::1`, `fe80::1%eth0`). Nunca con un puerto, que es un ajuste aparte: `kms.example.com:5696`, `[::1]`, o un host con `/`, `?`, `#`, `@`, `\\`, `%` (salvo en la zona de una dirección IPv6), un espacio o un carácter de control, se rechaza antes de conectar (`ConfigurationError`)."
 
 #: docs/python/settings.md
 msgid "Its port (KMIP's). A 0 is refused (`ValueError`)."
-msgstr ""
+msgstr "Su puerto (el de KMIP). Un 0 se rechaza (`ValueError`)."
 
 #: docs/python/settings.md
 msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's."
-msgstr ""
+msgstr "Un fichero PEM con las autoridades en las que se confía. Varias van en un solo PEM, una detrás de otra. Sin esto ni `ca_pem`, las del sistema."
 
 #: docs/python/settings.md
 msgid "A list of more such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "Una lista de más ficheros como ese: se confía en las autoridades de todos ellos. Desde la 1.5.0."
 
 #: docs/python/settings.md
 msgid "The same, as `bytes`."
-msgstr ""
+msgstr "Lo mismo, en `bytes`."
 
 #: docs/python/settings.md
 msgid "The client's certificate (and its chain), a PEM file."
-msgstr ""
+msgstr "El certificado del cliente (y su cadena), un fichero PEM."
 
 #: docs/python/settings.md
 msgid "The certificate, as `bytes`."
-msgstr ""
+msgstr "El certificado, en `bytes`."
 
 #: docs/python/settings.md
 msgid "The key, as `bytes`. Not in the `repr`."
-msgstr ""
+msgstr "La clave, en `bytes`. No sale en el `repr`."
 
 #: docs/python/settings.md
 msgid "Certificate and key as the bytes of a PKCS #12 archive. Not in the `repr`."
-msgstr ""
+msgstr "El certificado y la clave como los bytes de un archivo PKCS #12. No salen en el `repr`."
 
 #: docs/python/settings.md
 msgid "The password of the archive. Not in the `repr`."
-msgstr ""
+msgstr "La contraseña del archivo. No sale en el `repr`."
 
 #: docs/python/settings.md
 msgid "`None`: an encrypted key is a `ConfigurationError` when connecting"
-msgstr ""
+msgstr "`None`: una clave cifrada es un `ConfigurationError` al conectar"
 
 #: docs/python/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. Not in the `repr`."
-msgstr ""
+msgstr "La frase de paso de la clave privada en PEM, si está cifrada. Nada la pide en el terminal. No sale en el `repr`."
 
 #: docs/python/settings.md
 msgid "`None`: `host`, an IPv6 address without its zone"
-msgstr ""
+msgstr "`None`: `host`, y si es una dirección IPv6, sin su zona"
 
 #: docs/python/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
@@ -2935,43 +2935,43 @@ msgstr "`TlsVersion.TLS_1_2` o `TlsVersion.TLS_1_3`."
 
 #: docs/python/settings.md
 msgid "`0`: the newest"
-msgstr ""
+msgstr "`0`: la más nueva"
 
 #: docs/python/settings.md
 msgid "The newest TLS offered: `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
-msgstr ""
+msgstr "El TLS más nuevo que se ofrece: `TlsVersion.TLS_1_2` o `TlsVersion.TLS_1_3`."
 
 #: docs/python/settings.md
 msgid "`None`: OpenSSL's"
-msgstr ""
+msgstr "`None`: los de OpenSSL"
 
 #: docs/python/settings.md
 msgid "The TLS 1.2 ciphers, in OpenSSL's syntax."
-msgstr ""
+msgstr "Los cifrados de TLS 1.2, con la sintaxis de OpenSSL."
 
 #: docs/python/settings.md
 msgid "The TLS 1.3 suites, in OpenSSL's syntax."
-msgstr ""
+msgstr "Los conjuntos de cifrado de TLS 1.3, con la sintaxis de OpenSSL."
 
 #: docs/python/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's syntax (`\"X25519MLKEM768:x25519\"`); `client.tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Los grupos de intercambio de claves que se ofrecen, con la sintaxis de OpenSSL (`\"X25519MLKEM768:x25519\"`); `client.tls_details` dice cuál se acordó ([TLS poscuántico](1))."
 
 #: docs/python/settings.md
 msgid "`None`: nothing is checked"
-msgstr ""
+msgstr "`None`: no se comprueba nada"
 
 #: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
-msgstr ""
+msgstr "Cómo se usan: [conectar](1)."
 
 #: docs/python/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS."
-msgstr ""
+msgstr "Enviar los mensajes en peticiones HTTPS POST, no directamente sobre TLS."
 
 #: docs/python/settings.md
 msgid "`0`: TTLV"
-msgstr ""
+msgstr "`0`: TTLV"
 
 #: docs/python/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`."
@@ -2979,179 +2979,179 @@ msgstr "`Encoding.TTLV`, `Encoding.JSON` o `Encoding.XML`."
 
 #: docs/python/settings.md
 msgid "empty: the one the server prefers"
-msgstr ""
+msgstr "vacío: la que prefiera el servidor"
 
 #: docs/python/settings.md
 msgid "The KMIP versions to accept (`Version`). The server is asked also if there is one."
-msgstr ""
+msgstr "Las versiones de KMIP que se aceptan (`Version`). También se le pregunta al servidor si hay solo una."
 
 #: docs/python/settings.md
 msgid "`None`: one of `versions` is agreed on"
-msgstr ""
+msgstr "`None`: se acuerda una de `versions`"
 
 #: docs/python/settings.md
 msgid "The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "La versión de KMIP que se habla (`Version`), sin preguntar al servidor; `versions` no hace nada entonces. Desde la 1.5.0."
 
 #: docs/python/settings.md
 msgid "The *Username* of a credential sent with every request."
-msgstr ""
+msgstr "El *Username* de una credencial que se envía con cada petición."
 
 #: docs/python/settings.md
 msgid "Its *Password*. Not in the `repr`."
-msgstr ""
+msgstr "Su *Password*. No sale en el `repr`."
 
 #: docs/python/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). Not in the `repr`. From 1.4.0 on."
-msgstr ""
+msgstr "Más credenciales, de cualquier tipo, que se envían con cada petición: estructuras *Credential* ([cómo](1)). No salen en el `repr`. Desde la 1.4.0."
 
 #: docs/python/settings.md
 msgid "`0`: persistent"
-msgstr ""
+msgstr "`0`: persistente"
 
 #: docs/python/settings.md
 msgid "`Connection.PERSISTENT`, or `Connection.PER_REQUEST`: one connection per request."
-msgstr ""
+msgstr "`Connection.PERSISTENT`, o `Connection.PER_REQUEST`: una conexión por petición."
 
 #: docs/python/settings.md
 msgid "`None`: 30 seconds"
-msgstr ""
+msgstr "`None`: 30 segundos"
 
 #: docs/python/settings.md
 msgid "How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below."
-msgstr ""
+msgstr "Cuánto se espera en cada lectura y en cada escritura (enviar una petición, cada lectura de su respuesta), y en toda la negociación TLS. También a que se abra la conexión, a menos que `connect_timeout_ms` diga otra cosa. Negativo: para siempre. Un 0 se rechaza, como en los dos de más abajo."
 
 #: docs/python/settings.md
 msgid "How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits."
-msgstr ""
+msgstr "Cuánto se espera a que se abra la conexión (TCP), por cada dirección que tenga el host. Negativo: lo que espere el sistema."
 
 #: docs/python/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "Lo máximo que puede durar un intercambio entero: escribir una petición y leer toda su respuesta. Cuando se pasa, la llamada lanza `TimeoutFailure`, y solo se envía otra vez si lo dice `retry`. Negativo: sin más límite que `timeout_ms`."
 
 #: docs/python/settings.md
 msgid "`None`: forever"
-msgstr ""
+msgstr "`None`: para siempre"
 
 #: docs/python/settings.md
 msgid "How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. 0: it does not wait."
-msgstr ""
+msgstr "Cuánto espera `Pool.get`, o una petición de un `AsyncPool`, a que haya una conexión libre antes de `PoolTimeout`; después la petición tiene las esperas de arriba. Negativo: también para siempre. 0: no espera."
 
 #: docs/python/settings.md
 msgid "`None`: once more, at once, the operations that only read"
-msgstr ""
+msgstr "`None`: una vez más, enseguida, las operaciones que solo leen"
 
 #: docs/python/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))."
-msgstr ""
+msgstr "Cuándo se envía otra vez después de que falle la conexión ([`Retry`](1))."
 
 #: docs/python/settings.md
 msgid "How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](1); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](2))."
-msgstr ""
+msgstr "Cuántas veces más se intenta conectar cuando no se puede abrir la primera conexión, y las esperas ([`Retry`](1); aquí `also` no significa nada). Para un servidor que está arrancando o reiniciándose ([conectar con un servidor que no está listo](2))."
 
 #: docs/python/settings.md
 msgid "`None`: none"
-msgstr ""
+msgstr "`None`: ninguno"
 
 #: docs/python/settings.md
 msgid "Which wins: opening the connection waits `connect_timeout_ms` if it is set and `timeout_ms` if not; everything after it (the handshake, and every request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says. Each is a bound on one wait, not on the whole call: a call that opens the connection, sends and reads its answer in several reads, or is tried again (`retry`), can take longer than either, and a server that answers a few bytes at a time could stretch an exchange for as long as it liked. `exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its whole answer), on top of `timeout_ms` for each read and write; opening the connection is not part of it. When one runs out the call raises `TimeoutFailure`, and the connection is closed (the next request opens another). One request can have a limit of its own: `Call(exchange_timeout_ms=...)` ([below](1)). Nothing else bounds a call: a call cannot be interrupted from Python ([concurrency](2))."
-msgstr ""
+msgstr "Cuál manda: abrir la conexión espera `connect_timeout_ms` si está puesto, y `timeout_ms` si no; todo lo que viene después (la negociación TLS, y cada petición y su respuesta) espera `timeout_ms`, diga lo que diga `connect_timeout_ms`. Cada uno es el límite de una espera, no de toda la llamada: una llamada que abre la conexión, envía y lee su respuesta en varias lecturas, o que se intenta otra vez (`retry`), puede tardar más que cualquiera de los dos, y un servidor que responde unos pocos bytes cada vez podría alargar un intercambio todo lo que quisiera. `exchange_timeout_ms` (120 segundos por defecto) limita cada intercambio entero (una petición y toda su respuesta), además del `timeout_ms` de cada lectura y cada escritura; abrir la conexión no forma parte de él. Cuando se agota uno, la llamada lanza `TimeoutFailure` y la conexión se cierra (la siguiente petición abre otra). Una petición puede tener su propio límite: `Call(exchange_timeout_ms=...)` ([más abajo](1)). Nada más limita una llamada: no se puede interrumpir desde Python ([concurrencia](2))."
 
 #: docs/python/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile`; a field of `Options` comes before the profile, and the same field of a [`Call`](1) or a [`Batch`](2) before `Options`. `0`, or `None` for `keep_unread_answer`, leaves it unset: the next level decides. Every point, and the same names in the other languages: [profiles.md](3). Which profile a server needs, `client.detect_profile()` asks it, and a profile the library does not have is loaded from a file, `Profile.from_file(path, version)` ([connecting](4)): nothing is applied by itself, the program gives the profile here."
-msgstr ""
+msgstr "Donde KMIP permite dos formas, o donde un servidor no sigue KMIP, el valor por defecto es lo que dice KMIP. Lo que necesita un servidor conocido es su `profile`; un campo de `Options` tiene prioridad sobre el perfil, y el mismo campo de un [`Call`](1) o de un [`Batch`](2), sobre `Options`. `0`, o `None` en `keep_unread_answer`, lo deja sin poner: decide el siguiente nivel. Todos los puntos, y los mismos nombres en los otros lenguajes: [profiles.md](3). Qué perfil necesita un servidor se lo pregunta `client.detect_profile()`, y un perfil que la biblioteca no tiene se carga de un fichero, `Profile.from_file(path, version)` ([conectar](4)): nada se aplica por sí solo, es el programa quien da aquí el perfil."
 
 #: docs/python/settings.md
 msgid "`None`: the standard"
-msgstr ""
+msgstr "`None`: el estándar"
 
 #: docs/python/settings.md
 msgid "The server's [`Profile`](1), built in or loaded: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. Its settings apply where these fields are `0`, and the product is declared as `vendors` would."
-msgstr ""
+msgstr "El [`Profile`](1) del servidor, incluido o cargado: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. Sus ajustes se aplican donde estos campos son `0`, y el producto se declara como lo haría `vendors`."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or (`EnumerationNames.HEXADECIMAL`) as numbers. Both are always read."
-msgstr ""
+msgstr "En JSON y XML, si los valores de las enumeraciones se escriben por su nombre o (`EnumerationNames.HEXADECIMAL`) como números. Las dos formas se leen siempre."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or (`MaskNames.NUMBER`) as its number (`12`). Both are always read."
-msgstr ""
+msgstr "En JSON y XML, si una máscara se escribe con los nombres de sus bits (`\"Encrypt\\|Decrypt\"`) o (`MaskNames.NUMBER`) como su número (`12`). Las dos formas se leen siempre."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or (`TagNames.HEXADECIMAL`) as numbers (`\"0x420001\"`)."
-msgstr ""
+msgstr "En JSON y XML, si los tags de KMIP se escriben por su nombre o (`TagNames.HEXADECIMAL`) como números (`\"0x420001\"`)."
 
 #: docs/python/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or (`JsonNumbers.HEXADECIMAL`) hexadecimal strings."
-msgstr ""
+msgstr "En JSON, si los valores Integer, Long Integer, Interval, Date-Time Extended y Boolean son números de JSON o (`JsonNumbers.HEXADECIMAL`) cadenas en hexadecimal."
 
 #: docs/python/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal."
-msgstr ""
+msgstr "En JSON, si los valores Date-Time son texto ISO 8601 o (`JsonDateTimes.HEXADECIMAL`) hexadecimal."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
-msgstr ""
+msgstr "En JSON y XML, si una estructura dice su tipo (`StructureTypes.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
-msgstr ""
+msgstr "En XML, si el mensaje está en `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
-msgstr ""
+msgstr "Si una respuesta en JSON o XML puede usar también un nombre que difiere del de KMIP solo en guiones bajos o en mayúsculas y minúsculas, o un número hexadecimal corto; `TextReading.STRICT` solo lee las formas de los Profiles."
 
 #: docs/python/settings.md
 msgid "An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later."
-msgstr ""
+msgstr "Un atributo de una respuesta que no es como lo define KMIP hace fallar la respuesta; con `UnreadableAttributes.KEEP` la respuesta se lee sin él, y el atributo se conserva, tal como llegó, en `unread_attributes`. `Client.set_unreadable_attributes` lo cambia después."
 
 #: docs/python/settings.md
 msgid "`None`: nothing is kept"
-msgstr ""
+msgstr "`None`: no se guarda nada"
 
 #: docs/python/settings.md
 msgid "The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](1). For diagnosing only; no profile sets it."
-msgstr ""
+msgstr "El comienzo de una respuesta que llega entera y no se puede leer, guardado en el error, hasta este número de bytes: [más abajo](1). Solo para diagnosticar; ningún perfil lo pone."
 
 #: docs/python/settings.md
 msgid "Whether a response must be about the object its request named: [below](1). `IdentifierCheck.OFF` does not compare. No profile sets it."
-msgstr ""
+msgstr "Si una respuesta tiene que ser sobre el objeto que nombró su petición: [más abajo](1). `IdentifierCheck.OFF` no los compara. Ningún perfil lo pone."
 
 #: docs/python/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it."
-msgstr ""
+msgstr "Si una respuesta a *Discover Versions* que no se puede leer es un rechazo de esa versión (se prueba la siguiente) o, con `Negotiation.ONLY_REFUSALS`, termina el acuerdo con su error. Es solo de la conexión: una llamada no puede cambiarlo."
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether the items of the `vendors` are written as numbers or (`ExtensionNames.BY_NAME`) by their names."
-msgstr ""
+msgstr "En JSON y XML, si los items de los `vendors` se escriben como números o (`ExtensionNames.BY_NAME`) por sus nombres."
 
 #: docs/python/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2). `Client.add_vendor` adds one later."
-msgstr ""
+msgstr "Los productos que es el servidor ([`Vendor`](1), o el nombre): [fabricantes](2). `Client.add_vendor` añade uno después."
 
 #: docs/python/settings.md
 msgid "`0`: 16 MiB"
-msgstr ""
+msgstr "`0`: 16 MiB"
 
 #: docs/python/settings.md
 msgid "The largest response read, in bytes."
-msgstr ""
+msgstr "La respuesta más grande que se lee, en bytes."
 
 #: docs/python/settings.md
 msgid "The deepest nesting of structures read. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "El anidamiento de estructuras más profundo que se lee. 128 como mucho: uno mayor se toma como 128, para que ningún mensaje pueda desbordar la pila del hilo que lo lee."
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "Una función que recibe un `Event` por cada intercambio ([diagnóstico](1)). `set_trace` de un `Client` o de un `AsyncPool` la cambia después."
 
 #: docs/python/settings.md
 msgid "Of these, the twelve that a [`Call`](1) also has (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`) change on a connected client with `Client.set_settings` ([below](2)), `vendors` with `Client.add_vendor`, `trace` with `Client.set_trace` and `request_hook` with `Client.set_request_hook`. The rest belongs to the connection, which is open already: TLS, the transport, the version and `negotiation`. A call or a batch says otherwise for itself."
-msgstr ""
+msgstr "De estos, los doce que tiene también un [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`) se cambian en un cliente conectado con `Client.set_settings` ([más abajo](2)), `vendors` con `Client.add_vendor`, `trace` con `Client.set_trace` y `request_hook` con `Client.set_request_hook`. Los demás son de la conexión, que ya está abierta: TLS, el transporte, la versión y `negotiation`. Una llamada o un lote dice otra cosa para sí mismo."
 
 #: docs/python/settings.md
 msgid "When the server's answer arrives whole but cannot be read (TTLV that is not valid, or JSON or XML that is not KMIP), the client raises `InvalidResponse`, whose message says the reason and where in the answer. Nobody sees the answer itself: a trace is made of messages that were read, and `send_raw` fails the same way. `keep_unread_answer` keeps its start in the error, as `KmipError.unread_answer` ([exceptions](1)):"
-msgstr ""
+msgstr "Cuando la respuesta del servidor llega entera pero no se puede leer (un TTLV que no es válido, o un JSON o XML que no es KMIP), el cliente lanza `InvalidResponse`, cuyo mensaje dice el motivo y en qué punto de la respuesta. La respuesta en sí no la ve nadie: una traza se hace con mensajes que se leyeron, y `send_raw` falla igual. `keep_unread_answer` guarda su comienzo en el error, en `KmipError.unread_answer` ([excepciones](1)):"
 
 #: docs/python/settings.md
 msgid "`None`, the default"
@@ -3159,23 +3159,23 @@ msgstr "`None`, por defecto"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
-msgstr ""
+msgstr "Lo que diga el siguiente nivel: un `Call` o un `Batch` lo deja sin poner, y decide la conexión; en `Options`, nada."
 
 #: docs/python/settings.md
 msgid "Nothing: a call turns off what the connection keeps. A negative number is refused (`ValueError`)."
-msgstr ""
+msgstr "Nada: una llamada desactiva lo que guarda la conexión. Un número negativo se rechaza (`ValueError`)."
 
 #: docs/python/settings.md
 msgid "Up to that many bytes; a larger number keeps `UnreadAnswer.MAX` (1 MiB)."
-msgstr ""
+msgstr "Hasta ese número de bytes; un número mayor guarda `UnreadAnswer.MAX` (1 MiB)."
 
 #: docs/python/settings.md
 msgid "It is off by default because the answer can hold secrets: a key, a password, data. The kept bytes are in no message, hint, `str`, `repr`, trace or log: only `KmipError.unread_answer` gives them, as Python `bytes` and a `str` that cannot be erased ([safety](1)). Keep it on while diagnosing a server, not in production. It is not a property of a server, so no profile sets it. It also applies to `send_raw`, to a batch, to the asynchronous pool, and to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`."
-msgstr ""
+msgstr "Está desactivado por defecto porque la respuesta puede contener secretos: una clave, una contraseña, datos. Los bytes que se guardan no están en ningún mensaje, pista, `str`, `repr`, traza ni registro: solo los da `KmipError.unread_answer`, como `bytes` de Python y un `str`, que no se pueden borrar ([seguridad](1)). Tenlo activado mientras diagnosticas un servidor, no en producción. No es una propiedad de un servidor, así que ningún perfil lo pone. Se aplica también a `send_raw`, a un lote, al pool asíncrono y al acuerdo sobre la versión cuando el cliente conecta con `negotiation=Negotiation.ONLY_REFUSALS`."
 
 #: docs/python/settings.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes and the others whose response returns the *Unique Identifier*) names the object its request named. One that names another raises `InvalidResponse`, whose message names both: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, the request that got such an answer has that error (`BatchResults.get`), and an answer to a request by `Id.placeholder()` or `Id.index(n)` must name an object that an earlier request of the batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP dice que la respuesta a una operación sobre un objeto (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes y las demás cuya respuesta devuelve el *Unique Identifier*) nombra el objeto que nombró su petición. Una que nombra otro lanza `InvalidResponse`, cuyo mensaje nombra los dos: puede que el servidor haya confundido dos peticiones, y puede haber hecho lo que se le pidió con cualquiera de los dos objetos. En un lote, la petición que recibió una respuesta así tiene ese error (`BatchResults.get`), y la respuesta a una petición con `Id.placeholder()` o `Id.index(n)` tiene que nombrar un objeto que devolvió una petición anterior del lote. Una petición sin identificador que sigue una operación en varias partes (lleva un *Correlation Value*) no se compara: su clave es la de la operación que continúa. En lo que se envía no cambia nada."
 
 #: docs/python/settings.md
 msgid "`0`, the default"
@@ -3183,203 +3183,203 @@ msgstr "`0`, por defecto"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."
-msgstr ""
+msgstr "Lo que diga el siguiente nivel: un `Call` o un `Batch` lo deja sin poner, y decide la conexión; en `Options`, `MATCH`."
 
 #: docs/python/settings.md
 msgid "Nothing is compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "No se compara nada: para un servidor del que se sabe que escribe los identificadores con una forma propia."
 
 #: docs/python/settings.md
 msgid "It is set on `Options`, on a connected client with `Client.set_settings`, on a `Call` for one request and on a `Batch` for its message; a call's `MATCH` comes before the connection's `OFF`. No profile sets it. The check runs wherever a response is read: `send_raw`, a batch, and the requests of an `AsyncPool` too ([decision 0029](1))."
-msgstr ""
+msgstr "Se pone en `Options`, en un cliente conectado con `Client.set_settings`, en un `Call` para una petición y en un `Batch` para su mensaje; el `MATCH` de una llamada tiene prioridad sobre el `OFF` de la conexión. Ningún perfil lo pone. La comprobación se hace en todos los sitios donde se lee una respuesta: también en `send_raw`, en un lote y en las peticiones de un `AsyncPool` ([decisión 0029](1))."
 
 #: docs/python/settings.md
 msgid "What the [`Settings`](1) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. `Client.set_unreadable_attributes(value)` is the same for that one setting."
-msgstr ""
+msgstr "Lo que dicen los [`Settings`](1), por encima de lo que tenía el cliente (sus `Options`, el perfil de estas y lo que se le ha dicho desde entonces). Un `Call` sigue teniendo prioridad. `Client.set_unreadable_attributes(value)` hace lo mismo con ese único ajuste."
 
 #: docs/python/settings.md
 msgid "The client's settings now, as `Settings`: what it was told and, where it was told nothing, its profile's; `0` where neither says anything, which is the standard."
-msgstr ""
+msgstr "Los ajustes que tiene ahora el cliente, como `Settings`: lo que se le ha dicho y, donde no se le ha dicho nada, lo de su perfil; `0` donde ninguno dice nada, que es el estándar."
 
 #: docs/python/settings.md
 msgid "One more credential in every request from now on, or one fewer (`True` if it was there)."
-msgstr ""
+msgstr "Una credencial más en todas las peticiones a partir de ahora, o una menos (`True` si estaba)."
 
 #: docs/python/settings.md
 msgid "One more product the server is, as `Options.vendors` says from the start."
-msgstr ""
+msgstr "Un producto más que es el servidor, como dice `Options.vendors` desde el principio."
 
 #: docs/python/settings.md
 msgid "Another trace or [request hook](1), or `None` for none."
-msgstr ""
+msgstr "Otra traza u otro [hook de peticiones](1), o `None` para ninguno."
 
 #: docs/python/settings.md
 msgid "A client is used by one call at a time: `set_settings` from another thread waits for the call in progress, and the new settings apply to the calls that start after it returns, and to the connections the client opens again. On a client lent by a `Pool` they last until it is given back: the pool lends it again with its own `Options`. A `Pool` has no settings to change once made, since every thread shares them: a request that needs others says so with `call=Call(...)` ([concurrency](1)). An `AsyncPool` has the same methods; they do not wait, and change it for every task ([changing the pool](2))."
-msgstr ""
+msgstr "Un cliente lo usa una llamada cada vez: `set_settings` desde otro hilo espera a que termine la llamada en curso, y los ajustes nuevos se aplican a las llamadas que empiezan después de que termine él, y a las conexiones que el cliente abra otra vez. En un cliente que presta un `Pool` duran hasta que se devuelve: el pool lo vuelve a prestar con sus propias `Options`. Un `Pool` ya creado no tiene ajustes que cambiar, porque lo comparten todos los hilos: una petición que necesita otros lo dice con `call=Call(...)` ([concurrencia](1)). Un `AsyncPool` tiene los mismos métodos; no esperan, y lo cambian para todas las tareas ([cambiar el pool](2))."
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
-msgstr ""
+msgstr "Qué muestra `repr`"
 
 #: docs/python/settings.md
 msgid "`0`: never"
-msgstr ""
+msgstr "`0`: nunca"
 
 #: docs/python/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`)."
-msgstr ""
+msgstr "Cuántas veces más, como mucho. Con 0 los demás campos no significan nada: si se da alguno, se rechaza (`ValueError`)."
 
 #: docs/python/settings.md
 msgid "`0`: at once"
-msgstr ""
+msgstr "`0`: enseguida"
 
 #: docs/python/settings.md
 msgid "How long to wait before the first, in milliseconds."
-msgstr ""
+msgstr "Cuánto se espera antes de la primera, en milisegundos."
 
 #: docs/python/settings.md
 msgid "`30_000`: 30 seconds"
-msgstr ""
+msgstr "`30_000`: 30 segundos"
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "Operaciones (`Operation`) que se envían otra vez además de las que solo leen."
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
-msgstr ""
+msgstr "`Options(retry=None)`, el valor por defecto, es un intento más, enseguida; si se da un `Retry`, lo sustituye, así que `Retry()` con sus propios valores por defecto es **nunca**. Qué se envía otra vez, y por qué solo lo que solo lee: [connections.md](1)."
 
 #: docs/python/settings.md
 msgid "`\"Cosmian KMS\"`, or its first word, `\"cosmian\"`."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`, o su primera palabra, `\"cosmian\"`."
 
 #: docs/python/settings.md
 msgid "`None`: any"
-msgstr ""
+msgstr "`None`: cualquiera"
 
 #: docs/python/settings.md
 msgid "The version of the product, `(major, minor, patch)`. With it, what that version does not have is refused before it is sent."
-msgstr ""
+msgstr "La versión del producto, `(major, minor, patch)`. Con ella, lo que esa versión no tiene se rechaza antes de enviarlo."
 
 #: docs/python/settings.md
 msgid "A server product at one version, whose settings the library keeps: built into the library, or loaded from a file ([profiles.md](1)). A frozen dataclass."
-msgstr ""
+msgstr "Un producto de servidor en una versión, cuyos ajustes guarda la biblioteca: va dentro de ella o se carga de un fichero ([profiles.md](1)). Una dataclass inmutable."
 
 #: docs/python/settings.md
 msgid "The profile, or `InvalidArgument` if the library has none: the message names the products it has or the versions it knows, and suggests the nearest older one to ask for explicitly. The product is its name in any case (`\"Cosmian KMS\"`) or its name, in lower case with `_` between its words (`\"cosmian_kms\"`); the profile found has the product's own name."
-msgstr ""
+msgstr "El perfil, o `InvalidArgument` si la biblioteca no tiene ninguno: el mensaje nombra los productos que tiene o las versiones que conoce, y sugiere la anterior más cercana para que se pida de forma explícita. El producto es su nombre, sin distinguir mayúsculas y minúsculas (`\"Cosmian KMS\"`), o su nombre en minúsculas y con `_` entre las palabras (`\"cosmian_kms\"`); el perfil que se encuentra lleva el nombre propio del producto."
 
 #: docs/python/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those loaded, in the order they were loaded. Read again at each call, so it has those loaded since."
-msgstr ""
+msgstr "Todos los perfiles que tiene la biblioteca, uno por producto y versión: los incluidos, y después los cargados, en el orden en que se cargaron. Se lee de nuevo en cada llamada, así que tiene los que se hayan cargado desde entonces."
 
 #: docs/python/settings.md
 msgid "Which profile the server that gave an answer to *Query* needs: a `DetectedProfile`, as `client.detect_profile()` gives ([connecting](1))."
-msgstr ""
+msgstr "Qué perfil necesita el servidor que dio una respuesta a *Query*: un `DetectedProfile`, como el que da `client.detect_profile()` ([conectar](1))."
 
 #: docs/python/settings.md
 msgid "A profile from a file or a text, for the rest of the program ([connecting](1)); a refusal is `InvalidArgument` with the line and the key."
-msgstr ""
+msgstr "Un perfil desde un fichero o un texto, para el resto del programa ([conectar](1)); si se rechaza, es un `InvalidArgument` con la línea y la clave."
 
 #: docs/python/settings.md
 msgid "The product, as people call it: `\"Cosmian KMS\"`."
-msgstr ""
+msgstr "El producto, como lo llama la gente: `\"Cosmian KMS\"`."
 
 #: docs/python/settings.md
 msgid "The version: `\"5.30.0\"`."
-msgstr ""
+msgstr "La versión: `\"5.30.0\"`."
 
 #: docs/python/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its Rust function if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "El producto en minúsculas y con `_` entre las palabras, que `find` también acepta, y el nombre de su función de Rust si está incluido: `\"cosmian_kms\"`."
 
 #: docs/python/settings.md
 msgid "Whether it is built into the library; `False` for one loaded."
-msgstr ""
+msgstr "Si está incluido en la biblioteca; `False` en uno cargado."
 
 #: docs/python/settings.md
 msgid "Where what it sets was measured: the `source` of its file."
-msgstr ""
+msgstr "Dónde se midió lo que pone: el `source` de su fichero."
 
 #: docs/python/settings.md
 msgid "How the server says it is the product in its answer to *Query*: a `ProfileIdentity` (`vendor_identification`, `server_name`, `product_name`, `version_from`), or `None` if the profile does not say."
-msgstr ""
+msgstr "Cómo dice el servidor que es ese producto en su respuesta a *Query*: un `ProfileIdentity` (`vendor_identification`, `server_name`, `product_name`, `version_from`), o `None` si el perfil no lo dice."
 
 #: docs/python/settings.md
 msgid "The product whose extensions the connection is told, at the profile's version (`Vendor(\"Cosmian KMS\", (5, 30, 0))`), or `None`."
-msgstr ""
+msgstr "El producto cuyas extensiones se le dicen a la conexión, en la versión del perfil (`Vendor(\"Cosmian KMS\", (5, 30, 0))`), o `None`."
 
 #: docs/python/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting` (`\"mask_names\"`), `value` (`MaskNames.NUMBER`), `since` and `until` (the versions of the product that need it; `until` is `None` when the later ones do too), and `note`, a `ProfileNote` with why: `date`, `change`, `reason`, `standard`, `tested`."
-msgstr ""
+msgstr "Lo que pone, cada cosa un `ProfileEntry`: `setting` (`\"mask_names\"`), `value` (`MaskNames.NUMBER`), `since` y `until` (las versiones del producto que lo necesitan; `until` es `None` cuando también lo necesitan las posteriores), y `note`, un `ProfileNote` con el porqué: `date`, `change`, `reason`, `standard`, `tested`."
 
 #: docs/python/settings.md
 msgid "What it sets, as [`Settings`](1)."
-msgstr ""
+msgstr "Lo que pone, como [`Settings`](1)."
 
 #: docs/python/settings.md
 msgid "What it says of the agreement on the version (`Negotiation`), or `0`."
-msgstr ""
+msgstr "Lo que dice del acuerdo sobre la versión (`Negotiation`), o `0`."
 
 #: docs/python/settings.md
 msgid "A `Profile` made directly, without `find`, is checked when the client is made: an unknown one is `InvalidArgument` then, `Options.profile: ...`; its methods raise the same."
-msgstr ""
+msgstr "Un `Profile` creado directamente, sin `find`, se comprueba al crear el cliente: uno desconocido es entonces un `InvalidArgument`, `Options.profile: ...`; sus métodos lanzan lo mismo."
 
 #: docs/python/settings.md
 msgid "`Settings` holds the twelve settings that a call can also give (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), each `0` (`None` for `keep_unread_answer`) or the value of the field of `Options` of the same name: for a program that reads them from its configuration. A frozen dataclass; `negotiation` is not in it, since the version is agreed once, when the connection opens. No profile sets `keep_unread_answer` or `identifier_check`, so `profile.settings()` never says them."
-msgstr ""
+msgstr "`Settings` contiene los doce ajustes que también puede dar una llamada (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), cada uno con `0` (`None` en `keep_unread_answer`) o con el valor del campo de `Options` del mismo nombre: para un programa que los lee de su configuración. Es una dataclass inmutable; `negotiation` no está en ella, porque la versión se acuerda una sola vez, al abrir la conexión. Ningún perfil pone `keep_unread_answer` ni `identifier_check`, así que `profile.settings()` nunca los dice."
 
 #: docs/python/settings.md
 msgid "These settings, and those of `fallback` for what these do not say: a call's over a connection's."
-msgstr ""
+msgstr "Estos ajustes, y los de `fallback` para lo que estos no dicen: los de una llamada por encima de los de una conexión."
 
 #: docs/python/settings.md
 msgid "A copy of the `Options` with what `settings` says over its fields."
-msgstr ""
+msgstr "Una copia de las `Options` con lo que dicen `settings` por encima de sus campos."
 
 #: docs/python/settings.md
 msgid "The same for a [`Call`](1)."
-msgstr ""
+msgstr "Lo mismo para un [`Call`](1)."
 
 #: docs/python/settings.md
 msgid "The same for a [`Batch`](1), in place."
-msgstr ""
+msgstr "Lo mismo para un [`Batch`](1), sin hacer una copia."
 
 #: docs/python/settings.md
 msgid "A connected client's ([above](1))."
-msgstr ""
+msgstr "Los de un cliente conectado ([arriba](1))."
 
 #: docs/python/settings.md
 msgid "`0`: not said (a server takes it as Prohibited)"
-msgstr ""
+msgstr "`0`: no se dice (un servidor lo toma como Prohibited)"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`: whether the server may answer later ([batches](1))."
-msgstr ""
+msgstr "`AsynchronousIndicator`: si el servidor puede responder más tarde ([lotes](1))."
 
 #: docs/python/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields."
-msgstr ""
+msgstr "Items con un tag de un fabricante, que se envían después de los campos de la petición."
 
 #: docs/python/settings.md
 msgid "Send enumeration values as given, without checking that the version has them."
-msgstr ""
+msgstr "Enviar los valores de las enumeraciones como se dan, sin comprobar que la versión los tiene."
 
 #: docs/python/settings.md
 msgid "`0`, or `None` for `keep_unread_answer`: what the connection says"
-msgstr ""
+msgstr "`0`, o `None` en `keep_unread_answer`: lo que diga la conexión"
 
 #: docs/python/settings.md
 msgid "This request's own settings, before those of `Options` and its profile: the [fields of `Options`](1) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection."
-msgstr ""
+msgstr "Los ajustes propios de esta petición, con prioridad sobre los de `Options` y su perfil: los [campos de `Options`](1) con los mismos nombres, con los mismos valores. `negotiation` no está entre ellos: la versión se acuerda una sola vez, para la conexión."
 
 #: docs/python/settings.md
 msgid "`None`: what the connection says"
-msgstr ""
+msgstr "`None`: lo que diga la conexión"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "Lo máximo que puede durar el intercambio de esta petición, en milisegundos, en lugar de `Options.exchange_timeout_ms`; negativo: sin límite. Cuando se pasa, la llamada lanza `TimeoutFailure` y la conexión se cierra; el servidor todavía puede hacer lo que se le pidió. Sobre un transporte del propio programa (`Client.over`) la llamada falla antes de enviar nada, a menos que el transporte tenga `limit_next_exchange`. Un `AsyncPool` sobre uno (`AsyncPool.over`) sí lo limita."
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
@@ -3387,51 +3387,51 @@ msgstr "Lo que un fabricante permite que un cliente diga de una petición aparte
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
-msgstr ""
+msgstr "Una llamada que lo guarda aunque la conexión no lo haga, y qué imprime: [diagnóstico](1)."
 
 #: docs/python/settings.md
 msgid "`validate_request`, `preview_request`, `send` and `send_raw` take the same `Call`, and so do the methods of an `AsyncPool`."
-msgstr ""
+msgstr "`validate_request`, `preview_request`, `send` y `send_raw` reciben el mismo `Call`, y también los métodos de un `AsyncPool`."
 
 #: docs/python/settings.md
 msgid "It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives to one request."
-msgstr ""
+msgstr "Tiene los campos de un `Call` (`values_as_given` desde la 1.5.0, para las peticiones que se añaden después de ponerlo) menos `extensions`, que el método `batch.extensions(receipt, items)` da a una sola petición."
 
 #: docs/python/settings.md
 msgid "`0`: not said (KMIP: stop)"
-msgstr ""
+msgstr "`0`: no se dice (KMIP: parar)"
 
 #: docs/python/settings.md
 msgid "`BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails."
-msgstr ""
+msgstr "`BatchErrorContinuationOption`: `STOP`, `CONTINUE` o `UNDO` cuando falla una petición."
 
 #: docs/python/settings.md
 msgid "`0`: not said"
-msgstr ""
+msgstr "`0`: no se dice"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`, for the whole batch."
-msgstr ""
+msgstr "`AsynchronousIndicator`, para todo el lote."
 
 #: docs/python/settings.md
 msgid "The settings of the message of the batch, as those of a [`Call`](1); keyword arguments of `Batch(...)`, and attributes."
-msgstr ""
+msgstr "Los ajustes del mensaje del lote, como los de un [`Call`](1); argumentos con nombre de `Batch(...)`, y atributos."
 
 #: docs/python/settings.md
 msgid "The longest the exchange of the batch may take, as that of a [`Call`](1)."
-msgstr ""
+msgstr "Lo máximo que puede durar el intercambio del lote, como el de un [`Call`](1)."
 
 #: docs/python/settings.md
 msgid "The *Client Correlation Value* of the header of the batch, as that of a [`Call`](1)."
-msgstr ""
+msgstr "El *Client Correlation Value* de la cabecera del lote, como el de un [`Call`](1)."
 
 #: docs/python/settings.md
 msgid "`BatchResults.payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.payload` da el contenido de todas las respuestas ([lotes](1)). Desde la 1.5.0."
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La biblioteca escribe en la *Request Header* lo que le toca saber a ella: la versión, las credenciales, el número de peticiones. Estos campos solo los puede decir el programa, para una conexión (`Options.header_fields`), para una llamada (`Call.header_fields`) o para un lote (`Batch(client, header_fields=...)`); campo a campo, vale el nivel más cercano que lo diga. Desde la 1.4.0."
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
@@ -3439,99 +3439,99 @@ msgstr "*Maximum Response Size*: cuántos bytes de TTLV puede recibir el program
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, o `TimeStamp.AT` con `time_stamp_at`."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
-msgstr ""
+msgstr "Las mismas opciones como indicadores, tal como las tiene el `kmip_naming` de la biblioteca de C: para un listener (`ListenerOptions.naming`, [responder al servidor](1)) y para `Item.encode` e `Item.decode` ([fabricantes](2)). Una dataclass inmutable; todos los indicadores son `False` por defecto, que es la forma del estándar."
 
 #: docs/python/settings.md
 msgid "Meaning, when `True`"
-msgstr ""
+msgstr "Qué significa si es `True`"
 
 #: docs/python/settings.md
 msgid "(A list of products, `vendor_product`.) Their names are understood when reading."
-msgstr ""
+msgstr "(Una lista de productos, `vendor_product`.) Sus nombres se entienden al leer."
 
 #: docs/python/settings.md
 msgid "Their items are written by name instead of in hexadecimal."
-msgstr ""
+msgstr "Sus items se escriben por su nombre en lugar de en hexadecimal."
 
 #: docs/python/settings.md
 msgid "The values of KMIP's enumerations are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "Los valores de las enumeraciones de KMIP se escriben en hexadecimal en lugar de por su nombre."
 
 #: docs/python/settings.md
 msgid "KMIP's tags are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "Los tags de KMIP se escriben en hexadecimal en lugar de por su nombre."
 
 #: docs/python/settings.md
 msgid "Masks are written as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "Las máscaras se escriben como su número en lugar de con los nombres de sus bits."
 
 #: docs/python/settings.md
 msgid "JSON only: Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "Solo en JSON: los valores Integer, Long Integer, Interval, Date-Time Extended y Boolean son cadenas en hexadecimal."
 
 #: docs/python/settings.md
 msgid "JSON only: Date-Time values are written in hexadecimal."
-msgstr ""
+msgstr "Solo en JSON: los valores Date-Time se escriben en hexadecimal."
 
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
-msgstr ""
+msgstr "Solo se leen las formas que definen los KMIP Profiles."
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
-msgstr ""
+msgstr "El paquete lee una: `KMIPKIT_LIBRARY`, la ruta de la biblioteca nativa ([instalación](1)). La biblioteca nativa lee dos, una sola vez, cuando se usa por primera vez: `KMIPKIT_LOG`, el nivel de sus logs, y `KMIPKIT_LOG_FILE`, el fichero al que van en lugar de a la salida de error estándar ([los logs de la biblioteca](2)). El comando `kmipkit-probe` lee sus opciones también de `KMIPKIT_PROBE_...` ([la sonda](3)). Los ejemplos leen las suyas (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [ejemplos](4)), y las pruebas leen `KMIPKIT_TEST_SERVER` ([cómo es por dentro](5)). OpenSSL lee las suyas (`SSL_CERT_FILE`, `SSL_CERT_DIR`) cuando no se da ninguna autoridad."
 
 #: docs/python/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on what the one before it made. And a server may answer a request later rather than at once. The program is [`batch.py`](1):"
-msgstr ""
+msgstr "Un mensaje KMIP lleva una o más peticiones, que el servidor hace en orden y responde en un solo mensaje. Eso ahorra viajes de ida y vuelta, y permite que una petición actúe sobre lo que hizo la anterior. Además, un servidor puede responder a una petición más tarde en lugar de enseguida. El programa es [`batch.py`](1):"
 
 #: docs/python/batches.md
 msgid "Against the test server of the repository:"
-msgstr ""
+msgstr "Contra el servidor de pruebas del repositorio:"
 
 #: docs/python/batches.md
 msgid "[Chaining requests in a batch](1)"
-msgstr ""
+msgstr "[Encadenar peticiones en un lote](1)"
 
 #: docs/python/batches.md
 msgid "Keep that output on the server: change the key under data without seeing it"
-msgstr ""
+msgstr "Dejar ese resultado en el servidor: cambiar la clave de unos datos sin verlos"
 
 #: docs/python/batches.md
 msgid "`client.batch()` gives a `Batch`, to which requests are added. Every operation is a method of it that adds the request built from its arguments (`batch.create(...)`, `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client included (`batch.create_aes_key(256)`, `batch.get(key)`: [shortcuts](1)); `batch.add(request)` adds a request object, and `receipt.request` is the request a method built. Nothing is sent until `client.send_batch(batch)`, which exchanges the whole batch in one message and returns `BatchResults`:"
-msgstr ""
+msgstr "`client.batch()` da un `Batch`, al que se añaden peticiones. Cada operación es un método suyo que añade la petición que monta con sus argumentos (`batch.create(...)`, `batch.get(...)`) y devuelve un `Receipt`, también los atajos del cliente de Rust (`batch.create_aes_key(256)`, `batch.get(key)`: [atajos](1)); `batch.add(request)` añade un objeto de petición, y `receipt.request` es la petición que montó un método. No se envía nada hasta `client.send_batch(batch)`, que intercambia todo el lote en un mensaje y devuelve `BatchResults`:"
 
 #: docs/python/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "Un lote se envía una vez: después, añadirle algo o enviarlo otra vez lanza `InvalidRequest`, y hay que crear otro. Si el error de `send_batch` dice que no se envió nada (`error.nothing_was_sent`: un lote sin ninguna petición, un hook de peticiones que lo rechazó, un servidor al que no se puede llegar), el lote se queda como estaba, y se puede enviar otra vez."
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
-msgstr ""
+msgstr "Una petición se lee cuando se añade. Una que la versión de KMIP de la conexión no tiene, o que no se puede escribir, se rechaza ahí, y el lote conserva las demás. Un objeto se puede cambiar y añadir otra vez, y un `bytearray` suyo se puede borrar enseguida."
 
 #: docs/python/batches.md
 msgid "What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). `client.batch()` is a batch without options; `client` may be an `AsyncPool` or a client of it. Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it."
-msgstr ""
+msgstr "Qué hace el servidor después de un fallo (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, el valor por defecto del servidor, que según KMIP es `STOP`), y si puede responder más tarde (`AsynchronousIndicator`). `client.batch()` es un lote sin opciones; `client` puede ser un `AsyncPool` o un cliente suyo. Las dos son también atributos del lote, que se comprueban al enviarlo: un número que no es de 32 bits es un `ValueError`, y `True`, un `TypeError`. `batch.requests` es una tupla con las peticiones, en su orden: solo la cambia `add`."
 
 #: docs/python/batches.md
 msgid "The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](2)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](3))."
-msgstr ""
+msgstr "Los ajustes del mensaje del lote, con prioridad sobre los de la conexión y su perfil: los doce de un [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), que son argumentos con nombre y atributos, con 0 para dejarlo a la conexión ([profiles.md](2)). `values_as_given`, desde la 1.5.0, envía como se dan los valores de las enumeraciones de las peticiones que se añaden después de ponerlo. `exchange_timeout_ms` y `client_correlation_value` son también los de un `Call`, y `batch.set_settings(settings)` pone varios a la vez ([ajustes](3))."
 
 #: docs/python/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on."
-msgstr ""
+msgstr "Si `results.payload` da el contenido de todas las respuestas, también el de las que lee `get`, y entonces cada una se guarda dos veces. Desactivado por defecto; también es un atributo del lote. Desde la 1.5.0."
 
 #: docs/python/batches.md
 msgid "`batch.add(request)` and the methods of the operations"
-msgstr ""
+msgstr "`batch.add(request)` y los métodos de las operaciones"
 
 #: docs/python/batches.md
 msgid "Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others."
-msgstr ""
+msgstr "Añadir una petición; da su `Receipt`, que conoce su índice y su tipo. Una que no se puede enviar es aquí un error, y el lote conserva las demás."
 
 #: docs/python/batches.md
 msgid "Ask the server to keep the *Data* output of that request instead of returning it ([below](1))."
