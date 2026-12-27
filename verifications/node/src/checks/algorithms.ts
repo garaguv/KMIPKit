@@ -40,7 +40,6 @@ import {
   LinkType,
   MacRequest,
   MacVerifyRequest,
-  MaskGenerator,
   ObjectType,
   PaddingMethod,
   RecommendedCurve,
@@ -52,7 +51,7 @@ import {
 } from 'kmipkit';
 import type { KeyObject } from 'node:crypto';
 import { integer, sequence } from '../der.ts';
-import { hexadecimal, isTransportFailure } from '../harness.ts';
+import { hexadecimal, isTransportFailure, Kind } from '../harness.ts';
 import * as kit from '../kit.ts';
 import * as local from '../local.ts';
 import * as objects from './objects.ts';
@@ -729,6 +728,18 @@ function curveText(key: KeyObject): [string, number] {
   return [nid === 0 ? 'None' : `Some(Nid(${nid}))`, nid];
 }
 
+/**
+ * The SubjectPublicKeyInfo of a post-quantum public key that came as its
+ * bytes, told by how many there are.
+ */
+export function publicKeyInfo(s: Session, raw: Buffer): Buffer | null {
+  for (const [start, length] of SPKI.values()) {
+    if (length === raw.length) return Buffer.concat([start, raw]);
+  }
+  s.failWrong(`the public key came as ${raw.length} bytes, of no known algorithm`);
+  return null;
+}
+
 async function createKeyPair(s: Session, pair: KeyPair): Promise<boolean> {
   let [privateUsage, publicUsage]: readonly [number, number] = [SIGN, VERIFY];
   if (
@@ -762,11 +773,7 @@ async function createKeyPair(s: Session, pair: KeyPair): Promise<boolean> {
   ) {
     return false;
   }
-  const block = await kit.getBlock(s, public_, KeyFormatType.PKCS_8);
-  if (block === null) {
-    return false;
-  }
-  const der = kit.blockBytes(s, block);
+  const der = await kit.publicKeyInfo(s, public_);
   if (der === null) {
     return false;
   }
@@ -777,9 +784,9 @@ async function createKeyPair(s: Session, pair: KeyPair): Promise<boolean> {
       `the public key is not a SubjectPublicKeyInfo of ${pair.row}: ${kit.hexOf(der)}`,
     );
   }
-  const key = local.publicKeyFromDer(der);
+  const key = local.readPublicKey(s, der);
   if (key === null) {
-    return s.failWrong(`OpenSSL cannot read the public key: ${local.whyNot()}`);
+    return false;
   }
   const kind = keyType(key);
   const sized = new Map<number, number>([
@@ -843,7 +850,7 @@ interface Symmetric {
 export const AES = CryptographicAlgorithm.AES;
 
 function aesMode(mode: number, padding: number = 0): CryptographicParametersFields {
-  return { cryptographicAlgorithm: AES, blockCipherMode: mode, paddingMethod: padding };
+  return kit.modeFields(AES, mode, padding);
 }
 
 function plain(algorithm: number): CryptographicParametersFields {
@@ -1262,6 +1269,38 @@ async function symmetricCipher(s: Session, cipher: Symmetric): Promise<boolean> 
   );
 }
 
+async function gcmWithoutTagLength(s: Session): Promise<boolean> {
+  const material = kit.kitBytes(50, 32);
+  const identifier = await kit.registerSymmetric(s, AES, material, CIPHER_USAGE);
+  if (identifier === null) return false;
+  const plaintext = kit.kitBytes(51, 45);
+  const iv = kit.kitBytes(52, 12);
+  const { tagLength: _, ...parameters } = aesMode(M.GCM);
+  const encrypted = await s.go(
+    'Encrypt',
+    new EncryptRequest({
+      uniqueIdentifier: identifier,
+      cryptographicParameters: cryptographicParameters(parameters),
+      data: plaintext,
+      ivCounterNonce: iv,
+    }),
+  );
+  if (encrypted === null) {
+    if (!s.wasRefused()) return false;
+    s.note(`refused with ${s.refusalReason()}: KMIP 2.1 (4.16) says that it SHALL be provided`);
+    s.forgive();
+    return true;
+  }
+  const sealed = local.ok(s, local.seal('aes-256-gcm', material, iv, Buffer.alloc(0), plaintext));
+  if (sealed === null) return false;
+  const tag = encrypted.authenticatedEncryptionTag ?? Buffer.alloc(0);
+  s.note(`the server takes it, with a tag of ${tag.length} bytes`);
+  return s.ensure(
+    tag.length >= 4 && local.same(sealed[1].subarray(0, tag.length), tag),
+    'the tag is not the one OpenSSL computes',
+  );
+}
+
 async function symmetricEncryption(s: Session): Promise<void> {
   for (const cipher of SYMMETRIC) {
     // KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
@@ -1286,6 +1325,15 @@ async function symmetricEncryption(s: Session): Promise<void> {
       "of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext";
     await s.check(Area.ENCRYPTION, cipher.row, cipher.variant, sent, symmetricCipher, cipher);
   }
+  // What a server does then says something of it, and is no failure.
+  await s.check(
+    Area.ENCRYPTION,
+    'AES-GCM',
+    'AES-256, without Tag Length',
+    'Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag ' +
+      'Length): it is refused, or the tag is the one OpenSSL computes',
+    gcmWithoutTagLength,
+  );
 }
 
 /**
@@ -1347,22 +1395,47 @@ async function roundTrip(
 const H = HashingAlgorithm;
 const RSA = CryptographicAlgorithm.RSA;
 
-function oaep(hashing: number): CryptographicParametersFields {
-  return { paddingMethod: P.OAEP, hashingAlgorithm: hashing, cryptographicAlgorithm: RSA };
-}
-
-function oaepMgf1(hashing: number): CryptographicParametersFields {
-  return {
-    paddingMethod: P.OAEP,
-    hashingAlgorithm: hashing,
-    cryptographicAlgorithm: RSA,
-    maskGenerator: MaskGenerator.MGF1,
-    maskGeneratorHashingAlgorithm: hashing,
-  };
-}
-
 function rsaPadded(padding: number, hashing: number): CryptographicParametersFields {
-  return { paddingMethod: padding, hashingAlgorithm: hashing, cryptographicAlgorithm: RSA };
+  return kit.paddedFields(RSA, padding, hashing);
+}
+
+function oaep(hashing: number): CryptographicParametersFields {
+  return rsaPadded(P.OAEP, hashing);
+}
+
+/** The same parameters with nothing of the mask. */
+function maskless(parameters: CryptographicParametersFields): CryptographicParametersFields {
+  return { ...parameters, maskGenerator: 0, maskGeneratorHashingAlgorithm: 0 };
+}
+
+/**
+ * A check whose request leaves out the Mask Generator Hashing Algorithm,
+ * with SHA-256 for the message. The standard says two things of it: SHA-1
+ * (KMIP 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is right,
+ * and a note says which it is.
+ */
+async function withEitherMask(
+  s: Session,
+  body: (mask: number) => Promise<boolean>,
+): Promise<boolean> {
+  let mask: number = H.SHA_1;
+  let passed = await body(mask);
+  if (!passed) {
+    const failure = s.setAside();
+    if (failure?.kind !== Kind.WRONG) {
+      s.putBack(failure);
+      return false;
+    }
+    mask = H.SHA_256;
+    passed = await body(mask);
+  }
+  if (passed) {
+    s.note(
+      'without a Mask Generator Hashing Algorithm this server takes ' +
+        s.enumName(Tag.HASHING_ALGORITHM, mask),
+    );
+  }
+  return passed;
 }
 
 /** A way of encrypting with RSA. */
@@ -1372,6 +1445,8 @@ interface RsaEncryption {
   parameters: CryptographicParametersFields;
   /** What OpenSSL pads with: OAEP with this hash, or PKCS#1 v1.5 (0). */
   hash: number;
+  /** The hash of the mask, if it is another. */
+  mask?: number;
 }
 
 const RSA_ENCRYPTION = [
@@ -1393,12 +1468,6 @@ const RSA_ENCRYPTION = [
     variant: 'Hashing Algorithm SHA-512',
     parameters: oaep(H.SHA_512),
     hash: H.SHA_512,
-  },
-  {
-    row: 'RSA-OAEP',
-    variant: 'SHA-256, with Mask Generator MGF1 and its Hashing Algorithm',
-    parameters: oaepMgf1(H.SHA_256),
-    hash: H.SHA_256,
   },
   {
     row: 'RSA PKCS#1 v1.5',
@@ -1430,7 +1499,7 @@ async function rsaEncryptBothWays(s: Session, scheme: RsaEncryption): Promise<bo
   if (encrypted.data === null) {
     return s.failWrong('no Data');
   }
-  const opened = local.rsaDecrypt(local.rsaKey(), scheme.hash, encrypted.data);
+  const opened = local.rsaDecrypt(local.rsaKey(), scheme.hash, encrypted.data, scheme.mask);
   if (
     !s.ensure(
       opened !== null && local.same(opened, plaintext),
@@ -1439,7 +1508,10 @@ async function rsaEncryptBothWays(s: Session, scheme: RsaEncryption): Promise<bo
   ) {
     return false;
   }
-  const ciphertext = local.ok(s, local.rsaEncrypt(local.rsaKey(), scheme.hash, plaintext));
+  const ciphertext = local.ok(
+    s,
+    local.rsaEncrypt(local.rsaKey(), scheme.hash, plaintext, scheme.mask),
+  );
   if (ciphertext === null) {
     return false;
   }
@@ -1457,6 +1529,13 @@ async function rsaEncryptBothWays(s: Session, scheme: RsaEncryption): Promise<bo
   return s.ensure(
     decrypted.data !== null && local.same(decrypted.data, plaintext),
     'Decrypt returned other data',
+  );
+}
+
+async function oaepWithoutMask(s: Session): Promise<boolean> {
+  const parameters = maskless(oaep(H.SHA_256));
+  return await withEitherMask(s, (mask) =>
+    rsaEncryptBothWays(s, { row: '', variant: '', parameters, hash: H.SHA_256, mask }),
   );
 }
 
@@ -1519,6 +1598,13 @@ async function asymmetricEncryption(s: Session): Promise<void> {
       scheme,
     );
   }
+  await s.check(
+    Area.ENCRYPTION,
+    'RSA-OAEP',
+    'SHA-256, without Mask Generator Hashing Algorithm',
+    'The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256',
+    oaepWithoutMask,
+  );
 
   // KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
   // KMS adds, tried only against it (`--vendor cosmian`).
@@ -1568,8 +1654,9 @@ function verifyHere(
   scheme: local.RsaScheme,
   data: Buffer,
   signature: Buffer,
+  mask: number = 0,
 ): boolean | null {
-  if (local.verify(key, hashing, scheme, data, signature)) {
+  if (local.verify(key, hashing, scheme, data, signature, mask)) {
     return true;
   }
   const half = signature.length / 2;
@@ -1640,6 +1727,7 @@ async function signatureVerify(
 /**
  * Signs on the server and verifies here, signs here and verifies on the
  * server, and checks that the server rejects a signature of other data.
+ * `mask` is as in local.verify().
  */
 async function signBothWays(
   s: Session,
@@ -1649,6 +1737,7 @@ async function signBothWays(
   parameters: Item | null,
   hashing: number,
   scheme: local.RsaScheme,
+  mask: number = 0,
 ): Promise<boolean> {
   const data = Buffer.from('the message both ends sign');
   const signed = await s.go(
@@ -1661,7 +1750,7 @@ async function signBothWays(
   if (signed.signatureData === null) {
     return s.failWrong('no Signature Data');
   }
-  const valid = verifyHere(s, key, hashing, scheme, data, signed.signatureData);
+  const valid = verifyHere(s, key, hashing, scheme, data, signed.signatureData, mask);
   if (valid === null) {
     return false;
   }
@@ -1672,7 +1761,7 @@ async function signBothWays(
     );
   }
 
-  const signature = local.ok(s, local.sign(key, hashing, scheme, data));
+  const signature = local.ok(s, local.sign(key, hashing, scheme, data, mask));
   if (signature === null) {
     return false;
   }
@@ -1709,7 +1798,7 @@ async function signBothWays(
  * OpenSSL verifies the signature too, with the public key the server
  * returns. `parameters` may be null.
  */
-async function serverSignature(
+export async function serverSignature(
   s: Session,
   private_: string,
   public_: string,
@@ -1730,11 +1819,7 @@ async function serverSignature(
   }
   s.note(`a signature of ${signature.length} bytes`);
   if (here) {
-    const block = await kit.getBlock(s, public_, KeyFormatType.PKCS_8);
-    if (block === null) {
-      return false;
-    }
-    const spki = kit.blockBytes(s, block);
+    const spki = await kit.publicKeyInfo(s, public_);
     if (spki === null) {
       return false;
     }
@@ -1875,7 +1960,12 @@ const RSA_SIGNATURES = [
     row: 'RSASSA-PSS, SHA-256',
     variant: 'Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm',
     curve: null,
-    parameters: { hashingAlgorithm: H.SHA_256, digitalSignatureAlgorithm: D.RSASSA_PSS },
+    parameters: {
+      ...rsaPadded(P.PSS, H.SHA_256),
+      paddingMethod: 0,
+      cryptographicAlgorithm: 0,
+      digitalSignatureAlgorithm: D.RSASSA_PSS,
+    },
     hash: H.SHA_256,
     scheme: PSS,
   },
@@ -2226,6 +2316,17 @@ async function signToken(s: Session, signer: JwsSigner): Promise<boolean> {
   return signed !== null;
 }
 
+async function pssWithoutMask(s: Session): Promise<boolean> {
+  const parameters = cryptographicParameters(maskless(rsaPadded(P.PSS, H.SHA_256)));
+  return await withEitherMask(s, async (mask) => {
+    const pair = await objects.registerRsa(s);
+    return (
+      pair !== null &&
+      (await signBothWays(s, ...pair, local.rsaKey(), parameters, H.SHA_256, PSS, mask))
+    );
+  });
+}
+
 async function signatures(s: Session): Promise<void> {
   for (const kase of RSA_SIGNATURES) {
     await s.check(
@@ -2238,6 +2339,13 @@ async function signatures(s: Session): Promise<void> {
       kase,
     );
   }
+  await s.check(
+    Area.SIGNATURE,
+    'RSASSA-PSS, SHA-256',
+    'without Mask Generator Hashing Algorithm',
+    'The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256',
+    pssWithoutMask,
+  );
   for (const kase of EC_SIGNATURES) {
     await s.check(
       Area.SIGNATURE,
@@ -3059,7 +3167,7 @@ function schemeParameters(scheme: WrapScheme): CryptographicParametersFields {
       : scheme === WrapScheme.KEY_WRAP_PADDED
         ? M.AESKEYWRAPPADDING
         : M.GCM;
-  return { cryptographicAlgorithm: AES, blockCipherMode: mode };
+  return aesMode(mode);
 }
 
 /**

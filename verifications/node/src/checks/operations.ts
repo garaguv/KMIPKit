@@ -183,8 +183,7 @@ export function gcm(): Item {
  */
 export function gcmRandomIv(): Item {
   return cryptographicParameters({
-    blockCipherMode: BlockCipherMode.GCM,
-    cryptographicAlgorithm: CryptographicAlgorithm.AES,
+    ...kit.modeFields(CryptographicAlgorithm.AES, BlockCipherMode.GCM),
     randomIv: true,
   });
 }
@@ -406,7 +405,8 @@ async function queryBaseObject(s: Session, asked: QueryFunctionAsked): Promise<b
   } else {
     found = answer.capabilityInformation;
   }
-  return s.ensure((found ?? []).length > 0, `the response has no ${asked.baseObject}`);
+  // It may have none to tell of, which is an answer.
+  return (found ?? []).length > 0 || s.failNotRun(`the server offers no ${asked.baseObject}`);
 }
 
 async function pingPlain(s: Session): Promise<boolean> {
@@ -1772,17 +1772,12 @@ async function encryptGcm(s: Session): Promise<boolean> {
   if (identifier === null) {
     return false;
   }
-  const plaintext = Buffer.from('interoperability with Cosmian KMS');
+  const plaintext = Buffer.from('a message for one reader');
   // Random IV is how a client asks the server for the IV (KMIP 2.1, section
   // 4.16): without it a server may refuse.
-  const parameters = cryptographicParameters({
-    blockCipherMode: BlockCipherMode.GCM,
-    cryptographicAlgorithm: CryptographicAlgorithm.AES,
-    randomIv: true,
-  });
   const request = new EncryptRequest({
     uniqueIdentifier: identifier,
-    cryptographicParameters: parameters,
+    cryptographicParameters: gcmRandomIv(),
     data: plaintext,
   });
   const encrypted = await s.go('Encrypt', request);
@@ -1821,7 +1816,7 @@ async function decryptGcm(s: Session): Promise<boolean> {
   if (identifier === null) {
     return false;
   }
-  const plaintext = Buffer.from('interoperability with Cosmian KMS');
+  const plaintext = Buffer.from('a message for one reader');
   const iv = kit.kitBytes(8, 12);
   const sealed = local.ok(
     s,
@@ -1879,11 +1874,7 @@ async function signPss(s: Session): Promise<boolean> {
   if (signedData.signatureData === null) {
     return s.failWrong('no Signature Data');
   }
-  const block = await kit.getBlock(s, publicId, KeyFormatType.PKCS_8);
-  if (block === null) {
-    return false;
-  }
-  const spki = kit.blockBytes(s, block);
+  const spki = await kit.publicKeyInfo(s, publicId);
   if (spki === null) {
     return false;
   }

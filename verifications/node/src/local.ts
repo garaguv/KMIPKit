@@ -442,6 +442,13 @@ export function publicKeyFromDer(key: Buffer, type: 'spki' | 'pkcs1' = 'spki'): 
   return attempt(() => createPublicKey({ key, format: 'der', type }));
 }
 
+/** The key in a SubjectPublicKeyInfo of the server, or the failure of the check. */
+export function readPublicKey(s: Session, key: Buffer): KeyObject | null {
+  const read = publicKeyFromDer(key);
+  if (read === null) s.failWrong(`OpenSSL cannot read the public key: ${whyNot()}`);
+  return read;
+}
+
 /** A public key in a file: PEM, or its SubjectPublicKeyInfo in DER. */
 export function publicKeyFrom(file: Buffer): KeyObject | null {
   return attempt(() => createPublicKey(file)) ?? publicKeyFromDer(file);
@@ -520,6 +527,45 @@ export const RsaScheme = {
 } as const;
 export type RsaScheme = (typeof RsaScheme)[keyof typeof RsaScheme];
 
+/** What MGF1 makes of `seed` for `data`, and `data` under it. */
+function masked(data: Buffer, seed: Buffer, digest: string): Buffer {
+  const blocks: Buffer[] = [];
+  for (let length = 0; length < data.length; length += blocks.at(-1)!.length) {
+    const counter = Buffer.alloc(4);
+    counter.writeUInt32BE(blocks.length);
+    blocks.push(createHash(digest).update(seed).update(counter).digest());
+  }
+  const mask = Buffer.concat(blocks);
+  return Buffer.from(data.map((byte, at) => byte ^ mask[at]!));
+}
+
+/** An RSA key that says itself what its RSASSA-PSS is: SHA-256, with a mask of SHA-1. `node:crypto` has no
+ * option for a mask of another hash than the message.
+ * shortcut: only that pair of hashes, when a check needs another. */
+function pssWithMaskOfSha1(key: KeyObject): KeyObject {
+  const parameters = sequence(
+    tagged(0, sequence(oid('2.16.840.1.101.3.4.2.1'))),
+    tagged(1, sequence(oid('1.2.840.113549.1.1.8'), sequence(oid('1.3.14.3.2.26')))),
+    tagged(2, integer(32)),
+  );
+  const algorithm = sequence(oid('1.2.840.113549.1.1.10'), parameters);
+  const own = key.export({ format: 'der', type: 'pkcs1' });
+  return key.type === 'public'
+    ? createPublicKey({ key: sequence(algorithm, bits(own)), format: 'der', type: 'spki' })
+    : createPrivateKey({
+        key: sequence(integer(0), algorithm, octets(own)),
+        format: 'der',
+        type: 'pkcs8',
+      });
+}
+
+/** Whether the mask is of another hash than the message (0: the same). */
+function otherMask(hashingAlgorithm: number, mask: number): boolean {
+  if (mask === 0 || mask === hashingAlgorithm) return false;
+  if (mask === HashingAlgorithm.SHA_1 && hashingAlgorithm === HashingAlgorithm.SHA_256) return true;
+  throw new Error('a mask of SHA-1 with SHA-256 is the only other one here');
+}
+
 /** The digest, the key and the padding of a signature. No hash given: none for EdDSA, and SHA-256, what
  * OpenSSL uses by default, for the others. */
 function signature(
@@ -540,31 +586,37 @@ function signature(
 }
 
 /** Whether `signed` is good for `data` hashed with `hashingAlgorithm` (0: none, as EdDSA wants). For ECDSA
- * the signature is DER. Null if this side could not tell. */
+ * the signature is DER. `mask` is the hash of the mask of PSS (0: that of the message). Null if this side
+ * could not tell. */
 export function verify(
   key: KeyObject,
   hashingAlgorithm: number,
   scheme: RsaScheme,
   data: Uint8Array,
   signed: Uint8Array,
+  mask: number = 0,
 ): boolean | null {
   return attempt(() => {
     const salt = constants.RSA_PSS_SALTLEN_AUTO;
-    const [digest, how] = signature(publicOf(key), hashingAlgorithm, scheme, salt);
+    const other = otherMask(hashingAlgorithm, mask);
+    const with_ = other ? pssWithMaskOfSha1(publicOf(key)) : publicOf(key);
+    const [digest, how] = signature(with_, hashingAlgorithm, scheme, salt);
     return verifyWith(digest, data, how, signed);
   });
 }
 
-/** Signs `data` hashed with `hashingAlgorithm` (0: none). */
+/** Signs `data` hashed with `hashingAlgorithm` (0: none), with `mask` as in verify(). */
 export function sign(
   key: KeyObject,
   hashingAlgorithm: number,
   scheme: RsaScheme,
   data: Uint8Array,
+  mask: number = 0,
 ): Buffer | null {
   return attempt(() => {
     const salt = constants.RSA_PSS_SALTLEN_DIGEST;
-    const [digest, how] = signature(key, hashingAlgorithm, scheme, salt);
+    const with_ = otherMask(hashingAlgorithm, mask) ? pssWithMaskOfSha1(key) : key;
+    const [digest, how] = signature(with_, hashingAlgorithm, scheme, salt);
     return signWith(digest, data, how);
   });
 }
@@ -574,16 +626,53 @@ function rsaPadding(hashingAlgorithm: number) {
   return { padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: digestName(hashingAlgorithm) };
 }
 
-/** RSA encryption with OAEP (`hashingAlgorithm` given) or PKCS#1 v1.5 (0). */
-export function rsaEncrypt(key: KeyObject, hashingAlgorithm: number, data: Uint8Array) {
-  return attempt(() =>
-    publicEncrypt({ key: publicOf(key), ...rsaPadding(hashingAlgorithm) }, data),
-  );
+/** RSA encryption with OAEP (`hashingAlgorithm` given, that of the mask too unless `mask` says another) or
+ * PKCS#1 v1.5 (0). */
+export function rsaEncrypt(
+  key: KeyObject,
+  hashingAlgorithm: number,
+  data: Uint8Array,
+  mask: number = 0,
+) {
+  return attempt(() => {
+    const to = publicOf(key);
+    if (!otherMask(hashingAlgorithm, mask)) {
+      return publicEncrypt({ key: to, ...rsaPadding(hashingAlgorithm) }, data);
+    }
+    // RFC 8017, 7.1.1.
+    const label = createHash(digestName(hashingAlgorithm)).digest();
+    const zeros = keyBits(to) / 8 - data.length - 2 * label.length - 2;
+    const block = Buffer.concat([label, Buffer.alloc(zeros), Buffer.from([1]), data]);
+    const seed = randomBytes(label.length);
+    const hidden = masked(block, seed, digestName(mask));
+    const message = [Buffer.alloc(1), masked(seed, hidden, digestName(mask)), hidden];
+    return publicEncrypt({ key: to, padding: constants.RSA_NO_PADDING }, Buffer.concat(message));
+  });
 }
 
-/** RSA decryption with OAEP (`hashingAlgorithm` given) or PKCS#1 v1.5 (0). */
-export function rsaDecrypt(key: KeyObject, hashingAlgorithm: number, data: Uint8Array) {
-  return attempt(() => privateDecrypt({ key, ...rsaPadding(hashingAlgorithm) }, data));
+/** RSA decryption, padded as in rsaEncrypt(). */
+export function rsaDecrypt(
+  key: KeyObject,
+  hashingAlgorithm: number,
+  data: Uint8Array,
+  mask: number = 0,
+) {
+  return attempt(() => {
+    if (!otherMask(hashingAlgorithm, mask)) {
+      return privateDecrypt({ key, ...rsaPadding(hashingAlgorithm) }, data);
+    }
+    // RFC 8017, 7.1.2. The key is of the checks: no matter how long it takes.
+    const message = privateDecrypt({ key, padding: constants.RSA_NO_PADDING }, data);
+    const label = createHash(digestName(hashingAlgorithm)).digest();
+    const hidden = message.subarray(1 + label.length);
+    const seed = masked(message.subarray(1, 1 + label.length), hidden, digestName(mask));
+    const block = masked(hidden, seed, digestName(mask));
+    const start = block.findIndex((byte, at) => at >= label.length && byte !== 0);
+    if (message[0] !== 0 || !block.subarray(0, label.length).equals(label) || block[start] !== 1) {
+      throw new Error('it is not padded with OAEP');
+    }
+    return block.subarray(start + 1);
+  });
 }
 
 // ---- Certificates ------------------------------------------------------------
@@ -818,6 +907,11 @@ export function nameOf(of: X509Certificate, which: 'subject' | 'issuer'): [strin
 export function nameText(of: X509Certificate, which: 'subject' | 'issuer'): string {
   const parts = nameOf(of, which).map(([type, value]) => `${type} = "${value}"`);
   return `[${parts.join(', ')}]`;
+}
+
+/** A file of verifications/post-quantum, the keys that everybody has. */
+export function postQuantum(name: string): Buffer {
+  return readFileSync(resolve(import.meta.dirname, '../../post-quantum', name));
 }
 
 /** The fields of each `data` line of a case of tests/common/cases.txt, which is read where the repository
