@@ -169,6 +169,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: `name` of `CreateKeyPairCall` takes a name for each key:
+  `.name("signing", "verifying")`. `name(String)` of the other shortcuts is now in `NamedCall`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
 - Breaking: `httpsPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
   9998 for Cosmian KMS.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.

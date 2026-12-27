@@ -181,6 +181,10 @@ of the package (docs/releases.md).
 
 ### Changed
 
+- Breaking: `name=` of `create_key_pair` is a name for each key:
+  `name=("signing", "verifying")`. One text is a `TypeError` that says so.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
 - Breaking: `https_port` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
   9998 for Cosmian KMS.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.

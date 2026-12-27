@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use fake::Shared;
 use kmipkit::client::{MaskNames, Sent, Settings, UnreadableAttributes};
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicParameters, RevocationReason, VendorAttribute,
+    Attribute, CryptographicParameters, Name, RevocationReason, VendorAttribute,
 };
 use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
@@ -782,6 +782,15 @@ fn attributes_are_given_by_variant_or_by_method_alike() {
         pair.common_attributes.unwrap().last(),
         Some(&Attribute::Extractable(false))
     );
+    // Each key of a pair has a name of its own, also with the trait in scope.
+    let pair = client
+        .create_key_pair(CryptographicAlgorithm::Rsa, 2048)
+        .name("signing", "verifying")
+        .into_request();
+    let named = |name: &str| Some(vec![Attribute::Name(Name::new(name))]);
+    assert_eq!(pair.private_key_attributes, named("signing"));
+    assert_eq!(pair.public_key_attributes, named("verifying"));
+    assert_eq!(pair.common_attributes.unwrap().len(), 2);
     let found = client.locate().object_type(ObjectType::SymmetricKey);
     let found = found.name("backups").into_request();
     assert_eq!(found.attributes.len(), 2);

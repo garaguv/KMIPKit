@@ -84,6 +84,19 @@ def _deprecated(what: str) -> None:
     warnings.warn(what, DeprecationWarning, stacklevel=4)
 
 
+def name_of(name: tuple[str, str] | None, key: int) -> str | None:
+    """The name of one key of a pair (0: the private key, 1: the public key)
+    from `name=(private, public)`, Rust's `.name(private, public)`."""
+    if name is None:
+        return None
+    if not isinstance(name, tuple) or len(name) != 2:
+        raise TypeError(
+            "a key pair is two objects, and in KMIP a name is of one only: give a tuple "
+            f'(private, public), not {type(name).__name__}: name=("signing", "verifying")'
+        )
+    return name[key]
+
+
 def usage_of(usage: tuple[int, int] | None, key: int) -> int | None:
     """The usage mask of one key of a pair (0: the private key, 1: the
     public key) from `usage=(private, public)`, Rust's `.usage(private,

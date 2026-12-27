@@ -196,7 +196,11 @@ int main() {
             KMIP_CHECK(client.re_key("k").name("n").request().attributes->name() == "n");
             KMIP_CHECK(client.certify("k").name("n").request().attributes->name() == "n");
             const auto pair = client.create_key_pair(spec::CryptographicAlgorithm::RSA, 2048)
-                                  .attribute(Item::text(Tag::ObjectGroup, "g"));
+                                  .attribute(Item::text(Tag::ObjectGroup, "g"))
+                                  .name("signing", "verifying");
+            KMIP_CHECK(pair.request().private_key_attributes->name() == "signing");
+            KMIP_CHECK(pair.request().public_key_attributes->name() == "verifying");
+            KMIP_CHECK(pair.request().common_attributes->get(Tag::Name) == nullptr);
             KMIP_CHECK(pair.request().common_attributes->get(Tag::ObjectGroup) != nullptr);
             const auto revoke =
                 client

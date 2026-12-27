@@ -3283,19 +3283,20 @@ class Operations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* and waits for the answer: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     def create_split_key(
         self,
@@ -4166,19 +4167,20 @@ class AsyncOperations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
         call: Call | None = None,
     ) -> CreateKeyPairResponse:
         """Sends *Create Key Pair* without blocking: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
+        return await self.send(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed), call)
 
     async def create_split_key(
         self,
@@ -5036,18 +5038,19 @@ class BatchOperations:
         private_protection_storage_masks: Sequence[int] | None = None,
         public_protection_storage_masks: Sequence[int] | None = None,
         seed: Bytes | None = None,
-        name: str | None = None,
+        name: tuple[str, str] | None = None,
         usage: tuple[int, int] | None = None,
     ) -> Receipt[CreateKeyPairResponse]:
         """Adds *Create Key Pair* to the batch: `CreateKeyPairRequest` has its fields.
 
         Rust: `client.create_key_pair(algorithm, length)`.
-        `algorithm` and `length` start the `common_attributes`, then `name=`
-        (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-        `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-        `private_key_attributes` and one in the `public_key_attributes`.
+        `algorithm` and `length` start the `common_attributes`.
+        `name=(private, public)` and `usage=(private, public)` are Rust's
+        `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+        *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+        one of each in the `public_key_attributes`.
         """
-        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
+        return self.add(CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed))
 
     def create_split_key(
         self,
@@ -5810,7 +5813,7 @@ def create_key_pair_request(
     private_protection_storage_masks: Sequence[int] | None = None,
     public_protection_storage_masks: Sequence[int] | None = None,
     seed: Bytes | None = None,
-    name: str | None = None,
+    name: tuple[str, str] | None = None,
     usage: tuple[int, int] | None = None,
 ) -> CreateKeyPairRequest:
     """The *Create Key Pair* request of `client.create_key_pair`, without sending it.
@@ -5820,12 +5823,13 @@ def create_key_pair_request(
     with `client.validate_request`, see it with `client.preview_request`,
     or add it to a batch with `batch.add`.
 
-    `algorithm` and `length` start the `common_attributes`, then `name=`
-    (Rust's `.name(text)`); `usage=(private, public)` is Rust's
-    `.usage(private, public)`: a *Cryptographic Usage Mask* first in the
-    `private_key_attributes` and one in the `public_key_attributes`.
+    `algorithm` and `length` start the `common_attributes`.
+    `name=(private, public)` and `usage=(private, public)` are Rust's
+    `.name(private, public)` and `.usage(private, public)`: a *Name* and a
+    *Cryptographic Usage Mask* first in the `private_key_attributes`, and
+    one of each in the `public_key_attributes`.
     """
-    return CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length, name=name), private_key_attributes=_shortcuts.attributes(private_key_attributes, usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
+    return CreateKeyPairRequest(common_attributes=_shortcuts.attributes(common_attributes, algorithm=algorithm, length=length), private_key_attributes=_shortcuts.attributes(private_key_attributes, name=_shortcuts.name_of(name, 0), usage=_shortcuts.usage_of(usage, 0)), public_key_attributes=_shortcuts.attributes(public_key_attributes, name=_shortcuts.name_of(name, 1), usage=_shortcuts.usage_of(usage, 1)), common_protection_storage_masks=common_protection_storage_masks, private_protection_storage_masks=private_protection_storage_masks, public_protection_storage_masks=public_protection_storage_masks, seed=seed)
 
 
 def decrypt_request(

@@ -135,6 +135,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- Breaking: `.name(...)` of `create_key_pair` takes a name for each key:
+  `.name("signing", "verifying")`. Before, with the trait `WithAttributes`, it took one for both.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
 - A request hook that panics refuses the request, with `Error::Refused`, as one that throws
   does in the other languages: the panic went through the call before. In a task of
   crypto-agility it lost what the task had done, such as the identifier of a new key

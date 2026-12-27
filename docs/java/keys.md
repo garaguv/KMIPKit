@@ -99,16 +99,14 @@ should do the same.
 
 ## Other key types
 
-A key pair is two objects. Each gets its own usage mask and its own name (a
-name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
-`.name(...)` gives the same to both); what both share goes in the common attributes:
+A key pair is two objects. Each gets its own usage mask and its own name (in
+KMIP a name is of one object only); what both share goes in the common attributes:
 
 ```java
-// The algorithm and the length go in the common attributes; usage gives the
-// private key's mask, then the public key's.
+// The algorithm and the length go in the common attributes; name and usage
+// give the private key's, then the public key's.
 CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
-    .privateKeyAttribute(Structures.name("signing-2026"))
-    .publicKeyAttribute(Structures.name("signing-2026-public"))
+    .name("signing-2026", "signing-2026-public")
     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
     .send();
 Id signingKey = pair.privateKeyUniqueIdentifier();

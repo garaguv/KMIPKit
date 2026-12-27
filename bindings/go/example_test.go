@@ -108,7 +108,7 @@ func ExampleNewCreateKeyPairRequest() {
 	defer client.Close()
 	ctx := context.Background()
 	pair, err := client.CreateKeyPair(ctx, kmipkit.NewCreateKeyPairRequest(kmipkit.CryptographicAlgorithmRSA, 2048,
-		kmipkit.WithName("signer"),
+		kmipkit.WithKeyPairName("signer", "signer-public"),
 		kmipkit.WithKeyPairUsage(kmipkit.CryptographicUsageMaskSign, kmipkit.CryptographicUsageMaskVerify)))
 	if err != nil {
 		log.Fatal(err)

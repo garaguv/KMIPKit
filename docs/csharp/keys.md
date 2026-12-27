@@ -92,16 +92,14 @@ leave nothing behind on the server.
 
 ## Other key types
 
-A key pair creates two objects. Each gets its own usage mask and its own name (a
-name is of one object only, and Utimaco ESKM 8.54.9 holds to it, `NOT_UNIQUE`:
-`.WithName(...)` gives the same to both); shared attributes go in *Common Attributes*:
+A key pair creates two objects. Each gets its own usage mask and its own name (in
+KMIP a name is of one object only); shared attributes go in *Common Attributes*:
 
 ```csharp
-// Algorithm and length go in Common Attributes; WithUsage takes the
-// private key's mask first, then the public key's mask.
+// Algorithm and length go in Common Attributes; WithName and WithUsage take
+// the private key's first, then the public key's.
 CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Rsa, 2048)
-    .WithPrivateKeyAttribute(Structures.Name("signing-2026"))
-    .WithPublicKeyAttribute(Structures.Name("signing-2026-public"))
+    .WithName("signing-2026", "signing-2026-public")
     .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify)
     .Send();
 Id signingKey = pair.PrivateKeyUniqueIdentifier!;

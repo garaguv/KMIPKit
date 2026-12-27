@@ -123,8 +123,9 @@ the request, named as the specification names them.
 
 | Rust | On | Python |
 |---|---|---|
-| `.name(text)` | `create*`, `create_key_pair`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*); for a key pair, in the common attributes, so both keys get the same, and in KMIP a name is of one object only. `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
+| `.name(text)` | `create*`, `register`, `locate`, `re_key`, `certify` | `name="..."`: a *Name* (*Uninterpreted Text String*). `name=None` is no name, as if it was not given: `locate(name=None)` finds every object |
 | `.usage(mask)` | `create*`, `register` | `usage=CryptographicUsageMask.ENCRYPT \| CryptographicUsageMask.DECRYPT` |
+| `.name(private, public)` | `create_key_pair` | `name=("signing", "verifying")`; one name for both is a `TypeError`: in KMIP a name is of one object only |
 | `.usage(private, public)` | `create_key_pair` | `usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)` |
 | `.attribute(attribute)` | `create*`, `register`, `locate`, `re_key`, `certify` | `attributes=Attributes(item)`, or built with its `add_*` methods |
 | `.attribute(attribute)` | `create_key_pair` | `common_attributes=Attributes(...)` |
@@ -201,8 +202,8 @@ What is particular to Python:
 - **`create_key_pair(algorithm, length)`** takes both, as Rust does; they
   start the `common_attributes`. A *Create Key Pair* without them (the
   algorithm in a template, a vendor's attributes) is the request form,
-  `client.send(CreateKeyPairRequest(common_attributes=...))`. `usage=` is a
-  pair, private then public: a single mask is a `TypeError`.
+  `client.send(CreateKeyPairRequest(common_attributes=...))`. `name=` and
+  `usage=` are pairs, private then public: a single one is a `TypeError`.
 - **`register(object)`** reads the *Object Type* from the object
   (`SymmetricKey(...).to_item()` is a *Symmetric Key*). `object_type=`
   given says it instead, for an item that is not a managed object the

@@ -120,7 +120,9 @@ class ShortcutsTest {
         SignCall.class, SignatureVerifyCall.class, MacCall.class, MacVerifyCall.class);
 
     private static final List<Refinement> REFINEMENTS = List.of(
-        new Refinement("name", WITH_ATTRIBUTES, List.of(String.class)),
+        new Refinement("name", WITH_ATTRIBUTES.stream().filter(on -> on != CreateKeyPairCall.class).toList(),
+            List.of(String.class)),
+        new Refinement("name", List.of(CreateKeyPairCall.class), List.of(String.class, String.class)),
         new Refinement("attribute", WITH_ATTRIBUTES, List.of(Item.class)),
         new Refinement("usage", List.of(CreateCall.class, RegisterCall.class), List.of(int.class)),
         new Refinement("usage", List.of(CreateKeyPairCall.class), List.of(int.class, int.class)),
@@ -290,9 +292,9 @@ class ShortcutsTest {
                     .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm._3DES)
                     .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 192)));
 
-            // Create Key Pair: name and attribute for both keys, the rest for one.
+            // Create Key Pair: attribute for both keys, the rest for one.
             same(tls, echo, c -> c.createKeyPair(CryptographicAlgorithm.RSA, 2048)
-                    .name("pair")
+                    .name("signing", "verifying")
                     .attribute(contact("both"))
                     .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
                     .privateKeyAttribute(contact("private"))
@@ -301,12 +303,13 @@ class ShortcutsTest {
                     .commonAttributes(new Attributes()
                         .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.RSA)
                         .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 2048)
-                        .addName("pair")
                         .addItem(contact("both")))
                     .privateKeyAttributes(new Attributes()
+                        .addName("signing")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.SIGN)
                         .addItem(contact("private")))
                     .publicKeyAttributes(new Attributes()
+                        .addName("verifying")
                         .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, CryptographicUsageMask.VERIFY)
                         .addItem(contact("public"))));
 

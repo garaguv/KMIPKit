@@ -198,6 +198,10 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
+- Breaking: `NewCreateKeyPairRequest` takes `WithKeyPairName(private, public)`, a name for
+  each key, and no longer `WithName`, which returns a `NameOption`.
+  In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the
+  one name that both keys got.
 - Breaking: `HTTPSPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
   9998 for Cosmian KMS.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.

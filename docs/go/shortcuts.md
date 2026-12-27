@@ -165,11 +165,12 @@ interfaces it fits:
 
 | An option of type | Returned by | Fits |
 |---|---|---|
-| `AttributeOption` | `WithName`, `WithAttribute` | `CreateOption`, `CreateKeyPairOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
+| `NameOption` | `WithName` | `CreateOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
+| `AttributeOption` | `WithAttribute` | `CreateOption`, `CreateKeyPairOption`, `RegisterOption`, `LocateOption`, `ReKeyOption`, `CertifyOption` |
 | `UsageOption` | `WithUsage` | `CreateOption`, `RegisterOption` |
 | `CryptographicOption` | `WithParameters`, `WithFirstPart`, `WithNextPart`, `WithLastPart` | `EncryptOption`, `DecryptOption`, `SignOption`, `SignatureVerifyOption`, `MACOption`, `MACVerifyOption` |
 | `CipherOption` | `WithIV`, `WithAdditionalData` | `EncryptOption`, `DecryptOption` |
-| `CreateKeyPairOption` | `WithKeyPairUsage`, `WithPrivateKeyAttribute`, `WithPublicKeyAttribute` | that one |
+| `CreateKeyPairOption` | `WithKeyPairName`, `WithKeyPairUsage`, `WithPrivateKeyAttribute`, `WithPublicKeyAttribute` | that one |
 | `LocateOption` | `WithMaximumItems`, `WithOffsetItems` | that one |
 | `GetOption` | `WithKeyFormat`, `WithKeyWrapType`, `WithKeyCompression`, `WithWrapping` | that one |
 | `GetAttributesOption` | `WithAttributeReference` | that one |

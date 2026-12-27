@@ -45,7 +45,7 @@ find one or the other with *Locate*.
 
 ```rust
 use kmipkit::client::WithAttributes;
-use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, Name};
+use kmipkit::protocol::attributes::CryptographicDomainParameters;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, RecommendedCurve};
 
 let pair = client
@@ -53,9 +53,8 @@ let pair = client
     .cryptographic_domain_parameters(CryptographicDomainParameters::curve(
         RecommendedCurve::P256,
     ))
+    .name("orders-private", "orders-public")
     .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY)
-    .private_key_attribute(Attribute::Name(Name::new("orders-private")))
-    .public_key_attribute(Attribute::Name(Name::new("orders-public")))
     .send()?;
 
 // Both keys have to be Active before they are used.
