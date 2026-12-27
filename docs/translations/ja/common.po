@@ -2711,7 +2711,7 @@ msgstr "鍵のインポートとエクスポート"
 
 #: docs/rust/keys.md
 msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
-msgstr "**平文での取り出し。** *Get* はオブジェクトを返します。サーバーが鍵を外に出すのは、鍵が抽出可能で、かつ機微でない場合だけです。多くの鍵は、そのどちらにもするべきではありません。"
+msgstr "**平文での取り出し。** *Get* はオブジェクトを返します。サーバーが鍵を外に出すのは、鍵が抽出可能で、かつ機密でない場合だけです。多くの鍵は、抽出可能にも、機密でない状態にもするべきではありません。"
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
@@ -5651,7 +5651,7 @@ msgstr "false: 検証する"
 
 #: docs/java/settings.md
 msgid "Whether the server's certificate is checked at all. Only for tests."
-msgstr "サーバーの証明書を確認するかどうか。無効にするのはテストだけにしてください。"
+msgstr "サーバーの証明書をそもそも確認するかどうか。テスト専用です。"
 
 #: docs/java/settings.md
 msgid "How to use each: [Connecting](1)."

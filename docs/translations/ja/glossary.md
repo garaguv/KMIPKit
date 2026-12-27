@@ -136,6 +136,7 @@
 | expire, end（証明書） | 期限が切れる |
 | exporter | エクスポーター |
 | external key store | 外部キーストア（AWS の正式な訳） |
+| extractable | 抽出可能 |
 | failure | 失敗、障害（接続やサーバーの） |
 | feature（ライブラリの、Cargo の） | 機能、feature |
 | field | フィールド |
@@ -154,6 +155,7 @@
 | in flight | 処理中 |
 | in the clear, plain | 平文で |
 | install | インストール |
+| instant server（性能の測定の） | 即時応答サーバー |
 | integer, enumeration, structure | 整数、列挙型、構造体 |
 | inventory | インベントリ |
 | item（メッセージの、一覧の） | アイテム、項目 |
@@ -166,6 +168,7 @@
 | known gap | 未対応の事項 |
 | lease | リース |
 | ledger（プローブの） | 台帳 |
+| level（ネストの） | 階層 |
 | library, shared library, native library | ライブラリ、共有ライブラリ、ネイティブライブラリ |
 | life of a key | 鍵のライフサイクル |
 | listener | リスナー |
@@ -213,6 +216,7 @@
 | renew, renewal（証明書） | 更新する、更新 |
 | report | レポート |
 | request | リクエスト |
+| request form（ショートカットに対して） | リクエスト形式 |
 | request hook | リクエストフック |
 | retire | 廃止する |
 | retry | 再試行。動詞は「再試行する」 |
@@ -228,6 +232,7 @@
 | seal, sealed data | シールする、シールしたデータ |
 | secret | シークレット |
 | segment | セグメント |
+| sensitive（鍵の） | 機密 |
 | server | サーバー |
 | server profile | サーバープロファイル |
 | setting | 設定 |
@@ -250,12 +255,14 @@
 | symmetric key | 共通鍵 |
 | synchronous | 同期 |
 | tag | タグ |
+| take a key to（クラウドへ） | 持ち込む |
 | test | テスト |
 | test server | テストサーバー |
 | test vector | テストベクトル |
 | thread, thread-safe | スレッド、スレッドセーフ |
 | threat model | 脅威モデル |
 | throwaway（証明書） | 使い捨ての |
+| throw, raise（例外） | スローする |
 | timeout | タイムアウト |
 | token | トークン |
 | trace | トレース |
