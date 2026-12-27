@@ -229,10 +229,10 @@ func renewCertificateWith(ctx context.Context, client sender, certificate kmipki
 	defer texts.free()
 	renewal := lent[C.kmip_agility_renewal](&texts, C.sizeof_kmip_agility_renewal)
 	renewal.size = C.sizeof_kmip_agility_renewal
-	renewal.certificate, renewal.certificate_kind = texts.id(certificate, "the certificate")
+	renewal.certificate = texts.idOrReference(certificate, "the certificate")
 	renewal.offset = texts.offset(options.Offset)
 	if !options.PublicKey.IsZero() {
-		renewal.public_key, renewal.public_key_kind = texts.id(options.PublicKey, "the public key")
+		renewal.public_key = texts.idOrReference(options.PublicKey, "the public key")
 	}
 	renewal.certificate_request = texts.bytes(options.CertificateRequest)
 	if len(options.Attributes) != 0 {

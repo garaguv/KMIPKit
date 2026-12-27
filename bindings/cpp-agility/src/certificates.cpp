@@ -101,11 +101,9 @@ auto renew_by(const By& by, const Id& certificate, const RenewOptions& options) 
         ? std::nullopt
         : detail::c_item(Item::structure(Tag::Attributes, options.attributes.items()));
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = id.c_str();
-    renewal.certificate_kind = detail::c_kind(certificate.kind == IdKind::Reference);
-    renewal.public_key_kind = detail::c_kind(options.public_key_reference);
+    renewal.certificate = detail::c_id(id.c_str(), certificate.kind == IdKind::Reference);
     renewal.offset = options.offset ? &offset : nullptr;
-    renewal.public_key = detail::c_str(public_key);
+    renewal.public_key = detail::c_id(detail::c_str(public_key), options.public_key_reference);
     renewal.certificate_request = detail::c_bytes(options.certificate_request);
     renewal.attributes = detail::c_bytes(attributes);
     return by(

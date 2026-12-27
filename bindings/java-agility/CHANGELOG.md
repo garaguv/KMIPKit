@@ -13,6 +13,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
+  earlier one when it loads it. The jar brings its own; a library of your own has to be of
+  the same release or newer.
 - Breaking: the identifiers of the results are an `Id` of `kmipkit`, and not a `String`:
   those of `Created`, `Rotated`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
   `Guard.key` and `keyAsync` return. Before, a server of KMIP 3.0 that names its keys with a

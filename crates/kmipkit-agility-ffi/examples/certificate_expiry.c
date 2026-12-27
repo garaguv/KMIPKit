@@ -33,7 +33,7 @@ static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error
                          kmip_error **error)
 {
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = id;
+    renewal.certificate.text = id;
     /* Of a new key: renewal.public_key, or renewal.certificate_request. */
     kmip_agility_step renewed = KMIP_AGILITY_STEP_INIT;
     kmip_status status =

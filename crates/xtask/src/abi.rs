@@ -60,7 +60,7 @@ pub const AGILITY: Library = Library {
     header: "crates/kmipkit-agility-ffi/include/kmipkit_agility.h",
     number: "KMIP_AGILITY_ABI_VERSION",
     source: "crates/kmipkit-agility-ffi/src/lib.rs, and in its header",
-    of_the_core: &["kmip_bytes", "kmip_status"],
+    of_the_core: &["kmip_bytes", "kmip_id", "kmip_status"],
 };
 
 /// One declaration of the ABI, as it is compared.

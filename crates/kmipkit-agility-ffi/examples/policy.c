@@ -34,7 +34,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
         }
         return common_report(status, error);
     }
-    printf("made %s as the recipe payments-dek says\n", key.unique_identifier);
+    printf("made %s as the recipe payments-dek says\n", key.unique_identifier.text);
 
     /* 2. A DES key: the rule "no-des" refuses it, and nothing is sent. */
     kmip_attributes *attributes = kmip_attributes_new();
@@ -60,7 +60,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
 
-    common_retire(client, key.unique_identifier);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return outcome;
 }

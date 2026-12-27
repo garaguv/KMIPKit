@@ -203,18 +203,14 @@ async def _renew_certificate(  # noqa: PLR0917 - those of the two above
     _needs("kmip_agility_renewal_start")
     after = None if offset is None else pointer(c_uint32(whole(offset, "offset")))
     wanted = Item.structure(Tag.ATTRIBUTES, *attributes).encode() if attributes else None
-    of, kind = named(certificate, "certificate")
-    pair, pair_kind = named(public_key, "public_key")
     with keeping() as keep:
         renewal = _ffi.Renewal(
             size=sizeof(_ffi.Renewal),
-            certificate=of,
+            certificate=named(certificate, "certificate"),
             offset=after,
-            public_key=pair,
+            public_key=named(public_key, "public_key"),
             certificate_request=lent(certificate_request, keep),
             attributes=lent(wanted, keep),
-            certificate_kind=kind,
-            public_key_kind=pair_kind,
         )
         done = await run_steps(
             client,

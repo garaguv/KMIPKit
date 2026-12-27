@@ -59,13 +59,14 @@ import type { SignatureCheck } from './errors.ts';
 import { AgilityError, attempt, checksOf, unknown } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { made, ownedText, readItem } from './held.ts';
-import { lib, library } from './library.ts';
+import { lib } from './library.ts';
 import type { Encrypted, KeySignature } from './migration.ts';
 import {
   bare,
   encryptedFromC,
   identifierFromC,
   identifierIn,
+  namedFromC,
   signatureFromC,
 } from './migration.ts';
 
@@ -360,7 +361,7 @@ function doneOf(step: Step): Done {
     signatureFromC(step.get('signatures_1')),
   ] as const;
   return {
-    key: identifierOfStep(step),
+    key: namedFromC(step.get('unique_identifier')),
     json: readText(step.get('json')),
     encrypted: encryptedFromC(step.get('encrypted')),
     signatures: signatures.includes(null)
@@ -479,19 +480,11 @@ function notKnown(operation: number): AgilityError {
   return unknown(`a request this package does not know (${operation})`);
 }
 
-/** The identifier of a step, or null; a text from a library before 1.3.0, which does not say its kind. */
-function identifierOfStep(step: Step): Identifier | null {
-  const kind = library().has('1.3.0')
-    ? lib().kmip_agility_step_identifier_kind(step.address)
-    : null;
-  return identifierIn(readText(step.get('unique_identifier')), kind);
-}
-
 /** The request of a step, as the client sends it. What it may have of a plaintext goes to
  * `secrets`. A field this package does not know is an error, and not lost. */
 export function requestOf(step: Step, secrets: Secret[]): Request<Response> {
   const operation = step.get('operation');
-  const key = identifierOfStep(step);
+  const key = namedFromC(step.get('unique_identifier'));
   const childrenOf = (value: ByValue): Item[] => {
     const whole = readItem(value);
     if (whole === null) return [];

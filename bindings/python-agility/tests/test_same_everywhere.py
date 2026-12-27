@@ -142,10 +142,7 @@ def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> No
     signature = KeySignature("a", b"one", reference=reference)
     encrypted = Encrypted("a", b"data", reference=reference)
     with keeping() as keep:
-        lent = signature_to_c(signature, keep)
-        assert signature_of(lent) == signature
-        lent.contents.size = type(lent.contents).public_key_kind.offset  # an older library's
-        assert signature_of(lent) == KeySignature("a", b"one")
+        assert signature_of(signature_to_c(signature, keep)) == signature
         assert encrypted_of(encrypted_to_c(encrypted, keep)) == encrypted
 
 

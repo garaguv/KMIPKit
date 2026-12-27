@@ -41,5 +41,6 @@ depending on the language.
 - A program of 1.4.0 has to change where it kept the identifier of a result as a
   text, made a guard with no mode, or looked into the status as a dictionary. The
   changelog of each package says what to write.
-- The struct of the C interface that says what was created has two fields more at its
-  end. Only the functions written in the header use it, so the number of the ABI stays.
+- In the C interface each identifier is a `kmip_id`, its text and its kind together, as
+  in the core, and no longer a text with its kind in another field or function. The
+  number of the ABI is 2.

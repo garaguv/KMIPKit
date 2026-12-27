@@ -10,6 +10,9 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Changed
 
+- Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
+  earlier one when it loads it. The package brings its own; a library of your own has to
+  be of the same release or newer.
 - Breaking: an identifier of a result is an `Id.reference`, and not a `string`, if a server
   of KMIP 3.0 names its keys with a *Reference*: in `Created`, `Rotated`, `InventoryKey`,
   `InventoryCertificate`, `Unfinished`, and what `guard.key` gives. Before, such a server

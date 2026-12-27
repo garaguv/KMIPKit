@@ -31,11 +31,10 @@ static const char *POLICY =
     "    object_type: Key Pair\n"
     "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n";
 
-static void activate(kmip_client *client, const char *id, uint32_t kind)
+static void activate(kmip_client *client, kmip_id id)
 {
     kmip_activate_request request = KMIP_ACTIVATE_REQUEST_INIT;
-    request.unique_identifier.text = id;
-    request.unique_identifier.kind = kind;
+    request.unique_identifier = id;
     kmip_activate_response response = KMIP_ACTIVATE_RESPONSE_INIT;
     CHECK(kmip_activate(client, &request, &response, NULL) == KMIP_STATUS_OK);
     kmip_response_free(&response);
@@ -65,46 +64,42 @@ int main(void)
     kmip_agility_created made = {0};
     CHECK(kmip_agility_create_key(client, guard, "signing", "k", &made, NULL, NULL)
           == KMIP_STATUS_OK);
-    CHECK(made.identifier_kind == KMIP_ID_REFERENCE);
-    CHECK(made.public_key_kind == KMIP_ID_REFERENCE);
-    activate(client, made.unique_identifier, made.identifier_kind);
-    activate(client, made.public_key, made.public_key_kind);
+    CHECK(made.unique_identifier.kind == KMIP_ID_REFERENCE);
+    CHECK(made.public_key.kind == KMIP_ID_REFERENCE);
+    activate(client, made.unique_identifier);
+    activate(client, made.public_key);
 
-    char *key = NULL;
-    uint32_t kind = KMIP_ID_TEXT;
-    CHECK(kmip_agility_key(client, guard, "k", &key, &kind, NULL, NULL) == KMIP_STATUS_OK);
-    CHECK(kind == KMIP_ID_REFERENCE);
-    CHECK(key != NULL && strcmp(key, made.unique_identifier) == 0);
-    kmip_agility_string_free(key);
+    kmip_agility_step key = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(client, guard, "k", &key, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(key.unique_identifier.kind == KMIP_ID_REFERENCE);
+    CHECK(strcmp(key.unique_identifier.text, made.unique_identifier.text) == 0);
+    kmip_agility_step_free(&key);
     kmip_agility_created_free(&made);
-    CHECK(made.unique_identifier == NULL && made.identifier_kind == KMIP_ID_TEXT);
+    CHECK(made.unique_identifier.text == NULL && made.unique_identifier.kind == KMIP_ID_TEXT);
 
     /* The pair: its public key is found by a link. */
     kmip_agility_step pair = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_rotate(client, guard, "signing", "k", NULL, &pair, NULL, NULL)
           == KMIP_STATUS_OK);
-    CHECK(kmip_agility_step_identifier_kind(&pair) == KMIP_ID_REFERENCE);
-    CHECK(kmip_agility_step_public_key_kind(&pair) == KMIP_ID_REFERENCE);
+    CHECK(pair.unique_identifier.kind == KMIP_ID_REFERENCE);
+    CHECK(pair.public_key.kind == KMIP_ID_REFERENCE);
     CHECK(pair.json != NULL && strstr(pair.json, "\"problems\":[]") != NULL);
     kmip_agility_step_free(&pair);
 
     CHECK(kmip_agility_create_key(client, guard, "dek", "d", &made, NULL, NULL)
           == KMIP_STATUS_OK);
-    CHECK(made.identifier_kind == KMIP_ID_REFERENCE && made.public_key == NULL);
-    activate(client, made.unique_identifier, made.identifier_kind);
+    CHECK(made.unique_identifier.kind == KMIP_ID_REFERENCE && made.public_key.text == NULL);
+    activate(client, made.unique_identifier);
     kmip_agility_created_free(&made);
 
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_rotate(client, guard, "dek", "d", NULL, &rotated, NULL, NULL)
           == KMIP_STATUS_OK);
-    CHECK(kmip_agility_step_identifier_kind(&rotated) == KMIP_ID_REFERENCE);
+    CHECK(rotated.unique_identifier.kind == KMIP_ID_REFERENCE);
     CHECK(rotated.json != NULL && strstr(rotated.json, "\"unique_identifier_kind\":1") != NULL);
     kmip_agility_step_free(&rotated);
-    CHECK(kmip_agility_step_public_key_kind(&rotated) == KMIP_ID_TEXT);
-    CHECK(kmip_agility_step_public_key_kind(NULL) == KMIP_ID_TEXT);
-    CHECK(kmip_agility_error_named_kind(NULL) == KMIP_ID_TEXT);
-    CHECK(kmip_agility_error_replaced_kind(NULL, 0) == KMIP_ID_TEXT);
-    CHECK(kmip_agility_error_waiting_kind(NULL, 0) == KMIP_ID_TEXT);
+    CHECK(rotated.public_key.kind == KMIP_ID_TEXT);
+    CHECK(kmip_agility_error_named(NULL) == NULL);
 
     kmip_client_free(client);
     kmip_agility_guard_free(guard);

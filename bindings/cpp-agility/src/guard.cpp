@@ -466,8 +466,7 @@ auto verify_dual_by(
     for (std::size_t index = 0; index < 2; ++index) {
         keys[index] = c_text(signatures[index].public_key);
         parameters[index] = detail::c_item(signatures[index].cryptographic_parameters);
-        given[index].public_key = keys[index].c_str();
-        given[index].public_key_kind = detail::c_kind(signatures[index].reference);
+        given[index].public_key = detail::c_id(keys[index].c_str(), signatures[index].reference);
         given[index].signature = detail::c_bytes(std::span(signatures[index].signature));
         given[index].cryptographic_parameters = detail::c_bytes(parameters[index]);
         task.c.signatures[index] = &given[index];

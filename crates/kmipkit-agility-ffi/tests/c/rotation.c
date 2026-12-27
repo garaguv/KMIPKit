@@ -73,9 +73,9 @@ static void make(kmip_client *client, const kmip_agility_guard *guard, const cha
     kmip_agility_created created = {0};
     CHECK(kmip_agility_create_key(client, guard, recipe, name, &created, NULL, NULL)
           == KMIP_STATUS_OK);
-    activate(client, created.unique_identifier);
-    if (created.public_key != NULL) {
-        activate(client, created.public_key);
+    activate(client, created.unique_identifier.text);
+    if (created.public_key.text != NULL) {
+        activate(client, created.public_key.text);
     }
     kmip_agility_created_free(&created);
 }
@@ -118,18 +118,17 @@ static int in_force(kmip_client *client, const kmip_agility_guard *guard)
 
 static void keys(kmip_client *client, const kmip_agility_guard *guard)
 {
-    char *before = NULL;
-    char *after = NULL;
+    kmip_agility_step before = KMIP_AGILITY_STEP_INIT, after = KMIP_AGILITY_STEP_INIT;
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
     make(client, guard, "dek", "orders");
-    CHECK(kmip_agility_key(client, guard, "orders", &before, NULL, &why, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_key(client, guard, "orders", &before, &why, &error) == KMIP_STATUS_OK);
 
     /* Just made, it is not due. */
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_rotate_if_due(client, guard, "dek", "orders", NULL, &rotated, &why, &error)
           == KMIP_STATUS_OK);
-    CHECK(rotated.unique_identifier == NULL && rotated.json == NULL);
+    CHECK(rotated.unique_identifier.text == NULL && rotated.json == NULL);
     kmip_agility_step_free(&rotated);
 
     next_version(guard);
@@ -137,12 +136,12 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(kmip_agility_rotate(client, guard, "dek", "orders", NULL, &rotated, &why, &error)
           == KMIP_STATUS_OK);
     CHECK(in_force(client, guard) == 1);
-    CHECK(rotated.problems == 0 && rotated.public_key == NULL);
-    CHECK(strcmp(rotated.unique_identifier, before) != 0);
-    CHECK(strstr(rotated.json, before) != NULL);
+    CHECK(rotated.problems == 0 && rotated.public_key.text == NULL);
+    CHECK(strcmp(rotated.unique_identifier.text, before.unique_identifier.text) != 0);
+    CHECK(strstr(rotated.json, before.unique_identifier.text) != NULL);
     CHECK(strstr(rotated.json, "\"problems\":[]") != NULL);
-    CHECK(kmip_agility_key(client, guard, "orders", &after, NULL, &why, &error) == KMIP_STATUS_OK);
-    CHECK(strcmp(rotated.unique_identifier, after) == 0);
+    CHECK(kmip_agility_key(client, guard, "orders", &after, &why, &error) == KMIP_STATUS_OK);
+    CHECK(strcmp(rotated.unique_identifier.text, after.unique_identifier.text) == 0);
     kmip_agility_step_free(&rotated);
     CHECK(rotated.json == NULL && rotated.size == sizeof rotated);
 
@@ -150,11 +149,11 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
     const uint32_t later = 3600;
     CHECK(kmip_agility_rotate(client, guard, "dek", "orders", &later, &rotated, &why, &error)
           == KMIP_STATUS_OK);
-    CHECK(rotated.unique_identifier != NULL);
+    CHECK(rotated.unique_identifier.text != NULL);
     CHECK(strstr(rotated.json, "\"state\":1") != NULL);
     kmip_agility_step_free(&rotated);
-    kmip_agility_string_free(before);
-    kmip_agility_string_free(after);
+    kmip_agility_step_free(&before);
+    kmip_agility_step_free(&after);
 
     /* A pair: both keys, made without a mark, which is added. */
     CHECK(kmip_agility_guard_set_tag(guard, KMIP_AGILITY_TAG_OFF, NULL) == KMIP_STATUS_OK);
@@ -164,7 +163,7 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
     const int marked = in_force(client, guard);
     CHECK(kmip_agility_rotate(client, guard, "signing", "signer", NULL, &rotated, &why, &error)
           == KMIP_STATUS_OK);
-    CHECK(rotated.unique_identifier != NULL && rotated.public_key != NULL);
+    CHECK(rotated.unique_identifier.text != NULL && rotated.public_key.text != NULL);
     CHECK(rotated.problems == 0);
     CHECK(in_force(client, guard) == marked + 2);
     kmip_agility_step_free(&rotated);
@@ -172,15 +171,15 @@ static void keys(kmip_client *client, const kmip_agility_guard *guard)
 
 static void errors(kmip_client *client, const kmip_agility_guard *guard)
 {
-    char *id = NULL;
+    kmip_agility_step id = KMIP_AGILITY_STEP_INIT;
     kmip_agility_error *why = NULL;
     kmip_error *error = NULL;
-    kmip_status status = kmip_agility_key(client, guard, "nobody", &id, NULL, &why, &error);
+    kmip_status status = kmip_agility_key(client, guard, "nobody", &id, &why, &error);
     refused(status, KMIP_AGILITY_STATUS_NOT_FOUND, why, error);
-    CHECK(id == NULL);
+    CHECK(id.unique_identifier.text == NULL);
     make(client, guard, "dek", "twice");
     make(client, guard, "dek", "twice");
-    status = kmip_agility_key(client, guard, "twice", &id, NULL, &why, &error);
+    status = kmip_agility_key(client, guard, "twice", &id, &why, &error);
     refused(status, KMIP_AGILITY_STATUS_SEVERAL, why, error);
 
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
@@ -189,20 +188,20 @@ static void errors(kmip_client *client, const kmip_agility_guard *guard)
     refused(status, KMIP_AGILITY_STATUS_NOT_AS_RECIPE, why, error);
     status = kmip_agility_rotate(client, guard, "nothing", "small", NULL, &rotated, &why, &error);
     refused(status, KMIP_STATUS_REFUSED, why, error);
-    CHECK(rotated.unique_identifier == NULL);
+    CHECK(rotated.unique_identifier.text == NULL);
 
     /* No memory for a request before the Re-key: neither error, no key. */
     out_of_memory = 1;
     CHECK(kmip_agility_rotate(client, guard, "short", "small", NULL, &rotated, &why, &error)
           == KMIP_STATUS_INTERNAL);
     out_of_memory = 0;
-    CHECK(rotated.unique_identifier == NULL && why == NULL && error == NULL);
+    CHECK(rotated.unique_identifier.text == NULL && why == NULL && error == NULL);
 
     /* What the caller got wrong. */
-    CHECK(kmip_agility_key(client, guard, "small", NULL, NULL, NULL, NULL)
+    CHECK(kmip_agility_key(client, guard, "small", NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_agility_key(client, guard, NULL, &id, NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(kmip_agility_key(NULL, guard, "small", &id, NULL, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_key(client, guard, NULL, &id, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_key(NULL, guard, "small", &id, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_agility_rotate(client, guard, "short", "small", NULL, NULL, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
@@ -234,11 +233,11 @@ static void stopped(kmip_client *client, const kmip_agility_guard *guard, const 
             before++;
             CHECK(status == KMIP_STATUS_REFUSED && kmip_error_status(error) == status);
             CHECK(error != NULL && strstr(kmip_error_message(error), "stopped by") != NULL);
-            CHECK(rotated.unique_identifier == NULL);
+            CHECK(rotated.unique_identifier.text == NULL);
             kmip_error_free(error);
             continue;
         }
-        CHECK(error == NULL && rotated.unique_identifier != NULL);
+        CHECK(error == NULL && rotated.unique_identifier.text != NULL);
         const uint32_t problems = rotated.problems;
         if (problems != 0) {
             after++;
@@ -324,7 +323,7 @@ static void steps(void)
     CHECK(kmip_agility_steps_next(rotation, &step, NULL) == KMIP_AGILITY_STATUS_SENDING);
     kmip_agility_steps_answer(rotation, NULL, 0, NULL, true);
     CHECK(kmip_agility_steps_next(rotation, &step, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    CHECK(step.operation == 0 && step.unique_identifier == NULL);
+    CHECK(step.operation == 0 && step.unique_identifier.text == NULL);
     kmip_agility_steps_free(rotation);
     kmip_agility_steps_free(NULL);
     kmip_agility_step_free(NULL);
@@ -365,7 +364,7 @@ static void zero_byte(kmip_client *client, const kmip_agility_guard *guard)
         status = kmip_agility_steps_next(rotation, &step, &why);
     }
     CHECK(answered && status == KMIP_STATUS_INVALID_RESPONSE);
-    CHECK(step.unique_identifier == NULL);
+    CHECK(step.unique_identifier.text == NULL);
     CHECK(strstr(kmip_agility_error_message(why), "n\\0w") != NULL);
     kmip_agility_error_free(why);
     kmip_agility_steps_free(rotation);
@@ -391,8 +390,8 @@ static void by_reference(kmip_client *client, const kmip_agility_guard *guard)
     kmip_agility_steps_answer(key, answer, sizeof answer, NULL, false);
     CHECK(kmip_agility_steps_next(key, &step, NULL) == KMIP_STATUS_OK);
     CHECK(step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
-    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, "7") == 0);
-    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_REFERENCE);
+    CHECK(step.unique_identifier.text != NULL && strcmp(step.unique_identifier.text, "7") == 0);
+    CHECK(step.unique_identifier.kind == KMIP_ID_REFERENCE);
     /* This client speaks 2.1, which has none: it is not sent as an identifier. */
     kmip_error *why = NULL;
     kmip_agility_way_ way = {client, NULL, 0, NULL};
@@ -401,8 +400,7 @@ static void by_reference(kmip_client *client, const kmip_agility_guard *guard)
     CHECK(requests == before);
     kmip_error_free(why);
     kmip_agility_step_free(&step);
-    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_TEXT);
-    CHECK(kmip_agility_step_identifier_kind(NULL) == KMIP_ID_TEXT);
+    CHECK(step.unique_identifier.kind == KMIP_ID_TEXT);
     kmip_agility_steps_free(key);
 }
 

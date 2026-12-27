@@ -89,21 +89,21 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     }
     char *mark = NULL;
     if (status == KMIP_STATUS_OK) {
-        status = read_mark(client, key.unique_identifier, &mark, &error);
+        status = read_mark(client, key.unique_identifier.text, &mark, &error);
     }
     int outcome = EXIT_SUCCESS;
     if (status == KMIP_STATUS_OK && mark == NULL) {
         fprintf(stderr, "error: the key has no mark\n");
         outcome = EXIT_FAILURE;
     } else if (status == KMIP_STATUS_OK) {
-        printf("%s was made under %s\n", key.unique_identifier, mark);
-        status = find(client, mark, key.unique_identifier, &error);
+        printf("%s was made under %s\n", key.unique_identifier.text, mark);
+        status = find(client, mark, key.unique_identifier.text, &error);
     }
     if (status != KMIP_STATUS_OK) {
         outcome = common_report(status, error);
     }
     kmip_string_free(mark);
-    common_retire(client, key.unique_identifier);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return outcome;
 }

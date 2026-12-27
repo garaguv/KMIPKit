@@ -191,7 +191,7 @@ class AgilityTest {
     void aLibraryOfAnotherAbiIsRefused() {
         assertEquals(null, Native.abiProblem(Native.ABI));
         assertTrue(Native.abiProblem(99).startsWith(
-            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 1: "));
+            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 2: "));
     }
 
     @Test

@@ -53,10 +53,6 @@ static void *symbol(const char *name) {
 #pragma weak kmip_agility_central_clients
 #pragma weak kmip_agility_central_policies
 #pragma weak kmip_agility_signing_key_sign_with
-#pragma weak kmip_agility_step_identifier_kind
-#pragma weak kmip_agility_error_named_kind
-#pragma weak kmip_agility_error_replaced_kind
-#pragma weak kmip_agility_error_waiting_kind
 #pragma weak kmip_agility_status_has_trouble
 #pragma weak kmip_agility_connecting_use
 #pragma weak kmip_agility_connecting_fail
@@ -88,7 +84,6 @@ int kmipkit_agility_go_from_130(void) {
            IF_PRESENT(kmip_agility_central_clients) != NULL &&
            IF_PRESENT(kmip_agility_central_policies) != NULL &&
            IF_PRESENT(kmip_agility_signing_key_sign_with) != NULL &&
-           IF_PRESENT(kmip_agility_step_identifier_kind) != NULL &&
            IF_PRESENT(kmip_agility_status_has_trouble) != NULL;
 }
 
@@ -146,29 +141,6 @@ kmip_status kmipkit_agility_go_central_policies(const kmip_agility_central *cent
                                                 kmip_agility_strings **identifiers,
                                                 kmip_agility_error **error) {
     return IF_PRESENT(kmip_agility_central_policies)(central, names, identifiers, error);
-}
-
-uint32_t kmipkit_agility_go_step_identifier_kind(const kmip_agility_step *step) {
-    return kmipkit_agility_go_from_130() ? IF_PRESENT(kmip_agility_step_identifier_kind)(step)
-                                         : KMIP_ID_TEXT;
-}
-
-uint32_t kmipkit_agility_go_named_kind(const kmip_agility_error *error) {
-    return IF_PRESENT(kmip_agility_error_named_kind) != NULL
-               ? IF_PRESENT(kmip_agility_error_named_kind)(error)
-               : KMIP_ID_TEXT;
-}
-
-uint32_t kmipkit_agility_go_replaced_kind(const kmip_agility_error *error, size_t index) {
-    return IF_PRESENT(kmip_agility_error_replaced_kind) != NULL
-               ? IF_PRESENT(kmip_agility_error_replaced_kind)(error, index)
-               : KMIP_ID_TEXT;
-}
-
-uint32_t kmipkit_agility_go_waiting_kind(const kmip_agility_error *error, size_t index) {
-    return IF_PRESENT(kmip_agility_error_waiting_kind) != NULL
-               ? IF_PRESENT(kmip_agility_error_waiting_kind)(error, index)
-               : KMIP_ID_TEXT;
 }
 
 kmip_status kmipkit_agility_go_sign_with(const kmip_agility_signing_key *key, const char *text,

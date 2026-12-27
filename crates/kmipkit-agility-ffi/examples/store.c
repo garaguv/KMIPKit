@@ -44,8 +44,8 @@ static kmip_status make(kmip_client *client, const kmip_agility_guard *guard)
         kmip_error_free(error);
         return status;
     }
-    printf("made %s as the recipe payments-dek says\n", key.unique_identifier);
-    common_retire(client, key.unique_identifier);
+    printf("made %s as the recipe payments-dek says\n", key.unique_identifier.text);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return KMIP_STATUS_OK;
 }

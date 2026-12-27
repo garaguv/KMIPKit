@@ -42,7 +42,7 @@ static bool key_of(session *s, const kmip_agility_guard *guard, int length)
 {
     const kmip_agility_created *made = NULL;
     return make_by_recipe(s, guard, "dek", new_name(s), &made) &&
-           expect_length(s, made->unique_identifier, length);
+           expect_length(s, made->unique_identifier.text, length);
 }
 
 static bool key_of_128(session *s, kmip_agility_guard *guard, const void *argument)

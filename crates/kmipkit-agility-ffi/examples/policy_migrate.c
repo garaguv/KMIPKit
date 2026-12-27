@@ -50,10 +50,10 @@ static kmip_status make(kmip_client *client, const kmip_agility_guard *guard, co
     kmip_status status =
         kmip_agility_create_key(client, guard, recipe, name, made, refused, error);
     if (status == KMIP_STATUS_OK) {
-        status = common_activate(client, made->unique_identifier, error);
+        status = common_activate(client, made->unique_identifier.text, error);
     }
-    if (status == KMIP_STATUS_OK && made->public_key != NULL) {
-        status = common_activate(client, made->public_key, error);
+    if (status == KMIP_STATUS_OK && made->public_key.text != NULL) {
+        status = common_activate(client, made->public_key.text, error);
     }
     return status;
 }
@@ -71,7 +71,7 @@ static kmip_status read_letter(kmip_client *client, const kmip_agility_encrypted
                                const kmip_item *gcm, kmip_error **error)
 {
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-    decrypt.unique_identifier.text = moved->unique_identifier;
+    decrypt.unique_identifier = moved->unique_identifier;
     decrypt.cryptographic_parameters = gcm;
     decrypt.data.data = moved->data.data;
     decrypt.data.len = moved->data.len;
@@ -92,7 +92,7 @@ static kmip_status read_letter(kmip_client *client, const kmip_agility_encrypted
 
 /* `old` is the key of 128 bits, and `migrated` receives the new one. */
 static kmip_status data(kmip_client *client, const kmip_agility_guard *guard, const char *name,
-                        const char *old, kmip_agility_step *migrated,
+                        kmip_id old, kmip_agility_step *migrated,
                         kmip_agility_error **refused, kmip_error **error)
 {
     /* What the program keeps: all that Decrypt needs. */
@@ -105,7 +105,7 @@ static kmip_status data(kmip_client *client, const kmip_agility_guard *guard, co
     fields.random_iv = &yes;
     kmip_item *gcm_random = kmip_item_cryptographic_parameters(&fields);
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-    encrypt.unique_identifier.text = old;
+    encrypt.unique_identifier = old;
     encrypt.cryptographic_parameters = gcm_random;
     encrypt.data.data = (const uint8_t *)LETTER;
     encrypt.data.len = strlen(LETTER);
@@ -143,12 +143,12 @@ static kmip_status data(kmip_client *client, const kmip_agility_guard *guard, co
         /* The new key was made all the same: with a problem that the name
          * did not move, migrate again goes on with it. */
         printf("migrated: %s, with problems: %s\n",
-               migrated->unique_identifier != NULL ? "yes" : "no",
+               migrated->unique_identifier.text != NULL ? "yes" : "no",
                migrated->problems != 0 ? "yes" : "no");
         kmip_agility_step again = KMIP_AGILITY_STEP_INIT;
         status = kmip_agility_migrate(client, guard, "archive-dek", name, &again, refused, error);
         printf("there is nothing more to migrate: %s\n",
-               status == KMIP_STATUS_OK && again.unique_identifier == NULL ? "yes" : "no");
+               status == KMIP_STATUS_OK && again.unique_identifier.text == NULL ? "yes" : "no");
         kmip_agility_step_free(&again);
     }
     /* [/migrate] */
@@ -281,7 +281,7 @@ int main(void)
     common_unique_name(name, sizeof name, "archive");
     common_unique_name(rsa, sizeof rsa, "rsa");
     common_unique_name(ed25519, sizeof ed25519, "ed25519");
-    kmip_agility_created made[3] = {{0}, {0}, {0}};
+    kmip_agility_created made[3] = {0};
     kmip_agility_step migrated = KMIP_AGILITY_STEP_INIT;
     if (status == KMIP_STATUS_OK) {
         status = make(client, guard, "archive-dek", name, &made[0], &refused, &error);
@@ -298,10 +298,10 @@ int main(void)
     if (status == KMIP_STATUS_OK) {
         status = signatures(client, guard, rsa, ed25519, &refused, &error);
     }
-    common_retire(client, migrated.unique_identifier);
+    common_retire(client, migrated.unique_identifier.text);
     for (size_t index = 0; index < 3; index++) {
-        common_retire(client, made[index].unique_identifier);
-        common_retire(client, made[index].public_key);
+        common_retire(client, made[index].unique_identifier.text);
+        common_retire(client, made[index].public_key.text);
         kmip_agility_created_free(&made[index]);
     }
     kmip_agility_step_free(&migrated);
