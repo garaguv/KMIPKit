@@ -21,7 +21,7 @@ import java.util.List;
 public enum Transport {
     /** TTLV straight over TLS (--tls-port, 5696). */
     TTLV_TLS("TTLV/TLS", "ttlv-tls"),
-    /** TTLV in HTTPS requests (--https-port, 9998). */
+    /** TTLV in HTTPS requests (--https-port, 5696). */
     TTLV_HTTPS("TTLV/HTTPS", "ttlv-https"),
     /** JSON in HTTPS requests. */
     JSON_HTTPS("JSON/HTTPS", "json-https"),
@@ -129,7 +129,7 @@ public enum Transport {
         if (this == TTLV_TLS) {
             return "port " + port("tls-port", 5696);
         }
-        return "port " + port("https-port", 9998) + ", path `" + httpsPath() + "`";
+        return "port " + port("https-port", 5696) + ", path `" + httpsPath() + "`";
     }
 
     /**
@@ -190,7 +190,7 @@ public enum Transport {
         if (this == TTLV_TLS) {
             options.port(port("tls-port", 5696));
         } else {
-            options.port(port("https-port", 9998));
+            options.port(port("https-port", 5696));
             options.https(true);
             options.httpsPath(httpsPath());
         }

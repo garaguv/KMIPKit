@@ -20,13 +20,14 @@
 use std::time::Duration;
 
 use kmipkit::Version;
-use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, DeactivationReason};
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, DeactivationReason, Name};
 use kmipkit::protocol::objects::{
     Certificate, DeviceCredential, HashedPasswordCredential, KeyBlock, KeyMaterial, ManagedObject,
     OtpCredential, PasswordCredential,
 };
 use kmipkit::protocol::operations::{
-    AsynchronousCorrelationValues, CreateResponse, DefaultsInformation, ObjectDefaults,
+    AsynchronousCorrelationValues, CreateKeyPairRequest, CreateResponse, DefaultsInformation,
+    ObjectDefaults,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -37,7 +38,7 @@ use kmipkit::spec::{
 };
 use kmipkit::{Error, Secret};
 
-use super::algorithms::{Kind, ML_DSA_65, ML_KEM_768};
+use super::algorithms::{Kind, ML_DSA_65, ML_KEM_768, server_signature};
 use super::operations::{OF_THE_SERVER, expect_invalid, expect_link, keeping_defaults};
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
 use crate::kit::{self, cipher_usage};
@@ -895,14 +896,34 @@ fn attributes(s: &mut Session) {
         Area::Attribute,
         "NIST Security Category",
         "3, for ML-DSA-65",
-        "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+        "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes (NIST Security Category) of the private key",
         |s| {
             since(s, Version::V3_0, "NIST Security Category")?;
-            let (private, _) =
-                kit::create_key_pair(s, CryptographicAlgorithm::MlDsa65, None, None, SIGN, VERIFY)?;
+            // The client says it: KMIP 3.0, 4.39 lets a server that was not
+            // told have none.
+            let named = |name: String| Attribute::Name(Name::new(name));
+            let request = CreateKeyPairRequest {
+                common_attributes: Some(vec![Attribute::CryptographicAlgorithm(
+                    CryptographicAlgorithm::MlDsa65.into(),
+                )]),
+                private_key_attributes: Some(vec![
+                    named(s.name()),
+                    Attribute::CryptographicUsageMask(SIGN),
+                    Attribute::NistSecurityCategory(3),
+                ]),
+                public_key_attributes: Some(vec![
+                    named(s.name()),
+                    Attribute::CryptographicUsageMask(VERIFY),
+                ]),
+                ..CreateKeyPairRequest::default()
+            };
+            let pair = s.send("Create Key Pair", &request)?;
+            s.track(&pair.public_key_unique_identifier);
+            s.track(&pair.private_key_unique_identifier);
+            let private = pair.private_key_unique_identifier;
             let found = kit::attribute(s, &private, Tag::NistSecurityCategory)?;
             ensure(found == Some(Attribute::NistSecurityCategory(3)), || {
-                "Get Attributes does not return the category 3".into()
+                format!("Get Attributes returns {found:?}, not the category 3")
             })
         },
     );
@@ -981,21 +1002,7 @@ fn encapsulation(s: &mut Session) {
             |s| {
                 since(s, Version::V3_0, "Decapsulate")?;
                 let (private, public) = kem_pair(s, algorithm, bits)?;
-                let (sent, data) = encapsulate(s, &public, kem)?;
-                let received = s
-                    .go("Decapsulate", |c| {
-                        c.decapsulate(&private, data).parameters(kem_parameters(kem))
-                    })?
-                    .unique_identifier;
-                s.track(&received);
-                ensure(sent != received, || {
-                    "Decapsulate answers with the object Encapsulate made".into()
-                })?;
-                let sent = shared_secret(s, &sent, kem)?;
-                let received = shared_secret(s, &received, kem)?;
-                ensure(sent == received, || {
-                    "Decapsulate recovers another secret than Encapsulate made".into()
-                })
+                decapsulates(s, &private, &public, kem)
             },
         );
     }
@@ -1042,12 +1049,118 @@ fn encapsulation(s: &mut Session) {
     );
 }
 
-/// The keys of a post-quantum pair in the formats of KMIP 3.0, as the server
-/// gives them, and as it gives them after they are registered.
+/// A key pair that everybody has, for *Register*
+/// (verifications/post-quantum/README.md).
+struct Known {
+    /// PKCS#8, with the seed and the key.
+    private: &'static [u8],
+    /// SubjectPublicKeyInfo.
+    public: &'static [u8],
+    seed_length: usize,
+}
+
+const ML_DSA: Known = Known {
+    private: include_bytes!("../../../post-quantum/ml-dsa-65.key.der"),
+    public: include_bytes!("../../../post-quantum/ml-dsa-65.pub.der"),
+    seed_length: 32,
+};
+const ML_KEM: Known = Known {
+    private: include_bytes!("../../../post-quantum/ml-kem-768.key.der"),
+    public: include_bytes!("../../../post-quantum/ml-kem-768.pub.der"),
+    seed_length: 64,
+};
+
+/// The bytes of a SubjectPublicKeyInfo of these before the key.
+const PUBLIC_HEADER: usize = 22;
+
+impl Known {
+    fn seed(&self) -> &'static [u8] {
+        &self.private[30..30 + self.seed_length]
+    }
+
+    fn key(&self) -> &'static [u8] {
+        &self.private[30 + self.seed_length + 4..]
+    }
+
+    /// The sizes of FIPS 203 and 204, in bits.
+    fn bits(&self, private: bool) -> i32 {
+        let public = self.public.len() - PUBLIC_HEADER;
+        let bytes = if private { self.key().len() } else { public };
+        i32::try_from(bytes * 8).expect("a few thousand")
+    }
+
+    fn algorithm(&self) -> CryptographicAlgorithm {
+        match self.seed_length {
+            64 => CryptographicAlgorithm::MlKem768,
+            _ => CryptographicAlgorithm::MlDsa65,
+        }
+    }
+
+    fn block(&self, format: KeyFormatType, private: bool) -> KeyBlock {
+        let bytes = match (format, private) {
+            // KMIP 3.0, 3.4: with both, more servers take it.
+            (KeyFormatType::SeedPrivateKey, _) => {
+                let material = KeyMaterial::SeedPrivateKey {
+                    seed: Some(self.seed().to_vec().into()),
+                    key: Some(self.key().to_vec().into()),
+                };
+                return kit::transparent_block(material, self.algorithm(), self.bits(private));
+            }
+            (KeyFormatType::Raw, false) => &self.public[PUBLIC_HEADER..],
+            (_, true) => self.private,
+            (_, false) => self.public,
+        };
+        kit::key_block(format, bytes, self.algorithm(), self.bits(private))
+    }
+
+    /// Whether what came back is this key: a server may write it in another
+    /// of the ways its format has, with the seed, the key or both.
+    fn is(&self, block: &KeyBlock, private: bool) -> bool {
+        let has = |bytes: &[u8], part: &[u8]| bytes.windows(part.len()).any(|found| found == part);
+        match block.key_material() {
+            Some(KeyMaterial::Bytes(der)) if private => {
+                has(der, self.seed()) || has(der, self.key())
+            }
+            Some(KeyMaterial::Bytes(der)) => **der == *self.public,
+            Some(KeyMaterial::SeedPrivateKey { seed, key }) => {
+                seed.as_ref().is_none_or(|seed| **seed == *self.seed())
+                    && key.as_ref().is_none_or(|key| **key == *self.key())
+            }
+            _ => false,
+        }
+    }
+}
+
+/// *Encapsulate* and *Decapsulate* with the keys of a pair: the same secret.
+fn decapsulates(
+    s: &mut Session,
+    private: &Identifier,
+    public: &Identifier,
+    kem: KemAlgorithm,
+) -> Checked {
+    let (sent, data) = encapsulate(s, public, kem)?;
+    let received = s
+        .go("Decapsulate", |c| {
+            c.decapsulate(private, data).parameters(kem_parameters(kem))
+        })?
+        .unique_identifier;
+    s.track(&received);
+    ensure(sent != received, || {
+        "Decapsulate answers with the object Encapsulate made".into()
+    })?;
+    let sent = shared_secret(s, &sent, kem)?;
+    let received = shared_secret(s, &received, kem)?;
+    ensure(sent == received, || {
+        "Decapsulate recovers another secret than Encapsulate made".into()
+    })
+}
+
+/// The keys of a post-quantum pair in the formats of KMIP 3.0: as the server
+/// gives those it made, and one it is given.
 fn post_quantum_formats(s: &mut Session) {
-    let kem = ("ML-KEM", "ML-KEM-768", ML_KEM_768, 64);
-    let dsa = ("ML-DSA", "ML-DSA-65", ML_DSA_65, 32);
-    for ((family, name, kind, seed), private, format, title) in [
+    let kem = ("ML-KEM", "ML-KEM-768", ML_KEM_768, &ML_KEM);
+    let dsa = ("ML-DSA", "ML-DSA-65", ML_DSA_65, &ML_DSA);
+    for ((family, name, kind, known), private, format, title) in [
         (kem, true, KeyFormatType::SeedPrivateKey, "Seed Private Key"),
         (kem, true, KeyFormatType::Pkcs8, "PKCS#8"),
         (kem, false, KeyFormatType::X509, "X.509"),
@@ -1055,69 +1168,118 @@ fn post_quantum_formats(s: &mut Session) {
         (dsa, true, KeyFormatType::Pkcs8, "PKCS#8"),
         (dsa, false, KeyFormatType::X509, "X.509"),
     ] {
-        let of = if private { "Private" } else { "Public" };
-        let row = format!("{family} {of} Key: {title}");
-        let made = |s: &mut Session| -> Checked<(CryptographicAlgorithm, KeyBlock)> {
-            since(s, Version::V3_0, name)?;
-            let (algorithm, pair) = if family == "ML-KEM" {
-                let algorithm = CryptographicAlgorithm::MlKem768;
-                (algorithm, kem_pair(s, algorithm, None)?)
-            } else {
-                let algorithm = CryptographicAlgorithm::MlDsa65;
-                let pair = kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?;
-                (algorithm, pair)
-            };
-            let id = if private { pair.0 } else { pair.1 };
-            let block = kit::get_block(s, &id, Some(format))?;
-            ensure(block.key_format_type == format, || {
-                format!("the key came as {}", block.key_format_type)
-            })?;
-            is_that_key(&block, kind, private, seed)?;
-            Ok((algorithm, block))
-        };
+        let of = if private { "private" } else { "public" };
+        let row = format!(
+            "{family} {} Key: {title}",
+            if private { "Private" } else { "Public" }
+        );
         s.check(
             Area::KeyFormat,
             &row,
             "generated by the server",
-            &format!(
-                "Create Key Pair ({name}); Get the {} key (Key Format Type: {title})",
-                of.to_lowercase()
-            ),
-            |s| made(s).map(|_| ()),
+            &format!("Create Key Pair ({name}); Get the {of} key (Key Format Type: {title})"),
+            |s| {
+                since(s, Version::V3_0, name)?;
+                let pair = if family == "ML-KEM" {
+                    kem_pair(s, CryptographicAlgorithm::MlKem768, None)?
+                } else {
+                    let algorithm = CryptographicAlgorithm::MlDsa65;
+                    kit::key_pair(s, algorithm, None, None, SIGN, VERIFY)?
+                };
+                let id = if private { pair.0 } else { pair.1 };
+                let block = kit::get_block(s, &id, Some(format))?;
+                expect_format(&block, format)?;
+                is_that_key(&block, kind, private, known.seed_length)
+            },
         );
+        let (use_of_it, sent) = if private && family == "ML-KEM" {
+            (
+                true,
+                "Encapsulate with its public key and Decapsulate with it",
+            )
+        } else {
+            (
+                private,
+                "Sign with it and Signature Verify with its public key",
+            )
+        };
+        let otherwise = if use_of_it {
+            format!("; if it does not leave the server, {sent}")
+        } else {
+            String::new()
+        };
         s.check(
             Area::KeyFormat,
             &row,
             "registered",
-            &format!(
-                "Create Key Pair ({name}); Get the {} key (Key Format Type: {title}); Register \
-                 what came; Get it (the same)",
-                of.to_lowercase()
-            ),
+            &format!("Register (a {of} key of {name}, {title}); Get (the same){otherwise}"),
             |s| {
-                let (algorithm, block) = made(s)?;
-                let usage = match (family, private) {
-                    ("ML-KEM", true) => kem_usage().0,
-                    ("ML-KEM", false) => kem_usage().1,
-                    (_, true) => SIGN,
-                    (_, false) => VERIFY,
-                };
-                let object = if private {
-                    ManagedObject::PrivateKey(block.clone())
-                } else {
-                    ManagedObject::PublicKey(block.clone())
-                };
-                let attributes = vec![
-                    Attribute::CryptographicAlgorithm(algorithm.into()),
-                    Attribute::CryptographicUsageMask(usage),
-                ];
-                let id = kit::register(s, object, attributes)?;
-                let again = kit::get_block(s, &id, Some(format))?;
-                ensure(again.key_material() == block.key_material(), || {
-                    "Get returned another key than the one registered".into()
-                })
+                since(s, Version::V3_0, name)?;
+                let id = register_known(s, known, format, private)?;
+                match kit::get_block(s, &id, Some(format)) {
+                    // What a server may do, and says nothing of the format:
+                    // that it read the key is told by using it.
+                    Err(Fail(Outcome::Refused { reason, .. }))
+                        if private && reason == "Not Extractable" =>
+                    {
+                        used(s, known, &id)?;
+                        s.note("the key does not leave the server: proved by its use");
+                        Ok(())
+                    }
+                    block => {
+                        let block = block?;
+                        expect_format(&block, format)?;
+                        ensure(known.is(&block, private), || {
+                            "Get returned another key than the one registered".into()
+                        })
+                    }
+                }
             },
         );
+    }
+}
+
+fn expect_format(block: &KeyBlock, format: KeyFormatType) -> Checked {
+    ensure(block.key_format_type == format, || {
+        format!("the key came as {}", block.key_format_type)
+    })
+}
+
+/// Registers one key of a known pair, for what it is for.
+fn register_known(
+    s: &mut Session,
+    known: &Known,
+    format: KeyFormatType,
+    private: bool,
+) -> Checked<Identifier> {
+    let algorithm = known.algorithm();
+    let (of_private, of_public) = match algorithm {
+        CryptographicAlgorithm::MlKem768 => kem_usage(),
+        _ => (SIGN, VERIFY),
+    };
+    let block = known.block(format, private);
+    let (object, usage) = if private {
+        (ManagedObject::PrivateKey(block), of_private)
+    } else {
+        (ManagedObject::PublicKey(block), of_public)
+    };
+    let attributes = kit::key_attributes(algorithm, known.bits(private), usage);
+    kit::register(s, object, attributes)
+}
+
+/// Uses a registered private key of a known pair with its public key, which
+/// is registered apart: only the right one fits.
+fn used(s: &mut Session, known: &Known, private: &Identifier) -> Checked {
+    let public = match register_known(s, known, KeyFormatType::X509, false) {
+        Err(Fail(Outcome::Refused { .. })) => register_known(s, known, KeyFormatType::Raw, false)?,
+        registered => registered?,
+    };
+    kit::activate(s, private)?;
+    kit::activate(s, &public)?;
+    if known.seed_length == 64 {
+        decapsulates(s, private, &public, KemAlgorithm::Mlkem)
+    } else {
+        server_signature(s, private, &public, None, false)
     }
 }
 

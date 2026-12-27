@@ -13,7 +13,7 @@ public enum Transport
 {
     /// <summary>TTLV straight over TLS (--tls-port, 5696).</summary>
     TtlvTls,
-    /// <summary>TTLV in HTTPS requests (--https-port, 9998).</summary>
+    /// <summary>TTLV in HTTPS requests (--https-port, 5696).</summary>
     TtlvHttps,
     /// <summary>JSON in HTTPS requests.</summary>
     JsonHttps,
@@ -125,7 +125,7 @@ public static class TransportExtensions
 
     /// <summary>The port of the server for this transport.</summary>
     public static int Port(this Transport transport) =>
-        transport == Transport.TtlvTls ? Port("tls-port", 5696) : Port("https-port", 9998);
+        transport == Transport.TtlvTls ? Port("tls-port", 5696) : Port("https-port", 5696);
 
     /// <summary>The port and, over HTTPS, the path the transport uses in this run.</summary>
     public static string Address(this Transport transport)

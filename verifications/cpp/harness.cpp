@@ -83,7 +83,7 @@ ClientOptions client_options(transport t, std::uint32_t version, way w, const re
     }
     options.https = t != TRANSPORT_TTLV_TLS;
     if (options.https) {
-        options.port = port_option("https-port", 9998);
+        options.port = port_option("https-port", 5696);
         options.https_path = https_path();
     } else {
         options.port = port_option("tls-port", 5696);
