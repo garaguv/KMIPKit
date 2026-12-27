@@ -111,6 +111,10 @@ of the package (docs/releases.md).
 - Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
   FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
   passed over without a word: correct it, or take it out of the list.
+- Breaking: a batch of an `AsyncPool` is sent only through that pool, or a client taken from
+  it: through another it is an `InvalidArgument`, and nothing is sent. Another pool of the same
+  KMIP version took it, and its server may be another. Make the batch with the pool that
+  sends it.
 - Breaking: `name=` of `create_key_pair` is a name for each key:
   `name=("signing", "verifying")`. One text is a `TypeError` that says so.
   In KMIP a name is of one object only (2.1 §4.32), and a server that holds to it refused the

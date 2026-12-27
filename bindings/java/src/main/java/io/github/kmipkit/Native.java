@@ -4320,8 +4320,9 @@ final class Native {
      * cannot be changed.
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, sends nothing and leaves the
-     * batch as it was if it was made for a client ({@code kmip_batch_new}) or for a
-     * pool that speaks another version of KMIP; and with
+     * batch as it was if it was made for a client ({@code kmip_batch_new}) or for
+     * another pool, whose server may be another (a client taken from a pool and the pool
+     * are one); and with
      * {@code KMIP_STATUS_INVALID_REQUEST} if it has no request, or was sent already.
      *
      * Only in a library built with its feature {@code async} (the default).

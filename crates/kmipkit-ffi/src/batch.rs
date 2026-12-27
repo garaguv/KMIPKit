@@ -150,6 +150,9 @@ pub struct kmip_batch {
     /// Null in a batch made for an asynchronous pool.
     pub(crate) client: *mut kmip_client,
     pub(crate) context: Context,
+    /// What says the asynchronous pool it was made for, that of a client taken
+    /// from it too: 0 in one made for a client.
+    pub(crate) pool: usize,
     receipts: Receipts,
     /// None while it is being sent.
     contents: Arc<Mutex<Option<Contents>>>,
@@ -242,6 +245,7 @@ impl kmip_batch {
         kmip_batch {
             client,
             context,
+            pool: 0,
             receipts: Receipts::new(),
             contents: Arc::new(Mutex::new(Some(Contents {
                 requests: Requests::new(context.version),
