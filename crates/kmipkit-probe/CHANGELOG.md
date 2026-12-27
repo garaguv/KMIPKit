@@ -22,6 +22,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The note of `text_reading: lenient` in a profile it writes says that names of tags, and names
+  in another case, are read too.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).

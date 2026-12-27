@@ -162,7 +162,7 @@ impl Knob {
                 "The root element of an XML message is written in the namespace urn:oasis:tc:kmip:xmlns."
             }
             (Knob::TextReading, "lenient") => {
-                "When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one value has a name that differs from it only in underscores. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)"
+                "When reading XML or JSON, a name that is not the normalized one is also accepted if exactly one tag or value has a name that differs from it only in underscores or in upper and lower case. Writing always uses the normalized name. (Lenient is also the default: the profile says it so that the default may change without breaking this server.)"
             }
             (Knob::TextReading, _) => {
                 "Only the forms of the KMIP Profiles are read in JSON and XML."

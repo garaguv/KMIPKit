@@ -360,7 +360,7 @@ Whatever the settings say, every form the Profiles define is read.
 
 | Point | Standard default | Setting | Per call | Example: the profile of Cosmian KMS 5.30.0 |
 |---|---|---|---|---|
-| A name that differs from KMIP's only in underscores (`SHA256` for `SHA_256`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask) | read: neither can mean something else | `text_reading`: `TextReading::Strict` reads only the forms the Profiles define | yes | `Lenient` |
+| A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask) | read: neither can mean something else | `text_reading`: `TextReading::Strict` reads only the forms the Profiles define | yes | `Lenient` |
 | An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version) | the response fails: it is not KMIP | `unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](#what-a-raw-send-gives)) | yes | `Keep` |
 
 `Lenient` is on by default because it only reads more: no server that

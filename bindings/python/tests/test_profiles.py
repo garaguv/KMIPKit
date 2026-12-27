@@ -26,6 +26,7 @@ from kmipkit import (
     Call,
     Client,
     Handler,
+    KmipError,
     Listener,
     ListenerOptions,
     Naming,
@@ -548,3 +549,17 @@ def test_the_flags_of_a_naming_reach_an_item() -> None:
     assert '"value":"0x0000000A"' in told and '"type":"Structure"' in told, told
     with pytest.raises(TypeError, match=r"Naming\.strict_reading"):
         item.encode(Encoding.JSON, Naming(strict_reading=1))  # type: ignore[arg-type]
+
+
+def test_the_name_of_a_tag_is_read_in_any_case_unless_strict() -> None:
+    from kmipkit import Item
+
+    # As Cosmian KMS writes it (D35).
+    item = Item.text(Tag.CERTIFICATE_SUBJECT_CN, "a")
+    right = item.encode(Encoding.JSON)
+    assert b'"CertificateSubjectCN"' in right
+    theirs = right.replace(b"SubjectCN", b"SubjectCn")
+    assert Item.decode(theirs, Encoding.JSON).encode(Encoding.JSON) == right
+    assert Item.decode(right, Encoding.JSON, Naming(strict_reading=True))
+    with pytest.raises(KmipError, match="CertificateSubjectCn"):
+        Item.decode(theirs, Encoding.JSON, Naming(strict_reading=True))

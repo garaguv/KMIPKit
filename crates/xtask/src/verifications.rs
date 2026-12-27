@@ -39,11 +39,6 @@ const LANGUAGES: [(&str, &str); 8] = [
 /// The suites that only the program of Rust has (docs/decisions/0082).
 const ONLY_RUST: [&str; 4] = ["oasis", "security", "load", "tools"];
 
-/// What the source of a program has once it has the suites.
-// shortcut: a language without it is told, and not a problem; to be an error
-// when the eight have them (1.5.0).
-const HAS_SUITES: &str = "list-suites";
-
 #[derive(Debug, Clone, PartialEq)]
 enum Token {
     Text(String),
@@ -82,20 +77,6 @@ fn read(path: &Path) -> Result<(Vec<Table>, Vec<String>), String> {
     Ok((tables(&tokens).map_err(wrong)?, views))
 }
 
-/// The languages whose program does not have the suites yet.
-pub(crate) fn without_suites(root: &Path) -> Result<Vec<&'static str>, String> {
-    let mut without = Vec::new();
-    for (folder, _) in LANGUAGES {
-        if !sources(&root.join(folder), "")?
-            .iter()
-            .any(|source| source.contains(HAS_SUITES))
-        {
-            without.push(folder.trim_start_matches("verifications/"));
-        }
-    }
-    Ok(without)
-}
-
 /// The sources of a program, but its catalogue.
 fn sources(folder: &Path, catalogue: &str) -> Result<Vec<String>, String> {
     let mut found = Vec::new();
@@ -111,22 +92,15 @@ fn sources(folder: &Path, catalogue: &str) -> Result<Vec<String>, String> {
 
 /// What differs between the catalogues, one line each; empty if they agree.
 pub fn problems(root: &Path) -> Result<Vec<String>, String> {
-    let waiting = without_suites(root)?;
-    if !waiting.is_empty() {
-        println!(
-            "verifications: without the suites yet, and not compared: {}",
-            waiting.join(", ")
-        );
-    }
     let mut found = Vec::new();
     let mut first: Option<(Vec<Table>, Vec<String>)> = None;
     for (folder, catalogue) in LANGUAGES {
-        if waiting.contains(&folder.trim_start_matches("verifications/")) {
-            continue;
-        }
         let (tables, views) = read(&root.join(folder).join(catalogue))?;
         let sources = sources(&root.join(folder), catalogue)?;
-        for table in tables.iter().filter(|table| table.suite != "kmip") {
+        // The cases of OASIS are found by the start of their names, and the
+        // program itself proves that each is of one row.
+        let named = |table: &&Table| !["kmip", "oasis"].contains(&table.suite.as_str());
+        for table in tables.iter().filter(named) {
             for row in &table.rows {
                 let quoted = [format!("\"{row}\""), format!("'{row}'")];
                 if !sources

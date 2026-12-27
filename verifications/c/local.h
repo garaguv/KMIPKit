@@ -77,6 +77,10 @@ EVP_PKEY *local_rsa(void);
 EVP_PKEY *local_ec(int curve);
 EVP_PKEY *local_dsa(void);
 
+/* The RSA pair of 3072 bits of a cloud, for the keys wrapped for one. */
+EVP_PKEY *local_rsa_of_a_cloud(void);
+/* Bytes at random, 64 at most. */
+bool local_random(session *s, size_t length, kmip_bytes *out);
 /* Hands a key to the session, which frees it when the attempt ends. */
 EVP_PKEY *local_keep_key(session *s, EVP_PKEY *key);
 /* The uncompressed point of an EC public key. */
@@ -130,7 +134,8 @@ int local_curve(EVP_PKEY *key);
 typedef enum local_rsa_scheme {
     LOCAL_NO_SCHEME, /* the key is not RSA */
     LOCAL_RSA_PKCS1,
-    LOCAL_RSA_PSS
+    LOCAL_RSA_PSS,            /* the mask with the hash of the message */
+    LOCAL_RSA_PSS_SHA1_MASK   /* the mask with SHA-1 */
 } local_rsa_scheme;
 
 /* Verifies a signature over `data` hashed with `hashing_algorithm` (0: none,
@@ -152,12 +157,25 @@ bool local_rsa_encrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, km
                        kmip_bytes *out);
 bool local_rsa_decrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out);
+/* The same, with `mask` as the hash of the mask of OAEP. */
+bool local_rsa_encrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out);
+bool local_rsa_decrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out);
 
 /* A self-signed X.509 certificate for `key`, DER encoded. */
 bool local_certificate(session *s, EVP_PKEY *key, const char *common_name, kmip_bytes *out);
 /* A PKCS#10 certificate request for `key`, DER encoded. */
 bool local_certificate_request(session *s, EVP_PKEY *key, const char *common_name,
                                kmip_bytes *out);
+/* A certificate request for `public_key`, whose private key is not here, and
+ * the part of it that the private key signs (ECDSA with SHA-256). It has a
+ * signature of another key until local_request_signed() gives it its own. */
+bool local_request_to_sign(session *s, EVP_PKEY *public_key, const char *common_name,
+                           kmip_bytes *request, kmip_bytes *to_sign);
+/* Whether that request, with this signature, is good for `public_key`. */
+bool local_request_signed(session *s, kmip_bytes request, kmip_bytes signature,
+                          EVP_PKEY *public_key, bool *valid);
 /* A PKCS#12 archive with `key` and a self-signed certificate for it. */
 bool local_pkcs12(session *s, EVP_PKEY *key, const char *password, kmip_bytes *out);
 
@@ -177,6 +195,16 @@ const char *local_issuer(session *s, X509 *certificate);
 bool local_subject_has(X509 *certificate, int nid, const char *expected);
 /* Whether the public key of the certificate is that of `key`. */
 bool local_same_public_key(X509 *certificate, EVP_PKEY *key);
+/* Whether the certificate is signed with the key of `authority`. */
+bool local_issued_by(X509 *certificate, X509 *authority);
+/* A certificate of this machine alone (127.0.0.1) and its key, in PEM: its own
+ * authority, for a server and a client that this program starts. */
+bool local_of_this_machine(session *s, kmip_bytes *certificate, kmip_bytes *key);
+/* A certificate for `public_key`, whose private key is not here, and the name
+ * `host`: its authority is a key of this run. DER encoded. */
+bool local_certificate_for(session *s, EVP_PKEY *public_key, const char *host, kmip_bytes *out);
+/* A new Ed25519 pair, in PEM. */
+bool local_ed25519_pem(session *s, kmip_bytes *private_key, kmip_bytes *public_key);
 
 #ifdef __cplusplus
 }

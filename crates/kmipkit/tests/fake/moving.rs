@@ -391,7 +391,7 @@ impl FakeServer {
 
 /// A P-256 private key that is kept as a structure, in PKCS#8; of one with its
 /// seed, its key, taken as if it was; any other object, as it is.
-fn in_pkcs8(object: ManagedObject) -> ManagedObject {
+pub(super) fn in_pkcs8(object: ManagedObject) -> ManagedObject {
     let d = match object.key_block().and_then(KeyBlock::key_material) {
         Some(KeyMaterial::TransparentEcPrivateKey { d, .. }) => BigNum::from_slice(d).unwrap(),
         Some(KeyMaterial::SeedPrivateKey { key: Some(key), .. }) => {

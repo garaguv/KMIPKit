@@ -17,6 +17,8 @@
     <ProjectReference Include="../../src/KmipKit/KmipKit.csproj" />
     <!-- Built with the tests, which run it as a program of its own (ExamplesTest). -->
     <ProjectReference Include="../../examples/KmipKit.Examples.csproj" ReferenceOutputAssembly="false" />
+    <!-- The function of the guide to copy: ConfigSecretTest calls it. -->
+    <Compile Include="../../examples/ConfigSecretExample.cs;../../examples/Common.cs" LinkBase="Examples" />
   </ItemGroup>
 
   <ItemGroup>

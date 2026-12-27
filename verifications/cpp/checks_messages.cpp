@@ -353,6 +353,15 @@ void maximum_response_size(Session& s) {
     ensure(false, "the server answered with more bytes than the Maximum Response Size of the request");
 }
 
+/// The server logs it, which nobody sees from here: what is tried is that it is no obstacle.
+void client_correlation_value(Session& s) {
+    CallOptions call{};
+    call.client_correlation_value = "kmipkit-interop";
+    const QueryResponse answer =
+        s.go("Query", QueryRequest{.query_functions = {QueryFunction::QueryOperations}}, call);
+    ensure(!answer.operations.empty(), "the answer has no operations");
+}
+
 // ---- The Asynchronous Indicator
 
 void asynchronous_create(Session& s, AsynchronousIndicator indicator) {
@@ -414,4 +423,7 @@ void checks_messages(session* raw) {
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size);
+    s.check(
+        AREA, "Client Correlation Value", "on a Query",
+        "Query (Query Operations) with a Client Correlation Value", client_correlation_value);
 }

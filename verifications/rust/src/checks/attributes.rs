@@ -10,14 +10,14 @@ use kmipkit::protocol::attributes::{
     UsageLimits, VendorAttribute,
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, OpaqueObject};
-use kmipkit::protocol::operations::{AttributeReference, GetAttributesRequest};
+use kmipkit::protocol::operations::{AttributeReference, GetAttributesRequest, GetRequest};
 use kmipkit::spec::{
     AlternativeNameType, BlockCipherMode, CertificateType, CryptographicAlgorithm,
     CryptographicUsageMask, Enumeration, KeyFormatType, KeyValueLocationType, LinkType,
     NistKeyType, ObjectType, PaddingMethod, ProtectionLevel, ProtectionStorageMask,
     RecommendedCurve, RevocationReasonCode, State, Tag, UsageLimitsUnit,
 };
-use kmipkit::ttlv::{Ttlv, Value};
+use kmipkit::ttlv::{self, Ttlv, Value};
 
 use super::operations::{issued, self_signed};
 use crate::harness::{Area, Checked, Fail, Outcome, Session, ensure};
@@ -33,6 +33,104 @@ pub fn run(s: &mut Session) {
     set_by_the_client(s);
     set_by_the_server(s);
     special_cases(s);
+    digests(s);
+}
+
+/// The *Digest* of the keys the server makes: it is calculated on the *Key
+/// Material* (2.1 §4.21, 3.0 §4.24), and says that two copies are one key.
+fn digests(s: &mut Session) {
+    use CryptographicAlgorithm as A;
+    let sign = [CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY];
+    for (variant, algorithm, bits, private) in [
+        ("AES-256", A::Aes, 256, false),
+        ("RSA-2048, the private key", A::Rsa, 2048, true),
+        ("RSA-2048, the public key", A::Rsa, 2048, false),
+        ("EC P-256, the private key", A::Ec, 256, true),
+        ("EC P-256, the public key", A::Ec, 256, false),
+    ] {
+        s.check(
+            AREA,
+            "Digest: of the Key Material",
+            variant,
+            &format!(
+                "{}; Get Attributes (Digest); Get in the format the Digest says; the hash of its Key Material with \
+                 OpenSSL",
+                if algorithm == A::Aes {
+                    "Create"
+                } else {
+                    "Create Key Pair"
+                }
+            ),
+            |s| {
+                let id = if algorithm == A::Aes {
+                    kit::create_aes(s, bits, cipher_usage())?
+                } else {
+                    let curve = (algorithm == A::Ec).then(|| RecommendedCurve::P256.into());
+                    let made =
+                        kit::create_key_pair(s, algorithm, Some(bits), curve, sign[0], sign[1])?;
+                    if private { made.0 } else { made.1 }
+                };
+                let mut compared = 0;
+                for attribute in kit::attributes(s, &id, &[Tag::Digest])? {
+                    let Attribute::Digest(digest) = attribute else {
+                        continue;
+                    };
+                    let Some(value) = &digest.digest_value else {
+                        continue;
+                    };
+                    let request = GetRequest {
+                        unique_identifier: Some(id.clone()),
+                        key_format_type: digest.key_format_type,
+                        ..GetRequest::default()
+                    };
+                    let (format, bytes) = key_material(&kit::send_raw(s, "Get", request)?)?;
+                    let hash = digest.hashing_algorithm;
+                    let Some(right) = hash.known().and_then(|hash| local::hashed(hash, &bytes))
+                    else {
+                        continue;
+                    };
+                    ensure(*value == right, || {
+                        format!(
+                            "the Digest is not the {hash} of the Key Material in {format}, and \
+                             says that it is of {}",
+                            digest
+                                .key_format_type
+                                .map_or("no format".into(), |of| of.to_string())
+                        )
+                    })?;
+                    compared += 1;
+                }
+                if compared == 0 {
+                    let why = "the server gives no Digest that can be compared";
+                    return Err(Fail(Outcome::NotRun(why.into())));
+                }
+                Ok(())
+            },
+        );
+    }
+}
+
+/// The *Key Format Type* and what a *Digest* is made of, in what a *Get*
+/// gives: the bytes of the *Key Material*, or its TTLV if it is a structure.
+fn key_material(payload: &[Ttlv]) -> Checked<(String, Vec<u8>)> {
+    let block = payload
+        .iter()
+        .find_map(|object| object.child(Tag::KeyBlock));
+    let material = block
+        .and_then(|block| block.child(Tag::KeyValue))
+        .and_then(|value| value.child(Tag::KeyMaterial))
+        .ok_or_else(|| Fail::wrong("Get returned no Key Material"))?;
+    let format = block.and_then(|block| block.child(Tag::KeyFormatType));
+    let format = match format.map(|format| &format.value) {
+        Some(Value::Enumeration(format)) => KeyFormatType::from_value(*format)
+            .map_or_else(|| format!("{format:#010x}"), |known| known.name().into()),
+        _ => "no format".into(),
+    };
+    let bytes = match &material.value {
+        Value::ByteString(bytes) => bytes.to_vec(),
+        _ => ttlv::encode(material).map_err(|error| Fail::wrong(error.to_string()))?,
+    };
+    Ok((format, bytes))
 }
 
 /// How to ask for an attribute.

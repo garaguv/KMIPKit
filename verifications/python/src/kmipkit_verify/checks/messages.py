@@ -461,6 +461,17 @@ def maximum_response_size(s: Session, argument: object) -> bool:
     )
 
 
+def client_correlation_value(s: Session, argument: object) -> bool:
+    """The server logs it, which nobody sees from here: what is tried is that it
+    is no obstacle."""
+    answer = s.go(
+        "Query",
+        QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]),
+        Call(client_correlation_value="kmipkit-interop"),
+    )
+    return answer is not None and s.ensure(bool(answer.operations), "the answer has no operations")
+
+
 # ---- The Asynchronous Indicator --------------------------------------------------
 
 
@@ -538,4 +549,11 @@ def run(s: Session) -> None:
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size,
+    )
+    s.check(
+        AREA,
+        "Client Correlation Value",
+        "on a Query",
+        "Query (Query Operations) with a Client Correlation Value",
+        client_correlation_value,
     )
