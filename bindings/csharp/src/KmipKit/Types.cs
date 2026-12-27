@@ -63,15 +63,6 @@ public sealed class Id : IEquatable<Id>
     [return: NotNullIfNotNull(nameof(text))]
     public static implicit operator Id?(string? text) => text is null ? null : Of(text);
 
-    internal static string RequireServerText(Id? id, string method)
-    {
-        if (id is null || id.Kind != IdKind.Text || string.IsNullOrEmpty(id.Text))
-        {
-            throw new ArgumentException($"{method} requires a server-assigned text Id", nameof(id));
-        }
-        return id.Text;
-    }
-
     /// <inheritdoc />
     public bool Equals(Id? other) =>
         other is not null && Kind == other.Kind && Text == other.Text && Number == other.Number;

@@ -249,9 +249,9 @@ bool make_by_recipe(session *s, const kmip_agility_guard *guard, const char *rec
     if (!agility_settle(s, "Create by recipe", status, said)) {
         return false;
     }
-    track(s, created->unique_identifier);
-    if (created->public_key != NULL) {
-        track(s, created->public_key);
+    track(s, created->unique_identifier.text);
+    if (created->public_key.text != NULL) {
+        track(s, created->public_key.text);
     }
     *made = created;
     return true;
@@ -261,8 +261,8 @@ bool make_by_recipe(session *s, const kmip_agility_guard *guard, const char *rec
 static bool make_active(session *s, const kmip_agility_guard *guard, const char *recipe,
                         const char *name, const kmip_agility_created **made)
 {
-    return make_by_recipe(s, guard, recipe, name, made) && kit_activate(s, (*made)->unique_identifier) &&
-           ((*made)->public_key == NULL || kit_activate(s, (*made)->public_key));
+    return make_by_recipe(s, guard, recipe, name, made) && kit_activate(s, (*made)->unique_identifier.text) &&
+           ((*made)->public_key.text == NULL || kit_activate(s, (*made)->public_key.text));
 }
 
 static bool expect_name(session *s, const kmip_agility_guard *guard, const char *name,
@@ -272,24 +272,23 @@ static bool expect_name(session *s, const kmip_agility_guard *guard, const char 
         return false;
     }
     kmip_agility_error *said = NULL;
-    char *found = NULL;
-    const kmip_status status =
-        kmip_agility_key(s->client, guard, name, &found, NULL, &said, &s->error);
+    kmip_agility_step *found = new_step(s);
+    const kmip_status status = kmip_agility_key(s->client, guard, name, found, &said, &s->error);
     if (!agility_settle(s, "the key by its name", status, said)) {
         return false;
     }
-    keep_agility_string(s, found);
-    return ensure(s, strcmp(found, key) == 0, "%s leads to %s, not %s", name, found, key);
+    const char *leads = found->unique_identifier.text;
+    return ensure(s, strcmp(leads, key) == 0, "%s leads to %s, not %s", name, leads, key);
 }
 
 /* The new key of a rotation, for the clean-up. */
 static void track_new(session *s, const kmip_agility_step *done)
 {
-    if (done->unique_identifier != NULL) {
-        track(s, done->unique_identifier);
+    if (done->unique_identifier.text != NULL) {
+        track(s, done->unique_identifier.text);
     }
-    if (done->public_key != NULL) {
-        track(s, done->public_key);
+    if (done->public_key.text != NULL) {
+        track(s, done->public_key.text);
     }
 }
 
@@ -311,7 +310,7 @@ static bool replaced(session *s, const kmip_agility_guard *guard, const char *na
     note_problems(s, done);
     return ensure(s, done->problems == 0, "the new key was made, with problems: %s",
                   done->json) &&
-           expect_name(s, guard, name, done->unique_identifier);
+           expect_name(s, guard, name, done->unique_identifier.text);
 }
 
 static bool rotate(session *s, const kmip_agility_guard *guard, const char *step,
@@ -369,7 +368,7 @@ static bool encrypt_with(session *s, const char *id, kmip_agility_encrypted *enc
         !ensure(s, answer.data.data != NULL, "Encrypt returned no data")) {
         return false;
     }
-    encrypted->unique_identifier = id;
+    encrypted->unique_identifier.text = id;
     encrypted->data = answer.data;
     encrypted->iv_counter_nonce = answer.iv_counter_nonce;
     encrypted->authenticated_encryption_tag = answer.authenticated_encryption_tag;
@@ -379,7 +378,7 @@ static bool encrypt_with(session *s, const char *id, kmip_agility_encrypted *enc
 static bool expect_decrypts(session *s, const kmip_agility_encrypted *encrypted)
 {
     kmip_decrypt_request request = KMIP_DECRYPT_REQUEST_INIT;
-    request.unique_identifier.text = encrypted->unique_identifier;
+    request.unique_identifier = encrypted->unique_identifier;
     request.cryptographic_parameters = gcm_random_iv(s);
     request.data = data_of(encrypted->data);
     request.iv_counter_nonce = encrypted->iv_counter_nonce;
@@ -499,7 +498,7 @@ static bool key_by_recipe(session *s, kmip_agility_guard *guard, const void *arg
     const kmip_agility_created *key = NULL;
     item_array read = {0};
     if (!make_by_recipe(s, guard, "dek", name, &key) ||
-        !kit_attributes(s, key->unique_identifier, TAGS, 2, &read)) {
+        !kit_attributes(s, key->unique_identifier.text, TAGS, 2, &read)) {
         return false;
     }
     const kmip_item *expected[] = {
@@ -517,7 +516,7 @@ static bool key_by_recipe(session *s, kmip_agility_guard *guard, const void *arg
     return locate_by_name(s, name, &found) &&
            ensure(s,
                   found.unique_identifiers.count == 1 &&
-                      is_id(found.unique_identifiers.items[0], key->unique_identifier),
+                      is_id(found.unique_identifiers.items[0], key->unique_identifier.text),
                   "Locate by its Name does not give the key alone");
 }
 
@@ -527,10 +526,10 @@ static bool pair_by_recipe(session *s, kmip_agility_guard *guard, const void *ar
     const char *name = new_name(s);
     const kmip_agility_created *made = NULL;
     return make_active(s, guard, "signing", name, &made) &&
-           ensure(s, made->public_key != NULL, "no public key was given") &&
-           expect_name(s, guard, name, made->unique_identifier) &&
+           ensure(s, made->public_key.text != NULL, "no public key was given") &&
+           expect_name(s, guard, name, made->unique_identifier.text) &&
            expect_name(s, guard, keep_format(s, "%s" KMIP_AGILITY_PUBLIC_SUFFIX, name),
-                       made->public_key);
+                       made->public_key.text);
 }
 
 static bool was_not_in_version(const session *s)
@@ -673,7 +672,7 @@ static bool mark(session *s, kmip_agility_guard *guard, const void *argument)
     const kmip_agility_created *key = NULL;
     item_array read = {0};
     if (!make_by_recipe(s, guard, "dek", new_name(s), &key) ||
-        !kit_attributes(s, key->unique_identifier, &TAG, 1, &read)) {
+        !kit_attributes(s, key->unique_identifier.text, &TAG, 1, &read)) {
         return false;
     }
     const char *written = NULL;
@@ -699,7 +698,7 @@ static bool mark(session *s, kmip_agility_guard *guard, const void *argument)
         return false;
     }
     for (size_t i = 0; i < found.unique_identifiers.count; i++) {
-        if (is_id(found.unique_identifiers.items[i], key->unique_identifier)) {
+        if (is_id(found.unique_identifiers.items[i], key->unique_identifier.text)) {
             return true;
         }
     }
@@ -740,7 +739,7 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
                 "the inventory is not complete")) {
         return false;
     }
-    const char *key = of_inventory(s, inventory, made->unique_identifier);
+    const char *key = of_inventory(s, inventory, made->unique_identifier.text);
     const char *old = key != NULL ? of_inventory(s, inventory, argument) : NULL;
     if (old == NULL) {
         return false;
@@ -768,7 +767,7 @@ static bool with_inventory(session *s, kmip_agility_guard *guard, const void *ar
                 "quantum safe: AES-256 %s, AES-128 %s", safe, old_safe)) {
         return false;
     }
-    return inventory_exports(s, inventory, made->unique_identifier);
+    return inventory_exports(s, inventory, made->unique_identifier.text);
 }
 
 /* The inventory as CSV, a row for each key, and as a CBOM that has `id`. */
@@ -851,9 +850,9 @@ static bool follows(session *s, kmip_agility_guard *guard, const void *argument)
     const followed *of = argument;
     const kmip_agility_created *first = NULL, *second = NULL;
     return make_by_recipe(s, guard, "dek", new_name(s), &first) &&
-           expect_length(s, first->unique_identifier, 128) && write_policy(s, of->file, 256) &&
+           expect_length(s, first->unique_identifier.text, 128) && write_policy(s, of->file, 256) &&
            refresh(s, of->store) && make_by_recipe(s, guard, "dek", new_name(s), &second) &&
-           expect_length(s, second->unique_identifier, 256);
+           expect_length(s, second->unique_identifier.text, 256);
 }
 
 static bool from_folder(session *s, const void *argument)
@@ -887,10 +886,10 @@ static bool rotated(session *s, kmip_agility_guard *guard, const void *argument)
     kmip_agility_encrypted before = KMIP_AGILITY_ENCRYPTED_INIT;
     kmip_agility_encrypted after = KMIP_AGILITY_ENCRYPTED_INIT;
     return make_active(s, guard, "dek", name, &old) &&
-           encrypt_with(s, old->unique_identifier, &before) &&
+           encrypt_with(s, old->unique_identifier.text, &before) &&
            rotate(s, guard, "Re-key by policy", "dek", name, &done) &&
            replaced(s, guard, name, done) && expect_decrypts(s, &before) &&
-           encrypt_with(s, done->unique_identifier, &after) && expect_decrypts(s, &after);
+           encrypt_with(s, done->unique_identifier.text, &after) && expect_decrypts(s, &after);
 }
 
 static bool pair_rotated(session *s, kmip_agility_guard *guard, const void *argument)
@@ -920,7 +919,7 @@ static bool not_due(session *s, kmip_agility_guard *guard, const void *argument)
         return false;
     }
     track_new(s, due);
-    return ensure(s, due->unique_identifier == NULL, "a key just made was rotated");
+    return ensure(s, due->unique_identifier.text == NULL, "a key just made was rotated");
 }
 
 /* ---- A key rotated over the asynchronous pool: in C the program sends each request
@@ -953,7 +952,7 @@ static void on_payload(void *user, kmip_status status, const void *response,
 static kmip_status give_step(const kmip_async_pool *pool, const kmip_agility_step *step,
                              pool_answer *to, kmip_error **error)
 {
-    const kmip_id id = {step->unique_identifier, kmip_agility_step_identifier_kind(step), 0};
+    const kmip_id id = step->unique_identifier;
     kmip_item *items = NULL;
     kmip_status status =
         kmip_item_decode(KMIP_ENCODING_TTLV, step->items, step->items_len, &items, error);
@@ -1138,21 +1137,21 @@ static bool migrated(session *s, kmip_agility_guard *guard, const void *argument
     kmip_agility_encrypted before = KMIP_AGILITY_ENCRYPTED_INIT;
     kmip_agility_policy *policy = NULL;
     if (!make_active(s, guard, "dek", name, &old) ||
-        !encrypt_with(s, old->unique_identifier, &before) || !read_policy(s, 256, &policy)) {
+        !encrypt_with(s, old->unique_identifier.text, &before) || !read_policy(s, 256, &policy)) {
         return false;
     }
     kmip_agility_error *said = NULL;
     const kmip_agility_step *done = NULL, *again = NULL;
     if (!agility_settle(s, "the policy", kmip_agility_guard_set_policy(guard, policy, &said), said) ||
         !migrate(s, guard, "the migration", name, &done) ||
-        !ensure(s, done->unique_identifier != NULL, "the AES-128 key was not migrated") ||
-        !replaced(s, guard, name, done) || !expect_length(s, done->unique_identifier, 256) ||
+        !ensure(s, done->unique_identifier.text != NULL, "the AES-128 key was not migrated") ||
+        !replaced(s, guard, name, done) || !expect_length(s, done->unique_identifier.text, 256) ||
         !expect_decrypts(s, &before) ||
         !migrate(s, guard, "the migration, again", name, &again)) {
         return false;
     }
     track_new(s, again);
-    return ensure(s, again->unique_identifier == NULL, "it was migrated twice");
+    return ensure(s, again->unique_identifier.text == NULL, "it was migrated twice");
 }
 
 /* `argument`: the options of the package (KMIP_AGILITY_OPTION_*). */
@@ -1163,7 +1162,7 @@ static bool encrypted_again(session *s, kmip_agility_guard *guard, const void *a
     const kmip_agility_step *done = NULL;
     kmip_agility_encrypted before = KMIP_AGILITY_ENCRYPTED_INIT;
     if (!make_active(s, guard, "dek", name, &old) ||
-        !encrypt_with(s, old->unique_identifier, &before) ||
+        !encrypt_with(s, old->unique_identifier.text, &before) ||
         !rotate(s, guard, "Re-key by policy", "dek", name, &done)) {
         return false;
     }
@@ -1178,9 +1177,9 @@ static bool encrypted_again(session *s, kmip_agility_guard *guard, const void *a
                                *(const uint32_t *)argument, moved, &said, &s->error);
     return agility_settle(s, "encrypting again", status, said) &&
            ensure(s, moved->encrypted != NULL, "the data was taken for encrypted already") &&
-           ensure(s, strcmp(moved->encrypted->unique_identifier, done->unique_identifier) == 0,
-                  "it is under %s, not %s", moved->encrypted->unique_identifier,
-                  done->unique_identifier) &&
+           ensure(s, strcmp(moved->encrypted->unique_identifier.text, done->unique_identifier.text) == 0,
+                  "it is under %s, not %s", moved->encrypted->unique_identifier.text,
+                  done->unique_identifier.text) &&
            expect_decrypts(s, moved->encrypted);
 }
 
@@ -1372,7 +1371,7 @@ static bool certificate_issued_again(session *s, const void *argument)
         forgive(s);
     }
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = old;
+    renewal.certificate.text = old;
     kmip_agility_step *renewed = new_step(s);
     if (!renew(s, "the renewal", &renewal, renewed)) {
         if (!was_refused(s)) {
@@ -1398,7 +1397,7 @@ static bool certificate_issued_again(session *s, const void *argument)
                 "the new certificate was made, with problems: %s", renewed->json)) {
         return false;
     }
-    const char *new_one = renewed->unique_identifier;
+    const char *new_one = renewed->unique_identifier.text;
     const char *by =
         json_text(s, json_member(json_member(renewed->json, "replaced"), "replaced_by"));
     return ensure(s, strcmp(new_one, old) != 0 && strcmp(by, new_one) == 0,
@@ -1554,7 +1553,7 @@ static bool as_the_recipe_says(session *s, kmip_agility_guard *guard, const void
         if (tag != KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM && tag != KMIP_TAG_CRYPTOGRAPHIC_LENGTH) {
             continue;
         }
-        if (!kit_attribute(s, made->unique_identifier, tag, &has) ||
+        if (!kit_attribute(s, made->unique_identifier.text, tag, &has) ||
             !ensure(s, item_equal(has, wanted), "the key has %s, and the recipe says %s",
                     item_line(s, has), item_line(s, wanted))) {
             return false;
@@ -1573,10 +1572,10 @@ static bool rotated_as_theirs(session *s, kmip_agility_guard *guard, const void 
         return false;
     }
     /* The recipe may activate it. */
-    if (!kit_activate(s, made->unique_identifier)) {
+    if (!kit_activate(s, made->unique_identifier.text)) {
         forgive(s);
     }
-    if (made->public_key != NULL && !kit_activate(s, made->public_key)) {
+    if (made->public_key.text != NULL && !kit_activate(s, made->public_key.text)) {
         forgive(s);
     }
     return rotate(s, guard, "Re-key by policy", of->recipe, name, &done) &&

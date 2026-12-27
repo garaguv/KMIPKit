@@ -42,8 +42,8 @@ static kmip_status use(kmip_client *client, const kmip_agility_guard *guard,
     if (status != KMIP_STATUS_OK) {
         return status;
     }
-    printf("made %s as the recipe says\n", key.unique_identifier);
-    common_retire(client, key.unique_identifier);
+    printf("made %s as the recipe says\n", key.unique_identifier.text);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
 
     /* [push] */

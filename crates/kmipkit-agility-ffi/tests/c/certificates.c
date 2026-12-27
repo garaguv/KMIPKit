@@ -133,7 +133,7 @@ static void renewed(kmip_client *client)
     kmip_error *error = NULL;
     char *web = found(client, "web");
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = web;
+    renewal.certificate.text = web;
     kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
 
     /* Stopped before anything was made: the error of the program. */
@@ -148,7 +148,7 @@ static void renewed(kmip_client *client)
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
           == KMIP_STATUS_OK);
     refuse_from = -1;
-    CHECK(step.unique_identifier != NULL && (step.problems & KMIP_AGILITY_PROBLEM_UNREAD) != 0);
+    CHECK(step.unique_identifier.text != NULL && (step.problems & KMIP_AGILITY_PROBLEM_UNREAD) != 0);
     kmip_agility_step_free(&step);
 
     /* The same key, with an offset that has passed. */
@@ -156,9 +156,9 @@ static void renewed(kmip_client *client)
     renewal.offset = &now;
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
           == KMIP_STATUS_OK);
-    CHECK(step.problems == 0 && step.public_key != NULL);
+    CHECK(step.problems == 0 && step.public_key.text != NULL);
     char *new_web = found(client, "web");
-    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, new_web) == 0);
+    CHECK(step.unique_identifier.text != NULL && strcmp(step.unique_identifier.text, new_web) == 0);
     CHECK(strstr(step.json, "\"problems\":[]") != NULL);
     kmip_agility_step_free(&step);
 
@@ -177,15 +177,15 @@ static void renewed(kmip_client *client)
     kmip_buffer encoded = KMIP_BUFFER_INIT;
     CHECK(kmip_item_encode(structure, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
     renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = new_web;
-    renewal.public_key = keys.public_key_unique_identifier.text;
+    renewal.certificate.text = new_web;
+    renewal.public_key = keys.public_key_unique_identifier;
     renewal.attributes = (kmip_bytes){encoded.data, encoded.len};
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
           == KMIP_STATUS_OK);
     CHECK((step.problems & KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED) != 0);
     CHECK(strstr(step.json, "\"kind\":\"not as replaced\"") != NULL);
     char *waiting = found(client, "web" KMIP_AGILITY_RENEWING_SUFFIX);
-    CHECK(strcmp(step.unique_identifier, waiting) == 0);
+    CHECK(strcmp(step.unique_identifier.text, waiting) == 0);
     free(waiting);
     kmip_agility_step_free(&step);
     kmip_buffer_free(&encoded);
@@ -200,7 +200,7 @@ static void renewed(kmip_client *client)
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
     static const uint8_t junk[] = {1, 2, 3};
-    renewal.certificate = new_web;
+    renewal.certificate.text = new_web;
     renewal.attributes = (kmip_bytes){junk, sizeof junk};
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
@@ -223,7 +223,7 @@ static void renewed(kmip_client *client)
     kmip_response_free(&revoked);
     kmip_item_free(reason);
     renewal = (kmip_agility_renewal)KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = web;
+    renewal.certificate.text = web;
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
           == KMIP_STATUS_REFUSED);
     CHECK(error == NULL

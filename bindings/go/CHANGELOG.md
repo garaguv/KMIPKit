@@ -292,6 +292,13 @@ its shared library: the notes of each release say which release of
   the pool is asked, and not once. It has to be ready to answer at any time.
 - Breaking: `ErrorValues.Waited` is negative when the failure is not of a pool, and 0
   when the wait was less than a millisecond. Both were 0. Compare it with `>= 0`.
+- Breaking: `NewEnvelope`, `Envelope.Accept`, `Rewrap` and `RewrapFile`, `ReadJWSKey`,
+  `JWSKey.Sign`, `ReadSigningKey` and `BYOKWrap` take an `ID`, and `Envelope.Key` and
+  `SigningKey.PrivateKeyID` give one: a server of KMIP 3.0 may name its objects by a
+  *Reference* and take nothing else back. Give the one of the response; for a text, write
+  `kmipkit.TextID(id)`.
+- `Retire` takes a *Reference* too. With a place in a batch it fails with
+  `StatusInvalidRequest`, and no longer with `StatusInvalidArgument`.
 
 ## [1.3.0] - 2026-12-24
 

@@ -224,7 +224,7 @@ internal static unsafe partial class Steps
 
     /// <summary>What a task gave, copied: the step is freed.</summary>
     private static Done Read(in KmipAgilityStep step) => new(
-        AgilityNative.Named(step),
+        NativeRead.Id(step.UniqueIdentifier),
         NativeRead.Text(step.Json),
         step.Encrypted == 0 ? null : Encrypted.Read(AgilityNative.Lent<KmipAgilityEncrypted>(step.Encrypted)),
         step.Signatures0 == 0 || step.Signatures1 == 0 ? null
@@ -241,7 +241,7 @@ internal static unsafe partial class Steps
     /// </summary>
     internal static Request Request(in KmipAgilityStep step)
     {
-        Id? key = AgilityNative.Named(step);
+        Id? key = NativeRead.Id(step.UniqueIdentifier);
         uint? offset = step.HasOffset != 0 ? step.Offset : null;
         IReadOnlyList<Item> items = Guard.Decoded(step.Items, step.ItemsLen).Children;
         var fields = new Dictionary<uint, Item>();

@@ -7,8 +7,10 @@ use std::ffi::c_char;
 use kmipkit::byok::{self, Cloud};
 
 use crate::client::kmip_client;
+use crate::convert::get::given_id;
+use crate::convert::kmip_id;
 use crate::envelope::lent;
-use crate::memory::{kmip_buffer, required_text, text};
+use crate::memory::{kmip_buffer, text};
 use crate::status::{Failure, guard, kmip_error, kmip_status};
 
 /// AWS KMS: the encrypted key material of `aws kms import-key-material`.
@@ -40,13 +42,14 @@ pub const KMIP_CLOUD_GOOGLE: u32 = 3;
 /// `KMIP_STATUS_INVALID_RESPONSE`, and is not given.
 ///
 /// # Safety
-/// `client` is of this library; `key` C text, and `kek_id` C text or null;
+/// `client` is of this library; `key` an identifier, and `kek_id` C text or
+/// null;
 /// `wrapping_key` null (with a length of 0) or as long as its length says;
 /// `wrapped` a buffer of the caller (`KMIP_BUFFER_INIT`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_byok_wrap(
     client: *mut kmip_client,
-    key: *const c_char,
+    key: *const kmip_id,
     cloud: u32,
     wrapping_key: *const u8,
     wrapping_key_len: usize,
@@ -58,7 +61,7 @@ pub unsafe extern "C" fn kmip_byok_wrap(
         // SAFETY: the caller's promises, here and below.
         unsafe { kmip_buffer::check(wrapped) }?;
         let client = unsafe { kmip_client::of(client) }?;
-        let key = unsafe { required_text(key) }.map_err(|failure| failure.at("key"))?;
+        let key = given_id(key, "key")?;
         let wrapping_key = unsafe { lent(wrapping_key, wrapping_key_len, "wrapping_key") }?;
         let kek_id = unsafe { text(kek_id) }.map_err(|failure| failure.at("kek_id"))?;
         let cloud = match (cloud, &kek_id) {
@@ -73,7 +76,7 @@ pub unsafe extern "C" fn kmip_byok_wrap(
             }
             _ => return Err(Failure::argument("cloud is not one of KMIP_CLOUD_*")),
         };
-        let made = byok::wrap(client, &key, cloud, wrapping_key)?;
+        let made = byok::wrap(client, key, cloud, wrapping_key)?;
         // SAFETY: the caller's buffer, checked above.
         unsafe { kmip_buffer::give(wrapped, made) }
     })

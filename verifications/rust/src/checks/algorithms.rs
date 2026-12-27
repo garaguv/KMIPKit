@@ -1716,10 +1716,10 @@ fn signatures(s: &mut Session) {
             |s| {
                 let (private, public) =
                     kit::key_pair(s, algorithm, Some(bits), curve.map(Into::into), SIGN, VERIFY)?;
-                let read = JwsKey::read(s.client()?, &public.to_string(), Some(name));
+                let read = JwsKey::read(s.client()?, &public, Some(name));
                 let key = s.keep(read).map_err(|e| Session::fail("Read the public key", e))?;
                 // The library verifies the signature before it gives it.
-                let signed = key.sign(s.client()?, &private.to_string(), JWS_SIGNING_INPUT);
+                let signed = key.sign(s.client()?, &private, JWS_SIGNING_INPUT);
                 s.keep(signed).map_err(|e| Session::fail("Sign", e))?;
                 Ok(())
             },
@@ -2695,7 +2695,7 @@ fn wrapping(s: &mut Session) {
             let (private, _public) = register_rsa(s)?;
             let cloud = local::ok(local::rsa().public_key_to_der())?;
             // The library asks for the two wrappings and reads nothing: OpenSSL opens them.
-            let result = byok::wrap(s.client()?, &private.to_string(), byok::Cloud::Aws, &cloud);
+            let result = byok::wrap(s.client()?, &private, byok::Cloud::Aws, &cloud);
             let wrapped = s.keep(result).map_err(|e| Session::fail("Wrap for a cloud", e))?;
             ensure(wrapped.len() > 256, || {
                 format!("the wrapped key has only {} bytes", wrapped.len())

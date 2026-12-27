@@ -2014,7 +2014,8 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
 }
 
 /// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`FakeServer::refers`] says.
+/// refuses what is not one: what [`FakeServer::refers`] says. The identifiers
+/// among the *Attributes* are as KMIP writes them.
 fn referred(field: Ttlv) -> Ttlv {
     match &field.value {
         Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
@@ -2025,7 +2026,11 @@ fn referred(field: Ttlv) -> Ttlv {
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
     match &field.value {
         Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),
-        Value::Identifier(_) if field.tag == Tag::UniqueIdentifier => Err((
+        Value::Structure(fields) if field.tag != Tag::Attributes => {
+            let fields: Result<Vec<_>, _> = fields.iter().cloned().map(dereferred).collect();
+            Ok(Ttlv::new(field.tag, Value::Structure(fields?)))
+        }
+        Value::Identifier(_) => Err((
             ResultReason::ItemNotFound,
             "it was given as a reference".into(),
         )),

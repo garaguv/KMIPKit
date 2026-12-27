@@ -4974,11 +4974,14 @@ kmip_status kmip_async_request_preview(
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and
  * `completion` is never called, if `pool`, `unique_identifier`, `reason`
- * or `completion` is null, or `reason` is not a *Revocation Reason*.
+ * or `completion` is null, `unique_identifier` has no text, or `reason` is
+ * not a *Revocation Reason*. A place in a batch (`KMIP_ID_PLACEHOLDER`,
+ * `KMIP_ID_INDEX`) names no object here, and ends with
+ * `KMIP_STATUS_INVALID_REQUEST`, as in `kmip_retire`.
  */
 kmip_status kmip_async_retire(
     const kmip_async_pool *pool_pointer,
-    const char *unique_identifier,
+    const kmip_id *unique_identifier,
     const kmip_item *reason,
     uint32_t state,
     kmip_completion completion,
@@ -5655,18 +5658,24 @@ kmip_status kmip_register_request_set_object(
  * kmip_item *reason =
  *     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
  * kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
- * kmip_retire(client, key, reason, 0, &destroyed, &error);
+ * kmip_retire(client, &created.unique_identifier, reason, 0, &destroyed, &error);
  * kmip_response_free(&destroyed);
  * kmip_item_free(reason);
  * ```
  *
+ * The object is named to the server as `unique_identifier` says, by its text
+ * or, in KMIP 3.0, by a *Reference* or a *Name*. A place in a batch
+ * (`KMIP_ID_PLACEHOLDER`, `KMIP_ID_INDEX`) names nothing in a message of its
+ * own: it fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent.
+ *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if
- * `client`, `unique_identifier` or `reason` is null or `reason` is not a
- * *Revocation Reason*, or `response` does not come from its `_INIT` macro.
+ * `client`, `unique_identifier` or `reason` is null, `unique_identifier` has
+ * no text, `reason` is not a *Revocation Reason*, or `response` does not come
+ * from its `_INIT` macro.
  */
 kmip_status kmip_retire(
     kmip_client *client,
-    const char *unique_identifier,
+    const kmip_id *unique_identifier,
     const kmip_item *reason,
     uint32_t state,
     kmip_destroy_response *response,
@@ -5823,9 +5832,11 @@ typedef int32_t (*kmip_write_function)(void *, const uint8_t *, size_t);
 
 /**
  * An envelope that seals with the KMS key `key` (its *Unique Identifier*)
- * and opens only what that key sealed. `envelope` receives it.
+ * and opens only what that key sealed. `envelope` receives it. The sealed data
+ * keeps the text of the identifier, so a *Name* or a place in a batch does not
+ * seal: `kmip_envelope_seal` says so.
  */
-kmip_status kmip_envelope_new(const char *key, kmip_envelope **envelope, kmip_error **error);
+kmip_status kmip_envelope_new(const kmip_id *key, kmip_envelope **envelope, kmip_error **error);
 
 /**
  * Frees an envelope, erasing the data keys it kept. Null is accepted.
@@ -5837,14 +5848,17 @@ void kmip_envelope_free(kmip_envelope *envelope);
  * `kmip_envelope_new` was given it: lent, valid until the envelope is freed.
  * Null for null.
  */
-const char *kmip_envelope_key(const kmip_envelope *envelope);
+const kmip_id *kmip_envelope_key(const kmip_envelope *envelope);
 
 /**
  * Also opens (and rewraps) data sealed with the KMS key `key`: an older
  * key, after a rotation. The identifier written in sealed data is not
  * trusted: an envelope opens only with the keys it was told.
  */
-kmip_status kmip_envelope_accept(kmip_envelope *envelope, const char *key, kmip_error **error);
+kmip_status kmip_envelope_accept(
+    kmip_envelope *envelope,
+    const kmip_id *key,
+    kmip_error **error);
 
 /**
  * Opens data sealed with any KMS key the client may use. Off by default:
@@ -5962,7 +5976,7 @@ kmip_status kmip_envelope_rewrap(
     kmip_client *client,
     const uint8_t *sealed,
     size_t sealed_len,
-    const char *new_key,
+    const kmip_id *new_key,
     kmip_buffer *rewrapped,
     kmip_error **error);
 
@@ -6040,7 +6054,7 @@ kmip_status kmip_envelope_rewrap_file(
     kmip_client *client,
     const char *source,
     const char *target,
-    const char *new_key,
+    const kmip_id *new_key,
     kmip_error **error);
 
 /**
@@ -6220,7 +6234,7 @@ void kmip_blind_index_free(kmip_blind_index *index);
  */
 kmip_status kmip_jws_key_read(
     kmip_client *client,
-    const char *public_key,
+    const kmip_id *public_key,
     const char *algorithm,
     kmip_jws_key **key,
     kmip_error **error);
@@ -6259,7 +6273,7 @@ const char *kmip_jws_key_jwk(const kmip_jws_key *key);
 kmip_status kmip_jws_key_sign(
     const kmip_jws_key *key,
     kmip_client *client,
-    const char *private_key,
+    const kmip_id *private_key,
     const uint8_t *signing_input,
     size_t signing_input_len,
     kmip_buffer *signature,
@@ -6294,8 +6308,8 @@ void kmip_jws_key_free(kmip_jws_key *key);
  */
 kmip_status kmip_signing_key_read(
     kmip_client *client,
-    const char *private_key,
-    const char *public_key,
+    const kmip_id *private_key,
+    const kmip_id *public_key,
     kmip_signing_key **key,
     kmip_error **error);
 
@@ -6303,7 +6317,7 @@ kmip_status kmip_signing_key_read(
  * The *Unique Identifier* of the private key, as `kmip_signing_key_read` was
  * given it. Of the key: valid until it is freed.
  */
-const char *kmip_signing_key_private_key(const kmip_signing_key *key);
+const kmip_id *kmip_signing_key_private_key(const kmip_signing_key *key);
 
 /**
  * The public key as a DER SubjectPublicKeyInfo, and in `length` how many
@@ -6414,7 +6428,7 @@ void kmip_signing_key_free(kmip_signing_key *key);
  */
 kmip_status kmip_byok_wrap(
     kmip_client *client,
-    const char *key,
+    const kmip_id *key,
     uint32_t cloud,
     const uint8_t *wrapping_key,
     size_t wrapping_key_len,

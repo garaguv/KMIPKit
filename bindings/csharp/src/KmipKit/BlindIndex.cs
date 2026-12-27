@@ -59,7 +59,7 @@ public sealed unsafe class BlindIndex : IDisposable
     /// <summary>
     /// A new random key for the fingerprints, sealed by <paramref name="envelope"/> with one <em>Encrypt</em>. The
     /// program keeps it, and every program that uses the column needs the same: if it is lost, every fingerprint must
-    /// be computed again. <see cref="Envelope.Rewrap(Client, ReadOnlySpan{byte}, string)"/> moves it to another KMS key, and the fingerprints do not change.
+    /// be computed again. <see cref="Envelope.Rewrap(Client, ReadOnlySpan{byte}, Id)"/> moves it to another KMS key, and the fingerprints do not change.
     /// </summary>
     public static byte[] NewKey(Envelope envelope, Client client)
     {

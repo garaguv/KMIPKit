@@ -122,7 +122,7 @@ func columnsMoved(s *session) bool {
 	}
 	// While they are moved, the program reads both and writes the new.
 	during, ok := s.envelopeOf(newKey)
-	if !ok || !s.settle("Envelope", during.Accept(oldKey)) {
+	if !ok || !s.settle("Envelope", during.Accept(kmipkit.TextID(oldKey))) {
 		return false
 	}
 	column.Envelope = during
@@ -215,7 +215,7 @@ func blindIndexMoved(s *session) bool {
 	if !ok {
 		return false
 	}
-	moved, err := old.Rewrap(s.client, sealed, newKey)
+	moved, err := old.Rewrap(s.client, sealed, kmipkit.TextID(newKey))
 	if !s.settle("Rewrap", err) {
 		return false
 	}

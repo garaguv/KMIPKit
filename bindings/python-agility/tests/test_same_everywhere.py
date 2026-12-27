@@ -83,6 +83,8 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
     text = (
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
+        "  signing:\n    object_type: Key Pair\n"
+        "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"
     )
     references = options(server, port=server.another("references"), version=Version.V3_0)
     with (
@@ -100,6 +102,14 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
         rotated = guard.rotate(client, "dek", "orders")
         assert rotated.replaced.unique_identifier == key
         assert rotated.created.unique_identifier == guard.key(client, "orders")
+        # The public key of a pair is found by a link, and named as the pair is.
+        pair = guard.create_key(client, "signing", "contracts")
+        for each in (pair.unique_identifier, pair.public_key):
+            assert each is not None
+            client.activate(each)
+        rotated = guard.rotate(client, "signing", "contracts")
+        assert (rotated.replaced.public_key, rotated.problems) == (pair.public_key, [])
+        assert isinstance(rotated.created.public_key, Id)
         assert all(isinstance(one.unique_identifier, Id) for one in guard.inventory(client).keys)
         web = next(
             one for one in certificates(client, timedelta(0)).certificates if one.names == ["web"]
@@ -132,10 +142,7 @@ def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> No
     signature = KeySignature("a", b"one", reference=reference)
     encrypted = Encrypted("a", b"data", reference=reference)
     with keeping() as keep:
-        lent = signature_to_c(signature, keep)
-        assert signature_of(lent) == signature
-        lent.contents.size = type(lent.contents).public_key_kind.offset  # an older library's
-        assert signature_of(lent) == KeySignature("a", b"one")
+        assert signature_of(signature_to_c(signature, keep)) == signature
         assert encrypted_of(encrypted_to_c(encrypted, keep)) == encrypted
 
 

@@ -48,6 +48,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   does in the other languages: the panic went through the call before. In a task of
   crypto-agility it lost what the task had done, such as the identifier of a new key
   ([docs/request-hook.md](../../docs/request-hook.md)).
+- Breaking: `Envelope::key` and `SigningKey::private_key` give an `&Identifier`, not a
+  text: a server of KMIP 3.0 may name its objects by a *Reference* and take nothing else
+  back. Write `envelope.key().to_string()` where a text is needed.
+- `Envelope::new`, `accept`, `rewrap` and `rewrap_file`, `JwsKey::read` and `sign`,
+  `SigningKey::read` and `byok::wrap` take any `Into<Identifier>`: a text as before, or the
+  identifier the server gave, a *Reference* too.
+- `Client::retire` takes the *Reference* that a server answers a *Name* with, and refuses
+  the *ID Placeholder* and a place in a batch before it sends anything.
 
 ### Added
 

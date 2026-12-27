@@ -601,7 +601,8 @@ class ShortcutsTest {
             client.activate(active).send();
             client.retire(active, reason).send();
             assertThrows(KmipException.class, () -> client.retire(active, reason).state(State.DEACTIVATED).send());
-            assertThrows(IllegalArgumentException.class, () -> client.retire(Id.placeholder(1), reason));
+            assertEquals(ErrorKind.INVALID_REQUEST, assertThrows(KmipException.class,
+                () -> client.retire(Id.placeholder(1), reason).send()).kind());
             assertThrows(NullPointerException.class, () -> client.retire("k", null));
             assertEquals("RetireCall[id=k, state=3]", client.retire("k", reason).state(State.DEACTIVATED).toString());
         }
@@ -642,7 +643,9 @@ class ShortcutsTest {
             CompletionException gone = assertThrows(CompletionException.class,
                 () -> pool.retire(active, reason).state(State.DEACTIVATED).send().join());
             assertTrue(KmipException.from(gone).isPresent(), gone::toString);
-            assertThrows(IllegalArgumentException.class, () -> pool.retire(Id.placeholder(1), reason));
+            CompletionException place = assertThrows(CompletionException.class,
+                () -> pool.retire(Id.placeholder(1), reason).send().join());
+            assertEquals(ErrorKind.INVALID_REQUEST, KmipException.from(place).orElseThrow().kind());
 
             CreateCall<CompletableFuture<CreateResponse>> call = pool.createAesKey(256).name("checked");
             call.validate();

@@ -573,8 +573,8 @@ static void common_envelope_limits(void)
 {
     rows("envelope_limits", limit);
     kmip_envelope *envelope = NULL;
-    OK(kmip_envelope_new("a-key", &envelope, &error));
-    CHECK(strcmp(kmip_envelope_key(envelope), "a-key") == 0);
+    OK(kmip_envelope_new(&(kmip_id){.text = "a-key"}, &envelope, &error));
+    CHECK(strcmp(kmip_envelope_key(envelope)->text, "a-key") == 0);
     kmip_envelope_free(envelope);
 }
 
@@ -685,11 +685,11 @@ static void common_jwt_vectors(void)
         char *public_key = registered(client, KMIP_OBJECT_TYPE_PUBLIC_KEY, algorithm, words[4]);
         char *private_key = registered(client, KMIP_OBJECT_TYPE_PRIVATE_KEY, algorithm, words[3]);
         kmip_jws_key *key = NULL;
-        OK(kmip_jws_key_read(client, public_key, NULL, &key, &error));
+        OK(kmip_jws_key_read(client, &(kmip_id){.text = public_key}, NULL, &key, &error));
         CHECK(key != NULL && strcmp(kmip_jws_key_algorithm(key), words[1]) == 0 &&
               strcmp(kmip_jws_key_kid(key), words[2]) == 0);
         kmip_buffer signature = KMIP_BUFFER_INIT;
-        OK(kmip_jws_key_sign(key, client, private_key, (const uint8_t *)words[5], strlen(words[5]),
+        OK(kmip_jws_key_sign(key, client, &(kmip_id){.text = private_key}, (const uint8_t *)words[5], strlen(words[5]),
                              &signature, &error));
         /* ECDSA signs with a random number. */
         CHECK(is_base64url(words[6], signature.data, signature.len) == !ecdsa);

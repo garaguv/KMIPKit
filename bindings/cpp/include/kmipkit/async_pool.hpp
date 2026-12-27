@@ -10,6 +10,7 @@
 #include <stop_token>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "kmipkit/batch.hpp"
 #include "kmipkit/client.hpp"
@@ -114,11 +115,19 @@ public:
 
     /// Retires an object asynchronously (revokes if active, then destroys). The
     /// `revocation_reason` is one of `Structures::revocation_reason`.
+    /// The `Id` is any, as in `Client::retire`.
+    [[nodiscard]] std::future<DestroyResponse> retire(
+        const Id& unique_identifier,
+        const Item& revocation_reason,
+        std::optional<spec::State> known_state = std::nullopt,
+        std::stop_token stop = {}) const;
     [[nodiscard]] std::future<DestroyResponse> retire(
         std::string_view unique_identifier,
         const Item& revocation_reason,
         std::optional<spec::State> known_state = std::nullopt,
-        std::stop_token stop = {}) const;
+        std::stop_token stop = {}) const {
+        return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state, std::move(stop));
+    }
 
     /// Starts a new `Batch` to be sent asynchronously through this pool (`batch.send_async()`).
     [[nodiscard]] Batch batch() const;

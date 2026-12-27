@@ -267,6 +267,11 @@ of the package (docs/releases.md).
 - Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
   server that has already connected, or raises `TimeoutFailure` at once. It was the
   default. For the default, 5 minutes, leave it out or give `None`.
+- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
+  `str | Id`, as they were given: an `Id` only if it was given one. Write
+  `str(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
+  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ## [1.3.0] - 2026-12-24
 

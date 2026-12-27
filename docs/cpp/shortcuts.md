@@ -105,6 +105,6 @@ client.retire(
         kmipkit::spec::RevocationReasonCode::CessationOfOperation));
 ```
 
-`retire` takes the identifier as a text only, not as an `Id`: of a response, pass
-`created.unique_identifier.text`. A key that was exposed needs its own reason
+`retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which
+may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason
 (`KeyCompromise`), or nobody will know.

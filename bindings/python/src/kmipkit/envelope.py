@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from typing import Any, ClassVar, Protocol
 
 from . import _ffi, _library
+from ._convert import id_pointer
+from ._core import Id
 from ._life import Life, Uncopied, received, taken
 from ._values import buffer
 from ._values import text as c_text
@@ -230,14 +232,14 @@ class Envelope(Uncopied):
     #: is told: 1 TiB.
     MAX_REUSE_BYTES: ClassVar[int] = _ffi.KMIP_ENVELOPE_MAX_REUSE_BYTES
 
-    def __init__(self, key: str) -> None:
+    def __init__(self, key: str | Id) -> None:
         """An envelope that seals with the KMS key `key` (its *Unique
         Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*)
         and opens only what it sealed."""
         lib = _lib()
         error = c_void_p()
         with received(lib.kmip_envelope_free) as out:
-            check(lib.kmip_envelope_new(c_text(key, "key"), byref(out), byref(error)), error)
+            check(lib.kmip_envelope_new(id_pointer(key, "key"), byref(out), byref(error)), error)
             self._life = Life(taken(out), lib.kmip_envelope_free, "envelope")
         self._finalizer = weakref.finalize(self, self._life.finalize)
         self._key = key
@@ -246,7 +248,7 @@ class Envelope(Uncopied):
         self._calls = 0
 
     @property
-    def key(self) -> str:
+    def key(self) -> str | Id:
         """The *Unique Identifier* of the KMS key it seals with. From 1.4.0 on."""
         return self._key
 
@@ -265,11 +267,11 @@ class Envelope(Uncopied):
         check(status, error)
         return self
 
-    def accept(self, key: str) -> Envelope:
+    def accept(self, key: str | Id) -> Envelope:
         """Also opens (and rewraps) data sealed with the KMS key `key`: an
         older one, after a rotation."""
-        encoded = c_text(key, "key")
-        return self._set(lambda h, e: _lib().kmip_envelope_accept(h, encoded, byref(e)))
+        named = id_pointer(key, "key")
+        return self._set(lambda h, e: _lib().kmip_envelope_accept(h, named, byref(e)))
 
     def accept_any_key(self) -> Envelope:
         """Opens data sealed with any KMS key the client may use. Off by
@@ -412,12 +414,14 @@ class Envelope(Uncopied):
                 memset(out.data, 0, out.len)
             _library.lib().kmip_buffer_free(byref(out))
 
-    def rewrap(self, client: Client, sealed: bytes | bytearray | memoryview, new_key: str) -> bytes:
+    def rewrap(
+        self, client: Client, sealed: bytes | bytearray | memoryview, new_key: str | Id
+    ) -> bytes:
         """The same sealed data for the KMS key `new_key`: only its key part
         changes, the data is copied, and the context is not needed. Its key
         must be one this envelope accepts."""
         s, sl = buffer(sealed, "sealed")
-        key = c_text(new_key, "new_key")
+        key = id_pointer(new_key, "new_key")
         out = _new_buffer()
         try:
             self._call(
@@ -532,14 +536,14 @@ class Envelope(Uncopied):
         client: Client,
         source: str | os.PathLike[str],
         target: str | os.PathLike[str],
-        new_key: str,
+        new_key: str | Id,
     ) -> None:
         """`rewrap` of the file `source` into the file `target`, which may be
         `source`: whole or not at all. An exception after the rename says that
         `target` was replaced."""
         s = c_text(os.fspath(source), "source")
         t = c_text(os.fspath(target), "target")
-        key = c_text(new_key, "new_key")
+        key = id_pointer(new_key, "new_key")
         self._call(
             client, lambda h, cl_, e: _lib().kmip_envelope_rewrap_file(h, cl_, s, t, key, byref(e))
         )

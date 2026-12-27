@@ -59,9 +59,19 @@ public final class Envelope implements AutoCloseable {
     public static final long MAX_REUSE_BYTES = Abi.ENVELOPE_MAX_REUSE_BYTES;
 
     private final Handle handle;
-    private final String key;
+    private final Id key;
     /** Calls share the envelope; settings and closing have it alone. */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+
+    /**
+     * {@link #Envelope(Id)} with the text of the identifier.
+     *
+     * @param key the <em>Unique Identifier</em> of the KMS key
+     * @throws KmipException if the identifier cannot be used
+     */
+    public Envelope(String key) {
+        this(Id.of(key));
+    }
 
     /**
      * An envelope that seals with the KMS key {@code key} and opens only what
@@ -71,12 +81,12 @@ public final class Envelope implements AutoCloseable {
      *     <em>Active</em>, that may <em>Encrypt</em> and <em>Decrypt</em>
      * @throws KmipException if the identifier cannot be used
      */
-    public Envelope(String key) {
+    public Envelope(Id key) {
         Objects.requireNonNull(key, "key");
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_envelope_new(marshal.cText(key, "key"), out, error), error);
+            KmipException.check(Native.kmip_envelope_new(marshal.cId(key, "key"), out, error), error);
             this.handle = new Handle(this, out.get(ADDRESS, 0), Native::kmip_envelope_free, null);
             this.key = key;
         }
@@ -87,8 +97,18 @@ public final class Envelope implements AutoCloseable {
      *
      * @return its <em>Unique Identifier</em>
      */
-    public String key() {
+    public Id key() {
         return key;
+    }
+
+    /**
+     * {@link #accept(Id)} with the text of the identifier.
+     *
+     * @param key its <em>Unique Identifier</em>
+     * @return this envelope
+     */
+    public Envelope accept(String key) {
+        return accept(Id.of(key));
     }
 
     /**
@@ -98,10 +118,10 @@ public final class Envelope implements AutoCloseable {
      * @param key its <em>Unique Identifier</em>
      * @return this envelope
      */
-    public Envelope accept(String key) {
+    public Envelope accept(Id key) {
         Objects.requireNonNull(key, "key");
         return setting((pointer, marshal, error) ->
-            Native.kmip_envelope_accept(pointer, marshal.cText(key, "key"), error));
+            Native.kmip_envelope_accept(pointer, marshal.cId(key, "key"), error));
     }
 
     /**
@@ -317,6 +337,19 @@ public final class Envelope implements AutoCloseable {
     }
 
     /**
+     * {@link #rewrap(Client, byte[], Id)} with the text of the identifier.
+     *
+     * @param client the client
+     * @param sealed the sealed data
+     * @param newKey the <em>Unique Identifier</em> of the new KMS key
+     * @return the sealed data for the new key
+     * @throws KmipException if it cannot be rewrapped
+     */
+    public byte[] rewrap(Client client, byte[] sealed, String newKey) {
+        return rewrap(client, sealed, Id.of(newKey));
+    }
+
+    /**
      * The same sealed data for the KMS key {@code newKey}: only its key part
      * changes, the data is copied, and the context is not needed. Its key must
      * be one this envelope accepts.
@@ -327,14 +360,14 @@ public final class Envelope implements AutoCloseable {
      * @return the sealed data for the new key
      * @throws KmipException if it cannot be rewrapped
      */
-    public byte[] rewrap(Client client, byte[] sealed, String newKey) {
+    public byte[] rewrap(Client client, byte[] sealed, Id newKey) {
         Objects.requireNonNull(sealed, "sealed");
         Objects.requireNonNull(newKey, "newKey");
         return call(client, (envelope, pointer, marshal, error) -> {
             MemorySegment buffer = marshal.sized(Structs.KMIP_BUFFER);
             try {
                 KmipException.check(Native.kmip_envelope_rewrap(envelope, pointer, marshal.cBytes(sealed),
-                    sealed.length, marshal.cText(newKey, "newKey"), buffer, error), error);
+                    sealed.length, marshal.cId(newKey, "newKey"), buffer, error), error);
                 return Read.buffer(buffer);
             } finally {
                 Native.kmip_buffer_free(buffer);
@@ -459,7 +492,20 @@ public final class Envelope implements AutoCloseable {
     }
 
     /**
-     * {@link #rewrap} of the file {@code source} into the file {@code target},
+     * {@link #rewrapFile(Client, Path, Path, Id)} with the text of the identifier.
+     *
+     * @param client the client
+     * @param source the sealed data
+     * @param target where the rewrapped data goes
+     * @param newKey the <em>Unique Identifier</em> of the new KMS key
+     * @throws KmipException if it cannot be rewrapped
+     */
+    public void rewrapFile(Client client, Path source, Path target, String newKey) {
+        rewrapFile(client, source, target, Id.of(newKey));
+    }
+
+    /**
+     * {@link #rewrap(Client, byte[], Id)} of the file {@code source} into the file {@code target},
      * which may be {@code source}: whole or not at all. An error after the
      * rename says that {@code target} was replaced.
      *
@@ -469,13 +515,13 @@ public final class Envelope implements AutoCloseable {
      * @param newKey the <em>Unique Identifier</em> of the new KMS key
      * @throws KmipException if it cannot be rewrapped
      */
-    public void rewrapFile(Client client, Path source, Path target, String newKey) {
+    public void rewrapFile(Client client, Path source, Path target, Id newKey) {
         Objects.requireNonNull(newKey, "newKey");
         String from = source.toString();
         String to = target.toString();
         call(client, (envelope, pointer, marshal, error) -> {
             KmipException.check(Native.kmip_envelope_rewrap_file(envelope, pointer, marshal.cText(from, "source"),
-                marshal.cText(to, "target"), marshal.cText(newKey, "newKey"), error), error);
+                marshal.cText(to, "target"), marshal.cId(newKey, "newKey"), error), error);
             return null;
         });
     }

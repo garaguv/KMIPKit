@@ -176,6 +176,14 @@ internal sealed unsafe class MarshalArena : IDisposable
         };
     }
 
+    /// <summary>The C identifier of <paramref name="id"/>, for the functions that are not requests.</summary>
+    internal nint IdPointer(Id id, string field)
+    {
+        var pointer = AllocArray<KmipId>(1);
+        *pointer = WriteId(id, field);
+        return (nint)pointer;
+    }
+
     internal KmipIdList WriteIds(IReadOnlyList<Id>? list, string field)
     {
         if (list is null)

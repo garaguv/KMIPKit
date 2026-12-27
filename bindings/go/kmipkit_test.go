@@ -1902,12 +1902,12 @@ func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	expect(t, err == nil, fmt.Sprint("retire a deactivated key: ", err))
 	expect(t, s.stored() == 0, "everything destroyed")
 
-	// The first request that fails is the error; what is not a server's
-	// identifier, or no reason, is refused before anything is sent.
+	// The first request that fails is the error; a place in
+	// a batch, or no reason, is refused before anything is sent.
 	_, err = client.Retire(ctx, active.UniqueIdentifier, reason)
 	expect(t, errors.Is(err, kmipkit.StatusServer), fmt.Sprint("retire again: ", err))
 	_, err = client.Retire(ctx, kmipkit.PlaceholderID(0), reason)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a placeholder: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidRequest), fmt.Sprint("a placeholder: ", err))
 	_, err = client.Retire(ctx, active.UniqueIdentifier, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("no reason: ", err))
 }

@@ -448,5 +448,5 @@ fn common_envelope_limits() {
     .map(|(name, value)| vec![name.to_string(), value.to_string()])
     .to_vec();
     assert_eq!(limits, rows("envelope_limits"));
-    assert_eq!(Envelope::new("a-key").key(), "a-key");
+    assert_eq!(Envelope::new("a-key").key().to_string(), "a-key");
 }

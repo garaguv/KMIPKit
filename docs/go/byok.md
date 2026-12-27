@@ -12,7 +12,7 @@ func forAWS(client *kmipkit.Client, key string) error {
 	if err != nil {
 		return err
 	}
-	wrapped, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, wrappingKey, "")
+	wrapped, err := kmipkit.BYOKWrap(client, kmipkit.TextID(key), kmipkit.CloudAWS, wrappingKey, "")
 	if err != nil {
 		return err
 	}

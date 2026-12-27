@@ -279,6 +279,14 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+- Breaking: `kmip_retire`, `kmip_async_retire`, `kmip_envelope_new`, `kmip_envelope_accept`,
+  `kmip_envelope_rewrap`, `kmip_envelope_rewrap_file`, `kmip_jws_key_read`,
+  `kmip_jws_key_sign`, `kmip_signing_key_read` and `kmip_byok_wrap` take each identifier as
+  a `const kmip_id *`, as every request does, and not as a text: a server of KMIP 3.0 may
+  name its objects by a *Reference* and take nothing else back. Give the one of the
+  response, `&created.unique_identifier`; for a text, write `&(kmip_id){.text = id}`.
+- Breaking: `kmip_envelope_key` and `kmip_signing_key_private_key` give a `const kmip_id *`:
+  its text is `->text`.
 
 ## [1.3.0] - 2026-12-24
 

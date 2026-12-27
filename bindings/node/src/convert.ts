@@ -137,6 +137,21 @@ function idToC(c: Loose, value: unknown, keep: Keep, what: string): void {
   if (value.text !== null) c.set('text', keep.text(text(value.text, what)));
 }
 
+/** `value`, or an error if it is not an identifier: before anything waits. */
+export function identifier(value: unknown, what: string): string | Id {
+  if (value instanceof Id) return value;
+  if (typeof value !== 'string')
+    throw new TypeError(`${what} is a string or an Id, not ${kindOf(value)}`);
+  return text(value, what);
+}
+
+/** The identifier of a function that is not a request. */
+export function idPointer(value: string | Id, keep: Keep, what: string): Pointer {
+  const c = keep.struct(ffi.kmip_id);
+  idToC(loose(c), value, keep, what);
+  return c.address;
+}
+
 function bytesToC(c: Loose, value: unknown, keep: Keep, what: string): void {
   const given = bytes(value, what);
   c.set('data', keep.bytes(given)).set('len', given.length);

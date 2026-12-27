@@ -53,7 +53,7 @@ static bool rewrap(session *s, kmip_envelope *envelope, kmip_bytes sealed, const
     kmip_buffer buffer = KMIP_BUFFER_INIT;
     if (session_client(s) == NULL ||
         !session_settle(s, "Rewrap",
-                        kmip_envelope_rewrap(envelope, s->client, sealed.data, sealed.len, new_key,
+                        kmip_envelope_rewrap(envelope, s->client, sealed.data, sealed.len, &(kmip_id){.text = new_key},
                                              &buffer, &s->error),
                         NULL)) {
         return false;
@@ -83,7 +83,7 @@ static bool column_moved(session *s, const void *argument)
     /* While they are moved, the program reads both and writes the new. */
     return kms_key(s, &old_key) && kms_key(s, &new_key) && kept_envelope(s, old_key, &before) &&
            seal_iban(s, before, &sealed) && kept_envelope(s, new_key, &during) &&
-           session_settle(s, "Envelope", kmip_envelope_accept(during, old_key, &s->error), NULL) &&
+           session_settle(s, "Envelope", kmip_envelope_accept(during, &(kmip_id){.text = old_key}, &s->error), NULL) &&
            is_the_value(s, "Open with either key", during, sealed,
                         "the value read is not the one written") &&
            rewrap(s, before, sealed, new_key, &moved) && kept_envelope(s, new_key, &after) &&

@@ -309,11 +309,10 @@ public static unsafe class Certificates
         {
             KmipAgilityRenewal renewal = default;
             renewal.Size = (nuint)sizeof(KmipAgilityRenewal);
-            renewal.CertificateKind = AgilityNative.Kind(AgilityNative.IsReference(certificate));
-            renewal.Certificate = arena.WriteText(certificate.Text, nameof(certificate));
-            renewal.PublicKeyKind = AgilityNative.Kind(options.Reference);
+            _ = AgilityNative.IsReference(certificate); // another kind is refused
+            renewal.Certificate = arena.WriteId(certificate, nameof(certificate));
             renewal.Offset = arena.WriteOptionalUInt(Guard.Seconds(options.Offset));
-            renewal.PublicKey = arena.WriteText(options.PublicKey, nameof(options.PublicKey));
+            renewal.PublicKey = arena.WriteId(options.PublicKeyId, nameof(options.PublicKey));
             renewal.CertificateRequest = arena.WriteBytes(options.CertificateRequest);
             if (options.Attributes.Count > 0)
             {

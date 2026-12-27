@@ -19,8 +19,8 @@ use kmipkit::spec::{Enumeration, LinkType, ObjectType, Operation, State, Tag};
 use kmipkit::{Client, Error, Version};
 
 use crate::rotation::{
-    AnyClient, Failed, Wanted, as_recipe, ends, find, is_pair, kind_of, left, marked, names_in,
-    now, private_key, public_key, search_all, state, to_compare, today, unread,
+    AnyClient, Failed, Wanted, as_recipe, ends, find, is_pair, kind_of, left, linked, marked,
+    names_in, now, private_key, public_key, search_all, state, to_compare, today, unread,
 };
 use crate::{
     Created, Guard, KeyError, KeyRequest, PUBLIC_SUFFIX, Recipe, Rotated, RotationProblem,
@@ -542,7 +542,7 @@ async fn taken(client: &mut AnyClient<'_>, name: &str) -> Result<bool, KeyError>
 
 /// The two keys of a pair, or the one of another recipe.
 fn whole(id: Identifier, read: &GetAttributesResponse, pair: bool) -> Result<Created, KeyError> {
-    let public = public_key(&read.attributes).filter(|_| pair);
+    let public = public_key(&id, &read.attributes).filter(|_| pair);
     if pair && public.is_none() {
         return Err(KeyError::NotKnown(format!(
             "the server does not say which is the public key of {id}: its name could not be moved"
@@ -572,8 +572,8 @@ async fn whole_both_ways(
     let is_public = read.attributes.iter().any(|attribute| {
         matches!(attribute, Attribute::ObjectType(found) if *found == ObjectType::PublicKey)
     });
-    let back = private_key(&read.attributes).map(|id| id.to_string());
-    if !is_public || back != Some(private.to_string()) {
+    let back = private_key(public, &read.attributes);
+    if !is_public || back.as_ref() != Some(private) {
         return Err(KeyError::NotKnown(format!(
             "{private} says that its public key is {public}, and the server does not say that {public} is a public key whose private key is {private}: they are not known to be one pair"
         )));
@@ -782,7 +782,7 @@ impl Guard {
                 // of below, with what waits for its name.
                 let public = match as_it_is {
                     true => whole(id.clone(), &read, pair)?.public_key,
-                    false => public_key(&read.attributes).filter(|_| pair),
+                    false => public_key(&id, &read.attributes).filter(|_| pair),
                 };
                 if let Some(public) = public {
                     let read = client.attributes(&public, wanted.clone()).await?;
@@ -814,16 +814,15 @@ impl Guard {
         let unfinished = |why: String| {
             let mut waiting: Vec<Identifier> = made.iter().map(|(id, _)| id.clone()).collect();
             let mut replaced = Vec::new();
-            let replaces = made
-                .iter()
-                .flat_map(|(_, read)| links(read, LinkType::ReplacedObjectLink));
-            for id in replaces.map(Identifier::from) {
-                add_once(&mut replaced, id);
+            for (id, read) in &made {
+                for to in links(read, LinkType::ReplacedObjectLink) {
+                    add_once(&mut replaced, linked(to, id));
+                }
             }
             if let Some((id, read)) = &old {
                 add_once(&mut replaced, id.clone());
-                for id in links(read, LinkType::ReplacementObjectLink) {
-                    add_once(&mut waiting, Identifier::from(id));
+                for to in links(read, LinkType::ReplacementObjectLink) {
+                    add_once(&mut waiting, linked(to, id));
                 }
             }
             let named = old.as_ref().map(|(id, _)| id.clone());
@@ -878,7 +877,7 @@ impl Guard {
             Some((id, read)) => (id.clone(), read.clone()),
             // It stopped between taking the name and giving it.
             None => {
-                let Some(replaced) = replaced_by_it(next_read) else {
+                let Some(replaced) = replaced_by_it(&next, next_read) else {
                     return Err(unfinished(format!(
                         "no Active key is named {name:?}, and {next} does not say which it replaces"
                     )));
@@ -948,7 +947,7 @@ impl Guard {
             let why = format!(
                 "{private} is named {name:?}, and {other}, which is not its public key, {of_public:?}: the recipe went back before a migration ended. With the recipe the other pair was made by, migrating again goes on with it; if that pair is taken away instead, the name {of_public:?} goes back to {public}"
             );
-            let waiting = private_key(&read.attributes).into_iter().collect();
+            let waiting = private_key(other, &read.attributes).into_iter().collect();
             return Err(KeyError::Unfinished(Box::new(Unfinished::new(
                 &why,
                 name,
@@ -1081,11 +1080,11 @@ impl Rotated {
     }
 }
 
-/// The one key `read` says it replaces.
-fn replaced_by_it(read: &GetAttributesResponse) -> Option<Identifier> {
+/// The one key that `id`, which was read, says it replaces.
+fn replaced_by_it(id: &Identifier, read: &GetAttributesResponse) -> Option<Identifier> {
     let mut replaced = links(read, LinkType::ReplacedObjectLink);
     match replaced.len() {
-        1 => replaced.pop().map(Identifier::from),
+        1 => replaced.pop().map(|to| linked(to, id)),
         _ => None,
     }
 }

@@ -71,7 +71,7 @@ const (
 type Envelope struct {
 	// self is the envelope NewEnvelope made: a copy of the struct is the same one.
 	self    *Envelope
-	key     string
+	key     ID
 	mu      sync.RWMutex
 	handle  *C.kmip_envelope
 	cleanup runtime.Cleanup
@@ -124,19 +124,19 @@ func envelopeMissing() *Error {
 // NewEnvelope is an envelope that seals with the KMS key key (its Unique
 // Identifier: an AES key, Active, that may Encrypt and Decrypt) and opens
 // only what it sealed. Close frees it.
-func NewEnvelope(key string) (*Envelope, error) {
+func NewEnvelope(key ID) (*Envelope, error) {
 	if C.kmipkit_go_envelope_present() == 0 {
 		return nil, envelopeMissing()
 	}
 	a := newArena()
 	defer a.free()
-	text := a.cText(key)
+	named := a.idPointer(key)
 	if a.err != nil {
 		return nil, a.err
 	}
 	var handle *C.kmip_envelope
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_envelope_new(text, &handle, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmipkit_go_envelope_new(named, &handle, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	e := &Envelope{handle: handle, key: key}
@@ -147,7 +147,7 @@ func NewEnvelope(key string) (*Envelope, error) {
 
 // Key is the Unique Identifier of the KMS key it seals with, as NewEnvelope
 // was given it. From 1.4.0 on.
-func (e *Envelope) Key() string { return original(e.self, e).key }
+func (e *Envelope) Key() ID { return original(e.self, e).key }
 
 // Close frees the envelope and the data keys it kept, after the calls
 // running. Closing again does nothing. It fails, and closes nothing, in a
@@ -199,14 +199,14 @@ func (e *Envelope) set(f func(handle *C.kmip_envelope, a *arena, failure **C.kmi
 
 // Accept also opens (and rewraps) data sealed with the KMS key key: an
 // older one, after a rotation.
-func (e *Envelope) Accept(key string) error {
+func (e *Envelope) Accept(key ID) error {
 	e = original(e.self, e)
 	return e.set(func(handle *C.kmip_envelope, a *arena, failure **C.kmip_error) C.kmip_status {
-		text := a.cText(key)
+		named := a.idPointer(key)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
-		return C.kmipkit_go_envelope_accept(handle, text, failure)
+		return C.kmipkit_go_envelope_accept(handle, named, failure)
 	})
 }
 
@@ -400,12 +400,12 @@ func (e *Envelope) Open(client *Client, sealed, context []byte) (Secret, error) 
 // Rewrap is the same sealed data for the KMS key newKey: only its key part
 // changes, the data is copied, and the context is not needed. Its key must
 // be one this envelope accepts.
-func (e *Envelope) Rewrap(client *Client, sealed []byte, newKey string) ([]byte, error) {
+func (e *Envelope) Rewrap(client *Client, sealed []byte, newKey ID) ([]byte, error) {
 	e = original(e.self, e)
 	var rewrapped []byte
 	err := e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
 		s, sl := a.cBytes(sealed)
-		key := a.cText(newKey)
+		key := a.idPointer(newKey)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}
@@ -499,10 +499,10 @@ func (e *Envelope) OpenFile(client *Client, source, target string, context []byt
 // RewrapFile is Rewrap of the file source into the file target, which may
 // be source: whole or not at all. An error after the rename says that target
 // was replaced.
-func (e *Envelope) RewrapFile(client *Client, source, target, newKey string) error {
+func (e *Envelope) RewrapFile(client *Client, source, target string, newKey ID) error {
 	e = original(e.self, e)
 	return e.call(client, func(handle *C.kmip_envelope, c *C.kmip_client, a *arena, failure **C.kmip_error) C.kmip_status {
-		s, t, key := a.cText(source), a.cText(target), a.cText(newKey)
+		s, t, key := a.cText(source), a.cText(target), a.idPointer(newKey)
 		if a.err != nil {
 			return C.KMIP_STATUS_OK
 		}

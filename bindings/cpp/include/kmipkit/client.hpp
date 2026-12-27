@@ -6,6 +6,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "kmipkit/batch.hpp"
 #include "kmipkit/enums.hpp"
@@ -114,10 +115,18 @@ public:
 
     /// Retires an object (revokes if active, then destroys) in one helper call. The
     /// `revocation_reason` is one of `Structures::revocation_reason`.
+    /// The `Id` is any: in KMIP 3.0, also a *Reference* or a *Name*. A place in a batch (`Id::placeholder`,
+    /// `Id::at_index`) names nothing here: it fails with `ErrorKind::InvalidRequest`.
+    DestroyResponse retire(
+        const Id& unique_identifier,
+        const Item& revocation_reason,
+        std::optional<spec::State> known_state = std::nullopt);
     DestroyResponse retire(
         std::string_view unique_identifier,
         const Item& revocation_reason,
-        std::optional<spec::State> known_state = std::nullopt);
+        std::optional<spec::State> known_state = std::nullopt) {
+        return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
+    }
 
     // ---- Generic operation entry points ----
 

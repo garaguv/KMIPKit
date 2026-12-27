@@ -83,5 +83,5 @@ func TestRetireAsync(t *testing.T) {
 	_, err = pool.Retire(ctx, active.UniqueIdentifier, reason, kmipkit.WithState(kmipkit.StateDeactivated))
 	expect(t, errors.Is(err, kmipkit.StatusServer), fmt.Sprint("retire again: ", err))
 	_, err = pool.Retire(ctx, kmipkit.PlaceholderID(0), reason)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a placeholder: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidRequest), fmt.Sprint("a placeholder: ", err))
 }

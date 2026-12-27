@@ -24,12 +24,13 @@ when the program starts:
 
 ```c
 kmip_signing_key *key = NULL;
-if (kmip_signing_key_read(client, private_key, public_key, &key, &error) == KMIP_STATUS_OK) {
+if (kmip_signing_key_read(client, &(kmip_id){.text = private_key}, &(kmip_id){.text = public_key},
+                          &key, &error) == KMIP_STATUS_OK) {
     size_t length = 0;
     /* A SubjectPublicKeyInfo, that lives as long as the key. */
     const uint8_t *der = kmip_signing_key_public_key(key, &length);
     printf("a public key of %zu bytes, from %p\n", length, (const void *)der);
-    printf("the private key is %s\n", kmip_signing_key_private_key(key)); /* its identifier */
+    printf("the private key is %s\n", kmip_signing_key_private_key(key)->text); /* its identifier */
 }
 kmip_signing_key_free(key);
 ```

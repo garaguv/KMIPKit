@@ -25,6 +25,7 @@ import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.GetRequest;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.LocateRequest;
@@ -548,39 +549,39 @@ final class Steps {
         }
     }
 
-    /** A structure of {@code layout}, with its size and the text {@code first}. */
-    private static MemorySegment sized(Arena arena, StructLayout layout, String name, String first) {
+    /** A structure of {@code layout}, with its size. */
+    private static MemorySegment sized(Arena arena, StructLayout layout) {
         MemorySegment made = arena.allocate(layout);
         made.set(JAVA_LONG, 0, layout.byteSize());
-        made.set(ADDRESS, Native.offset(layout, name), Native.c(arena, first));
         return made;
     }
 
     static MemorySegment c(Arena arena, Encrypted data) {
         StructLayout layout = Native.ENCRYPTED;
-        MemorySegment made = sized(arena, layout, "unique_identifier", data.uniqueIdentifier());
+        MemorySegment made = sized(arena, layout);
+        Native.id(arena, made, layout, "unique_identifier", data.uniqueIdentifier(), data.reference());
         put(arena, made, layout, "data", data.data());
         put(arena, made, layout, "iv_counter_nonce", data.ivCounterNonce());
         put(arena, made, layout, "authenticated_encryption_tag", data.authenticatedEncryptionTag());
         put(arena, made, layout, "authenticated_encryption_additional_data",
             data.authenticatedEncryptionAdditionalData());
         put(arena, made, layout, "cryptographic_parameters", data.cryptographicParameters());
-        Native.kind(made, layout, "identifier_kind", data.reference());
         return made;
     }
 
     static MemorySegment c(Arena arena, SignWith key) {
-        MemorySegment made = sized(arena, Native.SIGN_WITH, "recipe", key.recipe());
+        MemorySegment made = sized(arena, Native.SIGN_WITH);
+        made.set(ADDRESS, Native.offset(Native.SIGN_WITH, "recipe"), Native.c(arena, key.recipe()));
         made.set(ADDRESS, Native.offset(Native.SIGN_WITH, "name"), Native.c(arena, key.name()));
         put(arena, made, Native.SIGN_WITH, "cryptographic_parameters", key.cryptographicParameters());
         return made;
     }
 
     static MemorySegment c(Arena arena, KeySignature signature) {
-        MemorySegment made = sized(arena, Native.SIGNATURE, "public_key", signature.publicKey());
+        MemorySegment made = sized(arena, Native.SIGNATURE);
+        Native.id(arena, made, Native.SIGNATURE, "public_key", signature.publicKey(), signature.reference());
         put(arena, made, Native.SIGNATURE, "signature", signature.signature());
         put(arena, made, Native.SIGNATURE, "cryptographic_parameters", signature.cryptographicParameters());
-        Native.kind(made, Native.SIGNATURE, "public_key_kind", signature.reference());
         return made;
     }
 
@@ -618,7 +619,7 @@ final class Steps {
                 Native.text(step.get(ADDRESS, at("check_whys", index)))));
         }
         MemorySegment encrypted = step.get(ADDRESS, Native.offset(Native.STEP, "encrypted"));
-        return new Done(Native.id(step), json == null ? null : (Map<?, ?>) Json.read(json),
+        return new Done(Native.id(step, Native.STEP, "unique_identifier"), json == null ? null : (Map<?, ?>) Json.read(json),
             encrypted.equals(MemorySegment.NULL) ? null
                 : encrypted(Native.at(encrypted, Native.ENCRYPTED.byteSize())),
             signatures.size() == 2 ? List.copyOf(signatures) : null, List.copyOf(checks), json);
@@ -626,17 +627,19 @@ final class Steps {
 
     private static Encrypted encrypted(MemorySegment data) {
         StructLayout layout = Native.ENCRYPTED;
-        return new Encrypted(Native.text(data.get(ADDRESS, Native.offset(layout, "unique_identifier"))),
+        Id key = Native.id(data, layout, "unique_identifier");
+        return new Encrypted(key.text(),
             bytes(data, layout, "data"), bytes(data, layout, "iv_counter_nonce"),
             bytes(data, layout, "authenticated_encryption_tag"),
             bytes(data, layout, "authenticated_encryption_additional_data"), parameters(data, layout),
-            Native.reference(data, layout, "identifier_kind"));
+            key.kind() == IdKind.REFERENCE);
     }
 
     private static KeySignature signature(MemorySegment signature) {
-        return new KeySignature(Native.text(signature.get(ADDRESS, Native.offset(Native.SIGNATURE, "public_key"))),
+        Id key = Native.id(signature, Native.SIGNATURE, "public_key");
+        return new KeySignature(key.text(),
             bytes(signature, Native.SIGNATURE, "signature"), parameters(signature, Native.SIGNATURE),
-            Native.reference(signature, Native.SIGNATURE, "public_key_kind"));
+            key.kind() == IdKind.REFERENCE);
     }
 
     private static Item parameters(MemorySegment structure, StructLayout layout) {
@@ -672,7 +675,7 @@ final class Steps {
      */
     static Request<?> request(MemorySegment step) {
         int operation = step.get(JAVA_INT, Native.offset(Native.STEP, "operation"));
-        Id key = Native.id(step);
+        Id key = Native.id(step, Native.STEP, "unique_identifier");
         Integer offset = step.get(JAVA_BOOLEAN, Native.offset(Native.STEP, "has_offset"))
             ? step.get(JAVA_INT, Native.offset(Native.STEP, "offset")) : null;
         List<Item> items = items(step, "items");

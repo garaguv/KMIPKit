@@ -44,7 +44,7 @@ cc program.c $(pkg-config --cflags --libs kmipkit_agility) \
 
 The library has the version of its binary interface, apart from the core's and
 by the same rule ([releases](../releases.md#the-abi-of-the-c-library)):
-`KMIP_AGILITY_ABI_VERSION` in the header, `1`, and
+`KMIP_AGILITY_ABI_VERSION` in the header, `2` from 1.5.0 on, and
 `kmip_agility_abi_version()` in the library that runs. A program built for one
 number runs with the release its header came from, or a newer one of the same
 number, and can check it before anything else:
@@ -58,7 +58,7 @@ if (kmip_agility_abi_version() != KMIP_AGILITY_ABI_VERSION) {
 ```
 
 In an archive the shared library is named for it, which is also its soname:
-`libkmipkit_agility_c.so.1` (macOS: `libkmipkit_agility_c.1.dylib`), with the
+`libkmipkit_agility_c.so.2` (macOS: `libkmipkit_agility_c.2.dylib`), with the
 link `libkmipkit_agility_c.so` (`.dylib`) to build with.
 
 ## Building and linking
@@ -99,7 +99,7 @@ of a release archive, on Linux and macOS.
 | `kmip_agility_guard_policies(guard, &stored, &error)` | The policies in force taken at once, in a list that does not change (`kmip_agility_stored_count`, `_policy`, freed with `kmip_agility_stored_free`; no fingerprint). With a store, or another thread that sets the policy, they may change between `_policy_count` and `_policy`. |
 | `kmip_agility_guard_on_finding(guard, listener, user, &error)` | Calls `listener` with each `kmip_agility_finding`: the policy, the rule, `KMIP_AGILITY_FINDING_REFUSED`, `_WARNED`, `_FILLED`, `_UNAVAILABLE` or `_NOT_MARKED` (the program wrote the attribute the mark goes in: sent unmarked), the operation (`KMIP_OPERATION_*`), a message, and whether it was applied; 0 is a kind of a later library. On the thread that sends the request, maybe several at once; it must be quick and safe to call from several threads. Once `on_finding` with null, or `kmip_agility_guard_free`, returns, it is called no more: `user` may be freed. The listener may use its guard (a request of its own is decided, and told, on the same thread), but not free it, nor change any listener, its own or another's (`KMIP_STATUS_INVALID_ARGUMENT`). Two listeners must not each free the other's guard or store: they would wait for each other for ever. |
 | `kmip_agility_guard_set_tag(guard, tag, &error)`, `_tag` | Where the guard writes which policies each object was made under: `KMIP_AGILITY_TAG_APPLICATION_SPECIFIC_INFORMATION` (the default), `_VENDOR_ATTRIBUTE` (of the vendor `KMIP_AGILITY_TAG_VENDOR`, named `KMIP_AGILITY_TAG_ATTRIBUTE`), `_DESCRIPTION` or `_OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
-| `kmip_agility_create_key(client, guard, recipe, name, &created, &agility_error, &error)` | Makes the key the recipe says, named `name` (a pair: the private key `name`, the public key `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`), and gives its identifiers in a `kmip_agility_created`, freed with `kmip_agility_created_free`. `identifier_kind` and `public_key_kind` say what each is, as the `kind` of a `kmip_id`: `KMIP_ID_TEXT`, or `KMIP_ID_REFERENCE` if a server of KMIP 3.0 names its keys with a *Reference* (from 1.5.0 on). On failure `agility_error` is set if the guard refused before anything was sent (no such recipe, or its policy deprecated: `KMIP_STATUS_REFUSED`), `error` if sending failed. |
+| `kmip_agility_create_key(client, guard, recipe, name, &created, &agility_error, &error)` | Makes the key the recipe says, named `name` (a pair: the private key `name`, the public key `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`), and gives its identifiers in a `kmip_agility_created`, freed with `kmip_agility_created_free`. Each is a `kmip_id`: pass it whole to the next request, since a server of KMIP 3.0 may name its keys with a *Reference*; its text is `.text`. On failure `agility_error` is set if the guard refused before anything was sent (no such recipe, or its policy deprecated: `KMIP_STATUS_REFUSED`), `error` if sending failed. |
 | `kmip_agility_guard_key_request(guard, recipe, name, version, &request, &error)` | The request `kmip_agility_create_key` sends, with the mark: its `kind`, `KMIP_AGILITY_KEY_OBJECT` (a *Create*) or `KMIP_AGILITY_KEY_PAIR`, and each list of attributes in TTLV, for a batch or a pool. Freed with `kmip_agility_key_request_free`. |
 | `kmip_agility_guard_decide(guard, message, len, &decision, &error)` | What the policies say of a request message, however large: what the hook answers. For a binding that writes its own hook. `decision` is emptied first, without freeing what it pointed to; a verdict the library does not know is `KMIP_AGILITY_VERDICT_REFUSE`, and the hook sends a message only on `KMIP_AGILITY_VERDICT_SEND` or `_FILL`. `kmip_agility_decision_free` wipes the message to send, which may hold a key. |
 | `kmip_agility_signing_key_from_pem`, `kmip_agility_signing_key_sign` | Signs a policy: its text with the signature as the last line ([signed policies](../agility/policy-format.md#signed-policies)), with SHA-256 if its key signs a digest. `KMIP_AGILITY_STATUS_SIGNATURE` if a key cannot be read, or the signature made. |
@@ -173,7 +173,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
         }
         return common_report(status, error);
     }
-    printf("made %s as the recipe payments-dek says\n", key.unique_identifier);
+    printf("made %s as the recipe payments-dek says\n", key.unique_identifier.text);
 
     /* 2. A DES key: the rule "no-des" refuses it, and nothing is sent. */
     kmip_attributes *attributes = kmip_attributes_new();
@@ -199,7 +199,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
 
-    common_retire(client, key.unique_identifier);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return outcome;
 }
@@ -223,9 +223,9 @@ it keeps the identifier of the key with the data it encrypts.
 
 | Function | What it does |
 |---|---|
-| `kmip_agility_key(client, guard, name, &id, &kind, &agility_error, &error)` | The identifier of the *Active* key named `name`, freed with `kmip_agility_string_free`; and in `kind`, which may be null, what it is: `KMIP_ID_TEXT` or `KMIP_ID_REFERENCE`. |
-| `kmip_agility_rotate(client, guard, recipe, name, offset, &rotated, &agility_error, &error)` | Gives it new material. `offset` is null, or the seconds until the new key is *Active*. `rotated` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new key and, for a pair, its `public_key` (what each is: `kmip_agility_step_identifier_kind`, `kmip_agility_step_public_key_kind`, from 1.5.0 on); the `problems`; and the `json`, with the key replaced and the states. |
-| `kmip_agility_rotate_if_due(...)`, with the same arguments | The same if the key is older than the `rotate_every` of its recipe. If not, `KMIP_STATUS_OK` and `rotated.unique_identifier` is null. |
+| `kmip_agility_key(client, guard, name, &found, &agility_error, &error)` | Finds the *Active* key named `name`. `found` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: its `unique_identifier` is the key. |
+| `kmip_agility_rotate(client, guard, recipe, name, offset, &rotated, &agility_error, &error)` | Gives it new material. `offset` is null, or the seconds until the new key is *Active*. `rotated` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new key and, for a pair, its `public_key`, each a `kmip_id`; the `problems`; and the `json`, with the key replaced and the states. |
+| `kmip_agility_rotate_if_due(...)`, with the same arguments | The same if the key is older than the `rotate_every` of its recipe. If not, `KMIP_STATUS_OK` and `rotated.unique_identifier.text` is null. |
 | `kmip_agility_inventory(client, guard, page_size, &json, &agility_error, &error)` | Every key the client sees, as JSON, freed with `kmip_agility_string_free`. Next to each identifier the JSON has its kind, `unique_identifier_kind` for example, as a number of `KMIP_ID_*` (from 1.5.0 on); so has that of a rotation, a migration, the certificates and a renewal. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
 | `kmip_agility_inventory_export(json, format, &out, &agility_error)` | That JSON written as CSV (`KMIP_AGILITY_EXPORT_CSV`) or as a CycloneDX 1.6 CBOM (`KMIP_AGILITY_EXPORT_CBOM`), freed with `kmip_agility_string_free` ([the formats](../agility.md#the-inventory)). No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not JSON or `format` is another number. The JSON is the program's: what it takes out of `keys`, or changes, is what is written. From 1.1.0 on. |
 
@@ -313,7 +313,7 @@ if (status == KMIP_STATUS_OK) {
                                         refused, error);
 }
 if (status == KMIP_STATUS_OK) {
-    const bool due = rotated->unique_identifier != NULL;
+    const bool due = rotated->unique_identifier.text != NULL;
     printf("rotated because it was due: %s\n", due ? "yes" : "no");
     /* New material now, whatever its age. */
     if (!due) {
@@ -347,7 +347,10 @@ if (status == KMIP_STATUS_OK) {
     printf("every page was read: %s\n",
            strstr(inventory, "\"complete\":true") != NULL ? "yes" : "no");
     printf("both keys are in the inventory: %s\n",
-           listed(inventory, key) && listed(inventory, in_use) ? "yes" : "no");
+           listed(inventory, old.unique_identifier.text) &&
+                   listed(inventory, in_use.unique_identifier.text)
+               ? "yes"
+               : "no");
     /* The same inventory as a CycloneDX CBOM, for tools that read one. */
     char *cbom = NULL;
     status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CBOM, &cbom,
@@ -383,9 +386,8 @@ begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
 `kmip_agility_steps_answer` takes its answer, or why there is none, until the
 `operation` of a step is 0. If a step has `next`, it and those after it go in
 one message (a batch), with *Ephemeral* on the ones that say so, and each has
-its answer. The object of a request is its `unique_identifier`, of the kind that
-`kmip_agility_step_identifier_kind(&step)` (from 1.3.0 on) says: `KMIP_ID_TEXT`,
-or `KMIP_ID_REFERENCE` if a server of KMIP 3.0 wrote it so. The `fields` of a request may have a plaintext: do not log them.
+its answer. The object of a request is its `unique_identifier`, a `kmip_id` to
+pass as it is. The `fields` of a request may have a plaintext: do not log them.
 Give it every failure: once the server made a key it does not end the
 procedure, and the identifier of the new key is not lost. Before that, a
 request with no answer ends it: `kmip_agility_steps_next` fails with
@@ -401,7 +403,7 @@ policy nor a guard: a client is enough.
 |---|---|
 | `kmip_agility_certificates(client, within_seconds, page_size, &json, &agility_error, &error)` | The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500. |
 | `kmip_agility_renew_certificate(client, &renewal, &renewed, &agility_error, &error)` | Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name. |
-| `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server; what each of the two is, if it is a *Reference* of KMIP 3.0 (`certificate_kind`, `public_key_kind`: `KMIP_ID_REFERENCE`, from 1.3.0 on); the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
+| `kmip_agility_renewal` | From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server (both a `kmip_id`, a text or a *Reference* of KMIP 3.0); the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV. |
 | `kmip_agility_certificates_start`, `kmip_agility_renewal_start` | The same a request at a time, for another client: go on with `kmip_agility_steps_next`. |
 
 The list fails only if the certificates cannot be listed. One whose dates are not
@@ -441,7 +443,7 @@ static kmip_status renew(kmip_client *client, const char *id, kmip_agility_error
                          kmip_error **error)
 {
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = id;
+    renewal.certificate.text = id;
     /* Of a new key: renewal.public_key, or renewal.certificate_request. */
     kmip_agility_step renewed = KMIP_AGILITY_STEP_INIT;
     kmip_status status =
@@ -509,7 +511,7 @@ What each does, and what to be careful with, in every language:
 
 | Function | What it does |
 |---|---|
-| `kmip_agility_migrate(client, guard, recipe, name, &migrated, &agility_error, &error)` | Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; its `unique_identifier` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name. |
+| `kmip_agility_migrate(client, guard, recipe, name, &migrated, &agility_error, &error)` | Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; `unique_identifier.text` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name. |
 | `kmip_agility_reencrypt(client, guard, recipe, name, &encrypted, parameters, options, &reencrypted, &agility_error, &error)` | Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already. |
 | `kmip_agility_sign_dual(client, guard, &one, &other, data, &signed_, &agility_error, &error)` | Two signatures of `data`, with the keys of two `kmip_agility_sign_with` (a recipe, a name, and parameters if needed): `signed_.signatures`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
 | `kmip_agility_verify_dual(client, guard, data, one, other, options, &checked, &agility_error, &error)` | `KMIP_STATUS_OK` if the two are what `options` asks for, and only then. `checked.checks` says what each is. |
@@ -520,8 +522,8 @@ structures go in and out, each from its `_INIT` macro:
 
 | Structure | What it has |
 |---|---|
-| `kmip_agility_encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then. |
-| `kmip_agility_signature` | `public_key`, `signature` and `cryptographic_parameters`; and `public_key_kind` (from 1.3.0 on): `KMIP_ID_REFERENCE` if the public key is a *Reference* of KMIP 3.0, 0 if not. `kmip_agility_encrypted` has `identifier_kind`. In a structure of a step, look at it only if its `size` reaches it. |
+| `kmip_agility_encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, a `kmip_id` (keep its `kind` too), `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then. |
+| `kmip_agility_signature` | `public_key`, a `kmip_id` (keep its `kind` too), `signature` and `cryptographic_parameters`. |
 
 Their parameters are a structure in TTLV, from `kmip_item_encode`: bytes to
 store as they are. Bytes that are null are not there.
@@ -540,7 +542,7 @@ the data of the error, which belongs to it:
 
 | Status | What it is |
 |---|---|
-| `KMIP_AGILITY_STATUS_UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `kmip_agility_error_named(error)` is the key with the name, or null; `kmip_agility_error_replaced(error, index)` the old keys, from 0 to the first null: **the data is under them, do not destroy them**; `kmip_agility_error_waiting(error, index)` the new ones. What each is, a text or a *Reference*, the three functions with `_kind` at the end say (from 1.5.0 on). The message says what to do. |
+| `KMIP_AGILITY_STATUS_UNFINISHED` | Of a migration: there are keys of an earlier one it does not go on with. `kmip_agility_error_named(error)` is the key with the name, or null; `kmip_agility_error_replaced(error, index)` the old keys, from 0 to the first null: **the data is under them, do not destroy them**; `kmip_agility_error_waiting(error, index)` the new ones. Each is a `const kmip_id *`, which belongs to the error. The message says what to do. |
 | `KMIP_AGILITY_STATUS_PLAINTEXT_NEEDED` | The server cannot re-encrypt without giving the plaintext, and the program did not allow it. |
 | `KMIP_AGILITY_STATUS_WRONG_DATA` | What the server encrypted is not the same data, or has no tag: keep the old. |
 | `KMIP_AGILITY_STATUS_NOT_VERIFIED` | The signatures are not what was asked for. `kmip_agility_error_check(error, index)` is what each is (`KMIP_AGILITY_CHECK_VALID`, `_INVALID`, `_DENIED`, `_UNKNOWN`; 0 if it was not looked at, being one key or one signature twice, or two keys of the same algorithm and length), and `kmip_agility_error_check_why` why. Take any other number as not known. |
@@ -567,12 +569,12 @@ if (status == KMIP_STATUS_OK) {
     /* The new key was made all the same: with a problem that the name
      * did not move, migrate again goes on with it. */
     printf("migrated: %s, with problems: %s\n",
-           migrated->unique_identifier != NULL ? "yes" : "no",
+           migrated->unique_identifier.text != NULL ? "yes" : "no",
            migrated->problems != 0 ? "yes" : "no");
     kmip_agility_step again = KMIP_AGILITY_STEP_INIT;
     status = kmip_agility_migrate(client, guard, "archive-dek", name, &again, refused, error);
     printf("there is nothing more to migrate: %s\n",
-           status == KMIP_STATUS_OK && again.unique_identifier == NULL ? "yes" : "no");
+           status == KMIP_STATUS_OK && again.unique_identifier.text == NULL ? "yes" : "no");
     kmip_agility_step_free(&again);
 }
 ```
@@ -1217,8 +1219,8 @@ if (status == KMIP_STATUS_OK) {
     kmip_agility_created key = {0};
     status = kmip_agility_create_key(client, guard, "payments-dek", name, &key, &problem, &error);
     if (status == KMIP_STATUS_OK) {
-        printf("made %s as the signed recipe says\n", key.unique_identifier);
-        common_retire(client, key.unique_identifier);
+        printf("made %s as the signed recipe says\n", key.unique_identifier.text);
+        common_retire(client, key.unique_identifier.text);
     }
     kmip_agility_created_free(&key);
 }

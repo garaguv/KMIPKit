@@ -20,6 +20,7 @@ import {
   CryptographicAlgorithm,
   CryptographicUsageMask,
   HashingAlgorithm,
+  type Id,
   KeyFormatType,
   KmipError,
   LocateRequest,
@@ -94,7 +95,7 @@ const ofAPair = (cloud: Cloud, algorithm: CryptographicAlgorithm, bits: number) 
  * (`--cloud-key`), that nobody here opens. */
 async function forCloud(
   s: Session,
-  key: string,
+  key: string | Id,
   cloud: Cloud,
   direct: boolean,
 ): Promise<Buffer | null> {

@@ -85,7 +85,7 @@ func clouds(s *session) {
 					if !s.localOK(err == nil) {
 						return false
 					}
-					opened, ok := s.forCloud(key.PrivateKeyID(), one.cloud, false)
+					opened, ok := s.forCloud(key.PrivateKeyID().Text, one.cloud, false)
 					if !ok || opened == nil {
 						return ok
 					}
@@ -127,7 +127,7 @@ func (s *session) forCloud(id string, cloud kmipkit.Cloud, direct bool) ([]byte,
 	if cloud == kmipkit.CloudAzure {
 		kek, hash = cloudKEK, kmipkit.HashingAlgorithmSHA1
 	}
-	wrapped, err := kmipkit.BYOKWrap(s.client, id, cloud, der, kek)
+	wrapped, err := kmipkit.BYOKWrap(s.client, kmipkit.TextID(id), cloud, der, kek)
 	if !s.settle("Wrap the key for the cloud", err) {
 		return nil, false
 	}

@@ -24,7 +24,7 @@ Use `SignData` and not `SignHash` when you can choose: the KMS hashes the messag
 more than 1 MiB is hashed in the program and sent as a digest too. `SignHash` of
 `ECDsa` does not say which hash it is, so its length does: 32, 48 or 64 bytes.
 
-`PrivateKeyId` is the identifier of the private key.
+`PrivateKeyId` is the `Id` of the private key.
 
 `VerifyData` and `Encrypt` are done in the program with the public key. `Decrypt` is
 a *Decrypt* of the KMS, with OAEP only (SHA-1, SHA-256, SHA-384 or SHA-512); the mask (MGF1) has the same

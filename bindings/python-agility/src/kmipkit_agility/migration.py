@@ -115,23 +115,21 @@ def parameters(value: Item | None, keep: list[Any]) -> _ffi.Bytes:
     return lent(None if value is None else value.encode(), keep)
 
 
-def _key(text: str, reference: bool, what: str) -> tuple[bytes | None, int]:
-    """The identifier of a key for the library, and its kind."""
+def _key(text: str, reference: bool, what: str) -> _ffi.Identifier:
+    """The identifier of a key for the library."""
     return named(Id.reference(text) if flag(reference, "reference") else text, what)
 
 
 def encrypted_to_c(value: Encrypted, keep: list[Any]) -> Any:
-    key, kind = _key(value.unique_identifier, value.reference, "unique_identifier")
     return pointer(
         _ffi.Encrypted(
             sizeof(_ffi.Encrypted),
-            key,
+            _key(value.unique_identifier, value.reference, "unique_identifier"),
             lent(value.data, keep),
             lent(value.iv_counter_nonce, keep),
             lent(value.authenticated_encryption_tag, keep),
             lent(value.authenticated_encryption_additional_data, keep),
             parameters(value.cryptographic_parameters, keep),
-            kind,
         )
     )
 
@@ -144,14 +142,12 @@ def sign_with_to_c(value: SignWith, keep: list[Any]) -> Any:
 
 
 def signature_to_c(value: KeySignature, keep: list[Any]) -> Any:
-    key, kind = _key(value.public_key, value.reference, "public_key")
     return pointer(
         _ffi.Signature(
             sizeof(_ffi.Signature),
-            key,
+            _key(value.public_key, value.reference, "public_key"),
             lent(value.signature, keep),
             parameters(value.cryptographic_parameters, keep),
-            kind,
         )
     )
 
@@ -164,26 +160,19 @@ def _item(value: _ffi.Bytes) -> Item | None:
     return read_item(value.data, value.len) if value.data else None
 
 
-def _is_reference(value: Any, kind: str) -> bool:
-    """Whether the field `kind` of the structure `value` says so, if its size
-    reaches it: an older library's does not."""
-    known = value.size > getattr(type(value), kind).offset
-    return known and bool(getattr(value, kind) == IdKind.REFERENCE)
-
-
 def encrypted_of(pointer_to: Any) -> Encrypted | None:
     """A copy of what a step has, or None."""
     if not pointer_to:
         return None
     value = pointer_to.contents
     return Encrypted(
-        value.unique_identifier.decode("utf-8"),
+        value.unique_identifier.text.decode("utf-8"),
         _bytes(value.data) or b"",
         _bytes(value.iv_counter_nonce),
         _bytes(value.authenticated_encryption_tag),
         _bytes(value.authenticated_encryption_additional_data),
         _item(value.cryptographic_parameters),
-        _is_reference(value, "identifier_kind"),
+        value.unique_identifier.kind == IdKind.REFERENCE,
     )
 
 
@@ -191,8 +180,8 @@ def signature_of(pointer_to: Any) -> KeySignature:
     """A copy of one of the signatures of a step."""
     value = pointer_to.contents
     return KeySignature(
-        value.public_key.decode("utf-8"),
+        value.public_key.text.decode("utf-8"),
         _bytes(value.signature) or b"",
         _item(value.cryptographic_parameters),
-        _is_reference(value, "public_key_kind"),
+        value.public_key.kind == IdKind.REFERENCE,
     )

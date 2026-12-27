@@ -347,7 +347,7 @@ int main() {
             for (const auto& row : rows("envelope_limits")) {
                 KMIP_CHECK_EQ(std::to_string(limits.at(row[0])), row[1]);
             }
-            KMIP_CHECK_EQ(Envelope("a-key").key(), std::string("a-key"));
+            KMIP_CHECK_EQ(Envelope("a-key").key().text, std::string("a-key"));
         }},
     });
 }

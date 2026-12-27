@@ -52,7 +52,8 @@ static size_t retire_all(kmip_client *client, const char *const *keys, size_t co
         kmip_error *error = NULL;
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
         /* 0: the program does not know the state. A KMIP_STATE_* saves reading it. */
-        if (kmip_retire(client, keys[i], reason, 0, &destroyed, &error) == KMIP_STATUS_OK) {
+        if (kmip_retire(client, &(kmip_id){.text = keys[i]}, reason, 0, &destroyed, &error) ==
+            KMIP_STATUS_OK) {
             printf("%s is destroyed\n", destroyed.unique_identifier.text);
         } else {
             fprintf(stderr, "%s: %s\n", keys[i], kmip_error_message(error));

@@ -111,6 +111,31 @@ fn missing() -> Failure {
     Failure::argument("is required")
 }
 
+/// An identifier that an object of this library keeps and lends.
+pub(crate) struct KeptId {
+    id: kmip_id,
+    /// Where its text lives.
+    _owner: kmip_owner,
+}
+
+impl KeptId {
+    pub(crate) fn new(id: &Identifier) -> Result<KeptId, Failure> {
+        let mut owner = kmip_owner::default();
+        // An identifier is written the same whatever the version.
+        let context = Context {
+            version: Version::V3_0,
+        };
+        Ok(KeptId {
+            id: put::id(id, &mut owner, context)?,
+            _owner: owner,
+        })
+    }
+
+    pub(crate) fn lent(&self) -> *const kmip_id {
+        &raw const self.id
+    }
+}
+
 /// From C to Rust.
 pub(crate) mod get {
     use kmipkit::Secret;
@@ -137,6 +162,10 @@ pub(crate) mod get {
     }
 
     pub(crate) fn optional_id(c: &kmip_id, _: Context) -> Get<Option<Identifier>> {
+        of_any_version(c)
+    }
+
+    fn of_any_version(c: &kmip_id) -> Get<Option<Identifier>> {
         // SAFETY: null, or C text (kmipkit.h).
         let text = unsafe { memory::text(c.text) }?;
         let needs_text = || text.clone().ok_or_else(|| Failure::argument("has no text"));
@@ -155,6 +184,16 @@ pub(crate) mod get {
 
     pub(crate) fn id(c: &kmip_id, context: Context) -> Get<Identifier> {
         optional_id(c, context)?.ok_or_else(missing)
+    }
+
+    /// The identifier a function that is not a request takes: `field` is the
+    /// name of its parameter.
+    pub(crate) fn given_id(c: *const kmip_id, field: &'static str) -> Get<Identifier> {
+        // SAFETY: null, or an identifier of the caller (kmipkit.h).
+        let given = unsafe { c.as_ref() }.map(of_any_version);
+        (given.unwrap_or(Ok(None)))
+            .and_then(|given| given.ok_or_else(missing))
+            .map_err(|failure| failure.at(field))
     }
 
     pub(crate) fn ids(c: &kmip_list<kmip_id>, context: Context) -> Get<Vec<Identifier>> {

@@ -46,7 +46,7 @@ bool read_signing_key(session *s, const char *private_id, const char *public_id,
     *key = NULL;
     if (session_client(s) == NULL ||
         !session_settle(s, "Read the public key",
-                        kmip_signing_key_read(s->client, private_id, public_id, key, &s->error),
+                        kmip_signing_key_read(s->client, &(kmip_id){.text = private_id}, &(kmip_id){.text = public_id}, key, &s->error),
                         NULL)) {
         return false;
     }
@@ -91,13 +91,13 @@ static bool changed_keys(session *s, const void *argument)
         if (!signing_pair(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, &private_id, &public_id) ||
             session_client(s) == NULL ||
             !session_settle(s, "Read the public key",
-                            kmip_jws_key_read(s->client, public_id, "ES256", &keys[i], &s->error),
+                            kmip_jws_key_read(s->client, &(kmip_id){.text = public_id}, "ES256", &keys[i], &s->error),
                             NULL)) {
             return false;
         }
         keep_other(s, keys[i], release_jws_key);
         if (!session_settle(s, "Sign",
-                            kmip_jws_key_sign(keys[i], s->client, private_id,
+                            kmip_jws_key_sign(keys[i], s->client, &(kmip_id){.text = private_id},
                                               (const uint8_t *)MESSAGE, strlen(MESSAGE), &signature,
                                               &s->error),
                             NULL)) {
@@ -234,7 +234,7 @@ static bool tls(session *s, const void *argument)
     }
     size_t length = 0;
     const uint8_t *der = kmip_signing_key_public_key(key, &length);
-    return tls_with_a_key_of_the_kms(s, folder, kmip_signing_key_private_key(key),
+    return tls_with_a_key_of_the_kms(s, folder, kmip_signing_key_private_key(key)->text,
                                      bytes_of(der, length));
 }
 

@@ -79,7 +79,7 @@ static kmip_status join_secret(kmip_client *client, const kmip_id *parts, size_t
         kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, "joined again");
     for (size_t i = 0; status == KMIP_STATUS_OK && i < count; i++) {
         kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-        status = kmip_retire(client, parts[i].text, reason, 0, &destroyed, error);
+        status = kmip_retire(client, &parts[i], reason, 0, &destroyed, error);
         kmip_response_free(&destroyed);
     }
     kmip_item_free(reason);

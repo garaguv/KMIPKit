@@ -34,7 +34,9 @@ public:
     ///
     /// Throws an error of `ErrorKind::Configuration` if it is not a public key, JOSE has no
     /// algorithm for it, it is not of `algorithm`, or it is an RSA key of less than 2048 bits.
-    JwsKey(Client& client, std::string_view public_key, std::string_view algorithm = {});
+    JwsKey(Client& client, const Id& public_key, std::string_view algorithm = {});
+    JwsKey(Client& client, std::string_view public_key, std::string_view algorithm = {})
+        : JwsKey(client, Id::of(std::string(public_key)), algorithm) {}
     // No move: a key that was moved from would be none.
     JwsKey(const JwsKey&) = default;
     JwsKey& operator=(const JwsKey&) = default;
@@ -55,7 +57,11 @@ public:
     /// right throws an error of `ErrorKind::InvalidResponse` (the private key is of another pair, or
     /// the server signs in another way).
     [[nodiscard]] std::vector<std::uint8_t> sign(
-        Client& client, std::string_view private_key, std::string_view signing_input) const;
+        Client& client, const Id& private_key, std::string_view signing_input) const;
+    [[nodiscard]] std::vector<std::uint8_t> sign(
+        Client& client, std::string_view private_key, std::string_view signing_input) const {
+        return sign(client, Id::of(std::string(private_key)), signing_input);
+    }
 
     /// The JWK Set (RFC 7517), `{"keys":[...]}`, a program answers with at the address its verifiers
     /// read: the key that signs, the one that will and those whose tokens have not expired. The

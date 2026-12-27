@@ -397,5 +397,5 @@ func TestCommonEnvelopeLimits(t *testing.T) {
 	for _, row := range rows {
 		expect(t, limits[row[0]] == uint64(commonNumber(row[1])), row[0])
 	}
-	expect(t, newEnvelope(t, "a-key").Key() == "a-key", "the key")
+	expect(t, newEnvelope(t, "a-key").Key() == kmipkit.TextID("a-key"), "the key")
 }

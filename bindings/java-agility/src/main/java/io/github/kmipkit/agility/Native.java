@@ -57,7 +57,7 @@ final class Native {
     static final String NAME = "kmipkit_agility_c";
 
     /** The binary interface this jar is written for: {@code KMIP_AGILITY_ABI_VERSION}. */
-    static final int ABI = 1;
+    static final int ABI = 2;
 
     private static final Linker LINKER = Linker.nativeLinker();
 
@@ -204,23 +204,31 @@ final class Native {
         }
     }
 
-    /**
-     * The identifier {@code text}, of the kind {@code function} says ({@code KMIP_ID_*}), a text if the library is
-     * from before it has that function; null for null.
-     */
-    static Id id(String text, MethodHandle function, String name, Object... arguments) {
-        boolean says = text != null && LOOKUP != null && LOOKUP.find(name).isPresent();
-        return id(text, says ? (int) get(function, arguments) : 0);
-    }
-
+    /** The identifier {@code text}, of the kind {@code kind} ({@code KMIP_ID_*}); null for null. */
     static Id id(String text, int kind) {
         return text == null ? null : new Id(text, IdKind.of(kind), 0);
     }
 
-    /** That of {@code step}, or null. */
-    static Id id(MemorySegment step) {
-        return id(text(step.get(ADDRESS, offset(STEP, "unique_identifier"))), STEP_IDENTIFIER_KIND,
-            "kmip_agility_step_identifier_kind", step);
+    /** A copy of the {@code kmip_id} at {@code pointer}, or null. */
+    static Id id(MemorySegment pointer) {
+        return pointer.equals(MemorySegment.NULL) ? null : id(at(pointer, ID.byteSize()), 0L);
+    }
+
+    /** That of the field {@code name} of {@code structure}. */
+    static Id id(MemorySegment structure, StructLayout layout, String name) {
+        return id(structure, offset(layout, name));
+    }
+
+    private static Id id(MemorySegment structure, long at) {
+        return id(text(structure.get(ADDRESS, at)), structure.get(JAVA_INT, at + offset(ID, "kind")));
+    }
+
+    /** Writes in the field {@code name} of {@code structure} the identifier {@code text}, or none. */
+    static void id(Arena arena, MemorySegment structure, StructLayout layout, String name, String text,
+        boolean reference) {
+        long at = offset(layout, name);
+        structure.set(ADDRESS, at, c(arena, text));
+        structure.set(JAVA_INT, at + offset(ID, "kind"), reference ? 1 : 0);
     }
 
     /**
@@ -246,19 +254,6 @@ final class Native {
             case TEXT -> false;
             default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not " + id);
         };
-    }
-
-    /** The kind of an identifier in {@code structure}: KMIP_ID_REFERENCE, if it is one. */
-    static void kind(MemorySegment structure, StructLayout layout, String name, boolean reference) {
-        if (reference) {
-            require130("a reference as a key");
-            structure.set(JAVA_INT, offset(layout, name), 1);
-        }
-    }
-
-    /** Whether the library says that an identifier in {@code structure} is a reference. */
-    static boolean reference(MemorySegment structure, StructLayout layout, String name) {
-        return fits(structure, layout, name) && structure.get(JAVA_INT, offset(layout, name)) == 1;
     }
 
     /** Fails if the library is from before 1.3.0: it does not say what a recipe says. */
@@ -357,20 +352,22 @@ final class Native {
     /** The core's {@code kmip_bytes}. */
     static final StructLayout BYTES = MemoryLayout.structLayout(ADDRESS.withName("data"), JAVA_LONG.withName("len"));
 
+    /** The core's {@code kmip_id}. */
+    static final StructLayout ID = MemoryLayout.structLayout(
+        ADDRESS.withName("text"), JAVA_INT.withName("kind"), JAVA_INT.withName("number"));
+
     static final StructLayout ENCRYPTED = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("unique_identifier"), BYTES.withName("data"),
+        JAVA_LONG.withName("size"), ID.withName("unique_identifier"), BYTES.withName("data"),
         BYTES.withName("iv_counter_nonce"), BYTES.withName("authenticated_encryption_tag"),
-        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"),
-        JAVA_INT.withName("identifier_kind"), MemoryLayout.paddingLayout(4));
+        BYTES.withName("authenticated_encryption_additional_data"), BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout SIGN_WITH = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ADDRESS.withName("recipe"), ADDRESS.withName("name"),
         BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout SIGNATURE = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("public_key"), BYTES.withName("signature"),
-        BYTES.withName("cryptographic_parameters"), JAVA_INT.withName("public_key_kind"),
-        MemoryLayout.paddingLayout(4));
+        JAVA_LONG.withName("size"), ID.withName("public_key"), BYTES.withName("signature"),
+        BYTES.withName("cryptographic_parameters"));
 
     static final StructLayout TASK = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("kind"), JAVA_INT.withName("page_size"),
@@ -381,15 +378,14 @@ final class Native {
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
 
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
-        JAVA_LONG.withName("size"), ADDRESS.withName("certificate"), ADDRESS.withName("offset"),
-        ADDRESS.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"),
-        JAVA_INT.withName("certificate_kind"), JAVA_INT.withName("public_key_kind"));
+        JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),
+        ID.withName("public_key"), BYTES.withName("certificate_request"), BYTES.withName("attributes"));
 
     static final StructLayout STEP = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("operation"), JAVA_INT.withName("maximum_items"),
         JAVA_INT.withName("offset_items"), JAVA_INT.withName("offset"), JAVA_BOOLEAN.withName("has_offset"),
-        MemoryLayout.paddingLayout(3), JAVA_INT.withName("problems"), ADDRESS.withName("unique_identifier"),
-        ADDRESS.withName("public_key"), ADDRESS.withName("items"), JAVA_LONG.withName("items_len"),
+        MemoryLayout.paddingLayout(3), JAVA_INT.withName("problems"), ID.withName("unique_identifier"),
+        ID.withName("public_key"), ADDRESS.withName("items"), JAVA_LONG.withName("items_len"),
         ADDRESS.withName("json"), ADDRESS.withName("fields"), JAVA_LONG.withName("fields_len"),
         JAVA_BOOLEAN.withName("ephemeral"), MemoryLayout.paddingLayout(7), ADDRESS.withName("next"),
         ADDRESS.withName("encrypted"), MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
@@ -670,11 +666,6 @@ final class Native {
         function("kmip_agility_error_replaced", of(ADDRESS, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_WAITING =
         function("kmip_agility_error_waiting", of(ADDRESS, ADDRESS, JAVA_LONG));
-    static final MethodHandle ERROR_NAMED_KIND = function("kmip_agility_error_named_kind", of(JAVA_INT, ADDRESS));
-    static final MethodHandle ERROR_REPLACED_KIND =
-        function("kmip_agility_error_replaced_kind", of(JAVA_INT, ADDRESS, JAVA_LONG));
-    static final MethodHandle ERROR_WAITING_KIND =
-        function("kmip_agility_error_waiting_kind", of(JAVA_INT, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_CHECK = function("kmip_agility_error_check", of(JAVA_INT, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_CHECK_WHY =
         function("kmip_agility_error_check_why", of(ADDRESS, ADDRESS, JAVA_LONG));
@@ -705,8 +696,6 @@ final class Native {
         "kmip_agility_policy_recipe", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle POLICY_UNDER =
         function("kmip_agility_policy_under", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
-    static final MethodHandle STEP_IDENTIFIER_KIND =
-        function("kmip_agility_step_identifier_kind", of(JAVA_INT, ADDRESS));
     static final MethodHandle POLICY_FREE = function("kmip_agility_policy_free", ofVoid(ADDRESS));
 
     static final MethodHandle SIGNING_KEY_FROM_PEM =

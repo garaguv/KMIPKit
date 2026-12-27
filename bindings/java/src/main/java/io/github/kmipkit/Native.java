@@ -4150,7 +4150,10 @@ final class Native {
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, nothing is sent and
      * {@code completion} is never called, if {@code pool}, {@code unique_identifier}, {@code reason}
-     * or {@code completion} is null, or {@code reason} is not a <em>Revocation Reason</em>.
+     * or {@code completion} is null, {@code unique_identifier} has no text, or {@code reason} is
+     * not a <em>Revocation Reason</em>. A place in a batch ({@code KMIP_ID_PLACEHOLDER},
+     * {@code KMIP_ID_INDEX}) names no object here, and ends with
+     * {@code KMIP_STATUS_INVALID_REQUEST}, as in {@code kmip_retire}.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
@@ -4794,14 +4797,20 @@ final class Native {
      * kmip_item *reason =
      *     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
      * kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-     * kmip_retire(client, key, reason, 0, &destroyed, &error);
+     * kmip_retire(client, &created.unique_identifier, reason, 0, &destroyed, &error);
      * kmip_response_free(&destroyed);
      * kmip_item_free(reason);
      * }</pre>
      *
+     * The object is named to the server as {@code unique_identifier} says, by its text
+     * or, in KMIP 3.0, by a <em>Reference</em> or a <em>Name</em>. A place in a batch
+     * ({@code KMIP_ID_PLACEHOLDER}, {@code KMIP_ID_INDEX}) names nothing in a message of its
+     * own: it fails with {@code KMIP_STATUS_INVALID_REQUEST}, and nothing is sent.
+     *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if
-     * {@code client}, {@code unique_identifier} or {@code reason} is null or {@code reason} is not a
-     * <em>Revocation Reason</em>, or {@code response} does not come from its {@code _INIT} macro.
+     * {@code client}, {@code unique_identifier} or {@code reason} is null, {@code unique_identifier} has
+     * no text, {@code reason} is not a <em>Revocation Reason</em>, or {@code response} does not come
+     * from its {@code _INIT} macro.
      */
     static int kmip_retire(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment reason, int state, MemorySegment response, MemorySegment error) {
         try {
@@ -5021,7 +5030,9 @@ final class Native {
 
     /**
      * An envelope that seals with the KMS key {@code key} (its <em>Unique Identifier</em>)
-     * and opens only what that key sealed. {@code envelope} receives it.
+     * and opens only what that key sealed. {@code envelope} receives it. The sealed data
+     * keeps the text of the identifier, so a <em>Name</em> or a place in a batch does not
+     * seal: {@code kmip_envelope_seal} says so.
      */
     static int kmip_envelope_new(MemorySegment key, MemorySegment envelope, MemorySegment error) {
         try {

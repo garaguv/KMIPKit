@@ -38,6 +38,12 @@ Seal a field and open it, in each language. The client is a connected
 client (or one taken from a pool), and `key` the *Unique Identifier* of the
 KMS key.
 
+A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else
+back: give the envelope the identifier as the server gave it. The sealed data
+keeps only its text, so the program that opens it says the kind: with the key of
+the envelope, or with each older key that it accepts. An envelope that accepts any
+key takes the kind of its own.
+
 Rust ([`envelope.rs`](../crates/kmipkit/examples/envelope.rs)):
 
 ```rust
@@ -53,7 +59,7 @@ C ([`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c)):
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
-kmip_envelope_new(key, &envelope, &error);
+kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error);
 kmip_envelope_seal(envelope, client, data, data_len, (const uint8_t *)"users.iban", 10,
                    &sealed, &error);
 kmip_envelope_open(envelope, client, sealed.data, sealed.len, (const uint8_t *)"users.iban",
@@ -96,7 +102,7 @@ opened = envelope.open(client, sealed, b"users.iban")
 Go ([`envelope`](../bindings/go/examples/envelope/main.go)):
 
 ```go
-envelope, err := kmipkit.NewEnvelope(key)
+envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 defer envelope.Close()
 sealed, err := envelope.Seal(client, data, []byte("users.iban"))
 opened, err := envelope.Open(client, sealed, []byte("users.iban"))

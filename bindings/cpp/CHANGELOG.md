@@ -282,6 +282,10 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   and one that was closed reports nothing. For two names, use two pools.
 - Breaking: a length of 0 given to `Structures::key_block` is written as a 0. It was one
   not given: give `std::nullopt`.
+- Breaking: `Envelope::key()` gives an `Id` and `KmipKey::private_key()` a `const Id&`: write
+  `envelope.key().text` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
+  one the server gave, a *Reference* of KMIP 3.0 too.
 
 ## [1.3.0] - 2026-12-24
 

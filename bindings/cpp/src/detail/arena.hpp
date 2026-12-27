@@ -120,6 +120,13 @@ public:
         return out;
     }
 
+    /// The identifier of a function that is not a request.
+    const kmip_id* id_pointer(const Id& value) {
+        kmip_id* out = alloc_array<kmip_id>(1);
+        *out = id(value);
+        return out;
+    }
+
     kmip_id optional_id(const std::optional<Id>& value) {
         if (!value.has_value()) {
             return kmip_id{};

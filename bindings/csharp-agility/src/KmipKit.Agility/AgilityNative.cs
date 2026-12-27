@@ -21,7 +21,7 @@ internal static unsafe partial class AgilityNative
     internal const string EnvironmentVariable = "KMIPKIT_AGILITY_LIBRARY";
 
     /// <summary>The binary interface this package is written for: <c>KMIP_AGILITY_ABI_VERSION</c>.</summary>
-    internal const uint Abi = 1;
+    internal const uint Abi = 2;
 
     // PublicationOnly: a failure is not kept, and the next call looks again.
     private static readonly Lazy<nint> Loaded = new(Load, LazyThreadSafetyMode.PublicationOnly);
@@ -85,20 +85,6 @@ internal static unsafe partial class AgilityNative
             throw new NotSupportedException(
                 $"the kmipkit_agility_c library is older than 1.3.0 and has no function {function}: use 1.3.0 or later");
         }
-    }
-
-    /// <summary>
-    /// The kind of an identifier for the library: 1, KMIP_ID_REFERENCE, if it is a <paramref name="reference"/>, which a
-    /// library from before 1.3.0 would take for an identifier.
-    /// </summary>
-    internal static uint Kind(bool reference)
-    {
-        if (reference)
-        {
-            // It came with them.
-            RequireFrom130("kmip_agility_status_has_trouble");
-        }
-        return reference ? 1u : 0;
     }
 
     /// <summary>
@@ -326,19 +312,6 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_agility_error_waiting(nint error, nuint index);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_agility_error_named_kind(nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_agility_error_replaced_kind(nint error, nuint index);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_agility_error_waiting_kind(nint error, nuint index);
-
-    /// <summary>Whether the library has those three: from 1.5.0 on.</summary>
-    internal static readonly Lazy<bool> SaysKinds =
-        new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_error_named_kind", out _));
 
     /// <summary>
     /// The identifier <paramref name="text"/>, of the kind of number <paramref name="kind"/> (KMIP_ID_*); null for null.
@@ -596,26 +569,6 @@ internal static unsafe partial class AgilityNative
         SafeHandle central, out nint names, out nint identifiers, out nint error);
 
     [LibraryImport(LibraryName)]
-    private static partial uint kmip_agility_step_identifier_kind(nint step);
-
-    private static readonly Lazy<bool> SaysReferences =
-        new(() => NativeLibrary.TryGetExport(Loaded.Value, "kmip_agility_step_identifier_kind", out _));
-
-    /// <summary>
-    /// The identifier of <paramref name="step"/>, or null; a text with a library from before 1.3.0, which does not say its
-    /// kind.
-    /// </summary>
-    internal static unsafe Id? Named(in KmipAgilityStep step)
-    {
-        fixed (KmipAgilityStep* at = &step)
-        {
-            return Named(
-                NativeRead.Text(step.UniqueIdentifier),
-                SaysReferences.Value ? kmip_agility_step_identifier_kind((nint)at) : 0);
-        }
-    }
-
-    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_status_has_trouble(nint json, out byte trouble, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -673,13 +626,12 @@ internal struct KmipAgilityKeyRequest
 internal struct KmipAgilityEncrypted
 {
     public nuint Size;
-    public nint UniqueIdentifier;
+    public KmipId UniqueIdentifier;
     public KmipBytes Data;
     public KmipBytes IvCounterNonce;
     public KmipBytes AuthenticatedEncryptionTag;
     public KmipBytes AuthenticatedEncryptionAdditionalData;
     public KmipBytes CryptographicParameters;
-    public uint IdentifierKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -695,10 +647,9 @@ internal struct KmipAgilitySignWith
 internal struct KmipAgilitySignature
 {
     public nuint Size;
-    public nint PublicKey;
+    public KmipId PublicKey;
     public KmipBytes Signature;
     public KmipBytes CryptographicParameters;
-    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -724,13 +675,11 @@ internal struct KmipAgilityTask
 internal struct KmipAgilityRenewal
 {
     public nuint Size;
-    public nint Certificate;
+    public KmipId Certificate;
     public nint Offset;
-    public nint PublicKey;
+    public KmipId PublicKey;
     public KmipBytes CertificateRequest;
     public KmipBytes Attributes;
-    public uint CertificateKind;
-    public uint PublicKeyKind;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -743,8 +692,8 @@ internal struct KmipAgilityStep
     public uint Offset;
     public byte HasOffset;
     public uint Problems;
-    public nint UniqueIdentifier;
-    public nint PublicKey;
+    public KmipId UniqueIdentifier;
+    public KmipId PublicKey;
     public nint Items;
     public nuint ItemsLen;
     public nint Json;

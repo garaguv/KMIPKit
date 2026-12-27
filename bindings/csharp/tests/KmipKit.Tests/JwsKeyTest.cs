@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -163,5 +164,40 @@ public class JwsKeyTest
             Assert.ThrowsAny<KmipException>(() => key.Sign(client, other.Private, "a.b"u8)).Kind);
         Assert.Throws<ArgumentNullException>(() => JwsKey.JwkSet([key, null!]));
         Assert.Equal("{\"keys\":[]}", JwsKey.JwkSet(Enumerable.Empty<JwsKey>()));
+    }
+
+    /// <summary>A server of KMIP 3.0 that names its objects by references, and takes nothing else back.</summary>
+    [Fact]
+    public async Task AReferenceTheServerGaveIsTakenBack()
+    {
+        TestServer server = TestServer.Get();
+        int port = int.Parse(server.Ask("references").Split(' ')[1], CultureInfo.InvariantCulture);
+        ClientOptions options = server.Options().WithPort(port).WithVersions(KmipVersion.V3_0);
+        Item reason = Structures.RevocationReason(RevocationReasonCode.CessationOfOperation);
+        using Pool pool = Pool.Open(options, 2);
+        using AsyncPool asynchronous = AsyncPool.Open(options, 1);
+        using Client client = pool.Get();
+        CreateKeyPairResponse pair = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256)
+            .WithUsage(CryptographicUsageMask.Sign, CryptographicUsageMask.Verify).Send();
+        Id secret = pair.PrivateKeyUniqueIdentifier!;
+        Id shared = pair.PublicKeyUniqueIdentifier!;
+        Assert.Equal(IdKind.Reference, secret.Kind);
+        client.Activate(secret).Send();
+        Id key = client.CreateAesKey(256)
+            .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
+        client.Activate(key).Send();
+
+        JwsKey.Read(client, shared).Sign(client, secret, [1]);
+        Assert.Equal(secret, KmipECDsa.Read(pool, secret, shared).PrivateKeyId);
+        using (var envelope = new Envelope(key))
+        {
+            Assert.Equal(key, envelope.Key);
+            byte[] moved = envelope.Accept(key).Rewrap(client, envelope.Seal(client, new byte[] { 1 }, null), key);
+            Assert.Equal(new byte[] { 1 }, envelope.Open(client, moved, null));
+        }
+        Assert.Equal(ErrorKind.InvalidRequest,
+            Assert.Throws<KmipLibraryException>(() => client.Retire(Id.Placeholder(), reason).Send()).Kind);
+        Assert.Equal(key, client.Retire(key, reason).Send().UniqueIdentifier);
+        Assert.Equal(secret, (await asynchronous.Retire(secret, reason).Send()).UniqueIdentifier);
     }
 }

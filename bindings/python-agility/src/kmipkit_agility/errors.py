@@ -6,11 +6,12 @@ from collections.abc import Callable, Sequence
 from ctypes import byref, c_void_p
 from dataclasses import dataclass
 from enum import Enum
-from itertools import count
+from itertools import count, takewhile
+from typing import Any
 
 from kmipkit import Id
 
-from ._ffi import identifier, kind_of, lib
+from ._ffi import identifier_of, lib
 
 #: A server profile that does not exist, or a setting that cannot be used.
 CONFIGURATION = 1
@@ -158,21 +159,15 @@ def check(call: Callable[[c_void_p], int]) -> None:
 
 
 def _unfinished(error: c_void_p) -> Unfinished:
-    def keys(function: str) -> list[str | Id]:
-        at: Callable[[c_void_p, int], bytes | None] = getattr(lib(), function)
-        found = (at(error, index) for index in count())
-        return [
-            identifier(_text(key), kind_of(function + "_kind", error, index))
-            for index, key in enumerate(iter(lambda: next(found), None))
-        ]
+    def keys(at: Callable[[c_void_p, int], Any]) -> list[str | Id]:
+        found = takewhile(bool, (at(error, index) for index in count()))
+        return [identifier_of(key.contents) or "" for key in found]
 
     named = lib().kmip_agility_error_named(error)
     return Unfinished(
-        None
-        if named is None
-        else identifier(_text(named), kind_of("kmip_agility_error_named_kind", error)),
-        keys("kmip_agility_error_replaced"),
-        keys("kmip_agility_error_waiting"),
+        identifier_of(named.contents) if named else None,
+        keys(lib().kmip_agility_error_replaced),
+        keys(lib().kmip_agility_error_waiting),
     )
 
 

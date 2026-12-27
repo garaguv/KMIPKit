@@ -177,6 +177,13 @@ func (a *arena) id(id ID) C.kmip_id {
 	return out
 }
 
+// idPointer is the identifier of a function that is not a request.
+func (a *arena) idPointer(id ID) *C.kmip_id {
+	first, array := cArray[C.kmip_id](a, 1)
+	array[0] = a.id(id)
+	return first
+}
+
 func (a *arena) ids(ids []ID) C.kmip_id_list {
 	if ids == nil {
 		return C.kmip_id_list{}

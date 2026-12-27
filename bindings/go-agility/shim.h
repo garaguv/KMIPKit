@@ -76,10 +76,4 @@ kmip_status kmipkit_agility_go_connecting_use(kmip_agility_connecting *connectin
 kmip_status kmipkit_agility_go_connecting_fail(kmip_agility_connecting *connecting,
                                                const char *reason, kmip_agility_error **error);
 
-/* These may be called always: with an older library, KMIP_ID_TEXT. */
-uint32_t kmipkit_agility_go_step_identifier_kind(const kmip_agility_step *step);
-uint32_t kmipkit_agility_go_named_kind(const kmip_agility_error *error);
-uint32_t kmipkit_agility_go_replaced_kind(const kmip_agility_error *error, size_t index);
-uint32_t kmipkit_agility_go_waiting_kind(const kmip_agility_error *error, size_t index);
-
 #endif

@@ -79,23 +79,22 @@ public sealed unsafe record Encrypted(
     }
 
     internal static Encrypted Read(in KmipAgilityEncrypted lent) => new(
-        NativeRead.Text(lent.UniqueIdentifier)!,
+        NativeRead.Text(lent.UniqueIdentifier.Text)!,
         NativeRead.Bytes(lent.Data)!,
         NativeRead.Bytes(lent.IvCounterNonce),
         NativeRead.Bytes(lent.AuthenticatedEncryptionTag),
         NativeRead.Bytes(lent.AuthenticatedEncryptionAdditionalData),
         Steps.Parameters(lent.CryptographicParameters))
     {
-        Reference = lent.IdentifierKind == 1,
+        Reference = lent.UniqueIdentifier.Kind == (uint)IdKind.Reference,
     };
 
     internal nint Write(MarshalArena arena)
     {
         var made = (KmipAgilityEncrypted*)arena.Alloc((nuint)sizeof(KmipAgilityEncrypted));
         made->Size = (nuint)sizeof(KmipAgilityEncrypted);
-        made->UniqueIdentifier = arena.Required(UniqueIdentifier);
+        made->UniqueIdentifier = arena.WriteId(Id, nameof(UniqueIdentifier));
         made->Data = arena.WriteBytes(Data ?? throw new ArgumentNullException(nameof(Data)));
-        made->IdentifierKind = AgilityNative.Kind(Reference);
         made->IvCounterNonce = arena.WriteBytes(IvCounterNonce);
         made->AuthenticatedEncryptionTag = arena.WriteBytes(AuthenticatedEncryptionTag);
         made->AuthenticatedEncryptionAdditionalData = arena.WriteBytes(AuthenticatedEncryptionAdditionalData);
@@ -180,17 +179,16 @@ public sealed unsafe record KeySignature(string PublicKey, byte[] Signature, Ite
     public Id Id => Reference ? Id.Reference(PublicKey) : Id.Of(PublicKey);
 
     internal static KeySignature Read(in KmipAgilitySignature lent) => new(
-        NativeRead.Text(lent.PublicKey)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters))
+        NativeRead.Text(lent.PublicKey.Text)!, NativeRead.Bytes(lent.Signature)!, Steps.Parameters(lent.CryptographicParameters))
     {
-        Reference = lent.PublicKeyKind == 1,
+        Reference = lent.PublicKey.Kind == (uint)IdKind.Reference,
     };
 
     internal nint Write(MarshalArena arena)
     {
         var made = (KmipAgilitySignature*)arena.Alloc((nuint)sizeof(KmipAgilitySignature));
         made->Size = (nuint)sizeof(KmipAgilitySignature);
-        made->PublicKey = arena.Required(PublicKey);
-        made->PublicKeyKind = AgilityNative.Kind(Reference);
+        made->PublicKey = arena.WriteId(Id, nameof(PublicKey));
         made->Signature = arena.WriteBytes(Signature ?? throw new ArgumentNullException(nameof(Signature)));
         made->CryptographicParameters = Steps.Parameters(arena, CryptographicParameters);
         return (nint)made;

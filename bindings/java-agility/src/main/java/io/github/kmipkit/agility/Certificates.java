@@ -176,11 +176,8 @@ public final class Certificates {
         return Steps.start(sender, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);
             renewal.set(JAVA_LONG, 0, Native.RENEWAL.byteSize());
-            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "certificate"), Native.c(arena, certificate.text()));
-            Native.kind(renewal, Native.RENEWAL, "certificate_kind", reference);
-            Native.kind(renewal, Native.RENEWAL, "public_key_kind", options.reference());
-            renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "public_key"),
-                Native.c(arena, options.publicKey()));
+            Native.id(arena, renewal, Native.RENEWAL, "certificate", certificate.text(), reference);
+            Native.id(arena, renewal, Native.RENEWAL, "public_key", options.publicKey(), options.reference());
             if (options.offset() != null) {
                 renewal.set(ADDRESS, Native.offset(Native.RENEWAL, "offset"),
                     arena.allocateFrom(JAVA_INT, Guard.seconds(options.offset())));

@@ -355,7 +355,7 @@ class CommonCasesTest {
             assertEquals(row[1], limit.toString(), row[0]);
         }
         try (Envelope envelope = new Envelope("a-key")) {
-            assertEquals("a-key", envelope.key());
+            assertEquals(Id.of("a-key"), envelope.key());
         }
     }
 }

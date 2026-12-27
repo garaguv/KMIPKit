@@ -115,8 +115,8 @@ static int run(const char *folder, const char *path, const char *first,
         kmip_agility_created key = {0};
         status = kmip_agility_create_key(client, guard, "payments-dek", name, &key, &problem, &error);
         if (status == KMIP_STATUS_OK) {
-            printf("made %s as the signed recipe says\n", key.unique_identifier);
-            common_retire(client, key.unique_identifier);
+            printf("made %s as the signed recipe says\n", key.unique_identifier.text);
+            common_retire(client, key.unique_identifier.text);
         }
         kmip_agility_created_free(&key);
     }

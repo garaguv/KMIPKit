@@ -34,19 +34,6 @@ public record Id(String text, IdKind kind, int number) implements Serializable {
     }
 
     /**
-     * The text of {@code id}, for {@code what} takes only an identifier a
-     * server gave.
-     *
-     * @throws IllegalArgumentException if it is of another kind
-     */
-    static String serverText(Id id, String what) {
-        if (Objects.requireNonNull(id, "id").kind() != IdKind.TEXT) {
-            throw new IllegalArgumentException(what + " takes the identifier a server returned, not " + id);
-        }
-        return id.text();
-    }
-
-    /**
      * A value of the <em>Unique Identifier</em> enumeration: the object of an
      * earlier operation of the batch.
      *

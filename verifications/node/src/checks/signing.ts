@@ -271,7 +271,7 @@ const tls = checked(async (s) => {
       };
       const web = [
         await write('web.pem', certificate),
-        await write('web.key', local.addressOf(key.privateKeyId)),
+        await write('web.key', local.addressOf(String(key.privateKeyId))),
       ];
       const server = spawn(process.execPath, ['-e', SERVER, ...web, HELLO], {
         env,

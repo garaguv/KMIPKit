@@ -14,6 +14,7 @@ use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::Verdict;
 use kmipkit::envelope::{self, Envelope};
+use kmipkit::protocol::Identifier;
 use kmipkit::spec::{CryptographicUsageMask, Operation};
 use kmipkit::{Client, Error, ErrorKind, Version};
 
@@ -926,4 +927,40 @@ fn the_vectors_of_suite_2_open_through_a_kms() {
         }
     }
     assert_eq!(counts, (11, 19));
+}
+
+/// A server of KMIP 3.0 that names its objects by references, and takes
+/// nothing else back. The data keeps the text: how the key is named is of the
+/// envelope that opens.
+#[test]
+fn a_kms_key_named_by_a_reference_seals_and_opens() {
+    let shared = Shared::new(&[Version::V3_0]);
+    let mut client = Client::over(shared.clone(), Version::V3_0);
+    let mut server = shared.0.lock().unwrap();
+    (server.authenticates, server.refers) = (true, true);
+    drop(server);
+    let [old, new] = [(); 2].map(|()| Identifier::Reference(kms_key(&mut client)));
+    let first = Envelope::new(&old);
+    assert_eq!(*first.key(), old);
+    let sealed = first.seal(&mut client, b"data", CONTEXT).unwrap();
+    assert_eq!(envelope::info(&sealed).unwrap().key, old.to_string());
+
+    let moved = first.rewrap(&mut client, &sealed, &new).unwrap();
+    for envelope in [
+        Envelope::new(&new).accept(&old),
+        Envelope::new(&new).accept_any_key(),
+    ] {
+        for data in [&sealed, &moved] {
+            let opened = envelope.open(&mut client, data, CONTEXT).unwrap();
+            assert_eq!(*opened, b"data");
+        }
+    }
+
+    // What the data could not say afterwards.
+    let name = Envelope::new(Identifier::Name("k".into()));
+    let error = name.seal(&mut client, b"data", CONTEXT).unwrap_err();
+    assert!(matches!(error, Error::Envelope(_)), "{error}");
+    let place = Envelope::new(Identifier::placeholder());
+    let error = place.seal(&mut client, b"data", CONTEXT).unwrap_err();
+    assert!(matches!(error, Error::InvalidRequest(_)), "{error}");
 }

@@ -223,8 +223,8 @@ retire:
      * first failure, if there was one, is already noted and stays.
      */
     if (created.key != NULL) {
-        if (kmip_async_retire(pool, created.key, reason, 0, on_done, progress, NULL) ==
-            KMIP_STATUS_OK) {
+        if (kmip_async_retire(pool, &(kmip_id){.text = created.key}, reason, 0, on_done, progress,
+                              NULL) == KMIP_STATUS_OK) {
             expect(progress, 1);
             wait_for(progress);
         }

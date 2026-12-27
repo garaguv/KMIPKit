@@ -254,6 +254,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   the default. For the default, 5 minutes, leave it out.
 - Breaking: a `cryptographicLength` or a `qlength` of 0 is sent as a 0, in `keyBlock`,
   the keys and `cryptographicDomainParameters`. It was one not given: leave it out.
+- Breaking for a type checker: `Envelope.key` and `KmipKey.privateKeyId` are a
+  `string | Id`, as they were given: an `Id` only if it was given one. Write
+  `String(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
+  gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ## [1.3.0] - 2026-12-24
 

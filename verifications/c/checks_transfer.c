@@ -99,7 +99,7 @@ static bool for_cloud(session *s, const char *id, uint32_t cloud, bool direct, k
     if (!wrapping_key(s, cloud, &key) || !local_ok(s, local_public_key_to_der(s, key, &der)) ||
         session_client(s) == NULL ||
         !session_settle(s, "Wrap the key for the cloud",
-                        kmip_byok_wrap(s->client, id, cloud, der.data, der.len,
+                        kmip_byok_wrap(s->client, &(kmip_id){.text = id}, cloud, der.data, der.len,
                                        cloud == KMIP_CLOUD_AZURE ? KEK_ID : NULL, &buffer,
                                        &s->error),
                         NULL)) {

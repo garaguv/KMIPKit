@@ -240,7 +240,9 @@ void common_agility_reference_stays_one() {
     const Guard guard(
         Policy::from_yaml(
             "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
-            "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"),
+            "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
+            "  signing:\n    object_type: Key Pair\n"
+            "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"),
         Mode::Enforce);
     const Id key = guard.create_key(client, "dek", "orders").unique_identifier;
     KMIP_CHECK(key.kind == IdKind::Reference);
@@ -253,6 +255,14 @@ void common_agility_reference_stays_one() {
     const Rotated rotated = guard.rotate(client, "dek", "orders");
     KMIP_CHECK(rotated.replaced.unique_identifier == key);
     KMIP_CHECK(rotated.created.unique_identifier == guard.key(client, "orders"));
+    // The public key of a pair is found by a link, and named as the pair is.
+    const Created pair = guard.create_key(client, "signing", "contracts");
+    client.activate(pair.unique_identifier).send();
+    client.activate(pair.public_key.value()).send();
+    const Rotated both = guard.rotate(client, "signing", "contracts");
+    KMIP_CHECK(both.replaced.public_key == pair.public_key);
+    KMIP_CHECK(both.created.public_key.value().kind == IdKind::Reference);
+    KMIP_CHECK(both.problems.empty());
     for (const InventoryKey& one : guard.inventory(client).keys) {
         KMIP_CHECK(one.unique_identifier.kind == IdKind::Reference);
     }

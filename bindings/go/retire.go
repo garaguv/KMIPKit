@@ -59,16 +59,17 @@ func WithState(state State) RetireOption {
 //
 // An object whose state the server does not give is destroyed without
 // revoking it. The first request that fails ends the call with its error,
-// and what was done stays done. id is the text a server returned
-// (TextID): any other kind of identifier is an error before anything is
-// sent, and so is a nil reason.
+// and what was done stays done. id is the text a server returned (TextID)
+// or, in KMIP 3.0, also a Reference or a Name. A place in a batch
+// (PlaceholderID, IndexID) names nothing here: it is an error before anything
+// is sent, and so are the zero ID and a nil reason.
 //
 //	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}
 //	_, err := client.Retire(ctx, kmipkit.TextID(key), reason.Item())
 //
 // Rust: `client.retire(id, reason).send()`.
 func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...RetireOption) (*DestroyResponse, error) {
-	told, err := retireArguments(ctx, id, reason, options)
+	told, err := retireArguments(ctx, reason, options)
 	if err != nil {
 		return nil, err
 	}
@@ -76,14 +77,14 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 	err = c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		text := a.cText(id.Text)
+		named := a.idPointer(id)
 		r := a.item(reason)
 		if a.err != nil {
 			return a.err
 		}
 		out := response.newC(a)
 		var failure *C.kmip_error
-		status := C.kmip_retire(client, text, r, C.uint32_t(told.state),
+		status := C.kmip_retire(client, named, r, C.uint32_t(told.state),
 			(*C.kmip_destroy_response)(out), &failure)
 		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
@@ -100,15 +101,12 @@ func (c *Client) Retire(ctx context.Context, id ID, reason *Item, options ...Ret
 
 // retireArguments checks what Retire is given, before anything is sent,
 // and reads its options.
-func retireArguments(ctx context.Context, id ID, reason *Item, options []RetireOption) (retirement, error) {
+func retireArguments(ctx context.Context, reason *Item, options []RetireOption) (retirement, error) {
 	var told retirement
 	if ctx != nil {
 		if err := ended(ctx); err != nil {
 			return told, err
 		}
-	}
-	if id.Kind != IDText || id.Text == "" {
-		return told, argumentError("Retire takes the identifier a server returned (TextID), not %v", id)
 	}
 	if reason == nil {
 		return told, argumentError("Retire needs a reason: RevocationReason{...}.Item()")

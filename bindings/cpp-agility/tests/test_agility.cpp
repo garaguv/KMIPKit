@@ -682,7 +682,7 @@ void what_cannot_cross_is_refused() {
     const auto refused = [](auto&& body) { return fails(Status::InvalidArgument, body); };
     // A library of another ABI.
     const auto other = fails(Status::Internal, [] { detail::check_abi(99); });
-    KMIP_CHECK(contains(other.what(), "has ABI 99, and this program was built for ABI 1"));
+    KMIP_CHECK(contains(other.what(), "has ABI 99, and this program was built for ABI 2"));
     // A zero byte, which C would cut the text short at.
     refused([] { (void)Policy::from_yaml(kPolicy + std::string("\0# more", 7)); });
     refused([&] { deprecate(folder.string(), std::string_view("payments\0-staging", 17)); });

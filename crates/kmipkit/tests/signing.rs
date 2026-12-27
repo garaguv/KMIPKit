@@ -63,7 +63,7 @@ fn key(
     }
     let (private, public) = pair(client, attributes);
     let key = SigningKey::read(client, &private, &public).unwrap();
-    assert_eq!(key.private_key(), private);
+    assert_eq!(key.private_key().to_string(), private);
     key
 }
 

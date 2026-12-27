@@ -78,11 +78,10 @@ static void disconnect(struct connected on)
     kmip_agility_guard_free(on.guard);
 }
 
-static void activate(kmip_client *client, const char *id, uint32_t kind)
+static void activate(kmip_client *client, kmip_id id)
 {
     kmip_activate_request request = KMIP_ACTIVATE_REQUEST_INIT;
-    request.unique_identifier.text = id;
-    request.unique_identifier.kind = kind;
+    request.unique_identifier = id;
     kmip_activate_response response = KMIP_ACTIVATE_RESPONSE_INIT;
     CHECK(kmip_activate(client, &request, &response, NULL) == KMIP_STATUS_OK);
     kmip_response_free(&response);
@@ -94,9 +93,9 @@ static kmip_agility_created make(struct connected on, const char *recipe, const 
     kmip_agility_created created = {0};
     CHECK(kmip_agility_create_key(on.client, on.guard, recipe, name, &created, NULL, NULL)
           == KMIP_STATUS_OK);
-    activate(on.client, created.unique_identifier, created.identifier_kind);
-    if (created.public_key != NULL) {
-        activate(on.client, created.public_key, created.public_key_kind);
+    activate(on.client, created.unique_identifier);
+    if (created.public_key.text != NULL) {
+        activate(on.client, created.public_key);
     }
     return created;
 }
@@ -257,7 +256,7 @@ static void common_agility_reference_stays_one(void)
     for (size_t reference = 0; reference < 2; reference++) {
         kmip_agility_signature first = KMIP_AGILITY_SIGNATURE_INIT;
         first.public_key = one.unique_identifier;
-        first.public_key_kind = reference == 1 ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
+        first.public_key.kind = reference == 1 ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
         first.signature = (kmip_bytes){(const uint8_t *)"1", 1};
         kmip_agility_signature second = first;
         second.public_key = two.unique_identifier;
@@ -280,7 +279,7 @@ static void common_agility_page_of_size_zero(struct connected on)
     kmip_agility_created key = make(on, "dek", "c-common-page");
     char *json = NULL;
     CHECK(kmip_agility_inventory(on.client, on.guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
-    CHECK(json != NULL && strstr(json, key.unique_identifier) != NULL);
+    CHECK(json != NULL && strstr(json, key.unique_identifier.text) != NULL);
     kmip_agility_string_free(json);
     kmip_agility_created_free(&key);
 }
@@ -313,8 +312,8 @@ static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected
         status = kmip_agility_steps_next(rotation, &step, NULL);
     }
     CHECK(cancelled && status == KMIP_STATUS_OK && step.problems > 0);
-    CHECK(step.unique_identifier != NULL &&
-          strcmp(step.unique_identifier, old.unique_identifier) != 0);
+    CHECK(step.unique_identifier.text != NULL &&
+          strcmp(step.unique_identifier.text, old.unique_identifier.text) != 0);
     CHECK(step.json != NULL && strstr(step.json, "cancelled by the program") != NULL);
     kmip_agility_step_free(&step);
     kmip_agility_steps_free(rotation);

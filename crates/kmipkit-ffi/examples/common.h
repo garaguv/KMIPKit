@@ -301,7 +301,8 @@ static inline void common_retire(kmip_client *client, const char *id)
     kmip_item *reason = common_revocation_reason(NULL);
     kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
     kmip_error *error = NULL;
-    if (kmip_retire(client, id, reason, 0, &destroyed, &error) == KMIP_STATUS_OK) {
+    if (kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error) ==
+        KMIP_STATUS_OK) {
         kmip_response_free(&destroyed);
     } else {
         fprintf(stderr, "could not destroy %s: %s\n", id,

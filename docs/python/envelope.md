@@ -81,7 +81,8 @@ Each returns the envelope, and waits for the calls running.
 A negative number or time is a `ValueError`.
 The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size
 of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`.
-`envelope.key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.key` is the identifier of the KMS key it seals with,
+a `str`, or an `Id` if it was given one. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)

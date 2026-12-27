@@ -253,6 +253,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
   a newer library knows. It was null, which now is only no problem. A `switch` over
   `TtlvProblem` needs a case for it.
+- Breaking: `Envelope.key()` and `KmipKey.privateKeyId()` give an `Id`: write
+  `envelope.key().text()` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
+  a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
+  `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
 
 ## [1.3.0] - 2026-12-24
 

@@ -399,6 +399,6 @@ public sealed class CommonCasesTest
             Rows("envelope_limits").ToDictionary(row => row[0], row => ulong.Parse(row[1], CultureInfo.InvariantCulture)),
             limits);
         using var envelope = new Envelope("a-key");
-        Assert.Equal("a-key", envelope.Key);
+        Assert.Equal("a-key", envelope.Key.Text);
     }
 }

@@ -88,7 +88,9 @@ func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 	options.Port, options.Version = s.another(t, "references"), kmipkit.Version30
 	client := must(kmipkit.Connect(options))
 	defer client.Close()
-	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked)), agility.ModeEnforce))
+	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked+
+		"  pair:\n    object_type: Key Pair\n"+
+		"    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n")), agility.ModeEnforce))
 	defer guard.Close()
 	key := must(guard.CreateKey(t.Context(), client, "dek", "orders")).UniqueIdentifier
 	if key.Kind != kmipkit.IDReference {
@@ -106,6 +108,15 @@ func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 	rotated := must(guard.Rotate(t.Context(), client, "dek", "orders", nil))
 	if rotated.Replaced.UniqueIdentifier != key || rotated.Created.UniqueIdentifier != must(guard.Key(t.Context(), client, "orders")) {
 		t.Errorf("rotated: %+v", rotated)
+	}
+	// The public key of a pair is found by a link, and named as the pair is.
+	pair := must(guard.CreateKey(t.Context(), client, "pair", "contracts"))
+	for _, one := range []kmipkit.ID{pair.UniqueIdentifier, pair.PublicKey} {
+		check(t, client.Send(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: one}, &kmipkit.ActivateResponse{}))
+	}
+	rotated = must(guard.Rotate(t.Context(), client, "pair", "contracts", nil))
+	if rotated.Replaced.PublicKey != pair.PublicKey || rotated.Created.PublicKey.Kind != kmipkit.IDReference || len(rotated.Problems) != 0 {
+		t.Errorf("rotated the pair: %+v", rotated)
 	}
 	for _, one := range must(guard.Inventory(t.Context(), client, nil)).Keys {
 		if one.UniqueIdentifier.Kind != kmipkit.IDReference {

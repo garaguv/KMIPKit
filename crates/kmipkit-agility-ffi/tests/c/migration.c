@@ -90,9 +90,9 @@ static kmip_agility_created make(const char *recipe, const char *name)
     kmip_agility_created made = {0};
     CHECK(kmip_agility_create_key(client, guard, recipe, name, &made, NULL, NULL)
           == KMIP_STATUS_OK);
-    activate(made.unique_identifier);
-    if (made.public_key != NULL) {
-        activate(made.public_key);
+    activate(made.unique_identifier.text);
+    if (made.public_key.text != NULL) {
+        activate(made.public_key.text);
     }
     return made;
 }
@@ -122,10 +122,10 @@ static void refused(kmip_status status, kmip_status expected, kmip_agility_error
 /* Whether `name` leads to `id`. */
 static bool leads(const char *name, const char *id)
 {
-    char *key = NULL;
-    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL, NULL);
-    const bool it = status == KMIP_STATUS_OK && strcmp(key, id) == 0;
-    kmip_agility_string_free(key);
+    kmip_agility_step key = KMIP_AGILITY_STEP_INIT;
+    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL);
+    const bool it = status == KMIP_STATUS_OK && strcmp(key.unique_identifier.text, id) == 0;
+    kmip_agility_step_free(&key);
     return it;
 }
 
@@ -157,14 +157,14 @@ static void stopped(const char *recipe)
             before++;
             CHECK(why == NULL && kmip_error_status(error) == status);
             CHECK(error != NULL && strstr(kmip_error_message(error), "stopped by") != NULL);
-            CHECK(migrated.unique_identifier == NULL && leads(name, old.unique_identifier));
+            CHECK(migrated.unique_identifier.text == NULL && leads(name, old.unique_identifier.text));
             kmip_error_free(error);
             kmip_agility_created_free(&old);
             continue;
         }
         CHECK(status == KMIP_STATUS_OK && why == NULL && error == NULL);
-        CHECK(migrated.unique_identifier != NULL);
-        CHECK((migrated.public_key != NULL) == (old.public_key != NULL));
+        CHECK(migrated.unique_identifier.text != NULL);
+        CHECK((migrated.public_key.text != NULL) == (old.public_key.text != NULL));
         const uint32_t problems = migrated.problems;
         CHECK((problems != 0) == (strstr(migrated.json, "stopped by the program") != NULL));
         if ((problems & KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED) != 0) {
@@ -172,35 +172,35 @@ static void stopped(const char *recipe)
             status = kmip_agility_migrate(client, guard, recipe, name, &again, &why, &error);
             if (status == KMIP_AGILITY_STATUS_UNFINISHED) {
                 unfinished++;
-                CHECK(strcmp(kmip_agility_error_named(why), old.unique_identifier) == 0);
-                CHECK(strcmp(kmip_agility_error_replaced(why, 0), old.unique_identifier) == 0);
+                CHECK(strcmp(kmip_agility_error_named(why)->text, old.unique_identifier.text) == 0);
+                CHECK(strcmp(kmip_agility_error_replaced(why, 0)->text, old.unique_identifier.text) == 0);
                 CHECK(kmip_agility_error_replaced(why, 1) == NULL);
-                CHECK(kmip_agility_error_replaced_kind(why, 0) == KMIP_ID_TEXT);
-                CHECK(strcmp(kmip_agility_error_waiting(why, 0), migrated.unique_identifier) == 0);
+                CHECK(kmip_agility_error_replaced(why, 0)->kind == KMIP_ID_TEXT);
+                CHECK(strcmp(kmip_agility_error_waiting(why, 0)->text, migrated.unique_identifier.text) == 0);
                 CHECK(kmip_agility_error_waiting(why, 1) == NULL);
                 CHECK(kmip_agility_error_check(why, 0) == 0);
                 CHECK(kmip_agility_error_check_why(why, 0) == NULL);
-                CHECK(strstr(kmip_agility_error_message(why), old.unique_identifier) != NULL);
+                CHECK(strstr(kmip_agility_error_message(why), old.unique_identifier.text) != NULL);
                 refused(status, KMIP_AGILITY_STATUS_UNFINISHED, why, error);
             } else {
                 continued++;
                 CHECK(status == KMIP_STATUS_OK && again.problems == 0);
                 /* Null: only what it read at the end was missing. */
-                CHECK(again.unique_identifier == NULL ||
-                      strcmp(again.unique_identifier, migrated.unique_identifier) == 0);
-                CHECK(leads(name, migrated.unique_identifier));
+                CHECK(again.unique_identifier.text == NULL ||
+                      strcmp(again.unique_identifier.text, migrated.unique_identifier.text) == 0);
+                CHECK(leads(name, migrated.unique_identifier.text));
             }
             kmip_agility_step_free(&again);
         } else {
-            CHECK(leads(name, migrated.unique_identifier));
+            CHECK(leads(name, migrated.unique_identifier.text));
         }
         if (problems == 0) {
-            CHECK(strstr(migrated.json, old.unique_identifier) != NULL);
+            CHECK(strstr(migrated.json, old.unique_identifier.text) != NULL);
             /* Nothing more to do. */
             kmip_agility_step_free(&migrated);
             CHECK(kmip_agility_migrate(client, guard, recipe, name, &migrated, &why, &error)
                   == KMIP_STATUS_OK);
-            CHECK(migrated.unique_identifier == NULL && migrated.json == NULL);
+            CHECK(migrated.unique_identifier.text == NULL && migrated.json == NULL);
         }
         kmip_agility_step_free(&migrated);
         kmip_agility_created_free(&old);
@@ -222,7 +222,7 @@ static kmip_item *gcm(void)
 static void opens(const kmip_agility_encrypted *encrypted, const char *text)
 {
     kmip_decrypt_request request = KMIP_DECRYPT_REQUEST_INIT;
-    request.unique_identifier.text = encrypted->unique_identifier;
+    request.unique_identifier = encrypted->unique_identifier;
     request.data.data = encrypted->data.data;
     request.data.len = encrypted->data.len;
     request.iv_counter_nonce = encrypted->iv_counter_nonce;
@@ -241,7 +241,7 @@ static void reencryption(bool forgets)
     kmip_agility_created old = make("dek", "orders");
     const char *order = "order 1: 3 pens, and more than sixteen bytes";
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-    encrypt.unique_identifier.text = old.unique_identifier;
+    encrypt.unique_identifier = old.unique_identifier;
     encrypt.data.data = (const uint8_t *)order;
     encrypt.data.len = strlen(order);
     if (!forgets) {
@@ -291,7 +291,7 @@ static void reencryption(bool forgets)
     CHECK(kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, parameters, options,
                                  &moved, &why, &error) == KMIP_STATUS_OK);
     if (moved.encrypted != NULL) {
-        CHECK(leads("orders", moved.encrypted->unique_identifier));
+        CHECK(leads("orders", moved.encrypted->unique_identifier.text));
         CHECK(same(moved.encrypted->authenticated_encryption_additional_data,
                    forgets ? "" : "shelf 7"));
         CHECK((moved.encrypted->cryptographic_parameters.data != NULL) == !forgets);
@@ -421,8 +421,8 @@ static uint32_t first_kind(const kmip_agility_task *task, const char *id)
     kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
     CHECK(step.operation == KMIP_OPERATION_GET_ATTRIBUTES);
-    CHECK(step.unique_identifier != NULL && strcmp(step.unique_identifier, id) == 0);
-    const uint32_t kind = kmip_agility_step_identifier_kind(&step);
+    CHECK(step.unique_identifier.text != NULL && strcmp(step.unique_identifier.text, id) == 0);
+    const uint32_t kind = step.unique_identifier.kind;
     kmip_agility_step_free(&step);
     kmip_agility_steps_free(steps);
     return kind;
@@ -432,9 +432,9 @@ static uint32_t first_kind(const kmip_agility_task *task, const char *id)
 static void by_reference(void)
 {
     kmip_agility_signature one = KMIP_AGILITY_SIGNATURE_INIT, other = KMIP_AGILITY_SIGNATURE_INIT;
-    one.public_key = "7";
+    one.public_key.text = "7";
     one.signature = bytes_of("one");
-    other.public_key = "9";
+    other.public_key.text = "9";
     other.signature = bytes_of("other");
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_VERIFY_DUAL;
@@ -442,20 +442,20 @@ static void by_reference(void)
     task.signatures[0] = &one;
     task.signatures[1] = &other;
     CHECK(first_kind(&task, "7") == KMIP_ID_TEXT);
-    one.public_key_kind = KMIP_ID_REFERENCE;
+    one.public_key.kind = KMIP_ID_REFERENCE;
     CHECK(first_kind(&task, "7") == KMIP_ID_REFERENCE);
-    one.public_key_kind = KMIP_ID_NAME;
+    one.public_key.kind = KMIP_ID_NAME;
     kmip_agility_steps *steps = NULL;
     CHECK(kmip_agility_guard_start(guard, &task, KMIP_VERSION_3_0, &steps, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
 
     kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
-    renewal.certificate = "5";
-    renewal.certificate_kind = KMIP_ID_REFERENCE;
+    renewal.certificate.text = "5";
+    renewal.certificate.kind = KMIP_ID_REFERENCE;
     CHECK(kmip_agility_renewal_start(&renewal, KMIP_VERSION_3_0, &steps, NULL) == KMIP_STATUS_OK);
     kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
-    CHECK(kmip_agility_step_identifier_kind(&step) == KMIP_ID_REFERENCE);
+    CHECK(step.unique_identifier.kind == KMIP_ID_REFERENCE);
     kmip_agility_step_free(&step);
     kmip_agility_steps_free(steps);
 }
@@ -496,11 +496,9 @@ static void signatures(void)
         CHECK(!"there are no signatures");
         return;
     }
-    CHECK(strcmp(first->public_key, one.public_key) == 0);
-    CHECK(strcmp(second->public_key, two.public_key) == 0);
-    /* No reference: the size is that of a header without the field, whose
-     * programs may copy the structure and give it back. */
-    CHECK(first->size == offsetof(kmip_agility_signature, public_key_kind));
+    CHECK(strcmp(first->public_key.text, one.public_key.text) == 0);
+    CHECK(strcmp(second->public_key.text, two.public_key.text) == 0);
+    CHECK(first->size == sizeof *first);
     CHECK(first->cryptographic_parameters.data == NULL);
     CHECK(second->cryptographic_parameters.len == parameters.len);
 
@@ -553,7 +551,7 @@ static void signatures(void)
     nothing_and_too_much(keys, first, second);
 
     /* A private key that was compromised, alone: whatever is accepted. */
-    compromise(one.unique_identifier);
+    compromise(one.unique_identifier.text);
     const uint32_t lax = KMIP_AGILITY_OPTION_ACCEPT_DENIED | KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY;
     status = verify(text, first, second, lax, checks, &why);
     CHECK(kmip_agility_error_check(why, 0) == KMIP_AGILITY_CHECK_UNKNOWN);
@@ -576,7 +574,7 @@ static void together(void)
     change(true);
     kmip_agility_created key = make("dek", "together");
     kmip_agility_encrypted old = KMIP_AGILITY_ENCRYPTED_INIT;
-    old.unique_identifier = "old";
+    old.unique_identifier.text = "old";
     old.data = bytes_of("what the old key encrypted");
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_REENCRYPT;
@@ -601,7 +599,7 @@ static void together(void)
     CHECK(step.next != NULL && step.next->operation == KMIP_OPERATION_ENCRYPT);
     CHECK(!step.next->ephemeral && step.next->next == NULL);
     CHECK(step.size == sizeof step + 8 && step.next->size == sizeof step);
-    CHECK(strcmp(step.next->unique_identifier, key.unique_identifier) == 0);
+    CHECK(strcmp(step.next->unique_identifier.text, key.unique_identifier.text) == 0);
     kmip_agility_step_free(&step);
     CHECK(step.next == NULL);
     /* Not one answer for two, nor three; one failure is enough. */

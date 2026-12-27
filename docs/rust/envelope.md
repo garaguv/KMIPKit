@@ -155,7 +155,8 @@ let envelope = Envelope::new(new_key.to_string())
     .cache_data_keys(100, Duration::from_secs(300));
 ```
 
-`envelope.key()` is the identifier of the KMS key it seals with.
+`envelope.key()` is the identifier of the KMS key it seals with, an
+`Identifier`.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on)

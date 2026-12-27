@@ -45,7 +45,7 @@ public static class Signing
             privateUsage, publicUsage);
 
     /// <summary>A pair that signs, as <paramref name="read"/> gives it.</summary>
-    private static void WithKey<T>(Session s, uint algorithm, int bits, Func<Pool, string, string, T> read,
+    private static void WithKey<T>(Session s, uint algorithm, int bits, Func<Pool, Id, Id, T> read,
         Action<T> body)
     {
         Kit.Pair pair = Pair(s, algorithm, bits, CryptographicUsageMask.Sign, CryptographicUsageMask.Verify);

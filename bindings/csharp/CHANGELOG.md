@@ -257,6 +257,13 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - Breaking: `ErrorValues.TtlvProblem` is the number of a problem that only a newer
   library knows, without a name. It was null, which now is only no problem. A `switch`
   over it needs a `default`.
+- Breaking: `Envelope.Key` and the `PrivateKeyId` of `KmipRsa`, `KmipECDsa` and `KmipEd25519` are
+  an `Id`: write `envelope.Key.Text` where a text is needed.
+- Breaking for a program that was compiled with 1.4.0: `Envelope`, `JwsKey`, `KmipRsa`,
+  `KmipECDsa`, `KmipEd25519` and `Byok.Wrap` take an `Id`. Compile it again; a `string` is
+  still taken. They, and `Retire`, take a *Reference* of KMIP 3.0 too. `Retire` with a place in a
+  batch fails when it is sent, with `InvalidRequest`, and no longer with an
+  `ArgumentException` before.
 
 ## [1.3.0] - 2026-12-24
 
