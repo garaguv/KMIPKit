@@ -915,11 +915,11 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ErrorKind.CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "Os nomes são os do OpenSSL, separados por dois-pontos, com o preferido primeiro (`mldsa87` precisa de OpenSSL 3.5 ou posterior). Um nome que ele não tem é um `ErrorKind.CONFIGURATION` ao conectar, e a mensagem diz qual. Um servidor cujo certificado tem uma chave de outro tipo é recusado. O TLS anuncia a lista também para as assinaturas dos certificados, então liste as de toda a cadeia. Os detalhes do TLS não dizem qual foi usado. A partir da 1.5.0."
 
 #: docs/java/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "O arquivo precisa da lista de **todas** as autoridades certificadoras da cadeia, incluindo a da raiz. Um certificado que foi revogado não conecta (`ErrorKind.TLS`), e tampouco um cuja autoridade certificadora não tem uma lista ali, ou tem uma vencida ou assinada por outra entidade. Todos os arquivos do TLS são então lidos para cada conexão que é aberta, por isso uma lista nova não exige reiniciar; uma conexão já aberta não é verificada de novo. A biblioteca nunca baixa uma lista, e com `insecureSkipVerification` nada é verificado: [como manter o arquivo](1). A partir da 1.5.0."
 
 #: docs/java/connecting.md
 msgid "`ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1087,7 +1087,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
-msgstr ""
+msgstr "`JSON` ou `XML`: `exchange` recebe esse texto, e o que retorna é lido como tal. A biblioteca traduz, com os nomes e as configurações do cliente."
 
 #: docs/java/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked each time that is."
@@ -1455,7 +1455,7 @@ msgstr ""
 
 #: docs/java/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
-msgstr ""
+msgstr "**A chave de um `KeyBlock` é uma de três**: `keyMaterial`, os bytes da maioria dos formatos; `keyMaterialStructure`, um item que `TransparentRsaPrivateKey` e os outros formatos transparentes criam e leem (e `SeedPrivateKey`); ou `wrappedKeyValue`, com `keyWrappingData`."
 
 #: docs/java/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.credential` or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -2063,7 +2063,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "The `ErrorKind`."
-msgstr ""
+msgstr "O `ErrorKind`."
 
 #: docs/java/errors.md
 msgid "`Origin.SERVER` or `Origin.LIBRARY` ([above](1))."
@@ -2963,7 +2963,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
-msgstr ""
+msgstr "`TTLV`, `JSON` ou `XML`."
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Cada resposta então tem que dizer de qual requisição é (o *Unique Batch Item ID*). Se uma de várias não disser, enviar o lote é uma `ErrorKind.INVALID_RESPONSE`, também com `IdentifierCheck.OFF`: a ordem das respostas não diz nada aqui."
 
 #: docs/java/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with a [`Call`](1), or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a [shortcut](2):"
@@ -3767,7 +3767,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "O trace antigo ainda pode ser chamado pelas requisições enviadas antes de `setTrace` retornar, até que cada uma seja respondida. Depois ele é liberado. O mesmo vale para o hook de requisições antigo: nenhuma requisição é enviada sem ser julgada por causa da mudança."
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: `exchange` starts sending the message and returns the `CompletionStage` of the answer."
@@ -4271,7 +4271,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "As extensões da resposta que não são críticas vêm em `messageExtensions()` da resposta, para que o programa as examine. A biblioteca não conhece nenhuma, então uma resposta com uma crítica é um erro, como diz o KMIP. Em um lote, `Batch.messageExtensions` as dá a uma requisição. `sendRaw` e `sendOperation` as enviam e dão só o conteúdo da resposta. A partir da 1.5.0."
 
 #: docs/java/vendors.md
 msgid "Those of [vendors.md](1). In Java, also: the constants of a vendor are plain `int`s, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/java/jwt.md
 msgid "From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "De `sign`: a assinatura não está certa para a chave pública. A chave privada é de outro par, ou o servidor assina de outro modo"
 
 #: docs/java/jwt.md
 msgid "[`JwtExample.java`](1) signs with Nimbus, verifies with it and changes the key. It needs `com.nimbusds:nimbus-jose-jwt` on the class path; how to run it is in the [README of the examples](2)."
@@ -4639,7 +4639,7 @@ msgstr ""
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`Byok.wrap` recebe o identificador da chave no KMS e a chave pública que a nuvem forneceu (PEM ou DER), e entrega os bytes do arquivo que a nuvem importa:"
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
@@ -4759,7 +4759,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**Enquanto uma chave de dados é reutilizada ou mantida em cache, uma chave do KMS que foi revogada continua funcionando**, até que passe o tempo indicado. `envelope.clearDataKeys()` (a partir da 1.3.0) apaga as chaves de dados guardadas, de modo que a próxima chamada pergunta ao KMS. Ao contrário de uma configuração, não espera as chamadas em execução. O que mais estas configurações custam, e como escolher os números, está em [envelope.md](1)."
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
@@ -4775,7 +4775,7 @@ msgstr ""
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`rewrap` dá os mesmos dados selados para outra chave do KMS: o KMS descriptografa a chave de dados com a chave antiga e a criptografa com a nova. Só a parte da chave muda; os dados são copiados, não descriptografados, e o contexto não é necessário. `rewrapFile` faz isso para um arquivo (o destino pode ser a origem). A chave antiga deve ser uma das que o envelope aceita."
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -5003,7 +5003,7 @@ msgstr ""
 
 #: docs/java/spring-boot.md
 msgid "`enforce`, `warn` or `off`."
-msgstr ""
+msgstr "`enforce`, `warn` ou `off`."
 
 #: docs/java/spring-boot.md
 msgid "`true`: [metrics and spans](1) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on."

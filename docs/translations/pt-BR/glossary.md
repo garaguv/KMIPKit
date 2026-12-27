@@ -39,7 +39,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | Tudo o que vai como `código`, os comandos, as configurações, os textos de erro | Escrevem-se tal e qual. |
 | KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, IV, *nonce*, *hash* | Dizem-se assim em português. |
 | binding, pool, hook, token, ticket, proxy, callback, crate, wheel, runtime, driver, pod, plugin, script, listener, handler, buffer, timeout, handshake, padding, lock, log, trace, span, backup, changelog, tenant, workflow, event loop | Um desenvolvedor brasileiro as diz assim. São masculinas. |
-| thread, string, tag, flag, release, feature (do Cargo), suíte (só com acento) | Também, e são femininas: “uma thread”, “a tag”. |
+| thread, string, tag, flag, release, feature (do Cargo) | Também, e são femininas: “uma thread”, “a tag”. |
 | Rust, Java, Spring Boot, Terraform... e os nomes de produtos | São nomes próprios. |
 
 ## Os termos que mais se confundem
@@ -70,6 +70,8 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | adapter | adaptador |
 | answer (noun, verb) | resposta, responder |
 | application | aplicação |
+| approved cryptography | criptografia aprovada |
+| archive (PKCS#12; of a release) | arquivo PKCS#12; pacote compactado |
 | argument | argumento |
 | attacker | atacante |
 | attribute | atributo |
@@ -110,6 +112,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | error kind | tipo de erro |
 | event | evento |
 | evidence | evidência |
+| exception, to throw | exceção, lançar |
 | exit status | código de saída |
 | expire, expiry; end (a certificate, a lease) | expirar, vencimento; terminar |
 | external key store (of AWS KMS) | armazenamento de chaves externo |
@@ -124,7 +127,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | guard (of crypto-agility) | guarda, feminino: “uma guarda” |
 | guide | guia, masculino |
 | harmless | inofensivo |
-| header | cabeçalho |
+| header (of a message, of HTTP; of C) | cabeçalho; header |
 | hint | dica |
 | host name | nome do host |
 | identifier | identificador |
@@ -145,6 +148,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | ledger (of the probe) | registro do que foi criado |
 | library, shared library | biblioteca, biblioteca compartilhada |
 | lifetime, life of a key | duração, ciclo de vida de uma chave |
+| link (a library) | linkar |
 | listen, accept (a listener) | escutar, aceitar conexões |
 | managed object | objeto gerenciado |
 | mask, usage mask | máscara, máscara de uso |
@@ -153,12 +157,16 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | message | mensagem |
 | mutual TLS | TLS mútuo |
 | nesting | aninhamento |
+| OASIS case player | executor de casos da OASIS |
 | on, off | ativado, desativado |
+| on the wire | na rede |
 | operation | operação |
 | option, setting | opção, configuração |
 | overwrite, erase (a secret) | sobrescrever, apagar |
 | passphrase, password | frase secreta, senha |
 | payload (of a message; of a sealed envelope) | conteúdo; dados criptografados |
+| peer | interlocutor |
+| performance | desempenho |
 | plain, in the clear | em claro |
 | policy | política |
 | post-quantum | pós-quântico |
@@ -208,6 +216,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | stream | fluxo |
 | suite (of the envelope; of tests) | suíte |
 | supply chain | cadeia de suprimentos |
+| support (a server; a client) | oferecer; aceitar. Nunca *suportar* |
 | test | teste |
 | test vector | vetor de teste |
 | thread-safe | seguro entre threads |
@@ -217,6 +226,7 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | to keep (a record; a key; a connection) | guardar; manter |
 | trust | confiar |
 | upgrade | atualizar |
+| troubleshooting | solução de problemas |
 | usage limits | limites de uso |
 | vendor, vendor extension | fabricante, extensão de fabricante |
 | verification | verificação |

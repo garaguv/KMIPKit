@@ -4043,7 +4043,7 @@ msgstr "vazio"
 
 #: docs/c/building.md
 msgid "From a release archive"
-msgstr "A partir do arquivo compactado de uma release"
+msgstr "A partir do pacote compactado de uma release"
 
 #: docs/c/building.md
 msgid "Platform"
@@ -5627,7 +5627,7 @@ msgstr "as autoridades certificadoras que o OpenSSL encontra no sistema"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr "Um arquivo PEM com quem pode ter assinado o certificado do servidor. Então só se confia nelas. Várias vão em um PEM, uma depois da outra."
+msgstr "Um arquivo PEM com as autoridades certificadoras que podem ter assinado o certificado do servidor. Então só se confia nelas. Várias vão em um PEM, uma depois da outra."
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
@@ -6095,7 +6095,7 @@ msgstr "Uma chamada terminou, uma só vez, incluindo as novas tentativas ([métr
 
 #: docs/java/diagnostics.md
 msgid "**Secrets.** Every Byte String and Big Integer is shown as its size, and passwords are hidden. Identifiers, names and the server's messages are shown ([what a trace never shows](1))."
-msgstr "**Segredos.** Toda Byte String e todo Big Integer são mostrados como seu tamanho, e as senhas são ocultadas. Identificadores, nomes e as mensagens do servidor são mostrados ([o que um trace nunca mostra](1))."
+msgstr "**Segredos.** Toda Byte String e todo Big Integer são mostrados pelo tamanho, e as senhas são ocultadas. Identificadores, nomes e as mensagens do servidor são mostrados ([o que um trace nunca mostra](1))."
 
 #: docs/java/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. The logs are off by default, and cost nothing then."
@@ -6387,7 +6387,7 @@ msgstr "O máximo de conexões ao mesmo tempo."
 
 #: docs/java/spring-boot.md
 msgid "The [suite](1) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it."
-msgstr "A [suíte](1) do que é selado: `2` é para programas que devem usar criptografia aprovada, e as versões anteriores à 1.5.0 não a abrem."
+msgstr "A [suíte](1) do que é selado: `2` é para programas que devem usar criptografia aprovada, e as versões anteriores à 1.5.0 não abrem o que é selado com ela."
 
 #: docs/java/spring-boot.md
 msgid "Secrets from the KMS"
@@ -6507,7 +6507,7 @@ msgstr "Guardam o PEM, o arquivo PKCS#12 e a senha que receberam enquanto forem 
 
 #: docs/java/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
-msgstr "Toda byte string e todo big integer como seu tamanho, com as senhas ocultas. Nomes e identificadores são mostrados."
+msgstr "Toda byte string e todo big integer pelo tamanho, com as senhas ocultas. Nomes e identificadores são mostrados."
 
 #: docs/java/safety.md
 msgid "The library's logs, at any level ([diagnostics](1))"

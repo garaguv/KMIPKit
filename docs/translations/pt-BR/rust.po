@@ -795,7 +795,7 @@ msgstr ""
 
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "O arquivo precisa da lista de **todas** as autoridades certificadoras da cadeia, incluindo a da raiz. Um certificado que foi revogado não conecta (`ErrorKind::Tls`), e tampouco um cuja autoridade certificadora não tem uma lista ali, ou tem uma vencida ou assinada por outra entidade. Todos os arquivos do TLS são então lidos para cada conexão que é aberta, por isso uma lista nova não exige reiniciar; uma conexão já aberta não é verificada de novo. A biblioteca nunca baixa uma lista, e com `insecure_skip_verification` nada é verificado: [como manter o arquivo](1). A partir da 1.5.0."
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1051,7 +1051,7 @@ msgstr ""
 
 #: docs/rust/requests.md
 msgid "`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`Client::send_operation` recebe o número de uma operação do KMIP, a partir da 1.5.0, e os campos de seu *Request Payload* como você os escreve: para um campo que a requisição própria dela não tem. O conteúdo da resposta volta como um item, sem ser interpretado:"
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
@@ -1059,7 +1059,7 @@ msgstr ""
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`Client::exchange_message` envia uma mensagem de requisição inteira que o programa codificou, em TTLV, pela conexão do cliente, e entrega a resposta em TTLV: para enviar de novo uma mensagem que foi guardada, ou para ver o que um servidor faz com uma que não é válida. A partir da 1.5.0."
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
@@ -1279,7 +1279,7 @@ msgstr ""
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**No KMIP 3.0, *Revoke* sempre deixa o objeto Compromised**, seja qual for o motivo (§6.1.51). Para encerrar o uso de uma chave que não está comprometida existe *Deactivate* (`client.deactivate(id)`), que a 2.0 e a 2.1 não têm. `client.retire(id, reason)` envia a que cabe na versão da conexão."
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
@@ -1455,7 +1455,7 @@ msgstr ""
 
 #: docs/rust/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `SigningKey` says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "Diga a máscara, seu hash e o salt, e não só o padding: o KMIP tem outros valores para o que fica de fora, e a maioria dos programas não verifica essa assinatura. Uma `SigningKey` os diz por si só ([chaves da plataforma](1))."
 
 #: docs/rust/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `Invalid`. Check it. The private key needs `CryptographicUsageMask::SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with `get` and used locally."
@@ -2287,7 +2287,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Cada resposta então tem que dizer de qual requisição é (o *Unique Batch Item ID*). Se uma de várias não disser, enviar o lote é uma `Error::UnexpectedResponse`, também com `IdentifierCheck::Off`: a ordem das respostas não diz nada aqui."
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "Um balanceador que repassa o TLS pode dizer quem se conectou, em um cabeçalho que ele envia antes do handshake TLS (o protocolo PROXY). A biblioteca não lê esse cabeçalho. A partir da 1.5.0, `incoming.read_exact` entrega ao programa os próximos bytes da conexão, tantos quantos ele pedir e nenhum além."
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
@@ -2815,7 +2815,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
-msgstr ""
+msgstr "Por que não terminou com `Done`."
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
@@ -2835,7 +2835,7 @@ msgstr ""
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
-msgstr ""
+msgstr "Um `Lost` onde não é possível saber se um objeto está lá: `names` e `why`."
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
@@ -2967,7 +2967,7 @@ msgstr ""
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "As extensões da resposta que não são críticas vêm em `message_extensions` da resposta, para que o programa as examine. A biblioteca não conhece nenhuma, então uma resposta com uma crítica é um erro, como diz o KMIP. Em um lote, `Batch::message_extensions` as dá a uma requisição. `send_raw` e `send_operation` as enviam e dão só o conteúdo da resposta. A partir da 1.5.0."
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
@@ -3191,7 +3191,7 @@ msgstr ""
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`byok::wrap` recebe o identificador da chave no KMS e a chave pública que a nuvem forneceu (PEM ou DER), e entrega os bytes do arquivo que a nuvem importa:"
 
 #: docs/rust/byok.md
 msgid "Cloud"
