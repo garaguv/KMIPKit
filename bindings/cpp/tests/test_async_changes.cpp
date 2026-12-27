@@ -251,6 +251,50 @@ int main() {
             KMIP_CHECK_EQ(first->load(), before);
             KMIP_CHECK_EQ(last.use_count(), 1L);
         }},
+        {"a_client_has_the_trace_of_when_it_was_lent", [&] {
+            auto pool = AsyncPool::open(server.tls_options(), 1);
+            auto one = pool.get().get();
+            auto waiting = pool.get();
+            const Count second = count();
+            pool.set_trace(counting(second));
+            one.close();
+            auto client = waiting.get();
+            // What the pool is given later is not kept by the client.
+            std::vector<std::weak_ptr<std::atomic<int>>> replaced;
+            for (int i = 0; i < 20; ++i) {
+                Count events = count();
+                replaced.push_back(events);
+                pool.set_trace(counting(std::move(events)));
+            }
+            pool.set_trace({});
+            wait_for("the replaced traces are let go", [&] { return all_gone(replaced); });
+            const int before = second->load();
+            (void)client.query(query_operations()).get();
+            KMIP_CHECK(second->load() > before);
+            client.close();
+            wait_for("its own is let go", [&] { return second.use_count() == 1; });
+        }},
+        {"the_program_may_move_the_pool_while_its_request_is_made", [&] {
+            Held held;
+            auto pool = AsyncPool::over(
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer), Version::V2_1);
+            auto other = AsyncPool::open(server.tls_options(), 1);
+            pool.set_trace([](const TraceEvent&) {});
+            set_trace_context(
+                {[&]() -> std::shared_ptr<void> {
+                     std::swap(pool, other);
+                     return nullptr;
+                 },
+                 {}});
+            std::stop_source stop;
+            auto query = pool.query(query_operations(), {}, stop.get_token());
+            set_trace_context({});
+            auto [request, reply] = held.asked.get_future().get();
+            stop.request_stop();
+            KMIP_CHECK(query.wait_for(std::chrono::seconds(20)) == std::future_status::ready);
+            (void)error_of<CancelledError>([&] { (void)query.get(); }, ErrorKind::Cancelled);
+            answer_now(request, reply);
+        }},
         {"the_hook_changes_while_requests_run", [&] {
             std::atomic<int> asked{0};
             std::atomic<int> refusals{0};

@@ -177,7 +177,9 @@ struct ListenerState : SharedState<kmip_listener> {
 /// with: one that was replaced goes with the last request that could call it.
 template <typename Function>
 struct Replaceable {
-    explicit Replaceable(Function given) : function(std::move(given)) {}
+    explicit Replaceable(Function given)
+        : function(std::make_shared<const Function>(std::move(given))) {}
+    explicit Replaceable(std::shared_ptr<const Function> given) : function(std::move(given)) {}
     Replaceable(const Replaceable&) = delete;
     Replaceable& operator=(const Replaceable&) = delete;
 
@@ -196,12 +198,27 @@ struct Replaceable {
         }
     }
 
-    const Function function;
+    /// What C calls; never null.
+    const std::shared_ptr<const Function> function;
     std::shared_ptr<Replaceable> next;
-    /// The one of the pool that a client taken from it starts with (`function` is its copy), which
-    /// C calls: what replaces it in the client is another chain.
-    std::shared_ptr<Replaceable> of_pool;
+    /// In a client taken from a pool, the others of the pool that its connection may have.
+    std::vector<std::shared_ptr<const Function>> others;
 };
+
+/// What a client has that was asked for when the pool had `first`: the last of those that replaced
+/// it until now, and not what holds those set later. With the lock of the functions of the pool.
+template <typename Function>
+[[nodiscard]] std::shared_ptr<Replaceable<Function>> lent(
+    const std::shared_ptr<Replaceable<Function>>& first) {
+    std::vector<std::shared_ptr<const Function>> others;
+    const auto* last = first.get();
+    for (; last->next; last = last->next.get()) {
+        others.push_back(last->function);
+    }
+    auto mine = std::make_shared<Replaceable<Function>>(last->function);
+    mine->others = std::move(others);
+    return mine;
+}
 
 /// What the program gave to `set_trace_context`, or null.
 [[nodiscard]] std::shared_ptr<const TraceContext> trace_context_now();

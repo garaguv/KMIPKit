@@ -116,7 +116,7 @@ inline kmipkit::CreateRequest symmetric_key(
 inline void retire(kmipkit::Client& client, const kmipkit::Id& identifier) {
     try {
         client.retire(
-            identifier.text,
+            identifier,
             kmipkit::Structures::revocation_reason(
                 kmipkit::spec::RevocationReasonCode::CessationOfOperation));
     } catch (const kmipkit::Error& error) {

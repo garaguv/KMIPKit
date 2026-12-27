@@ -57,6 +57,8 @@ std::size_t Batch::own(std::size_t index, std::uint64_t number) const {
 }
 
 Batch& Batch::keep_payloads(bool keep) {
+    // Nothing to set, but refused as any other setting of one that was sent.
+    call_options(CallOptions{});
     state().keep_payloads = keep;
     return *this;
 }
