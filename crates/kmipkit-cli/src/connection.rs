@@ -7,7 +7,7 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
 use kmipkit::protocol::credential::Credential;
-use kmipkit::{Client, Secret};
+use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
@@ -18,9 +18,14 @@ use crate::{Args, Failure};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
-        match problem.hint {
-            Some(hint) => Failure::Other(problem.message, Some(hint)),
-            None => Failure::Usage(problem.message),
+        match (problem.setting, problem.hint) {
+            // Of the kind and with the hint of the library, whose error it is.
+            (Some(setting), _) => Failure::Kmip(Error::Transport(transport::Error::Setting {
+                setting,
+                reason: problem.message,
+            })),
+            (None, Some(hint)) => Failure::Other(problem.message, Some(hint)),
+            (None, None) => Failure::Usage(problem.message),
         }
     }
 }
@@ -163,6 +168,28 @@ impl Settings {
         self.found.get(name).map(|(value, _)| value.as_str())
     }
 
+    /// A setting as it was written, with its value: `--crl-file ca.crl`,
+    /// `KMIP_CRL_FILE ca.crl`, or where it is in the configuration file.
+    fn written(&self, name: &str) -> String {
+        // A secret that a variable has, which wins over its file, is not shown.
+        let secret = SECRETS
+            .iter()
+            .find(|(secret, _)| name.strip_suffix("-file") == Some(*secret))
+            .filter(|(_, of)| !self.target && variable(of).is_some());
+        if let Some((_, of)) = secret {
+            return (*of).into();
+        }
+        let of = SETTINGS.iter().find(|(setting, _)| *setting == name);
+        match (self.found.get(name), of, &self.file) {
+            (Some((value, "variable")), Some((_, of)), _) => format!("{of} {value}"),
+            (Some((value, "file")), _, Some((path, server))) => {
+                format!("{}: server {server}: {name} {value}", path.display())
+            }
+            (Some((value, _)), ..) => format!("--{name} {value}"),
+            (None, ..) => format!("--{name}"),
+        }
+    }
+
     /// Each setting, its value and where it came from.
     pub fn describe(&self) -> (Value, String) {
         let mut json = serde_json::Map::new();
@@ -222,7 +249,8 @@ impl Settings {
         let get = |name: &str| self.get(name).map(str::to_string);
         let secret = |name: &str| self.secret(name);
         let insecure = self.insecure.is_some();
-        let mut builder = server::builder(host, "--", insecure, false, get, secret)?;
+        let written = |name: &str| self.written(name);
+        let mut builder = server::builder(host, "--", insecure, false, written, get, secret)?;
         if let Some(username) = self.get("username") {
             builder = builder.credential(Credential::UsernameAndPassword {
                 username: username.to_string(),
@@ -235,7 +263,13 @@ impl Settings {
         if let Some(guard) = &guard {
             builder = builder.request_hook(guard.hook());
         }
-        Ok((builder.connect()?, guard))
+        let client = builder.connect().map_err(|error| match error {
+            Error::Transport(transport::Error::Setting { setting, reason }) => {
+                server::wrong(setting, &reason, written).into()
+            }
+            error => Failure::Kmip(error),
+        })?;
+        Ok((client, guard))
     }
 }
 

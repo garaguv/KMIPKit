@@ -1349,6 +1349,74 @@ fn the_settings_of_tls_reach_the_connection() {
             wrong.err
         );
     }
+    // So are the files, also those of who the client is, by what gave them.
+    let (cert, key) = (lab.path("client.pem"), lab.path("client.key"));
+    let encrypted = lab.path("encrypted.key");
+    std::fs::write(&encrypted, lab.certificates.client.encrypted_key_pem()).unwrap();
+    let config = lab.path("tls.yaml");
+    std::fs::write(
+        &config,
+        format!("servers:\n  main:\n    host: elsewhere.invalid\n    crl-file: {key}\n"),
+    )
+    .unwrap();
+    let archive = lab.secret("wrong-password", "wrong");
+    let elsewhere = ["info", "--host", "elsewhere.invalid"];
+    for (flags, variables, said) in [
+        (vec!["--ca", &key], vec![], format!("--ca {key}: ")),
+        (
+            vec!["--crl-file", &key],
+            vec![],
+            format!("--crl-file {key}: "),
+        ),
+        (
+            vec![],
+            vec![("KMIP_CRL_FILE", &*key)],
+            format!("KMIP_CRL_FILE {key}: "),
+        ),
+        (
+            vec![],
+            vec![("KMIP_GROUPS", "NO-SUCH-NAME")],
+            "KMIP_GROUPS NO-SUCH-NAME: ".into(),
+        ),
+        (
+            vec!["--config", &config, "--server", "main"],
+            vec![],
+            format!("{config}: server main: crl-file {key}: "),
+        ),
+        (
+            vec!["--cert", &key, "--key", &key],
+            vec![],
+            format!("--cert {key}: "),
+        ),
+        (
+            vec!["--cert", &cert, "--key", &cert],
+            vec![],
+            format!("--key {cert}: "),
+        ),
+        (
+            vec!["--cert", &cert, "--key", &encrypted],
+            vec![("KMIP_KEY_PASSPHRASE", "hunter2")],
+            "KMIP_KEY_PASSPHRASE: ".into(),
+        ),
+        (
+            vec![
+                "--cert",
+                &cert,
+                "--key",
+                &encrypted,
+                "--key-passphrase-file",
+                &archive,
+            ],
+            vec![],
+            format!("--key-passphrase-file {archive}: "),
+        ),
+        (vec!["--pkcs12", &key], vec![], format!("--pkcs12 {key}: ")),
+    ] {
+        let wrong = lab.bare(&[&elsewhere[..], &flags].concat(), &variables);
+        assert_ne!(wrong.code, 0);
+        assert!(wrong.err.contains(&said), "{said}\n{}", wrong.err);
+        assert!(!wrong.err.contains("hunter2"), "{}", wrong.err);
+    }
     // The suites of TLS 1.2 are offered, whatever the server has.
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port().to_string();
