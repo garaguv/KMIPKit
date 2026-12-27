@@ -1,7 +1,9 @@
 # 0042. The C library inside the Java and C# packages, and a command for Go and C++
 
 **Status:** Accepted · 2026-12-17. Adds to
-[0008](0008-tls-with-openssl.md) and [0025](0025-publishing-to-registries.md)
+[0008](0008-tls-with-openssl.md) and [0025](0025-publishing-to-registries.md).
+Amends [0021](0021-versions-and-releases.md): a fix of OpenSSL is a PATCH of these
+packages too
 
 ## Context
 

@@ -34,7 +34,9 @@ any knowledge of the protocol. The guide that explains them is
 
 ## Running them
 
-The server is named with environment variables:
+The server is named with environment variables. `connect.rs` and `quickstart.rs`
+make their own client: they do not read `KMIP_TRACE` nor `KMIP_CONNECTION`, and
+`connect.rs` does not read `KMIP_PROFILE` either.
 
 | Variable | Meaning | Default |
 |---|---|---|

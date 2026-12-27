@@ -278,7 +278,8 @@ request then refuses as a required field. The
 takes:
 
 ```go
-func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*kmipkit.Item {
+// publicKeySPKI is a SubjectPublicKeyInfo in DER, what x509.MarshalPKIXPublicKey gives: not a certificate.
+func otherObjects(privateKeyPKCS8, publicKeySPKI, password, certificateDER []byte) []*kmipkit.Item {
 	bits := int32(2048)
 	return []*kmipkit.Item{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
@@ -286,7 +287,7 @@ func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*km
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: &bits,
 		}}.Item(),
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
-			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: certificateDER,
+			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: publicKeySPKI,
 		}}.Item(),
 		kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword, KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: password,

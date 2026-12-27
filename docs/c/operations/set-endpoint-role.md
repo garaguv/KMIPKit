@@ -70,6 +70,7 @@ static kmip_status serve_apart(const kmip_options *usual, const kmip_handler *ha
     options.timeout_ms = -1;                        /* the next news may take days */
     options.connect_timeout_ms = 10000;             /* but not the connection */
     options.connection = KMIP_CONNECTION_PERSISTENT; /* it has to stay open */
+    /* Straight over TLS: with `https` set, kmip_client_serve is refused. */
 
     *supported = true;
     kmip_client *client = NULL;

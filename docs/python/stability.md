@@ -120,49 +120,6 @@ def advice(error: KmipError) -> str:
 
 ## Upgrading from one release to another
 
-### From 0.4 to 1.0
-
-`pip install --upgrade kmipkit`. A wheel carries the library it needs; with
-the sdist, build the library 1.0.0 (`c-v1.0.0`) or newer, as the package
-refuses a library that lacks a function of 1.0.0, and best the one of the
-same release, which has all that the package can call. No class, method or
-argument was removed or renamed. What some programs have to change:
-
-| What changed | What to do |
-|---|---|
-| `batch.requests` is a tuple, read-only | Add with `batch.add`, in the order the requests go |
-| A client, a pool, a listener or a connection cannot be copied nor pickled | Give each process the `Options`, and let it make its own |
-| A `Handler` whose methods are coroutines is a `TypeError` | Write them as plain functions: a *Put* given to a coroutine was never read |
-| A receipt of another batch is a `ValueError` | Ask each `BatchResults` with the receipts of its own batch |
-
-```diff
- batch = client.batch()
--batch.requests.append(GetRequest(unique_identifier=key))
-+receipt = batch.add(GetRequest(unique_identifier=key))
-```
-
-```diff
- class Keys(Handler):
--    async def on_put(self, request: PutRequest) -> None:
-+    def on_put(self, request: PutRequest) -> None:
-         self.received.append(request)
-```
-
-What behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheck.OFF` takes the answers by their position, as 0.4.0 did.
-- **A program that a server sends requests to** (`Client.serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **`timeout_ms`** bounds the whole TLS handshake, not each read and write of
-  it.
-
-### Any other
-
 The changelog says what each release changed or removed, and how to move.
 
 1. Read the changelog of the package between the two versions.

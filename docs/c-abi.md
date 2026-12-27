@@ -335,7 +335,7 @@ kmip_response_free(&response);                            /* right whether it wo
   which sets its size: the library writes only the fields that fit in it.
   It owns everything its fields point to, until `kmip_response_free`
   ([memory](c/memory.md)).
-- **A status** says whether it worked and, if not, which of seventeen kinds
+- **A status** says whether it worked and, if not, which of eighteen kinds
   of failure it was; the `kmip_error` says the rest, with a hint of what to
   check ([errors](c/errors.md)).
 - **A shortcut** of the Rust client that fills more than its arguments

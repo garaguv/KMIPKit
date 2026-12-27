@@ -20,11 +20,11 @@ Built from the commit `e8ee385` of 2026-11-22 (version 0.17.0 of the crate
 needed:
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/pqctoday-org/pqctoday-hsm.git
+git clone --filter=blob:none --sparse https://github.com/pqctoday-org/pqctoday-hsm.git
 ```
 
 ```bash
-cd pqctoday-hsm && git sparse-checkout set kmip rust && cd kmip && cargo build --release --bin pqctoday-kmip
+cd pqctoday-hsm && git sparse-checkout set kmip rust && git checkout e8ee385 && cd kmip && cargo build --release --bin pqctoday-kmip
 ```
 
 Then, from this repository:

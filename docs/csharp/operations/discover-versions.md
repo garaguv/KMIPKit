@@ -57,9 +57,11 @@ static KmipVersion? Common(Client client)
 }
 ```
 
-The library does this by itself when it connects. To limit the versions of a
-connection, give them to the options:
-`options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`.
+The library agrees on a version by itself when it connects, but by the server's
+order: the first of the server's list that the options allow. To limit the
+versions of a connection, give them to the options:
+`options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`; their order does not count. To have
+the one the program prefers, give that one alone: `options.WithVersions(KmipVersion.V2_1)`.
 
 <!-- generated: reference -->
 

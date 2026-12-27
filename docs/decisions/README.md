@@ -147,8 +147,8 @@ first publish of a crate is made by hand.
 [0036](0036-crypto-agility-a-package-of-its-own.md) adds to
 [0021](0021-versions-and-releases.md) (the packages `kmipkit-agility`, in
 every language) and to [0026](0026-branches-and-contributions.md) (the
-work on crypto-agility comes by pull request, while the rest is still
-committed to `main`).
+work on crypto-agility comes by pull request, as everything does since
+2026-12-26).
 [0037](0037-the-central-server-who-gets-what.md) amends points 4 and 5 of
 [0036](0036-crypto-agility-a-package-of-its-own.md): the central server
 sends each client only its own policies, and policies are deprecated, not

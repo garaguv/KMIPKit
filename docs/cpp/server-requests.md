@@ -250,7 +250,11 @@ can reach it writes there the address they want.
 When a KMIP server expects to initiate operations on an already-open client
 connection, call `client.serve(handler)`: it sends *Set Endpoint Role*
 (`Server`) itself, so do not send it before, and answers the server's requests
-until the server returns the role or closes the connection.
+until the server returns the role or closes the connection. It needs a persistent
+connection straight over TLS: over HTTPS, or with a connection per request, it
+fails before anything is sent. Waiting for each request is subject to the client's
+timeout (30 seconds): connect with a negative `timeout` to wait for as long as it
+takes.
 
 ## Stopping
 

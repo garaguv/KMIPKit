@@ -17,8 +17,7 @@ is what they mean for a Go program.
 | The package and the native library | Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](troubleshooting.md#the-library-has-another-abi)). They work together when they have the same ABI and the library is the release of the headers or newer. |
 
 A program that uses a release has its version in `go.mod`
-(`github.com/garaguv/KMIPKit/bindings/go v1.4.0`; up to 0.4.0 the path
-started with `github.com/NeverWe1come`), and runs with a
+(`github.com/garaguv/KMIPKit/bindings/go v1.4.0`), and runs with a
 `kmipkit_c` of its ABI: the C release its notes name (`c-v1.4.0` for
 1.4.0), or a newer one of that ABI. A program that uses a commit that is
 not released has a pseudo-version in `go.mod` instead, and needs the
@@ -104,44 +103,6 @@ func advice(err error) string {
 | Raising the minimum | Not decided: there is no policy, such as "the two newest Go releases" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so. |
 
 ## Upgrading from one version to another
-
-### From 0.4 to 1.0
-
-The path of the module changed, because the GitHub account `NeverWe1come` is
-now `garaguv`. `go get -u` on the old path finds nothing newer than 0.4.0, so
-take the new one, and change the path in the imports:
-
-```sh
-go get github.com/garaguv/KMIPKit/bindings/go@v1.4.0
-grep -rl --include='*.go' NeverWe1come/KMIPKit . |
-  xargs sed -i 's|github.com/NeverWe1come/KMIPKit|github.com/garaguv/KMIPKit|'
-go mod tidy      # removes the old path from go.mod
-```
-
-(On macOS, `sed -i ''`.) Take the native library 1.4.0 (`c-v1.4.0`) or newer
-with it: the module does not compile against the headers of an older one. What
-else may stop compiling:
-
-| What changed | What to write |
-|---|---|
-| `CryptographicParameters.Random` is a `Secret`, not a `[]byte` | Nothing in most programs: each is assigned to the other as it is. Where the exact type counts (a `*[]byte`, a `[][]byte`), convert it: `[]byte(parameters.Random)` |
-| A request is no longer a `Response`, nor a response a `Request` | The response of the operation: the other never worked |
-
-What compiles and behaves in another way:
-
-- **A server that does not follow KMIP.** Some answers that were taken are
-  refused now, such as one of a KMIP 2.x batch without its *Unique Batch Item
-  ID*: they are under *Changed* in the changelog of
-  [the C library](../../crates/kmipkit-ffi/CHANGELOG.md). For the batch,
-  `IdentifierCheckOff` takes the answers by their position, as 0.4.0 did.
-- **A trace, a transport or a handler that uses the client that is calling
-  it** gets an error (`StatusInvalidArgument`). It waited for ever.
-- **A program that a server sends requests to** (`Client.Serve`, `Listener`).
-  A batch stops at the first request that fails, unless it says *Continue*,
-  and a message with a critical *Message Extension* is refused.
-- **`Timeout`** bounds the whole TLS handshake, not each read and write of it.
-
-### Any other
 
 The changelog of each release says what it changed or removed, under
 *Changed* and *Removed*. To move:

@@ -88,6 +88,9 @@ requires that was not given. What it checks, and what it does not (what a
 particular server supports), is in
 [diagnostics.md](../diagnostics.md#checking-and-previewing-a-request).
 
+A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first
+one, the request is checked for the newest version the options allow.
+
 Both take a `Call` as a second argument, and `AsyncPool` has both too; the
 preview is then written in the forms the call says
 ([settings](settings.md#a-call)). The preview is the whole message as text,

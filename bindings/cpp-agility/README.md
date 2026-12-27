@@ -13,8 +13,8 @@ It is a package of its own, next to the core's binding
 crypto-agility does not need. It runs on the C library of crypto-agility,
 `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](../../crates/kmipkit-agility-ffi/README.md)),
 as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches
-both release archives with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when they are
-not installed ([how](../../docs/cpp/agility.md)).
+its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not
+installed, and in a clone the core's too ([how](../../docs/cpp/agility.md)).
 
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server

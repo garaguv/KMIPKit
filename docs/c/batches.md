@@ -377,6 +377,6 @@ the settings of the message (`mask_names`...), from a `kmip_call`
 Of the [servers tested](../interop/README.md), the PQCToday KMIP server 0.17.0
 answers *Operation Pending*; the [verification program in
 C](../../verifications/c/README.md) asks for it. The tests of the Rust library
-play such a server for the Rust client. The code of this section is compiled
-and not run: no test of the repository answers *Operation Pending* to a C
-program.
+play such a server for the Rust client, and those of the C ABI check the pending
+status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll*
+is compiled and not run.

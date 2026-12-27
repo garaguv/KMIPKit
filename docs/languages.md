@@ -147,7 +147,8 @@ language have a type as objects.
 | With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: *Opaque Object* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| The same: *Name*, *Link*, *Revocation Reason*, *Attribute Reference*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same: *Attribute Reference* [(24)](#notes) | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | 🟡 | 🟡 |
 | The same: *Key Wrapping Specification* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*... | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -299,7 +300,7 @@ ASP.NET Core, the [encrypted columns of a database](field-encryption.md) and the
 
 ## What is done in another way
 
-Every language does what the tables above say. Here is where the same call does not
+Every language does what the tables above say, but where a mark is yellow. Here is where the same call does not
 behave the same in all, and what to do about it. What a zero, an empty value or none
 means in each language is in the notes and in [Zero, and not given](configuration.md#timeouts).
 
@@ -312,6 +313,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
 | The encoding of an answer that cannot be read | Rust always says it. The rest, only if the answer is kept. | Set `keep_unread_answer` |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
+| A time of zero in the listener of a central server | Rust, whose times are those of `ListenerConfig`: `timeout` and `message_timeout` are refused, and `accept_timeout` does not wait, which keeps a thread busy. The rest: the default. | Leave them out for the default |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 
 ## The tests of each row
@@ -407,6 +409,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
 - **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
+- **(24)** The shortcuts of Java, Python, Go and Node.js take the tag itself. A field of a request that is an *Attribute Reference*, as in *Adjust Attribute*, takes an item made by hand: an Enumeration with the tag *Attribute Reference* whose value is the tag of the attribute.
 
 ## How it is known
 

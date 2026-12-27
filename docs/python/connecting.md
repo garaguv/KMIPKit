@@ -235,7 +235,8 @@ numbers the three as the C ABI asks for them; a program has no use for it.)
 
 An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its
 connection used last, which is known from the moment the pool is made. It is
-`None` for a pool over a transport of the program's own.
+`None` for a pool over a transport of the program's own that does not say its
+`tls_details` ([custom transports](#custom-transports)).
 
 ### Signature algorithms
 

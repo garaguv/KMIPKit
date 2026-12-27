@@ -46,8 +46,11 @@ What this says about the library:
 - *Deactivate*, *Obliterate* and the users, groups and credentials of 3.0
   were refused to the user of the run (*Permission Denied*), so they are not
   measured. Over 3.0, `client.retire()` and `kmipkit key revoke` send
-  *Deactivate* and need that permission: with this server, do it over KMIP
-  2.1 (`--kmip-version 2.1`), where a key is deactivated with *Revoke*.
+  *Deactivate* and need that permission: with this server, use them over KMIP
+  2.1 (`--kmip-version 2.1`), where they deactivate a key with *Revoke*. A program
+  can stay in 3.0 and send *Revoke* itself: with a reason that is not a compromise
+  this server leaves the key *Deactivated* ([the check](#check-1-revoke)), though 3.0
+  §6.1.51 lets another make it *Compromised*.
 - What is new in KMIPKit 1.3.0 was tried on 2026-12-23, by hand in Rust,
   Python and Go and with `kmipkit`, over KMIP 2.1 and 3.0:
 
@@ -740,9 +743,9 @@ approved, Curve25519 and Curve448, post-quantum algorithms, HKDF and the NIST
   ([below](#what-the-runs-found-in-the-verifications)).
 - **One setting is needed, and only in 2.x:** `UnreadableAttributes::Keep`
   (E2). `kmipkit-probe` measured it on both versions, and it is the built-in
-  profile `utimaco_eskm`; the report of the verification does not show it,
-  because the verification reads a full *Get Attributes* with that setting
-  already on.
+  profile `utimaco_eskm`; the report of the verification does not show it:
+  there a full *Get Attributes* passes over 2.0 and 2.1 without the setting too. Why the
+  two differ is not known, and has to be measured again.
 - **One defect of the library was found and fixed:** in 3.0 a link went as an
   Identifier, not as a Reference (3.0, 4.35). Of the
   nine "library error" of the report, six are the library refusing the answer of

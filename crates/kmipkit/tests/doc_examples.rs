@@ -5848,7 +5848,10 @@ mod docs_rust_operations_server_set_endpoint_role_2 {
                 match client.serve(&mut handler) {
                     // This end is the client: do its own work, then serve again.
                     Ok(End::RolesRestored) => {
-                        client.ping().send()?;
+                        if let Err(error) = client.discover_versions().send() {
+                            eprintln!("the connection failed: {error}");
+                            break;
+                        }
                     }
                     Ok(_) => {
                         println!("the server closed the connection");
@@ -6991,7 +6994,7 @@ mod docs_rust_server_requests_4 {
             let mut connection = match listener.accept() {
                 Ok(connection) => connection,
                 Err(error) if is_accept_timeout(&error) => continue,
-                Err(Error::Handshake(_)) => continue, // a peer not accepted
+                Err(Error::Handshake(_)) => continue, // not accepted: go on with the others
                 Err(Error::ListenerClosed) => break,
                 Err(error) => return Err(error.into()),
             };
@@ -7063,7 +7066,9 @@ mod docs_rust_server_requests_6 {
                         Err(Error::ListenerClosed) => return Ok(()),         // closed: stop
                         Err(error) => return Err(error),
                     };
-                    s2c::serve(&mut connection, &mut handler)?;
+                    if let Err(error) = s2c::serve(&mut connection, &mut handler) {
+                        eprintln!("the connection failed: {error}"); // it ends only itself
+                    }
                 }
             })
         };

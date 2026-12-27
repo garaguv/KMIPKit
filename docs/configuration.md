@@ -89,7 +89,7 @@ is one not given, and another value says "no wait":
 
 A negative number is refused where the table gives it no meaning. To not wait
 for a connection of the blocking pool, every language has `try_get` (`tryGet`,
-`TryGet`); with the asynchronous one, give a `pool_wait` that does not wait.
+`TryGet`; `TryAcquire` in Go); with the asynchronous one, give a `pool_wait` that does not wait.
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time, but Rust, which waits what it is given.
@@ -241,7 +241,7 @@ listener writes to the same place
 | Setting | Default | What it decides |
 |---|---|---|
 | C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade | off | The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read. |
-| `KMIPKIT_LOG`, in the environment | off | The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe` and `kmipkit-verify`: the lines go to the standard error. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error. |
+| `KMIPKIT_LOG`, in the environment | off | The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error. |
 | `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. |
 | `-Dkmipkit.log`, in Java | off | As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included. |
 
@@ -273,7 +273,7 @@ These are decisions with a default like those above:
 |---|---|---|---|
 | `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
 | `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
-| `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python, Go and Node.js a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
+| `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, and it can be off too in every language (C from 1.3.0 on, the others from 1.4.0 on); its command has no way to say it. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
 | `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
 | `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
@@ -394,7 +394,10 @@ nesting it accepts, with the names and the defaults of
 the other languages, in its own options.
 
 **Zero, and not given**, are the same in these settings, in every language: a
-time, a number or a size of zero is the default, and an interval of zero for
+time, a number or a size of zero is the default (in Rust, not the times of the
+`ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero
+is refused, and an `accept_timeout` of zero does not wait, which keeps a thread
+busy: do not give it), and an interval of zero for
 `StoreBuilder::every` is no periodic refresh. An interval above zero and under
 10 ms is 10 ms.
 
@@ -443,7 +446,8 @@ for the connection and for a call, and which level wins.
 
 From 1.3.0 on, the [Terraform provider](terraform.md) has the settings a
 connection needs, with the names and the environment variables of the
-[command line](cli.md) ([its arguments](../bindings/go-terraform/docs/index.md#arguments)).
+[command line](cli.md), but for `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` and
+`KMIP_SERVER`, which it does not read ([its arguments](../bindings/go-terraform/docs/index.md#arguments)).
 It decides four itself: a pool of 10 connections, Terraform's own parallelism; an
 attribute it cannot read is left out rather than an error; nothing connects until
 an object needs it; and its OpenSSL is its own, so without `ca` it trusts what

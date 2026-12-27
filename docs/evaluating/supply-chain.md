@@ -422,8 +422,13 @@ SHA-256; both are in `crates/xtask/src/site.rs`
 ([the website](../website/README.md#the-versions-of-its-tools)). They make
 the site only: nothing of either is in a package.
 
-The [Terraform provider](../terraform.md) is the one package of Go with
-dependencies: HashiCorp's `terraform-plugin-framework` and
+Three packages beside the bindings have dependencies that these do not. The Go module
+of [OpenTelemetry](../go/telemetry.md) needs those of OpenTelemetry
+(`bindings/go/otel/go.mod`); the [Spring Boot starter](../java/spring-boot.md), Spring Boot
+(`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET
+Core. A program that does not use them gets none of it.
+
+The [Terraform provider](../terraform.md) has dependencies too: HashiCorp's `terraform-plugin-framework` and
 `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more
 (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`).
 They are in its program, which its SBOM lists, and in no other package; most

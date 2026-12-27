@@ -5,7 +5,8 @@ Part of the [Java guide](../java.md). Every setter of `ClientOptions`,
 defaults are the same in every language:
 [configuration.md](../configuration.md) says what each decides and when to
 change it, with the Rust names; this page is how Java spells them. A test
-of the binding fails if a setter is missing from this page.
+of the binding fails if a setter of `ClientOptions`, `ListenerOptions` or `Call`
+is missing from this page.
 
 ```java
 static Pool pool() {
@@ -390,15 +391,15 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
 batch ([batches](batches.md#the-settings-of-a-batch)). `valuesAsGiven()`, from
-1.5.0 on, is for every request in it.
-`extensions(Receipt, List)` gives fields of a vendor to one of its requests. Two setters are
+1.5.0 on, is for the requests added after it.
+`extensions(Receipt, List)` gives fields of a vendor to one of its requests. Three setters are
 the batch's alone: `onError(int)`, what the server does with the rest when a
-request fails, and `keepPayloads(boolean)`, off by default, whether
+request fails; `anyOrder()`, which lets the server perform the requests in any order; and
+`keepPayloads(boolean)`, off by default, whether
 `BatchResults.payload` gives the payload of every answer, from 1.5.0 on
 ([each request has its own outcome](batches.md#each-request-has-its-own-outcome)).
 Each of the settings comes before
-the connection's for the batch's message, adds to those given before, and
-stays for the next time the batch is sent. None of them takes null, which in
+the connection's for the batch's message, and adds to those given before. None of them takes null, which in
 a `Call` leaves the setting to the connection: it is a
 `NullPointerException`.
 

@@ -94,7 +94,7 @@ resource "kmip_symmetric_key" "payments" {
 ```
 
 The settings have the environment variables of the
-[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...), so a pipeline can give them without
+[command line](cli.md) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without
 writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how
 another provider gives them. A server with habits of its own is told as in the
 rest of KMIPKit: `profile = "Cosmian KMS 5.30.0"` ([profiles](profiles.md)), or

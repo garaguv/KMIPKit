@@ -67,5 +67,6 @@ text `text()`, `json()` and `csv()`, the table of identifiers. Of each `Transfer
 | Another | The source could not be listed, or a connection was lost before the first object |
 
 Neither client serves another thread meanwhile. It can take long: call it in a thread of its own.
-[The example](../../bindings/java/examples/TransferExample.java) rehearses and moves a key; it needs a second server,
-`KMIP_TARGET_HOST`.
+[The example](../../bindings/java/examples/TransferExample.java) rehearses and moves a key; it needs the wrapping key
+of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST`
+([the variables](../../bindings/java/examples/README.md)).
