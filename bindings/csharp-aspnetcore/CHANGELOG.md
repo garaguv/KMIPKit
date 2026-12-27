@@ -32,6 +32,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   that denies the *Query*, or does not have it, is Healthy, and `query` says which.
 - Breaking: its data have `version`, the KMIP version this client speaks, and no longer `versions`: read
   `version`. For all those of the server, ask it a *Discover Versions* yourself.
+- A `KmipKit:Ca` that cannot be read, or has no certificate, fails the start by the name of the setting,
+  and no longer the first connection. So do a wrong `KmipKit:CrlFile` and the lists of TLS.
 
 ### Fixed
 

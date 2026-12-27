@@ -134,6 +134,25 @@ public static class KmipKitServiceCollectionExtensions
             options.HttpsPath = path;
         }
         options.CaFile = settings.Ca;
+        options.ServerName = settings.ServerName;
+        options.MinimumTlsVersion = TlsVersionOf("MinimumTlsVersion", settings.MinimumTlsVersion);
+        options.MaximumTlsVersion = TlsVersionOf("MaximumTlsVersion", settings.MaximumTlsVersion);
+        options.CipherList = settings.CipherList;
+        options.CipherSuites = settings.CipherSuites;
+        options.Groups = settings.Groups;
+        options.SignatureAlgorithms = settings.SignatureAlgorithms;
+        options.CrlFile = settings.CrlFile;
+        // Before the key is given: one in a device would be logged in to twice. The first connection says what is wrong with it.
+        try
+        {
+            options.CheckTls();
+        }
+        catch (KmipException failure) when (failure.Values?.Setting is { } setting)
+        {
+            // "cipher_list" is CipherList.
+            string name = string.Concat(setting.Split('_').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
+            throw Wrong(name == "CaFile" ? "Ca" : name, failure.Message, failure);
+        }
         if (settings.Cert is null != settings.Key is null)
         {
             throw Wrong(settings.Cert is null ? "Cert" : "Key", "not set: Cert and Key go together");
@@ -164,18 +183,6 @@ public static class KmipKitServiceCollectionExtensions
         {
             throw Wrong("Pkcs12Password", "it needs KmipKit:Pkcs12, which it opens");
         }
-        options.ServerName = settings.ServerName;
-        options.MinimumTlsVersion = TlsVersionOf("MinimumTlsVersion", settings.MinimumTlsVersion);
-        options.MaximumTlsVersion = TlsVersionOf("MaximumTlsVersion", settings.MaximumTlsVersion);
-        options.CipherList = settings.CipherList;
-        options.CipherSuites = settings.CipherSuites;
-        options.Groups = settings.Groups;
-        options.SignatureAlgorithms = settings.SignatureAlgorithms;
-        if (settings.CrlFile is { } lists && !File.Exists(lists))
-        {
-            throw Wrong("CrlFile", $"{lists} cannot be read");
-        }
-        options.CrlFile = settings.CrlFile;
         if (settings.KmipVersion is { } version)
         {
             KmipVersion[] known = Enum.GetValues<KmipVersion>();
