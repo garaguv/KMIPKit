@@ -1343,9 +1343,9 @@ def test_async_loop_closed_with_requests_in_flight(servers: Servers) -> None:
     }, reported
 
 
-def test_https_path_alone_keeps_tls(servers: Servers) -> None:
-    """The path of HTTPS requests does not turn HTTPS on: TTLV over TLS it stays."""
-    with Client(options(servers, https=False, https_path="/elsewhere")) as client:
+def test_https_path_alone_turns_https_on(servers: Servers) -> None:
+    """The path of HTTPS requests turns HTTPS on, as in Rust."""
+    with Client(options(servers, port=servers.https_port, https_path="/kmip")) as client:
         assert client.discover_versions().protocol_versions
 
 

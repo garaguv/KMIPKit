@@ -707,8 +707,8 @@ class Options:
             accepts an older one. 0: the newest OpenSSL has. Older than
             `minimum_tls_version` is a `ConfigurationError`.
         https: Send the messages in HTTPS POST requests instead of over TLS.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         encoding: `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV.
         versions: The KMIP versions to accept (`Version`). One: that one,
             without asking the server. None: the first of the

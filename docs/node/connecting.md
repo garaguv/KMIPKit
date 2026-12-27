@@ -207,7 +207,7 @@ in HTTPS requests too, perhaps on another port, and in JSON or XML:
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send each message in an HTTPS POST request |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML` |
 
 ```ts

@@ -126,7 +126,7 @@ What is sent again by default, and why nothing else is, is in
 |---|---|---|
 | `connection(ConnectionMode)` | `PERSISTENT` | Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`). |
 | `https(boolean)` | false: straight over TLS | Whether messages travel as HTTPS `POST` requests. |
-| `httpsPath(String)` | `/kmip` | The path of those requests. It does not turn HTTPS on. |
+| `httpsPath(String)` | `/kmip` | The path of those requests. It turns HTTPS on by itself. |
 | `encoding(Encoding)` | `TTLV` | `TTLV`, `JSON` or `XML`. |
 
 The size of a pool is the second argument of `Pool.open(options, size)` and

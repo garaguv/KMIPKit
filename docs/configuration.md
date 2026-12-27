@@ -128,7 +128,7 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.connection(Connection::...)` | `Persistent` | Whether the connection stays open between requests or one is opened and closed for each (`PerRequest`). | The server or the network does not keep idle connections, or the program talks to the server rarely. |
 | `.pool(size)` / `.pool_async(size)` | no pool: one client, one connection | The most connections open, and so the most requests in flight, at once. | Several threads or tasks use the server at once ([connections.md](connections.md#a-pool-for-several-threads)). |
-| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. | The server offers KMIP over HTTPS and that is what gets through the network. |
+| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. A path turns HTTPS on by itself. | The server offers KMIP over HTTPS and that is what gets through the network. |
 | `.encoding(Encoding::...)` | `Ttlv` | TTLV, JSON or XML. | The server takes only one of the others on that port. TTLV is the one every KMIP server must have. |
 
 ## What is accepted

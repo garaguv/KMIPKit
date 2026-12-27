@@ -308,7 +308,7 @@ authority gets in**: what arrives here is key material to trust.
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `ca_file`, `ca_pem` | none: required | The authorities whose servers are accepted. |
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |
-| `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. |
+| `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
 | `timeout_ms` | 30 seconds | How long to wait for a server to speak, and so for its next request. Negative: forever. |
 | `accept_timeout_ms` | 0: 5 minutes | How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. Negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait. |
 | `handshake_timeout_ms` | 0: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |

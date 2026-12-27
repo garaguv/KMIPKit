@@ -203,7 +203,10 @@ int main() {
         }},
         {"https_kmip30_all_encodings", [&] {
             for (Encoding enc : {Encoding::Ttlv, Encoding::Json, Encoding::Xml}) {
-                auto client = Client::connect(server.https_options(enc));
+                auto options = server.https_options(enc);
+                options.https = false;
+                options.https_path = "/kmip"; // It turns `https` on.
+                auto client = Client::connect(options);
                 KMIP_CHECK_EQ(client.version(), Version::V3_0);
 
                 QueryRequest q{};

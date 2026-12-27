@@ -123,7 +123,7 @@ nothing else is, is in
 |---|---|---|
 | `Connection` | `ConnectionPersistent` | A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`). |
 | `HTTPS` | false: straight over TLS | Whether messages travel as HTTPS `POST` requests. |
-| `HTTPSPath` | `/kmip` | The path of those requests. It does not turn HTTPS on. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Encoding` | `EncodingTTLV` | `EncodingTTLV`, `EncodingJSON` or `EncodingXML`. |
 
 The size of a pool is the second argument of `NewPool(options, size)` and
@@ -485,7 +485,7 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |
 | `HTTPS` | false: straight over TLS | Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says. |
-| `HTTPSPath` | `/kmip` | The path of those requests. |
+| `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Timeout` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever. |
 | `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
 | `HandshakeTimeout` | 0: `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write. |

@@ -276,7 +276,7 @@ KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send each message in an HTTPS POST request. |
-| `https_path` | `/kmip` | The path of those requests. Only used when `https` is `True`. |
+| `https_path` | `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML`. |
 
 <!-- python-example: bindings/python/tests/guide.py#https-json -->

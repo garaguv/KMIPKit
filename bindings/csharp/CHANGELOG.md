@@ -19,6 +19,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 - `==` and `!=` of two `Id` compare what they are, as `Equals`: they compared whether they
   were the same object.
+- Breaking: `HttpsPath` turns HTTPS on by itself, as in Rust, in a client and in a
+  listener. A path without `Https` was ignored, and the
+  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
 
 ### Fixed
 

@@ -2549,7 +2549,7 @@ typedef struct kmip_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**
@@ -5123,7 +5123,7 @@ typedef struct kmip_listener_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**

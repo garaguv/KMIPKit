@@ -50,7 +50,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send the messages in HTTPS POST requests, not straight over TLS |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
 | `versions` | the one the server prefers | The KMIP versions to accept. One: that one, without asking. |
 | `username`, `password` | none | A credential sent with every request |

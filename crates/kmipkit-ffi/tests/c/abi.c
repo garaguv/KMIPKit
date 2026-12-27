@@ -963,7 +963,7 @@ static void test_kmip_3_0(void)
      * newest version both have is agreed, and the messages go in JSON. */
     kmip_options opts = options();
     opts.port = (uint16_t)atoi(env("KMIP_TEST_HTTPS_PORT"));
-    opts.https = true;
+    opts.https_path = "/kmip"; /* it turns `https` on */
     opts.encoding = KMIP_ENCODING_JSON;
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));

@@ -317,7 +317,7 @@ pub struct kmip_options {
     pub minimum_tls_version: u32,
     /// Send the messages in HTTPS POST requests instead of over TLS.
     pub https: bool,
-    /// The path of those requests; without `https`, nothing. Null: `/kmip`.
+    /// The path of those requests: it turns `https` on by itself. Null: `/kmip`.
     pub https_path: *const c_char,
     /// `KMIP_ENCODING_*`. 0: TTLV.
     pub encoding: u32,
@@ -1986,13 +1986,12 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if options.port != 0 {
         builder = builder.port(options.port);
     }
-    // The path is of the HTTPS requests: without `https` there are none.
-    if options.https {
-        builder = match text(options.https_path)? {
-            Some(path) => builder.https_path(path),
-            None => builder.https(),
-        };
-    }
+    // A path is of HTTPS requests: it turns them on, as in Rust.
+    builder = match text(options.https_path)? {
+        Some(path) => builder.https_path(path),
+        None if options.https => builder.https(),
+        None => builder,
+    };
     builder = builder.encoding(item::encoding(options.encoding)?);
     // SAFETY: a list of the caller.
     let versions = unsafe { versions_of(&options.versions) }?;

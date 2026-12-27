@@ -12,6 +12,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   *Decapsulate*, *Encapsulate*, *Import*, *Notify*, *Obliterate*, *Put*, and the lists of
   *Derive Key*, *Join Split Key* and *Validate*, failed with `InvalidArgumentError`
   before sending it. A program that counted on that error looks at `id.empty()`.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a
+  listener. A path without `https` was ignored, and the
+  messages went as TTLV over TLS. A program that sets it and wants TLS takes it out.
 
 ### Fixed
 

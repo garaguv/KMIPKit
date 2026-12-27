@@ -412,8 +412,8 @@ public final class ClientOptions {
     }
 
     /**
-     * The path of the HTTPS requests. Default: {@code /kmip}. Used only with
-     * {@link #https(boolean) https(true)}: it does not turn HTTPS on.
+     * The path of the HTTPS requests. Default: {@code /kmip}. It turns
+     * HTTPS on by itself.
      *
      * @param path the path
      * @return these options
