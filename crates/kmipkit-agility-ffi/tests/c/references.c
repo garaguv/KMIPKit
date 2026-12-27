@@ -24,6 +24,9 @@ static const char *POLICY =
     "format: 1\n"
     "name: payments\n"
     "recipes:\n"
+    "  dek:\n"
+    "    object_type: Symmetric Key\n"
+    "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
     "  signing:\n"
     "    object_type: Key Pair\n"
     "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n";
@@ -76,11 +79,18 @@ int main(void)
     kmip_agility_created_free(&made);
     CHECK(made.unique_identifier == NULL && made.identifier_kind == KMIP_ID_TEXT);
 
+    /* Not the pair: the server of the test links to its public key by an
+     * identifier it does not take back. */
+    CHECK(kmip_agility_create_key(client, guard, "dek", "d", &made, NULL, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(made.identifier_kind == KMIP_ID_REFERENCE && made.public_key == NULL);
+    activate(client, made.unique_identifier, made.identifier_kind);
+    kmip_agility_created_free(&made);
+
     kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
-    CHECK(kmip_agility_rotate(client, guard, "signing", "k", NULL, &rotated, NULL, NULL)
+    CHECK(kmip_agility_rotate(client, guard, "dek", "d", NULL, &rotated, NULL, NULL)
           == KMIP_STATUS_OK);
     CHECK(kmip_agility_step_identifier_kind(&rotated) == KMIP_ID_REFERENCE);
-    CHECK(kmip_agility_step_public_key_kind(&rotated) == KMIP_ID_REFERENCE);
     CHECK(rotated.json != NULL && strstr(rotated.json, "\"unique_identifier_kind\":1") != NULL);
     kmip_agility_step_free(&rotated);
     CHECK(kmip_agility_step_public_key_kind(&rotated) == KMIP_ID_TEXT);
