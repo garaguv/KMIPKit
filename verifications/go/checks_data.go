@@ -237,7 +237,7 @@ func blindIndexMoved(s *session) bool {
 
 // ---- Secrets of the configuration --------------------------------------------------
 
-const configPassword = "contraseña de la base de datos"
+const configPassword = "contraseña de la base de datos" // NOSONAR
 
 // newSecret is a password in the server, and its name.
 func (s *session) newSecret() (id, name string, ok bool) {

@@ -532,7 +532,7 @@ const anEventEach = checked(async (s) => {
   });
 });
 
-const PASSWORD = 'kmipkit-hunter2-hunter2';
+const PASSWORD = 'kmipkit-hunter2-hunter2'; // NOSONAR
 
 const noSecretLogged = checked(async (s) => {
   if (loggingLevel() !== null) {

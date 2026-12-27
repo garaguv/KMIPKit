@@ -537,7 +537,7 @@ def _an_event_each(s: Session) -> None:
     ensure(s, events == expected, f"the events are {events}")
 
 
-PASSWORD = b"kmipkit-hunter2-hunter2"
+PASSWORD = b"kmipkit-hunter2-hunter2"  # NOSONAR
 
 
 class _Lines(logging.Handler):

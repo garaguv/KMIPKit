@@ -689,7 +689,7 @@ func (l *logLines) Handle(_ context.Context, line slog.Record) error {
 	return nil
 }
 
-const loggedPassword = "kmipkit-hunter2-hunter2"
+const loggedPassword = "kmipkit-hunter2-hunter2" // NOSONAR
 
 func logWithoutSecrets(s *session) bool {
 	if os.Getenv("KMIPKIT_LOG") != "" {
