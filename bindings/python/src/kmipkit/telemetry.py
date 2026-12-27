@@ -23,6 +23,7 @@ from opentelemetry.metrics import CallbackOptions, Observation
 
 from .client import Event
 from .constants import EventKind
+from .item import library_version
 
 __all__ = ["Telemetry"]
 
@@ -63,9 +64,11 @@ class Telemetry:
         meter_provider: metrics.MeterProvider | None = None,
         tracer_provider: trace.TracerProvider | None = None,
     ) -> None:
-        """The instruments, made with the given providers or the global ones."""
-        self._meter = metrics.get_meter(_SCOPE, meter_provider=meter_provider)
-        self._tracer = trace.get_tracer(_SCOPE, tracer_provider=tracer_provider)
+        """The instruments, made with the given providers or the global ones. The
+        version of the meter and of the tracer is that of the library."""
+        version = library_version()
+        self._meter = metrics.get_meter(_SCOPE, version, meter_provider=meter_provider)
+        self._tracer = trace.get_tracer(_SCOPE, version, tracer_provider=tracer_provider)
         self._calls = self._meter.create_histogram(
             "rpc.client.call.duration",
             unit="s",

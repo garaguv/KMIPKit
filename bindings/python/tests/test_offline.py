@@ -69,8 +69,6 @@ NOT_WRAPPED = {
     "kmip_item_at_mut": "items read from an Item are copies",
     # What the binding knows without asking the library.
     "kmip_pool_close": "Pool.close closes its clients itself",
-    "kmip_batch_reset": "a Batch is an object of Python: another is as new",
-    "kmip_batch_set_own_receipts": "a Receipt is an object of its batch",
     "kmip_listener_is_closed": "Listener.closed says whether close was called",
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",

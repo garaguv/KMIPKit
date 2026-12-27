@@ -7,9 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
+import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Base64;
 import java.util.List;
 import org.jose4j.jwk.JsonWebKeySet;
@@ -71,6 +75,41 @@ class JwsKeyTest {
         String[] parts = token.split("\\.");
         String forged = parts[0] + "." + base64url("{\"sub\":\"eva\"}".getBytes(StandardCharsets.UTF_8)) + "." + parts[2];
         assertFalse(verified(jwks, forged), algorithm);
+    }
+
+    private static String register(Client client, Item object, int use) {
+        int type = object.tag() == Tag.PUBLIC_KEY ? ObjectType.PUBLIC_KEY : ObjectType.PRIVATE_KEY;
+        String identifier = client.register(new RegisterRequest().objectType(type).object(object)
+            .attributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, use))).uniqueIdentifier().text();
+        client.activate(identifier).send();
+        return identifier;
+    }
+
+    @Test
+    void commonJwtVectors() throws IOException {
+        int signed = 0;
+        try (Client client = client()) {
+            for (String line : Files.readAllLines(TestServer.repository().resolve("docs/jwt/vectors.txt"))) {
+                String[] words = line.split(" ");
+                if (line.isEmpty() || line.startsWith("#") || words[3].equals("-")) {
+                    continue;
+                }
+                int kind = words[1].startsWith("RS") ? CryptographicAlgorithm.RSA
+                    : words[1].startsWith("ES") ? CryptographicAlgorithm.ECDSA : CryptographicAlgorithm.ED25519;
+                JwsKey key = JwsKey.read(client, register(client, Structures.publicKey(
+                    Structures.keyBlock(KeyFormatType.X_509, Cases.unhex(words[4]), kind, 256)),
+                    CryptographicUsageMask.VERIFY));
+                assertEquals(words[1] + " " + words[2], key.algorithm() + " " + key.kid());
+                String own = register(client, Structures.privateKey(
+                    Structures.keyBlock(KeyFormatType.PKCS_8, Cases.unhex(words[3]), kind, 256)),
+                    CryptographicUsageMask.SIGN);
+                String made = base64url(key.sign(client, own, words[5].getBytes(StandardCharsets.US_ASCII)));
+                // ECDSA signs with a random number.
+                assertEquals(!words[1].startsWith("ES"), made.equals(words[6]), line);
+                signed++;
+            }
+        }
+        assertEquals(4, signed);
     }
 
     @Test

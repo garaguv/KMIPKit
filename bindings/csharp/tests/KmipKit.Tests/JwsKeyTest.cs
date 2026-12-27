@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using KmipKit.Spec;
@@ -71,6 +72,53 @@ public class JwsKeyTest
             ValidateAudience = false,
             ValidateLifetime = false,
         }).GetAwaiter().GetResult().IsValid;
+    }
+
+    private static string Register(Client client, uint type, Item made, uint use)
+    {
+        string identifier = client.Register(new RegisterRequest
+        {
+            ObjectType = type,
+            Object = made,
+            Attributes = new Attributes().AddMask(Tag.CryptographicUsageMask, use),
+        }).UniqueIdentifier!.Text!;
+        client.Activate(identifier).Send();
+        return identifier;
+    }
+
+    [Fact]
+    public void CommonJwtVectors()
+    {
+        using Client client = Connect();
+        int signed = 0;
+        foreach (string line in File.ReadAllLines(
+            Path.Combine(TestServer.RepositoryRoot(), "docs", "jwt", "vectors.txt")))
+        {
+            string[] words = line.Split(' ');
+            if (line.Length == 0 || line[0] == '#' || words[3] == "-")
+            {
+                continue;
+            }
+            uint kind = words[1][..2] switch
+            {
+                "RS" => CryptographicAlgorithm.Rsa,
+                "ES" => CryptographicAlgorithm.Ecdsa,
+                _ => CryptographicAlgorithm.Ed25519,
+            };
+            Item shown = Structures.PublicKey(
+                Structures.KeyBlock(KeyFormatType.X509, Cases.Unhex(words[4]), kind, 256));
+            Item kept = Structures.PrivateKey(
+                Structures.KeyBlock(KeyFormatType.Pkcs8, Cases.Unhex(words[3]), kind, 256));
+            JwsKey key = JwsKey.Read(
+                client, Register(client, ObjectType.PublicKey, shown, CryptographicUsageMask.Verify));
+            Assert.Equal((words[1], words[2]), (key.Algorithm, key.Kid));
+            string own = Register(client, ObjectType.PrivateKey, kept, CryptographicUsageMask.Sign);
+            string made = Base64UrlEncoder.Encode(key.Sign(client, own, System.Text.Encoding.ASCII.GetBytes(words[5])));
+            // ECDSA signs with a random number.
+            Assert.Equal(!words[1].StartsWith("ES", StringComparison.Ordinal), made == words[6]);
+            signed++;
+        }
+        Assert.Equal(4, signed);
     }
 
     [Theory]

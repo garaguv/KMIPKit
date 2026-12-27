@@ -1,6 +1,7 @@
 # 0070. The same failure in every language
 
-**Status:** Accepted · 2026-12-26. Adds to [0020](0020-the-bindings.md) (a
+**Status:** Accepted · 2026-12-26. [0084](0084-one-way-in-the-eight-languages.md)
+changed its last point on 2026-12-27. Adds to [0020](0020-the-bindings.md) (a
 binding offers all that Rust offers) and to
 [0018](0018-errors-have-a-kind-with-a-number.md).
 
@@ -16,8 +17,7 @@ and said in different words in the rest.
 ## Decision
 
 A mistake of a program has one outcome in every language, unless the language
-cannot tell it from something right, or a documented program relies on it (the
-last point):
+cannot tell it from something right:
 
 - **What is missing is refused, and what is empty is sent.** A null identifier
   or null data is an error before anything is sent; an empty text or empty data
@@ -34,12 +34,10 @@ last point):
   store goes on`.
 - **A setting that does nothing is said in the logs, not refused**: a program
   that connects today must connect.
-- **Nothing that a documented program does stops working in a MINOR.** What
-  would is in [the list for the next MAJOR](../releases.md#what-waits-for-a-major-version),
-  with what to write until then. The guides of 1.3.0 for Python, Node.js and Go
-  said that a missing value leaves the field out. So there a shortcut with no
-  identifier, or in Python and Node.js with no data, is sent as it was, with a
-  warning: a `DeprecationWarning` in Python and Node.js, a line of the log in Go.
+- **A shortcut without an identifier, or without data, is refused in every
+  language**, although the guides of 1.3.0 for Python, Node.js and Go said that it
+  leaves the field out. It is the safe way
+  ([0084](0084-one-way-in-the-eight-languages.md)).
 
 ## Consequences
 

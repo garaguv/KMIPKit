@@ -139,8 +139,8 @@ internal static class Library
         if (!NativeLibrary.TryGetExport(_handle, "kmip_client_set_request_hook", out _))
         {
             throw new NotSupportedException(
-                "the KMIPKit library is older than the options SignatureAlgorithms and CrlFile, and would ignore "
-                + "them: use kmipkit_c 1.5.0 or later");
+                "the KMIPKit library is older than the options SignatureAlgorithms, CrlFile and CaFiles, and would "
+                + "ignore them: use kmipkit_c 1.5.0 or later");
         }
     }
 
@@ -156,6 +156,17 @@ internal static class Library
             throw new NotSupportedException(
                 "the KMIPKit library is older than the options RequestHook and Groups, and would ignore them: "
                 + "use a newer release of kmipkit_c");
+        }
+    }
+
+    /// <summary>Fails if the library is from before 1.2.0, which passes over what it does not know.</summary>
+    internal static void RequireClientCorrelationValue()
+    {
+        if (!Has("kmip_connection_close"))
+        {
+            throw new NotSupportedException(
+                "the KMIPKit library is older than ClientCorrelationValue, and would not send it: "
+                + "use kmipkit_c 1.2.0 or later");
         }
     }
 
@@ -185,6 +196,19 @@ internal static class Library
             Needs140("give the transport TTLV, not its Encoding");
         }
         return (uint)encoding;
+    }
+
+    /// <summary>
+    /// Fails if the library is from before 1.5.0, which <paramref name="would"/> do something else without a word.
+    /// </summary>
+    internal static void Needs150(string would)
+    {
+        // It came with that release.
+        if (!Has("kmip_connection_receive"))
+        {
+            throw new NotSupportedException(
+                $"the KMIPKit library is older than 1.5.0 and would {would}: use kmipkit_c 1.5.0 or later");
+        }
     }
 
     /// <summary>

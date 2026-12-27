@@ -1379,9 +1379,122 @@ static void special_cases(session *s)
           activation_date_in_the_past, NULL);
 }
 
+/* ---- The Digest of the keys the server makes: it is calculated on the Key Material
+ * ---- (2.1 section 4.21, 3.0 section 4.24), and says that two copies are one key. */
+
+typedef struct digest_case {
+    const char *variant;
+    uint32_t algorithm;
+    int32_t bits;
+    bool is_private;
+} digest_case;
+
+/* Whether a Digest is that of the Key Material that a Get gives in the format it
+ * says; `compared` is counted if it could be told. */
+static bool digest_is_right(session *s, const char *id, const kmip_item *digest, int *compared)
+{
+    const kmip_bytes value = child_bytes(digest, KMIP_TAG_DIGEST_VALUE);
+    if (value.data == NULL) {
+        return true;
+    }
+    const uint32_t says = child_enumeration(digest, KMIP_TAG_KEY_FORMAT_TYPE);
+    const uint32_t hash = child_enumeration(digest, KMIP_TAG_HASHING_ALGORITHM);
+    kmip_get_request request = KMIP_GET_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.key_format_type = says;
+    const kmip_item *payload = NULL, *block = NULL;
+    if (!kit_send_tolerant(s, "Get", KMIP_OPERATION_GET, &request, &payload)) {
+        return false;
+    }
+    for (size_t i = 0; i < kmip_item_count(payload) && block == NULL; i++) {
+        block = kmip_item_child(kmip_item_at(payload, i), KMIP_TAG_KEY_BLOCK);
+    }
+    const kmip_item *material = block != NULL ? kit_key_material(block) : NULL;
+    if (!ensure(s, material != NULL, "Get returned no Key Material")) {
+        return false;
+    }
+    kmip_bytes bytes, right;
+    if (kmip_item_type(material) == KMIP_ITEM_TYPE_BYTE_STRING) {
+        bytes = child_bytes(kmip_item_child(block, KMIP_TAG_KEY_VALUE), KMIP_TAG_KEY_MATERIAL);
+    } else {
+        /* A structure: of its TTLV. */
+        kmip_buffer ttlv = KMIP_BUFFER_INIT;
+        if (!session_settle(s, "Get",
+                            kmip_item_encode(material, KMIP_ENCODING_TTLV, &ttlv, &s->error),
+                            NULL)) {
+            return false;
+        }
+        bytes = keep_buffer(s, ttlv);
+    }
+    if (!local_hashed(s, hash, bytes, &right)) {
+        return true;
+    }
+    ++*compared;
+    const uint32_t format = child_enumeration(block, KMIP_TAG_KEY_FORMAT_TYPE);
+    return ensure(s, bytes_equal(value, right),
+                  "the Digest is not the %s of the Key Material in %s, and says that it is of %s",
+                  enum_name(s, KMIP_TAG_HASHING_ALGORITHM, hash),
+                  format != 0 ? enum_name(s, KMIP_TAG_KEY_FORMAT_TYPE, format) : "no format",
+                  says != 0 ? enum_name(s, KMIP_TAG_KEY_FORMAT_TYPE, says) : "no format");
+}
+
+static bool digest_of_the_key(session *s, const void *argument)
+{
+    const digest_case *of = argument;
+    const char *id = NULL, *private_id = NULL, *public_id = NULL;
+    if (of->algorithm == KMIP_CRYPTOGRAPHIC_ALGORITHM_AES) {
+        if (!kit_create_aes(s, of->bits, CIPHER_USAGE, &id)) {
+            return false;
+        }
+    } else {
+        if (!kit_create_key_pair(s, of->algorithm, of->bits,
+                                 of->algorithm == KMIP_CRYPTOGRAPHIC_ALGORITHM_EC
+                                     ? KMIP_RECOMMENDED_CURVE_P_256
+                                     : 0,
+                                 KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN,
+                                 KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY, &private_id, &public_id)) {
+            return false;
+        }
+        id = of->is_private ? private_id : public_id;
+    }
+    item_array digests;
+    if (!kit_attributes(s, id, &(const uint32_t){KMIP_TAG_DIGEST}, 1, &digests)) {
+        return false;
+    }
+    int compared = 0;
+    for (size_t i = 0; i < digests.count; i++) {
+        if (kmip_item_tag(digests.items[i]) == KMIP_TAG_DIGEST &&
+            !digest_is_right(s, id, digests.items[i], &compared)) {
+            return false;
+        }
+    }
+    return compared > 0 || fail_not_run(s, "the server gives no Digest that can be compared");
+}
+
+static void digests_of_keys(session *s)
+{
+    static const digest_case CASES[] = {
+        {"AES-256", KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256, false},
+        {"RSA-2048, the private key", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, true},
+        {"RSA-2048, the public key", KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, false},
+        {"EC P-256, the private key", KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, true},
+        {"EC P-256, the public key", KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, false},
+    };
+    for (size_t i = 0; i < sizeof CASES / sizeof CASES[0]; i++) {
+        char *sent = format_text(
+            "%s; Get Attributes (Digest); Get in the format the Digest says; the hash of its Key "
+            "Material with OpenSSL",
+            CASES[i].algorithm == KMIP_CRYPTOGRAPHIC_ALGORITHM_AES ? "Create" : "Create Key Pair");
+        check(s, AREA, "Digest: of the Key Material", CASES[i].variant, sent, digest_of_the_key,
+              &CASES[i]);
+        free(sent);
+    }
+}
+
 void checks_attributes(session *s)
 {
     set_by_the_client(s);
     set_by_the_server(s);
     special_cases(s);
+    digests_of_keys(s);
 }

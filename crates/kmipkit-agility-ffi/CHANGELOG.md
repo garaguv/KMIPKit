@@ -24,6 +24,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - Breaking: `https_path` turns HTTPS on by itself, as in Rust.
   A path without `https` was ignored, and the messages went as TTLV over TLS. A
   program that sets it and wants TLS takes it out.
+- Breaking: the `kmip_options` of a store follow `kmipkit.h` 1.5.0: a `kmip_retry` of no
+  `attempts` with another field given is refused, and one version in `versions` is asked
+  of the server; `version` fixes one without asking.
 
 ### Added
 
@@ -33,9 +36,6 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_step_identifier_kind` of a task that is done; and in the JSON of a
   rotation, a migration, an inventory, the certificates and a renewal, a number next to
   each identifier, with its name and `_kind`.
-
-### Added
-
 - The connection of a store and of the reading of a server takes
   `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
   header a program says.

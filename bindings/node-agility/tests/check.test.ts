@@ -210,7 +210,7 @@ test('a central server asks the programs, and so does its state folder', async (
   await failed(() => checkWithServer(state, 'format: 2\n', '*', 2_000), AgilityStatus.FAILED);
   // What cannot cross is refused before C is called.
   await assert.rejects(central.check(ASKED, '*', -1), RangeError);
-  await assert.rejects(checkWithServer(state, ASKED, '*', 0.5), RangeError);
+  await assert.rejects(checkWithServer(state, ASKED, '*', NaN), RangeError);
   await assert.rejects(central.check(ASKED, '*\0', 1), /zero byte/);
   await assert.rejects(store.checkWith('main\0', connection(server, 1)), /zero byte/);
 });

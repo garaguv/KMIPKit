@@ -36,18 +36,17 @@ destroy: done
 get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
 ```
 
-- **`client.batch()`** makes an empty batch. It is `AutoCloseable`; after
-  `send()` it is empty and can be filled again. It keeps its options (what to
-  do after an error, the settings...) for the next one. `batch.reset()`, from
-  1.5.0 on, leaves it as new, without requests or options.
+- **`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent
+  once: after that `add`, `send` and its settings throw, and another batch has to
+  be made. If the exception says that nothing was sent (`nothingWasSent()`: a
+  batch with no request, a request hook that refused, a server that cannot be
+  reached), the batch stays as it was, and can be sent again.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)
-  built, `.request()`. A request the connection's KMIP version does not have is
-  refused when the batch is sent: `batch.send()` throws, nothing was sent, and
-  the batch is empty. To know before sending whether a request can be written,
-  check it with `client.validateRequest(request)`
-  ([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
+  built, `.request()`. A request that the connection's KMIP version does not
+  have, or that cannot be written, is refused: `add` throws, and the batch keeps
+  the others.
 - **`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID
   Placeholder*: the object of the last request of the batch that had one.
   The server keeps it; the client never sees the identifier in between.
@@ -259,7 +258,8 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
         try {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.fromPoll(
-                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)));
+                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)),
+                client.version());
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;
@@ -276,7 +276,7 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
 | `MANDATORY` | must perform it asynchronously. |
 
 With the correlation value: `client.poll(...)` asks for the result, which
-`fromPoll` of the response of the operation reads (from 1.4.0 on),
+`fromPoll` of the response of the operation reads,
 `client.cancel(...)` asks the server to stop, and, from KMIP 2.1,
 `client.process(...)` asks it to start without waiting and
 `client.queryAsynchronousRequests(...)` lists what is pending.

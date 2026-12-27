@@ -1,9 +1,6 @@
 package io.github.kmipkit;
 
-import static java.lang.foreign.ValueLayout.ADDRESS;
-
 import java.lang.foreign.MemorySegment;
-import java.lang.foreign.StructLayout;
 import java.util.Optional;
 
 /**
@@ -33,14 +30,14 @@ public record TlsDetails(String version, Optional<String> cipherSuite, Optional<
             : Optional.of(new TlsDetails(agreed, Optional.ofNullable(suite), Optional.ofNullable(name)));
     }
 
-    /** What a transport of the program says, in its C structure. */
-    static void write(Optional<TlsDetails> details, Marshal marshal, MemorySegment structure, StructLayout layout) {
+    /** What a transport of the program says when it is asked. */
+    static void give(Optional<TlsDetails> details, MemorySegment to) {
         if (details.isPresent()) {
             TlsDetails tls = details.get();
-            structure.set(ADDRESS, Layouts.offset(layout, "tls_version"), marshal.cText(tls.version));
-            structure.set(ADDRESS, Layouts.offset(layout, "tls_cipher_suite"),
-                marshal.cText(tls.cipherSuite.orElse(null)));
-            structure.set(ADDRESS, Layouts.offset(layout, "tls_group"), marshal.cText(tls.group.orElse(null)));
+            try (Marshal marshal = new Marshal()) {
+                Native.kmip_tls_details_set(to, marshal.cText(tls.version),
+                    marshal.cText(tls.cipherSuite.orElse(null)), marshal.cText(tls.group.orElse(null)));
+            }
         }
     }
 }

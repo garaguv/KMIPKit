@@ -53,7 +53,7 @@ called with is lent, and lives only during the call
 | A completion (`kmip_completion`, `kmip_batch_completion`) | `kmip_async_send`, `kmip_async_batch_send` and the functions like them | The thread of the asynchronous pool, once per request. | It has been called, or the call that was given it failed. |
 | A transport (`kmip_transport`: `exchange`, `close`) | `kmip_client_over` | The thread that uses the client. | `close` has been called: it is the last call. |
 | An asynchronous transport (`kmip_async_transport`: `exchange`, `close`) | `kmip_async_pool_over` | The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool. | `close` has been called: it is the last call. |
-| A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`) | `kmip_connection_serve`, `kmip_respond`, `kmip_client_serve` | The thread that is inside that function. | That function returns. The structure itself is read only during the call. |
+| A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`) | `kmip_connection_serve`, `kmip_respond`, `kmip_respond_with`, `kmip_client_serve` | The thread that is inside that function. | That function returns. The structure itself is read only during the call. |
 | A log function (`kmip_log_function`) | `kmip_log_set` | Any thread, perhaps several at once. | A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](diagnostics.md#the-librarys-logs)). |
 | The progress of a probe (`kmip_probe_progress`) | `kmip_probe_options.progress` | The thread that called `kmip_probe_run`, before each request of the measuring. | `kmip_probe_run` returns ([the probe](probe.md)). |
 | The functions of a stream (`kmip_read_function`, `kmip_write_function`) | `kmip_envelope_seal_stream`, `kmip_envelope_open_stream` | The thread that is inside that function. | That function returns ([streams](envelope.md#streams)). |
@@ -94,12 +94,13 @@ Two functions wait without limit unless told otherwise: `kmip_pool_get`
 (until `pool_wait_ms`, which is forever by default) and
 `kmip_async_pool_free` (until every request given has been answered).
 `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`;
-negative is forever), and `kmip_listener_close` or `kmip_listener_free`
+negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free`
 from another thread interrupts it within a few milliseconds
 ([stopping](server-requests.md#what-the-listener-accepts)).
 `kmip_connection_serve` waits `timeout_ms` for each message and
-`message_timeout_ms` for the whole of one; `kmip_connection_close` from
-another thread ends it at once.
+`message_timeout_ms` for the whole of one, and so does
+`kmip_connection_receive`; `kmip_connection_close` from another thread, or
+from a function of the handler, ends it.
 
 A request in flight of a `kmip_async_pool` can be cancelled
 ([how](pools.md#cancelling-a-request)); one of a `kmip_client`, lent by a
@@ -113,7 +114,7 @@ A request in flight of a `kmip_async_pool` can be cancelled
 | A `kmip_client` from a pool | It goes back to the pool, with what was changed on it undone. The connection stays open. |
 | A `kmip_client` from `kmip_client_over` | The transport's `close` is called. |
 | A `kmip_async_pool` from `kmip_async_pool_over` | As any `kmip_async_pool`; the transport's `close` is called, unless it was. |
-| `kmip_pool` | Its connections are closed. **The clients it lent are freed first.** |
+| `kmip_pool` | Its connections are closed, and the clients it lent: each is still to be freed, before or after. |
 | `kmip_async_pool` | It waits until every request has been answered and its function has returned, then closes the connections and stops its thread. |
 | `kmip_listener` | It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on. |
 | `kmip_connection` | The connection is closed. |

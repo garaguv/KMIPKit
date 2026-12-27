@@ -9,8 +9,19 @@ types, algorithms and attributes it really has, in which KMIP versions and
 encodings, and where it departs from the standard. A report looks like
 [the one of Cosmian KMS 5.30.0](../docs/interop/cosmian-kms-5.30.0.md).
 
-**Run it against a test server.** The checks create, revoke and destroy
-objects, and try operations such as *Archive* and *Re-key*.
+> [!WARNING]
+> Run it against a test server, never against the one with your keys. It creates,
+> revokes and destroys objects.
+>
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 | | |
 |---|---|
@@ -31,6 +42,111 @@ languages must say the same: a difference is a defect of one of the
 libraries, or something one of them cannot do.
 
 ## Running it
+
+One language is enough to know a server. There are two ways, and the report is the same:
+
+| | With | For whom |
+|---|---|---|
+| [The published packages](#with-the-published-packages) | The library as the registries serve it | Who has a server to try. Only the program of Rust needs Rust |
+| [The sources](#with-the-sources) | The library built from this repository | Who changes KMIPKit, or needs a function that is not published yet |
+
+### With the published packages
+
+Take the programs of a release, and give them the packages of that release. A program uses the
+functions of its own version of the library: one of another version may not build
+([decision 0083](../docs/decisions/0083-the-verification-with-the-published-packages.md)).
+
+```bash
+V=1.5.0
+curl -L https://github.com/garaguv/KMIPKit/archive/refs/tags/v$V.tar.gz | tar -xz
+cd KMIPKit-$V/verifications
+```
+
+`$V` is also the version of each package, unless the table *Packages* of [its
+release](https://github.com/garaguv/KMIPKit/releases) says another one. Then, in one language, from
+that folder. The options are [below](#the-options); here `OPTIONS` stands for them, and
+the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`.
+
+**Rust**, with [Rust](../docs/platforms.md) and OpenSSL 3 with its headers:
+
+```bash
+cargo add --package kmipkit-verify kmipkit@=$V kmipkit-agility@=$V
+cargo run -p kmipkit-verify -- OPTIONS
+```
+
+**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform
+([which](../docs/releases.md#what-a-release-contains), and [how to check
+them](../docs/releases.md#checking-a-download)):
+
+```bash
+mkdir kmipkit
+for library in kmipkit_c kmipkit_agility_c; do
+    curl -LO https://github.com/garaguv/KMIPKit/releases/download/v$V/$library-$V-linux-x86_64.tar.gz
+    tar -xzf $library-$V-linux-x86_64.tar.gz --strip-components=1 -C kmipkit
+done
+make -C c KMIPKIT_INC=$PWD/kmipkit/include AGILITY_INC=$PWD/kmipkit/include KMIPKIT_LIB=$PWD/kmipkit/lib
+c/kmipkit-verify-c OPTIONS
+```
+
+**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:
+
+```bash
+mvn -f java/pom.xml package
+java -jar java/target/kmipkit-verify.jar OPTIONS
+```
+
+**C#**, with the .NET 8 SDK:
+
+```bash
+cd csharp/KmipKit.Verify
+dotnet remove reference ../../../bindings/csharp/src/KmipKit/KmipKit.csproj \
+    ../../../bindings/csharp-agility/src/KmipKit.Agility/KmipKit.Agility.csproj
+dotnet add package KmipKit --version $V
+dotnet add package KmipKit.Agility --version $V
+dotnet run -- OPTIONS
+```
+
+**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is
+published as sources, which are those of this folder; CMake downloads the C libraries:
+
+```bash
+cmake -S cpp -B build -DKMIPKIT_AGILITY_CPP_FETCH_C=ON
+cmake --build build --parallel
+build/kmipkit-verify-cpp OPTIONS
+```
+
+**Python**, 3.10 or later:
+
+```bash
+python3 -m venv venv
+venv/bin/pip install --require-hashes -r python/requirements.txt
+venv/bin/pip install kmipkit==$V kmipkit-agility==$V
+PYTHONPATH=python/src venv/bin/python -m kmipkit_verify OPTIONS
+```
+
+**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the
+module downloads the C libraries, which a Go module cannot carry:
+
+```bash
+cd go
+M=github.com/garaguv/KMIPKit/bindings
+go mod edit -dropreplace=$M/go -dropreplace=$M/go-agility \
+    -require=$M/go@v$V -require=$M/go-agility@v$V
+go mod tidy
+eval "$(go run $M/go/cmd/kmipkit-library@v$V -agility)"
+go build -o kmipkit-verify-go .
+./kmipkit-verify-go OPTIONS
+```
+
+**Node.js**, 22.18 or later:
+
+```bash
+cd node
+npm install --omit=dev --ignore-scripts kmipkit@$V kmipkit-agility@$V
+node src/main.ts OPTIONS
+```
+
+### With the sources
 
 ```bash
 cargo run -p kmipkit-verify -- --host kms.example.com \
@@ -56,22 +172,26 @@ In Java, C#, C++, Python, Go and Node.js the options are the same too; the READM
 says how it is built and run. For a server nobody has tried yet, start with
 [adding-a-server.md](../docs/adding-a-server.md).
 
-That verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0)
+### The options
+
+With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0)
 over TTLV on TLS, port 5696, and writes `<server name and version>-results.md`
 in the current directory. The options, which `--help` lists:
 
 | Option | |
 |---|---|
 | `--host HOST` | The server. The only one required. |
+| `--suite LIST`, `--list-suites` | What is tried, separated by commas, and what there is to try: [the suites](#the-suites). Default: `kmip`, and `vendor` too with `--vendor`. |
 | `--transports LIST` | `ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`. |
 | `--versions LIST` | `2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*. |
-| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 9998 and `/kmip`. |
+| `--tls-port`, `--https-port`, `--https-path` | Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own. |
 | `--ca`, `--cert`, `--key`, `--pkcs12`, `--pkcs12-password`, `--server-name`, `--cipher-list`, `--insecure` | TLS: how the server is verified and who the client is. |
 | `--ipv6-host ADDRESS` | An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried. |
 | `--connection MODE` | `persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer). |
 | `--timeout SECONDS` | How long to wait for the server in each read and write. Default: 30. |
 | `--username`, `--password` | A *Username and Password* credential in every request. |
-| `--vendor NAME` | The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the checks of what it adds to KMIP run. |
+| `--vendor NAME` | The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too. |
+| `--vendor-cases DIR` | Only in Rust. A folder with [cases of your own](../docs/vendor-cases.md), requests and right answers in files, of the suite `vendor`. |
 | `--profile FILE` | A server profile, as [`kmipkit-probe`](../docs/probe.md) writes it: the flexible way is then its settings. |
 | `--claims FILE` | What the server's documentation says, to compare with what is measured. |
 | `--name NAME`, `--output DIR` | The name of the report and where it is written. |
@@ -87,6 +207,29 @@ before it does anything (`check-options.sh` holds it in every language).
 The program ends with 0 when the verification was done, whatever the server
 supports, and with 1 when it could not be done (the server cannot be
 reached, an option is wrong) or it left objects on the server.
+
+### The suites
+
+[`suites.txt`](suites.txt) says what each one tries, its parts, and what it needs of the server; it
+is what `--list-suites` prints. Each has a result of its own, and they are never added up. A check
+that needs an option or an operation that is not there is *not run*, which is no failure.
+
+| Program | Suites |
+|---|---|
+| Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](suites-rust.txt)) |
+| C, C++, C#, Go, Java, Node.js, Python | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
+
+They have the same rows, and say the same of a server. These are the exceptions; a language that
+is not named does as Rust:
+
+| Row | In Rust | In the others |
+|---|---|---|
+| *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | **The seven**: not run, only the program in Rust plays files |
+| *Error: what was closed* | Not run: using what is closed does not compile | **C**: not run, what was freed is not to be used. **The other six**: run |
+| *Envelope: a writer that takes a part each time* | The rest is written | **C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so |
+| *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8 |
+| *Platform key: a certificate request* | The request is read, and its signature verified | **Node.js**: only its signature is verified, since `node:crypto` reads no request |
+| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key. **Java**: the function of [the guide](../docs/java/envelope.md), to copy |
 
 ### The eight at once
 
@@ -118,6 +261,35 @@ time, because some checks change what the whole server does for a moment.
 | Node.js | Node.js 22.18 or later with npm, a C compiler | `NODE`, `NPM` |
 
 `--languages rust,c` runs only those, and `--build-only` only builds.
+
+### The eight with the published packages
+
+```bash
+cargo xtask verify --published --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem
+```
+
+The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy
+and the releases of GitHub. It is the proof that a release works, and it does by itself what is
+[above](#with-the-published-packages).
+
+- **The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that
+  this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version.
+- **It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and
+  built there with nothing left from another time: a new environment of Python, a new
+  repository of Maven, a new folder of packages of NuGet.
+- **A registry that does not have the version yet** is named, with what it has: "its program needs
+  kmipkit 1.5.0, and the newest of Maven Central is 1.4.0". `--wait 60` asks again for an hour.
+- **One language that fails does not stop the others**: they run, and the command ends with an
+  error that names it.
+- Each report, and `comparison.md`, says that it was with the published packages, and which. The
+  command fails if the program says another version of the library than the one of its package.
+
+It needs `curl`, `tar`, `git` and [the tools above](#the-eight-at-once), and for Python `uv`
+(`UV` says another). Linux and macOS; tried on Linux.
+
+The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults*
+without being asked, and leave the server with none: the command says so before it starts.
 
 ## What a run does
 
@@ -167,6 +339,18 @@ The workflow `interop.yml` runs the eight programs against Cosmian KMS
 5.30.0 in a container ([`cosmian/`](cosmian/README.md)): they must say the
 same of every check, and the summary of the Rust report must be the one
 published in `docs/interop/`.
+
+## After each release
+
+The workflow `interop-published.yml` runs the eight [with the published
+packages](#the-eight-with-the-published-packages), against the same server, when the workflow of a
+release ends, and by hand with a version:
+
+```bash
+gh workflow run interop-published.yml -f version=1.5.0
+```
+
+It waits up to two hours for the registries. One that is late is an error that names it.
 
 ## The connection
 
@@ -307,8 +491,8 @@ covered: their Claimed cells are empty and nothing is compared.
 
 A check goes in the file of `rust/src/checks/` for its part of KMIP, and its
 row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a
-server: what only one product does is tried only when `--vendor` names it
-(`Session::server_is`).
+server: what only one product does is a row of the suite `vendor`, in the table of that
+product, and runs only when `--vendor` names it.
 
 A check added to the Rust program is added to the other seven (C++ compiles
 the catalogue of C): the eight

@@ -44,9 +44,8 @@ struct ActivateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ActivateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ActivateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Activate;
@@ -87,9 +86,8 @@ struct AddAttributeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static AddAttributeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static AddAttributeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::AddAttribute;
@@ -135,9 +133,8 @@ struct AdjustAttributeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static AdjustAttributeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static AdjustAttributeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::AdjustAttribute;
@@ -175,9 +172,8 @@ struct ArchiveResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ArchiveResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ArchiveResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Archive;
@@ -215,9 +211,8 @@ struct CancelResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CancelResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CancelResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Cancel;
@@ -269,9 +264,8 @@ struct CertifyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CertifyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CertifyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Certify;
@@ -331,9 +325,8 @@ struct CheckResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CheckResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CheckResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Check;
@@ -377,9 +370,8 @@ struct CreateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Create;
@@ -421,9 +413,8 @@ struct CreateCredentialResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateCredentialResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateCredentialResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateCredential;
@@ -459,9 +450,8 @@ struct CreateGroupResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateGroupResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateGroupResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateGroup;
@@ -520,9 +510,8 @@ struct CreateKeyPairResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateKeyPairResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateKeyPairResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateKeyPair;
@@ -577,9 +566,8 @@ struct CreateSplitKeyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateSplitKeyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateSplitKeyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateSplitKey;
@@ -615,9 +603,8 @@ struct CreateUserResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static CreateUserResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static CreateUserResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::CreateUser;
@@ -660,9 +647,8 @@ struct DeactivateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DeactivateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DeactivateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Deactivate;
@@ -707,9 +693,8 @@ struct DecapsulateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DecapsulateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DecapsulateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Decapsulate;
@@ -786,9 +771,8 @@ struct DecryptResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DecryptResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DecryptResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Decrypt;
@@ -835,9 +819,8 @@ struct DelegatedLoginResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DelegatedLoginResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DelegatedLoginResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DelegatedLogin;
@@ -882,9 +865,8 @@ struct DeleteAttributeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DeleteAttributeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DeleteAttributeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DeleteAttribute;
@@ -929,9 +911,8 @@ struct DeriveKeyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DeriveKeyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DeriveKeyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DeriveKey;
@@ -969,9 +950,8 @@ struct DestroyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DestroyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DestroyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Destroy;
@@ -1012,9 +992,8 @@ struct DiscoverVersionsResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static DiscoverVersionsResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static DiscoverVersionsResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::DiscoverVersions;
@@ -1059,9 +1038,8 @@ struct EncapsulateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static EncapsulateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static EncapsulateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Encapsulate;
@@ -1141,9 +1119,8 @@ struct EncryptResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static EncryptResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static EncryptResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Encrypt;
@@ -1201,9 +1178,8 @@ struct ExportResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ExportResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ExportResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Export;
@@ -1259,9 +1235,8 @@ struct GetResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static GetResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static GetResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Get;
@@ -1302,9 +1277,8 @@ struct GetAttributeListResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static GetAttributeListResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static GetAttributeListResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetAttributeList;
@@ -1349,9 +1323,8 @@ struct GetAttributesResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static GetAttributesResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static GetAttributesResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetAttributes;
@@ -1386,9 +1359,8 @@ struct GetConstraintsResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static GetConstraintsResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static GetConstraintsResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetConstraints;
@@ -1429,9 +1401,8 @@ struct GetUsageAllocationResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static GetUsageAllocationResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static GetUsageAllocationResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::GetUsageAllocation;
@@ -1488,9 +1459,8 @@ struct HashResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static HashResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static HashResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Hash;
@@ -1541,9 +1511,8 @@ struct ImportResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ImportResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ImportResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Import;
@@ -1579,9 +1548,8 @@ struct InteropResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static InteropResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static InteropResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Interop;
@@ -1629,9 +1597,8 @@ struct JoinSplitKeyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static JoinSplitKeyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static JoinSplitKeyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::JoinSplitKey;
@@ -1690,9 +1657,8 @@ struct LocateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static LocateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static LocateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Locate;
@@ -1726,9 +1692,8 @@ struct LogResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static LogResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static LogResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Log;
@@ -1772,9 +1737,8 @@ struct LoginResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static LoginResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static LoginResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Login;
@@ -1809,9 +1773,8 @@ struct LogoutResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static LogoutResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static LogoutResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Logout;
@@ -1877,9 +1840,8 @@ struct MACResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static MACResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static MACResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::MAC;
@@ -1948,9 +1910,8 @@ struct MACVerifyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static MACVerifyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static MACVerifyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::MACVerify;
@@ -1995,9 +1956,8 @@ struct ModifyAttributeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ModifyAttributeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ModifyAttributeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ModifyAttribute;
@@ -2038,9 +1998,8 @@ struct NotifyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static NotifyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static NotifyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Notify;
@@ -2074,9 +2033,8 @@ struct ObliterateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ObliterateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ObliterateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Obliterate;
@@ -2120,9 +2078,8 @@ struct ObtainLeaseResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ObtainLeaseResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ObtainLeaseResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ObtainLease;
@@ -2154,9 +2111,8 @@ struct PingResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static PingResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static PingResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Ping;
@@ -2218,9 +2174,8 @@ struct PKCS11Response {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static PKCS11Response from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static PKCS11Response from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::PKCS11;
@@ -2290,9 +2245,8 @@ struct ProcessResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ProcessResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ProcessResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Process;
@@ -2338,9 +2292,8 @@ struct PutResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static PutResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static PutResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Put;
@@ -2419,9 +2372,8 @@ struct QueryResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static QueryResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static QueryResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Query;
@@ -2462,9 +2414,8 @@ struct QueryAsynchronousRequestsResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static QueryAsynchronousRequestsResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static QueryAsynchronousRequestsResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::QueryAsynchronousRequests;
@@ -2524,9 +2475,8 @@ struct ReCertifyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ReCertifyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ReCertifyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReCertify;
@@ -2575,9 +2525,8 @@ struct ReKeyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ReKeyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ReKeyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReKey;
@@ -2640,9 +2589,8 @@ struct ReKeyKeyPairResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ReKeyKeyPairResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ReKeyKeyPairResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReKeyKeyPair;
@@ -2683,9 +2631,8 @@ struct ReProvisionResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ReProvisionResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ReProvisionResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::ReProvision;
@@ -2723,9 +2670,8 @@ struct RecoverResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static RecoverResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static RecoverResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Recover;
@@ -2770,9 +2716,8 @@ struct RegisterResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static RegisterResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static RegisterResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Register;
@@ -2818,9 +2763,8 @@ struct RevokeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static RevokeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static RevokeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Revoke;
@@ -2856,9 +2800,8 @@ struct RNGRetrieveResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static RNGRetrieveResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static RNGRetrieveResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::RNGRetrieve;
@@ -2894,9 +2837,8 @@ struct RNGSeedResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static RNGSeedResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static RNGSeedResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::RNGSeed;
@@ -2937,9 +2879,8 @@ struct SetAttributeResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SetAttributeResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SetAttributeResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetAttribute;
@@ -2974,9 +2915,8 @@ struct SetConstraintsResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SetConstraintsResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SetConstraintsResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetConstraints;
@@ -3012,9 +2952,8 @@ struct SetDefaultsResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SetDefaultsResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SetDefaultsResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetDefaults;
@@ -3050,9 +2989,8 @@ struct SetEndpointRoleResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SetEndpointRoleResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SetEndpointRoleResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SetEndpointRole;
@@ -3121,9 +3059,8 @@ struct SignResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SignResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SignResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Sign;
@@ -3199,9 +3136,8 @@ struct SignatureVerifyResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static SignatureVerifyResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static SignatureVerifyResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::SignatureVerify;
@@ -3244,9 +3180,8 @@ struct ValidateResponse {
     ResponseInfo info{};
 
     /// The answer of a *Poll*, read as this response: that of the operation polled.
-    /// Throws `InvalidArgumentError` if it is of another operation.
-    [[nodiscard]] static ValidateResponse from_poll(const PollResponse& polled);
-    /// The same, read in the version of the connection and in no other. From 1.5.0 on.
+    /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another
+    /// operation, or not as that version writes it.
     [[nodiscard]] static ValidateResponse from_poll(const PollResponse& polled, Version version);
 
     static constexpr spec::Operation operation = spec::Operation::Validate;

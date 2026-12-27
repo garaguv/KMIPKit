@@ -623,6 +623,7 @@ func inventoryOf(json string) (*Inventory, error) {
 // sender is what sends the requests of a task: a Client, or an AsyncPool.
 type sender interface {
 	Version() kmipkit.Version
+	NewBatch() *kmipkit.Batch
 	Send(ctx context.Context, request kmipkit.Request, response kmipkit.Response) error
 	SendRaw(ctx context.Context, request kmipkit.Request, options *kmipkit.CallOptions) (*kmipkit.Item, error)
 	SendBatch(ctx context.Context, batch *kmipkit.Batch) (*kmipkit.BatchResults, error)
@@ -743,7 +744,7 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 		tell(steps, payload, err)
 		return err
 	}
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var receipts []kmipkit.Receipt
 	var responses []kmipkit.Response
 	for part := step; part != nil; part = part.next {
@@ -759,10 +760,12 @@ func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, s
 			defer answer.Wipe()
 		}
 		if err == nil {
-			receipts, responses = append(receipts, batch.Add(request, response)), append(responses, response)
-			if part.ephemeral {
-				err = batch.Ephemeral(receipts[len(receipts)-1])
+			var receipt kmipkit.Receipt
+			receipt, err = batch.Add(request, response)
+			if err == nil && bool(part.ephemeral) {
+				err = batch.Ephemeral(receipt)
 			}
+			receipts, responses = append(receipts, receipt), append(responses, response)
 		}
 		if err != nil {
 			tell(steps, nil, err)

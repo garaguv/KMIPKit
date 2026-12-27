@@ -38,6 +38,7 @@ public final class ClientOptions {
     private static final long HOST = offset("host");
     private static final long PORT = offset("port");
     private static final long CA_FILE = offset("ca_file");
+    private static final long CA_FILES = offset("ca_files");
     private static final long CA_PEM = offset("ca_pem");
     private static final long CERTIFICATE_FILE = offset("certificate_file");
     private static final long KEY_FILE = offset("key_file");
@@ -58,6 +59,7 @@ public final class ClientOptions {
     private static final long HTTPS_PATH = offset("https_path");
     private static final long ENCODING = offset("encoding");
     private static final long VERSIONS = offset("versions");
+    private static final long VERSION = offset("version");
     private static final long TIMEOUT = offset("timeout_ms");
     private static final long CONNECT_TIMEOUT = offset("connect_timeout_ms");
     private static final long MAX_MESSAGE_SIZE = offset("max_message_size");
@@ -98,8 +100,9 @@ public final class ClientOptions {
     }
 
     private String host;
-    private int port;
+    private Integer port;
     private Path caFile;
+    private List<Path> caFiles = List.of();
     private byte[] caPem;
     private Path certificateFile;
     private Path keyFile;
@@ -121,6 +124,7 @@ public final class ClientOptions {
     private String httpsPath;
     private Encoding encoding;
     private List<KmipVersion> versions = List.of();
+    private KmipVersion version;
     private Duration timeout;
     private Duration connectTimeout;
     private Duration exchangeTimeout;
@@ -157,7 +161,7 @@ public final class ClientOptions {
 
     /**
      * The server. Required: a name, an IPv4 address or an IPv6 address
-     * without brackets, never with a port ({@link #port(int)}).
+     * without brackets, never with a port ({@link #port(Integer)}).
      *
      * @param host a host name or an address
      * @return these options
@@ -168,13 +172,14 @@ public final class ClientOptions {
     }
 
     /**
-     * Its port. Default: 5696.
+     * Its port. Null, the default: 5696.
      *
      * @param port the port
      * @return these options
+     * @throws IllegalArgumentException if it is 0, or no port
      */
-    public ClientOptions port(int port) {
-        if (port < 0 || port > 65535) {
+    public ClientOptions port(Integer port) {
+        if (port != null && (port <= 0 || port > 65535)) {
             throw new IllegalArgumentException("not a port: " + port);
         }
         this.port = port;
@@ -189,6 +194,18 @@ public final class ClientOptions {
      */
     public ClientOptions caFile(Path file) {
         this.caFile = file;
+        return this;
+    }
+
+    /**
+     * More files like {@link #caFile}: those of all of them are trusted. It
+     * needs {@code kmipkit_c} 1.5.0.
+     *
+     * @param files the files
+     * @return these options
+     */
+    public ClientOptions caFiles(Path... files) {
+        this.caFiles = List.of(files);
         return this;
     }
 
@@ -435,14 +452,28 @@ public final class ClientOptions {
     }
 
     /**
-     * The versions of KMIP to accept. One: that one, without asking the
-     * server. None (the default): the one the server prefers.
+     * The versions of KMIP to agree on with the server, which is asked which
+     * of them it has, also if there is one. None (the default): every one of
+     * the library. {@link #version} asks nothing.
      *
      * @param versions the versions
      * @return these options
      */
     public ClientOptions versions(KmipVersion... versions) {
         this.versions = List.of(versions);
+        return this;
+    }
+
+    /**
+     * The version of KMIP to speak, without asking the server whether it has
+     * it: one that does not refuses the first request. {@link #versions} does
+     * nothing then. Null, the default: one is agreed on. From 1.5.0 on.
+     *
+     * @param version the version
+     * @return these options
+     */
+    public ClientOptions version(KmipVersion version) {
+        this.version = version;
         return this;
     }
 
@@ -529,8 +560,7 @@ public final class ClientOptions {
     /**
      * How long a pool makes a caller wait for a connection. A negative
      * duration waits for ever; null: the default (for ever). Zero does not
-     * wait: it is sent as 1 ms, the shortest the C ABI can say (its 0 is the
-     * default).
+     * wait.
      *
      * @param wait the time
      * @return these options
@@ -994,8 +1024,9 @@ public final class ClientOptions {
         MemorySegment o = marshal.allocate(Structs.KMIP_OPTIONS);
         o.set(JAVA_LONG, SIZE, Structs.KMIP_OPTIONS.byteSize());
         o.set(ADDRESS, HOST, marshal.cText(host, "ClientOptions.host"));
-        o.set(JAVA_SHORT, PORT, (short) port);
+        o.set(JAVA_SHORT, PORT, port == null ? 0 : port.shortValue());
         o.set(ADDRESS, CA_FILE, marshal.cText(path(caFile), "ClientOptions.caFile"));
+        marshal.texts(o, CA_FILES, caFiles.stream().map(Path::toString).toList(), "ClientOptions.caFiles");
         marshal.bytes(o, CA_PEM, caPem);
         o.set(ADDRESS, CERTIFICATE_FILE, marshal.cText(path(certificateFile), "ClientOptions.certificateFile"));
         o.set(ADDRESS, KEY_FILE, marshal.cText(path(keyFile), "ClientOptions.keyFile"));
@@ -1014,7 +1045,7 @@ public final class ClientOptions {
         if (!credentials.isEmpty()) {
             Library.requireCredentials();
         }
-        if (signatureAlgorithms != null || crlFile != null) {
+        if (signatureAlgorithms != null || crlFile != null || !caFiles.isEmpty()) {
             Library.requireTlsChecks();
         }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
@@ -1026,6 +1057,9 @@ public final class ClientOptions {
         o.set(JAVA_BOOLEAN, HTTPS, https);
         o.set(ADDRESS, HTTPS_PATH, marshal.cText(httpsPath, "ClientOptions.httpsPath"));
         o.set(JAVA_INT, ENCODING, encoding == null ? 0 : encoding.number());
+        if (version != null) {
+            o.set(JAVA_INT, VERSION, version.number());
+        }
         if (!versions.isEmpty()) {
             marshal.integers(o, VERSIONS, versions.stream().map(KmipVersion::number).toList());
         }
@@ -1087,8 +1121,9 @@ public final class ClientOptions {
     public String toString() {
         return Show.structure("ClientOptions",
             "host", host,
-            "port", port == 0 ? null : port,
+            "port", port,
             "caFile", caFile,
+            "caFiles", caFiles.isEmpty() ? null : caFiles,
             "caPem", caPem,
             "certificateFile", certificateFile,
             "keyFile", keyFile,
@@ -1107,6 +1142,7 @@ public final class ClientOptions {
             "httpsPath", httpsPath,
             "encoding", encoding,
             "versions", versions.isEmpty() ? null : versions,
+            "version", version,
             "timeout", timeout,
             "connectTimeout", connectTimeout,
             "exchangeTimeout", exchangeTimeout,

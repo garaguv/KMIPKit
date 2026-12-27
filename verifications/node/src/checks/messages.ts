@@ -13,7 +13,7 @@ import {
   ActivateRequest,
   AsynchronousIndicator,
   Attributes,
-  Batch,
+  type Batch,
   BatchErrorContinuationOption,
   BatchResults,
   CreateRequest,
@@ -158,10 +158,11 @@ async function exists(s: Session, identifier: string): Promise<boolean> {
 async function severalOperations(s: Session): Promise<boolean> {
   const firstName = s.newName();
   const secondName = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
-  const batch = new Batch();
+  const batch = client.batch();
   const firstReceipt = addCreate(batch, 256, firstName, kit.CIPHER_USAGE);
   const secondReceipt = addCreate(batch, 128, secondName, kit.CIPHER_USAGE);
   const queryReceipt = batch.add(
@@ -232,11 +233,12 @@ async function idPlaceholder(s: Session, argument: unknown): Promise<boolean> {
     return s.failNotInVersion('KMIP 3.0 requires the Unique Identifier');
   }
   const name = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
   const placeholder: Id | null = omitted ? null : Id.placeholder();
-  const batch = new Batch();
+  const batch = client.batch();
   const createdReceipt = addCreate(batch, 256, name, kit.CIPHER_USAGE);
   const activatedReceipt = batch.add(new ActivateRequest({ uniqueIdentifier: placeholder }));
   const gotReceipt = batch.add(new GetRequest({ uniqueIdentifier: placeholder }));
@@ -293,10 +295,11 @@ interface WithAFailure {
 async function sendWithAFailure(s: Session, option: number): Promise<WithAFailure | null> {
   const firstName = s.newName();
   const secondName = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return null;
   }
-  const batch = new Batch({ errorContinuation: option });
+  const batch = client.batch({ errorContinuation: option });
   const firstReceipt = addCreate(batch, 256, firstName, 0);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
   const lastReceipt = addCreate(batch, 256, secondName, 0);
@@ -405,10 +408,11 @@ async function continueAfterAFailure(s: Session): Promise<boolean> {
 
 async function undo(s: Session): Promise<boolean> {
   const name = s.newName();
-  if ((await s.client()) === null) {
+  const client = await s.client();
+  if (client === null) {
     return false;
   }
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.UNDO });
+  const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.UNDO });
   const createdReceipt = addCreate(batch, 256, name, 0);
   const missingReceipt = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH_OBJECT }));
   const results = await sendBatch(s, 'Batch', batch);
@@ -531,6 +535,19 @@ async function maximumResponseSize(s: Session): Promise<boolean> {
   );
 }
 
+/** The server logs it, which nobody sees from here: what is tried is that it is no obstacle. */
+async function clientCorrelationValue(s: Session): Promise<boolean> {
+  const answer = await s.go(
+    'Query',
+    new QueryRequest({ queryFunctions: [QueryFunction.QUERY_OPERATIONS] }),
+    { clientCorrelationValue: 'kmipkit-interop' },
+  );
+  return (
+    answer !== null &&
+    s.ensure((answer.operations ?? []).length > 0, 'the answer has no operations')
+  );
+}
+
 // ---- The Asynchronous Indicator --------------------------------------------------
 async function asynchronousCreate(s: Session, indicator: AsynchronousIndicator): Promise<boolean> {
   const client = await s.client();
@@ -611,5 +628,12 @@ export async function run(s: Session): Promise<void> {
     'Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: ' +
       'it must be refused with Response Too Large',
     maximumResponseSize,
+  );
+  await s.check(
+    AREA,
+    'Client Correlation Value',
+    'on a Query',
+    'Query (Query Operations) with a Client Correlation Value',
+    clientCorrelationValue,
   );
 }

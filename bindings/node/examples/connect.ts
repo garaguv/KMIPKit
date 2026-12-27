@@ -31,7 +31,7 @@ await main(async () => {
     // TTLV over TLS on port 5696 is what every KMIP server offers. Others:
     //   port: 9998, https: true              messages in HTTPS requests
     //   encoding: Encoding.JSON              JSON instead of TTLV
-    //   versions: [Version.V2_1]             do not ask, speak this version
+    //   version: Version.V2_1                do not ask, speak this version
     //   username, password                   a user name and password too
     //   groups: 'X25519MLKEM768:x25519'      a post-quantum key exchange first
     port: Number(process.env['KMIP_PORT'] ?? 5696),

@@ -51,6 +51,7 @@ public class KmipException extends RuntimeException {
     private final byte[] correlationValue;
     private final boolean nothingWasSent;
     private final boolean connectionFailure;
+    private final boolean closedHere;
     private final boolean notInVersion;
     /** Transient: serializing the exception does not carry the answer, which can hold secrets. */
     private final transient UnreadAnswer unreadAnswer;
@@ -81,6 +82,7 @@ public class KmipException extends RuntimeException {
         this.correlationValue = new byte[0];
         this.nothingWasSent = kind == ErrorKind.INVALID_ARGUMENT || kind == ErrorKind.LISTENER_CLOSED;
         this.connectionFailure = false;
+        this.closedHere = false;
         this.notInVersion = false;
         this.unreadAnswer = null;
         this.values = null;
@@ -121,6 +123,7 @@ public class KmipException extends RuntimeException {
         this.correlationValue = correlation == null ? new byte[0] : correlation;
         this.nothingWasSent = Native.kmip_error_nothing_was_sent(error);
         this.connectionFailure = Native.kmip_error_is_connection_failure(error);
+        this.closedHere = Library.has("kmip_error_closed_here") && Native.kmip_error_closed_here(error);
         this.notInVersion = Native.kmip_error_is_not_in_version(error);
         this.unreadAnswer = unreadAnswer(error);
         this.values = ErrorValues.of(error);
@@ -369,6 +372,17 @@ public class KmipException extends RuntimeException {
      */
     public boolean isConnectionFailure() {
         return connectionFailure;
+    }
+
+    /**
+     * Whether the {@link Connection} of a listener ended because this program
+     * closed it ({@link Connection#close()}), and not because it was lost: the
+     * end that was asked for. From 1.5.0 on.
+     *
+     * @return whether the program closed it; false with an older kmipkit_c
+     */
+    public boolean closedHere() {
+        return closedHere;
     }
 
     /**

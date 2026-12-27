@@ -19,3 +19,4 @@ request_hook
 reencrypt
 post_quantum
 telemetry
+config_secret

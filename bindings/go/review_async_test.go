@@ -132,9 +132,9 @@ func TestChangingTheResponseOfAPendingChangesNothing(t *testing.T) {
 // Printing a Pending while it is answered (the race detector looks).
 func TestAPendingIsPrintedWhileItIsAnswered(t *testing.T) {
 	pool := overAsync(t, &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}, kmipkit.Version21)
-	batch := kmipkit.NewBatch()
-	batch.Add(serverQuery, nil)
 	for range 50 {
+		batch := pool.NewBatch()
+		added(batch.Add(serverQuery, nil))
 		pending, err := pool.GoBatch(batch, nil)
 		if err != nil {
 			t.Fatal(err)
@@ -178,7 +178,8 @@ func TestAPendingNamesTheOperationOfAVendor(t *testing.T) {
 func TestAnEphemeralOperationOfAVendorThroughAnAsyncPool(t *testing.T) {
 	for _, version := range []kmipkit.Version{kmipkit.Version20, kmipkit.Version21, kmipkit.Version30} {
 		transport := &slowTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
-		_, _ = overAsync(t, transport, version).SendBatch(ctx, vendorEphemeral(t))
+		pool := overAsync(t, transport, version)
+		_, _ = pool.SendBatch(ctx, vendorEphemeral(t, pool.NewBatch()))
 		expectEphemeral(t, version, transport.last)
 	}
 }

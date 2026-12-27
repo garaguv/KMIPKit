@@ -27,24 +27,26 @@ import {
   fields,
   flag,
   kindOf,
+  limit,
   list,
-  long,
+  milliseconds,
   number,
   present,
   snake,
+  spoken,
   text,
 } from './values.ts';
 
 /** When to send a request again after the connection failed. */
 export interface Retry {
-  /** How many times more, at most. 0: never, whatever the other fields say: if one is given, the
-   * logs warn of it. */
+  /** How many times more, at most. 0, or not given: never, and then another field is refused. */
   attempts?: number | undefined;
   /** How long to wait before the first, in milliseconds. */
   delayMs?: number | bigint | undefined;
-  /** By how much the wait is multiplied each time. 0: the default, 2. */
+  /** By how much the wait is multiplied each time; 1 waits the same every time. Not given: 2. 0 is
+   * refused. */
   backoff?: number | undefined;
-  /** The longest wait, in milliseconds. 0: the default, 30 s. */
+  /** The longest wait, in milliseconds. Not given: 30 s. 0: no wait. */
   maxDelayMs?: number | bigint | undefined;
   /** Operations to repeat besides the ones that only read. */
   also?: readonly Operation[] | undefined;
@@ -114,19 +116,21 @@ export type Verdict = 'send' | { readonly refuse: string } | { readonly fill: It
 // 'send'; any other string refuses, as said above.
 export type RequestHook = (message: Item) => Verdict | Promise<string | Exclude<Verdict, string>>;
 
-/** Everything that can be said of a connection. Only `host` is required: what is 0, empty or not
- * given is the default of the library (docs/configuration.md and docs/node/settings.md in the
+/** Everything that can be said of a connection. Only `host` is required: what is not given is
+ * the default of the library (docs/configuration.md and docs/node/settings.md in the
  * repository). */
 export interface Options extends Settings {
   /** The server: a name, an IPv4 address or an IPv6 address without brackets, never with a port
    * (`port`). */
   host: string;
-  /** Its port. 0: 5696. */
+  /** Its port. Not given: 5696. 0 is refused. */
   port?: number | undefined;
   /** A file with the CA certificates to trust, in PEM. Neither this nor `caPem`: the authorities of
    * the system. */
   caFile?: string | null | undefined;
-  /** The same, in memory. */
+  /** More files like it: those of all of them are trusted. It needs kmipkit_c 1.5.0. */
+  caFiles?: readonly string[] | null | undefined;
+  /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
   /** The client's certificate (and its chain), a PEM file. */
   certificateFile?: string | null | undefined;
@@ -181,15 +185,20 @@ export interface Options extends Settings {
   httpsPath?: string | null | undefined;
   /** `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV. */
   encoding?: Encoding | undefined;
-  /** The KMIP versions to accept. One: that one, without asking the server. None: the first of the
-   * server's list that this client has. */
+  /** The KMIP versions to agree on with the server, which is asked which of them it has, also if
+   * there is one: the first of its list that is here. None: every one of the library. */
   versions?: readonly Version[] | undefined;
-  /** How long to wait for an answer, in milliseconds. 0: the default (30 s); negative: for ever. */
+  /** The KMIP version to speak, without asking the server whether it has it: one that does not
+   * refuses the first request. `versions` does nothing then. Not given: one is agreed on. From 1.5.0
+   * on. */
+  version?: Version | undefined;
+  /** How long to wait for an answer, in milliseconds. Not given: 30 s; negative: for ever. 0 is
+   * refused, as in the two below. */
   timeoutMs?: number | bigint | undefined;
-  /** How long to wait for the connection. 0: the default; negative: for ever. */
+  /** How long to wait for the connection. Not given: `timeoutMs`; negative: for ever. */
   connectTimeoutMs?: number | bigint | undefined;
   /** The longest a whole exchange may take, in milliseconds: writing a request and reading its whole
-   * response. 0: the default, 120 s, so that a server that answers a few bytes at a time, each
+   * response. Not given: 120 s, so that a server that answers a few bytes at a time, each
    * within `timeoutMs`, cannot hold a call for ever. Negative: no bound beyond `timeoutMs` for each
    * read and write. When it passes, the call fails with a `TimeoutFailure`, and is sent again as
    * `retry` says. */
@@ -198,8 +207,8 @@ export interface Options extends Settings {
   maxMessageSize?: number | undefined;
   /** The deepest nesting accepted. 0: the default (64). At most 128: more is taken as 128. */
   maxDepth?: number | undefined;
-  /** How long a pool makes a caller wait for a connection, in milliseconds. 0: the default (for
-   * ever); negative: for ever. */
+  /** How long a pool makes a caller wait for a connection, in milliseconds. Not given, or
+   * negative: for ever. 0: it does not wait. */
   poolWaitMs?: number | bigint | undefined;
   /** *Username* of a credential sent with every request. */
   username?: string | null | undefined;
@@ -256,16 +265,15 @@ const TEXTS = [
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12'] as const;
 const FLAGS = ['insecureSkipVerification', 'https'] as const;
 const NUMBERS = {
-  port: 'uint16_t',
+  port: 'port',
   minimumTlsVersion: 'uint32_t',
   maximumTlsVersion: 'uint32_t',
   encoding: 'uint32_t',
-  timeoutMs: 'int64_t',
-  connectTimeoutMs: 'int64_t',
-  exchangeTimeoutMs: 'int64_t',
+  timeoutMs: 'limit',
+  connectTimeoutMs: 'limit',
+  exchangeTimeoutMs: 'limit',
   maxMessageSize: 'size_t',
   maxDepth: 'size_t',
-  poolWaitMs: 'int64_t',
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;
@@ -275,7 +283,10 @@ const OPTIONS: ReadonlySet<string> = new Set([
   ...FLAGS,
   ...Object.keys(NUMBERS),
   ...SETTINGS,
+  'caFiles',
   'versions',
+  'version',
+  'poolWaitMs',
   'credentials',
   'vendors',
   'profile',
@@ -292,6 +303,19 @@ interface Scalars {
   readonly bytes: readonly string[];
   readonly flags: readonly string[];
   readonly numbers: Readonly<Record<string, string>>;
+}
+
+/** Sets a `kmip_text_list`. */
+export function textsToC(
+  c: { set(field: 'items', value: Pointer): unknown; set(field: 'count', value: number): unknown },
+  given: unknown,
+  what: string,
+  keep: Arena,
+): void {
+  const texts = list(given, what).map((each) => keep.text(text(each, `one of ${what}`)));
+  if (texts.length === 0) return;
+  c.set('items', keep.array('p', texts));
+  c.set('count', texts.length);
 }
 
 /** Sets the fields of a structure of options that are texts, bytes, Booleans and numbers. */
@@ -322,12 +346,17 @@ export function scalarsToC(
   each(known.flags, (field, value, what) => c.set(field, flag(value, what)));
   for (const [name, type] of Object.entries(known.numbers)) {
     each([name], (field, value, what) => {
-      c.set(
-        field,
-        type === 'int64_t' || type === 'uint64_t'
-          ? long(value, type, what)
-          : number(value, type as 'uint32_t', what),
-      );
+      if (type === 'limit') {
+        c.set(field, limit(value, what));
+      } else if (type === 'port') {
+        const port = number(value, 'uint16_t', what);
+        if (port === 0) throw new RangeError(`${what} cannot be 0: not given is 5696`);
+        c.set(field, port);
+      } else if (type === 'int64_t' || type === 'uint64_t') {
+        c.set(field, milliseconds(value, type, what)); // Those of 64 bits are times.
+      } else {
+        c.set(field, number(value, type as 'uint32_t', what));
+      }
     });
   }
 }
@@ -380,6 +409,21 @@ function retryToC(given: Retry, keep: Arena, what: string): Pointer {
     'Retry',
   );
   numbersToC(loose(c.get('also')), of.also, keep, 'Retry.also');
+  if (c.get('attempts') === 0) {
+    const given = Object.entries(of).filter(
+      ([name, value]) => name !== 'attempts' && present(value),
+    );
+    if (given.length > 0) {
+      throw new RangeError(
+        `${what} without attempts never retries: what else it says means nothing`,
+      );
+    }
+  }
+  if (present(of.backoff) && c.get('backoff') === 0) {
+    throw new RangeError('Retry.backoff cannot be 0: 1 waits the same every time');
+  }
+  // 0 is the default there: with a zero, no first wait, and so none.
+  if (present(of.maxDelayMs) && c.get('max_delay_ms') === 0n) c.set('delay_ms', 0n);
   return c.address;
 }
 
@@ -424,7 +468,13 @@ export function optionsToC(
     'Options',
   );
   settingsToC(c, given, 'Options');
+  c.set('version', spoken(given.version, 'Options.version'));
   numbersToC(loose(struct.get('versions')), given.versions, keep, 'Options.versions');
+  if (present(given.poolWaitMs)) {
+    // 0 is the default there: not waiting is the shortest wait.
+    const wait = milliseconds(given.poolWaitMs, 'int64_t', 'Options.poolWaitMs');
+    c.set('pool_wait_ms', wait === 0n ? 1n : wait);
+  }
   const { profile } = given;
   if (profile !== undefined && profile !== null) {
     if (!(profile instanceof Profile)) {
@@ -445,7 +495,9 @@ export function optionsToC(
       struct.get('credentials').set('items', items).set('count', credentials.length);
     }
   }
-  for (const name of ['signatureAlgorithms', 'crlFile'] as const) {
+  if (present(given.caFiles))
+    textsToC(struct.get('ca_files'), given.caFiles, 'Options.caFiles', keep);
+  for (const name of ['signatureAlgorithms', 'crlFile', 'caFiles'] as const) {
     // It would accept what they forbid: from 1.2.0 on it refuses what it does not know.
     if (present(given[name])) needs('1.2.0', `Options.${name}`, '1.5.0');
   }

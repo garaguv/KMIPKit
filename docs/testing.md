@@ -21,7 +21,7 @@ checks that the code agrees with itself is of little value.
 | Interoperability | A real server. Opt-in, because it needs one: see [interop.md](interop.md). Three [have been tested](interop/README.md). | `crates/kmipkit/tests/interop.rs` |
 | OASIS case player | The player of the OASIS test cases against a server ([oasis-player.md](oasis-player.md)), with no server: a replay double that answers what each case says passes the 592 cases that are read; one that answers anything else fails at that item; every item of every response, changed or left out, is a difference unless the Profiles permit it. | `crates/kmipkit-oasis-player/tests/replay.rs`, `src/compare.rs` there |
 | Client profiles | The library's client sends, with its typed requests, the mandatory OASIS cases of each client profile of KMIP Profiles, over TLS set as their authentication suites ask, and what it offers in the handshake is only what those list ([client-profiles.md](client-profiles.md)). `cargo xtask check` fails if that page names a test or a case that does not exist. | `crates/kmipkit-oasis-player/tests/client_profiles.rs` |
-| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
+| Verification of a server | Everything KMIP defines, tried against a real server and written as a report: some 620 checks per configuration, the same from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a test of the library alone: it measures the server too. `cargo xtask verify` runs them against a server and compares what they say; with `--published`, on the packages of the registries and not on the sources. `cargo xtask check` fails if the catalogues of tables and rows differ. | [`verifications/`](../verifications/README.md) |
 
 ## Specification examples
 
@@ -488,6 +488,50 @@ The tests build it with cargo and are skipped where there is none.
 `go --check` and `node --check` fail if the generated part of a binding is not
 what the C headers and `spec/` generate: after `cargo xtask ffi`, run all six.
 
+## The common tests
+
+What every language has to do the same is in one list,
+[`tests/common/cases.txt`](../tests/common/cases.txt): for each case a name, what
+is done and what has to happen. Each language has one test for each case, under
+the name of the case as that language writes names:
+
+| | The test of `batch_that_is_empty` |
+|---|---|
+| Rust | `fn common_batch_that_is_empty()` |
+| C | `static void common_batch_that_is_empty(void)`, called |
+| Java | `void commonBatchThatIsEmpty()` |
+| C# | `public void CommonBatchThatIsEmpty()` |
+| C++ | `{"common_batch_that_is_empty", ...}` in the list of a suite |
+| Python | `def test_common_batch_that_is_empty()` |
+| Go | `func TestCommonBatchThatIsEmpty` |
+| Node.js | `test('common_batch_that_is_empty', ...)` |
+
+`cargo xtask check` fails when a language lacks a case, has it twice, skips it,
+or has one that the list does not name, and when a test does not name the data
+that the list has for it. It reads the source and runs nothing: what that does
+not prove is in [decision 0081](decisions/0081-one-list-of-tests-for-every-language.md).
+
+To add a case, in the same change as the behaviour:
+
+1. Write it in the list. Its first lines say how, and `row` is the start of a row
+   of [what each language has](languages.md). If it can be said with data (an
+   input and what it gives), put it in `data`, and every test reads it.
+2. Write its test in the eight languages. One that does just that already is
+   renamed, not written again. Most are in the file `common_cases` of each
+   package.
+3. If the platform of a language cannot have it, try it first. Then `except` names
+   the language and the note of [what each language has](languages.md#notes) that
+   says why.
+4. Run `cargo xtask common-tests`, which writes in that page the cases of each
+   row, and `cargo xtask check`.
+
+A case says `server none` if it needs none, or a transport of the test's own;
+`server test` if it needs `kmipkit-test-server`; and `server any` if any server of
+KMIP will do. The last ones are not tests of a package but checks of the
+[verification programs](../verifications/README.md), and `xtask check` does not
+look for them here. What only repeats a decision of the C library, which seven
+languages share, needs no case: a test of the C library is enough.
+
 ## Continuous integration
 
 Fourteen workflows in [`.github/workflows/`](../.github/workflows) check
@@ -497,9 +541,10 @@ every push to `main` and to the branches releases are made from
 (`release/*`, `hotfix/*`: [branching](branching.md#what-runs-where)), on
 every pull request and on a schedule (what
 breaks without a commit: a new Rust, a new OpenSSL, a new advisory). Of the
-other three, `docs.yml` runs on every change but on no schedule, and it also
-publishes the website; `branches.yml`, on pull requests only; and
-`interop.yml`, every night and by hand, never on a change. The
+other four, `docs.yml` runs on every change but on no schedule, and it also
+publishes the website; `branches.yml`, on pull requests only;
+`interop.yml`, every night and by hand, never on a change; and
+`interop-published.yml`, after a release and by hand. The
 systems are GitHub's hosted runners for Linux, macOS and Windows
 ([platforms.md](platforms.md#where-it-is-tested)).
 
@@ -515,6 +560,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
 | `interop.yml` | **The eight verification programs against Cosmian KMS 5.30.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.30.0.md#every-check)). The reports are an artifact of the run. A second job runs the examples of crypto-agility of every language against the same server (`verifications/cosmian/agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. | Nightly; by hand (`gh workflow run interop.yml`) |
+| `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
 | `docs.yml` | **The website** ([how it is made](website/README.md)): mdBook, at a fixed version installed with `--locked`, builds every Markdown file of the repository (`cargo xtask site`), which fails when a file is missing from the sidebar, a link leads to no page or file, or an anchor is not on the page it points to. On `main`, a second job publishes the site to GitHub Pages; it is the only job with `pages: write`. | Every change, no schedule; on `main` and by hand (`gh workflow run docs.yml`), publishes too |

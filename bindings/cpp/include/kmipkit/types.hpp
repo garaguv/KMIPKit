@@ -245,17 +245,16 @@ struct ResponseInfo {
 };
 
 /// When to send a request again after the connection failed, or to try to
-/// connect again. The defaults are those of the library, as in C.
+/// connect again.
 struct RetryPolicy {
-    /// How many times more, at most. 0: never, whatever the other fields say: if one is given, the
-    /// logs warn of it.
+    /// How many times more, at most. 0: never; with another field said, connecting refuses it.
     std::uint32_t attempts{0};
     /// How long to wait before the first.
     std::chrono::milliseconds delay{0};
-    /// By how much the wait is multiplied each time. 0: 2.
-    std::uint32_t backoff{0};
-    /// The longest wait. 0: 30 s.
-    std::chrono::milliseconds max_delay{0};
+    /// By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused.
+    std::uint32_t backoff{2};
+    /// The longest wait. Zero is no wait.
+    std::chrono::milliseconds max_delay{30'000};
     /// Operations to repeat besides the ones that only read.
     std::vector<spec::Operation> also{};
 };

@@ -54,6 +54,8 @@ const ASKED: &[(&str, &str)] = &[
     ("kmip_transport.limit_next_exchange", "0"),
     ("kmip_transport.receive", "0"),
     ("kmip_transport.reply", "0"),
+    ("kmip_transport.tls_details", "0"),
+    ("kmip_async_transport.tls_details", "0"),
     ("kmip_handler.on_put", "KMIP_RESULT_REASON_GENERAL_FAILURE"),
     (
         "kmip_handler.on_notify",
@@ -64,7 +66,7 @@ const ASKED: &[(&str, &str)] = &[
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     (
-        "kmip_handler.on_message_extension",
+        "kmip_handler.on_message_extensions",
         "KMIP_RESULT_REASON_GENERAL_FAILURE",
     ),
     ("kmip_read_function", "1"),
@@ -1343,8 +1345,8 @@ fn response_class(out: &mut String, operation: &Operation) -> Result<(), String>
         let _ = writeln!(
             out,
             "\n  /** The answer of a *Poll*, read as this response: that of the operation polled.\n   \
-             * With `version`, that of the connection, in that version and no other (1.5.0). */\n  \
-             static fromPoll(polled: PollResponse, version?: Version): {v}Response {{\n    \
+             * `version` is that of the connection (`client.version`). */\n  \
+             static fromPoll(polled: PollResponse, version: Version): {v}Response {{\n    \
              return responseFromPoll({v}Response, Operation.{}, polled, version);\n  }}",
             operation.member
         );
@@ -1392,8 +1394,13 @@ fn shortcut_code(
         let kind = match accepted(name)? {
             Some(kind) => kind.to_string(),
             None => match field_type(field, false)? {
-                (kind, true) => format!("{kind} | null"),
-                (kind, false) => kind,
+                (kind, true)
+                    if python::refused_if_missing(name, fields)
+                        .is_none_or(|(_, instead)| !instead.is_empty()) =>
+                {
+                    format!("{kind} | null")
+                }
+                (kind, _) => kind,
             },
         };
         given.push(((*name).to_string(), kind));

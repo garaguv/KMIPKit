@@ -45,11 +45,11 @@ public:
     /// Connects to a KMIP server using `options`.
     [[nodiscard]] static Client connect(const ClientOptions& options);
 
-    /// Opens a client speaking `version` over a user-supplied `CustomTransport`; with
-    /// `std::nullopt` it asks the server which.
+    /// Opens a client over a user-supplied `CustomTransport`. It asks the server which version of
+    /// KMIP to speak, or speaks `version` without asking.
     [[nodiscard]] static Client over(
         std::unique_ptr<CustomTransport> transport,
-        std::optional<Version> version = Version::V2_1);
+        std::optional<Version> version = std::nullopt);
 
     /// Closes the connection, or gives it back to its pool, once the call another thread is
     /// making with it ends. Closing twice does nothing. Throws `LibraryError` if this thread
@@ -113,19 +113,19 @@ public:
     /// server's requests on this connection.
     ServeEnd serve(const Handler& handler);
 
-    /// Retires an object (revokes if active, then destroys) in one helper call. Without a
-    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
+    /// Retires an object (revokes if active, then destroys) in one helper call. The
+    /// `revocation_reason` is one of `Structures::revocation_reason`.
     /// The `Id` is any: in KMIP 3.0, also a *Reference* or a *Name*. A place in a batch (`Id::placeholder`,
     /// `Id::at_index`) names nothing here: it fails with `ErrorKind::InvalidRequest`.
     DestroyResponse retire(
         const Id& unique_identifier,
-        std::optional<Item> revocation_reason = std::nullopt,
+        const Item& revocation_reason,
         std::optional<spec::State> known_state = std::nullopt);
     DestroyResponse retire(
         std::string_view unique_identifier,
-        std::optional<Item> revocation_reason = std::nullopt,
+        const Item& revocation_reason,
         std::optional<spec::State> known_state = std::nullopt) {
-        return retire(Id::of(std::string(unique_identifier)), std::move(revocation_reason), known_state);
+        return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state);
     }
 
     // ---- Generic operation entry points ----

@@ -78,7 +78,7 @@ for (const [how, end] of [
          k.Client.over({ exchange: () => new Promise(() => {}) }, k.Version.V2_1).then((client) =>
            client.discoverVersions()));
        await new Promise((resolve) => setTimeout(resolve, 20));
-       for (let i = 0; i < 40; i += 1) k.Client.over({ exchange: () => new Promise(() => {}) }, 0);
+       for (let i = 0; i < 40; i += 1) k.Client.over({ exchange: () => new Promise(() => {}) });
        parentPort.on('message', () => process.exit(0));
        parentPort.postMessage('waiting');
        const end = Date.now() + 200;
@@ -107,7 +107,7 @@ for (const [what, then] of [
         `k.AsyncPool.over({ exchange: () => {
            parentPort.postMessage('waiting');
            return new Promise(() => {});
-         } }, 0).catch(() => {});
+         } }).catch(() => {});
          ${then === '' ? '' : `parentPort.postMessage('waiting'); ${then}`}`,
         `const { readdirSync, readFileSync } = await import('node:fs');
          const threads = () => readdirSync('/proc/self/task').filter((each) => {

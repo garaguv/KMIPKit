@@ -55,10 +55,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     kmip_batch *batch = kmip_batch_new(client);
     kmip_batch_results *results = NULL;
     size_t created = 0, fetched = 0;
-    status = kmip_batch_set_own_receipts(batch, true, error);
-    if (status == KMIP_STATUS_OK) {
-        status = kmip_batch_add_create(batch, &create, &created, error);
-    }
+    status = kmip_batch_add_create(batch, &create, &created, error);
     if (status == KMIP_STATUS_OK) {
         status = kmip_batch_add_get(batch, &get, &fetched, error);
     }

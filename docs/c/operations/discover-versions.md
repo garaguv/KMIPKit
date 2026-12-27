@@ -76,7 +76,7 @@ static kmip_status choose_version(kmip_client *client, uint32_t *chosen, kmip_er
 }
 ```
 
-To use the version, give it in `versions` of the options when connecting
+To use the version, give it in `version` of the options when connecting
 ([connecting](../connecting.md)).
 
 <!-- generated: reference -->

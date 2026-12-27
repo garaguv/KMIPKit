@@ -116,10 +116,10 @@ func canonical(result *kmipkit.ProbeResult, state string) string {
 		ReplaceAllString(out.String(), "kmipkit-probe X.Y.Z")
 }
 
-func TestEveryScenarioOfTheProbe(t *testing.T) {
+func TestCommonProbeScenarios(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(probeTests, "scenarios", "*.txt"))
 	if len(files) < 6 {
-		t.Skip("the scenarios are not here")
+		t.Fatal("the scenarios are not here")
 	}
 	for _, file := range files {
 		t.Run(strings.TrimSuffix(filepath.Base(file), ".txt"), func(t *testing.T) {
@@ -221,6 +221,16 @@ func TestProbeNamesWhatItFound(t *testing.T) {
 		t.Error(err)
 	}
 	server.stateIs(t, options, "untouched 0 1 ")
+}
+
+func TestTheLimitsOfTheConnectionCountInAProbe(t *testing.T) {
+	options := needServer(t).probeServer(t, "cosmian")
+	options.Connection.MaxMessageSize, options.Connection.MaxDepth = 40, 8
+	result, err := kmipkit.Probe(context.Background(), options)
+	// No answer fits.
+	if err != nil || result.Exit != kmipkit.ProbeExitFailed {
+		t.Errorf("%+v, %v", result, err)
+	}
 }
 
 func TestProbeRefusesWhatCannotBe(t *testing.T) {

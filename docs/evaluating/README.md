@@ -31,7 +31,7 @@ reading; nothing is a plan.
   cases; young in every other way. Version 1.3.0 (the first stable
   release was 1.0.0); history since 2026-12-07, three real servers tested
   ([interop](../interop/README.md)). The interface is settled: from 1.0.0 on,
-  only a MAJOR release breaks a program
+  only a MAJOR release breaks a program, but for 1.5.0
   ([stability](governance.md#stability)).
 - **Cost to learn.** One call shape for every operation, a guide per
   language that starts from a program that runs, a program per task
@@ -171,7 +171,7 @@ the current state is described.
 | A second maintainer; an organisation; adopters | None named. [Governance](governance.md#who-maintains-it) |
 | Review of every change by a second person | No. Contributions come as pull requests that the maintainer reviews; the maintainer's own commits go to `main` directly, which is not protected yet beyond a check of branch names on pull requests. [Governance](governance.md#how-changes-are-made) |
 | Stable or long-term-support branches, backports | None. A release can be stabilised on a `release/` branch (a freeze: fixes, documentation and release preparation only) and a published version fixed from its tag on a `hotfix/` branch, both protected; no long-lived line exists. [Branching](../branching.md) |
-| A compatibility promise | SemVer by compatibility: only a MAJOR release breaks a program; the C library's ABI number says whether binaries fit. [Stability](governance.md#stability) |
+| A compatibility promise | SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](governance.md#stability) |
 | A support contract, response times | None. [Governance](governance.md#support) |
 | An external security audit, a bug bounty | None. [Security](security.md#known-gaps) |
 | A record of vulnerabilities handled | None yet to show. |

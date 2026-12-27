@@ -103,8 +103,8 @@ export class DataSource {
 /**
  * How a connection, a call or a profile writes and reads where servers differ.
  *
- * What is not given, or is 0, says nothing about it, and the next level
- * decides: a call, then the connection, then its profile, then the standard
+ * What is not given says nothing about it, nor does a 0 but in `keepUnreadAnswer`, and the next
+ * level decides: a call, then the connection, then its profile, then the standard
  * (docs/profiles.md). No profile sets `keepUnreadAnswer` (it is for diagnosing,
  * not a property of a server) or `identifierCheck`.
  */
@@ -130,9 +130,9 @@ export interface Settings {
   /** What to do with an attribute of a response that cannot be read. */
   unreadableAttributes?: UnreadableAttributes | undefined;
   /** How many bytes of an answer that arrives whole and cannot be read to keep in the
-   * `InvalidResponse`, as `KmipError.unreadAnswer`: 0 says nothing, negative keeps nothing (turns
-   * off what the connection keeps), positive keeps up to that many (never more than
-   * `UnreadAnswer.MAX`, 1 MiB). The answer can hold secrets (keys, passwords): for diagnosing a
+   * `InvalidResponse`, as `KmipError.unreadAnswer`, never more than `UnreadAnswer.MAX`
+   * (1 MiB). Not given says nothing, and 0 keeps nothing (turns off what the connection keeps).
+   * The answer can hold secrets (keys, passwords): for diagnosing a
    * server only. */
   keepUnreadAnswer?: number | undefined;
   /** Whether a response must be about the object its request named (`MATCH`, the default) or is not
@@ -202,7 +202,7 @@ export interface Call extends Settings {
    * in use defines them. */
   valuesAsGiven?: boolean | undefined;
   /** The longest the exchange of this call may take, in milliseconds, instead of the connection's
-   * `exchangeTimeoutMs`: 0, what the connection says; negative, no limit. When it passes the call
+   * `exchangeTimeoutMs`; negative, no limit. 0 is refused. When it passes the call
    * fails with a `TimeoutFailure` and the connection is closed; the server may still do what was
    * asked. */
   exchangeTimeoutMs?: number | bigint | undefined;
@@ -236,7 +236,9 @@ export const CALL_FIELDS: ReadonlySet<string> = new Set([
  * settings; what `settings` does not say stays as it was. */
 export function withSettings<T extends Settings>(given: T, settings: Settings): T {
   const of = only(settings, SETTING_FIELDS, 'the settings');
-  const said = Object.entries(of).filter(([, value]) => present(value) && value !== 0);
+  const said = Object.entries(of).filter(
+    ([name, value]) => present(value) && (value !== 0 || name === 'keepUnreadAnswer'),
+  );
   return { ...given, ...(Object.fromEntries(said) as Settings) };
 }
 
@@ -390,6 +392,7 @@ export abstract class Response {
 export class Receipt<R extends Response | Item> {
   /** Its place in the batch. */
   readonly index: number;
+  /** The request it was given for. */
   readonly request: Request<R>;
   /** The batch it was added to. @internal */
   readonly batch: object;

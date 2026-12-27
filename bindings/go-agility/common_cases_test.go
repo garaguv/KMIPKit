@@ -1,0 +1,83 @@
+package agility_test
+
+// The common tests of crypto-agility: one for each case of
+// tests/common/cases.txt, under the same name in every language
+// (docs/testing.md#the-common-tests). Those that were here before are in the
+// other files.
+
+import (
+	"encoding/hex"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
+)
+
+// commonRows are the fields of each `data` line of the case name.
+func commonRows(t *testing.T, name string) [][]string {
+	t.Helper()
+	list := must(os.ReadFile("../../tests/common/cases.txt"))
+	_, rest, _ := strings.Cut(strings.ReplaceAll(string(list), "\r\n", "\n"), "\ncase "+name+"\n")
+	block, _, _ := strings.Cut(rest, "\ncase ")
+	var rows [][]string
+	for _, line := range strings.Split(block, "\n") {
+		if data, found := strings.CutPrefix(line, "data "); found {
+			rows = append(rows, strings.Split(data, " "))
+		}
+	}
+	if len(rows) == 0 {
+		t.Fatal("no data of " + name)
+	}
+	return rows
+}
+
+func commonText(digits string) string { return string(must(hex.DecodeString(digits))) }
+
+func TestCommonAgilityInventoryAsItIsNow(t *testing.T) {
+	for _, row := range commonRows(t, "agility_inventory_as_it_is_now") {
+		inventory := agility.Inventory{Keys: []agility.InventoryKey{{UniqueIdentifier: kmipkit.TextID("a"), Names: []string{commonText(row[0])}}}}
+		csv := must(inventory.CSV())
+		lines := strings.Split(strings.TrimSpace(csv), "\n")
+		if len(lines) != 2 || !strings.Contains(lines[1], commonText(row[1])) {
+			t.Error(csv)
+		}
+	}
+}
+
+func TestCommonAgilityStatusThatNeedsAPerson(t *testing.T) {
+	for _, row := range commonRows(t, "agility_status_that_needs_a_person") {
+		status, err := agility.CentralStatusOf(commonText(row[1]))
+		if row[0] == "refused" {
+			if err == nil {
+				t.Errorf("%v: it was read", row)
+			}
+		} else if err != nil || fmt.Sprint(status.HasTrouble) != row[0] {
+			t.Errorf("%v: %+v %v", row, status, err)
+		}
+	}
+}
+
+func TestCommonAgilityIntervalOfARecipe(t *testing.T) {
+	for _, row := range commonRows(t, "agility_interval_of_a_recipe") {
+		policy := must(agility.PolicyFromYAML(strings.Replace(recipes, "90 days", row[0]+" days", 1)))
+		defer policy.Close()
+		if recipe := must(policy.Recipe("dek")); fmt.Sprint(int64(recipe.RotateEvery.Seconds())) != row[1] {
+			t.Errorf("%v: %v", row, recipe.RotateEvery)
+		}
+	}
+}
+
+func TestCommonAgilityPageOfSizeZero(t *testing.T) {
+	on := connect(t, needServer(t).port)
+	made := on.make("dek", "go-page-zero")
+	inventory := must(on.guard.Inventory(on.ctx, on.client, &agility.InventoryOptions{PageSize: 0}))
+	for _, key := range inventory.Keys {
+		if key.UniqueIdentifier == made {
+			return
+		}
+	}
+	t.Errorf("%s is not among %d keys", made, len(inventory.Keys))
+}

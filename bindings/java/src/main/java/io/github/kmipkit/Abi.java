@@ -184,7 +184,7 @@ public final class Abi {
      * the bindings refuse a library of another ABI. The rule is
      * docs/decisions/0021-versions-and-releases.md.
      */
-    public static final int ABI_VERSION = 1;
+    public static final int ABI_VERSION = 2;
 
     /**
      * The header has no <em>Time Stamp</em>.
@@ -310,8 +310,8 @@ public final class Abi {
 
     /**
      * JSON and XML are read with two forms the Profiles do not define: names
-     * that differ only in underscores, and short hexadecimal numbers (the
-     * default).
+     * that differ only in underscores or in upper and lower case, and short
+     * hexadecimal numbers (the default).
      */
     public static final int TEXT_READING_LENIENT = 1;
 

@@ -65,7 +65,7 @@ func TestAsyncValidateNeedsNoConnection(t *testing.T) {
 	options := s.options()
 	options.Host, options.ServerName = "127.0.0.1", "localhost"
 	options.Port = port
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	options.Timeout = 2 * time.Second
 	options.Retry = &kmipkit.Retry{} // the request out is not sent again
 	pool, err := kmipkit.NewAsyncPool(options, 1)

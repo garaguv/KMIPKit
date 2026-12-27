@@ -7,12 +7,14 @@
 
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <inttypes.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <openssl/crypto.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/socket.h>
 
 #include "verify.h"
@@ -28,6 +30,12 @@ struct flag {
 /* Every option, in the order --help lists them. */
 static const struct flag FLAGS[] = {
     {"host", "HOST", "The server. The only option that is required."},
+    {"suite", "LIST",
+     "What is tried, separated by commas: kmip (the default), post-quantum, agility, data, "
+     "signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but "
+     "load. --list-suites says what each one tries and needs."},
+    {"list-suites", "",
+     "Print the suites, their parts, what each needs of the server and its options."},
     {"transports", "LIST",
      "How to talk to it, separated by commas: ttlv-tls, ttlv-https, json-https, xml-https. "
      "Every check runs once over each. Default: ttlv-tls."},
@@ -35,7 +43,7 @@ static const struct flag FLAGS[] = {
      "The KMIP versions to verify, separated by commas: 2.0, 2.1, 3.0. Default: those of "
      "them the server lists in Discover Versions."},
     {"tls-port", "PORT", "The port of KMIP over TLS. Default: 5696."},
-    {"https-port", "PORT", "The port of KMIP over HTTPS. Default: 9998."},
+    {"https-port", "PORT", "The port of KMIP over HTTPS. Default: 5696."},
     {"https-path", "PATH", "The path of KMIP over HTTPS. Default: /kmip."},
     {"ca", "FILE", "The CA certificates the server is verified with (PEM)."},
     {"cert", "FILE", "The client certificate (PEM), with --key."},
@@ -56,7 +64,7 @@ static const struct flag FLAGS[] = {
     {"password", "TEXT", "Its password. Better in the environment than as a flag."},
     {"vendor", "NAME",
      "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-     "written by name in the flexible way, and the checks of its extensions run."},
+     "written by name in the flexible way, and the suite vendor runs too."},
     {"profile", "FILE",
      "A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible "
      "way is then its settings, at the newest version it lists, instead of every option "
@@ -68,9 +76,56 @@ static const struct flag FLAGS[] = {
      "The name of the report file. Default: the server's name and version from Query."},
     {"output", "DIR", "Where the report is written. Default: the current directory."},
     {"only", "TEXT", "Run only the rows whose name contains this. No report is written."},
+    {"server-settings", "",
+     "Also try what changes the whole server for a moment, for every client: Set Constraints "
+     "and Set Defaults. What the server says it had is put back after each check, also if the "
+     "check fails; not if the run is stopped (Ctrl-C). Not on a server that others use."},
+    {"policy", "PATH",
+     "agility: policies of your own, a file or a folder, in place of the program's. Keys are "
+     "made by their recipes."},
+    {"policy-signers", "FILE",
+     "agility: the public keys (PEM) that sign the policies of --policy."},
+    {"issuer", "ID",
+     "agility: the certificate of the authority in the server that issues certificates. The private "
+     "key of that authority has to be Active."},
+    {"file-size", "BYTES", "data: the size of the large file. Default: 5242881, up to 1073741824."},
+    {"pkcs11-module", "FILE",
+     "signing: the PKCS#11 module of KMIPKit, for the TLS servers that need it."},
+    {"cloud-key", "FILE",
+     "transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made "
+     "here, with which the result is opened and compared."},
+    {"to-host", "HOST",
+     "transfer: the second server, which gets copies of keys that this program makes, and "
+     "destroys them. KMIP in TTLV over TLS."},
+    {"to-port", "PORT", "transfer: its port. Default: 5696."},
+    {"to-ca", "FILE", "transfer: the CA certificates it is verified with (PEM)."},
+    {"to-cert", "FILE", "transfer: the client certificate for it (PEM), with --to-key."},
+    {"to-key", "FILE", "transfer: the client private key for it (PEM), with --to-cert."},
+    {"to-profile", "FILE", "transfer: its server profile, as --profile."},
+    {"concurrency", "NUMBER", "client: how many threads, or calls at once. Default: 8, up to 256."},
+    {"listen", "ADDRESS:PORT",
+     "client: where to wait for the requests of the server, an address it can reach. The "
+     "certificate shown there is that of --cert."},
     {"verbose", "", "Print the checks that pass too."},
     {"help", "", "Print this."},
 };
+
+/* What a run may ask of a machine or of a server: past it, an option is
+ * refused before anything is done. */
+static const struct {
+    const char *name;
+    uint64_t most;
+} NUMBERS[] = {{"file-size", UINT64_C(1) << 30}, {"concurrency", 256}};
+
+/* An option that says nothing without another. */
+static const char *const TOGETHER[][2] = {
+    {"policy-signers", "policy"}, {"to-port", "to-host"}, {"to-ca", "to-host"},
+    {"to-cert", "to-host"},       {"to-key", "to-host"},  {"to-profile", "to-host"},
+    {"to-cert", "to-key"},        {"to-key", "to-cert"},
+};
+
+/* The suites that only the program of Rust has. */
+static const char *const ONLY_RUST[] = {"oasis", "security", "load", "tools"};
 
 #define FLAG_COUNT (sizeof FLAGS / sizeof FLAGS[0])
 
@@ -105,6 +160,9 @@ static bool is_port(const char *value);
 static bool is_ipv6(const char *value);
 static int switch_value(const char *value);
 static const char *value_of(int index);
+static uint64_t whole_number(const char *value);
+static bool is_listen_address(const char *value);
+static char *check_suites(void);
 
 char *options_parse(int count, char **arguments)
 {
@@ -157,7 +215,7 @@ char *options_parse(int count, char **arguments)
             return problem;
         }
     }
-    static const char *const LISTS[] = {"transports", "versions"};
+    static const char *const LISTS[] = {"suite", "transports", "versions"};
     for (size_t i = 0; i < sizeof LISTS / sizeof LISTS[0]; i++) {
         strings items;
         bool empty = option_list(LISTS[i], &items) && items.count == 0;
@@ -174,7 +232,230 @@ char *options_parse(int count, char **arguments)
     if (mode != NULL && strcmp(mode, "persistent") != 0 && strcmp(mode, "per-request") != 0) {
         return format_text("--connection %s: persistent or per-request", mode);
     }
+    char *problem = check_suites();
+    if (problem != NULL) {
+        return problem;
+    }
+    for (size_t i = 0; i < sizeof NUMBERS / sizeof NUMBERS[0]; i++) {
+        const char *value = option(NUMBERS[i].name);
+        uint64_t number = value != NULL ? whole_number(value) : 1;
+        if (number == 0 || number > NUMBERS[i].most) {
+            return format_text("--%s %s: a number from 1 to %" PRIu64, NUMBERS[i].name, value,
+                               NUMBERS[i].most);
+        }
+    }
+    const char *listen = option("listen");
+    if (listen != NULL && !is_listen_address(listen)) {
+        return format_text("--listen %s: an IP address and a port", listen);
+    }
+    for (size_t i = 0; i < sizeof TOGETHER / sizeof TOGETHER[0]; i++) {
+        if (option(TOGETHER[i][0]) != NULL && option(TOGETHER[i][1]) == NULL) {
+            return format_text("--%s needs --%s", TOGETHER[i][0], TOGETHER[i][1]);
+        }
+    }
     return NULL;
+}
+
+/* The number a text of digits is; 0 if it is not one, or is past 19 digits. */
+static uint64_t whole_number(const char *value)
+{
+    size_t digits = strspn(value, "0123456789");
+    return digits > 0 && digits < 20 && value[digits] == '\0' ? strtoull(value, NULL, 10) : 0;
+}
+
+/* "127.0.0.1:5696" or "[::1]:5696". */
+static bool is_listen_address(const char *value)
+{
+    const char *colon = strrchr(value, ':');
+    if (colon == NULL || !is_port(colon + 1)) {
+        return false;
+    }
+    bool six = value[0] == '[' && colon > value && colon[-1] == ']';
+    char *bare = six ? format_text("%.*s", (int)(colon - value) - 2, value + 1)
+                     : format_text("%.*s", (int)(colon - value), value);
+    struct in6_addr address;
+    bool is = inet_pton(six ? AF_INET6 : AF_INET, bare, &address) == 1;
+    free(bare);
+    return is;
+}
+
+/* ---- The suites ------------------------------------------------------------ */
+
+static const suite *suite_called(const char *key, size_t length)
+{
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (strlen(SUITES[i].key) == length && strncmp(SUITES[i].key, key, length) == 0) {
+            return &SUITES[i];
+        }
+    }
+    return NULL;
+}
+
+/* What is wrong with one name of --suite (to free), or NULL. */
+static char *check_suite(const char *name)
+{
+    if (strcmp(name, "all") == 0) {
+        return NULL;
+    }
+    size_t length = strcspn(name, ":");
+    for (size_t i = 0; i < sizeof ONLY_RUST / sizeof ONLY_RUST[0]; i++) {
+        if (strlen(ONLY_RUST[i]) == length && strncmp(ONLY_RUST[i], name, length) == 0) {
+            return format_text("--suite %s: only the program of Rust has it (verifications/rust)",
+                               name);
+        }
+    }
+    const suite *asked = suite_called(name, length);
+    text known = {0};
+    if (asked == NULL) {
+        for (size_t i = 0; i < SUITE_COUNT; i++) {
+            text_addf(&known, "%s%s", i > 0 ? ", " : "", SUITES[i].key);
+        }
+        char *problem = format_text("--suite %s: it is one of %s, or all", name, known.data);
+        free(known.data);
+        return problem;
+    }
+    bool of_products = strcmp(asked->key, "vendor") == 0;
+    if (of_products && option("vendor") == NULL) {
+        for (const suite_part *part = asked->parts; part->key != NULL; part++) {
+            if (strcmp(part->key, "cases") != 0) {
+                text_addf(&known, "%s%s", part != asked->parts ? ", " : "", part->key);
+            }
+        }
+        char *problem = format_text("--suite %s needs --vendor NAME: %s", name, known.data);
+        free(known.data);
+        return problem;
+    }
+    if (name[length] == '\0') {
+        return NULL;
+    }
+    for (const suite_part *part = asked->parts; part->key != NULL; part++) {
+        if (strcmp(part->key, name + length + 1) == 0) {
+            free(known.data);
+            bool another = of_products && strcmp(part->key, "cases") != 0 && !vendor_is(part->key);
+            return another ? format_text("--suite %s needs --vendor %s", name, part->key) : NULL;
+        }
+        text_addf(&known, "%s%s", part != asked->parts ? ", " : "", part->key);
+    }
+    char *problem =
+        format_text("--suite %s: the parts of %s are %s", name, asked->key, known.data);
+    free(known.data);
+    return problem;
+}
+
+/* Whether the run is asked for a part of a suite, of `length` characters; or
+ * for something of the suite, if `part` is NULL. */
+static bool asks_part(const char *suite_key, const char *part, size_t length)
+{
+    strings names;
+    if (!option_list("suite", &names)) {
+        return strcmp(suite_key, "kmip") == 0 ||
+               (strcmp(suite_key, "vendor") == 0 && option("vendor") != NULL);
+    }
+    bool asked = false;
+    for (size_t i = 0; i < names.count && !asked; i++) {
+        const char *name = names.items[i];
+        size_t key = strcspn(name, ":");
+        if (strcmp(name, "all") == 0) {
+            asked = strcmp(suite_key, "vendor") != 0 || option("vendor") != NULL;
+        } else if (strlen(suite_key) == key && strncmp(suite_key, name, key) == 0) {
+            asked = name[key] == '\0' || part == NULL ||
+                    (strlen(name + key + 1) == length &&
+                     strncmp(name + key + 1, part, length) == 0);
+        }
+    }
+    strings_free(&names);
+    return asked;
+}
+
+bool asks_suite(const char *suite_key)
+{
+    return asks_part(suite_key, NULL, 0);
+}
+
+bool vendor_is(const char *product)
+{
+    const char *named = option("vendor") != NULL ? kmip_vendor_product(option("vendor")) : NULL;
+    return named != NULL && strncasecmp(named, product, strlen(product)) == 0;
+}
+
+bool asks_in(const char *suite_key, const table *t, const char *row)
+{
+    /* Of the products, only the one the server is. */
+    if (strcmp(t->suite, "vendor") == 0 && strcmp(t->part, "cases") != 0 && !vendor_is(t->part)) {
+        return false;
+    }
+    place found[MAX_PLACES];
+    size_t count = places(t, row, found);
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(found[i].suite, suite_key) == 0 &&
+            asks_part(suite_key, found[i].part, found[i].length)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool asks(area a, const char *row)
+{
+    const char *only = option("only");
+    if (only != NULL && strstr(row, only) == NULL) {
+        return false;
+    }
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (asks_in(SUITES[i].key, table_of(a), row)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* What is wrong with --suite, or with an option of a suite that was not asked
+ * for (to free); NULL if nothing. */
+static char *check_suites(void)
+{
+    strings names;
+    char *problem = NULL;
+    option_list("suite", &names);
+    for (size_t i = 0; i < names.count && problem == NULL; i++) {
+        problem = check_suite(names.items[i]);
+    }
+    strings_free(&names);
+    for (size_t i = 0; i < SUITE_COUNT && problem == NULL; i++) {
+        for (const char *const *own = SUITES[i].options; *own != NULL && problem == NULL; own++) {
+            /* No two suites of this program share an option. */
+            if (option(*own) != NULL && !asks_suite(SUITES[i].key)) {
+                problem = format_text("--%s is only for --suite %s", *own, SUITES[i].key);
+            }
+        }
+    }
+    return problem;
+}
+
+uint64_t option_number(const char *name, uint64_t fallback)
+{
+    const char *value = option(name);
+    return value != NULL ? whole_number(value) : fallback;
+}
+
+char *options_suites(void)
+{
+    text out = {0};
+    text_add(&out, "The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n"
+                   "The default is kmip, and vendor too with --vendor. all is every suite but load, "
+                   "and has\nvendor only with --vendor.\n");
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        const suite *one = &SUITES[i];
+        text_addf(&out, "\n%s\n  %s\n  Needs of the server: %s.\n", one->key, one->tries,
+                  one->needs);
+        for (const char *const *own = one->options; *own != NULL; own++) {
+            text_addf(&out, "%s --%s", own == one->options ? "  Options of its own:" : "", *own);
+        }
+        text_add(&out, one->options[0] != NULL ? "\n" : "");
+        for (const suite_part *part = one->parts; part->key != NULL; part++) {
+            text_addf(&out, "    %s: %s\n", part->key, part->tries);
+        }
+    }
+    return out.data;
 }
 
 /* The variable of the environment of an option, to free. */
@@ -309,18 +590,18 @@ static bool is_later(const char *a, const char *b)
     }
 }
 
-/* What --profile gave. The library owns it. */
-static const kmip_profile *loaded_profile = NULL;
+/* What --profile and --to-profile gave. The library owns them. */
+static const kmip_profile *loaded_profile = NULL, *loaded_to_profile = NULL;
 
-char *options_load_profile(void)
+static char *load_profile(const char *name, const kmip_profile **loaded)
 {
-    const char *path = option("profile");
+    const char *path = option(name);
     if (path == NULL) {
         return NULL;
     }
     kmip_error *error = NULL;
     if (kmip_profile_load_file(path, NULL, NULL, &error) != KMIP_STATUS_OK) {
-        char *problem = format_text("--profile %s: %s", path, kmip_error_message(error));
+        char *problem = format_text("--%s %s: %s", name, path, kmip_error_message(error));
         kmip_error_free(error);
         return problem;
     }
@@ -331,18 +612,28 @@ char *options_load_profile(void)
         const char *version = kmip_profile_version(kmip_profile_at(i));
         const kmip_profile *found = NULL;
         if (kmip_profile_load_file(path, version, &found, NULL) == KMIP_STATUS_OK &&
-            (loaded_profile == NULL ||
-             is_later(kmip_profile_version(found), kmip_profile_version(loaded_profile)))) {
-            loaded_profile = found;
+            (*loaded == NULL ||
+             is_later(kmip_profile_version(found), kmip_profile_version(*loaded)))) {
+            *loaded = found;
         }
     }
-    return loaded_profile != NULL ? NULL
-                                  : format_text("--profile %s: it lists no version", path);
+    return *loaded != NULL ? NULL : format_text("--%s %s: it lists no version", name, path);
+}
+
+char *options_load_profiles(void)
+{
+    char *problem = load_profile("profile", &loaded_profile);
+    return problem != NULL ? problem : load_profile("to-profile", &loaded_to_profile);
 }
 
 const kmip_profile *options_profile(void)
 {
     return loaded_profile;
+}
+
+const kmip_profile *options_to_profile(void)
+{
+    return loaded_to_profile;
 }
 
 char *options_usage(void)
@@ -391,17 +682,6 @@ static bool resolve_ipv6(const char *host, char *buffer, size_t size)
     return ok;
 }
 
-/* Says once why a row has no check, if --only does not leave it out. */
-static void not_tried(bool *said, const char *row, const char *why)
-{
-    const char *only = option("only");
-    if ((only == NULL || strstr(row, only) != NULL) && !*said) {
-        *said = true;
-        printf("%s: not tried: %s\n", row, why);
-        fflush(stdout);
-    }
-}
-
 const char *ipv6_address(void)
 {
     const char *given = option("ipv6-host");
@@ -419,17 +699,10 @@ const char *ipv6_address(void)
         resolve_ipv6(host, address, sizeof address)) {
         return address;
     }
-    static bool said = false;
-    not_tried(&said, "IPv6", "--host has no IPv6 address, and --ipv6-host gives none");
     return NULL;
 }
 
 bool hybrid_group_available(void)
 {
-    if (OpenSSL_version_num() >= 0x30500000UL) {
-        return true;
-    }
-    static bool said = false;
-    not_tried(&said, "TLS 1.3 with X25519MLKEM768", "this OpenSSL is older than 3.5");
-    return false;
+    return OpenSSL_version_num() >= 0x30500000UL;
 }

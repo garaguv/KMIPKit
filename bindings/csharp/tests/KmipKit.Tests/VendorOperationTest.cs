@@ -74,8 +74,7 @@ public sealed class VendorOperationTest
             new Attributes().AddEnumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.MlKem768));
         using var client = Client.Over(transport, KmipVersion.V2_1);
         using var batch = client.Batch();
-        batch.Add(later);
-        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.Send()).IsNotInVersion);
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.Add(later)).IsNotInVersion);
         Assert.Empty(transport.Sent);
         batch.WithValuesAsGiven().Add(later);
         batch.Send();
@@ -83,27 +82,31 @@ public sealed class VendorOperationTest
     }
 
     [Fact]
-    public void ABatchKeepsWhatItWasToldUntilItIsReset()
+    public void ABatchIsSentOnceAndStaysAsItWasIfNothingWasSent()
     {
         var transport = new KeepingTransport();
         var query = new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]);
         using var client = Client.Over(transport, KmipVersion.V2_1);
         using var batch = client.Batch();
-        batch.WithOnError(BatchErrorContinuationOption.Undo).WithClientCorrelationValue("mine").Add(query);
-        batch.Send();
-        batch.Add(query);
-        batch.Send();
-        Receipt old = batch.Add(query);
-        batch.Reset();
-        Assert.Throws<ArgumentException>(() => batch.Ephemeral(old));
-        batch.Add(query);
-        batch.Send();
-        Assert.Equal(3, transport.Sent.Count);
-        Assert.Equal("mine", transport.Sent[1].Child(Tag.ClientCorrelationValue)!.TextValue);
-        Assert.NotNull(transport.Sent[1].Child(Tag.BatchErrorContinuationOption));
-        Assert.Null(transport.Sent[2].Child(Tag.ClientCorrelationValue));
-        Assert.Null(transport.Sent[2].Child(Tag.BatchErrorContinuationOption));
-        Assert.Equal(1, transport.Sent[2].Child(Tag.BatchCount)!.IntegerValue);
+        Assert.Equal(ErrorKind.InvalidRequest, Assert.ThrowsAny<KmipException>(() => batch.Send()).Kind);
+        var first = batch.Add(query);
+        var refused = Assert.ThrowsAny<KmipException>(() => batch.Add(new DeactivateRequest().WithUniqueIdentifier("any")));
+        Assert.True(refused.IsNotInVersion && refused.NothingWasSent);
+        Receipt second = batch.AddOperation(Operation.Query, []);
+        Assert.Equal((nuint)1, second.Number);
+        BatchResults results = batch.Send();
+        Assert.Equal(2, results.Count);
+        Assert.NotNull(results.Get(first));
+        Assert.NotNull(results.Payload(second));
+
+        foreach (Action again in new Action[]
+            { () => batch.Send(), () => batch.Add(query), () => batch.Ephemeral(first), () => batch.WithAnyOrder() })
+        {
+            var spent = Assert.ThrowsAny<KmipException>(again);
+            Assert.Equal(ErrorKind.InvalidRequest, spent.Kind);
+            Assert.True(spent.NothingWasSent);
+        }
+        Assert.Single(transport.Sent);
     }
 
     [Fact]
@@ -119,7 +122,7 @@ public sealed class VendorOperationTest
         Assert.True(results.Succeeded(read));
         Assert.Equal(ErrorKind.InvalidResponse, results.Error(query)!.Kind);
         Assert.Null(results.Error(read));
-        Assert.Throws<ArgumentException>(() => results.Error(batch.Add(new DiscoverVersionsRequest())));
+        Assert.Throws<ArgumentException>(() => results.Error(client.Batch().Add(new DiscoverVersionsRequest())));
         Assert.Throws<ArgumentException>(() => results.Payload(read));
     }
 
@@ -159,7 +162,7 @@ public sealed class VendorOperationTest
         BatchResults results = batch.Send();
         // Those of a response are read there too.
         Assert.Equal(9, Assert.Single(results.Get(first).Extensions).IntegerValue);
-        Assert.Throws<ArgumentException>(() => batch.Extensions(first, [Field(6)]));
+        Assert.ThrowsAny<KmipException>(() => batch.Extensions(first, [Field(6)]));
 
         IReadOnlyList<Item> items = Assert.Single(transport.Messages).ChildrenWith(Tag.BatchItem);
         var fields = items.Select(item => item.Child(Tag.RequestPayload)!.ChildrenWith(0x54FFFF)
@@ -180,26 +183,23 @@ public sealed class VendorOperationTest
         Assert.NotEmpty(later.ChildrenWith(Tag.ProtocolVersion));
         using var batch = client.Batch();
         OperationReceipt asked = batch.AddOperation(Operation.DiscoverVersions, []);
-        Assert.NotEmpty(batch.Send().Payload(asked).ChildrenWith(Tag.ProtocolVersion));
         // One the version of the connection does not have.
-        batch.AddOperation(Operation.Deactivate, []);
-        Assert.True(Assert.ThrowsAny<KmipException>(batch.Send).NothingWasSent);
+        Assert.True(Assert.ThrowsAny<KmipException>(() => batch.AddOperation(Operation.Deactivate, [])).IsNotInVersion);
+        Assert.NotEmpty(batch.Send().Payload(asked).ChildrenWith(Tag.ProtocolVersion));
     }
 
     [Fact]
     public async Task ThePayloadOfEveryAnswerWhenAsked()
     {
         using var pool = AsyncPool.Open(TestServer.Get().Options(), 1);
-        using var batch = pool.Batch().WithKeepPayloads(true);
-        for (int turn = 0; turn < 2; turn++)
-        {
-            var asked = batch.Add(new DiscoverVersionsRequest());
-            BatchResults results = await batch.SendAsync();
-            Assert.Equal(
-                results.Get(asked).ProtocolVersions!.Count,
-                results.Payload(asked).ChildrenWith(Tag.ProtocolVersion).Count);
-        }
-        var unasked = batch.WithKeepPayloads(false).Add(new DiscoverVersionsRequest());
+        using var keeping = pool.Batch().WithKeepPayloads(true);
+        var asked = keeping.Add(new DiscoverVersionsRequest());
+        BatchResults results = await keeping.SendAsync();
+        Assert.Equal(
+            results.Get(asked).ProtocolVersions!.Count,
+            results.Payload(asked).ChildrenWith(Tag.ProtocolVersion).Count);
+        using var batch = pool.Batch();
+        var unasked = batch.Add(new DiscoverVersionsRequest());
         BatchResults read = await batch.SendAsync();
         Assert.Contains("WithKeepPayloads", Assert.Throws<ArgumentException>(() => read.Payload(unasked)).Message);
     }

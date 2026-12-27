@@ -541,7 +541,7 @@ test('a policy kept in a KMS', async () => {
         Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
       ),
     ],
-    versions: [Version.V2_1],
+    version: Version.V2_1,
   };
   const kms = { ...connection(server, server.tls), version: Version.V2_1, timeoutMs: 10_000 };
   for (const [admin, reached] of [

@@ -16,7 +16,7 @@ HTTPS on port 9998, both with client certificates.
 C=~/.cache/kmipkit-cosmian-certs
 verifications/cosmian/start.sh $C
 cargo xtask verify --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cert $C/client.crt --key $C/client.key \
-    --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian --name cosmian-kms-5.30.0 \
     --claims verifications/claims/cosmian-kms-5.30.0.claims
 docker rm -f cosmian-kms
@@ -32,7 +32,7 @@ fix of the library), the report is made again in the same commit, and
 
 ```bash
 cargo run -p kmipkit-verify -- --host 127.0.0.1 --server-name localhost --ca $C/ca.crt --cert $C/client.crt \
-    --key $C/client.key --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
+    --key $C/client.key --https-port 9998 --transports ttlv-tls,ttlv-https,json-https --versions 2.0,2.1 \
     --vendor cosmian --name cosmian-kms-5.30.0 \
     --claims verifications/claims/cosmian-kms-5.30.0.claims --output ~/.cache/verify
 cargo xtask server-pages --report ~/.cache/verify/cosmian-kms-5.30.0-results.md

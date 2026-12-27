@@ -8,9 +8,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use kmipkit::Version;
 use kmipkit::profiles::Profile;
 
-use crate::catalogue::TABLES;
+use crate::catalogue::{self, SUITES, Suite, TABLES};
 use crate::claims::{Claim, Claims};
 use crate::harness::{Area, Config, Outcome, Record, Transport};
+use crate::options;
+use crate::settings::Told;
 
 /// What the server said about itself, for the header.
 #[derive(Debug, Default)]
@@ -29,6 +31,10 @@ pub struct Run<'a> {
     pub server: &'a Server,
     /// Objects the suite could not destroy.
     pub left_behind: &'a [String],
+    /// What was found of the constraints and the defaults of the server.
+    pub settings: &'a Told,
+    /// Whether a failure may be of them.
+    pub doubt: bool,
     /// What the server's documentation says, if `--claims` gave it.
     pub claims: Option<&'a Claims>,
     /// The product `--vendor` named.
@@ -60,7 +66,7 @@ enum Mark {
     No,
     Partial,
     NotApplicable,
-    /// No check ran.
+    /// No check ran, or none could: the report says why.
     Nothing,
 }
 
@@ -80,12 +86,14 @@ impl Mark {
         if outcomes.is_empty() {
             return Mark::Nothing;
         }
-        let applicable: Vec<_> = outcomes
-            .iter()
-            .filter(|o| !matches!(o, Outcome::NotInVersion(_)))
-            .collect();
+        let applicable: Vec<_> = outcomes.iter().filter(|o| o.counts()).collect();
         if applicable.is_empty() {
-            return Mark::NotApplicable;
+            let not_run = outcomes.iter().any(|o| matches!(o, Outcome::NotRun(_)));
+            return if not_run {
+                Mark::Nothing
+            } else {
+                Mark::NotApplicable
+            };
         }
         let passed = applicable.iter().filter(|o| o.is_pass()).count();
         let standard = applicable.iter().filter(|o| o.is_standard_pass()).count();
@@ -289,7 +297,7 @@ impl<'a> RowRecords<'a> {
         let outcomes: Vec<_> = self
             .outcomes(version, None)
             .into_iter()
-            .filter(|o| !matches!(o, Outcome::NotInVersion(_)))
+            .filter(|o| o.counts())
             .collect();
         if outcomes.is_empty() {
             return "–".into();
@@ -345,6 +353,67 @@ fn grouped(list: &[&Record], all: &[Config]) -> Vec<(String, String)> {
         .collect()
 }
 
+/// What goes next to the result of a suite with failures, if the server has
+/// constraints or defaults of its own, or nobody knows.
+pub const MAY_BE_THEIRS: &str = " (see the WARNING: a failure may be of the server's settings)";
+
+/// What a suite came to: never added to that of another.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Tally {
+    /// With those that pass only the flexible way.
+    pub pass: usize,
+    pub flexible: usize,
+    pub fail: usize,
+    pub not_run: usize,
+}
+
+impl Tally {
+    /// Of the records of a suite, in one configuration or in all.
+    pub fn of(records: &[Record], suite: &Suite, config: Option<Config>) -> Tally {
+        let mut tally = Tally::default();
+        for record in of_suite(records, suite, config) {
+            if !record.outcome.counts() {
+                tally.not_run += 1;
+            } else if record.outcome.is_pass() {
+                tally.pass += 1;
+                tally.flexible += usize::from(!record.outcome.is_standard_pass());
+            } else {
+                tally.fail += 1;
+            }
+        }
+        tally
+    }
+
+    /// How many were tried.
+    pub fn tried(&self) -> usize {
+        self.pass + self.fail
+    }
+}
+
+/// The records that count in a suite: `post-quantum` has those of others.
+fn of_suite<'a>(
+    records: &'a [Record],
+    suite: &Suite,
+    config: Option<Config>,
+) -> impl Iterator<Item = &'a Record> {
+    let suite = suite.key;
+    records
+        .iter()
+        .filter(move |r| config.is_none_or(|c| r.config == c))
+        .filter(move |r| options::asks_in(suite, catalogue::table(r.area), &r.row))
+}
+
+/// The suites the run was asked for, in their order.
+pub fn asked_suites() -> impl Iterator<Item = &'static Suite> {
+    SUITES.iter().filter(|suite| options::asks_suite(suite.key))
+}
+
+/// The rows of a table that count in a suite the run was asked for.
+fn asked_rows(table: &'static catalogue::Table) -> Vec<&'static str> {
+    let asked = |row: &&str| asked_suites().any(|suite| options::asks_in(suite.key, table, row));
+    table.rows.iter().copied().filter(asked).collect()
+}
+
 /// Builds the whole results document.
 pub fn render(run: &Run<'_>) -> String {
     let Run {
@@ -377,6 +446,14 @@ pub fn render(run: &Run<'_>) -> String {
         now()
     )
     .unwrap();
+    if !run.settings.warnings.is_empty() {
+        let warnings = run.settings.warnings.iter().map(|text| cell(text));
+        let warnings: Vec<String> = warnings.collect();
+        writeln!(w, "> [!WARNING]\n> {}\n", warnings.join("\n>\n> ")).unwrap();
+    }
+    for note in &run.settings.notes {
+        writeln!(w, "{}\n", cell(note)).unwrap();
+    }
     writeln!(w, "| | |\n|---|---|").unwrap();
     writeln!(
         w,
@@ -423,6 +500,15 @@ pub fn render(run: &Run<'_>) -> String {
     )
     .unwrap();
 
+    if options::asks_suite("security") {
+        writeln!(
+            w,
+            "> **Before this is shown to anybody**: what fails in the suite `security` may be a \
+             fault that others can use. It goes to the maker of the server first, in private.\n"
+        )
+        .unwrap();
+    }
+
     // --- Summary -------------------------------------------------------------
     writeln!(w, "## Summary\n").unwrap();
     writeln!(
@@ -434,7 +520,12 @@ pub fn render(run: &Run<'_>) -> String {
          **server refuses** (a *Result Status* other than *Success*); **library error** (KMIPKit \
          could not write the request or read the response); **wrong result** (everything was \
          exchanged, and the result is not what it must be); **not in this version** (KMIPKit says \
-         the request does not exist in that KMIP version, so nothing was sent); **transport error**.\n"
+         the request does not exist in that KMIP version, so nothing was sent); **transport error**; \
+         **not run** (it needs an option of the run or an operation of the server that is not \
+         there, and the report says which).\n\n\
+         Each suite has its own result, of the checks that were tried: what was not run, or is \
+         not in a version of KMIP, is no failure and is in no total. The results of the suites \
+         are not added: each says something else.\n"
     )
     .unwrap();
     let vendor = match run.vendor {
@@ -479,42 +570,66 @@ pub fn render(run: &Run<'_>) -> String {
     .unwrap();
     writeln!(
         w,
-        "| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library error | Wrong result | Not in this version | Transport error |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+        "| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|"
     )
     .unwrap();
-    let count = |config: Option<Config>, kind: &str| {
-        records
-            .iter()
-            .filter(|r| config.is_none_or(|c| r.config == c))
-            .filter(|r| kind.is_empty() || r.outcome.kind() == kind)
-            .count()
-    };
+    for suite in asked_suites() {
+        let tally = Tally::of(records, suite, None);
+        writeln!(
+            w,
+            "| `{}` | {} of {}{} | {} | {} | {} | {} |",
+            suite.key,
+            tally.pass,
+            tally.tried(),
+            if run.doubt && tally.fail > 0 {
+                MAY_BE_THEIRS
+            } else {
+                ""
+            },
+            tally.pass - tally.flexible,
+            tally.flexible,
+            tally.fail,
+            tally.not_run
+        )
+        .unwrap();
+    }
     let kinds = [
-        "",
         "pass",
         "pass, flexible only",
         "server refuses",
         "library error",
         "wrong result",
-        "not in this version",
         "transport error",
+        "not in this version",
+        "not run",
     ];
-    for config in configs {
-        let cells: Vec<String> = kinds
-            .iter()
-            .map(|kind| count(Some(*config), kind).to_string())
-            .collect();
-        writeln!(w, "| {} | {} |", config.label(), cells.join(" | ")).unwrap();
+    for suite in asked_suites() {
+        writeln!(
+            w,
+            "\n### `{}` in each configuration\n\n{}\n\n\
+             | Configuration | Pass | Pass, flexible only | Server refuses | Library error | Wrong result | Transport error | Not in this version | Not run |\n\
+             |---|---:|---:|---:|---:|---:|---:|---:|---:|",
+            suite.key, suite.tries
+        )
+        .unwrap();
+        for config in configs {
+            let cells: Vec<String> = kinds
+                .iter()
+                .map(|kind| {
+                    of_suite(records, suite, Some(*config))
+                        .filter(|r| r.outcome.kind() == *kind)
+                        .count()
+                        .to_string()
+                })
+                .collect();
+            writeln!(w, "| {} | {} |", config.label(), cells.join(" | ")).unwrap();
+        }
     }
-    let cells: Vec<String> = kinds
-        .iter()
-        .map(|kind| count(None, kind).to_string())
-        .collect();
-    writeln!(w, "| **Total** | {} |", cells.join(" | ")).unwrap();
     writeln!(
         w,
         "\nA check that is the evidence for two tables (for example, *Query Server Information* \
-         for the operation *Query* and for the base object *Server Information*) is counted in both.\n"
+         for the operation *Query* and for the base object *Server Information*) is counted in \
+         both, and one of `post-quantum` also in the suite it is of.\n"
     )
     .unwrap();
     if !left_behind.is_empty() {
@@ -542,7 +657,7 @@ pub fn render(run: &Run<'_>) -> String {
         "- **Measured**: ✅ every check of the row passed the standard way; 🔧 every check passed, \
          some of them only the flexible way; ❌ none passed either way; ⚠️ some passed and some did \
          not; N/A KMIPKit does not send it in that version because the standard does not define it \
-         there; · nothing was tried. When the transports disagree the cell lists them.\n\
+         there; · nothing was tried, or it was not run and the list at the end says why. When the transports disagree the cell lists them.\n\
          - **Passed**: checks passed / checks run for that version, over every transport; in \
          brackets, how many of them only the flexible way."
     )
@@ -574,6 +689,10 @@ pub fn render(run: &Run<'_>) -> String {
             .collect()
     };
     for table in TABLES {
+        let rows = asked_rows(table);
+        if rows.is_empty() {
+            continue;
+        }
         number += 1;
         writeln!(w, "## {number}. {}\n", table.title).unwrap();
         if let Some(source) = claims.and_then(|claims| claims.source_of(table.area)) {
@@ -595,7 +714,7 @@ pub fn render(run: &Run<'_>) -> String {
         )
         .unwrap();
         let mut remarks = Vec::new();
-        for row in table.rows {
+        for row in rows {
             let found = RowRecords::collect(records, table.area, row);
             let mut cells = Vec::new();
             let mut differs = false;
@@ -657,6 +776,7 @@ pub fn render(run: &Run<'_>) -> String {
     let fails = |area: Area, row: &str| {
         records
             .iter()
+            .filter(|r| !matches!(r.outcome, Outcome::NotRun(_)))
             .any(|r| r.area == area && r.row == row && !r.outcome.is_standard_pass())
     };
     for table in TABLES {
@@ -719,6 +839,24 @@ pub fn render(run: &Run<'_>) -> String {
     }
 
     number += 1;
+    writeln!(w, "## {number}. Other checks: those not run, and why\n").unwrap();
+    let mut reasons: Vec<(String, Vec<&str>)> = Vec::new();
+    for record in records {
+        let Outcome::NotRun(why) = &record.outcome else {
+            continue;
+        };
+        match reasons.iter_mut().find(|(reason, _)| reason == why) {
+            Some((_, rows)) if rows.contains(&record.row.as_str()) => {}
+            Some((_, rows)) => rows.push(&record.row),
+            None => reasons.push((why.clone(), vec![&record.row])),
+        }
+    }
+    for (why, rows) in &reasons {
+        writeln!(w, "- {}: {}.", cell(why), rows.join("; ")).unwrap();
+    }
+    writeln!(w, "{}", if reasons.is_empty() { "None.\n" } else { "" }).unwrap();
+
+    number += 1;
     writeln!(
         w,
         "## {number}. Every check\n\n\
@@ -727,8 +865,12 @@ pub fn render(run: &Run<'_>) -> String {
     )
     .unwrap();
     for table in TABLES {
+        let rows = asked_rows(table);
+        if rows.is_empty() {
+            continue;
+        }
         writeln!(w, "### {}\n", table.title).unwrap();
-        for row in table.rows {
+        for row in rows {
             detail(w, records, configs, table.area, row, true);
         }
     }
@@ -842,6 +984,8 @@ mod tests {
             let (version, transport) = (config.version, config.transport);
             records.push(record("Get", version, transport, Outcome::Pass));
             records.push(record("Archive", version, transport, refused()));
+            let why = Outcome::NotRun("needs --server-settings".into());
+            records.push(record("Set Defaults", version, transport, why));
             // Only the flexible way over XML.
             let locate = match transport {
                 Transport::XmlHttps => Outcome::Flexible(Box::new(refused())),
@@ -860,6 +1004,8 @@ mod tests {
             configs: &configs,
             server: &server,
             left_behind: &[],
+            settings: &Told::default(),
+            doubt: false,
             claims,
             vendor: None,
             profile: None,
@@ -911,6 +1057,12 @@ mod tests {
         assert!(report.contains(
             "| Locate | 🔧 (TTLV/TLS ✅, XML/HTTPS 🔧) | 🔧 (TTLV/TLS ✅, XML/HTTPS 🔧) | 2/2 (1 🔧) | 2/2 (1 🔧) | ≠ |"
         ));
+        // What was not run is in no total, and says why.
+        assert!(report.contains("| `kmip` | 8 of 12 | 6 | 2 | 4 | 4 |"));
+        assert!(report.contains("- needs --server-settings: Set Defaults."));
+        assert!(report.contains("| Set Defaults | · | · | – | – |  |"));
+        // Of the suites that were not asked for, nothing.
+        assert!(!report.contains("Crypto-agility"));
         assert!(!report.contains("Claimed"));
         assert!(report.contains("Rows where the transports disagree"));
         assert!(report.contains("cargo run -p kmipkit-verify -- --host kms.example.com"));

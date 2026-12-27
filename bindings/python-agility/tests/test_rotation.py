@@ -11,10 +11,11 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import byref, c_void_p
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from kmipkit import Batch, BatchResults, Client, Item, KmipError, Refuse, Request, Verdict
+from kmipkit import Batch, BatchResults, Client, Id, Item, KmipError, Refuse, Request, Verdict
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
 
 import kmipkit_agility as agility
@@ -73,6 +74,9 @@ class Between:
         self.sent.append(request.OPERATION)
         return self._after(self._client.send_raw(request))
 
+    def batch(self) -> Batch:
+        return self._client.batch()
+
     def send_batch(self, batch: Batch) -> BatchResults:
         for request in batch.requests:
             self._before(request)
@@ -80,7 +84,7 @@ class Between:
         return self._client.send_batch(batch)
 
 
-def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
+def make(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     """An Active key, or pair, of `recipe`: its identifier."""
     made = guard.create_key(client, recipe, name)
     client.activate(made.unique_identifier)
@@ -542,8 +546,9 @@ def test_several_requests_whose_answers_cannot_all_be_read(
     step = _ffi.Step(operation=Operation.LOCATE, next=pointer(last), **where)
     told: list[object] = []
     monkeypatch.setattr(rotation, "_tell", lambda steps, payload, why: told.append(why))
-    # Without a client: nothing is sent.
-    exchange = rotation._exchange(None, c_void_p(), step, [], True)  # type: ignore[arg-type]
+    # Nothing is added to the batch, nor sent.
+    client: Any = SimpleNamespace(batch=lambda: None)
+    exchange = rotation._exchange(client, c_void_p(), step, [], True)
     failure = rotation.now(exchange)
     assert isinstance(failure, AgilityError)
     assert failure.status == agility.INTERNAL

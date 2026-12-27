@@ -30,7 +30,6 @@ from kmipkit.constants import (
     WrappingMethod,
 )
 from kmipkit.errors import InvalidArgument, InvalidRequest
-from kmipkit.operations import CreateResponse, PollResponse
 from kmipkit.structures import (
     CredentialUsernameAndPassword,
     KeyInformation,
@@ -156,11 +155,10 @@ def test_a_key_is_read_from_its_item() -> None:
     key = SymmetricKey.from_item(SymmetricKey(block).to_item())
     assert key.key_block.key_material == bytes(16)
     assert key.key_block.cryptographic_length == 128
-    # As before 1.4.0, a length of 0 is none.
-    assert (
-        KeyBlock(KeyFormatType.RAW, b"k", 0, 0).to_item()
-        == KeyBlock(KeyFormatType.RAW, b"k").to_item()
-    )
+    # A length of 0 is a length, and None is none.
+    for length in (0, None):
+        block = KeyBlock(KeyFormatType.RAW, b"k", 0, length)
+        assert KeyBlock.from_item(block.to_item()).cryptographic_length == length
 
 
 def test_a_password_is_not_shown() -> None:
@@ -195,10 +193,10 @@ def test_what_has_no_place_is_an_error_that_names_it() -> None:
 def test_an_absent_length_reads_0() -> None:
     # As in the classes of 1.3.0.
     read = KeyBlock.from_item(KeyBlock(KeyFormatType.RAW, b"k").to_item())
-    assert read.cryptographic_length == 0 and read.cryptographic_algorithm == 0
-    assert CryptographicDomainParameters().qlength == 0
+    assert read.cryptographic_length is None and read.cryptographic_algorithm == 0
+    assert CryptographicDomainParameters().qlength is None
     empty = CryptographicDomainParameters.from_item(CryptographicDomainParameters().to_item())
-    assert empty.qlength == 0
+    assert empty.qlength is None
 
 
 def test_what_the_library_refuses_is_a_value_error() -> None:
@@ -240,8 +238,6 @@ def test_the_classes_of_1_3_0_do_without_the_library_of_1_4_0(
             each.to_item()
     with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
         Name.from_item(now[0])
-    with pytest.raises(NotImplementedError, match=r"1\.4\.0"):
-        CreateResponse.from_poll(PollResponse(fields=()))
 
 
 def test_the_fields_are_checked() -> None:
@@ -259,15 +255,13 @@ def test_the_fields_are_checked() -> None:
 def test_a_zero_is_told_from_absent() -> None:
     block = KeyBlock(KeyFormatType.RAW, b"k")
     assert block.to_item().find(Tag.CRYPTOGRAPHIC_LENGTH) is None
-    zero = KeyBlock(KeyFormatType.RAW, b"k", cryptographic_length_is_zero=True)
+    zero = KeyBlock(KeyFormatType.RAW, b"k", cryptographic_length=0)
     length = zero.to_item().find(Tag.CRYPTOGRAPHIC_LENGTH)
     assert length is not None and length.value == 0
     read = KeyBlock.from_item(zero.to_item())
-    assert read.cryptographic_length_is_zero and read.cryptographic_length == 0
-    assert not KeyBlock.from_item(block.to_item()).cryptographic_length_is_zero
+    assert read.cryptographic_length == 0
+    assert KeyBlock.from_item(block.to_item()).cryptographic_length is None
 
-    domain = CryptographicDomainParameters(qlength_is_zero=True)
+    domain = CryptographicDomainParameters(qlength=0)
     assert CryptographicDomainParameters.from_item(domain.to_item()) == domain
     assert domain != CryptographicDomainParameters()
-    with pytest.raises(TypeError, match="qlength_is_zero"):
-        CryptographicDomainParameters(qlength_is_zero=1).to_item()  # type: ignore[arg-type]

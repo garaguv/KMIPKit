@@ -40,8 +40,7 @@ final class Sending {
     }
 
     /**
-     * Reads the answer of a <em>Poll</em> as the response of {@code operation}, in {@code version}; if it is
-     * null, in the first it can.
+     * Reads the answer of a <em>Poll</em> as the response of {@code operation}, in {@code version}.
      */
     static <R extends Response> R fromPoll(
             PollResponse polled, int operation, KmipVersion version, StructLayout layout,
@@ -57,9 +56,7 @@ final class Sending {
             marshal.bytes(given, Layouts.offset(poll, "raw_xml"), polled.rawXml());
             MemorySegment response = marshal.sized(layout);
             MemorySegment error = marshal.pointer();
-            int status = version == null
-                ? Native.kmip_from_poll(given, operation, response, error)
-                : Native.kmip_from_poll_version(given, operation, version.number(), response, error);
+            int status = Native.kmip_from_poll(given, operation, version.number(), response, error);
             try {
                 KmipException.check(status, error);
                 return read.apply(response);

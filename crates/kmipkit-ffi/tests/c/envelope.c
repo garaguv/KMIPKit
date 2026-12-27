@@ -370,7 +370,7 @@ static void test_rewrap_files(kmip_client *client, const char *key, const char *
 }
 
 /* The test vectors: what each says of itself, or that it is refused. */
-static void test_vectors(void)
+static void common_envelope_vectors(void)
 {
     kmip_error *error = NULL;
     const char *directory = env("KMIP_TEST_VECTORS");
@@ -623,7 +623,7 @@ static void test_vectors_of_suite_2(void)
 
 /* The blind index: the vectors of docs/blind-index/vectors.txt, whose key
  * is sealed here, a new key, and what is not one. */
-static void test_blind_index(kmip_client *client, const char *key)
+static void common_blind_index_vectors(kmip_client *client, const char *key)
 {
     static const char KEY_CONTEXT[] = "kmipkit blind index key 1";
     char path[4096], line[4096];
@@ -713,11 +713,11 @@ int main(void)
     test_streams(client, key);
     test_files(client, key, other);
     test_rewrap_files(client, key, other);
-    test_vectors();
+    common_envelope_vectors();
     test_suite(client, key, other);
     test_vectors_of_suite_2();
     test_pool(key);
-    test_blind_index(client, other);
+    common_blind_index_vectors(client, other);
     test_data_keys_kept(client, key);
     free(key);
     free(other);

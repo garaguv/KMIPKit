@@ -104,6 +104,12 @@ class Servers:
         assert started == "probe"
         return int(tls), int(https)
 
+    def posts(self, port: int, what: str) -> str:
+        """What the listener over HTTPS at `port` answers to requests that cannot be read."""
+        said, answers = self._ask(f"posts {port} {what}").split(" ", 1)
+        assert said == "posts"
+        return answers.strip()
+
     def state(self, tls_port: int) -> str:
         """What one of those servers holds: `untouched`, how many objects
         can be used, how many records of destroyed ones, what was asked."""

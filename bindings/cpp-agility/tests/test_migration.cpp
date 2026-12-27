@@ -419,7 +419,7 @@ void the_same_over_an_asynchronous_pool() {
 
 /// Each version of the policies has one of the two recipes, and none of them says to sign with both:
 /// a change between the two keys does not mix them.
-void two_versions_of_the_policies_do_not_sign_together() {
+void common_agility_two_policies_do_not_sign_together() {
     const auto only = [](const std::string& recipe) {
         return Policy::from_yaml(
             "format: 1\nname: payments\nrecipes:\n  " + recipe + ":\n    object_type: Key Pair\n");
@@ -453,8 +453,8 @@ int main() {
           the_plaintext_comes_only_if_the_program_says_so},
          {"data_without_a_tag_is_wrong", data_without_a_tag_is_wrong},
          {"two_signatures", two_signatures},
-         {"two_versions_of_the_policies_do_not_sign_together",
-          two_versions_of_the_policies_do_not_sign_together},
+         {"common_agility_two_policies_do_not_sign_together",
+          common_agility_two_policies_do_not_sign_together},
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"a_check_of_a_newer_library_is_not_valid", a_check_of_a_newer_library_is_not_valid},
          {"a_serious_failure_ends_the_others_and_a_guard_closed_does_not",

@@ -3,6 +3,7 @@ package kmipkit_test
 import (
 	"context"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -232,4 +233,45 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 	defer pool.Close()
 	signing, err := kmipkit.ReadSigningKey(pool, private, public)
 	expect(t, err == nil && signing.PrivateKeyID() == private, fmt.Sprint("the signing key: ", err))
+}
+
+func TestCommonJwtVectors(t *testing.T) {
+	_, client := signingClient(t)
+	list := must(os.ReadFile("../../docs/jwt/vectors.txt"))
+	signed := 0
+	for _, line := range strings.Split(strings.TrimSpace(string(list)), "\n") {
+		words := strings.Fields(line)
+		if words[0] == "#" || words[3] == "-" {
+			continue
+		}
+		kind := map[string]kmipkit.CryptographicAlgorithm{"RS": kmipkit.CryptographicAlgorithmRSA,
+			"ES": kmipkit.CryptographicAlgorithmECDSA, "Ed": kmipkit.CryptographicAlgorithmEd25519}[words[1][:2]]
+		bits := int32(256)
+		block := func(format kmipkit.KeyFormatType, key string) kmipkit.KeyBlock {
+			return kmipkit.KeyBlock{KeyFormatType: format, KeyMaterial: must(hex.DecodeString(key)),
+				CryptographicAlgorithm: kind, CryptographicLength: &bits}
+		}
+		register := func(object kmipkit.ObjectType, item *kmipkit.Item, use kmipkit.CryptographicUsageMask) string {
+			made := must(client.Register(t.Context(), &kmipkit.RegisterRequest{ObjectType: object, Object: item,
+				Attributes: kmipkit.NewAttributes().AddMask(kmipkit.TagCryptographicUsageMask, uint32(use))}))
+			must(client.Activate(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
+			return made.UniqueIdentifier.Text
+		}
+		public := register(kmipkit.ObjectTypePublicKey,
+			kmipkit.PublicKey{KeyBlock: block(kmipkit.KeyFormatTypeX509, words[4])}.Item(), kmipkit.CryptographicUsageMaskVerify)
+		private := register(kmipkit.ObjectTypePrivateKey,
+			kmipkit.PrivateKey{KeyBlock: block(kmipkit.KeyFormatTypePKCS8, words[3])}.Item(), kmipkit.CryptographicUsageMaskSign)
+		key := readJWSKey(t, client, public, "")
+		if key.Algorithm() != words[1] || key.KID() != words[2] {
+			t.Errorf("%s: %s %s", words[0], key.Algorithm(), key.KID())
+		}
+		made := base64.RawURLEncoding.EncodeToString(must(key.Sign(client, kmipkit.TextID(private), []byte(words[5]))))
+		if (made == words[6]) == (words[1][:2] == "ES") {
+			t.Errorf("%s: %s", words[0], made)
+		}
+		signed++
+	}
+	if signed != 4 {
+		t.Fatalf("%d signed", signed)
+	}
 }

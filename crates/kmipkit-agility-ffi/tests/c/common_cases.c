@@ -1,0 +1,342 @@
+/*
+ * The common tests of the agility functions: one for each case of
+ * tests/common/cases.txt, under the same name in every language
+ * (docs/testing.md#the-common-tests). tests/c.rs says the environment:
+ * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server, and
+ * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "../../../kmipkit-ffi/tests/c/cases.h"
+#include "kmipkit_agility.h"
+
+static int failures = 0;
+
+#define CHECK(condition)                                                      \
+    do {                                                                      \
+        if (!(condition)) {                                                   \
+            fprintf(stderr, "%s:%d: CHECK failed: %s\n", __FILE__, __LINE__,  \
+                    #condition);                                              \
+            failures++;                                                       \
+        }                                                                     \
+    } while (0)
+
+#define DEK                                                                   \
+    "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n" \
+    "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
+
+static kmip_agility_policy *policy(const char *text)
+{
+    kmip_agility_policy *read = NULL;
+    CHECK(kmip_agility_policy_from_yaml(text, &read, NULL) == KMIP_STATUS_OK);
+    return read;
+}
+
+static void put_in_force(const kmip_agility_guard *guard, const char *text)
+{
+    kmip_agility_policy *next = policy(text);
+    CHECK(kmip_agility_guard_set_policy(guard, next, NULL) == KMIP_STATUS_OK);
+    kmip_agility_policy_free(next);
+}
+
+/* A guard with the policy `text`, and a client whose requests ask it. */
+struct connected {
+    kmip_agility_guard *guard;
+    kmip_client *client;
+};
+
+static struct connected connected(const char *port, uint32_t version, const char *text,
+                                  kmip_request_hook hook)
+{
+    struct connected on = {NULL, NULL};
+    kmip_agility_policy *first = policy(text);
+    CHECK(kmip_agility_guard_new(first, KMIP_AGILITY_MODE_ENFORCE, &on.guard, NULL)
+          == KMIP_STATUS_OK);
+    kmip_agility_policy_free(first);
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = "localhost";
+    options.port = (uint16_t)atoi(getenv(port));
+    options.version = version;
+    options.ca_file = getenv("KMIP_TEST_CA");
+    options.certificate_file = getenv("KMIP_TEST_CERT");
+    options.key_file = getenv("KMIP_TEST_KEY");
+    options.request_hook = hook;
+    options.request_hook_user = on.guard;
+    if (kmip_connect(&options, &on.client, NULL) != KMIP_STATUS_OK) {
+        fprintf(stderr, "cannot connect\n");
+        exit(1);
+    }
+    return on;
+}
+
+static void disconnect(struct connected on)
+{
+    kmip_client_free(on.client);
+    kmip_agility_guard_free(on.guard);
+}
+
+static void activate(kmip_client *client, const char *id, uint32_t kind)
+{
+    kmip_activate_request request = KMIP_ACTIVATE_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.unique_identifier.kind = kind;
+    kmip_activate_response response = KMIP_ACTIVATE_RESPONSE_INIT;
+    CHECK(kmip_activate(client, &request, &response, NULL) == KMIP_STATUS_OK);
+    kmip_response_free(&response);
+}
+
+/* An Active key, or a pair, of `recipe` named `name`. */
+static kmip_agility_created make(struct connected on, const char *recipe, const char *name)
+{
+    kmip_agility_created created = {0};
+    CHECK(kmip_agility_create_key(on.client, on.guard, recipe, name, &created, NULL, NULL)
+          == KMIP_STATUS_OK);
+    activate(on.client, created.unique_identifier, created.identifier_kind);
+    if (created.public_key != NULL) {
+        activate(on.client, created.public_key, created.public_key_kind);
+    }
+    return created;
+}
+
+/* `key` in the JSON of an inventory is the name of its only key: the program
+ * writes another there, and no other. */
+static const char *inventory_of_one = NULL;
+
+static void as_it_is_now(const row *row)
+{
+    char name[FIELD], line[FIELD], json[4 * FIELD];
+    unhex(row->field[0], (uint8_t *)name);
+    unhex(row->field[1], (uint8_t *)line);
+    size_t len = 0;
+    static const char known[] = "c-common-inventory";
+    for (const char *at = inventory_of_one; *at != '\0' && len < sizeof json - FIELD;) {
+        if (strncmp(at, known, sizeof known - 1) == 0) {
+            for (const char *each = name; *each != '\0'; each++) {
+                if (*each == '"' || *each == '\\') {
+                    json[len++] = '\\';
+                }
+                json[len++] = *each;
+            }
+            at += sizeof known - 1;
+        } else {
+            json[len++] = *at++;
+        }
+    }
+    json[len] = '\0';
+    char *csv = NULL;
+    CHECK(kmip_agility_inventory_export(json, KMIP_AGILITY_EXPORT_CSV, &csv, NULL)
+          == KMIP_STATUS_OK);
+    const char *second = csv == NULL ? NULL : strchr(csv, '\n');
+    CHECK(second != NULL && strstr(second, line) != NULL && strstr(csv, known) == NULL);
+    int lines = 0;
+    for (const char *at = csv; at != NULL && (at = strchr(at, '\n')) != NULL; at++) {
+        lines++;
+    }
+    CHECK(lines == 2);
+    kmip_agility_string_free(csv);
+}
+
+static void common_agility_inventory_as_it_is_now(struct connected on)
+{
+    kmip_agility_created key = make(on, "dek", "c-common-inventory");
+    char *json = NULL;
+    CHECK(kmip_agility_inventory(on.client, on.guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    inventory_of_one = json == NULL ? "" : json;
+    rows("agility_inventory_as_it_is_now", as_it_is_now);
+    kmip_agility_string_free(json);
+    kmip_agility_created_free(&key);
+}
+
+static void needs_a_person(const row *row)
+{
+    char json[FIELD];
+    unhex(row->field[1], (uint8_t *)json);
+    const bool is_refused = strcmp(row->field[0], "refused") == 0;
+    bool trouble = false;
+    CHECK(kmip_agility_status_has_trouble(json, &trouble, NULL)
+          == (is_refused ? KMIP_STATUS_INVALID_ARGUMENT : KMIP_STATUS_OK));
+    CHECK(trouble == (strcmp(row->field[0], "true") == 0));
+}
+
+static void common_agility_status_that_needs_a_person(void)
+{
+    rows("agility_status_that_needs_a_person", needs_a_person);
+}
+
+static void common_agility_name_with_a_zero(void)
+{
+    kmip_agility_policy *read = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_policy_from_yaml("format: 1\nname: \"a\\0b\"\n", &read, &error)
+          == KMIP_AGILITY_STATUS_INVALID_POLICY);
+    CHECK(read == NULL && strstr(kmip_agility_error_message(error), "zero character") != NULL);
+    kmip_agility_error_free(error);
+}
+
+static void interval(const row *row)
+{
+    char text[sizeof DEK + FIELD + 64];
+    snprintf(text, sizeof text, "%s    rotate_every: %s days\n", DEK, row->field[0]);
+    kmip_agility_policy *read = policy(text);
+    kmip_agility_key_request recipe = KMIP_AGILITY_KEY_REQUEST_INIT;
+    uint64_t every = 0;
+    CHECK(kmip_agility_policy_recipe(read, "dek", &recipe, &every, NULL) == KMIP_STATUS_OK);
+    CHECK(every == strtoull(row->field[1], NULL, 10));
+    kmip_agility_key_request_free(&recipe);
+    kmip_agility_policy_free(read);
+}
+
+static void common_agility_interval_of_a_recipe(void)
+{
+    rows("agility_interval_of_a_recipe", interval);
+}
+
+#define PAIR(recipe)                                                          \
+    "  " recipe ":\n    object_type: Key Pair\n"                              \
+    "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"
+#define ONLY(recipe) "format: 1\nname: payments\nrecipes:\n" PAIR(recipe)
+
+static bool changes = false;
+static int signs = 0;
+
+/* The hook of the guard, over which the policy changes at a request. */
+static void changing(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    static const uint8_t sign[] = {0x42, 0, 0x5C, 5, 0, 0, 0, 4, 0, 0, 0, KMIP_OPERATION_SIGN};
+    for (size_t at = 0; at + sizeof sign <= len; at++) {
+        signs += memcmp(message + at, sign, sizeof sign) == 0;
+    }
+    if (changes) {
+        changes = false;
+        put_in_force(user, ONLY("classic"));
+    }
+    kmip_agility_hook(user, message, len, verdict);
+}
+
+static void common_agility_two_policies_do_not_sign_together(void)
+{
+    struct connected on =
+        connected("KMIP_TEST_PORT", KMIP_VERSION_2_1,
+                  ONLY("signing") PAIR("classic"), changing);
+    kmip_agility_created one = make(on, "signing", "c-versions-one");
+    kmip_agility_created two = make(on, "classic", "c-versions-two");
+    put_in_force(on.guard, ONLY("signing"));
+    kmip_agility_sign_with first = KMIP_AGILITY_SIGN_WITH_INIT;
+    kmip_agility_sign_with second = KMIP_AGILITY_SIGN_WITH_INIT;
+    first.recipe = "signing";
+    first.name = "c-versions-one";
+    second.recipe = "classic";
+    second.name = "c-versions-two";
+    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    changes = true;
+    const kmip_status status =
+        kmip_agility_sign_dual(on.client, on.guard, &first, &second,
+                               (kmip_bytes){(const uint8_t *)"1", 1}, &done, &why, &error);
+    CHECK(status == KMIP_STATUS_REFUSED && error == NULL);
+    CHECK(strstr(kmip_agility_error_message(why), "\"classic\"") != NULL);
+    kmip_agility_error_free(why);
+    kmip_error_free(error);
+    CHECK(!changes && signs == 0 && done.signatures[0] == NULL);
+    kmip_agility_step_free(&done);
+    kmip_agility_created_free(&one);
+    kmip_agility_created_free(&two);
+    disconnect(on);
+}
+
+static void common_agility_reference_stays_one(void)
+{
+    struct connected on =
+        connected("KMIP_TEST_REFERENCES_PORT", KMIP_VERSION_3_0, DEK, kmip_agility_hook);
+    kmip_agility_created one = make(on, "dek", "orders"), two = make(on, "dek", "others");
+    static const char *const says[2] = {"given as a reference", "of one kind"};
+    for (size_t reference = 0; reference < 2; reference++) {
+        kmip_agility_signature first = KMIP_AGILITY_SIGNATURE_INIT;
+        first.public_key = one.unique_identifier;
+        first.public_key_kind = reference == 1 ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
+        first.signature = (kmip_bytes){(const uint8_t *)"1", 1};
+        kmip_agility_signature second = first;
+        second.public_key = two.unique_identifier;
+        second.signature.data = (const uint8_t *)"2";
+        kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+        kmip_agility_error *why = NULL;
+        CHECK(kmip_agility_verify_dual(on.client, on.guard, first.signature, &first, &second, 0,
+                                       &done, &why, NULL) == KMIP_AGILITY_STATUS_NOT_VERIFIED);
+        CHECK(why != NULL && strstr(kmip_agility_error_message(why), says[reference]) != NULL);
+        kmip_agility_error_free(why);
+        kmip_agility_step_free(&done);
+    }
+    kmip_agility_created_free(&one);
+    kmip_agility_created_free(&two);
+    disconnect(on);
+}
+
+static void common_agility_page_of_size_zero(struct connected on)
+{
+    kmip_agility_created key = make(on, "dek", "c-common-page");
+    char *json = NULL;
+    CHECK(kmip_agility_inventory(on.client, on.guard, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(json != NULL && strstr(json, key.unique_identifier) != NULL);
+    kmip_agility_string_free(json);
+    kmip_agility_created_free(&key);
+}
+
+/* In C the program sends the steps itself, over its pool or a client: one
+ * that cancels gives no answer to those that are left, and says so. */
+static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-stop");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = "c-common-stop";
+    kmip_agility_steps *rotation = NULL;
+    CHECK(kmip_agility_guard_start(on.guard, &task, kmip_client_version(on.client), &rotation, NULL)
+          == KMIP_STATUS_OK);
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    bool cancelled = false;
+    kmip_status status = kmip_agility_steps_next(rotation, &step, NULL);
+    while (status == KMIP_STATUS_OK && step.operation != 0) {
+        if (cancelled) {
+            kmip_agility_steps_answer(rotation, NULL, 0, "cancelled by the program", false);
+        } else {
+            cancelled = step.operation == KMIP_OPERATION_RE_KEY;
+            kmip_error *error = NULL;
+            CHECK(kmip_agility_exchange_(on.client, rotation, &step, &error) == KMIP_STATUS_OK);
+            kmip_error_free(error);
+        }
+        kmip_agility_step_free(&step);
+        status = kmip_agility_steps_next(rotation, &step, NULL);
+    }
+    CHECK(cancelled && status == KMIP_STATUS_OK && step.problems > 0);
+    CHECK(step.unique_identifier != NULL &&
+          strcmp(step.unique_identifier, old.unique_identifier) != 0);
+    CHECK(step.json != NULL && strstr(step.json, "cancelled by the program") != NULL);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(rotation);
+    kmip_agility_created_free(&old);
+}
+
+int main(void)
+{
+    struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    common_agility_inventory_as_it_is_now(on); /* first: its key is the only one */
+    common_agility_page_of_size_zero(on);
+    common_agility_cancelled_rotation_keeps_the_new_key(on);
+    disconnect(on);
+    common_agility_status_that_needs_a_person();
+    common_agility_name_with_a_zero();
+    common_agility_interval_of_a_recipe();
+    common_agility_two_policies_do_not_sign_together();
+    common_agility_reference_stays_one();
+    if (failures != 0) {
+        fprintf(stderr, "%d checks failed\n", failures);
+        return 1;
+    }
+    printf("ok\n");
+    return 0;
+}

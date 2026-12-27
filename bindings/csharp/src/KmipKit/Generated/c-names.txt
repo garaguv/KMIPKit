@@ -1457,6 +1457,7 @@ block_cipher_mode	CryptographicParameters.BlockCipherMode
 build_date	ServerInformation.BuildDate
 build_level	ServerInformation.BuildLevel
 ca_file	ClientOptions.CaFile
+ca_files	ClientOptions.CaFiles
 ca_pem	ClientOptions.CaPem
 cancellation_result	CancelResponse.CancellationResult
 capability_information	QueryResponse.CapabilityInformation
@@ -1827,7 +1828,6 @@ kmip_batch_get_sign	BatchResults.Get
 kmip_batch_get_signature_verify	BatchResults.Get
 kmip_batch_get_validate	BatchResults.Get
 kmip_batch_new	Client.Batch()
-kmip_batch_reset	Batch.Reset()
 kmip_batch_results_count	BatchResults.Count
 kmip_batch_results_raw	BatchResults.Raw()
 kmip_batch_send	Batch.Send()
@@ -1877,8 +1877,11 @@ kmip_client_settings	Client.Settings()
 kmip_client_version	Client.Version
 kmip_connect	Client.Connect()
 kmip_connection_close	Connection.Dispose()
+kmip_connection_encoding	Connection.Encoding
 kmip_connection_peer	Connection.Peer
 kmip_connection_peer_certificate	Connection.PeerCertificate()
+kmip_connection_receive	Connection.Receive()
+kmip_connection_reply	Connection.Reply()
 kmip_connection_serve	Connection.Serve()
 kmip_constraint	Constraint
 kmip_constraints	Constraints
@@ -2013,6 +2016,7 @@ kmip_envelope_seal	Envelope.Seal()
 kmip_envelope_seal_file	Envelope.SealFile()
 kmip_envelope_seal_stream	Envelope.SealStream()
 kmip_error	KmipException
+kmip_error_closed_here	KmipException.ClosedHere
 kmip_error_correlation_value	KmipException.CorrelationValue
 kmip_error_detail	KmipException.Detail
 kmip_error_hint	KmipException.Hint
@@ -2089,7 +2093,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.OnMessage()
-kmip_handler.on_message_extension	Handler.OnMessageExtension()
+kmip_handler.on_message_extensions	Handler.OnMessageExtensions()
 kmip_handler.on_notify	Handler.OnNotify()
 kmip_handler.on_put	Handler.OnPut()
 kmip_handler.on_query	Handler.OnQuery()
@@ -2166,12 +2170,14 @@ kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.AcceptTimeout
 kmip_listener_options.address	ListenerOptions.Address
 kmip_listener_options.ca_file	ListenerOptions.CaFile
+kmip_listener_options.ca_files	ListenerOptions.CaFiles
 kmip_listener_options.ca_pem	ListenerOptions.CaPem
 kmip_listener_options.certificate_file	ListenerOptions.CertificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.CertificatePem
 kmip_listener_options.cipher_list	ListenerOptions.CipherList
 kmip_listener_options.cipher_suites	ListenerOptions.CipherSuites
 kmip_listener_options.encoding	ListenerOptions.Encoding
+kmip_listener_options.hand_over_unreadable	ListenerOptions.HandOverUnreadable
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.HandshakeTimeout
 kmip_listener_options.https	ListenerOptions.Https
 kmip_listener_options.https_path	ListenerOptions.HttpsPath
@@ -2243,6 +2249,7 @@ kmip_opaque_object	OpaqueObject
 kmip_operations	Operations
 kmip_options	ClientOptions
 kmip_options.ca_file	ClientOptions.CaFile
+kmip_options.ca_files	ClientOptions.CaFiles
 kmip_options.ca_pem	ClientOptions.CaPem
 kmip_options.certificate_file	ClientOptions.CertificateFile
 kmip_options.certificate_pem	ClientOptions.CertificatePem
@@ -2293,6 +2300,7 @@ kmip_options.trace	ClientOptions.Trace
 kmip_options.unreadable_attributes	ClientOptions.UnreadableAttributes
 kmip_options.username	ClientOptions.Username
 kmip_options.vendors	ClientOptions.Vendors
+kmip_options.version	ClientOptions.Version
 kmip_options.versions	ClientOptions.Versions
 kmip_options.xml_namespace	ClientOptions.XmlNamespace
 kmip_otp_credential	OtpCredential
@@ -2418,6 +2426,7 @@ kmip_register_response	RegisterResponse
 kmip_request_preview	Client.PreviewRequest()
 kmip_request_validate	Client.ValidateRequest()
 kmip_respond	Kmip.Respond()
+kmip_respond_with	Kmip.Respond()
 kmip_retire	Client.Retire()
 kmip_retry	Retry
 kmip_retry.also	Retry.Also

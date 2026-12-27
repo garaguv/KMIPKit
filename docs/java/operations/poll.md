@@ -42,7 +42,7 @@ static String createLater(Client client) throws InterruptedException {
         try {
             PollResponse done = client.poll(new PollRequest().asynchronousCorrelationValue(correlation));
             // The answer is that of Create.
-            return CreateResponse.fromPoll(done).uniqueIdentifier().text();
+            return CreateResponse.fromPoll(done, client.version()).uniqueIdentifier().text();
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;                      // the server could not do it
@@ -52,7 +52,7 @@ static String createLater(Client client) throws InterruptedException {
 }
 ```
 
-`fromPoll`, which every response has (from 1.4.0 on), reads the answer as
+`fromPoll`, which every response has, reads the answer as
 that of the operation polled. `done.fields()` has the same, as items.
 
 ## Advanced example
@@ -95,11 +95,9 @@ static Optional<List<Item>> ask(Client client, byte[] correlation) {
 
 [Cancel](cancel.md#advanced-example) shows what each result means.
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`extensions`). With the version of the connection,
-`CreateResponse.fromPoll(done, client.version())`, from 1.5.0 on, reads it in
-that version and no other, as an answer given at once.
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `client.version()`, or `pool.version()` of an asynchronous pool. The fields of a vendor that came with it
+are in the response (`extensions`).
 
 <!-- generated: reference -->
 

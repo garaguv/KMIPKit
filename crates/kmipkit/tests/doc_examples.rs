@@ -554,7 +554,7 @@ mod docs_rust_concurrency_1 {
         let pool: kmipkit::client::Pool = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+        let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
         // In each thread, or for each request a service handles:
         let mut client = pool.get()?;      // waits if the eight are in use
@@ -2052,6 +2052,74 @@ mod docs_rust_keys_13 {
 /// `docs/rust/keys.md`, example 14.
 #[rustfmt::skip]
 mod docs_rust_keys_14 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let id: kmipkit::protocol::Identifier = todo!();
+        let tag: Vec<u8> = todo!();
+        let item: Ttlv = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        let error: kmipkit::Error = todo!();
+        use kmipkit::Client;
+        use kmipkit::protocol::Identifier;
+        use kmipkit::protocol::attributes::Attribute;
+        use kmipkit::protocol::objects::ManagedObject;
+        use kmipkit::spec::{State, Tag};
+
+        /// The text of the secret that `reference` names: `name=NAME`, or a Unique
+        /// Identifier. It fails if there is not exactly one, if it was revoked, if its
+        /// state cannot be read, if it is empty or if it is not text; no error has the
+        /// value.
+        pub fn secret(client: &mut Client, reference: &str) -> Result<String, Box<dyn std::error::Error>> {
+            let failed = |why: &dyn std::fmt::Display| format!("{reference}: {why}");
+            let id = match reference.strip_prefix("name=") {
+                Some(name) => {
+                    let found = client.locate().name(name).send();
+                    let found = found.map_err(|error| failed(&error))?.unique_identifiers;
+                    let [id] = &found[..] else {
+                        let count = found.len();
+                        return Err(failed(&format!("the KMS has {count} objects with that name")).into());
+                    };
+                    id.clone()
+                }
+                None => Identifier::from(reference),
+            };
+            let read = client.get_attributes(&id).attribute(Tag::State).send();
+            let read = read.map_err(|error| failed(&error))?;
+            // Set apart, and not an error, with UnreadableAttributes::Keep or a profile that has it.
+            if read
+                .unread_attributes
+                .iter()
+                .any(|item| item.tag == Tag::State)
+            {
+                return Err(failed(&"its state cannot be read").into());
+            }
+            let revoked = |attribute: &Attribute| {
+                matches!(attribute, Attribute::State(state)
+                    if *state != State::PreActive && *state != State::Active)
+            };
+            if read.attributes.iter().any(revoked) {
+                return Err(failed(&"it was revoked or destroyed").into());
+            }
+            let got = client.get(&id).send().map_err(|error| failed(&error))?;
+            let ManagedObject::SecretData(_) = &got.object else {
+                return Err(failed(&"it is not a Secret Data").into());
+            };
+            match got.object.key_bytes().map(std::str::from_utf8) {
+                None => Err(failed(&"the KMS did not give its bytes").into()),
+                Some(Err(_)) => Err(failed(&"it is not text in UTF-8").into()),
+                Some(Ok("")) => Err(failed(&"it is empty").into()),
+                Some(Ok(text)) => Ok(text.to_string()),
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `docs/rust/keys.md`, example 15.
+#[rustfmt::skip]
+mod docs_rust_keys_15 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -6659,6 +6727,8 @@ mod docs_rust_requests_2 {
 
         // Reading: the first child with a tag, or every one.
         let found = attributes.child(Tag::Description);
+        // The first with a tag at any depth, itself or inside what is inside it.
+        let found = attributes.find(Tag::Description);
         for item in attributes.children() {
             println!("{}", item.tag);
         }
@@ -7010,7 +7080,7 @@ mod docs_rust_settings_1 {
             )
             .connection(Connection::Persistent)
             .pool_wait(Some(Duration::from_secs(5)))
-            .pool(8);
+            .pool(8)?;
         Ok(())
     }
 }

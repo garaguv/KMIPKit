@@ -210,7 +210,9 @@ async fn the_asynchronous_client_sends_it_too() {
         .port(server.port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     let options = CallOptions::new();
     let query = message(Operation::Query, vec![]);
     let mut client = pool.get().await.unwrap();

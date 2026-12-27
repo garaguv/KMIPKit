@@ -72,8 +72,8 @@ export class ActivateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ActivateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ActivateResponse {
     return responseFromPoll(ActivateResponse, Operation.ACTIVATE, polled, version);
   }
 }
@@ -123,8 +123,8 @@ export class AddAttributeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): AddAttributeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): AddAttributeResponse {
     return responseFromPoll(AddAttributeResponse, Operation.ADD_ATTRIBUTE, polled, version);
   }
 }
@@ -186,8 +186,8 @@ export class AdjustAttributeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): AdjustAttributeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): AdjustAttributeResponse {
     return responseFromPoll(AdjustAttributeResponse, Operation.ADJUST_ATTRIBUTE, polled, version);
   }
 }
@@ -231,8 +231,8 @@ export class ArchiveResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ArchiveResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ArchiveResponse {
     return responseFromPoll(ArchiveResponse, Operation.ARCHIVE, polled, version);
   }
 }
@@ -274,8 +274,8 @@ export class CancelResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CancelResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CancelResponse {
     return responseFromPoll(CancelResponse, Operation.CANCEL, polled, version);
   }
 }
@@ -343,8 +343,8 @@ export class CertifyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CertifyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CertifyResponse {
     return responseFromPoll(CertifyResponse, Operation.CERTIFY, polled, version);
   }
 }
@@ -400,8 +400,8 @@ export class CheckResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CheckResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CheckResponse {
     return responseFromPoll(CheckResponse, Operation.CHECK, polled, version);
   }
 }
@@ -470,8 +470,8 @@ export class CreateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateResponse {
     return responseFromPoll(CreateResponse, Operation.CREATE, polled, version);
   }
 }
@@ -530,8 +530,8 @@ export class CreateCredentialResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateCredentialResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateCredentialResponse {
     return responseFromPoll(CreateCredentialResponse, Operation.CREATE_CREDENTIAL, polled, version);
   }
 }
@@ -572,8 +572,8 @@ export class CreateGroupResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateGroupResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateGroupResponse {
     return responseFromPoll(CreateGroupResponse, Operation.CREATE_GROUP, polled, version);
   }
 }
@@ -639,8 +639,8 @@ export class CreateKeyPairResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateKeyPairResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateKeyPairResponse {
     return responseFromPoll(CreateKeyPairResponse, Operation.CREATE_KEY_PAIR, polled, version);
   }
 }
@@ -716,8 +716,8 @@ export class CreateSplitKeyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateSplitKeyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateSplitKeyResponse {
     return responseFromPoll(CreateSplitKeyResponse, Operation.CREATE_SPLIT_KEY, polled, version);
   }
 }
@@ -758,8 +758,8 @@ export class CreateUserResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): CreateUserResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): CreateUserResponse {
     return responseFromPoll(CreateUserResponse, Operation.CREATE_USER, polled, version);
   }
 }
@@ -812,8 +812,8 @@ export class DeactivateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DeactivateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DeactivateResponse {
     return responseFromPoll(DeactivateResponse, Operation.DEACTIVATE, polled, version);
   }
 }
@@ -867,8 +867,8 @@ export class DecapsulateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DecapsulateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DecapsulateResponse {
     return responseFromPoll(DecapsulateResponse, Operation.DECAPSULATE, polled, version);
   }
 }
@@ -957,8 +957,8 @@ export class DecryptResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DecryptResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DecryptResponse {
     return responseFromPoll(DecryptResponse, Operation.DECRYPT, polled, version);
   }
 }
@@ -1027,8 +1027,8 @@ export class DelegatedLoginResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DelegatedLoginResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DelegatedLoginResponse {
     return responseFromPoll(DelegatedLoginResponse, Operation.DELEGATED_LOGIN, polled, version);
   }
 }
@@ -1088,8 +1088,8 @@ export class DeleteAttributeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DeleteAttributeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DeleteAttributeResponse {
     return responseFromPoll(DeleteAttributeResponse, Operation.DELETE_ATTRIBUTE, polled, version);
   }
 }
@@ -1151,8 +1151,8 @@ export class DeriveKeyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DeriveKeyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DeriveKeyResponse {
     return responseFromPoll(DeriveKeyResponse, Operation.DERIVE_KEY, polled, version);
   }
 }
@@ -1196,8 +1196,8 @@ export class DestroyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DestroyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DestroyResponse {
     return responseFromPoll(DestroyResponse, Operation.DESTROY, polled, version);
   }
 }
@@ -1243,8 +1243,8 @@ export class DiscoverVersionsResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): DiscoverVersionsResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): DiscoverVersionsResponse {
     return responseFromPoll(DiscoverVersionsResponse, Operation.DISCOVER_VERSIONS, polled, version);
   }
 }
@@ -1300,8 +1300,8 @@ export class EncapsulateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): EncapsulateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): EncapsulateResponse {
     return responseFromPoll(EncapsulateResponse, Operation.ENCAPSULATE, polled, version);
   }
 }
@@ -1391,8 +1391,8 @@ export class EncryptResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): EncryptResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): EncryptResponse {
     return responseFromPoll(EncryptResponse, Operation.ENCRYPT, polled, version);
   }
 }
@@ -1478,8 +1478,8 @@ export class ExportResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ExportResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ExportResponse {
     return responseFromPoll(ExportResponse, Operation.EXPORT, polled, version);
   }
 }
@@ -1562,8 +1562,8 @@ export class GetResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): GetResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): GetResponse {
     return responseFromPoll(GetResponse, Operation.GET, polled, version);
   }
 }
@@ -1618,8 +1618,8 @@ export class GetAttributeListResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): GetAttributeListResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): GetAttributeListResponse {
     return responseFromPoll(GetAttributeListResponse, Operation.GET_ATTRIBUTE_LIST, polled, version);
   }
 }
@@ -1676,8 +1676,8 @@ export class GetAttributesResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): GetAttributesResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): GetAttributesResponse {
     return responseFromPoll(GetAttributesResponse, Operation.GET_ATTRIBUTES, polled, version);
   }
 }
@@ -1720,8 +1720,8 @@ export class GetConstraintsResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): GetConstraintsResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): GetConstraintsResponse {
     return responseFromPoll(GetConstraintsResponse, Operation.GET_CONSTRAINTS, polled, version);
   }
 }
@@ -1774,8 +1774,8 @@ export class GetUsageAllocationResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): GetUsageAllocationResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): GetUsageAllocationResponse {
     return responseFromPoll(GetUsageAllocationResponse, Operation.GET_USAGE_ALLOCATION, polled, version);
   }
 }
@@ -1841,8 +1841,8 @@ export class HashResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): HashResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): HashResponse {
     return responseFromPoll(HashResponse, Operation.HASH, polled, version);
   }
 }
@@ -1916,8 +1916,8 @@ export class ImportResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ImportResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ImportResponse {
     return responseFromPoll(ImportResponse, Operation.IMPORT, polled, version);
   }
 }
@@ -1963,8 +1963,8 @@ export class InteropResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): InteropResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): InteropResponse {
     return responseFromPoll(InteropResponse, Operation.INTEROP, polled, version);
   }
 }
@@ -2024,8 +2024,8 @@ export class JoinSplitKeyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): JoinSplitKeyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): JoinSplitKeyResponse {
     return responseFromPoll(JoinSplitKeyResponse, Operation.JOIN_SPLIT_KEY, polled, version);
   }
 }
@@ -2095,8 +2095,8 @@ export class LocateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): LocateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): LocateResponse {
     return responseFromPoll(LocateResponse, Operation.LOCATE, polled, version);
   }
 }
@@ -2141,8 +2141,8 @@ export class LogResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): LogResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): LogResponse {
     return responseFromPoll(LogResponse, Operation.LOG, polled, version);
   }
 }
@@ -2193,8 +2193,8 @@ export class LoginResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): LoginResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): LoginResponse {
     return responseFromPoll(LoginResponse, Operation.LOGIN, polled, version);
   }
 }
@@ -2240,8 +2240,8 @@ export class LogoutResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): LogoutResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): LogoutResponse {
     return responseFromPoll(LogoutResponse, Operation.LOGOUT, polled, version);
   }
 }
@@ -2313,8 +2313,8 @@ export class MacResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): MacResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): MacResponse {
     return responseFromPoll(MacResponse, Operation.MAC, polled, version);
   }
 }
@@ -2401,8 +2401,8 @@ export class MacVerifyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): MacVerifyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): MacVerifyResponse {
     return responseFromPoll(MacVerifyResponse, Operation.MAC_VERIFY, polled, version);
   }
 }
@@ -2472,8 +2472,8 @@ export class ModifyAttributeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ModifyAttributeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ModifyAttributeResponse {
     return responseFromPoll(ModifyAttributeResponse, Operation.MODIFY_ATTRIBUTE, polled, version);
   }
 }
@@ -2525,8 +2525,8 @@ export class NotifyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): NotifyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): NotifyResponse {
     return responseFromPoll(NotifyResponse, Operation.NOTIFY, polled, version);
   }
 }
@@ -2564,8 +2564,8 @@ export class ObliterateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ObliterateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ObliterateResponse {
     return responseFromPoll(ObliterateResponse, Operation.OBLITERATE, polled, version);
   }
 }
@@ -2609,8 +2609,8 @@ export class ObtainLeaseResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ObtainLeaseResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ObtainLeaseResponse {
     return responseFromPoll(ObtainLeaseResponse, Operation.OBTAIN_LEASE, polled, version);
   }
 }
@@ -2657,8 +2657,8 @@ export class PingResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): PingResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): PingResponse {
     return responseFromPoll(PingResponse, Operation.PING, polled, version);
   }
 }
@@ -2719,8 +2719,8 @@ export class Pkcs11Response extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): Pkcs11Response {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): Pkcs11Response {
     return responseFromPoll(Pkcs11Response, Operation.PKCS_11, polled, version);
   }
 }
@@ -2817,8 +2817,8 @@ export class ProcessResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ProcessResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ProcessResponse {
     return responseFromPoll(ProcessResponse, Operation.PROCESS, polled, version);
   }
 }
@@ -2879,8 +2879,8 @@ export class PutResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): PutResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): PutResponse {
     return responseFromPoll(PutResponse, Operation.PUT, polled, version);
   }
 }
@@ -2945,8 +2945,8 @@ export class QueryResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): QueryResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): QueryResponse {
     return responseFromPoll(QueryResponse, Operation.QUERY, polled, version);
   }
 }
@@ -3061,8 +3061,8 @@ export class QueryAsynchronousRequestsResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): QueryAsynchronousRequestsResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): QueryAsynchronousRequestsResponse {
     return responseFromPoll(QueryAsynchronousRequestsResponse, Operation.QUERY_ASYNCHRONOUS_REQUESTS, polled, version);
   }
 }
@@ -3140,8 +3140,8 @@ export class ReCertifyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ReCertifyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ReCertifyResponse {
     return responseFromPoll(ReCertifyResponse, Operation.RE_CERTIFY, polled, version);
   }
 }
@@ -3200,8 +3200,8 @@ export class ReKeyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ReKeyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ReKeyResponse {
     return responseFromPoll(ReKeyResponse, Operation.RE_KEY, polled, version);
   }
 }
@@ -3273,8 +3273,8 @@ export class ReKeyKeyPairResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ReKeyKeyPairResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ReKeyKeyPairResponse {
     return responseFromPoll(ReKeyKeyPairResponse, Operation.RE_KEY_KEY_PAIR, polled, version);
   }
 }
@@ -3326,8 +3326,8 @@ export class ReProvisionResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ReProvisionResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ReProvisionResponse {
     return responseFromPoll(ReProvisionResponse, Operation.RE_PROVISION, polled, version);
   }
 }
@@ -3371,8 +3371,8 @@ export class RecoverResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): RecoverResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): RecoverResponse {
     return responseFromPoll(RecoverResponse, Operation.RECOVER, polled, version);
   }
 }
@@ -3431,8 +3431,8 @@ export class RegisterResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): RegisterResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): RegisterResponse {
     return responseFromPoll(RegisterResponse, Operation.REGISTER, polled, version);
   }
 }
@@ -3489,8 +3489,8 @@ export class RevokeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): RevokeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): RevokeResponse {
     return responseFromPoll(RevokeResponse, Operation.REVOKE, polled, version);
   }
 }
@@ -3531,8 +3531,8 @@ export class RngRetrieveResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): RngRetrieveResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): RngRetrieveResponse {
     return responseFromPoll(RngRetrieveResponse, Operation.RNG_RETRIEVE, polled, version);
   }
 }
@@ -3573,8 +3573,8 @@ export class RngSeedResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): RngSeedResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): RngSeedResponse {
     return responseFromPoll(RngSeedResponse, Operation.RNG_SEED, polled, version);
   }
 }
@@ -3624,8 +3624,8 @@ export class SetAttributeResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SetAttributeResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SetAttributeResponse {
     return responseFromPoll(SetAttributeResponse, Operation.SET_ATTRIBUTE, polled, version);
   }
 }
@@ -3668,8 +3668,8 @@ export class SetConstraintsResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SetConstraintsResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SetConstraintsResponse {
     return responseFromPoll(SetConstraintsResponse, Operation.SET_CONSTRAINTS, polled, version);
   }
 }
@@ -3711,8 +3711,8 @@ export class SetDefaultsResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SetDefaultsResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SetDefaultsResponse {
     return responseFromPoll(SetDefaultsResponse, Operation.SET_DEFAULTS, polled, version);
   }
 }
@@ -3754,8 +3754,8 @@ export class SetEndpointRoleResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SetEndpointRoleResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SetEndpointRoleResponse {
     return responseFromPoll(SetEndpointRoleResponse, Operation.SET_ENDPOINT_ROLE, polled, version);
   }
 }
@@ -3835,8 +3835,8 @@ export class SignResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SignResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SignResponse {
     return responseFromPoll(SignResponse, Operation.SIGN, polled, version);
   }
 }
@@ -3927,8 +3927,8 @@ export class SignatureVerifyResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): SignatureVerifyResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): SignatureVerifyResponse {
     return responseFromPoll(SignatureVerifyResponse, Operation.SIGNATURE_VERIFY, polled, version);
   }
 }
@@ -3999,8 +3999,8 @@ export class ValidateResponse extends Response {
   } as const;
 
   /** The answer of a *Poll*, read as this response: that of the operation polled.
-   * With `version`, that of the connection, in that version and no other (1.5.0). */
-  static fromPoll(polled: PollResponse, version?: Version): ValidateResponse {
+   * `version` is that of the connection (`client.version`). */
+  static fromPoll(polled: PollResponse, version: Version): ValidateResponse {
     return responseFromPoll(ValidateResponse, Operation.VALIDATE, polled, version);
   }
 }
@@ -4094,7 +4094,7 @@ export type ActivateOptions = Omit<ActivateFields, 'uniqueIdentifier'>;
  * Rust: `client.activate(id)`.
  */
 export function activateRequest(
-  uniqueIdentifier: Identifier | null, options: ActivateOptions = {},
+  uniqueIdentifier: Identifier, options: ActivateOptions = {},
 ): ActivateRequest {
   return new ActivateRequest({
     ...options,
@@ -4111,7 +4111,7 @@ export type AddAttributeOptions = Omit<AddAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.add_attribute(id, attribute)`.
  */
 export function addAttributeRequest(
-  uniqueIdentifier: Identifier | null, newAttribute: Item, options: AddAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item, options: AddAttributeOptions = {},
 ): AddAttributeRequest {
   return new AddAttributeRequest({
     ...options,
@@ -4248,7 +4248,7 @@ export type DecryptOptions = Omit<DecryptFields, 'uniqueIdentifier' | 'data'>;
  * Rust: `client.decrypt(id, data)`.
  */
 export function decryptRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options: DecryptOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: DecryptOptions = {},
 ): DecryptRequest {
   return new DecryptRequest({
     ...options,
@@ -4268,7 +4268,7 @@ export type DeleteAttributeOptions = Omit<DeleteAttributeFields, 'uniqueIdentifi
  * attribute, standard (`Tag.STATE`) or a vendor's.
  */
 export function deleteAttributeRequest(
-  uniqueIdentifier: Identifier | null, attributeReference: Item | number | null, options: DeleteAttributeOptions = {},
+  uniqueIdentifier: Identifier, attributeReference: Item | number | null, options: DeleteAttributeOptions = {},
 ): DeleteAttributeRequest {
   return new DeleteAttributeRequest({
     ...options,
@@ -4286,7 +4286,7 @@ export type DestroyOptions = Omit<DestroyFields, 'uniqueIdentifier'>;
  * Rust: `client.destroy(id)`.
  */
 export function destroyRequest(
-  uniqueIdentifier: Identifier | null, options: DestroyOptions = {},
+  uniqueIdentifier: Identifier, options: DestroyOptions = {},
 ): DestroyRequest {
   return new DestroyRequest({
     ...options,
@@ -4303,7 +4303,7 @@ export type EncryptOptions = Omit<EncryptFields, 'uniqueIdentifier' | 'data'>;
  * Rust: `client.encrypt(id, data)`.
  */
 export function encryptRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options: EncryptOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: EncryptOptions = {},
 ): EncryptRequest {
   return new EncryptRequest({
     ...options,
@@ -4321,7 +4321,7 @@ export type GetOptions = Omit<GetFields, 'uniqueIdentifier'>;
  * Rust: `client.get(id)`.
  */
 export function getRequest(
-  uniqueIdentifier: Identifier | null, options: GetOptions = {},
+  uniqueIdentifier: Identifier, options: GetOptions = {},
 ): GetRequest {
   return new GetRequest({
     ...options,
@@ -4340,7 +4340,7 @@ export type GetAttributesOptions = Omit<GetAttributesFields, 'uniqueIdentifier' 
  * an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
  */
 export function getAttributesRequest(
-  uniqueIdentifier: Identifier | null, options: GetAttributesOptions = {},
+  uniqueIdentifier: Identifier, options: GetAttributesOptions = {},
 ): GetAttributesRequest {
   const { attributeReferences, ...fields } = options;
   return new GetAttributesRequest({
@@ -4378,7 +4378,7 @@ export type MacOptions = Omit<MacFields, 'uniqueIdentifier' | 'data'>;
  * Rust: `client.mac(id, data)`.
  */
 export function macRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options: MacOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: MacOptions = {},
 ): MacRequest {
   return new MacRequest({
     ...options,
@@ -4396,7 +4396,7 @@ export type MacVerifyOptions = Omit<MacVerifyFields, 'uniqueIdentifier' | 'data'
  * Rust: `client.mac_verify(id, data, mac)`.
  */
 export function macVerifyRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options: MacVerifyOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options: MacVerifyOptions = {},
 ): MacVerifyRequest {
   return new MacVerifyRequest({
     ...options,
@@ -4415,7 +4415,7 @@ export type ModifyAttributeOptions = Omit<ModifyAttributeFields, 'uniqueIdentifi
  * Rust: `client.modify_attribute(id, attribute)`.
  */
 export function modifyAttributeRequest(
-  uniqueIdentifier: Identifier | null, newAttribute: Item, options: ModifyAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item, options: ModifyAttributeOptions = {},
 ): ModifyAttributeRequest {
   return new ModifyAttributeRequest({
     ...options,
@@ -4434,7 +4434,7 @@ export type ReKeyOptions = Omit<ReKeyFields, 'uniqueIdentifier'> & { name?: stri
  * `name` is Rust's `.name(text)`: a *Name*, before the `attributes`.
  */
 export function reKeyRequest(
-  uniqueIdentifier: Identifier | null, options: ReKeyOptions = {},
+  uniqueIdentifier: Identifier, options: ReKeyOptions = {},
 ): ReKeyRequest {
   const { attributes, name, ...fields } = options;
   return new ReKeyRequest({
@@ -4453,7 +4453,7 @@ export type ReKeyKeyPairOptions = Omit<ReKeyKeyPairFields, 'privateKeyUniqueIden
  * Rust: `client.re_key_key_pair(private_key_id)`.
  */
 export function reKeyKeyPairRequest(
-  privateKeyUniqueIdentifier: Identifier | null, options: ReKeyKeyPairOptions = {},
+  privateKeyUniqueIdentifier: Identifier, options: ReKeyKeyPairOptions = {},
 ): ReKeyKeyPairRequest {
   return new ReKeyKeyPairRequest({
     ...options,
@@ -4494,7 +4494,7 @@ export type RevokeOptions = Omit<RevokeFields, 'uniqueIdentifier' | 'revocationR
  * Rust: `client.revoke(id, reason)`.
  */
 export function revokeRequest(
-  uniqueIdentifier: Identifier | null, revocationReason: Item | null, options: RevokeOptions = {},
+  uniqueIdentifier: Identifier, revocationReason: Item | null, options: RevokeOptions = {},
 ): RevokeRequest {
   return new RevokeRequest({
     ...options,
@@ -4512,7 +4512,7 @@ export type SetAttributeOptions = Omit<SetAttributeFields, 'uniqueIdentifier' | 
  * Rust: `client.set_attribute(id, attribute)`.
  */
 export function setAttributeRequest(
-  uniqueIdentifier: Identifier | null, newAttribute: Item, options: SetAttributeOptions = {},
+  uniqueIdentifier: Identifier, newAttribute: Item, options: SetAttributeOptions = {},
 ): SetAttributeRequest {
   return new SetAttributeRequest({
     ...options,
@@ -4530,7 +4530,7 @@ export type SignOptions = Omit<SignFields, 'uniqueIdentifier' | 'data'>;
  * Rust: `client.sign(id, data)`.
  */
 export function signRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options: SignOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options: SignOptions = {},
 ): SignRequest {
   return new SignRequest({
     ...options,
@@ -4548,7 +4548,7 @@ export type SignatureVerifyOptions = Omit<SignatureVerifyFields, 'uniqueIdentifi
  * Rust: `client.signature_verify(id, data, signature)`.
  */
 export function signatureVerifyRequest(
-  uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options: SignatureVerifyOptions = {},
+  uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options: SignatureVerifyOptions = {},
 ): SignatureVerifyRequest {
   return new SignatureVerifyRequest({
     ...options,
@@ -4576,7 +4576,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.activate(id)`.
    */
   activate(
-    uniqueIdentifier: Identifier | null, options?: ActivateOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: ActivateOptions & Sent<M>,
   ): Answer<M, ActivateResponse> {
     const [fields, call] = split(options);
     return this.perform(activateRequest(uniqueIdentifier, fields), call);
@@ -4588,7 +4588,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.add_attribute(id, attribute)`.
    */
   addAttribute(
-    uniqueIdentifier: Identifier | null, newAttribute: Item, options?: AddAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item, options?: AddAttributeOptions & Sent<M>,
   ): Answer<M, AddAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(addAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -4734,7 +4734,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.decrypt(id, data)`.
    */
   decrypt(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options?: DecryptOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: DecryptOptions & Sent<M>,
   ): Answer<M, DecryptResponse> {
     const [fields, call] = split(options);
     return this.perform(decryptRequest(uniqueIdentifier, data, fields), call);
@@ -4754,7 +4754,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * attribute, standard (`Tag.STATE`) or a vendor's.
    */
   deleteAttribute(
-    uniqueIdentifier: Identifier | null, attributeReference: Item | number | null, options?: DeleteAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, attributeReference: Item | number | null, options?: DeleteAttributeOptions & Sent<M>,
   ): Answer<M, DeleteAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(deleteAttributeRequest(uniqueIdentifier, attributeReference, fields), call);
@@ -4772,7 +4772,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.destroy(id)`.
    */
   destroy(
-    uniqueIdentifier: Identifier | null, options?: DestroyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: DestroyOptions & Sent<M>,
   ): Answer<M, DestroyResponse> {
     const [fields, call] = split(options);
     return this.perform(destroyRequest(uniqueIdentifier, fields), call);
@@ -4796,7 +4796,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.encrypt(id, data)`.
    */
   encrypt(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options?: EncryptOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: EncryptOptions & Sent<M>,
   ): Answer<M, EncryptResponse> {
     const [fields, call] = split(options);
     return this.perform(encryptRequest(uniqueIdentifier, data, fields), call);
@@ -4814,7 +4814,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.get(id)`.
    */
   get(
-    uniqueIdentifier: Identifier | null, options?: GetOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: GetOptions & Sent<M>,
   ): Answer<M, GetResponse> {
     const [fields, call] = split(options);
     return this.perform(getRequest(uniqueIdentifier, fields), call);
@@ -4834,7 +4834,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
    */
   getAttributes(
-    uniqueIdentifier: Identifier | null, options?: GetAttributesOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: GetAttributesOptions & Sent<M>,
   ): Answer<M, GetAttributesResponse> {
     const [fields, call] = split(options);
     return this.perform(getAttributesRequest(uniqueIdentifier, fields), call);
@@ -4913,7 +4913,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.mac(id, data)`.
    */
   mac(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options?: MacOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: MacOptions & Sent<M>,
   ): Answer<M, MacResponse> {
     const [fields, call] = split(options);
     return this.perform(macRequest(uniqueIdentifier, data, fields), call);
@@ -4925,7 +4925,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.mac_verify(id, data, mac)`.
    */
   macVerify(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options?: MacVerifyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, macData: Uint8Array | null, options?: MacVerifyOptions & Sent<M>,
   ): Answer<M, MacVerifyResponse> {
     const [fields, call] = split(options);
     return this.perform(macVerifyRequest(uniqueIdentifier, data, macData, fields), call);
@@ -4937,7 +4937,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.modify_attribute(id, attribute)`.
    */
   modifyAttribute(
-    uniqueIdentifier: Identifier | null, newAttribute: Item, options?: ModifyAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item, options?: ModifyAttributeOptions & Sent<M>,
   ): Answer<M, ModifyAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(modifyAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -5016,7 +5016,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * `name` is Rust's `.name(text)`: a *Name*, before the `attributes`.
    */
   reKey(
-    uniqueIdentifier: Identifier | null, options?: ReKeyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, options?: ReKeyOptions & Sent<M>,
   ): Answer<M, ReKeyResponse> {
     const [fields, call] = split(options);
     return this.perform(reKeyRequest(uniqueIdentifier, fields), call);
@@ -5028,7 +5028,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.re_key_key_pair(private_key_id)`.
    */
   reKeyKeyPair(
-    privateKeyUniqueIdentifier: Identifier | null, options?: ReKeyKeyPairOptions & Sent<M>,
+    privateKeyUniqueIdentifier: Identifier, options?: ReKeyKeyPairOptions & Sent<M>,
   ): Answer<M, ReKeyKeyPairResponse> {
     const [fields, call] = split(options);
     return this.perform(reKeyKeyPairRequest(privateKeyUniqueIdentifier, fields), call);
@@ -5068,7 +5068,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.revoke(id, reason)`.
    */
   revoke(
-    uniqueIdentifier: Identifier | null, revocationReason: Item | null, options?: RevokeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, revocationReason: Item | null, options?: RevokeOptions & Sent<M>,
   ): Answer<M, RevokeResponse> {
     const [fields, call] = split(options);
     return this.perform(revokeRequest(uniqueIdentifier, revocationReason, fields), call);
@@ -5092,7 +5092,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.set_attribute(id, attribute)`.
    */
   setAttribute(
-    uniqueIdentifier: Identifier | null, newAttribute: Item, options?: SetAttributeOptions & Sent<M>,
+    uniqueIdentifier: Identifier, newAttribute: Item, options?: SetAttributeOptions & Sent<M>,
   ): Answer<M, SetAttributeResponse> {
     const [fields, call] = split(options);
     return this.perform(setAttributeRequest(uniqueIdentifier, newAttribute, fields), call);
@@ -5122,7 +5122,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.sign(id, data)`.
    */
   sign(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, options?: SignOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, options?: SignOptions & Sent<M>,
   ): Answer<M, SignResponse> {
     const [fields, call] = split(options);
     return this.perform(signRequest(uniqueIdentifier, data, fields), call);
@@ -5134,7 +5134,7 @@ export abstract class Operations<M extends 'client' | 'batch'> {
    * Rust: `client.signature_verify(id, data, signature)`.
    */
   signatureVerify(
-    uniqueIdentifier: Identifier | null, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options?: SignatureVerifyOptions & Sent<M>,
+    uniqueIdentifier: Identifier, data: Uint8Array | DataSource | null, signatureData: Uint8Array | null, options?: SignatureVerifyOptions & Sent<M>,
   ): Answer<M, SignatureVerifyResponse> {
     const [fields, call] = split(options);
     return this.perform(signatureVerifyRequest(uniqueIdentifier, data, signatureData, fields), call);

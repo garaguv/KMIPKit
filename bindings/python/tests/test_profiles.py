@@ -26,6 +26,7 @@ from kmipkit import (
     Call,
     Client,
     Handler,
+    KmipError,
     Listener,
     ListenerOptions,
     Naming,
@@ -78,7 +79,7 @@ def echo_options(servers: Servers, encoding: int = Encoding.JSON, **changes: Any
         key_file=servers.key,
         encoding=encoding,
         # The echo server answers Discover Versions with a failure too.
-        versions=[Version.V2_1],
+        version=Version.V2_1,
         timeout_ms=10_000,
     )
     return dataclasses.replace(base, **changes)
@@ -322,13 +323,13 @@ def test_settings_are_one_value() -> None:
     assert Call(text_reading=TextReading.STRICT).with_settings(call) == Call(
         text_reading=TextReading.STRICT, mask_names=MaskNames.NUMBER
     )
-    batch = Batch(tag_names=TagNames.HEXADECIMAL)
-    batch.set_settings(call)
-    assert (batch.mask_names, batch.tag_names) == (MaskNames.NUMBER, TagNames.HEXADECIMAL)
 
 
 def test_settings_change_on_a_connected_client(servers: Servers) -> None:
     with Client(echo_options(servers)) as client:
+        batch = Batch(client, tag_names=TagNames.HEXADECIMAL)
+        batch.set_settings(Settings(mask_names=MaskNames.NUMBER))
+        assert (batch.mask_names, batch.tag_names) == (MaskNames.NUMBER, TagNames.HEXADECIMAL)
         assert client.settings() == Settings()
         client.set_settings(Settings(mask_names=MaskNames.NUMBER))
         # A call that says nothing writes as the connection now says.
@@ -385,20 +386,20 @@ def test_hand_made_requests_validate_and_preview_take_a_call(servers: Servers) -
 def test_a_batch_takes_the_settings_of_a_call(servers: Servers) -> None:
     profile = Profile.find("Cosmian KMS", "5.30.0")
     with Client(echo_options(servers, profile=profile)) as client:
-        batch = Batch(mask_names=MaskNames.BY_NAME)
+        batch = Batch(client, mask_names=MaskNames.BY_NAME)
         receipt = batch.add(request())
         sent = echoed(lambda: client.send_batch(batch).get(receipt))
         assert NAMES in sent and HEXADECIMAL in sent, sent
         # Set afterwards, as an attribute.
-        batch = Batch()
+        batch = client.batch()
         batch.enumeration_names = EnumerationNames.BY_NAME
         receipt = batch.add(request())
         sent = echoed(lambda: client.send_batch(batch).get(receipt))
         assert NUMBERS in sent and BY_NAME in sent, sent
         with pytest.raises(ValueError, match=r"Batch\.mask_names"):
-            client.send_batch(Batch(mask_names=-1))
+            client.send_batch(Batch(client, mask_names=-1))
         # A value that is not one of the constants: the library refuses it.
-        wrong = Batch(mask_names=7)
+        wrong = Batch(client, mask_names=7)
         wrong.add(request())
         with pytest.raises(kmipkit.InvalidArgument):
             client.send_batch(wrong)
@@ -426,7 +427,7 @@ def test_a_pool_and_the_asynchronous_pool_take_the_same_settings(servers: Server
             assert NAMES in await typed(by_name)
             await pool.validate_request(request(), by_name)
             assert await pool.preview_request(request(), by_name)
-            batch = Batch(mask_names=MaskNames.BY_NAME)
+            batch = Batch(pool, mask_names=MaskNames.BY_NAME)
             receipt = batch.add(request())
             results = await pool.send_batch(batch)
             with pytest.raises(kmipkit.ServerError) as answered:
@@ -548,3 +549,17 @@ def test_the_flags_of_a_naming_reach_an_item() -> None:
     assert '"value":"0x0000000A"' in told and '"type":"Structure"' in told, told
     with pytest.raises(TypeError, match=r"Naming\.strict_reading"):
         item.encode(Encoding.JSON, Naming(strict_reading=1))  # type: ignore[arg-type]
+
+
+def test_the_name_of_a_tag_is_read_in_any_case_unless_strict() -> None:
+    from kmipkit import Item
+
+    # As Cosmian KMS writes it (D35).
+    item = Item.text(Tag.CERTIFICATE_SUBJECT_CN, "a")
+    right = item.encode(Encoding.JSON)
+    assert b'"CertificateSubjectCN"' in right
+    theirs = right.replace(b"SubjectCN", b"SubjectCn")
+    assert Item.decode(theirs, Encoding.JSON).encode(Encoding.JSON) == right
+    assert Item.decode(right, Encoding.JSON, Naming(strict_reading=True))
+    with pytest.raises(KmipError, match="CertificateSubjectCn"):
+        Item.decode(theirs, Encoding.JSON, Naming(strict_reading=True))

@@ -22,7 +22,11 @@ package main
 // The counterpart of verifications/rust/src/checks/versions.rs.
 
 import (
+	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -344,13 +348,14 @@ func defaultsReadBack(s *session) bool {
 		kmipkit.Structure(kmipkit.TagObjectDefaults,
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey),
 			kmipkit.Structure(kmipkit.TagAttributes, length)))
-	if !s.setDefaults("Set Defaults", defaults) {
-		return false
-	}
-	answer, answered := s.query("Query", kmipkit.QueryFunctionQueryDefaultsInformation)
-	// Whatever happened, the server must not keep the defaults.
-	cleared := s.setDefaults("Set Defaults (none)", nil)
-	if !answered || !cleared {
+	var answer *kmipkit.QueryResponse
+	if !s.keeping(serverDefaults, func() bool {
+		answered := false
+		if s.setDefaults(defaults) {
+			answer, answered = s.query("Query", kmipkit.QueryFunctionQueryDefaultsInformation)
+		}
+		return answered
+	}) {
 		return false
 	}
 	found := false
@@ -401,10 +406,11 @@ func versionsSince21(s *session) {
 		"Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the "+
 			"Create, and not Operation Pending",
 		processPendingCreate)
-	s.check(areaOperation, "Set Defaults", "Query Defaults Information returns them",
-		"Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "+
-			"Information); Set Defaults (none)",
-		defaultsReadBack)
+	s.checkIf(areaOperation, "Set Defaults", "Query Defaults Information returns them",
+		"Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic "+
+			"Length 256); Query (Query Defaults Information); Set Defaults (those of before, or none); "+
+			"Query (Query Defaults Information)",
+		needsServerSettings, defaultsReadBack)
 	s.check(areaAttribute, "Rotate Latest", "not true on the key that was replaced",
 		"Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
 		rotateLatestOfTheReplaced)
@@ -799,16 +805,30 @@ func nistSecurityCategory(s *session) bool {
 	if !s.since(kmipkit.Version30, "NIST Security Category") {
 		return false
 	}
-	private, _, ok := s.createKeyPair(kmipkit.CryptographicAlgorithmMLDSA65, 0, 0, signUsage, verifyUsage)
+	// The client says it: KMIP 3.0, 4.39 lets a server that was not told have
+	// none.
+	pair := &kmipkit.CreateKeyPairResponse{}
+	if !s.send("Create Key Pair", &kmipkit.CreateKeyPairRequest{
+		CommonAttributes: kmipkit.NewAttributes().
+			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmMLDSA65)),
+		PrivateKeyAttributes: named(s.newName()).Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, signUsage)).
+			AddInteger(kmipkit.TagNISTSecurityCategory, 3),
+		PublicKeyAttributes: named(s.newName()).Add(kmipkit.Mask(kmipkit.TagCryptographicUsageMask, verifyUsage)),
+	}, pair) {
+		return false
+	}
+	s.track(pair.PublicKeyUniqueIdentifier.Text)
+	s.track(pair.PrivateKeyUniqueIdentifier.Text)
+	found, ok := s.attribute(pair.PrivateKeyUniqueIdentifier.Text, kmipkit.TagNISTSecurityCategory)
 	if !ok {
 		return false
 	}
-	found, ok := s.attribute(private, kmipkit.TagNISTSecurityCategory)
-	if !ok {
-		return false
+	category, given := found.AsInteger()
+	text := "None"
+	if given {
+		text = fmt.Sprintf("Some(NistSecurityCategory(%d))", category)
 	}
-	category, _ := found.AsInteger()
-	return s.ensure(category == 3, "Get Attributes does not return the category 3")
+	return s.ensure(category == 3, "Get Attributes returns %s, not the category 3", text)
 }
 
 func versionsAttributes(s *session) {
@@ -830,7 +850,8 @@ func versionsAttributes(s *session) {
 	s.check(areaAttribute, "Certify Counter", "0 for a key never used",
 		"Create Key Pair (RSA-2048); Get Attributes (Certify Counter) of the public key", certifyCounter)
 	s.check(areaAttribute, "NIST Security Category", "3, for ML-DSA-65",
-		"Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+		"Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes (NIST Security "+
+			"Category) of the private key",
 		nistSecurityCategory)
 }
 
@@ -912,48 +933,277 @@ func decapsulateAndCompare(m kemMechanism) checkBody {
 			return false
 		}
 		private, public, ok := s.kemPair(m.algorithm, m.bits)
-		if !ok {
-			return false
-		}
-		sentID, data, ok := s.encapsulate(public, m)
-		if !ok {
-			return false
-		}
-		received := &kmipkit.DecapsulateResponse{}
-		if !s.send("Decapsulate", &kmipkit.DecapsulateRequest{UniqueIdentifier: kmipkit.TextID(private),
-			CryptographicParameters: m.parameters(), Data: data}, received) {
-			return false
-		}
-		s.track(received.UniqueIdentifier.Text)
-		receivedID := received.UniqueIdentifier.Text
-		if !s.ensure(sentID != receivedID, "Decapsulate answers with the object Encapsulate made") {
-			return false
-		}
-		sent, ok := s.sharedSecret(sentID, m.kem)
-		if !ok {
-			return false
-		}
-		recovered, ok := s.sharedSecret(receivedID, m.kem)
-		return ok && s.ensure(bytesEqual(sent, recovered),
-			"Decapsulate recovers another secret than Encapsulate made")
+		return ok && s.decapsulates(private, public, m)
 	}
 }
 
-func seedPrivateKey(s *session) bool {
-	if !s.since(kmipkit.Version30, "Seed Private Key") {
-		return false
-	}
-	private, _, ok := s.kemPair(kmipkit.CryptographicAlgorithmMLKEM768, 0)
+// decapsulates is Encapsulate and Decapsulate with the keys of a pair: the same
+// secret.
+func (s *session) decapsulates(private, public string, m kemMechanism) bool {
+	sentID, data, ok := s.encapsulate(public, m)
 	if !ok {
 		return false
 	}
-	block, ok := s.getBlock(private, kmipkit.KeyFormatTypeSeedPrivateKey)
+	received := &kmipkit.DecapsulateResponse{}
+	if !s.send("Decapsulate", &kmipkit.DecapsulateRequest{UniqueIdentifier: kmipkit.TextID(private),
+		CryptographicParameters: m.parameters(), Data: data}, received) {
+		return false
+	}
+	s.track(received.UniqueIdentifier.Text)
+	receivedID := received.UniqueIdentifier.Text
+	if !s.ensure(sentID != receivedID, "Decapsulate answers with the object Encapsulate made") {
+		return false
+	}
+	sent, ok := s.sharedSecret(sentID, m.kem)
 	if !ok {
 		return false
 	}
+	recovered, ok := s.sharedSecret(receivedID, m.kem)
+	return ok && s.ensure(bytesEqual(sent, recovered), "Decapsulate recovers another secret than Encapsulate made")
+}
+
+// postQuantumFormat is a key of a post-quantum pair in a format of KMIP 3.0.
+type postQuantumFormat struct {
+	family, name string
+	algorithm    kmipkit.CryptographicAlgorithm
+	seed         int // the bytes of the seed: FIPS 203 and 204
+	private      bool
+	format       kmipkit.KeyFormatType
+}
+
+// made is a key of a new pair, as the server gives it.
+func (f postQuantumFormat) made(s *session) bool {
+	if !s.since(kmipkit.Version30, f.name) {
+		return false
+	}
+	privateUsage, publicUsage := f.usage()
+	id, public, ok := s.keyPair(f.algorithm, 0, 0, privateUsage, publicUsage)
+	if !ok {
+		return false
+	}
+	if !f.private {
+		id = public
+	}
+	block, ok := s.getBlock(id, f.format)
+	return ok && f.expected(s, block) && f.isThatKey(s, block)
+}
+
+func (f postQuantumFormat) usage() (private, public kmipkit.CryptographicUsageMask) {
+	if f.family == "ML-KEM" {
+		return kemPrivateUsage, kemPublicUsage
+	}
+	return signUsage, verifyUsage
+}
+
+// isThatKey is whether a key block has a key of this kind: the Seed or the Key
+// of a Seed Private Key, a PrivateKeyInfo of the algorithm, or its
+// SubjectPublicKeyInfo.
+func (f postQuantumFormat) isThatKey(s *session, block *kmipkit.Item) bool {
+	if f.format == kmipkit.KeyFormatTypeSeedPrivateKey {
+		material := kitKeyMaterial(block)
+		seed, key := material.Child(kmipkit.TagSeed), childBytes(material, kmipkit.TagKey)
+		right := len(key) > 0
+		if seed != nil {
+			right = len(childBytes(material, kmipkit.TagSeed)) == f.seed
+		}
+		return s.ensure(right,
+			"the Seed Private Key has neither a Seed as long as the standard says nor a Key")
+	}
+	der, ok := s.blockBytes(block)
+	if !ok {
+		return false
+	}
+	known := spkiStarts[f.algorithm]
+	if !f.private {
+		return s.ensure(bytes.HasPrefix(der, []byte(known.start)) && len(der) == len(known.start)+known.length,
+			"it is not a SubjectPublicKeyInfo of the algorithm")
+	}
+	// SEQUENCE, its length, the version, and the same AlgorithmIdentifier as
+	// in the public key.
+	algorithm := []byte(known.start[4:17])
+	return s.ensure(len(der) > 0 && der[0] == 0x30 &&
+		bytes.Contains(der[:min(len(der), 15+len(algorithm))], algorithm),
+		"it is not a PrivateKeyInfo of the algorithm")
+}
+
+// knownKey is a key pair that everybody has, for Register
+// (verifications/post-quantum/README.md).
+type knownKey struct {
+	name       string
+	algorithm  kmipkit.CryptographicAlgorithm
+	seedLength int
+	private    []byte // PKCS#8, with the seed and the key
+	public     []byte // SubjectPublicKeyInfo
+}
+
+// The bytes of a SubjectPublicKeyInfo of these before the key.
+const knownPublicHeader = 22
+
+// read reads the files of the pair where this program was built from: Go
+// embeds nothing from out of the module.
+func (k *knownKey) read(s *session) bool {
+	_, source, _, _ := runtime.Caller(0)
+	folder := filepath.Join(filepath.Dir(source), "..", "post-quantum")
+	var err error
+	if k.private, err = os.ReadFile(filepath.Join(folder, k.name+".key.der")); err == nil {
+		k.public, err = os.ReadFile(filepath.Join(folder, k.name+".pub.der"))
+	}
+	if err != nil {
+		return s.failNotRun("the keys of verifications/post-quantum cannot be read: " + err.Error())
+	}
+	return true
+}
+
+func (k *knownKey) seed() []byte { return k.private[30 : 30+k.seedLength] }
+func (k *knownKey) key() []byte  { return k.private[30+k.seedLength+4:] }
+
+// bits are the sizes of FIPS 203 and 204.
+func (k *knownKey) bits(private bool) int32 {
+	if private {
+		return int32(len(k.key()) * 8)
+	}
+	return int32((len(k.public) - knownPublicHeader) * 8)
+}
+
+func (k *knownKey) block(format kmipkit.KeyFormatType, private bool) *kmipkit.Item {
+	der := k.public
+	switch {
+	case format == kmipkit.KeyFormatTypeSeedPrivateKey:
+		// KMIP 3.0, 3.4: with both, more servers take it.
+		return makeTransparentBlock(format, kmipkit.Structure(kmipkit.TagKeyMaterial,
+			kmipkit.Bytes(kmipkit.TagSeed, k.seed()), kmipkit.Bytes(kmipkit.TagKey, k.key())),
+			k.algorithm, k.bits(private))
+	case private:
+		der = k.private
+	case format == kmipkit.KeyFormatTypeRaw:
+		der = k.public[knownPublicHeader:]
+	}
+	return makeKeyBlock(format, der, k.algorithm, k.bits(private))
+}
+
+// is tells whether what came back is this key: a server may write it in
+// another of the ways its format has, with the seed, the key or both.
+func (k *knownKey) is(block *kmipkit.Item, private bool) bool {
+	material := kitKeyMaterial(block)
+	if material == nil {
+		return false
+	}
+	if material.Type == kmipkit.ItemTypeByteString {
+		der, _ := material.AsBytes()
+		if private {
+			return bytes.Contains(der, k.seed()) || bytes.Contains(der, k.key())
+		}
+		return bytes.Equal(der, k.public)
+	}
+	if childEnumeration(block, kmipkit.TagKeyFormatType) != uint32(kmipkit.KeyFormatTypeSeedPrivateKey) {
+		return false
+	}
+	same := func(tag kmipkit.Tag, expected []byte) bool {
+		return material.Child(tag) == nil || bytes.Equal(childBytes(material, tag), expected)
+	}
+	return same(kmipkit.TagSeed, k.seed()) && same(kmipkit.TagKey, k.key())
+}
+
+// register registers one key of the pair, for what it is for.
+func (k *knownKey) register(s *session, format kmipkit.KeyFormatType, private bool) (string, bool) {
+	ofPrivate, ofPublic := signUsage, verifyUsage
+	if k.algorithm == kmipkit.CryptographicAlgorithmMLKEM768 {
+		ofPrivate, ofPublic = kemPrivateUsage, kemPublicUsage
+	}
+	tag, usage := kmipkit.TagPublicKey, ofPublic
+	if private {
+		tag, usage = kmipkit.TagPrivateKey, ofPrivate
+	}
+	return s.register(makeKey(tag, k.block(format, private)), kitKeyAttributes(k.algorithm, k.bits(private), usage))
+}
+
+// used uses a registered private key of the pair with its public key, which is
+// registered apart: only the right one fits.
+func (k *knownKey) used(s *session, private string) bool {
+	public, ok := k.register(s, kmipkit.KeyFormatTypeX509, false)
+	if !ok && s.wasRefused() {
+		s.forgive()
+		public, ok = k.register(s, kmipkit.KeyFormatTypeRaw, false)
+	}
+	if !ok || !s.activate(private) || !s.activate(public) {
+		return false
+	}
+	if k.algorithm == kmipkit.CryptographicAlgorithmMLKEM768 {
+		return s.decapsulates(private, public, kemMechanism{kem: kmipkit.KEMAlgorithmMLKEM})
+	}
+	return serverSignature(s, private, public, nil, false)
+}
+
+func (f postQuantumFormat) registered(s *session) bool {
+	if !s.since(kmipkit.Version30, f.name) {
+		return false
+	}
+	known := &knownKey{name: strings.ToLower(f.name), algorithm: f.algorithm, seedLength: f.seed}
+	if !known.read(s) {
+		return false
+	}
+	id, ok := known.register(s, f.format, f.private)
+	if !ok {
+		return false
+	}
+	block, ok := s.getBlock(id, f.format)
+	if !ok {
+		// What a server may do, and says nothing of the format: that it read
+		// the key is told by using it.
+		if !f.private || s.refusalReason() != "Not Extractable" {
+			return false
+		}
+		s.forgive()
+		if !known.used(s, id) {
+			return false
+		}
+		s.note("the key does not leave the server: proved by its use")
+		return true
+	}
+	return f.expected(s, block) &&
+		s.ensure(known.is(block, f.private), "Get returned another key than the one registered")
+}
+
+// expected fails the check unless the key block has the format asked.
+func (f postQuantumFormat) expected(s *session, block *kmipkit.Item) bool {
 	format := childEnumeration(block, kmipkit.TagKeyFormatType)
-	return s.ensure(format == uint32(kmipkit.KeyFormatTypeSeedPrivateKey), "the key came as %s",
-		enumName(kmipkit.TagKeyFormatType, format))
+	return s.ensure(format == uint32(f.format), "the key came as %s", enumName(kmipkit.TagKeyFormatType, format))
+}
+
+// postQuantumFormats is the keys of a post-quantum pair in the formats of KMIP
+// 3.0: as the server gives those it made, and one it is given.
+func postQuantumFormats(s *session) {
+	for _, family := range []postQuantumFormat{
+		{family: "ML-KEM", name: "ML-KEM-768", algorithm: kmipkit.CryptographicAlgorithmMLKEM768, seed: 64},
+		{family: "ML-DSA", name: "ML-DSA-65", algorithm: kmipkit.CryptographicAlgorithmMLDSA65, seed: 32},
+	} {
+		for _, one := range []struct {
+			private bool
+			format  kmipkit.KeyFormatType
+			title   string
+		}{
+			{true, kmipkit.KeyFormatTypeSeedPrivateKey, "Seed Private Key"},
+			{true, kmipkit.KeyFormatTypePKCS8, "PKCS#8"},
+			{false, kmipkit.KeyFormatTypeX509, "X.509"},
+		} {
+			f := family
+			f.private, f.format = one.private, one.format
+			row, of, otherwise := f.family+" Public Key: "+one.title, "public", ""
+			if f.private {
+				row, of = f.family+" Private Key: "+one.title, "private"
+				otherwise = "; if it does not leave the server, Sign with it and Signature Verify with its public key"
+				if f.family == "ML-KEM" {
+					otherwise = "; if it does not leave the server, Encapsulate with its public key and Decapsulate with it"
+				}
+			}
+			s.check(areaKeyFormat, row, "generated by the server",
+				fmt.Sprintf("Create Key Pair (%s); Get the %s key (Key Format Type: %s)", f.name, of, one.title),
+				f.made)
+			s.check(areaKeyFormat, row, "registered",
+				fmt.Sprintf("Register (a %s key of %s, %s); Get (the same)%s", of, f.name, one.title, otherwise),
+				f.registered)
+		}
+	}
 }
 
 func signWithContext(s *session) bool {
@@ -999,8 +1249,7 @@ func versionsEncapsulation(s *session) {
 				"both Secret Data, which must be two objects with the same secret", m.variant),
 			decapsulateAndCompare(m))
 	}
-	s.check(areaKeyFormat, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-		"Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)", seedPrivateKey)
+	postQuantumFormats(s)
 	s.check(areaSignature, "ML-DSA-65", "with a Context String",
 		"Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with the same Context "+
 			"String (valid), then with another",

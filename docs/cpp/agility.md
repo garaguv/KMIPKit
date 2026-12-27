@@ -347,7 +347,7 @@ std::cout << "the new key is " << rotation.get().created.unique_identifier.text 
 ```
 
 Once it is asked to stop, a task sends nothing more, and its future throws a
-`CancelledError` (a `TimeoutError`). What only reads, encrypts, signs or verifies
+`CancelledError`. What only reads, encrypts, signs or verifies
 does not wait for the request under way. `create_key_async`, `rotate_async`,
 `rotate_if_due_async`, `migrate_async` and `renew_certificate_async` wait for it: if
 the server had already made the new key, or the new certificate, the future does

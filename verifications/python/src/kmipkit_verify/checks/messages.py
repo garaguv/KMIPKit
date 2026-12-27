@@ -154,9 +154,10 @@ def exists(s: Session, identifier: str) -> bool:
 def several_operations(s: Session, argument: object) -> bool:
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch()
+    batch = client.batch()
     first_receipt = add_create(batch, 256, first_name, kit.CIPHER_USAGE)
     second_receipt = add_create(batch, 128, second_name, kit.CIPHER_USAGE)
     query_receipt = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
@@ -209,10 +210,11 @@ def id_placeholder(s: Session, argument: object) -> bool:
     if omitted and s.version >= Version.V3_0:
         return s.fail_not_in_version("KMIP 3.0 requires the Unique Identifier")
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
     placeholder: Id | None = None if omitted else Id.placeholder()
-    batch = Batch()
+    batch = client.batch()
     created_receipt = add_create(batch, 256, name, kit.CIPHER_USAGE)
     activated_receipt = batch.add(ActivateRequest(unique_identifier=placeholder))
     got_receipt = batch.add(GetRequest(unique_identifier=placeholder))
@@ -260,9 +262,10 @@ def send_with_a_failure(s: Session, option: int) -> WithAFailure | None:
     """Sends them, with `option` (0: none) in the header."""
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return None
-    batch = Batch(error_continuation=option)
+    batch = Batch(client, error_continuation=option)
     first_receipt = add_create(batch, 256, first_name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     last_receipt = add_create(batch, 256, second_name, 0)
@@ -343,9 +346,10 @@ def continue_after_a_failure(s: Session, argument: object) -> bool:
 
 def undo(s: Session, argument: object) -> bool:
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch(error_continuation=BatchErrorContinuationOption.UNDO)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.UNDO)
     created_receipt = add_create(batch, 256, name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     results = send_batch(s, "Batch", batch)
@@ -461,6 +465,17 @@ def maximum_response_size(s: Session, argument: object) -> bool:
     )
 
 
+def client_correlation_value(s: Session, argument: object) -> bool:
+    """The server logs it, which nobody sees from here: what is tried is that it
+    is no obstacle."""
+    answer = s.go(
+        "Query",
+        QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]),
+        Call(client_correlation_value="kmipkit-interop"),
+    )
+    return answer is not None and s.ensure(bool(answer.operations), "the answer has no operations")
+
+
 # ---- The Asynchronous Indicator --------------------------------------------------
 
 
@@ -538,4 +553,11 @@ def run(s: Session) -> None:
         "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
         "it must be refused with Response Too Large",
         maximum_response_size,
+    )
+    s.check(
+        AREA,
+        "Client Correlation Value",
+        "on a Query",
+        "Query (Query Operations) with a Client Correlation Value",
+        client_correlation_value,
     )

@@ -218,6 +218,10 @@ class KmipError(Exception):
         is_connection_failure: Whether the connection is what failed.
         is_not_in_version: Whether the request uses something the KMIP
             version of the connection does not have.
+        closed_here: Whether the `Connection` of a listener ended because
+            this program closed it (`Connection.close`), and not because it
+            was lost: the end that was asked for. From 1.5.0 on; False with an
+            older kmipkit_c.
         values: What the error knows as values, apart from its text
             (`ErrorValues`): the identifiers of an answer about another
             object, the versions the server offered, where a profile is
@@ -247,6 +251,7 @@ class KmipError(Exception):
     nothing_was_sent: bool
     is_connection_failure: bool
     is_not_in_version: bool
+    closed_here: bool
     unread_answer: UnreadAnswer | None
     values: ErrorValues | None
 
@@ -269,6 +274,7 @@ class KmipError(Exception):
         is_not_in_version: bool = False,
         unread_answer: UnreadAnswer | None = None,
         values: ErrorValues | None = None,
+        closed_here: bool = False,
     ) -> None:
         super().__init__(message)
         if kind is None:
@@ -293,6 +299,7 @@ class KmipError(Exception):
         self.nothing_was_sent = nothing_was_sent
         self.is_connection_failure = is_connection_failure
         self.is_not_in_version = is_not_in_version
+        self.closed_here = closed_here
         self.unread_answer = unread_answer
         self.values = values
 
@@ -615,6 +622,7 @@ def error_from(status: int, handle: int | None) -> KmipError:
         nothing_was_sent=bool(c.kmip_error_nothing_was_sent(handle)),
         is_connection_failure=bool(c.kmip_error_is_connection_failure(handle)),
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
+        closed_here=_library.has_release("1.5.0") and bool(c.kmip_error_closed_here(handle)),
         unread_answer=_unread_answer(c, handle),
         values=_values(c, handle),
     )

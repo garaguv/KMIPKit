@@ -4,7 +4,7 @@
 import type { AsyncPool, Client, Identifier, State } from 'kmipkit';
 import { Item, Tag } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { fields, list, long, number, present } from 'kmipkit/internal';
+import { fields, list, milliseconds, number, present } from 'kmipkit/internal';
 
 import { written } from './checks.ts';
 import * as ffi from './ffi.ts';
@@ -97,7 +97,7 @@ export async function certificates(
   options: CertificatesOptions = {},
 ): Promise<CertificateInventory> {
   const { pageSize, signal } = fields(options, READING, 'CertificatesOptions');
-  const within = long(withinMs, 'uint64_t', 'withinMs') / 1000n;
+  const within = milliseconds(withinMs, 'uint64_t', 'withinMs') / 1000n;
   const size = number(pageSize ?? 500, 'uint32_t', 'pageSize');
   const { json } = await runSteps(
     client,

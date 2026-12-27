@@ -91,8 +91,8 @@ export interface Naming {
   /** XML only: whether the root element is in KMIP's namespace. */
   xmlNamespace?: boolean | undefined;
   /** Whether reading accepts only the forms the KMIP Profiles define, instead of also a name that
-   * differs from KMIP's only in underscores and a hexadecimal number with fewer digits than its
-   * width. */
+   * differs from KMIP's only in underscores or in upper and lower case and a hexadecimal number
+   * with fewer digits than its width. */
   strictReading?: boolean | undefined;
 }
 

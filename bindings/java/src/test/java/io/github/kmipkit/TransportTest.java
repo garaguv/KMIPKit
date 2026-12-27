@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -54,6 +57,7 @@ class TransportTest {
         Duration limit;
         int toCome;
         int replies;
+        long most;
         String broken;
 
         Whole(Encoding encoding) {
@@ -64,6 +68,11 @@ class TransportTest {
         public boolean limitNextExchange(Duration timeout) {
             limit = timeout;
             return true;
+        }
+
+        @Override
+        public long maxMessageSize() {
+            return most;
         }
 
         /** What the client sent last, as if the server sent it; then, the end. */
@@ -79,6 +88,80 @@ class TransportTest {
             }
             Item.decode(encoding, response);
             replies++;
+        }
+    }
+
+    /** What a transport throws before it has sent anything keeps it. */
+    @Test
+    void aTransportThatSentNothingIsKept() throws Exception {
+        AtomicBoolean down = new AtomicBoolean(true);
+        Carried carried = new Carried(Encoding.TTLV);
+        AtomicInteger closed = new AtomicInteger();
+        KmipException nothing = new KmipException(ErrorKind.CONFIGURATION, "the tunnel is not up yet");
+        try (Client client = Client.over(new Transport() {
+            @Override
+            public byte[] exchange(byte[] request) {
+                if (down.get()) {
+                    throw nothing;
+                }
+                return carried.exchange(request);
+            }
+
+            @Override
+            public void close() {
+                closed.incrementAndGet();
+            }
+        }, KmipVersion.V2_1)) {
+            KmipException failure = assertThrows(KmipException.class, () -> client.send(QUERY));
+            assertEquals(ErrorKind.CONFIGURATION, failure.kind());
+            assertTrue(failure.nothingWasSent());
+            assertTrue(failure.getMessage().contains("the tunnel is not up yet"), failure.getMessage());
+            assertEquals(0, closed.get());
+            down.set(false);
+            client.send(QUERY);
+        }
+        down.set(true);
+        AtomicReference<TlsDetails> agreed = new AtomicReference<>();
+        AtomicReference<Duration> limit = new AtomicReference<>();
+        try (AsyncPool pool = AsyncPool.over(new AsyncTransport() {
+            @Override
+            public CompletionStage<byte[]> exchange(byte[] request) {
+                return down.get() ? CompletableFuture.failedFuture(nothing)
+                    : CompletableFuture.completedFuture(carried.exchange(request));
+            }
+
+            @Override
+            public Optional<TlsDetails> tlsDetails() {
+                return Optional.ofNullable(agreed.get());
+            }
+
+            @Override
+            public void limitNextExchange(Duration timeout) {
+                limit.set(timeout);
+            }
+        }, KmipVersion.V2_1)) {
+            KmipException failure = KmipException.from(assertThrows(java.util.concurrent.ExecutionException.class,
+                () -> pool.send(QUERY).get())).orElseThrow();
+            assertEquals(ErrorKind.CONFIGURATION, failure.kind());
+            assertTrue(failure.nothingWasSent());
+            down.set(false);
+            // Asked each time what TLS agreed on, and told the limit of a call.
+            assertEquals(Optional.empty(), pool.tlsDetails());
+            agreed.set(TLS);
+            assertEquals(Optional.of(TLS), pool.tlsDetails());
+            assertEquals(null, limit.get());
+            pool.send(QUERY, new Call().exchangeTimeout(Duration.ofMillis(1500))).get();
+            assertEquals(Duration.ofMillis(1500), limit.get());
+        }
+    }
+
+    /** An asynchronous transport that never answers is ended by the limit of the call. */
+    @Test
+    void theLimitOfACallEndsAnAsynchronousExchange() {
+        try (AsyncPool pool = AsyncPool.over(request -> new CompletableFuture<>(), KmipVersion.V2_1)) {
+            KmipException late = KmipException.from(assertThrows(java.util.concurrent.ExecutionException.class,
+                () -> pool.send(QUERY, new Call().exchangeTimeout(Duration.ofMillis(50))).get())).orElseThrow();
+            assertEquals(ErrorKind.TIMEOUT, late.kind());
         }
     }
 
@@ -117,6 +200,14 @@ class TransportTest {
             whole.toCome = 2;
             assertEquals(ServeEnd.CLOSED, client.serve(new Handler()));
             assertEquals(2, whole.replies);
+        }
+        Whole small = new Whole(encoding);
+        small.most = 40;
+        small.toCome = 1;
+        try (Client client = Client.over(small, KmipVersion.V2_1)) {
+            client.send(QUERY);
+            assertThrows(KmipException.class, () -> client.serve(new Handler()));
+            assertEquals(0, small.replies);
         }
         Whole broken = new Whole(encoding);
         broken.broken = "the tunnel is down";

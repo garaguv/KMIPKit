@@ -5,6 +5,7 @@ package agility_test
 // silence.
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -63,7 +64,7 @@ func TestAnEmptyTextIsNotAMissingOne(t *testing.T) {
 
 // Each version of the policies has one of the two recipes, and none of them says
 // to sign with both: a refresh between the two keys does not mix them.
-func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
+func TestCommonAgilityTwoPoliciesDoNotSignTogether(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	on.now()
 	on.make("signing", "go-versions-one")
@@ -81,10 +82,10 @@ func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
 }
 
 // A server of KMIP 3.0 that names what it finds by reference wants it back so.
-func TestAReferenceStaysOne(t *testing.T) {
+func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 	s := needServer(t)
 	options := s.options(nil)
-	options.Port, options.Versions = s.another(t, "references"), []kmipkit.Version{kmipkit.Version30}
+	options.Port, options.Version = s.another(t, "references"), kmipkit.Version30
 	client := must(kmipkit.Connect(options))
 	defer client.Close()
 	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked+
@@ -158,7 +159,7 @@ func TestAReferenceStaysOne(t *testing.T) {
 }
 
 // Two recipes whose names C would cut into one.
-func TestANameHasNoZeroCharacter(t *testing.T) {
+func TestCommonAgilityNameWithAZero(t *testing.T) {
 	_, err := agility.PolicyFromYAML("format: 1\nname: \"a\\0b\"\n")
 	if kindOf(err) != agility.StatusInvalidPolicy || !strings.Contains(err.Error(), "zero character") {
 		t.Fatal(err)
@@ -172,11 +173,12 @@ func TestAClosedObjectSaysWhatItWas(t *testing.T) {
 	check(t, guard.SetTag(agility.TagDescription))
 	check(t, guard.Close())
 	check(t, guard.Close())
-	if guard.Mode() != agility.ModeWarn || guard.Tag() != agility.TagDescription {
-		t.Errorf("mode %v, tag %v", guard.Mode(), guard.Tag())
-	}
-	if none := (&agility.Guard{}); none.Mode() != agility.ModeOff || none.Tag() != agility.TagOff {
-		t.Errorf("one of nobody: mode %v, tag %v", none.Mode(), none.Tag())
+	for _, closed := range []*agility.Guard{guard, {}} {
+		_, mode := closed.Mode()
+		_, tag := closed.Tag()
+		if !errors.Is(mode, agility.ErrClosed) || !errors.Is(tag, agility.ErrClosed) {
+			t.Errorf("mode %v, tag %v", mode, tag)
+		}
 	}
 
 	folder := t.TempDir()

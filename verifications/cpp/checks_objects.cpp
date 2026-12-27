@@ -225,6 +225,32 @@ void get_is_key(
     same_key(key_of(s, block, is_private), key);
 }
 
+/// Fails unless the public key `id` of the server is `key`.
+void public_is_key(Session& s, const std::string& id, EVP_PKEY* key) {
+    EVP_PKEY* found =
+        local_public_key_from_der(s.raw(), local_argument(kit::public_key_info(s, id)));
+    if (found == nullptr) {
+        throw Fail::wrong(
+            std::format("OpenSSL cannot read the public key: {}", local_reason(s.raw())));
+    }
+    same_key(found, key);
+}
+
+/// KMIP says of PKCS#8 that it is an encoded private key: a server that refuses to have a public key
+/// so does nothing wrong. The first time, the standard way, it may be refused for something else.
+template <std::invocable Body>
+void of_private_keys(const Session& s, const Body& body) {
+    try {
+        body();
+    } catch (const Fail& fail) {
+        if (!fail.was_refused() || !s.flexible()) {
+            throw;
+        }
+        throw Fail::not_in_version(
+            std::format("KMIP has PKCS#8 for private keys only ({})", fail.what()));
+    }
+}
+
 /// Registers a local key pair (PKCS#8 and SubjectPublicKeyInfo) and activates both keys.
 kit::Pair register_pair(
     Session& s, EVP_PKEY* key, CryptographicAlgorithm algorithm, std::int32_t bits) {
@@ -281,19 +307,11 @@ void symmetric_register_and_get(Session& s) {
     ensure(kit::same(kit::get_bytes(s, id), material), "Get returned other key material");
 }
 
-/// A Secret Data that is a password in a key block of `format`, with neither algorithm nor length.
-Item password_object(KeyFormatType format, const Bytes& secret) {
-    return Item::structure(
-        Tag::SecretData,
-        {Item::enumeration(Tag::SecretDataType, SecretDataType::Password),
-         kit::key_block(format, secret, {}, 0)});
-}
-
 void secret_register_and_get(Session& s) {
     const auto secret = kit::text_bytes("a secret that is not a key");
     const auto attributes = Attributes{}.usage(CryptographicUsageMask::DeriveKey);
     const std::string id =
-        kit::register_object(s, password_object(KeyFormatType::Raw, secret), attributes);
+        kit::register_object(s, kit::password_object(KeyFormatType::Raw, secret), attributes);
     const Item got = kit::get(s, id);
     expect_object(got, Tag::SecretData);
     const auto type = kit::child_enumeration<SecretDataType>(got, Tag::SecretDataType);
@@ -653,7 +671,7 @@ void additional_data(Session& s) {
         "Encrypt",
         EncryptRequest{
             .unique_identifier = Id::of(id),
-            .cryptographic_parameters = gcm(),
+            .cryptographic_parameters = gcm_random_iv(),
             .data = OperationData::of(plaintext),
             .authenticated_encryption_additional_data = aad});
     ensure(encrypted.data.has_value(), "no Data");
@@ -853,8 +871,8 @@ void base_objects(Session& s) {
 
     s.check(
         AREA, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
-        "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt with "
-        "the same Additional Data, then with other (must fail)",
+        "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; "
+        "Decrypt with the same Additional Data, then with other (must fail)",
         additional_data);
 
     s.check(
@@ -977,7 +995,7 @@ void transparent_rsa_public(Session& s) {
     const std::string id = register_transparent(
         s, Tag::PublicKey, KeyFormatType::TransparentRSAPublicKey, material,
         CryptographicAlgorithm::RSA, 2048, VERIFY);
-    get_is_key(s, id, KeyFormatType::PKCS8, {}, false, local_rsa());
+    public_is_key(s, id, local_rsa());
     get_is_key(
         s, id, KeyFormatType::TransparentRSAPublicKey, KeyFormatType::TransparentRSAPublicKey,
         false, local_rsa());
@@ -1123,7 +1141,7 @@ void transparent_keys(Session& s) {
 
     s.check(
         AREA, "RSA Public Key", "Register in this structure and Get",
-        "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA "
+        "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA "
         "Public Key)",
         transparent_rsa_public);
     s.also(AREA_KEY_FORMAT, "RSA Public Key: Transparent RSA Public Key");
@@ -1223,7 +1241,7 @@ void secret_raw_by_default(Session& s) {
 void secret_opaque(Session& s) {
     const auto secret = kit::bytes(42, 24);
     const std::string id =
-        kit::register_object(s, password_object(KeyFormatType::Opaque, secret), {});
+        kit::register_object(s, kit::password_object(KeyFormatType::Opaque, secret), {});
     const Item got = kit::get(s, id);
     expect_object(got, Tag::SecretData);
     const Item& block = kit::child(got, Tag::KeyBlock);
@@ -1268,6 +1286,9 @@ struct FormatCase {
     bool is_private;
     KeyFormatType format;
 
+    /// Whether it is a public key in PKCS#8, which KMIP does not have.
+    [[nodiscard]] bool misnamed() const { return !is_private && format == KeyFormatType::PKCS8; }
+
     [[nodiscard]] EVP_PKEY* key() const { return ec ? local_ec(CURVE) : local_rsa(); }
 
     /// Registers the key pair of the case and gives the key it is about.
@@ -1299,7 +1320,8 @@ void fetch_in_format(Session& s, const FormatCase& c) {
 /// A function of local.h that encodes a key in DER.
 using Encoder = bool (*)(session*, EVP_PKEY*, kmip_bytes*);
 
-/// Register a key in the format of the case and Get it in the format every key can be returned in.
+/// Register a key in the format of the case and Get it: a private key in PKCS#8, a public one in
+/// X.509.
 void register_in_format(Session& s, const FormatCase& c, Encoder encoder) {
     const auto algorithm = c.ec ? CryptographicAlgorithm::EC : CryptographicAlgorithm::RSA;
     const std::int32_t bits = c.ec ? 256 : 2048;
@@ -1308,11 +1330,11 @@ void register_in_format(Session& s, const FormatCase& c, Encoder encoder) {
         {kit::key_block(c.format, local(s, encoder, c.key()), algorithm, bits)});
     const std::string id = kit::register_object(
         s, object, kit::key_attributes(algorithm, bits, c.is_private ? SIGN : VERIFY));
-    // KMIP defines PKCS#8 as a format of private keys.
-    const bool transparent = !c.is_private && c.ec && c.format != KeyFormatType::PKCS8;
-    const auto returned =
-        transparent ? KeyFormatType::TransparentECPublicKey : KeyFormatType::PKCS8;
-    get_is_key(s, id, returned, returned, c.is_private, c.key());
+    if (c.is_private) {
+        get_is_key(s, id, KeyFormatType::PKCS8, KeyFormatType::PKCS8, true, c.key());
+    } else {
+        public_is_key(s, id, c.key());
+    }
 }
 
 /// Runs the checks "Get and Export asking for the format" of a table: what
@@ -1325,13 +1347,23 @@ void fetch_checks(Session& s, const std::vector<FormatCase>& cases, const std::s
             AREA_KEY_FORMAT, c.row, "Get and Export asking for the format",
             std::format(
                 "Register ({}); Get (Key Format Type {}); Export (the same)", registered, format),
-            [&](Session& x) { fetch_in_format(x, c); });
+            [&](Session& x) {
+                if (c.misnamed()) {
+                    of_private_keys(x, [&] { fetch_in_format(x, c); });
+                } else {
+                    fetch_in_format(x, c);
+                }
+            });
     }
 }
 
 void register_check(Session& s, const FormatCase& c, const std::string& sent, Encoder encoder) {
     s.check(AREA_KEY_FORMAT, c.row, "Register in the format and Get", sent, [&](Session& x) {
-        register_in_format(x, c, encoder);
+        if (c.misnamed()) {
+            of_private_keys(x, [&] { register_in_format(x, c, encoder); });
+        } else {
+            register_in_format(x, c, encoder);
+        }
     });
 }
 
@@ -1376,14 +1408,14 @@ void rsa_formats(Session& s) {
         local_private_key_to_pkcs8);
     register_check(
         s, FormatCase{"RSA Public Key: PKCS#1", false, false, KeyFormatType::PKCS1},
-        "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)", local_public_key_to_pkcs1);
+        "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)", local_public_key_to_pkcs1);
     register_check(
         s, FormatCase{"RSA Public Key: PKCS#8", false, false, KeyFormatType::PKCS8},
-        "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+        "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
         local_public_key_to_der);
     register_check(
         s, FormatCase{"RSA Public Key: X.509", false, false, KeyFormatType::X509},
-        "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)",
+        "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)",
         local_public_key_to_der);
 }
 
@@ -1453,12 +1485,11 @@ void ec_formats(Session& s) {
         local_private_key_to_der);
     register_check(
         s, FormatCase{"EC Public Key: PKCS#8", true, false, KeyFormatType::PKCS8},
-        "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)",
+        "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)",
         local_public_key_to_der);
     register_check(
         s, FormatCase{"EC Public Key: X.509", true, false, KeyFormatType::X509},
-        "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC Public "
-        "Key)",
+        "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)",
         local_public_key_to_der);
 
     s.check(
@@ -1608,15 +1639,11 @@ void other_formats(Session& s) {
         "PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the certificate "
         "it links to, which must be the one of the archive",
         pkcs12_import);
-    // The way Cosmian KMS documents: only against it (--vendor cosmian).
-    if (s.server_is("cosmian")) {
-        s.check(
-            AREA, "Private Key: PKCS#12",
-            "Import with the password in the link, as Cosmian documents",
-            "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "
-            "Object Identifier is the password itself); Get",
-            pkcs12_import_cosmian);
-    }
+    s.check(
+        AREA_VENDOR_COSMIAN, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
+        "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object "
+        "Identifier is the password itself); Get",
+        pkcs12_import_cosmian);
 
     // Verifying with the registered certificate shows the server reads
     // the key inside an X.509 certificate.

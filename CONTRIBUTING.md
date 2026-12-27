@@ -130,7 +130,10 @@ be accepted.
   ([decision 0020](docs/decisions/0020-the-bindings.md)).
 - **Every language has everything.** [What each language
   has](docs/languages.md) is the record. A change that adds something, or
-  closes a gap, changes its row in the same pull request.
+  closes a gap, changes its row in the same pull request. A behaviour that all
+  have to share gets its case in the list of the common tests, and a test of that
+  name in the eight, in the same change
+  ([how](docs/testing.md#the-common-tests)).
 - **What the client decides is a setting.** A timeout, a number of
   attempts, a size: if the value is the program's to choose, it has a
   reasonable default, a method on the builder, a row in
@@ -272,7 +275,8 @@ GitHub release, then publishes to the registries
 
 1. For each package to release, bump its version by SemVer: MAJOR when a
    user must change, MINOR when something is added (an operation, a
-   setting, a KMIP version), PATCH for a fix. The file with the version of each
+   setting, a KMIP version), PATCH for a fix (1.5.0 was the one MINOR that broke:
+   [decision 0084](docs/decisions/0084-one-way-in-the-eight-languages.md)). The file with the version of each
    package is in [this table](docs/releases.md#each-package-has-its-own-version).
    A new version of a package of the core is
    also the one that what depends on it asks for

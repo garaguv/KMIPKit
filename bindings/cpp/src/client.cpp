@@ -30,10 +30,18 @@ extern "C" void transport_exchange_trampoline(
         kmip_reply_set(reply, detail::address(response), response.size());
         secure_erase(response);
     } catch (const std::exception& ex) {
-        kmip_reply_fail(reply, ex.what());
+        if (const char* why = detail::not_sent(ex, "kmip_reply_fail_unsent")) {
+            KMIPKIT_C(kmip_reply_fail_unsent)(reply, why);
+        } else {
+            kmip_reply_fail(reply, ex.what());
+        }
     } catch (...) {
         kmip_reply_fail(reply, "custom transport threw an unknown exception");
     }
+}
+
+extern "C" void transport_tls_trampoline(void* user, kmip_tls_details* details) {
+    detail::say_tls(*static_cast<detail::ClientState*>(user)->transport, details);
 }
 
 extern "C" bool transport_limit_trampoline(void* user, std::int64_t timeout_ms) {
@@ -131,6 +139,7 @@ Client Client::connect(const ClientOptions& options) {
         }
         detail::throw_error(st, err);
     }
+    state->version = kmip_client_version(client);
     state->handle = client;
     return Client(std::move(state));
 }
@@ -148,13 +157,18 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
     c_transport.user = state.get();
     c_transport.exchange = &transport_exchange_trampoline;
     c_transport.close = &transport_close_trampoline;
-    detail::Arena arena;
-    detail::say_carried(c_transport, *state->transport, arena);
+    detail::say_carried(c_transport, *state->transport);
+    c_transport.tls_details = &transport_tls_trampoline;
     c_transport.limit_next_exchange = &transport_limit_trampoline;
     state->responder = state->transport->responder();
     if (state->responder != nullptr) {
         c_transport.receive = &transport_receive_trampoline;
         c_transport.reply = &transport_reply_trampoline;
+        c_transport.max_message_size = state->responder->max_message_size();
+        c_transport.max_depth = state->responder->max_depth();
+        if (c_transport.max_message_size != 0 || c_transport.max_depth != 0) {
+            detail::needs_1_5("ignore the limits of a Responder");
+        }
     }
 
     kmip_client* client = nullptr;
@@ -167,14 +181,16 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
         }
         detail::throw_error(st, err);
     }
+    state->version = kmip_client_version(client);
     state->handle = client;
     return Client(std::move(state));
 }
 
 Version Client::version() const {
-    const detail::Use use(state_);
-    auto* c = use.handle();
-    return static_cast<Version>(kmip_client_version(c));
+    if (!state_) {
+        detail::throw_closed("Client");
+    }
+    return static_cast<Version>(state_->version);
 }
 
 Secret Client::key_bytes(const Item& object) const {
@@ -321,7 +337,7 @@ Batch Client::batch() {
 
 DestroyResponse Client::retire(
     const Id& unique_identifier,
-    std::optional<Item> revocation_reason,
+    const Item& revocation_reason,
     std::optional<spec::State> known_state) {
     const detail::Use use(state_);
     auto* c = use.handle();
@@ -330,13 +346,10 @@ DestroyResponse Client::retire(
     c_res.size = sizeof(c_res);
     detail::ResponseGuard guard(&c_res);
     kmip_error* err = nullptr;
-    Item effective_reason = revocation_reason.has_value()
-        ? std::move(*revocation_reason)
-        : Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
     const kmip_status st = kmip_retire(
         c,
         arena.id_pointer(unique_identifier),
-        arena.item(effective_reason),
+        arena.item(revocation_reason),
         known_state ? spec::to_raw(*known_state) : 0u,
         &c_res,
         &err);

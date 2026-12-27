@@ -78,7 +78,8 @@ func ExampleTelemetry_Record() {
 ```
 
 - `otel.New(meterProvider, tracerProvider)` makes the instruments; `nil`
-  takes the global provider.
+  takes the global provider. The meter and the tracer have the version of the
+  library.
 - `Record` is the trace function: `options.Trace = telemetry.Record`. To
   log the trace as well, call it from your own function.
 - `ObservePool(name, pool)` reports the connections of a `Pool` or an

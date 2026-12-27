@@ -250,11 +250,12 @@ Check what is found before destroying it.
 
 ```go
 func registerAESKey(ctx context.Context, client *kmipkit.Client, material kmipkit.Secret) (kmipkit.ID, error) {
+	bits := int32(8 * len(material))
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    int32(8 * len(material)),
+		CryptographicLength:    &bits,
 	}}.Item()
 	// The Object Type is read from the object: Symmetric Key.
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,
@@ -273,18 +274,18 @@ Material*, the algorithm and the length. `SymmetricKey`, `KeyBlock` and the
 other objects write it as the specification does, the same as the Rust
 API; their `Item` is the `*Item` the request takes, and a field left out
 that the object needs (no format, no material) gives nil, which the
-request then refuses as a required field. A `CryptographicLength` of 0 is
-left out; `CryptographicLengthIsZero` (from 1.5.0 on) sends a 0, and says that
-one that was read was there. The `QLengthIsZero` of
-`CryptographicDomainParameters` does the same. The other objects *Register*
+request then refuses as a required field. The
+`CryptographicLength` is a pointer: nil is left out, and a 0 is sent. So is the
+`QLength` of `CryptographicDomainParameters`. The other objects *Register*
 takes:
 
 ```go
 func otherObjects(privateKeyPKCS8, password []byte, certificateDER []byte) []*kmipkit.Item {
+	bits := int32(2048)
 	return []*kmipkit.Item{
 		kmipkit.PrivateKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypePKCS8, KeyMaterial: privateKeyPKCS8,
-			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: 2048,
+			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmRSA, CryptographicLength: &bits,
 		}}.Item(),
 		kmipkit.PublicKey{KeyBlock: kmipkit.KeyBlock{
 			KeyFormatType: kmipkit.KeyFormatTypeX509, KeyMaterial: certificateDER,

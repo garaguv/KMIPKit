@@ -190,7 +190,9 @@ cost, and how to choose the numbers, is in
 at a time. They read through a function of yours, a `kmip_read_function`,
 and write through another, a `kmip_write_function`. Each is given a context
 pointer of yours. It returns 0, or any other number to fail the call
-(`KMIP_STATUS_CONFIGURATION`).
+(`KMIP_STATUS_CONFIGURATION`). The one that writes takes all the bytes it is
+given or fails: it cannot say that it took a part, so one that writes to a
+socket or a pipe goes round until it has written them all.
 
 ```c
 static int32_t read_file(void *context, uint8_t *buffer, size_t capacity, size_t *read)

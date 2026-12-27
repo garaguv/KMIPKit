@@ -20,7 +20,7 @@ public class SameEverywhereTest
     /// the two keys does not mix them.
     /// </summary>
     [Fact]
-    public void TwoVersionsOfThePoliciesDoNotSignTogether()
+    public void CommonAgilityTwoPoliciesDoNotSignTogether()
     {
         using Connected on = MigrationTest.On();
         on.Make("signing", "csharp-versions-one");
@@ -40,7 +40,7 @@ public class SameEverywhereTest
 
     /// <summary>A server of KMIP 3.0 that names what it finds by reference wants it back so.</summary>
     [Fact]
-    public void AReferenceStaysOne()
+    public void CommonAgilityReferenceStaysOne()
     {
         TestServer server = TestServer.Get();
         using Policy policy = Policy.FromYaml("""
@@ -57,7 +57,7 @@ public class SameEverywhereTest
             """);
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(
-            server.Options(server.Another("references")).WithVersions(KmipVersion.V3_0));
+            server.Options(server.Another("references")).WithVersion(KmipVersion.V3_0));
         Id key = guard.CreateKey(client, "dek", "orders").UniqueIdentifier;
         Assert.Equal(IdKind.Reference, key.Kind);
         client.Activate(key).Send();
@@ -93,7 +93,7 @@ public class SameEverywhereTest
 
     /// <summary>Two recipes whose names C would cut into one.</summary>
     [Fact]
-    public void ANameHasNoZeroCharacter() => Assert.Contains(
+    public void CommonAgilityNameWithAZero() => Assert.Contains(
         "zero character",
         Connected.Fails(AgilityStatus.InvalidPolicy, () => Policy.FromYaml("format: 1\nname: \"a\\0b\"\n")).Message);
 

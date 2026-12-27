@@ -30,10 +30,10 @@ else()
 endif()
 find_package(Threads REQUIRED)
 
-set(EXAMPLES quickstart connect key_lifecycle encrypt sign jwt signing_key byok post_quantum wrap_export certificate pool async_pool
+set(EXAMPLES quickstart connect key_lifecycle encrypt sign jwt signing_key byok config_secret post_quantum wrap_export certificate pool async_pool
     batch reencrypt envelope profiles diagnostics request_hook telemetry listener probe kmipkit_probe transfer)
 foreach(example ${EXAMPLES})
-    add_executable(${example} ${example}.c common.h portable.h)
+    add_executable(${example} ${example}.c common.h portable.h config_secret.h)
     target_include_directories(${example} PRIVATE "${KMIPKIT_INCLUDE_DIR}")
     target_link_libraries(${example} PRIVATE "${KMIPKIT_LIBRARY}" Threads::Threads)
     if(MSVC)

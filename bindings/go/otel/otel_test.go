@@ -46,6 +46,9 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 	}
 	var found []string
 	for _, scope := range data.ScopeMetrics {
+		if scope.Scope.Version != kmipkit.LibraryVersion() {
+			t.Errorf("the version of the meter: %q", scope.Scope.Version)
+		}
 		for _, m := range scope.Metrics {
 			switch d := m.Data.(type) {
 			case metricdata.Histogram[float64]:
@@ -77,6 +80,9 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 
 	var names []string
 	for _, span := range spans.GetSpans() {
+		if span.InstrumentationScope.Version != kmipkit.LibraryVersion() {
+			t.Errorf("the version of the tracer: %q", span.InstrumentationScope.Version)
+		}
 		names = append(names, span.Name+" "+span.Status.Code.String())
 	}
 	sort.Strings(names)

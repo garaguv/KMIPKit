@@ -282,7 +282,16 @@ func TestTwoSignatures(t *testing.T) {
 	if _, err := on.guard.SignDual(on.ctx, on.client, [2]agility.SignWith{keys[0], keys[0]}, text); kindOf(err) != agility.StatusRefused {
 		t.Fatalf("one key twice: %v", err)
 	}
+	if _, err := on.guard.SignDual(on.ctx, on.client, keys, nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatal(err)
+	}
 	signed := must(on.guard.SignDual(on.ctx, on.client, keys, text))
+	_, noData := on.guard.VerifyDual(on.ctx, on.client, nil, signed, nil)
+	_, noSignature := on.guard.VerifyDual(on.ctx, on.client, text, [2]agility.KeySignature{signed[0], {PublicKey: "one"}}, nil)
+	if kindOf(noData) != agility.StatusInvalidArgument || kindOf(noSignature) != agility.StatusInvalidArgument {
+		t.Fatal(noData, noSignature)
+	}
+
 	if signed[0].ID() != on.key("go-one"+agility.PublicSuffix) || signed[0].CryptographicParameters != nil ||
 		!reflect.DeepEqual(signed[1].CryptographicParameters, sha256) {
 		t.Fatalf("signed %+v", signed)
@@ -324,13 +333,13 @@ func TestTwoSignatures(t *testing.T) {
 	accepted(signed, &agility.VerifyOptions{AcceptDenied: true}, valid, valid)
 	on.now()
 
-	// More than a TTLV message has by default, and nothing: nil is empty.
-	for _, data := range [][]byte{make([]byte, 16<<20+1), nil} {
+	// More than a TTLV message has by default, and nothing.
+	for _, data := range [][]byte{make([]byte, 16<<20+1), {}} {
 		pair := must(on.guard.SignDual(on.ctx, on.client, keys, data))
 		must(on.guard.VerifyDual(on.ctx, on.client, append([]byte{}, data...), pair, nil))
 	}
 	unsigned := signed
-	unsigned[1].Signature = nil
+	unsigned[1].Signature = []byte{}
 	if checks := refused(unsigned, nil); checks[1].State != invalid {
 		t.Fatalf("not signed: %v", checks)
 	}

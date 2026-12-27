@@ -11,16 +11,26 @@
 //! prints with `--verbose`, one line for each check, is compared with the
 //! first: two libraries that say different things of one server are a defect
 //! of one of them ([decision 0020](../../../docs/decisions/0020-the-bindings.md)).
+//!
+//! What is tried is what `--suite` says, and `kmip` without it. A program that
+//! does not have the suites yet is said and left out: it is no failure of its
+//! language ([decision 0082](../../../docs/decisions/0082-the-verification-in-suites.md)).
+//!
+//! With `--published` the programs are built on what the registries serve, out of
+//! the repository (`published.rs`). Each report says which way it was.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use std::{env, fs};
 
+use crate::{published, release};
+
 const USAGE: &str = "\
-usage: cargo xtask verify [--languages LIST] [--build-only] [--output DIR] OPTIONS...
+usage: cargo xtask verify [--languages LIST] [--build-only] [--output DIR]
+                          [--published [VERSION] [--wait MINUTES]] OPTIONS...
 
 Builds the verification programs, runs them one after another against a KMIP
 server, and compares what they say.
@@ -29,15 +39,23 @@ server, and compares what they say.
   --build-only      build them, and run nothing
   --output DIR      where the reports go, each in a directory with the name of its
                     language, next to comparison.md. Default: target/verify
+  --published [VERSION]  with the packages of the registries (crates.io, Maven Central,
+                    NuGet, PyPI, npm, the Go proxy, the releases of GitHub) and not with
+                    the sources: the program of each language is that of the tag of its
+                    package, the newest or the newest up to VERSION, and is built in
+                    ~/.cache/kmipkit-verify
+  --wait MINUTES    how long to wait for a registry that does not have the version yet.
+                    Default: 0
   OPTIONS           those of the programs, the same for all: --host, --ca, --cert,
-                    --key, --transports... (verifications/README.md)
+                    --key, --suite, --transports... (verifications/README.md). With
+                    more than one language, --suite all is the suites the eight have
 
 The tools of each language are taken from PATH; GO, MVN and JAVA_HOME say others.
 It ends with an error if a program cannot be built or ends with one, or if two
 of them do not say the same of a check.";
 
 /// The outcomes a check may have, as the programs print them.
-const OUTCOMES: [&str; 7] = [
+const OUTCOMES: [&str; 8] = [
     "pass only the flexible way",
     "pass",
     "server refuses",
@@ -45,10 +63,19 @@ const OUTCOMES: [&str; 7] = [
     "wrong result",
     "not in this version",
     "transport error",
+    "not run",
 ];
 
+/// The suites the eight programs have: what `--suite all` is when more than one
+/// runs, so that they try the same.
+const SHARED_SUITES: &str = "kmip,post-quantum,agility,data,signing,transfer,client";
+
+/// How a program says that what a row tries does not exist in its language:
+/// a note of docs/languages.md, and nothing to compare.
+const NOT_IN_LANGUAGE: &str = "has no such thing";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Language {
+pub(crate) enum Language {
     Rust,
     C,
     Java,
@@ -60,7 +87,7 @@ enum Language {
 }
 
 impl Language {
-    const ALL: [Language; 8] = [
+    pub(crate) const ALL: [Language; 8] = [
         Language::Rust,
         Language::C,
         Language::Java,
@@ -71,7 +98,7 @@ impl Language {
         Language::Node,
     ];
 
-    fn key(self) -> &'static str {
+    pub(crate) fn key(self) -> &'static str {
         match self {
             Language::Rust => "rust",
             Language::C => "c",
@@ -85,10 +112,20 @@ impl Language {
     }
 }
 
+/// The library a program was built with, as its report says it.
+pub(crate) struct Library {
+    pub(crate) with: String,
+    /// The version the program must say, when it is known.
+    pub(crate) version: Option<String>,
+}
+
 #[derive(Debug, PartialEq)]
 struct Asked {
     languages: Vec<Language>,
     build_only: bool,
+    /// With the published packages, and up to which version.
+    published: Option<Option<String>>,
+    wait: Duration,
     output: Option<PathBuf>,
     /// What is given to every program as it came.
     options: Vec<String>,
@@ -114,35 +151,66 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
         || root.join("target"),
         |directory| root.join(PathBuf::from(directory)),
     );
-    let tools = Tools {
-        root,
-        target: &target,
-    };
 
-    let mut programs = Vec::new();
-    if asked.languages.iter().any(|l| *l != Language::Rust) {
-        println!("building the libraries");
-        tools.libraries()?;
-    }
-    for language in &asked.languages {
-        println!("building the program in {}", language.key());
-        programs.push((*language, tools.build(*language)?));
+    let (programs, missing) = match &asked.published {
+        Some(version) => {
+            published::programs(root, &asked.languages, version.as_deref(), asked.wait)?
+        }
+        None => (from_sources(root, &target, &asked.languages)?, Vec::new()),
+    };
+    // One left from before the suites would try other rows.
+    let (mut programs, waiting): (Vec<_>, Vec<_>) = programs
+        .into_iter()
+        .partition(|(_, program, _)| has_suites(program));
+    let names: Vec<&str> = waiting.iter().map(|(l, _, _)| l.key()).collect();
+    if !names.is_empty() && asked.published.is_some() {
+        println!(
+            "of before the suites: {}. They leave the server without Constraints and Defaults, \
+             also if it had its own (verifications/README.md)",
+            names.join(", ")
+        );
+        programs.extend(waiting);
+        programs.sort_by_key(|(language, _, _)| Language::ALL.iter().position(|l| l == language));
+    } else if !names.is_empty() {
+        println!("without the suites yet, and left out: {}", names.join(", "));
     }
     if asked.build_only {
-        return Ok(());
+        return if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(missing.join("\n"))
+        };
     }
 
     let output = asked.output.unwrap_or_else(|| target.join("verify"));
     let output = std::path::absolute(&output).map_err(|e| format!("{}: {e}", output.display()))?;
+    let options = if programs.len() > 1 {
+        shared_suites(asked.options)
+    } else {
+        asked.options
+    };
     let mut runs = Vec::new();
     let mut failed = Vec::new();
-    for (language, program) in programs {
+    for (language, program, library) in programs {
         println!("\n=== {} ===", language.key());
         let directory = output.join(language.key());
-        let (said, ended_well) = execute(program, &asked.options, &directory)?;
+        let (mut said, ended_well) = execute(program, &options, &directory)?;
         if !ended_well {
             failed.push(language.key());
         }
+        if let Some(report) = &said.report {
+            let version = say_the_library(report, &library.with)?;
+            if library.version.is_some() && version != library.version {
+                return Err(format!(
+                    "{} runs KMIPKit {}, and its package has {}: another library of this machine \
+                     was loaded",
+                    language.key(),
+                    version.as_deref().unwrap_or("of a version it does not say"),
+                    library.version.unwrap_or_default()
+                ));
+            }
+        }
+        said.with = library.with;
         runs.push((language.key(), said));
     }
 
@@ -157,6 +225,9 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
         output.display()
     );
 
+    if !missing.is_empty() {
+        return Err(missing.join("\n"));
+    }
     let idle = idle(&runs);
     if !idle.is_empty() {
         return Err(format!(
@@ -180,19 +251,115 @@ pub fn run(root: &Path, arguments: &[String]) -> Result<(), String> {
     }
 }
 
+/// The programs of the languages, built with the sources of the repository.
+fn from_sources(
+    root: &Path,
+    target: &Path,
+    languages: &[Language],
+) -> Result<Vec<(Language, Command, Library)>, String> {
+    let tools = Tools { root, target };
+    if languages.iter().any(|l| *l != Language::Rust) {
+        println!("building the libraries");
+        tools.libraries()?;
+    }
+    let with = published::git(root, &["describe", "--always", "--dirty", "--exclude=*"])?;
+    let with = format!("the sources of the repository, at `{}`", with.trim());
+    let mut programs = Vec::new();
+    for language in languages {
+        println!("building the program in {}", language.key());
+        let library = Library {
+            with: with.clone(),
+            version: None,
+        };
+        programs.push((*language, tools.build(*language)?, library));
+    }
+    Ok(programs)
+}
+
+/// Writes in a report which library the program had, after its first lines,
+/// and gives the version that the program read from it.
+fn say_the_library(report: &Path, with: &str) -> Result<Option<String>, String> {
+    let failed = |e: std::io::Error| format!("{}: {e}", report.display());
+    let text = fs::read_to_string(report).map_err(failed)?;
+    let Some((before, after)) = text.split_once("run the verification again.\n") else {
+        return Err(format!(
+            "{}: not the first lines of a report",
+            report.display()
+        ));
+    };
+    let version = before.rsplit_once("with KMIPKit ").map(|(_, rest)| {
+        let end = rest.find(|c: char| !c.is_ascii_digit() && c != '.');
+        rest[..end.unwrap_or(rest.len())].to_string()
+    });
+    let said =
+        format!("{before}run the verification again.\n>\n> **The library:** {with}.\n{after}");
+    fs::write(report, said).map_err(failed)?;
+    Ok(version.filter(|version| release::is_version(version)))
+}
+
+/// Whether a program has the suites: `--list-suites` prints them.
+fn has_suites(program: &Command) -> bool {
+    let mut again = Command::new(program.get_program());
+    again.args(program.get_args()).arg("--list-suites");
+    for (name, value) in program.get_envs() {
+        if let Some(value) = value {
+            again.env(name, value);
+        }
+    }
+    let output = again.stderr(Stdio::null()).output();
+    output.is_ok_and(|output| output.status.success())
+}
+
+/// The options with `all` of `--suite` written as the suites every program has.
+fn shared_suites(options: Vec<String>) -> Vec<String> {
+    let mut value = false;
+    let shared = |list: &str| {
+        let suites = list.split(',').map(|suite| match suite.trim() {
+            "all" => SHARED_SUITES,
+            other => other,
+        });
+        suites.collect::<Vec<_>>().join(",")
+    };
+    options
+        .into_iter()
+        .map(|option| {
+            let is_value = std::mem::replace(&mut value, option == "--suite");
+            match option.strip_prefix("--suite=") {
+                _ if is_value => shared(&option),
+                Some(list) => format!("--suite={}", shared(list)),
+                None => option,
+            }
+        })
+        .collect()
+}
+
 fn asked(arguments: &[String]) -> Result<Asked, String> {
     let mut asked = Asked {
         languages: Language::ALL.to_vec(),
         build_only: false,
+        published: None,
+        wait: Duration::ZERO,
         output: None,
         options: Vec::new(),
     };
-    let mut rest = arguments.iter();
+    let mut rest = arguments.iter().peekable();
     while let Some(argument) = rest.next() {
         let (name, joined) = match argument.split_once('=') {
             Some((name, value)) => (name, Some(value.to_string())),
             None => (argument.as_str(), None),
         };
+        // Its version may not be there: what follows is then another option.
+        if name == "--published" {
+            let next = rest.next_if(|next| joined.is_none() && !next.starts_with('-'));
+            let version = joined.or_else(|| next.cloned());
+            if let Some(version) = version.as_deref()
+                && !release::is_version(version)
+            {
+                return Err(format!("--published {version}: a version is X.Y.Z"));
+            }
+            asked.published = Some(version);
+            continue;
+        }
         let mut value = || {
             joined
                 .clone()
@@ -218,6 +385,13 @@ fn asked(arguments: &[String]) -> Result<Asked, String> {
             }
             "--output" => asked.output = Some(value()?.into()),
             "--build-only" => asked.build_only = true,
+            "--wait" => {
+                let minutes = value()?;
+                let minutes: u64 = minutes
+                    .parse()
+                    .map_err(|_| format!("--wait {minutes}: it is a number of minutes"))?;
+                asked.wait = Duration::from_secs(60 * minutes);
+            }
             // Given to every program anyway, to compare what they print.
             "--verbose" | "--" => {}
             _ => asked.options.push(argument.clone()),
@@ -479,12 +653,12 @@ impl Tools<'_> {
 }
 
 /// The tool the variable `name` says, or the one in PATH.
-fn tool(name: &str, default: &str) -> PathBuf {
+pub(crate) fn tool(name: &str, default: &str) -> PathBuf {
     env::var_os(name).map_or_else(|| default.into(), PathBuf::from)
 }
 
 /// Runs a step of a build. What it prints is shown if it fails.
-fn build(command: &mut Command) -> Result<(), String> {
+pub(crate) fn build(command: &mut Command) -> Result<(), String> {
     let program = command.get_program().to_string_lossy().into_owned();
     let output = command
         .output()
@@ -509,6 +683,10 @@ fn build(command: &mut Command) -> Result<(), String> {
 struct Said {
     checks: Vec<(String, String)>,
     counts: Vec<String>,
+    /// The file of the report, if one was written.
+    report: Option<PathBuf>,
+    /// The library it had.
+    with: String,
 }
 
 impl Said {
@@ -517,6 +695,8 @@ impl Said {
             self.checks.push(check);
         } else if line.contains(" checks pass, ") {
             self.counts.push(line.to_string());
+        } else if let Some(report) = line.strip_prefix("report written to ") {
+            self.report = Some(report.into());
         }
     }
 }
@@ -566,6 +746,10 @@ fn check(line: &str) -> Option<(String, String)> {
         // The first in the line, and of those the longest.
         .min_by_key(|(at, outcome)| (*at, std::cmp::Reverse(outcome.len())))?;
     let name = line[..at].to_string();
+    // Why, too: that two say another reason is a difference.
+    if *outcome == "not run" {
+        return Some((name, line[at + 2..].to_string()));
+    }
     if *outcome != "server refuses" {
         return Some((name, (*outcome).to_string()));
     }
@@ -612,7 +796,12 @@ fn compare(runs: &[(&str, Said)]) -> Vec<Difference> {
                 .iter()
                 .map(|run| run.get(name).map(|outcome| (*outcome).clone()))
                 .collect();
-            (!outcomes.windows(2).all(|pair| pair[0] == pair[1]))
+            let there = |outcome: &&Option<String>| {
+                let lacks = |text: &String| text.ends_with(NOT_IN_LANGUAGE);
+                !outcome.as_ref().is_some_and(lacks)
+            };
+            let compared: Vec<_> = outcomes.iter().filter(there).collect();
+            (!compared.windows(2).all(|pair| pair[0] == pair[1]))
                 .then(|| (name.0.clone(), outcomes))
         })
         .collect()
@@ -621,7 +810,11 @@ fn compare(runs: &[(&str, Said)]) -> Vec<Difference> {
 fn document(runs: &[(&str, Said)], differences: &[Difference]) -> String {
     let mut text = String::from("# The same verification in each language\n\n");
     for (language, said) in runs {
-        text += &format!("- **{language}**, {} checks compared:\n", said.checks.len());
+        text += &format!(
+            "- **{language}**, {} checks compared, with {}:\n",
+            said.checks.len(),
+            said.with
+        );
         for count in &said.counts {
             text += &format!("  - {count}\n");
         }
@@ -720,6 +913,27 @@ mod tests {
     }
 
     #[test]
+    fn what_was_not_run_says_why_and_a_language_may_lack_it() {
+        let needs = "[2.1 T] Transfer: x / a: not run: needs --to-host";
+        assert_eq!(check(needs).unwrap().1, "not run: needs --to-host");
+        let query = "[2.1 T] Transfer: x / a: not run: the server has no Get, as Query says";
+        let runs = [("rust", said(&[needs])), ("c", said(&[query]))];
+        assert_eq!(compare(&runs).len(), 1);
+        let lacks = "[2.1 T] Transfer: x / a: not run: C has no such thing";
+        let runs = [("rust", said(&[needs])), ("c", said(&[lacks]))];
+        assert!(compare(&runs).is_empty());
+    }
+
+    #[test]
+    fn all_is_what_the_eight_have() {
+        let words = |text: &str| text.split(' ').map(String::from).collect::<Vec<_>>();
+        let all = format!("--suite {SHARED_SUITES} --only all");
+        assert_eq!(shared_suites(words("--suite all --only all")), words(&all));
+        let joined = format!("--suite=load,{SHARED_SUITES}");
+        assert_eq!(shared_suites(words("--suite=load,all")), [joined]);
+    }
+
+    #[test]
     fn a_run_without_checks_is_no_proof() {
         let ran = said(&["[2.0 T] A / a: pass"]);
         let runs = [
@@ -737,6 +951,21 @@ mod tests {
     }
 
     #[test]
+    fn a_report_says_the_library_it_had() {
+        let file = env::temp_dir().join(format!("kmipkit-report-{}", std::process::id()));
+        let head = "# A\n\n> Written by `x`, with KMIPKit 1.3.0, on a day. Do not edit it: ";
+        fs::write(
+            &file,
+            format!("{head}run the verification again.\n\nThe rest\n"),
+        )
+        .unwrap();
+        assert_eq!(say_the_library(&file, "it").unwrap().unwrap(), "1.3.0");
+        let text = fs::read_to_string(&file).unwrap();
+        fs::remove_file(&file).unwrap();
+        assert!(text.ends_with("again.\n>\n> **The library:** it.\n\nThe rest\n"));
+    }
+
+    #[test]
     fn its_own_options_are_not_given_to_the_programs() {
         let words = |text: &str| text.split(' ').map(String::from).collect::<Vec<_>>();
         let found = asked(&words(
@@ -746,6 +975,14 @@ mod tests {
         assert_eq!(found.languages, [Language::Go, Language::Rust]);
         assert_eq!(found.output, Some("out".into()));
         assert_eq!(found.options, words("--host kms --transports ttlv-tls"));
+        assert_eq!(found.published, None);
+        let found = asked(&words("--published --host kms")).unwrap();
+        assert_eq!(found.published, Some(None));
+        assert_eq!(found.options, words("--host kms"));
+        let found = asked(&words("--published 1.3.0 --wait 5 --host kms")).unwrap();
+        assert_eq!(found.published, Some(Some("1.3.0".into())));
+        assert_eq!(found.wait, Duration::from_secs(300));
+        assert!(asked(&words("--published kms")).is_err());
         assert!(asked(&words("--languages perl")).is_err());
         assert!(asked(&words("--languages")).is_err());
     }

@@ -273,7 +273,7 @@ const PARTS: Record<string, () => Promise<void> | void> = {
       {
         port: ports.unreadable,
         encoding: Encoding.JSON,
-        versions: [Version.V2_1],
+        version: Version.V2_1,
       },
     ),
 

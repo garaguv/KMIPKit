@@ -106,6 +106,5 @@ client.retire(
 ```
 
 `retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which
-may be a *Reference* of KMIP 3.0. If `reason` is omitted (`std::nullopt`), `retire` defaults to
-`RevocationReasonCode::CessationOfOperation`: a key that was exposed needs its own
+may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason
 (`KeyCompromise`), or nobody will know.

@@ -33,15 +33,15 @@ struct CryptographicParameters {
     std::optional<std::int32_t> salt_length{};
     std::optional<spec::MaskGenerator> mask_generator{};
     std::optional<spec::HashingAlgorithm> mask_generator_hashing_algorithm{};
-    std::vector<std::uint8_t> p_source{};
+    std::optional<std::vector<std::uint8_t>> p_source{};
     std::optional<std::int32_t> trailer_field{};
     std::optional<spec::KEMAlgorithm> kem_algorithm{};
     std::optional<bool> deterministic{};
-    std::vector<std::uint8_t> context_string{};
-    Secret input_key_material{};
+    std::optional<std::vector<std::uint8_t>> context_string{};
+    std::optional<Secret> input_key_material{};
     std::optional<bool> internal{};
     std::optional<bool> external_mu{};
-    Secret random{};
+    std::optional<Secret> random{};
 
     [[nodiscard]] Item to_item() const;
     /// What an item says: a field of a response, an attribute. Throws `InvalidArgumentError` if it
@@ -56,6 +56,7 @@ namespace Structures {
 
 [[nodiscard]] Item cryptographic_parameters(const CryptographicParameters& params);
 
+/// A `q_length` of 0 is none: one that is really 0 is made with `types::CryptographicDomainParameters`.
 [[nodiscard]] Item cryptographic_domain_parameters(
     spec::RecommendedCurve curve, std::int32_t q_length = 0);
 

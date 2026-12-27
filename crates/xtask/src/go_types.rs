@@ -24,11 +24,7 @@ const BY_HAND: [&str; 9] = [
 ];
 
 /// Fields of those that are a value and not a pointer, absent if zero.
-const ZERO_IS_ABSENT: [(&str, &str); 3] = [
-    ("CryptographicDomainParameters", "qlength"),
-    ("KeyBlock", "cryptographic_length"),
-    ("RevocationReason", "message"),
-];
+const ZERO_IS_ABSENT: [(&str, &str); 1] = [("RevocationReason", "message")];
 
 /// Words Go writes in capitals, in the names no tag has.
 const INITIALS: [&str; 4] = ["Dh", "Dsa", "Ec", "Rsa"];
@@ -66,10 +62,6 @@ fn fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<GoField<'a>>, String>
         let of = type_name(ffi::element(&field.rust_type), names);
         let zero = ZERO_IS_ABSENT.contains(&(owner, field.name.as_str()));
         let crossing = match field.kind()? {
-            // `{v}IsZero` tells a 0 that is there.
-            Kind::OptionalInt if zero => {
-                plain("int32", "a.int32OrNil({v}, {v}IsZero)", "int32OrZero({c})")
-            }
             Kind::Text if zero => plain("string", "a.cTextOrNil({v})", "getText({c})"),
             Kind::Nested if optional => Crossing {
                 wipe: Some("wipe"),
@@ -226,12 +218,7 @@ fn crossings(out: &mut String, each: &Type, name: &str, fields: &[GoField<'_>]) 
             .get
             .replace("{c}", &format!("c.{}", field.c_name));
         let name = &field.go_name;
-        let is_zero = if get.starts_with("int32OrZero") {
-            format!(", r.{name}IsZero")
-        } else {
-            String::new()
-        };
-        let _ = writeln!(out, "\tr.{name}{is_zero} = {get}");
+        let _ = writeln!(out, "\tr.{name} = {get}");
     }
     let _ = writeln!(
         out,

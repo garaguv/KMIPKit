@@ -21,6 +21,9 @@ public sealed class Fail : Exception
     /// <summary>Everything was exchanged, and the result is not what it must be.</summary>
     public static Fail Wrong(string what) => new(Outcome.Wrong(what));
 
+    /// <summary>The check is not run, for something it needs that only shows while it runs.</summary>
+    public static Fail NotRun(string why) => new(Outcome.NotRun(why));
+
     /// <summary>
     /// The server refused <paramref name="step"/> with this Result Reason (0: none) and
     /// Result Message (may be null), for the checks that read the response

@@ -40,7 +40,7 @@ from .test_migration import policy
 from .test_rotation import connected, make
 
 
-def test_two_versions_of_the_policies_do_not_sign_together(server: Server) -> None:
+def test_common_agility_two_policies_do_not_sign_together(server: Server) -> None:
     """Each version of the policies has one of the two recipes, and none of
     them says to sign with both: a change between the two keys does not mix
     them."""
@@ -78,7 +78,7 @@ def test_two_versions_of_the_policies_do_not_sign_together(server: Server) -> No
         assert sent and Operation.SIGN not in sent
 
 
-def test_a_reference_stays_one(server: Server) -> None:
+def test_common_agility_reference_stays_one(server: Server) -> None:
     """A server of KMIP 3.0 that names what it finds by reference wants it back so."""
     text = (
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
@@ -86,7 +86,7 @@ def test_a_reference_stays_one(server: Server) -> None:
         "  signing:\n    object_type: Key Pair\n"
         "    attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}\n"
     )
-    references = options(server, port=server.another("references"), versions=(Version.V3_0,))
+    references = options(server, port=server.another("references"), version=Version.V3_0)
     with (
         Policy.from_yaml(text) as one,
         Guard(one, Mode.ENFORCE) as guard,
@@ -149,7 +149,7 @@ def test_what_a_step_gives_says_if_its_key_is_a_reference(reference: bool) -> No
         assert encrypted_of(encrypted_to_c(encrypted, keep)) == encrypted
 
 
-def test_a_name_has_no_zero_character() -> None:
+def test_common_agility_name_with_a_zero() -> None:
     """Two recipes whose names C would cut into one."""
     with pytest.raises(AgilityError, match="zero character") as refused:
         Policy.from_yaml('format: 1\nname: "a\\0b"\n')

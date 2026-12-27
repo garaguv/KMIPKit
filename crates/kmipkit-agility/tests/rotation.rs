@@ -924,3 +924,20 @@ recipes:
     assert!(why.contains("public key"), "{why}");
     assert!(!sent(&shared).contains(&Operation::ReKeyKeyPair));
 }
+
+/// The panic would lose the new key: it refuses the request, as any refusal of
+/// a hook, and the rotation says what it did not do.
+#[test]
+fn a_hook_that_panics_after_the_re_key_does_not_lose_the_new_key() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    let old = active(&mut client, &shared, &guard, "dek", "orders");
+    let hook = guard.hook();
+    client.set_request_hook(move |message| {
+        assert!(!sent(&shared).contains(&Operation::ReKey), "of the hook");
+        hook(message)
+    });
+    let options = RotateOptions::default();
+    let rotated = guard.rotate(&mut client, "dek", "orders", options).unwrap();
+    assert_ne!(rotated.created.unique_identifier, old.unique_identifier);
+    assert!(!rotated.problems.is_empty());
+}

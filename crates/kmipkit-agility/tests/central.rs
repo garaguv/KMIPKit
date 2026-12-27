@@ -439,14 +439,15 @@ fn a_server_without_valid_assignments_does_not_start() {
     everyone(&folder, &["payments"]);
     let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = taken.local_addr().unwrap().to_string();
-    let start = || builder(&certificates, &folder).address(&address).start();
-    start().unwrap_err();
+    builder(&certificates, &folder)
+        .address(&address)
+        .start()
+        .unwrap_err();
     let state = folder.join(".state");
     assert!(!state.join("history").join("payments").exists());
     let journal = std::fs::read_to_string(state.join("journal.jsonl")).unwrap_or_default();
     assert_eq!(journal, "");
-    drop(taken);
-    start().unwrap();
+    builder(&certificates, &folder).start().unwrap();
 }
 
 #[test]

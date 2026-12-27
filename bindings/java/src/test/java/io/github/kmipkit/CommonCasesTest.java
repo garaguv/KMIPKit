@@ -1,0 +1,361 @@
+package io.github.kmipkit;
+
+import static io.github.kmipkit.Cases.rows;
+import static io.github.kmipkit.Cases.unhex;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.kmipkit.spec.KeyFormatType;
+import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.Operation;
+import io.github.kmipkit.spec.QueryFunction;
+import io.github.kmipkit.spec.SecretDataType;
+import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.CredentialUsernameAndPassword;
+import io.github.kmipkit.types.Name;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The common tests: one for each case of {@code tests/common/cases.txt}, under
+ * the same name in every language (docs/testing.md#the-common-tests). Those that
+ * were here before are in the other files.
+ */
+class CommonCasesTest {
+    /** A client over a transport of the program, which keeps the messages it is given. */
+    private static final class InMemory implements AutoCloseable {
+        final List<Item> sent = new ArrayList<>();
+        final Client client = Client.over(this::exchange, KmipVersion.V2_1);
+
+        private byte[] exchange(byte[] request) {
+            sent.add(Item.decode(Encoding.TTLV, request));
+            return Kmip.respond(new Handler(), request).reply();
+        }
+
+        /** The Unique Identifier of each request of the message sent; null if it has none. */
+        List<String> identifiers() {
+            return sent.get(0).childrenWith(Tag.BATCH_ITEM).stream()
+                .map(each -> each.child(Tag.REQUEST_PAYLOAD).child(Tag.UNIQUE_IDENTIFIER))
+                .map(identifier -> identifier == null ? null : identifier.textValue()).toList();
+        }
+
+        @Override
+        public void close() {
+            client.close();
+        }
+    }
+
+    private static KmipException fails(ErrorKind kind, org.junit.jupiter.api.function.Executable task) {
+        KmipException failed = assertThrows(KmipException.class, task);
+        assertEquals(kind, failed.kind(), failed.toString());
+        return failed;
+    }
+
+    private static String utf8(String digits) {
+        return new String(unhex(digits), StandardCharsets.UTF_8);
+    }
+
+    // Items, structures and requests.
+
+    private static Item item(String type, String value) {
+        int tag = Tag.COMMENT;
+        return switch (type) {
+            case "integer" -> Item.integer(tag, Integer.parseInt(value));
+            case "long" -> Item.longInteger(tag, Long.parseLong(value));
+            case "big" -> Item.bigInteger(tag, unhex(value));
+            case "enumeration" -> Item.enumeration(tag, Integer.parseUnsignedInt(value));
+            case "boolean" -> Item.bool(tag, Boolean.parseBoolean(value));
+            case "text" -> Item.text(tag, utf8(value));
+            case "bytes" -> Item.bytes(tag, unhex(value));
+            case "date" -> Item.dateTime(tag, Long.parseLong(value));
+            case "interval" -> Item.interval(tag, Integer.parseUnsignedInt(value));
+            case "date-micros" -> Item.dateTimeExtended(tag, Long.parseLong(value));
+            case "identifier" -> Item.identifier(tag, utf8(value));
+            case "reference" -> Item.reference(tag, utf8(value));
+            case "name-reference" -> Item.nameReference(tag, utf8(value));
+            default -> throw new IllegalArgumentException(type);
+        };
+    }
+
+    private static String value(String type, Item item) {
+        return switch (type) {
+            case "integer" -> item.integerValue().toString();
+            case "long" -> item.longValue().toString();
+            case "enumeration" -> Integer.toUnsignedString(item.enumerationValue());
+            case "boolean" -> item.booleanValue().toString();
+            case "date", "date-micros" -> item.dateTimeValue().toString();
+            case "interval" -> Integer.toUnsignedString(item.intervalValue());
+            default -> {
+                byte[] bytes = type.equals("big") || type.equals("bytes") ? item.bytesValue()
+                    : item.textValue().getBytes(StandardCharsets.UTF_8);
+                yield bytes.length == 0 ? "-" : HexFormat.of().formatHex(bytes);
+            }
+        };
+    }
+
+    @Test
+    void commonItemWrittenAndRead() {
+        for (String[] row : rows("item_written_and_read")) {
+            byte[] written = unhex(row[2]);
+            assertArrayEquals(written, item(row[0], row[1]).encode(Encoding.TTLV), row[2]);
+            Item read = Item.decode(Encoding.TTLV, written);
+            assertEquals(row[1], value(row[0], read), row[2]);
+            assertArrayEquals(written, read.encode(Encoding.TTLV), row[2]);
+        }
+    }
+
+    @Test
+    void commonItemReadWithinLimits() {
+        for (String[] row : rows("item_read_within_limits")) {
+            org.junit.jupiter.api.function.Executable read = () -> Item.decode(Encoding.TTLV, unhex(row[0]),
+                new Naming(), Long.parseLong(row[1]), Long.parseLong(row[2]));
+            if (row[3].equals("read")) {
+                org.junit.jupiter.api.Assertions.assertDoesNotThrow(read);
+            } else {
+                String said = assertThrows(KmipException.class, read).getMessage();
+                assertTrue(said.contains(row[3].replace('_', ' ')), said);
+            }
+        }
+    }
+
+    @Test
+    void commonItemTextThatIsNoText() {
+        String half = "a" + Character.MIN_SURROGATE;
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Item.text(Tag.COMMENT, half).encode(Encoding.TTLV));
+        try (InMemory on = new InMemory()) {
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy(half).send());
+            assertEquals(List.of(), on.sent);
+        }
+    }
+
+    @Test
+    void commonStructureMissingOrUnexpected() {
+        for (String[] row : rows("structure_missing_or_unexpected")) {
+            Item item = Item.decode(Encoding.TTLV, unhex(row[0]));
+            ErrorValues values = assertThrows(KmipException.class, () -> Name.of(item)).values().orElseThrow();
+            assertEquals(Integer.parseInt(row[1], 16), values.tag());
+            assertEquals(row[2].equals("missing"), values.missing(), row[0]);
+            assertEquals(row[2].equals("unexpected"), values.unexpected(), row[0]);
+        }
+    }
+
+    @Test
+    void commonRequestWithAnEmptyIdentifier() {
+        try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
+            batch.add(new DestroyRequest().uniqueIdentifier(""));
+            batch.add(new DestroyRequest());
+            batch.send();
+            assertEquals(Arrays.asList("", null), on.identifiers());
+        }
+    }
+
+    @Test
+    void commonRequestWithAZeroInAText() {
+        try (InMemory on = new InMemory()) {
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy("a\0b").send());
+            assertEquals(List.of(), on.sent);
+        }
+    }
+
+    @Test
+    void commonSecretsAreNotShown() {
+        byte[] secret = "hunter2".getBytes(StandardCharsets.UTF_8);
+        CredentialUsernameAndPassword password =
+            new CredentialUsernameAndPassword().username("ana").password("hunter2");
+        Item object = Structures.secretData(SecretDataType.PASSWORD,
+            Structures.keyBlock(KeyFormatType.OPAQUE, secret));
+        RegisterRequest request = new RegisterRequest().objectType(ObjectType.SECRET_DATA).object(object);
+        ClientOptions options = new ClientOptions().host("localhost").port(1).credential(password.item());
+        try (InMemory on = new InMemory()) {
+            on.client.addCredential(password.item());
+            for (Object each : List.of(on.client.previewRequest(request), password, password.item(), object,
+                    request, options, on.client)) {
+                String text = each.toString().toLowerCase(Locale.ROOT);
+                for (String shown : List.of("hunter2", HexFormat.of().formatHex(secret),
+                        Base64.getEncoder().withoutPadding().encodeToString(secret), Arrays.toString(secret))) {
+                    assertFalse(text.contains(shown.toLowerCase(Locale.ROOT)), text);
+                }
+            }
+        }
+    }
+
+    // Functions of the program.
+
+    @Test
+    void commonHookThatThrows() {
+        try (InMemory on = new InMemory()) {
+            on.client.setRequestHook(message -> {
+                throw new IllegalStateException("the hook fails");
+            });
+            fails(ErrorKind.REFUSED, () -> on.client.destroy("a-key").send());
+            assertEquals(List.of(), on.sent);
+        }
+    }
+
+    @Test
+    void commonTraceThatThrows() {
+        try (InMemory on = new InMemory()) {
+            on.client.setTrace(event -> {
+                throw new IllegalStateException("the trace fails");
+            });
+            on.client.discoverVersions(new DiscoverVersionsRequest());
+            assertEquals(1, on.sent.size());
+        }
+    }
+
+    @Test
+    void commonTransportThatThrows() {
+        try (Client client = Client.over(request -> {
+            throw new IllegalStateException("the tunnel is gone");
+        }, KmipVersion.V2_1)) {
+            KmipException failed =
+                fails(ErrorKind.CONNECTION, () -> client.discoverVersions(new DiscoverVersionsRequest()));
+            StringWriter all = new StringWriter();
+            failed.printStackTrace(new PrintWriter(all));
+            assertTrue(all.toString().contains("the tunnel is gone"), all.toString());
+        }
+    }
+
+    @Test
+    void commonNobodyListens() {
+        assertTrue(fails(ErrorKind.CONNECTION,
+            () -> Client.connect(new ClientOptions().host("127.0.0.1").port(1))).nothingWasSent());
+    }
+
+    // Batches.
+
+    private static byte[] operation(int type) {
+        return new byte[] {0x42, 0, 0x5c, (byte) type, 0, 0, 0, 4, 0, 0, 0, Operation.DISCOVER_VERSIONS};
+    }
+
+    @Test
+    void commonBatchAnswerThatCannotBeRead() {
+        Transport changes = request -> {
+            byte[] reply = Kmip.respond(new Handler(), request).reply();
+            HexFormat hex = HexFormat.of();
+            // Each Operation of the answer of Query comes after the two of the batch items.
+            return hex.parseHex(hex.formatHex(reply)
+                .replaceFirst(hex.formatHex(operation(5)), hex.formatHex(operation(2))));
+        };
+        try (Client client = Client.over(changes, KmipVersion.V2_1); Batch batch = client.batch()) {
+            Receipt<QueryResponse> asked =
+                batch.add(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)));
+            Receipt<DiscoverVersionsResponse> versions = batch.add(new DiscoverVersionsRequest());
+            BatchResults results = batch.send();
+            fails(ErrorKind.INVALID_RESPONSE, () -> results.get(asked));
+            assertNotNull(results.payload(asked).child(Tag.OPERATION));
+            results.get(versions);
+        }
+    }
+
+    @Test
+    void commonBatchWithTheRequestAsItWasAdded() {
+        try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
+            DestroyRequest request = new DestroyRequest().uniqueIdentifier("first");
+            batch.add(request);
+            batch.add(request.uniqueIdentifier("second"));
+            batch.send();
+            assertEquals(List.of("first", "second"), on.identifiers());
+        }
+    }
+
+    @Test
+    void commonBatchWithTheReceiptOfAnother() {
+        try (InMemory on = new InMemory(); Batch one = on.client.batch(); Batch other = on.client.batch()) {
+            Receipt<DiscoverVersionsResponse> receipt = one.add(new DiscoverVersionsRequest());
+            other.add(new DiscoverVersionsRequest());
+            one.send();
+            BatchResults results = other.send();
+            assertThrows(IllegalArgumentException.class, () -> results.get(receipt));
+        }
+    }
+
+    @Test
+    void commonBatchIsSentOnce() {
+        try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
+            batch.add(new DiscoverVersionsRequest());
+            batch.send();
+            assertThrows(RuntimeException.class, batch::send);
+            assertEquals(1, on.sent.size());
+        }
+    }
+
+    @Test
+    void commonBatchThatIsEmpty() {
+        try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
+            assertThrows(RuntimeException.class, batch::send);
+            assertEquals(List.of(), on.sent);
+        }
+    }
+
+    // Pools.
+
+    private static ClientOptions nobody() {
+        return new ClientOptions().host("127.0.0.1").port(1).version(KmipVersion.V2_1);
+    }
+
+    @Test
+    void commonPoolOfSizeZero() {
+        assertThrows(RuntimeException.class, () -> Pool.open(nobody(), 0));
+        assertThrows(RuntimeException.class, () -> AsyncPool.open(nobody(), 0));
+    }
+
+    @Test
+    void commonPoolChecksWithoutAConnection() {
+        try (Pool pool = Pool.open(nobody(), 1)) {
+            GetRequest request = new GetRequest().uniqueIdentifier("a-key");
+            pool.validateRequest(request);
+            assertTrue(pool.previewRequest(request).contains("a-key"));
+            assertEquals(0, pool.inUse() + pool.idle());
+        }
+    }
+
+    @Test
+    void commonAsyncPoolSaysItsVersion() {
+        List<byte[]> asked = new ArrayList<>();
+        try (AsyncPool pool = AsyncPool.over(request -> {
+            asked.add(request);
+            return CompletableFuture.failedFuture(new IllegalStateException("nothing is asked"));
+        }, KmipVersion.V2_0)) {
+            assertEquals(KmipVersion.V2_0, pool.version());
+        }
+        assertEquals(List.of(), asked);
+    }
+
+    // The envelope.
+
+    @Test
+    void commonEnvelopeTimeThatIsNegative() {
+        try (Envelope envelope = new Envelope("a-key")) {
+            for (Duration time : List.of(Duration.ofSeconds(-1), Duration.ofNanos(-1))) {
+                assertThrows(IllegalArgumentException.class, () -> envelope.reuseDataKey(1, time));
+                assertThrows(IllegalArgumentException.class, () -> envelope.cacheDataKeys(1, time));
+            }
+        }
+    }
+
+    @Test
+    void commonEnvelopeLimits() throws ReflectiveOperationException {
+        for (String[] row : rows("envelope_limits")) {
+            Object limit = Envelope.class.getField(row[0].toUpperCase(Locale.ROOT)).get(null);
+            assertEquals(row[1], limit.toString(), row[0]);
+        }
+        try (Envelope envelope = new Envelope("a-key")) {
+            assertEquals(Id.of("a-key"), envelope.key());
+        }
+    }
+}

@@ -43,7 +43,7 @@ class SameEverywhereTest {
      * them.
      */
     @Test
-    void twoVersionsOfThePoliciesDoNotSignTogether() {
+    void commonAgilityTwoPoliciesDoNotSignTogether() {
         try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
             on.make("signing", "java-versions-one");
             on.make("classic", "java-versions-two");
@@ -62,7 +62,7 @@ class SameEverywhereTest {
 
     /** A server of KMIP 3.0 that names what it finds by reference wants it back so. */
     @Test
-    void aReferenceStaysOne() throws Exception {
+    void commonAgilityReferenceStaysOne() throws Exception {
         int port = TestServer.get().another("references");
         try (Policy policy = Policy.fromYaml("""
                 format: 1
@@ -76,7 +76,7 @@ class SameEverywhereTest {
                     attributes: {Cryptographic Algorithm: ECDSA, Cryptographic Length: 256}
                 """);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
-             Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
+             Client client = Client.connect(TestServer.get().options().port(port).version(KmipVersion.V3_0))) {
             Id key = guard.createKey(client, "dek", "orders").uniqueIdentifier();
             assertEquals(IdKind.REFERENCE, key.kind());
             client.activate(key).send();
@@ -120,7 +120,7 @@ class SameEverywhereTest {
 
     /** Two recipes whose names C would cut into one. */
     @Test
-    void aNameHasNoZeroCharacter() {
+    void commonAgilityNameWithAZero() {
         AgilityException refused = assertThrows(AgilityException.class,
             () -> Policy.fromYaml("format: 1\nname: \"a\\0b\"\n"));
         assertEquals(AgilityException.INVALID_POLICY, refused.status());
@@ -294,7 +294,7 @@ class SameEverywhereTest {
 
     /** A rotation that is cancelled sends nothing more, and gives the new key if there is one. */
     @Test
-    void aCancelledRotationDoesNotLoseTheNewKey() throws Exception {
+    void commonAgilityCancelledRotationKeepsTheNewKey() throws Exception {
         try (RotationTest.Connected on = RotationTest.connected()) {
             Id old = on.make("dek", "java-cancelled");
             CompletableFuture<Rotated> early = cancelled(on, "java-cancelled", asked -> asked == Operation.LOCATE);

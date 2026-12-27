@@ -10,7 +10,7 @@ use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
 use crate::client::{SettingNumbers, kmip_client, kmip_header_fields, kmip_pool};
-use crate::convert::{Context, in_any_version};
+use crate::convert::Context;
 use crate::generated::{self, poll::kmip_poll_response};
 use crate::item::{self, kmip_item};
 use crate::memory::{self, kmip_buffer, kmip_bytes, kmip_list, kmip_owner};
@@ -432,8 +432,7 @@ pub unsafe extern "C" fn kmip_send_raw(
 
 struct FromPoll {
     polled: *const kmip_poll_response,
-    /// None: the first version it can be read in.
-    version: Option<Version>,
+    version: Version,
     response: *mut c_void,
 }
 
@@ -467,15 +466,9 @@ impl Visitor for FromPoll {
             json: raw(c.raw_json),
             xml: raw(c.raw_xml),
         });
-        let read = |version| {
-            let answer = polled.response::<Rs::Rust>(version);
-            answer.map(|answer| (version, answer))
-        };
-        let (version, answer) = match self.version {
-            Some(version) => read(version),
-            None => in_any_version(read),
-        }
-        .map_err(|why| Failure::detailed(&why))?;
+        let version = self.version;
+        let answer = polled.response::<Rs::Rust>(version);
+        let answer = answer.map_err(|why| Failure::detailed(&why))?;
         // SAFETY: as above.
         unsafe { give::<Rs>(self.response, &answer, Context { version }) }
     }
@@ -484,34 +477,15 @@ impl Visitor for FromPoll {
 /// Reads the answer of a *Poll* as the response of the operation polled:
 /// `polled` is the `kmip_poll_response` that `kmip_poll` filled,
 /// `operation` the operation that was left pending (`KMIP_OPERATION_*`),
-/// and `response` its response structure, filled as if the server had
-/// answered at once and freed with `kmip_response_free`. `polled` is only
-/// read, and is freed apart. Nothing is sent. An answer that is not one of
-/// that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
-/// `kmip_<operation>_from_poll` functions of the header call this.
+/// `version` that of the connection (`kmip_client_version`,
+/// `kmip_async_pool_version`), and `response` its response structure, filled as
+/// if the server had answered at once and freed with `kmip_response_free`.
+/// `polled` is only read, and is freed apart. Nothing is sent. An answer that
+/// is not one of that operation in that version is a
+/// `KMIP_STATUS_INVALID_ARGUMENT`. The typed `kmip_<operation>_from_poll`
+/// functions of the header call this. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_from_poll(
-    polled: *const c_void,
-    operation: u32,
-    response: *mut c_void,
-    error: *mut *mut kmip_error,
-) -> kmip_status {
-    guard(error, || {
-        let from = FromPoll {
-            polled: polled.cast(),
-            version: None,
-            response,
-        };
-        dispatch(operation, from)?
-    })
-}
-
-/// `kmip_from_poll`, for a program that knows the KMIP version of the
-/// connection (`KMIP_VERSION_*`, or `kmip_client_version`): the answer is read
-/// in that version and no other, as the server's answer at once is.
-/// `kmip_from_poll` reads it in the first version it can. From 1.5.0 on.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn kmip_from_poll_version(
     polled: *const c_void,
     operation: u32,
     version: u32,
@@ -521,7 +495,7 @@ pub unsafe extern "C" fn kmip_from_poll_version(
     guard(error, || {
         let from = FromPoll {
             polled: polled.cast(),
-            version: Some(crate::client::version(version)?),
+            version: crate::client::version(version)?,
             response,
         };
         dispatch(operation, from)?
@@ -1031,8 +1005,6 @@ mod tests {
     struct AtOnceAndPolled<'a> {
         fields: &'a [Ttlv],
         version: Version,
-        /// The version `kmip_from_poll_version` is told; none, `kmip_from_poll`.
-        read_in: Option<Version>,
     }
 
     impl Visitor for AtOnceAndPolled<'_> {
@@ -1045,11 +1017,7 @@ mod tests {
             Rq::Rust: Operation<Response = Rs::Rust>,
             Rs::Rust: Response,
         {
-            let AtOnceAndPolled {
-                fields,
-                version,
-                read_in,
-            } = self;
+            let AtOnceAndPolled { fields, version } = self;
             // What the operation itself would refuse is not compared.
             let at_once = Rs::Rust::decode(fields, version).ok()?;
             let context = Context { version };
@@ -1066,7 +1034,7 @@ mod tests {
             unsafe { place.cast::<usize>().write(size_of::<Rs>()) };
             let visitor = FromPoll {
                 polled: &raw const polled,
-                version: read_in,
+                version,
                 response: place.cast(),
             };
             if let Err(why) = visitor.visit::<Rq, Rs>() {
@@ -1088,10 +1056,9 @@ mod tests {
         }
     }
 
-    /// `kmip_from_poll` is not told the version of the connection, and reads
-    /// the answer in the first that can. Nothing is lost, changed or of
-    /// another type for it, whichever version the server wrote it in: every
-    /// response of the OASIS test cases, and every attribute there is.
+    /// Nothing is lost, changed or of another type because the answer came in
+    /// a *Poll*, whichever version the server wrote it in: every response of
+    /// the OASIS test cases, and every attribute there is.
     #[test]
     fn an_answer_polled_is_the_one_the_operation_gives_at_once() {
         let vendors = Ttlv::new(
@@ -1103,20 +1070,14 @@ mod tests {
         let mut compare = |name: &str, operation: u32, fields: &[Ttlv], version: Version| {
             let mut fields = fields.to_vec();
             fields.push(vendors.clone());
-            for read_in in [None, Some(version)] {
-                let visitor = AtOnceAndPolled {
-                    fields: &fields,
-                    version,
-                    read_in,
-                };
-                match dispatch(operation, visitor).unwrap() {
-                    Some(Ok(())) => {
-                        let place = Version::ALL.iter().position(|v| *v == version);
-                        compared[place.unwrap()] += 1;
-                    }
-                    Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
-                    None => {}
+            let fields = &fields;
+            match dispatch(operation, AtOnceAndPolled { fields, version }).unwrap() {
+                Some(Ok(())) => {
+                    let place = Version::ALL.iter().position(|v| *v == version);
+                    compared[place.unwrap()] += 1;
                 }
+                Some(Err(why)) => failures.push(format!("{name}, KMIP {version}: {why}")),
+                None => {}
             }
         };
         common::for_each_message(|name, message| {

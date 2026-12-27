@@ -211,6 +211,14 @@ def test_the_data_keys_are_cleared_from_what_a_call_calls(servers: Servers) -> N
         assert key_part(after) != key_part(before)
 
 
+def test_common_envelope_time_under_a_millisecond(servers: Servers) -> None:
+    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+        envelope.reuse_data_key(200, 0.0009)
+        sealed = [envelope.seal(client, b"", b"") for _ in range(200)]
+        keys = {one[76 : Envelope.info(one).header_size] for one in sealed}
+        assert len(keys) < 200, "no data key was used twice"
+
+
 def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
     calls: list[int] = []
 
@@ -313,7 +321,7 @@ def test_files_move_to_the_new_key_and_a_stopped_run_goes_on(
                 assert envelope.open(client, file.read_bytes(), CONTEXT) == data(40)
 
 
-def test_the_vectors_say_what_they_are() -> None:
+def test_common_envelope_vectors() -> None:
     vectors = REPOSITORY / "docs" / "envelope" / "vectors"
     checked = 0
     for line in (vectors / "vectors.txt").read_text().splitlines():

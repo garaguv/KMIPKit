@@ -27,6 +27,7 @@ import {
   CertificateType,
   CreateCredentialRequest,
   CreateGroupRequest,
+  CreateKeyPairRequest,
   CreateRequest,
   CreateUserRequest,
   CredentialType,
@@ -42,6 +43,7 @@ import {
   HashingAlgorithm,
   Id,
   Item,
+  ItemType,
   KemAlgorithm,
   KeyFormatType,
   KmipError,
@@ -72,8 +74,17 @@ import * as local from '../local.ts';
 import { Area } from '../catalogue.ts';
 import { type Session, versionLabel } from '../harness.ts';
 import { CIPHER_USAGE } from '../kit.ts';
-import { validityText } from './algorithms.ts';
-import { createAes, expectInvalid, expectLink, gcm, query, setDefaults } from './operations.ts';
+import { serverSignature, SPKI, validityText } from './algorithms.ts';
+import {
+  createAes,
+  expectInvalid,
+  expectLink,
+  gcm,
+  keepingDefaults,
+  OF_THE_SERVER,
+  query,
+  setDefaults,
+} from './operations.ts';
 
 const AREA = Area.VERSION;
 const OP = Area.OPERATION;
@@ -491,13 +502,12 @@ async function defaultsAreReturned(s: Session): Promise<boolean> {
       Item.structure(Tag.ATTRIBUTES, length),
     ),
   );
-  if (!(await setDefaults(s, 'Set Defaults', defaults))) {
-    return false;
-  }
-  const answer = await query(s, 'Query', [QueryFunction.QUERY_DEFAULTS_INFORMATION]);
-  // Whatever happened, the server must not keep the defaults.
-  const cleared = await setDefaults(s, 'Set Defaults (none)', null);
-  if (answer === null || !cleared) {
+  const answer = await keepingDefaults(s, async () =>
+    (await setDefaults(s, 'Set Defaults', defaults))
+      ? query(s, 'Query', [QueryFunction.QUERY_DEFAULTS_INFORMATION])
+      : null,
+  );
+  if (answer === null) {
     return false;
   }
   const information = answer.defaultsInformation;
@@ -579,9 +589,12 @@ async function since21(s: Session): Promise<void> {
     OP,
     'Set Defaults',
     'Query Defaults Information returns them',
-    'Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); ' +
-      'Query (Query Defaults Information); Set Defaults (none)',
+    'Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, ' +
+      'Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of ' +
+      'before, or none); Query (Query Defaults Information)',
     defaultsAreReturned,
+    undefined,
+    OF_THE_SERVER,
   );
   await s.check(
     Area.ATTRIBUTE,
@@ -1166,18 +1179,37 @@ async function securityCategoryOfMlDsa(s: Session): Promise<boolean> {
   if (!since(s, Version.V3_0, 'NIST Security Category')) {
     return false;
   }
-  const pair = await kit.createKeyPair(s, CryptographicAlgorithm.ML_DSA_65, 0, 0, SIGN, VERIFY);
+  // The client says it: KMIP 3.0, 4.39 lets a server that was not told have
+  // none.
+  const pair = await s.go(
+    'Create Key Pair',
+    new CreateKeyPairRequest({
+      commonAttributes: new Attributes().addEnumeration(
+        Tag.CRYPTOGRAPHIC_ALGORITHM,
+        CryptographicAlgorithm.ML_DSA_65,
+      ),
+      privateKeyAttributes: new Attributes()
+        .addName(s.newName())
+        .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, SIGN)
+        .addInteger(Tag.NIST_SECURITY_CATEGORY, 3),
+      publicKeyAttributes: new Attributes()
+        .addName(s.newName())
+        .addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, VERIFY),
+    }),
+  );
   if (pair === null) {
     return false;
   }
-  const found = await kit.attribute(s, pair[0], Tag.NIST_SECURITY_CATEGORY);
+  s.track(pair.publicKeyUniqueIdentifier);
+  s.track(pair.privateKeyUniqueIdentifier);
+  const private_ = String(pair.privateKeyUniqueIdentifier);
+  const found = await kit.attribute(s, private_, Tag.NIST_SECURITY_CATEGORY);
   if (found instanceof kit.Failed) {
     return false;
   }
-  return s.ensure(
-    found !== null && found.getInteger() === 3,
-    'Get Attributes does not return the category 3',
-  );
+  const category = found?.getInteger() ?? null;
+  const came = category === null ? 'None' : `Some(NistSecurityCategory(${category}))`;
+  return s.ensure(category === 3, `Get Attributes returns ${came}, not the category 3`);
 }
 
 async function attributes(s: Session): Promise<void> {
@@ -1230,7 +1262,8 @@ async function attributes(s: Session): Promise<void> {
     Area.ATTRIBUTE,
     'NIST Security Category',
     '3, for ML-DSA-65',
-    'Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the ' + 'private key',
+    'Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes ' +
+      '(NIST Security Category) of the private key',
     securityCategoryOfMlDsa,
   );
 }
@@ -1346,8 +1379,17 @@ async function decapsulateTheSameSecret(s: Session, mechanism: Mechanism): Promi
   if (pair === null) {
     return false;
   }
-  const [private_, public_] = pair;
-  const made = await encapsulate(s, public_, mechanism.kem);
+  return await decapsulates(s, ...pair, mechanism.kem);
+}
+
+/** Encapsulate and Decapsulate with the keys of a pair: the same secret. */
+async function decapsulates(
+  s: Session,
+  private_: string,
+  public_: string,
+  kem: number,
+): Promise<boolean> {
+  const made = await encapsulate(s, public_, kem);
   if (made === null) {
     return false;
   }
@@ -1356,7 +1398,7 @@ async function decapsulateTheSameSecret(s: Session, mechanism: Mechanism): Promi
     'Decapsulate',
     new DecapsulateRequest({
       uniqueIdentifier: private_,
-      cryptographicParameters: kemParameters(mechanism.kem),
+      cryptographicParameters: kemParameters(kem),
       data,
     }),
   );
@@ -1368,11 +1410,11 @@ async function decapsulateTheSameSecret(s: Session, mechanism: Mechanism): Promi
   if (!s.ensure(identifier !== recovered, 'Decapsulate answers with the object Encapsulate made')) {
     return false;
   }
-  const sent = await sharedSecret(s, identifier, mechanism.kem);
+  const sent = await sharedSecret(s, identifier, kem);
   if (sent === null) {
     return false;
   }
-  const received = await sharedSecret(s, recovered, mechanism.kem);
+  const received = await sharedSecret(s, recovered, kem);
   return (
     received !== null &&
     s.ensure(
@@ -1382,22 +1424,206 @@ async function decapsulateTheSameSecret(s: Session, mechanism: Mechanism): Promi
   );
 }
 
-async function seedPrivateKey(s: Session): Promise<boolean> {
-  if (!since(s, Version.V3_0, 'Seed Private Key')) {
-    return false;
+/** The bytes of a SubjectPublicKeyInfo of these before the key. */
+const PUBLIC_HEADER = 22;
+
+/** A key pair that everybody has, for Register (verifications/post-quantum/README.md). */
+class Known {
+  readonly name: string;
+  readonly algorithm: CryptographicAlgorithm;
+  /** What FIPS 203 and 204 say that the seed of a private key has. */
+  readonly seedLength: number;
+  readonly usage: readonly [number, number];
+
+  constructor(
+    name: string,
+    algorithm: CryptographicAlgorithm,
+    seedLength: number,
+    usage: readonly [number, number],
+  ) {
+    this.name = name;
+    this.algorithm = algorithm;
+    this.seedLength = seedLength;
+    this.usage = usage;
   }
-  const pair = await kemPair(s, CryptographicAlgorithm.ML_KEM_768, 0);
-  if (pair === null) {
-    return false;
+
+  /** PKCS#8, with the seed and the key; or SubjectPublicKeyInfo. */
+  info(private_: boolean): Buffer {
+    return local.postQuantum(`${this.name.toLowerCase()}.${private_ ? 'key' : 'pub'}.der`);
   }
-  const block = await kit.getBlock(s, pair[0], KeyFormatType.SEED_PRIVATE_KEY);
-  if (block === null) {
-    return false;
+
+  seed(): Buffer {
+    return this.info(true).subarray(30, 30 + this.seedLength);
   }
-  const formatType = kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+
+  key(): Buffer {
+    return this.info(true).subarray(30 + this.seedLength + 4);
+  }
+
+  /** The sizes of FIPS 203 and 204, in bits. */
+  bits(private_: boolean): number {
+    return 8 * (private_ ? this.key().length : this.info(false).length - PUBLIC_HEADER);
+  }
+
+  block(formatType: number, private_: boolean): Item {
+    if (formatType === KeyFormatType.SEED_PRIVATE_KEY) {
+      // KMIP 3.0, 3.4: with both, more servers take it.
+      const material = Item.structure(
+        Tag.KEY_MATERIAL,
+        Item.bytes(Tag.SEED, this.seed()),
+        Item.bytes(Tag.KEY, this.key()),
+      );
+      return kit.makeTransparentBlock(formatType, material, this.algorithm, this.bits(private_));
+    }
+    const info = this.info(private_);
+    const data = formatType === KeyFormatType.RAW ? info.subarray(PUBLIC_HEADER) : info;
+    return kit.makeKeyBlock(formatType, data, this.algorithm, this.bits(private_));
+  }
+
+  /** Whether what came back is this key: a server may write it in another of the ways its format has, with
+   * the seed, the key or both. */
+  isIn(block: Item, private_: boolean): boolean {
+    const material = kit.keyMaterial(block);
+    if (material === null) return false;
+    if (material.type === ItemType.BYTE_STRING) {
+      const der = material.getBytes() ?? Buffer.alloc(0);
+      if (!private_) return local.same(der, this.info(false));
+      return der.includes(this.seed()) || der.includes(this.key());
+    }
+    const seed = kit.childBytes(material, Tag.SEED);
+    const key = kit.childBytes(material, Tag.KEY);
+    return (
+      (seed === null || local.same(seed, this.seed())) &&
+      (key === null || local.same(key, this.key()))
+    );
+  }
+}
+
+/** A key of a post-quantum pair in a format of KMIP 3.0. */
+interface PostQuantumFormat {
+  readonly row: string;
+  readonly known: Known;
+  readonly private_: boolean;
+  readonly keyFormatType: KeyFormatType;
+  readonly title: string;
+}
+
+const ML_KEM = new Known('ML-KEM-768', CryptographicAlgorithm.ML_KEM_768, 64, kit.KEM_USAGE);
+const ML_DSA = new Known('ML-DSA-65', CryptographicAlgorithm.ML_DSA_65, 32, [SIGN, VERIFY]);
+const IN_SEED = {
+  private_: true,
+  keyFormatType: KeyFormatType.SEED_PRIVATE_KEY,
+  title: 'Seed Private Key',
+};
+const IN_PKCS_8 = { private_: true, keyFormatType: KeyFormatType.PKCS_8, title: 'PKCS#8' };
+const IN_X_509 = { private_: false, keyFormatType: KeyFormatType.X_509, title: 'X.509' };
+
+const POST_QUANTUM_FORMATS: readonly PostQuantumFormat[] = [
+  { row: 'ML-KEM Private Key: Seed Private Key', known: ML_KEM, ...IN_SEED },
+  { row: 'ML-KEM Private Key: PKCS#8', known: ML_KEM, ...IN_PKCS_8 },
+  { row: 'ML-KEM Public Key: X.509', known: ML_KEM, ...IN_X_509 },
+  { row: 'ML-DSA Private Key: Seed Private Key', known: ML_DSA, ...IN_SEED },
+  { row: 'ML-DSA Private Key: PKCS#8', known: ML_DSA, ...IN_PKCS_8 },
+  { row: 'ML-DSA Public Key: X.509', known: ML_DSA, ...IN_X_509 },
+];
+
+function expectFormat(s: Session, block: Item, formatType: number): boolean {
+  const came = kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+  return s.ensure(came === formatType, `the key came as ${s.enumName(Tag.KEY_FORMAT_TYPE, came)}`);
+}
+
+/** Whether a key block has a key of this kind: the Seed or the Key of a Seed Private Key, a PrivateKeyInfo
+ * of the algorithm, or its SubjectPublicKeyInfo. */
+function isThatKey(s: Session, block: Item, wanted: PostQuantumFormat): boolean {
+  const material = kit.keyMaterial(block);
+  if (
+    wanted.keyFormatType === KeyFormatType.SEED_PRIVATE_KEY &&
+    material?.type === ItemType.STRUCTURE
+  ) {
+    const seed = kit.childBytes(material, Tag.SEED);
+    return s.ensure(
+      seed === null
+        ? (kit.childBytes(material, Tag.KEY)?.length ?? 0) > 0
+        : seed.length === wanted.known.seedLength,
+      'the Seed Private Key has neither a Seed as long as the standard says nor a Key',
+    );
+  }
+  const der = kit.blockBytes(s, block);
+  if (der === null) return false;
+  const [start, length] = SPKI.get(wanted.known.algorithm)!;
+  if (!wanted.private_) {
+    return s.ensure(
+      der.subarray(0, start.length).equals(start) && der.length === start.length + length,
+      'it is not a SubjectPublicKeyInfo of the algorithm',
+    );
+  }
+  // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in
+  // the public key.
   return s.ensure(
-    formatType === KeyFormatType.SEED_PRIVATE_KEY,
-    `the key came as ${s.enumName(Tag.KEY_FORMAT_TYPE, formatType)}`,
+    der[0] === 0x30 && der.subarray(0, 28).includes(start.subarray(4, 17)),
+    'it is not a PrivateKeyInfo of the algorithm',
+  );
+}
+
+async function keyInFormat(s: Session, wanted: PostQuantumFormat): Promise<boolean> {
+  const { known, private_, keyFormatType } = wanted;
+  if (!since(s, Version.V3_0, known.name)) return false;
+  const pair = await kit.keyPair(s, known.algorithm, 0, 0, ...known.usage);
+  if (pair === null) return false;
+  const block = await kit.getBlock(s, pair[private_ ? 0 : 1], keyFormatType);
+  return block !== null && expectFormat(s, block, keyFormatType) && isThatKey(s, block, wanted);
+}
+
+/** Registers one key of a known pair, for what it is for. */
+async function registerKnown(
+  s: Session,
+  known: Known,
+  formatType: number,
+  private_: boolean,
+): Promise<string | null> {
+  return await kit.register(
+    s,
+    kit.makeKey(private_ ? Tag.PRIVATE_KEY : Tag.PUBLIC_KEY, known.block(formatType, private_)),
+    kit.keyAttributes(known.algorithm, known.bits(private_), known.usage[private_ ? 0 : 1]),
+  );
+}
+
+/**
+ * Uses a registered private key of a known pair with its public key, which
+ * is registered apart: only the right one fits.
+ */
+async function used(s: Session, known: Known, private_: string): Promise<boolean> {
+  let public_ = await registerKnown(s, known, KeyFormatType.X_509, false);
+  if (public_ === null && s.wasRefused()) {
+    s.forgive();
+    public_ = await registerKnown(s, known, KeyFormatType.RAW, false);
+  }
+  if (public_ === null || !(await kit.activate(s, private_)) || !(await kit.activate(s, public_))) {
+    return false;
+  }
+  return known === ML_KEM
+    ? await decapsulates(s, private_, public_, KemAlgorithm.MLKEM)
+    : await serverSignature(s, private_, public_, null, false);
+}
+
+async function registeredInFormat(s: Session, wanted: PostQuantumFormat): Promise<boolean> {
+  const { known, private_, keyFormatType } = wanted;
+  if (!since(s, Version.V3_0, known.name)) return false;
+  const identifier = await registerKnown(s, known, keyFormatType, private_);
+  if (identifier === null) return false;
+  const block = await kit.getBlock(s, identifier, keyFormatType);
+  if (block === null) {
+    // What a server may do, and says nothing of the format: that it read the
+    // key is told by using it.
+    if (!private_ || s.refusalReason() !== 'Not Extractable') return false;
+    s.forgive();
+    if (!(await used(s, known, identifier))) return false;
+    s.note('the key does not leave the server: proved by its use');
+    return true;
+  }
+  return (
+    expectFormat(s, block, keyFormatType) &&
+    s.ensure(known.isIn(block, private_), 'Get returned another key than the one registered')
   );
 }
 
@@ -1471,13 +1697,31 @@ async function encapsulation(s: Session): Promise<void> {
       mechanism,
     );
   }
-  await s.check(
-    Area.KEY_FORMAT,
-    'ML-KEM Private Key: Seed Private Key',
-    'generated by the server',
-    'Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed ' + 'Private Key)',
-    seedPrivateKey,
-  );
+  for (const wanted of POST_QUANTUM_FORMATS) {
+    const { row, known, private_, title } = wanted;
+    const of = private_ ? 'private' : 'public';
+    await s.check(
+      Area.KEY_FORMAT,
+      row,
+      'generated by the server',
+      `Create Key Pair (${known.name}); Get the ${of} key (Key Format Type: ${title})`,
+      keyInFormat,
+      wanted,
+    );
+    const proof =
+      known === ML_KEM
+        ? 'Encapsulate with its public key and Decapsulate with it'
+        : 'Sign with it and Signature Verify with its public key';
+    const otherwise = private_ ? `; if it does not leave the server, ${proof}` : '';
+    await s.check(
+      Area.KEY_FORMAT,
+      row,
+      'registered',
+      `Register (a ${of} key of ${known.name}, ${title}); Get (the same)${otherwise}`,
+      registeredInFormat,
+      wanted,
+    );
+  }
   await s.check(
     Area.SIGNATURE,
     'ML-DSA-65',

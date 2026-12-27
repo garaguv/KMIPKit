@@ -40,6 +40,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         _trace = trace;
         _hook = hook;
         _requests = handle;
+        Version = KmipVersionExtensions.FromNumber(Native.kmip_async_pool_version(handle));
         _lock = new HandleLock(handle, Free, "asynchronous pool", nests: true);
     }
 
@@ -51,6 +52,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         _from = pool;
         _client = client;
         _requests = pool._requests;
+        Version = pool.Version;
         _lock = new HandleLock(Native.kmip_async_client_pool(client), Free, "asynchronous client", nests: true);
     }
 
@@ -186,8 +188,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->Exchange = Upcalls.AsyncTransportExchangePtr;
             cTransport->Close = Upcalls.AsyncTransportClosePtr;
             cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
-            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
-                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->TlsDetails = Upcalls.AsyncTransportTlsDetailsPtr;
+            cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(
@@ -205,8 +207,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// <summary>Whether the pool has been closed.</summary>
     public bool IsClosed => _lock.IsClosed;
 
-    /// <summary>The KMIP protocol version negotiated for this pool.</summary>
-    public KmipVersion Version => _lock.Use(h => KmipVersionExtensions.FromNumber(Native.kmip_async_pool_version(h)));
+    /// <summary>The KMIP protocol version of this pool, also after it is closed.</summary>
+    public KmipVersion Version { get; }
 
     /// <summary>
     /// What TLS agreed on for the pool's connections: that of the one used last, known from the moment the pool is
@@ -513,17 +515,9 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         nint batchPtr,
         IReadOnlyList<Receipt> receipts,
         bool keepPayloads,
-        Action onTaken,
         CancellationToken cancellationToken) =>
         Start(results => BatchResults.Read(results, receipts, keepPayloads), (h, _, user, errPtr) =>
-        {
-            uint status = Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr);
-            if (status == 0)
-            {
-                onTaken();
-            }
-            return status;
-        }, cancellationToken);
+            Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr), cancellationToken);
 
     /// <summary>
     /// Sends <paramref name="credential"/> with every request that takes a connection from now on, as

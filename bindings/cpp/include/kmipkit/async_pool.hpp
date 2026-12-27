@@ -49,12 +49,12 @@ public:
     /// Opens an asynchronous pool of up to `size` connections using `options`.
     [[nodiscard]] static AsyncPool open(const ClientOptions& options, std::size_t size);
 
-    /// Makes a pool of one connection over a transport of the program. It speaks `version`, 2.1
-    /// if none is given; with `std::nullopt` it asks the other end which to speak and waits for
-    /// the answer, which must not need this thread.
+    /// Makes a pool of one connection over a transport of the program. It asks the other end which
+    /// version of KMIP to speak and waits for the answer, which must not need this thread, or
+    /// speaks `version` without asking.
     [[nodiscard]] static AsyncPool over(
         std::unique_ptr<AsyncTransport> transport,
-        std::optional<Version> version = Version::V2_1);
+        std::optional<Version> version = std::nullopt);
 
     /// Closes the clients taken from the pool (`get`), waits until every request given has been
     /// answered, then closes the connections and
@@ -113,21 +113,20 @@ public:
     /// Queries the server asynchronously and identifies its compatibility profile.
     [[nodiscard]] std::future<DetectedProfile> detect_profile(std::stop_token stop = {}) const;
 
-    /// Retires an object asynchronously (revokes if active, then destroys). Without a
-    /// `revocation_reason` it says *Cessation of Operation*: a key that was exposed needs its own.
+    /// Retires an object asynchronously (revokes if active, then destroys). The
+    /// `revocation_reason` is one of `Structures::revocation_reason`.
     /// The `Id` is any, as in `Client::retire`.
     [[nodiscard]] std::future<DestroyResponse> retire(
         const Id& unique_identifier,
-        std::optional<Item> revocation_reason = std::nullopt,
+        const Item& revocation_reason,
         std::optional<spec::State> known_state = std::nullopt,
         std::stop_token stop = {}) const;
     [[nodiscard]] std::future<DestroyResponse> retire(
         std::string_view unique_identifier,
-        std::optional<Item> revocation_reason = std::nullopt,
+        const Item& revocation_reason,
         std::optional<spec::State> known_state = std::nullopt,
         std::stop_token stop = {}) const {
-        return retire(Id::of(std::string(unique_identifier)), std::move(revocation_reason),
-            known_state, std::move(stop));
+        return retire(Id::of(std::string(unique_identifier)), revocation_reason, known_state, std::move(stop));
     }
 
     /// Starts a new `Batch` to be sent asynchronously through this pool (`batch.send_async()`).

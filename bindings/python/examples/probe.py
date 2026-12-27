@@ -52,8 +52,8 @@ def main() -> int:
     # are the probe's own: it uses both, and it tries every setting itself.
     server = options()
     asked = ProbeOptions(
-        connection=dataclasses.replace(server, port=0, profile=None, trace=None),
-        tls_port=server.port,
+        connection=dataclasses.replace(server, port=None, profile=None, trace=None),
+        tls_port=server.port or 5696,
         https_port=int(variable("KMIP_HTTPS_PORT") or 0),
         vendor=variable("KMIP_PROBE_VENDOR"),
         product=variable("KMIP_PROBE_PRODUCT"),

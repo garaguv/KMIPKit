@@ -443,8 +443,8 @@ test('a request this package does not know is refused, not sent in part', async 
     );
   }
 
-  // Several whose answers cannot all be read: nothing is sent, so there is no client.
-  const none = null as unknown as Client;
+  // Several whose answers cannot all be read: nothing is added to the batch, nor sent.
+  const none = { batch: () => null } as unknown as Client;
   const last = step(Operation.LOCATE, payload());
   const error = await exchange(none, 0n, step(Operation.LOCATE, payload(), last.address));
   assert.ok(error instanceof AgilityError && error.status === AgilityStatus.INTERNAL);
@@ -463,14 +463,14 @@ test('every request of a task is told in the context the task was started in', a
   assert.deepEqual([...new Set(calls)], ['task']);
 });
 
-test('a reference stays one', async () => {
+test('common_agility_reference_stays_one', async () => {
   // A server of KMIP 3.0 that names what it finds by reference wants it back so.
   const read = Policy.fromYaml(POLICY);
   const guard = new Guard(read, Mode.ENFORCE);
   read.dispose();
   const client = closing(
     await Client.connect(
-      options(server, { port: await server.another('references'), versions: [Version.V3_0] }),
+      options(server, { port: await server.another('references'), version: Version.V3_0 }),
     ),
   );
   const key = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;
@@ -485,7 +485,7 @@ test('a reference stays one', async () => {
   // The public key of a pair is found by a link, and named as the pair is.
   const pair = await guard.createKey(client, 'signing', 'node-referred-pair');
   await client.activate(pair.uniqueIdentifier);
-  await client.activate(pair.publicKey);
+  await client.activate(pair.publicKey!);
   const both = await guard.rotate(client, 'signing', 'node-referred-pair');
   assert.deepEqual(both.replaced.publicKey, pair.publicKey);
   assert.ok(both.created.publicKey instanceof Id);
@@ -535,7 +535,7 @@ test('what a step gives says if its key is a reference', () => {
   }
 });
 
-test('a name has no zero character', async () => {
+test('common_agility_name_with_a_zero', async () => {
   // Two recipes whose names C would cut into one.
   const error = await failed(
     () => Policy.fromYaml('format: 1\nname: "a\\0b"\n'),

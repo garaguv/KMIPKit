@@ -730,7 +730,8 @@ fn threads_share_an_envelope_and_a_pool() {
         .port(server.port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool(4);
+        .pool(4)
+        .unwrap();
     let key = kms_key(&mut pool.get().unwrap());
     let envelope = Arc::new(
         Envelope::new(&key)

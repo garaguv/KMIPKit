@@ -68,7 +68,7 @@ int main() {
 
             std::vector<std::future<DestroyResponse>> retires;
             for (const auto& id : ids) {
-                retires.push_back(pool.retire(id));
+                retires.push_back(pool.retire(id, no_longer_used()));
             }
             for (auto& f : retires) {
                 auto d = f.get();
@@ -96,8 +96,7 @@ int main() {
             tiny.header_fields.emplace().maximum_response_size = 64;
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(says_hello(client.send_operation(echo, hello)));
-            (void)error_of<InvalidRequestError>(
-                [&] { (void)client.send_operation(0x7FFFFFFFu, {}); },
+            (void)error_of<InvalidRequestError>([&] { (void)client.send_operation(0x7FFFFFFFu, {}); },
                 ErrorKind::InvalidRequest);
             KMIP_CHECK(
                 reason([&] { (void)client.send_operation(unknown, {}); }) ==
@@ -156,13 +155,11 @@ int main() {
             KMIP_CHECK(versions(pool.send_operation(discover, {}).get()));
             auto batch = client.batch();
             const auto asked = batch.add_operation(discover, {});
-            KMIP_CHECK(versions(batch.send().get(asked)));
             // One the version of the connection does not have.
-            auto other = client.batch();
-            (void)other.add_operation(spec::to_raw(spec::Operation::Deactivate), {});
-            const auto refused = error_of<InvalidRequestError>(
-                [&] { (void)other.send(); }, ErrorKind::InvalidRequest);
-            KMIP_CHECK(refused.nothing_was_sent());
+            const auto refused = error_of<InvalidRequestError>([&] { (void)batch.add_operation(spec::to_raw(spec::Operation::Deactivate), {}); },
+                ErrorKind::InvalidRequest);
+            KMIP_CHECK(refused.is_not_in_version());
+            KMIP_CHECK(versions(batch.send().get(asked)));
         }},
         {"the_payload_of_every_answer_when_asked", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
@@ -301,7 +298,7 @@ int main() {
             auto created = results.get(r1);
             auto activated = results.get(r2);
             KMIP_CHECK_EQ(created.unique_identifier.text, activated.unique_identifier.text);
-            pool.retire(created.unique_identifier.text).get();
+            pool.retire(created.unique_identifier.text, no_longer_used()).get();
         }},
         {"answers_given_to_a_function", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
@@ -357,9 +354,9 @@ int main() {
             std::stop_source stopped;
             stopped.request_stop();
             const auto stop = stopped.get_token();
-            (void)error_of<TimeoutError>(
+            (void)error_of<CancelledError>(
                 [&] { (void)raw(query_operations(), stop); }, ErrorKind::Cancelled);
-            (void)error_of<TimeoutError>([&] { (void)batched(stop); }, ErrorKind::Cancelled);
+            (void)error_of<CancelledError>([&] { (void)batched(stop); }, ErrorKind::Cancelled);
             // What cannot be written, and a refusal of the server.
             const DestroyRequest unwritable{.unique_identifier = Id::of(std::string("a\0b", 3))};
             (void)error_of<Error>([&] { (void)raw(unwritable, {}); });
@@ -382,7 +379,8 @@ int main() {
             // The token comes first, also when the request could not be written.
             const DestroyRequest unwritable{.unique_identifier = Id::of(std::string("a\0b", 3))};
             auto cancelled = pool.destroy(unwritable, {}, src.get_token());
-            KMIP_CHECK(error_of<TimeoutError>([&] { (void)cancelled.get(); }, ErrorKind::Cancelled)
+            KMIP_CHECK(error_of<CancelledError>(
+                           [&] { (void)cancelled.get(); }, ErrorKind::Cancelled)
                            .nothing_was_sent());
 
             pool.close();
@@ -404,10 +402,10 @@ int main() {
 
             std::stop_source stopped;
             stopped.request_stop();
-            (void)error_of<TimeoutError>(
+            (void)error_of<CancelledError>(
                 [&] { (void)batch.send_async(stopped.get_token()).get(); }, ErrorKind::Cancelled);
             KMIP_CHECK(!batch.send_async().get().get(receipt).operations.empty());
-            (void)error_of([&] { (void)batch.send_async(); });
+            (void)error_of<InvalidRequestError>([&] { (void)batch.send_async().get(); }, ErrorKind::InvalidRequest);
 
             auto late = moved.batch();
             (void)late.add(query_operations());

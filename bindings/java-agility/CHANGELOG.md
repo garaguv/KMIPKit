@@ -36,9 +36,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
 ### Added
 
 - `Certificates.renew(client, id)` takes an `Id`, as `list` gives it.
-
-### Added
-
 - `Inventory.cbom(certificates)` writes the CBOM with the certificates that
   `Certificates.list` gave, each with its subject, issuer, dates, the algorithm of its
   signature and its public key (docs/agility.md, "The certificates in the CBOM").

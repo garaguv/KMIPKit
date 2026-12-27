@@ -24,6 +24,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   (`key_async`, `inventory_async`, `certificates_async`, `reencrypt_async`,
   `sign_dual_async`, `verify_dual_async`) abandons the request under way too. Before,
   its answer was waited for. A program has nothing to write.
+- The option of CMake that downloads the C library looks for it in the release of KMIPKit that
+  has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
+  [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- Breaking: `certificate_pem`, `key_pem`, `pkcs12` and `ca_pem` of `CentralOptions` are
+  `std::optional`, and empty bytes are an error of `CentralServer::start`: they were one
+  not set. `CancelledError` of the core, which a task that is stopped throws, is not a
+  `TimeoutError`.
 
 ### Added
 
@@ -105,12 +112,6 @@ A change to the package adds a line under **Unreleased** in the same commit.
   nothing else back, can be rotated, migrated and verified, and their certificates
   renewed. It failed, with no key made: the other key of the pair is found by a link, and
   was asked for with an *Identifier*. It is named as the key that has the link is.
-
-### Changed
-
-- The option of CMake that downloads the C library looks for it in the release of KMIPKit that
-  has it, `KMIPKIT_AGILITY_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
-  [one release for every package](../../docs/releases.md#one-release-for-every-package).
 
 ## [1.3.0] - 2026-12-24
 

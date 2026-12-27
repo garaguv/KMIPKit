@@ -405,7 +405,7 @@ func TestEnvelopeStreamsAndFiles(t *testing.T) {
 	}
 }
 
-func TestEnvelopeTheVectorsSayWhatTheyAre(t *testing.T) {
+func TestCommonEnvelopeVectors(t *testing.T) {
 	vectors := filepath.Join("..", "..", "docs", "envelope", "vectors")
 	list, err := os.Open(filepath.Join(vectors, "vectors.txt"))
 	if err != nil {

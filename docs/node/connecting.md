@@ -512,6 +512,11 @@ await overTunnel.close();
   fails, the transport is closed and every later call is a
   `ConnectionFailure`: a late answer must not be read as the answer to the
   next request. Make a new client then.
+- A transport that finds, before it writes anything, that it cannot send (a
+  message too large for the tunnel, a tunnel that is not up yet) says so with
+  `throw new ConfigurationError(why)`. The call fails with one too, whose
+  `nothingWasSent` is true. The transport is not closed: the next call uses it.
+  From 1.5.0 on.
 - `exchange` cannot use the client that called it: a `StateError`.
 - `request` is the whole message, key material included: the transport owns
   it, and can erase it.
@@ -521,9 +526,10 @@ A transport may have more than `exchange` and `close`. From 1.4.0 on.
 | Member | What it says | Without it |
 |---|---|---|
 | `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `LibraryError`. | TTLV |
-| `tlsDetails` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read once, by `over`. | Null |
-| `limitNextExchange(timeoutMs)` | Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself. | Such a call is a `ConfigurationError`, nothing sent |
+| `tlsDetails` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is. | Null |
+| `limitNextExchange(timeoutMs)` | Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it. | Such a call is a `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (null: it closed the connection) and the response to it, or promises of them, for [`client.serve`](server-requests.md). | `serve` is a `ConfigurationError`, nothing sent |
+| `maxMessageSize` and `maxDepth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is

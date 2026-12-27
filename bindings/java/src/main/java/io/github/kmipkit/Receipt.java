@@ -9,11 +9,13 @@ package io.github.kmipkit;
 public final class Receipt<R extends Response> {
     private final Batch batch;
     private final long number;
+    private final long given;
     private final Request<R> request;
 
-    Receipt(Batch batch, long number, Request<R> request) {
+    Receipt(Batch batch, long number, long given, Request<R> request) {
         this.batch = batch;
         this.number = number;
+        this.given = given;
         this.request = request;
     }
 
@@ -21,8 +23,13 @@ public final class Receipt<R extends Response> {
         return batch;
     }
 
+    /** What the library is given back. */
+    long given() {
+        return given;
+    }
+
     /**
-     * The number the library gave it: its place in the batch.
+     * The place of the request in its batch, from 0.
      *
      * @return the number
      */

@@ -127,7 +127,7 @@ def test_certificates_over_a_pool(server: Server) -> None:
         asyncio.run(tasks(client, port))
 
 
-def test_a_cancelled_task_carries_the_new_key(server: Server) -> None:
+def test_common_agility_cancelled_rotation_keeps_the_new_key(server: Server) -> None:
     async def tasks(guard: Guard, client: Client) -> None:
         loop, sent = asyncio.get_running_loop(), []
         cancelled_at = Operation.RE_KEY

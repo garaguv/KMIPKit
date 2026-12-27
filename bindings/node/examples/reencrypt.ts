@@ -12,7 +12,7 @@
 //     node reencrypt.ts
 
 import type { Client } from 'kmipkit';
-import { Batch, CryptographicUsageMask, Data, DataSource } from 'kmipkit';
+import { CryptographicUsageMask, Data, DataSource } from 'kmipkit';
 
 import { createAesKey, retire, run, uniqueName } from './_common.ts';
 
@@ -28,7 +28,7 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
   //    output of the last Decrypt of the batch instead of bytes. The IV and the
   //    tag the server chose (AES-GCM has both) go back with the ciphertext.
   // [batch]
-  const batch = new Batch({ once: true });
+  const batch = client.batch();
   const decrypted = batch.decrypt(old, stored.data, {
     ivCounterNonce: stored.ivCounterNonce,
     authenticatedEncryptionTag: stored.authenticatedEncryptionTag,

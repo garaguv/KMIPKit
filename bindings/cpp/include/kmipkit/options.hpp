@@ -26,22 +26,19 @@ namespace kmipkit {
 /// Supports both C++20 designated initializers and fluent builder methods.
 struct ClientOptions {
     std::string host{};
-    std::uint16_t port{5696};
+    /// None: 5696. Zero is refused.
+    std::optional<std::uint16_t> port{};
 
     std::optional<std::string> ca_file{};
-    /// Empty is not set, and the authorities of the system are used: after reading
-    /// a file into it, look at `ca_pem.empty()`, or give `ca_file`, which fails.
-    std::vector<std::uint8_t> ca_pem{};
+    /// More files like `ca_file`: those of all of them are trusted. It needs `kmipkit_c` 1.5.0.
+    std::vector<std::string> ca_files{};
+    std::optional<std::vector<std::uint8_t>> ca_pem{};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
-    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
-    /// look at its `empty()`.
-    std::vector<std::uint8_t> certificate_pem{};
-    /// Empty is not set.
-    Secret key_pem{};
+    std::optional<std::vector<std::uint8_t>> certificate_pem{};
+    std::optional<Secret> key_pem{};
     std::optional<Secret> key_passphrase{};
-    /// Empty is not set.
-    Secret pkcs12{};
+    std::optional<Secret> pkcs12{};
     std::optional<Secret> pkcs12_password{};
 
     std::optional<std::string> server_name{};
@@ -75,11 +72,19 @@ struct ClientOptions {
     /// The path of the HTTPS requests: it turns `https` on by itself. None: `/kmip`.
     std::optional<std::string> https_path{};
     Encoding encoding{Encoding::Ttlv};
+    /// The versions of KMIP to agree on with the server, which is asked which of them it has, also
+    /// if there is one. Empty: every one of the library. `version` asks nothing.
     std::vector<Version> versions{};
+    /// The version of KMIP to speak, without asking the server whether it has it: one that does
+    /// not refuses the first request. `versions` does nothing then. None: one is agreed on. From
+    /// 1.5.0 on.
+    std::optional<Version> version{};
 
     std::optional<std::chrono::milliseconds> timeout{};
     std::optional<std::chrono::milliseconds> connect_timeout{};
     std::optional<std::chrono::milliseconds> exchange_timeout{};
+    /// How long `Pool::get` waits for a connection. None or negative: for as long as it takes; zero
+    /// does not wait.
     std::optional<std::chrono::milliseconds> pool_wait{};
     std::size_t max_message_size{0};
     std::size_t max_depth{0};
@@ -150,9 +155,9 @@ struct ClientOptions {
 
     /// Overwrites secrets (private key PEM, passphrases, PKCS#12, passwords) with zeros.
     void wipe() noexcept {
-        key_pem.wipe();
+        if (key_pem) key_pem->wipe();
         if (key_passphrase) key_passphrase->wipe();
-        pkcs12.wipe();
+        if (pkcs12) pkcs12->wipe();
         if (pkcs12_password) pkcs12_password->wipe();
         if (password) password->wipe();
         for (Item& credential : credentials) credential.wipe();
@@ -161,21 +166,21 @@ struct ClientOptions {
 
 /// Configuration for binding a server-request `Listener`.
 struct ListenerOptions {
-    std::string address{"127.0.0.1:0"};
+    /// Where to listen: `"0.0.0.0:5696"`. Required. With port 0 the system chooses one, which
+    /// `Listener::port` says.
+    std::string address{};
     std::optional<std::string> certificate_file{};
     std::optional<std::string> key_file{};
-    /// Empty is not set, as `key_pem` and `pkcs12`: after reading a file into one,
-    /// look at its `empty()`.
-    std::vector<std::uint8_t> certificate_pem{};
-    /// Empty is not set.
-    Secret key_pem{};
+    std::optional<std::vector<std::uint8_t>> certificate_pem{};
+    std::optional<Secret> key_pem{};
     std::optional<Secret> key_passphrase{};
-    /// Empty is not set.
-    Secret pkcs12{};
+    std::optional<Secret> pkcs12{};
     std::optional<Secret> pkcs12_password{};
     std::optional<std::string> ca_file{};
-    /// Empty is not set: with no `ca_file` either, the listener does not start.
-    std::vector<std::uint8_t> ca_pem{};
+    /// More files like `ca_file`: those of all of them are accepted. It needs `kmipkit_c` 1.5.0.
+    std::vector<std::string> ca_files{};
+    /// With no file of authorities either, the listener does not start.
+    std::optional<std::vector<std::uint8_t>> ca_pem{};
     bool insecure_accept_anyone{false};
     /// Whether a listener with these options asks whoever connects for a certificate that its
     /// authorities sign: true unless `insecure_accept_anyone` is set. From 1.4.0 on.
@@ -187,6 +192,8 @@ struct ListenerOptions {
     /// How long to wait for a server to speak, and for its whole TLS handshake. None: 30
     /// seconds; negative: for ever.
     std::optional<std::chrono::milliseconds> timeout{};
+    /// How long `Listener::accept` waits for a server to connect. None: 5 minutes; zero: it does
+    /// not wait, and takes one that has already connected; negative: for ever.
     std::optional<std::chrono::milliseconds> accept_timeout{};
     /// How long the whole TLS handshake with a server that connected may take, however its reads
     /// and writes are spread: past it, the handshake fails and the connection is closed. None:
@@ -217,11 +224,18 @@ struct ListenerOptions {
     /// `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. From 1.2.0
     /// on, as `message_timeout`.
     std::optional<std::string> cipher_suites{};
+    /// Whether the program is told of a request over HTTPS whose JSON or XML cannot be read.
+    /// False: it is not, and whoever sent it is answered `400 Bad Request`. True:
+    /// `Connection::receive` throws an `InvalidResponseError`, as it does without HTTPS, and the
+    /// connection goes on: the program answers with `Connection::reply`, which writes in the
+    /// encoding of the request (`Connection::encoding`), and receives again. From 1.5.0 on: with an
+    /// older kmipkit_c, which would ignore it, `Listener::bind` throws a `LibraryError`.
+    bool hand_over_unreadable{false};
 
     void wipe() noexcept {
-        key_pem.wipe();
+        if (key_pem) key_pem->wipe();
         if (key_passphrase) key_passphrase->wipe();
-        pkcs12.wipe();
+        if (pkcs12) pkcs12->wipe();
         if (pkcs12_password) pkcs12_password->wipe();
     }
 };

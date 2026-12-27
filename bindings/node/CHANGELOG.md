@@ -7,23 +7,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
-### Changed
-
-- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
-  A path without `https` was ignored, and the messages went as TTLV over TLS. A
-  program that sets it and wants TLS takes it out.
-- Breaking for a type checker: `Envelope.key` and `KmipKey.privateKeyId` are a
-  `string | Id`, as they were given: an `Id` only if it was given one. Write
-  `String(envelope.key)` where a text is needed.
-- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
-  gave, a *Reference* of KMIP 3.0 too, and not only a text.
-
 ### Added
 
 - `valuesAsGiven` of `BatchOptions`: that of a `Call`, for every request of a
   batch.
-- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/node/batches.md#each-request-has-its-own-outcome)).
@@ -106,14 +93,24 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/node/concurrency.md)).
-
-### Deprecated
-
-- `null` or `undefined` as the identifier of a shortcut, and as its data unless the
-  call gives a digest or says that it is a part. It is sent as before, with a
-  `DeprecationWarning` (`KMIPKIT_DEP0001`, `KMIPKIT_DEP0002`): in a batch the server
-  takes the object of the request before. The next MAJOR refuses it. Write
-  `Id.placeholder()`, and an empty `Uint8Array` for no data.
+- `Options.version`: the KMIP version to speak, without asking the server.
+- `Options.caFiles` and `ListenerOptions.caFiles`: more files of authorities, beside
+  `caFile` ([settings](../../docs/node/settings.md)). They need `kmipkit_c` 1.5.0.
+- `AcceptedConnection.receive()` and `reply(response)`: answering the requests of a
+  server one by one. `RespondOptions`, for `respond`: the time of the response and the
+  limits of the request.
+- A function of a handler can close its own `AcceptedConnection`, and `closedHere` of an
+  error says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize` and
+  `maxDepth`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `AcceptedConnection.encoding`: the encoding of the last request of a connection, which
+  over HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Fixed
 
@@ -176,11 +173,92 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   password could be wrong, or the passphrase (docs/fips.md).
 - `Item.text`, `identifier`, `reference` and `nameReference` take a text with a zero character,
   as an item that was read can have one. The text fields of a request still refuse it.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Changed
 
 - The warning of a trace that throws says `a trace failed; the call goes on`, as in
   every language.
+- Breaking: a batch is made by what sends it, `client.batch(options)` or
+  `asyncPool.batch(options)`, and sent once. Sending it again, or adding to it then, is
+  an `InvalidRequest`; it was sent again, and repeated every request. If nothing was
+  sent, it stays as it was. A program writes `client.batch()` where it wrote `new
+  Batch()`, and makes another for more requests.
+- Breaking: `batch.add`, its methods and `batch.addOperation` read the request at once:
+  what the version of the connection does not have, or cannot be written, is thrown
+  there, and no longer by `sendBatch`. A `Buffer` of the request is read too, and can be
+  erased then. `valuesAsGiven` of a batch is for the requests added after it is set.
+- Breaking: `port`, `timeoutMs`, `connectTimeoutMs`, `exchangeTimeoutMs` and
+  `retry.backoff` of 0 are refused (`RangeError`), in `Options`, `Call`, `BatchOptions`
+  and `ListenerOptions`. They were ones not given. Leave the field out for its default.
+- Breaking: `keepUnreadAnswer: 0` keeps nothing, and a negative one is refused: write 0
+  where a program had -1.
+- Breaking: `poolWaitMs: 0` does not wait. It was the default, for ever: leave the field
+  out. A wait of more than 24 days is that long.
+- Breaking: `Retry.maxDelayMs: 0` is no wait, and a `Retry` without `attempts` that says
+  anything else is refused.
+- Breaking: a list of one version in `Options.versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write `version:
+  Version.V2_1`.
+- Breaking: `Client.over` and `AsyncPool.over` refuse a version of 0: leave it out to
+  ask the server.
+- `Listener.address` is given after closing too. It is null, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `null` or `undefined` as the identifier of a shortcut
+  (`client.destroy(null)`), and as its data unless the call gives a digest or says that
+  it is a part, is a `TypeError`: it was sent without it, with a `DeprecationWarning`,
+  and in a batch the server took the object of the request before. Write
+  `Id.placeholder()`, and an empty `Uint8Array` for no data.
+- Breaking: `fromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.fromPoll(await client.poll(request), client.version)`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The package brings its own; a library of your own has to be of
+  the same release or newer.
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- A time in milliseconds may have a fraction, which is rounded up, as in Rust, Java, C#, Python
+  and Go: 0.9 is 1 ms. It was an error before, and `NaN` and what is not a number still are
+  ([settings](../../docs/node/settings.md)).
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives an array of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program throws says that
+  nothing was sent: the call fails with one whose `nothingWasSent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, throw
+  any other error.
+- Breaking: `tlsDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.acceptTimeoutMs` of 0 does not wait: `accept` takes a
+  server that has already connected, or fails with a `TimeoutFailure` at once. It was
+  the default. For the default, 5 minutes, leave it out.
+- Breaking: a `cryptographicLength` or a `qlength` of 0 is sent as a 0, in `keyBlock`,
+  the keys and `cryptographicDomainParameters`. It was one not given: leave it out.
+- Breaking for a type checker: `Envelope.key` and `KmipKey.privateKeyId` are a
+  `string | Id`, as they were given: an `Id` only if it was given one. Write
+  `String(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
+  gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ## [1.3.0] - 2026-12-24
 

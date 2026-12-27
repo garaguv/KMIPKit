@@ -29,6 +29,8 @@ follow [Semantic Versioning](https://semver.org/) as
   `(await central.status()).policies` is now
   `CentralStatus.of(await central.status()).policies`.
 - Breaking: `statusHasTrouble` is gone: write `CentralStatus.of(json).hasTrouble`.
+- A time in milliseconds may have a fraction, which is rounded up: 0.9 is 1 ms. It was an
+  error before.
 
 ### Added
 

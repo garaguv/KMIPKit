@@ -405,10 +405,11 @@ then on:
 | Go | `envelope.SetSuite(2)` |
 | Node.js | `new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)` |
 | The command line | `kmipkit encrypt FILE --suite 2` |
+| Spring Boot | `kmipkit.envelope.suite: 2` |
+| ASP.NET Core | `KmipKit:Envelope:Suite`: 2 |
 
-Another number is refused when something is sealed, with the kind `Configuration`. The
-integrations with Spring Boot and ASP.NET Core have no property for it: to use it with them,
-the program makes the envelope itself.
+Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks
+when the envelope is made.
 
 **Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2.
 It fails before asking the KMS, with the kind `Integrity` and this message:

@@ -2,7 +2,9 @@
 //! server computes: a round trip through the server alone does not show that
 //! both ends mean the same algorithm.
 
+use std::path::PathBuf;
 use std::sync::OnceLock;
+use std::{fs, io};
 
 use openssl::asn1::Asn1Time;
 use openssl::bn::{BigNum, BigNumContext};
@@ -19,11 +21,12 @@ use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::{Padding, Rsa};
 use openssl::sign::{RsaPssSaltlen, Signer, Verifier};
 use openssl::symm::{Cipher, Crypter, Mode};
+use openssl::x509::extension::{BasicConstraints, SubjectAlternativeName};
 use openssl::x509::{X509, X509Name, X509Req};
 
 use kmipkit::spec::HashingAlgorithm;
 
-use crate::harness::{Checked, Fail};
+use crate::harness::{Checked, Fail, Session};
 
 /// Turns an OpenSSL failure on this side into the failure of the check.
 pub fn ok<T>(result: Result<T, ErrorStack>) -> Checked<T> {
@@ -340,7 +343,18 @@ pub fn rsa_public(modulus: &[u8], exponent: &[u8]) -> Result<PKey<Public>, Error
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RsaScheme {
     Pkcs1,
+    /// With the hash of the message in the mask.
     Pss,
+    /// With this hash in the mask.
+    PssMasked(HashingAlgorithm),
+}
+
+/// The hash of the mask, if it is said.
+fn mask_of(scheme: RsaScheme) -> Option<MessageDigest> {
+    match scheme {
+        RsaScheme::PssMasked(mask) => digest(mask),
+        _ => None,
+    }
 }
 
 /// Verifies a signature over `data` hashed with `algorithm`. For ECDSA the
@@ -359,9 +373,12 @@ pub fn verify<T: openssl::pkey::HasPublic>(
     if let Some(scheme) = scheme {
         match scheme {
             RsaScheme::Pkcs1 => verifier.set_rsa_padding(Padding::PKCS1)?,
-            RsaScheme::Pss => {
+            RsaScheme::Pss | RsaScheme::PssMasked(_) => {
                 verifier.set_rsa_padding(Padding::PKCS1_PSS)?;
                 verifier.set_rsa_pss_saltlen(RsaPssSaltlen::custom(-2))?; // any length
+                if let Some(mask) = mask_of(scheme) {
+                    verifier.set_rsa_mgf1_md(mask)?;
+                }
             }
         }
     }
@@ -382,19 +399,33 @@ pub fn sign(
     if let Some(scheme) = scheme {
         match scheme {
             RsaScheme::Pkcs1 => signer.set_rsa_padding(Padding::PKCS1)?,
-            RsaScheme::Pss => {
+            RsaScheme::Pss | RsaScheme::PssMasked(_) => {
                 signer.set_rsa_padding(Padding::PKCS1_PSS)?;
                 signer.set_rsa_pss_saltlen(RsaPssSaltlen::DIGEST_LENGTH)?;
+                if let Some(mask) = mask_of(scheme) {
+                    signer.set_rsa_mgf1_md(mask)?;
+                }
             }
         }
     }
     signer.sign_oneshot_to_vec(data)
 }
 
-/// RSA encryption with OAEP (`hash` given) or PKCS#1 v1.5.
+/// RSA encryption with OAEP (`hash` given, that of the mask too) or PKCS#1
+/// v1.5.
 pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
     key: &PKey<T>,
     hash: Option<HashingAlgorithm>,
+    data: &[u8],
+) -> Result<Vec<u8>, ErrorStack> {
+    rsa_encrypt_masked(key, hash, hash, data)
+}
+
+/// The same with another hash in the mask.
+pub fn rsa_encrypt_masked<T: openssl::pkey::HasPublic>(
+    key: &PKey<T>,
+    hash: Option<HashingAlgorithm>,
+    mask: Option<HashingAlgorithm>,
     data: &[u8],
 ) -> Result<Vec<u8>, ErrorStack> {
     let mut encrypter = Encrypter::new(key)?;
@@ -402,7 +433,7 @@ pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
         Some(md) => {
             encrypter.set_rsa_padding(Padding::PKCS1_OAEP)?;
             encrypter.set_rsa_oaep_md(md)?;
-            encrypter.set_rsa_mgf1_md(md)?;
+            encrypter.set_rsa_mgf1_md(mask.and_then(digest).unwrap_or(md))?;
         }
         None => encrypter.set_rsa_padding(Padding::PKCS1)?,
     }
@@ -412,10 +443,21 @@ pub fn rsa_encrypt<T: openssl::pkey::HasPublic>(
     Ok(out)
 }
 
-/// RSA decryption with OAEP (`hash` given) or PKCS#1 v1.5.
+/// RSA decryption with OAEP (`hash` given, that of the mask too) or PKCS#1
+/// v1.5.
 pub fn rsa_decrypt(
     key: &PKey<Private>,
     hash: Option<HashingAlgorithm>,
+    data: &[u8],
+) -> Result<Vec<u8>, ErrorStack> {
+    rsa_decrypt_masked(key, hash, hash, data)
+}
+
+/// The same with another hash in the mask.
+pub fn rsa_decrypt_masked(
+    key: &PKey<Private>,
+    hash: Option<HashingAlgorithm>,
+    mask: Option<HashingAlgorithm>,
     data: &[u8],
 ) -> Result<Vec<u8>, ErrorStack> {
     let mut decrypter = Decrypter::new(key)?;
@@ -423,7 +465,7 @@ pub fn rsa_decrypt(
         Some(md) => {
             decrypter.set_rsa_padding(Padding::PKCS1_OAEP)?;
             decrypter.set_rsa_oaep_md(md)?;
-            decrypter.set_rsa_mgf1_md(md)?;
+            decrypter.set_rsa_mgf1_md(mask.and_then(digest).unwrap_or(md))?;
         }
         None => decrypter.set_rsa_padding(Padding::PKCS1)?,
     }
@@ -461,6 +503,37 @@ fn x509(key: &PKey<Private>, common_name: &str) -> Result<X509, ErrorStack> {
     Ok(builder.build())
 }
 
+/// Whether the certificate `der` is signed with the key of `authority`.
+pub fn issued_by(der: &[u8], authority: &[u8]) -> Result<bool, ErrorStack> {
+    let authority = X509::from_der(authority)?.public_key()?;
+    X509::from_der(der)?.verify(&authority)
+}
+
+/// A certificate of this machine alone (`127.0.0.1`) and its key, in PEM: its
+/// own authority, for a server and a client that this program starts.
+pub fn of_this_machine() -> Result<(Vec<u8>, Vec<u8>), ErrorStack> {
+    let key = ec(Nid::X9_62_PRIME256V1);
+    let name = subject("127.0.0.1")?;
+    let mut builder = X509::builder()?;
+    builder.set_version(2)?;
+    let serial = BigNum::from_u32(1)?.to_asn1_integer()?;
+    builder.set_serial_number(&serial)?;
+    builder.set_subject_name(&name)?;
+    builder.set_issuer_name(&name)?;
+    builder.set_pubkey(key)?;
+    builder.set_not_before(Asn1Time::days_from_now(0)?.as_ref())?;
+    builder.set_not_after(Asn1Time::days_from_now(1)?.as_ref())?;
+    let authority = BasicConstraints::new().critical().ca().build()?;
+    builder.append_extension(authority)?;
+    let context = builder.x509v3_context(None, None);
+    let address = SubjectAlternativeName::new()
+        .ip("127.0.0.1")
+        .build(&context)?;
+    builder.append_extension(address)?;
+    builder.sign(key, MessageDigest::sha256())?;
+    Ok((builder.build().to_pem()?, key.private_key_to_pem_pkcs8()?))
+}
+
 /// A PKCS#10 certificate request for `key`, DER encoded.
 pub fn certificate_request(key: &PKey<Private>, common_name: &str) -> Result<Vec<u8>, ErrorStack> {
     let mut builder = X509Req::builder()?;
@@ -472,6 +545,82 @@ pub fn certificate_request(key: &PKey<Private>, common_name: &str) -> Result<Vec
     builder.build().to_der()
 }
 
+/// What a PKCS#10 request for `public` signs, and the algorithm of its signature
+/// (ECDSA with SHA-256), for a private key that is not here. OpenSSL writes a
+/// request with a key of its own, whose signature is left out.
+pub fn request_to_sign(
+    public: &PKey<Public>,
+    common_name: &str,
+) -> Result<(Vec<u8>, Vec<u8>), ErrorStack> {
+    let mut builder = X509Req::builder()?;
+    builder.set_version(0)?;
+    let name = subject(common_name)?;
+    builder.set_subject_name(&name)?;
+    builder.set_pubkey(public)?;
+    builder.sign(ec(Nid::X9_62_PRIME256V1), MessageDigest::sha256())?;
+    let request = builder.build().to_der()?;
+    // SEQUENCE { what is signed, its algorithm, the signature }
+    let (_, fields) = first(&request);
+    let (head, size) = first(fields);
+    let to_sign = &fields[..head + size.len()];
+    let rest = &fields[to_sign.len()..];
+    let (head, size) = first(rest);
+    Ok((to_sign.to_vec(), rest[..head + size.len()].to_vec()))
+}
+
+/// That request, with its signature.
+pub fn signed_request(to_sign: &[u8], algorithm: &[u8], signature: &[u8]) -> Vec<u8> {
+    // A BIT STRING says first how many bits of its last byte are not used.
+    let signature = element(0x03, &[&[0], signature].concat());
+    element(0x30, &[to_sign, algorithm, &signature].concat())
+}
+
+/// The first DER element of `der`: how long its head is, and its content.
+fn first(der: &[u8]) -> (usize, &[u8]) {
+    let (head, size) = match der[1] {
+        short @ ..0x80 => (2, usize::from(short)),
+        long => {
+            let head = 2 + usize::from(long & 0x7F);
+            let size = der[2..head].iter();
+            (
+                head,
+                size.fold(0, |size, byte| size << 8 | usize::from(*byte)),
+            )
+        }
+    };
+    (head, &der[head..head + size])
+}
+
+/// A DER element.
+fn element(tag: u8, content: &[u8]) -> Vec<u8> {
+    let size = content.len().to_be_bytes();
+    let size: Vec<u8> = size.into_iter().skip_while(|byte| *byte == 0).collect();
+    let mut der = vec![tag];
+    if content.len() >= 0x80 {
+        der.push(0x80 | size.len() as u8);
+    }
+    der.extend(size);
+    der.extend(content);
+    der
+}
+
+/// A certificate for `public`, whose private key is not here: its authority is
+/// a key of this run.
+pub fn certificate_for(public: &PKey<Public>, host: &str) -> Result<X509, ErrorStack> {
+    let mut builder = X509::builder()?;
+    builder.set_version(2)?;
+    let name = subject("kmipkit-interop authority")?;
+    builder.set_issuer_name(&name)?;
+    builder.set_pubkey(public)?;
+    builder.set_not_before(Asn1Time::days_from_now(0)?.as_ref())?;
+    builder.set_not_after(Asn1Time::days_from_now(1)?.as_ref())?;
+    let context = builder.x509v3_context(None, None);
+    let host = SubjectAlternativeName::new().dns(host).build(&context)?;
+    builder.append_extension(host)?;
+    builder.sign(ec(Nid::X9_62_PRIME256V1), MessageDigest::sha256())?;
+    Ok(builder.build())
+}
+
 /// A PKCS#12 archive with `key` and a self-signed certificate for it.
 pub fn pkcs12(key: &PKey<Private>, password: &str) -> Result<Vec<u8>, ErrorStack> {
     let certificate = x509(key, "kmipkit-interop-pkcs12")?;
@@ -481,4 +630,73 @@ pub fn pkcs12(key: &PKey<Private>, password: &str) -> Result<Vec<u8>, ErrorStack
         .cert(&certificate)
         .build2(password)?
         .to_der()
+}
+
+/// Turns a failure of the disk of this side into the failure of the check.
+pub fn io<T>(result: io::Result<T>) -> Checked<T> {
+    result.map_err(|error| Fail::wrong(format!("a file of this program: {error}")))
+}
+
+/// A folder for the files of a check, removed when it ends.
+pub struct Folder(PathBuf);
+
+impl Folder {
+    pub fn new(s: &mut Session) -> Checked<Folder> {
+        let folder = std::env::temp_dir().join(s.name());
+        io(fs::create_dir(&folder))?;
+        Ok(Folder(folder))
+    }
+
+    pub fn file(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+
+    /// Its name, which no other check of any run has.
+    pub fn name(&self) -> String {
+        let name = self.0.file_name().expect("the name of the check");
+        name.to_string_lossy().into_owned()
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The fields of each `data` line of a case of tests/common/cases.txt.
+pub fn common_data(case: &str) -> Vec<Vec<&'static str>> {
+    let list = include_str!("../../../tests/common/cases.txt");
+    let of_case = list
+        .lines()
+        .skip_while(|line| line.strip_prefix("case ") != Some(case))
+        .skip(1)
+        .take_while(|line| !line.starts_with("case "));
+    let found: Vec<Vec<&str>> = of_case
+        .filter_map(|line| line.strip_prefix("data "))
+        .map(|line| line.split(' ').collect())
+        .collect();
+    assert!(!found.is_empty(), "no data of {case}");
+    found
+}
+
+/// The bytes a line has in hexadecimal; `-` is none.
+pub fn unhex(text: &str) -> Vec<u8> {
+    let text = if text == "-" { "" } else { text };
+    let byte = |at| u8::from_str_radix(&text[at..at + 2], 16).expect("hexadecimal");
+    (0..text.len()).step_by(2).map(byte).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_certificate_is_of_who_signed_it() {
+        let ours = certificate(rsa(), "ours").unwrap();
+        let (other, _) = of_this_machine().unwrap();
+        let other = X509::from_pem(&other).unwrap().to_der().unwrap();
+        assert!(issued_by(&ours, &ours).unwrap());
+        assert!(!matches!(issued_by(&ours, &other), Ok(true)));
+    }
 }

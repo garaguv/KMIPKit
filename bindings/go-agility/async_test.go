@@ -133,7 +133,7 @@ func TestCertificatesOverAPool(t *testing.T) {
 
 // The pool drops the answer of a request whose context ends: here it would
 // lose the identifier of a key that exists.
-func TestAContextThatEndsOverAPoolDoesNotLoseTheNewKey(t *testing.T) {
+func TestCommonAgilityCancelledRotationKeepsTheNewKey(t *testing.T) {
 	port := needServer(t).port
 	on := connect(t, port)
 	on.make("dek", "go-async-ctx")
@@ -179,6 +179,23 @@ func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view 
 	}
 }
 
+// silentTransport has a server that does not answer until ended is closed.
+type silentTransport struct {
+	asked func()
+	ended chan struct{}
+	late  bool
+}
+
+func (s *silentTransport) Exchange([]byte) ([]byte, error) {
+	s.asked()
+	select {
+	case <-s.ended:
+	case <-time.After(20 * time.Second):
+		s.late = true
+	}
+	return nil, errors.New("no answer")
+}
+
 // What makes no key does not wait for the request under way.
 func TestAContextThatEndsOverAPoolCutsWhatOnlyReads(t *testing.T) {
 	port := needServer(t).port
@@ -199,21 +216,14 @@ func TestAContextThatEndsOverAPoolCutsWhatOnlyReads(t *testing.T) {
 		},
 	} {
 		ctx, cancel := context.WithCancel(on.ctx)
-		ended := make(chan struct{})
-		late := false
-		pool := on.pool(port, func(kmipkit.Operation) {
-			cancel()
-			select {
-			case <-ended:
-			case <-time.After(20 * time.Second):
-				late = true
-			}
-		})
+		silent := &silentTransport{asked: cancel, ended: make(chan struct{})}
+		pool := must(kmipkit.AsyncPoolOver(silent, kmipkit.Version21))
 		err := read(ctx, pool)
-		close(ended)
+		close(silent.ended)
 		pool.Close()
-		if !errors.Is(err, context.Canceled) || late {
-			t.Errorf("%s: %v, waited for: %v", what, err, late)
+		var failure *kmipkit.Error
+		if !errors.Is(err, context.Canceled) || !errors.As(err, &failure) || failure.NothingWasSent || silent.late {
+			t.Errorf("%s: %v, waited for: %v", what, err, silent.late)
 		}
 	}
 }

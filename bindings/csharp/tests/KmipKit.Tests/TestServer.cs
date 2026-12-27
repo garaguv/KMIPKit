@@ -296,16 +296,16 @@ internal sealed class TestServer : IDisposable
     internal ClientOptions EchoOptions(Encoding encoding) => Options()
         .WithPort(EchoPort)
         .WithEncoding(encoding)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions UnreadableOptions(Encoding encoding) => Options()
         .WithPort(UnreadablePort)
         .WithEncoding(encoding)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions OtherIdentifierOptions() => Options()
         .WithPort(OtherIdentifierPort)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions IdentityOptions(string identity)
     {

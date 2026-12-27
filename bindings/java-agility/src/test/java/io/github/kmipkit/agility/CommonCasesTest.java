@@ -1,0 +1,99 @@
+package io.github.kmipkit.agility;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The common tests of crypto-agility: one for each case of {@code tests/common/cases.txt}, under the same name in
+ * every language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
+ */
+class CommonCasesTest {
+    /** The fields of each {@code data} line of the case {@code name}. */
+    private static List<String[]> rows(String name) throws IOException {
+        String list = Files.readString(TestServer.repository().resolve("tests/common/cases.txt")).replace("\r\n", "\n");
+        List<String[]> rows = list.split("\ncase " + name + "\n", 2)[1].split("\ncase ", 2)[0].lines()
+            .filter(line -> line.startsWith("data ")).map(line -> line.substring("data ".length()).split(" ")).toList();
+        assertTrue(!rows.isEmpty(), "no data of " + name);
+        return rows;
+    }
+
+    private static String utf8(String digits) {
+        return new String(HexFormat.of().parseHex(digits), StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void commonAgilityInventoryAsItIsNow() throws IOException {
+        InventoryKey key;
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            on.make("dek", "java-common-inventory");
+            key = on.guard.inventory(on.client).keys().get(0);
+        }
+        for (String[] row : rows("agility_inventory_as_it_is_now")) {
+            InventoryKey named = new InventoryKey(key.uniqueIdentifier(), key.objectType(), List.of(utf8(row[0])),
+                key.state(), key.algorithm(), key.length(), key.madeUnder(), key.policies(), key.recipe(), key.today(),
+                key.due(), key.error(), key.quantumSafe());
+            List<String> lines = new Inventory(List.of(named), true).csv().lines().toList();
+            assertEquals(2, lines.size());
+            assertTrue(lines.get(1).contains(utf8(row[1])), lines.get(1));
+        }
+    }
+
+    @Test
+    void commonAgilityStatusThatNeedsAPerson() throws IOException {
+        for (String[] row : rows("agility_status_that_needs_a_person")) {
+            String status = utf8(row[1]);
+            if (row[0].equals("refused")) {
+                assertThrows(AgilityException.class, () -> CentralStatus.of(status));
+            } else {
+                assertEquals(row[0], String.valueOf(CentralStatus.of(status).hasTrouble()), status);
+            }
+        }
+    }
+
+    @Test
+    void commonAgilityIntervalOfARecipe() throws IOException {
+        for (String[] row : rows("agility_interval_of_a_recipe")) {
+            try (Policy policy = Policy.fromYaml("format: 1\nname: orders\nrecipes:\n  dek:\n"
+                    + "    object_type: Symmetric Key\n    rotate_every: " + row[0] + " days\n")) {
+                assertEquals(Long.parseLong(row[1]), policy.recipe("dek").rotateEvery().toSeconds());
+            }
+        }
+    }
+
+    @Test
+    void commonAgilityPageOfSizeZero() {
+        try (RotationTest.Connected on = RotationTest.connected()) {
+            Id made = on.make("dek", "java-common-page");
+            assertTrue(on.guard.inventory(on.client, 0).keys().stream()
+                .anyMatch(key -> key.uniqueIdentifier().equals(made)));
+        }
+    }
+
+    @Test
+    void commonAgilityListenerThatThrows() {
+        AtomicInteger told = new AtomicInteger();
+        try (Policy policy = Policy.fromYaml("format: 1\nname: orders\nrules:\n"
+                + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+            Guard guard = Guard.of(policy, Mode.WARN);
+            Client client = Client.connect(TestServer.get().options().requestHook(guard.hook()))) {
+            guard.onFinding(finding -> {
+                told.incrementAndGet();
+                throw new IllegalStateException("the listener fails");
+            });
+            assertNotNull(client.send(AgilityTest.aes(128)).uniqueIdentifier());
+        }
+        assertEquals(1, told.get());
+    }
+}

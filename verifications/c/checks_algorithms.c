@@ -196,28 +196,59 @@ typedef enum pair_kind {
     PAIR_SPKI
 } pair_kind;
 
-/* How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the
- * key. */
-typedef struct spki {
-    kmip_bytes start;
-    size_t key_bytes;
-} spki;
-
 #define BYTES(literal) {(const uint8_t *)(literal), sizeof(literal) - 1}
 
 /* FIPS 203, 204 and 205, with the object identifiers NIST gives them. */
-enum { SPKI_ML_KEM_768, SPKI_ML_DSA_65, SPKI_SLH_DSA_SHA2_128S };
+enum {
+    SPKI_ML_KEM_512,
+    SPKI_ML_KEM_768,
+    SPKI_ML_KEM_1024,
+    SPKI_ML_DSA_44,
+    SPKI_ML_DSA_65,
+    SPKI_ML_DSA_87,
+    SPKI_SLH_DSA_SHA2_128S
+};
 static const spki SPKIS[] = {
+    [SPKI_ML_KEM_512] = {BYTES("\x30\x82\x03\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x04\x01\x03\x82\x03\x21\x00"),
+           800},
     [SPKI_ML_KEM_768] = {BYTES("\x30\x82\x04\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
-                               "\x04\x02\x03\x82\x04\xA1\x00"),
-                         1184},
+                 "\x04\x02\x03\x82\x04\xA1\x00"),
+           1184},
+    [SPKI_ML_KEM_1024] = {BYTES("\x30\x82\x06\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x04\x03\x03\x82\x06\x21\x00"),
+           1568},
+    [SPKI_ML_DSA_44] = {BYTES("\x30\x82\x05\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x03\x11\x03\x82\x05\x21\x00"),
+           1312},
     [SPKI_ML_DSA_65] = {BYTES("\x30\x82\x07\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
-                              "\x03\x12\x03\x82\x07\xA1\x00"),
-                        1952},
+                 "\x03\x12\x03\x82\x07\xA1\x00"),
+           1952},
+    [SPKI_ML_DSA_87] = {BYTES("\x30\x82\x0A\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x03\x13\x03\x82\x0A\x21\x00"),
+           2592},
     [SPKI_SLH_DSA_SHA2_128S] = {BYTES("\x30\x30\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
                                       "\x03\x14\x03\x21\x00"),
                                 32},
 };
+
+const spki *const ML_KEM_768_SPKI = &SPKIS[SPKI_ML_KEM_768];
+const spki *const ML_DSA_65_SPKI = &SPKIS[SPKI_ML_DSA_65];
+
+bool post_quantum_info(session *s, kmip_bytes raw, kmip_bytes *der)
+{
+    for (size_t i = 0; i < COUNT(SPKIS); i++) {
+        const kmip_bytes start = SPKIS[i].start;
+        if (SPKIS[i].key_bytes == raw.len) {
+            uint8_t *info = keep_new(s, start.len + raw.len);
+            memcpy(info, start.data, start.len);
+            memcpy(info + start.len, raw.data, raw.len);
+            *der = bytes_of(info, start.len + raw.len);
+            return true;
+        }
+    }
+    return fail_wrong(s, "the public key came as %zu bytes, of no known algorithm", raw.len);
+}
 
 typedef struct key_pair {
     const char *row;
@@ -274,14 +305,30 @@ static const key_pair KEY_PAIRS[] = {
      PAIR_OTHER, EVP_PKEY_ED448},
     {"DSA-2048", "DSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_DSA, false, 2048, 0, PAIR_DSA, 2048},
     {"DH-2048", "DH", KMIP_CRYPTOGRAPHIC_ALGORITHM_DH, false, 2048, 0, PAIR_DH, 2048},
-    {"ML-KEM-768", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, false, 0, 0,
-     PAIR_SPKI, SPKI_ML_KEM_768},
+    {"ML-KEM-512", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_512, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-512", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_512, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-768", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_768},
     {"ML-KEM-768", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, true, 0, 0, PAIR_SPKI,
      SPKI_ML_KEM_768},
+    {"ML-KEM-1024", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_1024, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_1024},
+    {"ML-KEM-1024", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_1024, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_1024},
+    {"ML-DSA-44", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_44, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_44},
+    {"ML-DSA-44", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_44, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_44},
     {"ML-DSA-65", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, false, 0, 0, PAIR_SPKI,
      SPKI_ML_DSA_65},
     {"ML-DSA-65", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, true, 0, 0, PAIR_SPKI,
      SPKI_ML_DSA_65},
+    {"ML-DSA-87", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_87, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_87},
+    {"ML-DSA-87", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_87, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_87},
     {"SLH-DSA-SHA2-128s", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, false, 0, 0,
      PAIR_SPKI, SPKI_SLH_DSA_SHA2_128S},
     {"SLH-DSA-SHA2-128s", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, true, 0, 0,
@@ -304,7 +351,7 @@ static bool create_key_pair(session *s, const void *argument)
         public_usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT;
     } else if (pair->kind == PAIR_DH) {
         private_usage = public_usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_KEY_AGREEMENT;
-    } else if (pair->kind == PAIR_SPKI && pair->expected == SPKI_ML_KEM_768) {
+    } else if (pair->kind == PAIR_SPKI && pair->expected <= SPKI_ML_KEM_1024) {
         private_usage = KEM_PRIVATE_USAGE;
         public_usage = KEM_PUBLIC_USAGE;
     }
@@ -320,10 +367,8 @@ static bool create_key_pair(session *s, const void *argument)
         !expect_link(s, public, KMIP_LINK_TYPE_PRIVATE_KEY_LINK, private)) {
         return false;
     }
-    const kmip_item *block = NULL;
     kmip_bytes der;
-    if (!kit_get_block(s, public, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-        !kit_block_bytes(s, block, &der)) {
+    if (!kit_public_key_info(s, public, &der)) {
         return false;
     }
     if (pair->kind == PAIR_SPKI) {
@@ -493,7 +538,9 @@ static bool symmetric_cipher(session *s, const void *argument)
     }
     kmip_bytes plaintext = kit_bytes(s, 51, cipher->plaintext_bytes);
     kmip_bytes iv = kit_bytes(s, 52, cipher->iv_bytes);
-    const kmip_item *parameters = kit_parameters(s, &cipher->parameters);
+    const kmip_item *parameters =
+        kit_mode(s, cipher->parameters.cryptographic_algorithm,
+                 cipher->parameters.block_cipher_mode, cipher->parameters.padding_method);
 
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier.text = id;
@@ -584,15 +631,50 @@ static bool symmetric_cipher(session *s, const void *argument)
                   "Decrypt returned other data");
 }
 
+static bool gcm_without_tag_length(session *s, const void *argument)
+{
+    (void)argument;
+    kmip_bytes material = kit_bytes(s, 50, 32);
+    const char *id = NULL;
+    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id)) {
+        return false;
+    }
+    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
+    static const crypto_parameters without = AES_MODE(GCM);
+    kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.cryptographic_parameters = kit_parameters(s, &without);
+    request.data = data_of(plaintext);
+    request.iv_counter_nonce = iv;
+    kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
+    if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
+        if (!was_refused(s)) {
+            return false;
+        }
+        note(s, "refused with %s: KMIP 2.1 (4.16) says that it SHALL be provided",
+             refusal_reason(s));
+        forgive(s);
+        return true;
+    }
+    kmip_bytes ciphertext, expected;
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
+        return false;
+    }
+    kmip_bytes tag = encrypted.authenticated_encryption_tag;
+    note(s, "the server takes it, with a tag of %zu bytes", tag.len);
+    return ensure(s,
+                  tag.len >= 4 && tag.len <= expected.len &&
+                      memcmp(tag.data, expected.data, tag.len) == 0,
+                  "the tag is not the one OpenSSL computes");
+}
+
 static void symmetric_encryption(session *s)
 {
     for (size_t i = 0; i < COUNT(SYMMETRIC); i++) {
         const symmetric *cipher = &SYMMETRIC[i];
-        /* KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
-         * KMS adds, tried only against it (`--vendor cosmian`). */
-        if (strcmp(cipher->row, "AES-GCM-SIV") == 0 && !server_is(s, "cosmian")) {
-            continue;
-        }
+        /* KMIP has no Block Cipher Mode for GCM-SIV. */
+        area of = strcmp(cipher->row, "AES-GCM-SIV") == 0 ? AREA_VENDOR_COSMIAN : AREA_ENCRYPTION;
         char name[80];
         text sent = {0};
         value_text(name, sizeof name, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM, cipher->key_algorithm);
@@ -615,10 +697,15 @@ static void symmetric_encryption(session *s)
                   ", IV/Counter/Nonce of %zu bytes, %zu bytes of data) compared with OpenSSL; "
                   "Decrypt of OpenSSL's ciphertext",
                   cipher->iv_bytes, cipher->plaintext_bytes);
-        check(s, AREA_ENCRYPTION, cipher->row, cipher->variant, sent.data, symmetric_cipher,
+        check(s, of, cipher->row, cipher->variant, sent.data, symmetric_cipher,
               cipher);
         free(sent.data);
     }
+    /* What a server does then says something of it, and is no failure. */
+    check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
+          "Length): it is refused, or the tag is the one OpenSSL computes",
+          gcm_without_tag_length, NULL);
 }
 
 /* Encrypts with one key and decrypts with the other, on the server.
@@ -662,16 +749,13 @@ static bool round_trip(session *s, const char *encryption_key, const char *decry
                   "Decrypt returned other data");
 }
 
-#define OAEP(hash)                                                 \
-    {.padding_method = KMIP_PADDING_METHOD_OAEP,                   \
-     .hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash,           \
-     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA}
-#define OAEP_MGF1(hash)                                                   \
-    {.padding_method = KMIP_PADDING_METHOD_OAEP,                          \
-     .hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash,                  \
-     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,         \
-     .mask_generator = KMIP_MASK_GENERATOR_MGF1,                          \
-     .mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash}
+/* The paddings with a mask name its hash too: see kit_padded(). */
+#define MASKED(padding, hash)                                       \
+    {.padding_method = (padding), .hashing_algorithm = (hash),      \
+     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,   \
+     .mask_generator = KMIP_MASK_GENERATOR_MGF1,                    \
+     .mask_generator_hashing_algorithm = (hash)}
+#define OAEP(hash) MASKED(KMIP_PADDING_METHOD_OAEP, KMIP_HASHING_ALGORITHM_##hash)
 #define RSA_PADDED(padding, hash)                                   \
     {.padding_method = (padding), .hashing_algorithm = (hash),      \
      .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA}
@@ -690,15 +774,34 @@ static const rsa_encryption RSA_ENCRYPTION[] = {
     {"RSA-OAEP", "Hashing Algorithm SHA-256", OAEP(SHA_256), KMIP_HASHING_ALGORITHM_SHA_256},
     {"RSA-OAEP", "Hashing Algorithm SHA-384", OAEP(SHA_384), KMIP_HASHING_ALGORITHM_SHA_384},
     {"RSA-OAEP", "Hashing Algorithm SHA-512", OAEP(SHA_512), KMIP_HASHING_ALGORITHM_SHA_512},
-    {"RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-     OAEP_MGF1(SHA_256), KMIP_HASHING_ALGORITHM_SHA_256},
     {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", RSA_PADDED(KMIP_PADDING_METHOD_PKCS1_V1_5, 0),
      0},
 };
 
-static bool rsa_encrypt_both_ways(session *s, const void *argument)
+/* A check whose request leaves out the Mask Generator Hashing Algorithm, with
+ * SHA-256 for the message. The standard says two things of it: SHA-1 (KMIP
+ * 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is right, and a
+ * note says which it is. */
+static bool with_either_mask(session *s, bool (*body)(session *s, uint32_t mask))
 {
-    const rsa_encryption *scheme = argument;
+    uint32_t hash = KMIP_HASHING_ALGORITHM_SHA_1;
+    bool passed = body(s, hash);
+    if (!passed && was_wrong(s)) {
+        forgive(s);
+        hash = KMIP_HASHING_ALGORITHM_SHA_256;
+        passed = body(s, hash);
+    }
+    if (passed) {
+        note(s, "without a Mask Generator Hashing Algorithm this server takes %s",
+             enum_name(s, KMIP_TAG_HASHING_ALGORITHM, hash));
+    }
+    return passed;
+}
+
+/* RSA between the server and OpenSSL, in the two directions; `mask` is the
+ * hash of the mask here. */
+static bool rsa_both_ways(session *s, const rsa_encryption *scheme, uint32_t mask)
+{
     const char *private = NULL, *public = NULL;
     if (!register_rsa(s, &private, &public)) {
         return false;
@@ -717,14 +820,16 @@ static bool rsa_encrypt_both_ways(session *s, const void *argument)
         return fail_wrong(s, "no Data");
     }
     kmip_bytes opened = NO_BYTES;
-    bool could = local_rsa_decrypt(s, local_rsa(), scheme->hash, encrypted.data, &opened);
+    bool could = local_rsa_decrypt_masked(s, local_rsa(), scheme->hash, mask, encrypted.data,
+                                          &opened);
     ERR_clear_error();
     if (!ensure(s, could && same_bytes(opened, plaintext),
                 "OpenSSL cannot decrypt what the server encrypted with these parameters")) {
         return false;
     }
     kmip_bytes ciphertext;
-    if (!local_ok(s, local_rsa_encrypt(s, local_rsa(), scheme->hash, plaintext, &ciphertext))) {
+    if (!local_ok(s, local_rsa_encrypt_masked(s, local_rsa(), scheme->hash, mask, plaintext,
+                                              &ciphertext))) {
         return false;
     }
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
@@ -737,6 +842,26 @@ static bool rsa_encrypt_both_ways(session *s, const void *argument)
     }
     return ensure(s, decrypted.data.data != NULL && same_bytes(decrypted.data, plaintext),
                   "Decrypt returned other data");
+}
+
+static bool rsa_encrypt_both_ways(session *s, const void *argument)
+{
+    const rsa_encryption *scheme = argument;
+    return rsa_both_ways(s, scheme, scheme->hash);
+}
+
+static bool rsa_with_mask(session *s, uint32_t mask)
+{
+    static const rsa_encryption maskless = {
+        NULL, NULL, RSA_PADDED(KMIP_PADDING_METHOD_OAEP, KMIP_HASHING_ALGORITHM_SHA_256),
+        KMIP_HASHING_ALGORITHM_SHA_256};
+    return rsa_both_ways(s, &maskless, mask);
+}
+
+static bool rsa_maskless(session *s, const void *argument)
+{
+    (void)argument;
+    return with_either_mask(s, rsa_with_mask);
 }
 
 static bool rsa_hybrid(session *s, const void *argument)
@@ -786,24 +911,25 @@ static void asymmetric_encryption(session *s)
               "decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
               rsa_encrypt_both_ways, &RSA_ENCRYPTION[i]);
     }
+    check(s, AREA_ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+          "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
+          "SHA-256",
+          rsa_maskless, NULL);
 
-    /* KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
-     * KMS adds, tried only against it (`--vendor cosmian`). */
-    if (server_is(s, "cosmian")) {
-        check(s, AREA_ENCRYPTION, "RSA-OAEP with AES-128-GCM (hybrid)",
-              "an RSA key, Cryptographic Algorithm AES",
-              "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
-              "Algorithm AES); Decrypt with the private key",
-              rsa_hybrid, NULL);
-    }
-
+    /* KMIP does not say how data is encrypted with these keys: each product has
+     * its own way. */
+    check(s, AREA_VENDOR_COSMIAN, "RSA-OAEP with AES-128-GCM (hybrid)",
+          "an RSA key, Cryptographic Algorithm AES",
+          "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
+          "Algorithm AES); Decrypt with the private key",
+          rsa_hybrid, NULL);
     for (size_t i = 0; i < COUNT(ECIES_PAIRS); i++) {
-        check(s, AREA_ENCRYPTION, "ECIES (NIST curves)", ECIES_PAIRS[i].variant,
+        check(s, AREA_VENDOR_COSMIAN, "ECIES (NIST curves)", ECIES_PAIRS[i].variant,
               "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the "
               "public key, no Cryptographic Parameters; Decrypt with the private key",
               pair_round_trip, &ECIES_PAIRS[i]);
     }
-    check(s, AREA_ENCRYPTION, "Salsa sealed box (X25519)", X25519_PAIR.variant,
+    check(s, AREA_VENDOR_COSMIAN, "Salsa sealed box (X25519)", X25519_PAIR.variant,
           "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the "
           "public key, no Cryptographic Parameters; Decrypt with the private key",
           pair_round_trip, &X25519_PAIR);
@@ -902,11 +1028,8 @@ static bool sign_both_ways(session *s, const char *private, const char *public, 
     return invalid_or_refused(s, sent, indicator, "a signature of other data");
 }
 
-/* Signs and verifies on the server with a key it generated; with `here`,
- * OpenSSL verifies the signature too, with the public key the server
- * returns. `parameters` may be NULL. */
-static bool server_signature(session *s, const char *private, const char *public,
-                             const kmip_item *parameters, bool here)
+bool server_signature(session *s, const char *private, const char *public,
+                      const kmip_item *parameters, bool here)
 {
     kmip_bytes data = text_bytes("the message the server signs");
     kmip_sign_request sign = KMIP_SIGN_REQUEST_INIT;
@@ -923,13 +1046,11 @@ static bool server_signature(session *s, const char *private, const char *public
     }
     note(s, "a signature of %zu bytes", signature.len);
     if (here) {
-        const kmip_item *block = NULL;
-        kmip_bytes spki;
-        if (!kit_get_block(s, public, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-            !kit_block_bytes(s, block, &spki)) {
+        kmip_bytes der;
+        if (!kit_public_key_info(s, public, &der)) {
             return false;
         }
-        EVP_PKEY *key = local_public_key_from_der(s, spki);
+        EVP_PKEY *key = local_public_key_from_der(s, der);
         bool valid = false;
         if (!local_ok(s, key != NULL) ||
             !local_ok(s, local_verify(s, key, 0, LOCAL_NO_SCHEME, data, signature, &valid)) ||
@@ -1017,17 +1138,19 @@ typedef struct signature_case {
 
 static const signature_case RSA_SIGNATURES[] = {
     {"RSASSA-PSS, SHA-256", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_256), KMIP_HASHING_ALGORITHM_SHA_256,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_256), KMIP_HASHING_ALGORITHM_SHA_256,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", 0,
      {.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
-      .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_RSASSA_PSS},
+      .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_RSASSA_PSS,
+      .mask_generator = KMIP_MASK_GENERATOR_MGF1,
+      .mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256},
      KMIP_HASHING_ALGORITHM_SHA_256, LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-384", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_384), KMIP_HASHING_ALGORITHM_SHA_384,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_384), KMIP_HASHING_ALGORITHM_SHA_384,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-512", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_512), KMIP_HASHING_ALGORITHM_SHA_512,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_512), KMIP_HASHING_ALGORITHM_SHA_512,
      LOCAL_RSA_PSS},
     {"RSA PKCS#1 v1.5, SHA-1", PADDING_AND_HASH("PKCS1 v1.5"), 0,
      RSA_PADDED(PKCS1, KMIP_HASHING_ALGORITHM_SHA_1), KMIP_HASHING_ALGORITHM_SHA_1,
@@ -1075,6 +1198,23 @@ static const signature_case EC_SIGNATURES[] = {
     {"ECDSA secp256k1, SHA-256", ALGORITHM_AND_HASH, NID_secp256k1, ECDSA(SHA_256),
      KMIP_HASHING_ALGORITHM_SHA_256, LOCAL_NO_SCHEME},
 };
+
+static bool pss_with_mask(session *s, uint32_t mask)
+{
+    static const crypto_parameters maskless = RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_256);
+    const char *private = NULL, *public = NULL;
+    return register_rsa(s, &private, &public) &&
+           sign_both_ways(s, private, public, local_rsa(), kit_parameters(s, &maskless),
+                          KMIP_HASHING_ALGORITHM_SHA_256,
+                          mask == KMIP_HASHING_ALGORITHM_SHA_1 ? LOCAL_RSA_PSS_SHA1_MASK
+                                                               : LOCAL_RSA_PSS);
+}
+
+static bool pss_maskless(session *s, const void *argument)
+{
+    (void)argument;
+    return with_either_mask(s, pss_with_mask);
+}
 
 static bool sign_with_local_key(session *s, const void *argument)
 {
@@ -1211,6 +1351,10 @@ static void signatures(session *s)
               "with OpenSSL and Signature Verify; Signature Verify of other data",
               sign_with_local_key, &RSA_SIGNATURES[i]);
     }
+    check(s, AREA_SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+          "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
+          "SHA-256",
+          pss_maskless, NULL);
     for (size_t i = 0; i < COUNT(EC_SIGNATURES); i++) {
         check(s, AREA_SIGNATURE, EC_SIGNATURES[i].row, EC_SIGNATURES[i].variant,
               "Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with "
@@ -1246,15 +1390,21 @@ static void signatures(session *s)
           "Data)",
           digested_ec, NULL);
 
-    static const server_signer ML_DSA[] = {
+    static const server_signer POST_QUANTUM[] = {
         {"ML-DSA-65", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 0, false, false},
         {"ML-DSA-65", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 0, false, true},
+        {"SLH-DSA-SHA2-128s", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, 0, false,
+         false},
+        {"SLH-DSA-SHA2-128s", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, 0, false,
+         true},
     };
-    for (size_t i = 0; i < COUNT(ML_DSA); i++) {
-        check(s, AREA_SIGNATURE, ML_DSA[i].row, ML_DSA[i].variant,
-              "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
-              "Signature Verify (valid, then other data)",
-              sign_with_server_key, &ML_DSA[i]);
+    for (size_t i = 0; i < COUNT(POST_QUANTUM); i++) {
+        char *sent = format_text("Create Key Pair (%s); Activate; Sign with no Cryptographic "
+                                 "Parameters; Signature Verify (valid, then other data)",
+                                 POST_QUANTUM[i].row);
+        check(s, AREA_SIGNATURE, POST_QUANTUM[i].row, POST_QUANTUM[i].variant, sent,
+              sign_with_server_key, &POST_QUANTUM[i]);
+        free(sent);
     }
 
     static const jws_signer JWS[] = {
@@ -1264,7 +1414,7 @@ static void signatures(session *s)
         {"JWS: EdDSA (Ed25519)", "EdDSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 256, 0},
     };
     for (size_t i = 0; i < COUNT(JWS); i++) {
-        check(s, AREA_SIGNATURE, JWS[i].row, "a pair the server generates",
+        check(s, AREA_TOKENS, JWS[i].row, "a pair the server generates",
               "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
               "gives); verify with OpenSSL the signature as JWS writes it",
               sign_token, &JWS[i]);
@@ -1452,7 +1602,8 @@ static void macs(session *s)
               cmac_both_ways, &CMAC_KEY_BYTES[i]);
     }
 
-    check(s, AREA_MAC, "AES-GMAC", "AES-256",
+    /* The answer of MAC has no place for an IV: where it goes is its own. */
+    check(s, AREA_VENDOR_COSMIAN, "AES-GMAC, the IV before the tag", "AES-256",
           "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "
           "Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
           gmac, NULL);
@@ -1905,7 +2056,15 @@ static bool expect_encoding(session *s, const kmip_item *data, uint32_t expected
 }
 
 /* A symmetric wrapping scheme to check against OpenSSL. */
-typedef enum wrap_scheme { SCHEME_KEY_WRAP, SCHEME_KEY_WRAP_PADDED, SCHEME_GCM } wrap_scheme;
+typedef enum wrap_scheme {
+    SCHEME_KEY_WRAP,
+    SCHEME_KEY_WRAP_PADDED,
+    /* The IV in Key Wrapping Data, "if required by the wrapping method" (KMIP
+     * 2.1, 3.3), and the tag after the ciphertext. */
+    SCHEME_GCM,
+    /* The IV before the ciphertext, and nothing in Key Wrapping Data. */
+    SCHEME_GCM_IV_INSIDE
+} wrap_scheme;
 
 static crypto_parameters scheme_parameters(wrap_scheme scheme)
 {
@@ -1915,6 +2074,9 @@ static crypto_parameters scheme_parameters(wrap_scheme scheme)
                                    : scheme == SCHEME_KEY_WRAP_PADDED
                                        ? KMIP_BLOCK_CIPHER_MODE_AESKEYWRAPPADDING
                                        : KMIP_BLOCK_CIPHER_MODE_GCM;
+    static const int32_t tag_length = 16; /* as kit_mode() */
+    bool gcm = parameters.block_cipher_mode == KMIP_BLOCK_CIPHER_MODE_GCM;
+    parameters.tag_length = gcm ? &tag_length : NULL;
     return parameters;
 }
 
@@ -1936,13 +2098,15 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
         return could || fail_wrong(s, "OpenSSL cannot unwrap the key with AES Key Wrap with "
                                       "Padding (RFC 5649)");
     case SCHEME_GCM:
+    case SCHEME_GCM_IV_INSIDE:
         break;
     }
-    /* KMIP has the IV in Key Wrapping Data; without it, the layout is the
-     * server's own. */
-    kmip_bytes iv = child_bytes(data, KMIP_TAG_IV_COUNTER_NONCE);
-    if (iv.data != NULL) {
-        note(s, "the IV is in Key Wrapping Data");
+    if (scheme == SCHEME_GCM) {
+        kmip_bytes iv = child_bytes(data, KMIP_TAG_IV_COUNTER_NONCE);
+        if (!ensure(s, iv.data != NULL,
+                    "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")) {
+            return false;
+        }
         size_t body = wrapped.len > 16 ? wrapped.len - 16 : 0;
         could = local_open(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, slice(wrapped, 0, body),
                            slice(wrapped, body, wrapped.len - body), out);
@@ -1953,8 +2117,6 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
     if (!ensure(s, wrapped.len > 28, "the wrapped key is too short")) {
         return false;
     }
-    note(s, "no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || "
-            "tag");
     could = local_open(s, EVP_aes_256_gcm(), kek, slice(wrapped, 0, 12), NO_BYTES,
                        slice(wrapped, 12, wrapped.len - 28), slice(wrapped, wrapped.len - 16, 16),
                        out);
@@ -1963,25 +2125,31 @@ static bool scheme_unwrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_b
            fail_wrong(s, "OpenSSL cannot open the wrapped key as IV || ciphertext || tag");
 }
 
-/* Wraps with OpenSSL, the way the server is expected to unwrap. */
+/* Wraps with OpenSSL, the way the server is expected to unwrap; `iv` receives
+ * that of Key Wrapping Data, if it has one. */
 static bool scheme_wrap(session *s, wrap_scheme scheme, kmip_bytes kek, kmip_bytes key,
-                        kmip_bytes *wrapped)
+                        kmip_bytes *wrapped, kmip_bytes *iv)
 {
-    if (scheme != SCHEME_GCM) {
+    *iv = NO_BYTES;
+    if (scheme == SCHEME_KEY_WRAP || scheme == SCHEME_KEY_WRAP_PADDED) {
         return local_ok(s, local_aes_wrap(s, kek, key, scheme == SCHEME_KEY_WRAP_PADDED,
                                           wrapped));
     }
-    kmip_bytes iv = kit_bytes(s, 80, 12);
+    kmip_bytes made = kit_bytes(s, 80, 12);
     kmip_bytes ciphertext, tag;
-    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), kek, iv, NO_BYTES, key, &ciphertext,
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), kek, made, NO_BYTES, key, &ciphertext,
                                 &tag))) {
         return false;
     }
-    uint8_t *all = keep_new(s, iv.len + ciphertext.len + tag.len);
-    memcpy(all, iv.data, iv.len);
-    memcpy(all + iv.len, ciphertext.data, ciphertext.len);
-    memcpy(all + iv.len + ciphertext.len, tag.data, tag.len);
-    *wrapped = bytes_of(all, iv.len + ciphertext.len + tag.len);
+    size_t before = scheme == SCHEME_GCM_IV_INSIDE ? made.len : 0;
+    uint8_t *all = keep_new(s, before + ciphertext.len + tag.len);
+    memcpy(all, made.data, before);
+    memcpy(all + before, ciphertext.data, ciphertext.len);
+    memcpy(all + before + ciphertext.len, tag.data, tag.len);
+    *wrapped = bytes_of(all, before + ciphertext.len + tag.len);
+    if (before == 0) {
+        *iv = made;
+    }
     return true;
 }
 
@@ -2067,6 +2235,7 @@ static bool get_as(session *s, const char *step, const char *id, uint32_t key_wr
 }
 
 typedef struct symmetric_wrapping {
+    area area;
     const char *row;
     wrap_scheme scheme;
 } symmetric_wrapping;
@@ -2132,12 +2301,12 @@ static bool register_wrapped(session *s, const void *argument)
         return false;
     }
     kmip_bytes key_material = kit_bytes(s, 84, 32);
-    kmip_bytes wrapped;
-    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped)) {
+    kmip_bytes wrapped, iv;
+    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped, &iv)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
-    const kmip_item *object = wrapped_key(s, kek, &parameters, wrapped, NO_BYTES);
+    const kmip_item *object = wrapped_key(s, kek, &parameters, wrapped, iv);
     const char *id = NULL;
     if (!kit_register(s, object,
                       kit_key_attributes(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, 256, CIPHER_USAGE),
@@ -2167,12 +2336,12 @@ static bool import_wrapped(session *s, const void *argument)
         return false;
     }
     kmip_bytes key_material = kit_bytes(s, 86, 32);
-    kmip_bytes wrapped;
-    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped)) {
+    kmip_bytes wrapped, iv;
+    if (!scheme_wrap(s, wanted->scheme, kek_material, key_material, &wrapped, &iv)) {
         return false;
     }
     crypto_parameters parameters = scheme_parameters(wanted->scheme);
-    return import_unwrapping(s, wrapped_key(s, kek, &parameters, wrapped, NO_BYTES),
+    return import_unwrapping(s, wrapped_key(s, kek, &parameters, wrapped, iv),
                              key_material);
 }
 
@@ -2284,17 +2453,19 @@ static bool ttlv_encoding_by_default(session *s, const void *argument)
 
 /* A way of wrapping with an RSA key. */
 typedef struct rsa_wrapping {
+    area area;
     const char *row;
     const char *variant;
     crypto_parameters parameters;
 } rsa_wrapping;
 
 static const rsa_wrapping RSA_WRAPPING[] = {
-    {"RSA-OAEP", "SHA-256", OAEP(SHA_256)},
-    {"RSA-OAEP", "SHA-1", OAEP(SHA_1)},
-    {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5",
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-256", OAEP(SHA_256)},
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-1", OAEP(SHA_1)},
+    {AREA_WRAPPING, "RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5",
      RSA_PADDED(KMIP_PADDING_METHOD_PKCS1_V1_5, 0)},
-    {"RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256",
+    {AREA_VENDOR_COSMIAN, "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+     "Padding Method None, SHA-256",
      RSA_PADDED(KMIP_PADDING_METHOD_NONE, KMIP_HASHING_ALGORITHM_SHA_256)},
 };
 
@@ -2541,13 +2712,15 @@ static bool get_with_mac(session *s, const void *argument)
 static void wrapping(session *s)
 {
     static const symmetric_wrapping SYMMETRIC_WRAPPING[] = {
-        {"AES Key Wrap (RFC 3394)", SCHEME_KEY_WRAP},
-        {"AES Key Wrap with Padding (RFC 5649)", SCHEME_KEY_WRAP_PADDED},
-        {"AES-GCM", SCHEME_GCM},
+        {AREA_WRAPPING, "AES Key Wrap (RFC 3394)", SCHEME_KEY_WRAP},
+        {AREA_WRAPPING, "AES Key Wrap with Padding (RFC 5649)", SCHEME_KEY_WRAP_PADDED},
+        {AREA_WRAPPING, "AES-GCM", SCHEME_GCM},
+        {AREA_VENDOR_COSMIAN, "Key wrapping: AES-GCM, the IV inside the wrapped key",
+         SCHEME_GCM_IV_INSIDE},
     };
     for (size_t i = 0; i < COUNT(SYMMETRIC_WRAPPING); i++) {
         const symmetric_wrapping *wanted = &SYMMETRIC_WRAPPING[i];
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
@@ -2557,19 +2730,19 @@ static void wrapping(session *s)
             also(s, AREA_BASE_OBJECT, "Key Wrapping Data");
             also(s, AREA_BASE_OBJECT, "Key Wrapping Specification");
         }
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
               "OpenSSL",
               export_wrapped_and_unwrap, wanted);
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
               "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the "
               "wrapped bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No "
               "Encoding); Get (Key Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
               register_wrapped, wanted);
-        check(s, AREA_WRAPPING, wanted->row,
+        check(s, wanted->area, wanted->row,
               "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
               "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not "
               "Wrapped; the wrapped key block); Get",
@@ -2592,7 +2765,7 @@ static void wrapping(session *s)
     for (size_t i = 0; i < COUNT(RSA_WRAPPING); i++) {
         char *variant =
             format_text("Get wrapped (%s); unwrap with OpenSSL", RSA_WRAPPING[i].variant);
-        check(s, AREA_WRAPPING, RSA_WRAPPING[i].row, variant,
+        check(s, RSA_WRAPPING[i].area, RSA_WRAPPING[i].row, variant,
               "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
               "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "
               "unwrap with OpenSSL",
@@ -2622,7 +2795,7 @@ static void wrapping(session *s)
         char *variant = format_text(
             "Get wrapped with a %s public key; Import it back with the private key",
             PAIRS[i].variant);
-        check(s, AREA_WRAPPING, PAIRS[i].row, variant,
+        check(s, AREA_VENDOR_COSMIAN, PAIRS[i].row, variant,
               "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping "
               "Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not "
               "Wrapped; the wrapped block naming the private key); Get",

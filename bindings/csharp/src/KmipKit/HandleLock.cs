@@ -66,6 +66,8 @@ internal sealed class HandleLock
     private int _calls;
     private int _held;
     private bool _closing;
+    /// <summary>A callback closed it: it is freed when the call it is in ends.</summary>
+    private bool _closeAfter;
     /// <summary>The thread that is freeing the handle; 0 for none.</summary>
     private int _freer;
 
@@ -133,6 +135,7 @@ internal sealed class HandleLock
         }
         finally
         {
+            bool closed;
             lock (_sync)
             {
                 _calls--;
@@ -140,8 +143,33 @@ internal sealed class HandleLock
                 {
                     _threads.Remove(me);
                 }
+                closed = outer && _closeAfter;
                 Monitor.PulseAll(_sync);
             }
+            if (closed)
+            {
+                Close();
+            }
+        }
+    }
+
+    /// <summary>
+    /// In a callback of a call of this thread: runs <paramref name="end"/>, which makes that call end, refuses new
+    /// calls, and has the handle freed when it has ended. False, and nothing done, outside of one.
+    /// </summary>
+    internal bool CloseFromInside(Action<nint> end)
+    {
+        lock (_sync)
+        {
+            if (!_threads.Contains(Environment.CurrentManagedThreadId))
+            {
+                return false;
+            }
+            end(_handle);
+            _closing = true;
+            _closeAfter = true;
+            Monitor.PulseAll(_sync);
+            return true;
         }
     }
 
@@ -166,6 +194,19 @@ internal sealed class HandleLock
             {
                 action(_handle);
             }
+        }
+    }
+
+    /// <summary>
+    /// What <paramref name="read"/>, which must be quick, gives of the handle while other calls use it, this thread's
+    /// too.
+    /// </summary>
+    internal T Peek<T>(Func<nint, T> read)
+    {
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0 || _freer != 0, _what);
+            return read(_handle);
         }
     }
 

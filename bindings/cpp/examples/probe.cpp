@@ -80,8 +80,8 @@ int example() {
     // uses both, and it tries every setting itself.
     ProbeOptions options{};
     options.connection = examples::options_from_env();
-    options.tls_port = options.connection.port;
-    options.connection.port = 0;
+    options.tls_port = options.connection.port.value_or(5696);
+    options.connection.port.reset();
     options.connection.https = false;
     options.connection.encoding = Encoding::Ttlv;
     options.connection.profile_product.reset();

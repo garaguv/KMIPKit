@@ -16,7 +16,18 @@ import { takeBuffer } from './item.ts';
 import { Life } from './life.ts';
 import type { Pointer } from './native.ts';
 import { callbacks, lib, off, readBytes, readStruct, readText, writeBytes } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, present, text } from './values.ts';
+import {
+  bytes,
+  fields,
+  flag,
+  kindOf,
+  list,
+  long,
+  milliseconds,
+  number,
+  present,
+  text,
+} from './values.ts';
 
 /** What sealed data says of itself, read without the KMS. Nothing of it is authenticated until the
  * data is opened. */
@@ -104,7 +115,7 @@ const segmentSize = (size: number): Setting => {
 };
 const reuseDataKey = (messages: number | bigint, ms: number): Setting => {
   const count = long(messages, 'uint64_t', 'messages');
-  const time = long(ms, 'uint64_t', 'ms');
+  const time = milliseconds(ms, 'uint64_t', 'ms');
   return (envelope, _, error) =>
     lib().kmip_envelope_set_reuse_data_key(envelope, count, time, error);
 };
@@ -115,7 +126,7 @@ const reuseDataKeyBytes = (size: number | bigint): Setting => {
 };
 const cacheDataKeys = (entries: number, ms: number): Setting => {
   const count = number(entries, 'size_t', 'entries');
-  const time = long(ms, 'uint64_t', 'ms');
+  const time = milliseconds(ms, 'uint64_t', 'ms');
   return (envelope, _, error) =>
     lib().kmip_envelope_set_cache_data_keys(envelope, count, time, error);
 };

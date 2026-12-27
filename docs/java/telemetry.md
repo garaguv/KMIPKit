@@ -30,7 +30,8 @@ OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`,
 ```
 
 - `new Telemetry(openTelemetry)`, or `Telemetry.global()` for
-  `GlobalOpenTelemetry` (what the Java agent installs).
+  `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its
+  tracer are named `kmipkit`, with the version of the library.
 - It is a `Consumer<Event>`: give it as the trace,
   `options.trace(telemetry)`. To log the trace as well, call
   `telemetry.accept(event)` from your own function.

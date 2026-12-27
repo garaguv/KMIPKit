@@ -144,6 +144,8 @@ pub struct kmip_options {
     pub header_fields: *const kmip_header_fields,
     pub signature_algorithms: *const c_char,
     pub crl_file: *const c_char,
+    pub version: u32,
+    pub ca_files: kmip_list<*const c_char>,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -229,6 +231,11 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     let mut tls = TlsConfig::new();
     if let Some(path) = text(options.ca_file, "ca_file")? {
         tls = tls.ca_file(path);
+    }
+    // SAFETY: a list of the caller.
+    for path in unsafe { values(&options.ca_files) } {
+        let path = text(*path, "ca_files")?;
+        tls = tls.ca_file(path.ok_or_else(|| Failure::argument("options.ca_files is null"))?);
     }
     if let Some(pem) = bytes(options.ca_pem, "ca_pem")? {
         tls = tls.ca_pem(pem);
@@ -387,6 +394,11 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
             .ok_or_else(|| not_one_of(&format!("{field}.also"), "KMIP_OPERATION"))?;
         retry = retry.also([operation]);
     }
+    if given.attempts == 0 && retry != Retry::never() {
+        return Err(Failure::argument(format!(
+            "options.{field}: it says how to try again, and attempts is 0: say how many"
+        )));
+    }
     Ok(Some(retry))
 }
 
@@ -522,16 +534,19 @@ pub(crate) unsafe fn builder(
         2 => Encoding::Xml,
         _ => return Err(not_one_of("encoding", "KMIP_ENCODING")),
     });
-    // SAFETY: a list of the caller.
-    let versions = unsafe { values(&options.versions) }
-        .iter()
-        .map(|number| version_of(*number))
-        .collect::<Result<Vec<Version>, Failure>>()?;
-    builder = match versions[..] {
-        [] => builder,
-        [only] => builder.version(only),
-        _ => builder.versions(versions.clone()),
+    let versions = if options.version == 0 {
+        // SAFETY: a list of the caller.
+        let versions = unsafe { values(&options.versions) }.iter();
+        let versions = versions.map(|number| version_of(*number));
+        versions.collect::<Result<Vec<Version>, Failure>>()?
+    } else {
+        vec![version_of(options.version)?]
     };
+    if options.version != 0 {
+        builder = builder.version(versions[0]);
+    } else if !versions.is_empty() {
+        builder = builder.versions(versions.clone());
+    }
     if let Some(timeout) = wait(options.timeout_ms) {
         builder = builder.timeout(timeout);
     }

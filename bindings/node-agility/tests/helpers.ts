@@ -160,6 +160,10 @@ export class Between {
     return await this.#after(await this.#client.sendRaw(request));
   }
 
+  batch(): Batch {
+    return this.#client.batch();
+  }
+
   async sendBatch(batch: Batch): Promise<BatchResults> {
     for (const request of batch.requests) await this.#ask(request);
     return await this.#client.sendBatch(batch);

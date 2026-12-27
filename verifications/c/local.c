@@ -13,8 +13,11 @@
 #include <openssl/kdf.h>
 #include <openssl/objects.h>
 #include <openssl/param_build.h>
+#include <openssl/pem.h>
 #include <openssl/pkcs12.h>
+#include <openssl/rand.h>
 #include <openssl/rsa.h>
+#include <openssl/x509v3.h>
 
 #include "local.h"
 
@@ -108,6 +111,16 @@ bool local_hashed(session *s, uint32_t hashing_algorithm, kmip_bytes data, kmip_
         return false;
     }
     *out = kept_copy(s, digest, length);
+    return true;
+}
+
+bool local_random(session *s, size_t length, kmip_bytes *out)
+{
+    unsigned char bytes[64];
+    if (length > sizeof bytes || RAND_bytes(bytes, (int)length) != 1) {
+        return false;
+    }
+    *out = kept_copy(s, bytes, length);
     return true;
 }
 
@@ -382,6 +395,15 @@ EVP_PKEY *local_rsa(void)
     static EVP_PKEY *key = NULL;
     if (key == NULL) {
         key = for_the_run(EVP_RSA_gen(2048), "an RSA key");
+    }
+    return key;
+}
+
+EVP_PKEY *local_rsa_of_a_cloud(void)
+{
+    static EVP_PKEY *key = NULL;
+    if (key == NULL) {
+        key = for_the_run(EVP_RSA_gen(3072), "an RSA key");
     }
     return key;
 }
@@ -748,8 +770,11 @@ static bool set_scheme(EVP_PKEY_CTX *ctx, local_rsa_scheme scheme, int salt_leng
     case LOCAL_RSA_PKCS1:
         return EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) == 1;
     case LOCAL_RSA_PSS:
+    case LOCAL_RSA_PSS_SHA1_MASK:
         return EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PSS_PADDING) == 1 &&
-               EVP_PKEY_CTX_set_rsa_pss_saltlen(ctx, salt_length) == 1;
+               EVP_PKEY_CTX_set_rsa_pss_saltlen(ctx, salt_length) == 1 &&
+               (scheme == LOCAL_RSA_PSS ||
+                EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, EVP_sha1()) == 1);
     default:
         return true;
     }
@@ -845,7 +870,7 @@ bool local_sign(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, local_rsa
 }
 
 static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_algorithm,
-                      kmip_bytes data, kmip_bytes *out)
+                      uint32_t mask, kmip_bytes data, kmip_bytes *out)
 {
     const EVP_MD *md = hashing_algorithm != 0 ? local_digest(hashing_algorithm) : NULL;
     EVP_PKEY_CTX *ctx = key != NULL ? EVP_PKEY_CTX_new(key, NULL) : NULL;
@@ -854,7 +879,7 @@ static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_
     if (done && md != NULL) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_OAEP_PADDING) == 1 &&
                EVP_PKEY_CTX_set_rsa_oaep_md(ctx, md) == 1 &&
-               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, md) == 1;
+               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, local_digest(mask)) == 1;
     } else if (done) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) == 1;
     }
@@ -880,13 +905,25 @@ static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_
 bool local_rsa_encrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out)
 {
-    return rsa_crypt(s, true, key, hashing_algorithm, data, out);
+    return rsa_crypt(s, true, key, hashing_algorithm, hashing_algorithm, data, out);
 }
 
 bool local_rsa_decrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out)
 {
-    return rsa_crypt(s, false, key, hashing_algorithm, data, out);
+    return rsa_crypt(s, false, key, hashing_algorithm, hashing_algorithm, data, out);
+}
+
+bool local_rsa_encrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out)
+{
+    return rsa_crypt(s, true, key, hashing_algorithm, mask, data, out);
+}
+
+bool local_rsa_decrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out)
+{
+    return rsa_crypt(s, false, key, hashing_algorithm, mask, data, out);
 }
 
 /* ---- Certificates ------------------------------------------------------------ */
@@ -964,6 +1001,52 @@ bool local_certificate_request(session *s, EVP_PKEY *key, const char *common_nam
     *out = kept_copy(s, der, (size_t)length);
     OPENSSL_free(der);
     return true;
+}
+
+bool local_request_to_sign(session *s, EVP_PKEY *public_key, const char *common_name,
+                           kmip_bytes *request, kmip_bytes *to_sign)
+{
+    X509_REQ *made = X509_REQ_new();
+    X509_NAME *name = subject(common_name);
+    unsigned char *whole = NULL, *part = NULL;
+    int whole_length = 0, part_length = 0;
+    /* OpenSSL writes a request with a key of its own, whose signature is left out. */
+    if (made != NULL && name != NULL && X509_REQ_set_version(made, 0) == 1 &&
+        X509_REQ_set_subject_name(made, name) == 1 && X509_REQ_set_pubkey(made, public_key) == 1 &&
+        X509_REQ_sign(made, local_ec(NID_X9_62_prime256v1), EVP_sha256()) > 0) {
+        whole_length = i2d_X509_REQ(made, &whole);
+        part_length = i2d_re_X509_REQ_tbs(made, &part);
+    }
+    X509_NAME_free(name);
+    X509_REQ_free(made);
+    bool worked = whole_length > 0 && part_length > 0;
+    if (worked) {
+        *request = kept_copy(s, whole, (size_t)whole_length);
+        *to_sign = kept_copy(s, part, (size_t)part_length);
+    }
+    OPENSSL_free(whole);
+    OPENSSL_free(part);
+    return worked;
+}
+
+bool local_request_signed(session *s, kmip_bytes request, kmip_bytes signature,
+                          EVP_PKEY *public_key, bool *valid)
+{
+    (void)s;
+    const unsigned char *cursor = request.data;
+    X509_REQ *made = d2i_X509_REQ(NULL, &cursor, (long)request.len);
+    ASN1_BIT_STRING *bits = ASN1_BIT_STRING_new();
+    int verified = -1;
+    if (made != NULL && bits != NULL &&
+        ASN1_STRING_set(bits, signature.data, (int)signature.len) == 1) {
+        X509_REQ_set0_signature(made, bits); /* it takes the signature */
+        bits = NULL;
+        verified = X509_REQ_verify(made, public_key);
+    }
+    ASN1_BIT_STRING_free(bits);
+    X509_REQ_free(made);
+    *valid = verified == 1;
+    return verified >= 0;
 }
 
 bool local_pkcs12(session *s, EVP_PKEY *key, const char *password, kmip_bytes *out)
@@ -1053,6 +1136,102 @@ bool local_same_public_key(X509 *certificate, EVP_PKEY *key)
     bool same = of_certificate != NULL && EVP_PKEY_eq(of_certificate, key) == 1;
     ERR_clear_error();
     return same;
+}
+
+bool local_issued_by(X509 *certificate, X509 *authority)
+{
+    EVP_PKEY *key = X509_get0_pubkey(authority);
+    return key != NULL && X509_verify(certificate, key) == 1;
+}
+
+/* What was written in memory, kept by the session; frees `memory`. */
+static bool kept_text(session *s, BIO *memory, bool written, kmip_bytes *out)
+{
+    char *data = NULL;
+    long length = written ? BIO_get_mem_data(memory, &data) : 0;
+    if (length > 0) {
+        *out = kept_copy(s, (const unsigned char *)data, (size_t)length);
+    }
+    BIO_free(memory);
+    return length > 0;
+}
+
+static bool private_pem(session *s, EVP_PKEY *key, kmip_bytes *out)
+{
+    BIO *memory = BIO_new(BIO_s_mem());
+    return kept_text(s, memory,
+                     memory != NULL &&
+                         PEM_write_bio_PKCS8PrivateKey(memory, key, NULL, NULL, 0, NULL, NULL) == 1,
+                     out);
+}
+
+static bool add_extension(X509 *certificate, int nid, const char *value)
+{
+    X509V3_CTX context;
+    X509V3_set_ctx(&context, certificate, certificate, NULL, NULL, 0);
+    X509_EXTENSION *extension = X509V3_EXT_conf_nid(NULL, &context, nid, value);
+    bool added = extension != NULL && X509_add_ext(certificate, extension, -1) == 1;
+    X509_EXTENSION_free(extension);
+    return added;
+}
+
+bool local_of_this_machine(session *s, kmip_bytes *certificate, kmip_bytes *key)
+{
+    EVP_PKEY *own = local_ec(NID_X9_62_prime256v1);
+    X509 *made = X509_new();
+    X509_NAME *name = subject("127.0.0.1");
+    bool done = made != NULL && name != NULL && X509_set_version(made, 2) == 1 &&
+                ASN1_INTEGER_set(X509_get_serialNumber(made), 1) == 1 &&
+                X509_set_subject_name(made, name) == 1 && X509_set_issuer_name(made, name) == 1 &&
+                X509_set_pubkey(made, own) == 1 &&
+                X509_gmtime_adj(X509_getm_notBefore(made), 0) != NULL &&
+                X509_gmtime_adj(X509_getm_notAfter(made), 24L * 3600) != NULL &&
+                add_extension(made, NID_basic_constraints, "critical,CA:TRUE") &&
+                add_extension(made, NID_subject_alt_name, "IP:127.0.0.1") &&
+                X509_sign(made, own, EVP_sha256()) > 0;
+    X509_NAME_free(name);
+    BIO *memory = BIO_new(BIO_s_mem());
+    done = kept_text(s, memory, done && memory != NULL && PEM_write_bio_X509(memory, made) == 1,
+                     certificate) &&
+           private_pem(s, own, key);
+    X509_free(made);
+    return done;
+}
+
+bool local_certificate_for(session *s, EVP_PKEY *public_key, const char *host, kmip_bytes *out)
+{
+    X509 *made = X509_new();
+    X509_NAME *name = subject("kmipkit-interop authority");
+    unsigned char *der = NULL;
+    int length = 0;
+    if (made != NULL && name != NULL && X509_set_version(made, 2) == 1 &&
+        X509_set_issuer_name(made, name) == 1 && X509_set_pubkey(made, public_key) == 1 &&
+        X509_gmtime_adj(X509_getm_notBefore(made), 0) != NULL &&
+        X509_gmtime_adj(X509_getm_notAfter(made), 24L * 3600) != NULL &&
+        add_extension(made, NID_subject_alt_name, keep_format(s, "DNS:%s", host)) &&
+        X509_sign(made, local_ec(NID_X9_62_prime256v1), EVP_sha256()) > 0) {
+        length = i2d_X509(made, &der);
+    }
+    X509_NAME_free(name);
+    X509_free(made);
+    if (length <= 0) {
+        return false;
+    }
+    *out = kept_copy(s, der, (size_t)length);
+    OPENSSL_free(der);
+    return true;
+}
+
+bool local_ed25519_pem(session *s, kmip_bytes *private_key, kmip_bytes *public_key)
+{
+    EVP_PKEY *pair = EVP_PKEY_Q_keygen(NULL, NULL, "ED25519");
+    BIO *memory = BIO_new(BIO_s_mem());
+    bool done = kept_text(s, memory,
+                          pair != NULL && memory != NULL && PEM_write_bio_PUBKEY(memory, pair) == 1,
+                          public_key) &&
+                private_pem(s, pair, private_key);
+    EVP_PKEY_free(pair);
+    return done;
 }
 
 static const char *print_name(session *s, X509_NAME *name)

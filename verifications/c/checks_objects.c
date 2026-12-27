@@ -255,6 +255,20 @@ static bool get_is_key(session *s, const char *id, uint32_t asked, uint32_t expe
     return same_key(s, key_of(s, block, private), key);
 }
 
+/* Fails unless the public key `id` of the server is `key`. */
+static bool public_is_key(session *s, const char *id, EVP_PKEY *key)
+{
+    kmip_bytes der;
+    if (!kit_public_key_info(s, id, &der)) {
+        return false;
+    }
+    EVP_PKEY *found = local_public_key_from_der(s, der);
+    if (found == NULL) {
+        return fail_wrong(s, "OpenSSL cannot read the public key: %s", local_reason(s));
+    }
+    return same_key(s, found, key);
+}
+
 /* Registers a local key pair (PKCS#8 and SubjectPublicKeyInfo) and
  * activates both keys. */
 static bool register_pair(session *s, EVP_PKEY *key, uint32_t algorithm, int32_t bits,
@@ -855,8 +869,7 @@ static bool additional_data(session *s, const void *argument)
     kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
     request.unique_identifier.text = id;
     request.data = data_of(plaintext);
-    request.cryptographic_parameters =
-        kit_mode(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_AES, KMIP_BLOCK_CIPHER_MODE_GCM, 0);
+    request.cryptographic_parameters = gcm_random_iv(s);
     request.authenticated_encryption_additional_data = aad;
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
@@ -1121,7 +1134,7 @@ static void base_objects(session *s)
           nonce_from_client, NULL);
 
     check(s, AREA, "Authenticated Encryption Additional Data", "AES-GCM with additional data",
-          "Register (AES-256); Encrypt (AES, GCM, Additional Data); open with OpenSSL; Decrypt "
+          "Register (AES-256); Encrypt (AES, GCM, Random IV, Additional Data); open with OpenSSL; Decrypt "
           "with the same Additional Data, then with other (must fail)",
           additional_data, NULL);
 
@@ -1296,7 +1309,7 @@ static bool transparent_rsa_public(session *s, const void *argument)
                               KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA, 2048, VERIFY, &id)) {
         return false;
     }
-    return get_is_key(s, id, KMIP_KEY_FORMAT_TYPE_PKCS_8, 0, false, local_rsa()) &&
+    return public_is_key(s, id, local_rsa()) &&
            get_is_key(s, id, KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PUBLIC_KEY,
                       KMIP_KEY_FORMAT_TYPE_TRANSPARENT_RSA_PUBLIC_KEY, false, local_rsa());
 }
@@ -1433,7 +1446,7 @@ static void transparent_keys(session *s)
     also(s, AREA, "RSA Public Key");
 
     check(s, AREA, "RSA Public Key", "Register in this structure and Get",
-          "Register (Public Key, Transparent RSA Public Key); Get (PKCS#8); Get (Transparent RSA "
+          "Register (Public Key, Transparent RSA Public Key); Get (X.509); Get (Transparent RSA "
           "Public Key)",
           transparent_rsa_public, NULL);
     also(s, AREA_KEY_FORMAT, "RSA Public Key: Transparent RSA Public Key");
@@ -1726,9 +1739,8 @@ typedef struct register_case {
     der_kind der;
 } register_case;
 
-/* Register a key in the format of the case and Get it in PKCS#8. An EC public
- * key that was not registered so is got in its default format: KMIP defines
- * PKCS#8 as a format of private keys. */
+/* Register a key in the format of the case and Get it: a private key in
+ * PKCS#8, a public one in X.509. */
 static bool register_in_format(session *s, const void *argument)
 {
     const register_case *c = argument;
@@ -1764,11 +1776,40 @@ static bool register_in_format(session *s, const void *argument)
                       &id)) {
         return false;
     }
-    uint32_t returned = KMIP_KEY_FORMAT_TYPE_PKCS_8;
-    if (!c->key.private && c->key.ec && c->key.format != KMIP_KEY_FORMAT_TYPE_PKCS_8) {
-        returned = KMIP_KEY_FORMAT_TYPE_TRANSPARENT_EC_PUBLIC_KEY;
+    if (!c->key.private) {
+        return public_is_key(s, id, key);
     }
-    return get_is_key(s, id, returned, returned, c->key.private, key);
+    return get_is_key(s, id, KMIP_KEY_FORMAT_TYPE_PKCS_8, KMIP_KEY_FORMAT_TYPE_PKCS_8, true, key);
+}
+
+/* KMIP says of PKCS#8 that it is an encoded private key: a server that refuses
+ * to have a public key so does nothing wrong. The first time, the standard way,
+ * it may be refused for something else. */
+static bool of_private_keys(session *s, bool passed)
+{
+    if (passed || !was_refused(s) || !session_flexible(s)) {
+        return passed;
+    }
+    const char *refused = failure_text(s);
+    forgive(s);
+    return fail_not_in_version(
+        s, keep_format(s, "KMIP has PKCS#8 for private keys only (%s)", refused));
+}
+
+static bool fetch_public_pkcs8(session *s, const void *argument)
+{
+    return of_private_keys(s, fetch_in_format(s, argument));
+}
+
+static bool register_public_pkcs8(session *s, const void *argument)
+{
+    return of_private_keys(s, register_in_format(s, argument));
+}
+
+/* Whether it is a public key in PKCS#8, which KMIP does not have. */
+static bool misnamed(const format_case *c)
+{
+    return !c->private && c->format == KMIP_KEY_FORMAT_TYPE_PKCS_8;
 }
 
 /* Runs the checks "Get and Export asking for the format" of a table: what
@@ -1782,7 +1823,7 @@ static void fetch_checks(session *s, const format_case *cases, size_t count,
         char *sent = format_text("Register (%s); Get (Key Format Type %s); Export (the same)",
                                  registered, format != NULL ? format : "?");
         check(s, AREA_KEY_FORMAT, cases[i].row, "Get and Export asking for the format", sent,
-              fetch_in_format, &cases[i]);
+              misnamed(&cases[i]) ? fetch_public_pkcs8 : fetch_in_format, &cases[i]);
         free(sent);
     }
 }
@@ -1791,7 +1832,8 @@ static void register_checks(session *s, const register_case *cases, size_t count
 {
     for (size_t i = 0; i < count; i++) {
         check(s, AREA_KEY_FORMAT, cases[i].key.row, "Register in the format and Get",
-              cases[i].key.sent, register_in_format, &cases[i]);
+              cases[i].key.sent,
+              misnamed(&cases[i].key) ? register_public_pkcs8 : register_in_format, &cases[i]);
     }
 }
 
@@ -1836,13 +1878,13 @@ static void rsa_formats(session *s)
           "Register (RSA private key, PKCS#8 PrivateKeyInfo); Get (PKCS#8)"},
          DER_PKCS8},
         {{"RSA Public Key: PKCS#1", false, false, KMIP_KEY_FORMAT_TYPE_PKCS_1,
-          "Register (RSA public key, PKCS#1 RSAPublicKey); Get (PKCS#8)"},
+          "Register (RSA public key, PKCS#1 RSAPublicKey); Get (X.509)"},
          DER_PKCS1_PUBLIC},
         {{"RSA Public Key: PKCS#8", false, false, KMIP_KEY_FORMAT_TYPE_PKCS_8,
-          "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)"},
+          "Register (RSA public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)"},
          DER_SPKI},
         {{"RSA Public Key: X.509", false, false, KMIP_KEY_FORMAT_TYPE_X_509,
-          "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (PKCS#8)"},
+          "Register (RSA public key, SubjectPublicKeyInfo as X.509); Get (the same)"},
          DER_SPKI},
     };
     register_checks(s, registered, sizeof registered / sizeof registered[0]);
@@ -1932,11 +1974,10 @@ static void ec_formats(session *s)
           "Register (EC P-256 private key, SEC 1 ECPrivateKey); Get (PKCS#8)"},
          DER_TRADITIONAL},
         {{"EC Public Key: PKCS#8", true, false, KMIP_KEY_FORMAT_TYPE_PKCS_8,
-          "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (PKCS#8)"},
+          "Register (EC P-256 public key, SubjectPublicKeyInfo as PKCS#8); Get (X.509)"},
          DER_SPKI},
         {{"EC Public Key: X.509", true, false, KMIP_KEY_FORMAT_TYPE_X_509,
-          "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (Transparent EC "
-          "Public Key)"},
+          "Register (EC P-256 public key, SubjectPublicKeyInfo as X.509); Get (the same)"},
          DER_SPKI},
     };
     register_checks(s, registered, sizeof registered / sizeof registered[0]);
@@ -2141,14 +2182,11 @@ static void other_formats(session *s)
           "PKCS#12 Password Link to the secret); Get; Get Attributes (Link); Get of the "
           "certificate it links to, which must be the one of the archive",
           pkcs12_import, NULL);
-    /* The way Cosmian KMS documents: only against it (`--vendor cosmian`). */
-    if (server_is(s, "cosmian")) {
-        check(s, AREA, "Private Key: PKCS#12",
-              "Import with the password in the link, as Cosmian documents",
-              "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked "
-              "Object Identifier is the password itself); Get",
-              pkcs12_import_cosmian, NULL);
-    }
+    check(s, AREA_VENDOR_COSMIAN, "Import: a PKCS#12 with its password in the link",
+          "an EC P-256 key",
+          "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object "
+          "Identifier is the password itself); Get",
+          pkcs12_import_cosmian, NULL);
 
     /* Verifying with the registered certificate shows the server reads the
      * key inside an X.509 certificate. */

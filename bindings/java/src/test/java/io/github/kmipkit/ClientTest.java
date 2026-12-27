@@ -329,8 +329,6 @@ class ClientTest {
                 assertNull(results.get(decrypted).data());
                 byte[] again = results.get(encrypted).data();
                 assertArrayEquals(secret, client.decrypt(fresh, again).send().data());
-                // Sent, the batch is empty: its old receipts are not of it any more.
-                assertThrows(IllegalArgumentException.class, () -> batch.ephemeral(decrypted));
             }
             destroy(client, old);
             destroy(client, fresh);
@@ -373,7 +371,7 @@ class ClientTest {
         }
         // A client the pool lent is closed with the pool.
         assertTrue(kept.isClosed());
-        assertThrows(IllegalStateException.class, kept::version);
+        assertEquals(KmipVersion.V2_1, kept.version());
     }
 
     @Test
@@ -389,6 +387,8 @@ class ClientTest {
         assertEquals(ErrorKind.TLS, tls.kind());
         assertTrue(tls.nothingWasSent());
         assertNotNull(tls.hint());
+        // It may be in any of several files.
+        Client.connect(untrusting.caFiles(server.file("client.pem"), server.file("ca.pem"))).close();
 
         // Nobody listens on port 1: the request never left.
         KmipException closed = assertThrows(KmipException.class, () -> Client.connect(server.options().port(1)));
