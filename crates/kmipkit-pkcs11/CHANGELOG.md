@@ -30,9 +30,16 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
 
 - `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
+- `C_GenerateRandom`, with the random bytes of the module's OpenSSL and not of the KMS. A token
+  says that it has it (`CKF_RNG`). `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`: it was
+  `CKR_FUNCTION_NOT_SUPPORTED`. With it, AWS's sample proxy for external key stores works with
+  the module (docs/aws-external-key-store.md).
 
 ### Fixed
 
+- What `C_Finalize` ends is freed. Each `C_Finalize` left 1 or 2 KB, so a program that ends and
+  starts the module whenever a call fails, as AWS's sample proxy does, grew for as long as the KMS
+  was down.
 - A `default:` of the configuration that names no server of it is an error, as in the
   command line: the module took the first server by name, and nothing said so.
 - A key whose *State* the KMS gives and cannot be read is as one that is not *Active*

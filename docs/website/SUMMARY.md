@@ -988,6 +988,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Kubernetes](../kubernetes.md)
   - [Its README](../../crates/kmipkit-kubernetes/README.md)
 - [PKCS#11](../pkcs11.md)
+  - [An external key store of AWS KMS](../aws-external-key-store.md)
   - [Its README](../../crates/kmipkit-pkcs11/README.md)
 - [Editors](../editors.md)
   - [VS Code: the extension's README](../../ides/vscode/README.md)

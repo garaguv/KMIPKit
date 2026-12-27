@@ -586,7 +586,8 @@ kind; and [`pkcs11.yml`](../.github/workflows/pkcs11.yml), the
 is released (`pkcs11-build.yml`, the same way) and driven through its functions, and
 OpenSSL, nginx, SSH, Java and `pkcs11-tool` with the one for Linux; as a provider of
 OpenSSL, in Python and Node.js on Linux, macOS and Windows; and the one for Linux that links the
-system's OpenSSL, without and with [OpenSSL's FIPS provider](fips.md#how-it-is-tested).
+system's OpenSSL, without and with [OpenSSL's FIPS provider](fips.md#how-it-is-tested); and AWS's
+sample proxy for [external key stores](aws-external-key-store.md) with it.
 
 One more checks nothing of its own:
 [`release.yml`](../.github/workflows/release.yml) makes the releases. It runs when the eight above
