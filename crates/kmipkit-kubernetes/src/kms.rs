@@ -7,8 +7,9 @@ use std::fmt;
 use std::io::Write as _;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
-use kmipkit::client::UnreadableAttributes;
+use kmipkit::client::{Connection, UnreadableAttributes};
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
@@ -25,7 +26,7 @@ use kmipkit::transport::tls::{TlsConfig, TlsVersion};
 use kmipkit::vendors::{self, Product};
 use kmipkit::{Client, Error, Secret, Version, profiles};
 
-use crate::api::{KmipConnectionSpec, KmipObjectSpec, Transport};
+use crate::api::{Kept, KmipConnectionSpec, KmipObjectSpec, Transport};
 
 /// Why something is not as it was declared: a condition of a resource, or
 /// the error of a volume.
@@ -71,11 +72,12 @@ pub struct Credentials {
     ca: Option<Vec<u8>>,
     crl: Option<Vec<u8>>,
     user: Option<(String, Option<Secret<String>>)>,
+    device: Option<Credential>,
 }
 
 impl Credentials {
-    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `ca.crl`, `username` and `password` out of
-    /// the contents of a Secret, and erases the rest.
+    /// Takes `tls.crt`, `tls.key`, `ca.crt`, `ca.crl`, `username`, `password` and the
+    /// fields of the device out of the contents of a Secret, and erases the rest.
     pub fn new(data: BTreeMap<String, Vec<u8>>) -> Result<Credentials, Failure> {
         let mut data: BTreeMap<String, Secret<Vec<u8>>> = data
             .into_iter()
@@ -89,9 +91,40 @@ impl Credentials {
                 )
             })
         };
+        let mut any = false;
+        let fields = [
+            "device-serial-number",
+            "device-identifier",
+            "network-identifier",
+            "machine-identifier",
+            "media-identifier",
+        ];
+        let mut device = [const { None }; 5];
+        for (field, key) in device.iter_mut().zip(fields) {
+            *field = data.get(key).map(|value| text(key, value)).transpose()?;
+            any |= field.is_some();
+        }
+        let password = data.get("device-password");
+        if password.is_some() && !any {
+            return Err(Failure::new(
+                "InvalidSecret",
+                "the Secret of the connection has device-password and not device-serial-number or another field of the device",
+            ));
+        }
+        let [serial, identifier, network, machine, media] = device;
+        let device = any.then_some(Credential::Device {
+            device_serial_number: serial,
+            password: password
+                .map(|value| text("device-password", value).map(Secret::new))
+                .transpose()?,
+            device_identifier: identifier,
+            network_identifier: network,
+            machine_identifier: machine,
+            media_identifier: media,
+        });
         let identity = match (data.remove("tls.crt"), data.remove("tls.key")) {
             (Some(certificate), Some(key)) => Some((certificate.to_vec(), key)),
-            (None, None) if data.contains_key("username") => None,
+            (None, None) if data.contains_key("username") || any => None,
             _ => {
                 return Err(Failure::new(
                     "InvalidSecret",
@@ -119,6 +152,7 @@ impl Credentials {
             ca: data.get("ca.crt").map(|ca| ca.to_vec()),
             crl: data.get("ca.crl").map(|crl| crl.to_vec()),
             user,
+            device,
         })
     }
 }
@@ -283,6 +317,27 @@ fn connect(
     if let Some(port) = spec.port {
         builder = builder.port(port);
     }
+    if let Some(path) = &spec.https_path {
+        if spec.transport == Transport::TtlvTls {
+            return Err(invalid(
+                "httpsPath: the transport is not ttlv-https, json-https or xml-https",
+            ));
+        }
+        builder = builder.https_path(path);
+    }
+    let seconds = |of: u32| Some(Duration::from_secs(of.into()));
+    if let Some(limit) = spec.timeout_seconds {
+        builder = builder.timeout(seconds(limit));
+    }
+    if let Some(limit) = spec.connect_timeout_seconds {
+        builder = builder.connect_timeout(seconds(limit));
+    }
+    if let Some(limit) = spec.exchange_timeout_seconds {
+        builder = builder.exchange_timeout(seconds(limit));
+    }
+    if spec.connection == Kept::PerRequest {
+        builder = builder.connection(Connection::PerRequest);
+    }
     if let Some(text) = &spec.kmip_version {
         let version = Version::ALL
             .into_iter()
@@ -301,6 +356,9 @@ fn connect(
     }
     if let Some((username, password)) = who.user {
         builder = builder.credential(Credential::UsernameAndPassword { username, password });
+    }
+    if let Some(device) = who.device {
+        builder = builder.credential(device);
     }
     Ok(builder.connect()?)
 }

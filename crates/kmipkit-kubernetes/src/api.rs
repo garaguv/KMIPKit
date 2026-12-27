@@ -73,6 +73,17 @@ pub enum Transport {
     XmlHttps,
 }
 
+/// Whether a connection to the server is kept between requests.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kept {
+    /// One connection for all the requests of a look at the server.
+    #[default]
+    Persistent,
+    /// One for each request, for a server that closes it after its answer.
+    PerRequest,
+}
+
 /// A connection to a KMIP server, for the resources and the volumes of its
 /// own namespace and no other.
 #[derive(CustomResource, KubeSchema, Serialize, Deserialize, Clone, Debug)]
@@ -107,13 +118,35 @@ pub struct KmipConnectionSpec {
     /// How KMIP travels. Default: `ttlv-tls`.
     #[serde(default)]
     pub transport: Transport,
+    /// The path of the requests over HTTPS. Default: `/kmip`.
+    #[schemars(regex(pattern = "^/[!-~]*$"))]
+    pub https_path: Option<String>,
+    /// The longest that connecting, a read or a write may take, in seconds.
+    /// Default: 30.
+    #[schemars(range(min = 1))]
+    pub timeout_seconds: Option<u32>,
+    /// The longest that connecting may take, in seconds. Default: that of
+    /// `timeoutSeconds`.
+    #[schemars(range(min = 1))]
+    pub connect_timeout_seconds: Option<u32>,
+    /// The longest that a request and its whole answer may take, in seconds.
+    /// Default: 120.
+    #[schemars(range(min = 1))]
+    pub exchange_timeout_seconds: Option<u32>,
+    /// `per-request` for a server that closes the connection after its
+    /// answer. Default: `persistent`.
+    #[serde(default)]
+    pub connection: Kept,
     /// The name the certificate of the server has, if it is not `host`.
     pub server_name: Option<String>,
     /// The Secret of this namespace that says who the client is: `tls.crt`
     /// and `tls.key`, its certificate and private key in PEM, as cert-manager
     /// and the type `kubernetes.io/tls` write them; `ca.crt`, the authority
-    /// that signed the certificate of the server, unless `ca` has it; and
-    /// `username` and `password`, for a server that asks for them.
+    /// that signed the certificate of the server, unless `ca` has it;
+    /// `username` and `password`, for a server that asks for them; and
+    /// `device-serial-number`, `device-password`, `device-identifier`,
+    /// `network-identifier`, `machine-identifier` and `media-identifier`, for one
+    /// that knows its clients by the *Device* credential.
     #[schemars(length(min = 1, max = 253))]
     pub secret_name: String,
     /// The authority that signed the certificate of the server, in PEM.

@@ -68,6 +68,31 @@ fn request(lab: &Lab, namespace: &str, objects: &str) -> MountRequest {
     }
 }
 
+/// The time of the driver ends after that of the provider, which says why.
+#[tokio::test]
+async fn a_slow_kms_is_said_before_the_driver_gives_up() {
+    let lab = Lab::new();
+    let slow = servers::serve_trickling(&lab.certificates, Duration::from_millis(100));
+    let objects = "- {path: key, name: slow}";
+    let (mut provider, socket) = provider(&lab, "slow").await;
+    for (spec, says) in [
+        (
+            json!({"port": slow, "exchangeTimeoutSeconds": 5}),
+            "did not give the objects in 2 seconds",
+        ),
+        (json!({"exchangeTimeoutSeconds": 1}), "timeout"),
+    ] {
+        lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+        let mut mount = tonic::Request::new(request(&lab, "team", objects));
+        let patience = if spec["port"].is_null() { 20 } else { 3 };
+        mount.set_timeout(Duration::from_secs(patience));
+        let said = refused(provider.mount(mount).await);
+        assert!(said.starts_with("KmipTimeout: "), "{said}");
+        assert!(said.contains(says), "{said}");
+    }
+    let _ = std::fs::remove_file(socket);
+}
+
 fn refused(answer: Result<tonic::Response<MountResponse>, Status>) -> String {
     let status = answer.unwrap_err();
     assert_eq!(status.code(), Code::FailedPrecondition);

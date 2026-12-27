@@ -55,6 +55,22 @@ spec:
                   `TLS_AES_256_GCM_SHA384`. Default: OpenSSL's.
                 nullable: true
                 type: string
+              connectTimeoutSeconds:
+                description: |-
+                  The longest that connecting may take, in seconds. Default: that of
+                  `timeoutSeconds`.
+                minimum: 1.0
+                nullable: true
+                type: integer
+              connection:
+                default: persistent
+                description: |-
+                  `per-request` for a server that closes the connection after its
+                  answer. Default: `persistent`.
+                enum:
+                - persistent
+                - per-request
+                type: string
               crl:
                 description: |-
                   The revocation lists (CRL) that the certificate of the server and its
@@ -62,6 +78,13 @@ spec:
                   Default: `ca.crl` of the Secret. Without either, nothing is checked.
                 nullable: true
                 type: string
+              exchangeTimeoutSeconds:
+                description: |-
+                  The longest that a request and its whole answer may take, in seconds.
+                  Default: 120.
+                minimum: 1.0
+                nullable: true
+                type: integer
               groups:
                 description: |-
                   The key exchange groups of TLS, separated by colons, the first
@@ -72,6 +95,11 @@ spec:
                 description: "The server: a host name or an address."
                 maxLength: 253
                 minLength: 1
+                type: string
+              httpsPath:
+                description: "The path of the requests over HTTPS. Default: `/kmip`."
+                nullable: true
+                pattern: ^/[!-~]*$
                 type: string
               kmipVersion:
                 description: |-
@@ -116,8 +144,11 @@ spec:
                   The Secret of this namespace that says who the client is: `tls.crt`
                   and `tls.key`, its certificate and private key in PEM, as cert-manager
                   and the type `kubernetes.io/tls` write them; `ca.crt`, the authority
-                  that signed the certificate of the server, unless `ca` has it; and
-                  `username` and `password`, for a server that asks for them.
+                  that signed the certificate of the server, unless `ca` has it;
+                  `username` and `password`, for a server that asks for them; and
+                  `device-serial-number`, `device-password`, `device-identifier`,
+                  `network-identifier`, `machine-identifier` and `media-identifier`, for one
+                  that knows its clients by the *Device* credential.
                 maxLength: 253
                 minLength: 1
                 type: string
@@ -131,6 +162,13 @@ spec:
                   by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
                 nullable: true
                 type: string
+              timeoutSeconds:
+                description: |-
+                  The longest that connecting, a read or a write may take, in seconds.
+                  Default: 30.
+                minimum: 1.0
+                nullable: true
+                type: integer
               transport:
                 default: ttlv-tls
                 description: "How KMIP travels. Default: `ttlv-tls`."

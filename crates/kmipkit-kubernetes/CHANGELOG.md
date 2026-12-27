@@ -17,6 +17,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set in a `KmipConnection`: `minimumTlsVersion`,
   `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups`, `signatureAlgorithms`, and `crl`, the
   revocation lists of the server's certificate, or `ca.crl` in the Secret (docs/kubernetes.md).
+- A `KmipConnection` has the path of HTTPS (`httpsPath`), the time limits (`timeoutSeconds`,
+  `connectTimeoutSeconds`, `exchangeTimeoutSeconds`) and `connection: per-request`; and its Secret can have the
+  *Device* credential (`device-serial-number`, `device-password`...).
 
 ### Changed
 
@@ -32,6 +35,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `"uint32"`, which Kubernetes does not know. What the resources take is the same.
 - When a server denies the destruction of an object over KMIP 3.0, the condition says to try
   `kmipVersion: "2.1"` in the connection: Utimaco ESKM 8.54.9 lets nobody deactivate over 3.0.
+- The provider of volumes answers before the time of the driver ends: the events of the pod said only
+  that a deadline had passed when the KMS did not answer in time.
 
 ## [1.3.0] - 2026-12-24
 
