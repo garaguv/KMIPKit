@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credentials_of, host_of, kmip_options, tls_of, version_number, versions_of, wait,
+    credentials_of, host_of, kmip_options, tls_of, version_number, versions_said, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -472,7 +472,7 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     }
     read.credential = credentials.pop();
     // SAFETY: the same.
-    read.versions = unsafe { versions_of(&connection.versions) }?;
+    read.versions = unsafe { versions_said(&connection) }?;
     // SAFETY: the same.
     if let Some(path) = unsafe { text_at(connection.https_path, "https_path") }? {
         read.https_path = path;

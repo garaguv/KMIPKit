@@ -554,7 +554,7 @@ mod docs_rust_concurrency_1 {
         let pool: kmipkit::client::Pool = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+        let pool = Client::builder("kms.example.com").tls(tls).pool(8).unwrap();
 
         // In each thread, or for each request a service handles:
         let mut client = pool.get()?;      // waits if the eight are in use
@@ -7010,7 +7010,7 @@ mod docs_rust_settings_1 {
             )
             .connection(Connection::Persistent)
             .pool_wait(Some(Duration::from_secs(5)))
-            .pool(8);
+            .pool(8).unwrap();
         Ok(())
     }
 }

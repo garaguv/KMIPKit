@@ -481,7 +481,8 @@ library, which the program must not free.
 `kmip_async_pool_version` is the same for an asynchronous pool.
 
 By default the client accepts the three and speaks the one the server
-prefers. `versions` narrows that:
+prefers. `versions` narrows that, and `version` speaks one without asking the
+server:
 
 <!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#versions -->
 ```c

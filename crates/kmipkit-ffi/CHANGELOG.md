@@ -165,6 +165,9 @@ says so, and the heading of the release gives the new number.
   ([docs/c/pools.md](../../docs/c/pools.md)).
 - `kmip_batch_set_call` takes `values_as_given`, for the requests added after. It was
   refused before.
+- `kmip_options.version`: the version of KMIP to speak, without asking the server.
+  `versions` does nothing then. A program built with an older header does not have the
+  field, and goes on as before but for a list of one version.
 
 ### Changed
 
@@ -185,6 +188,16 @@ says so, and the heading of the release gives the new number.
   refuse it with `KMIP_STATUS_INVALID_ARGUMENT`. It was the place of the request (0, 1,
   2...), and gave the result in the same place of another batch. Keep what
   `kmip_batch_add` wrote, and do not count.
+- Breaking: a list of one version in `kmip_options.versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, set the new
+  `kmip_options.version` and leave `versions` empty.
+- Breaking: `kmip_pool_free` and `kmip_async_pool_free` close the clients the pool lent:
+  from then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent.
+  Those of an asynchronous pool went on working: free the pool when you have finished
+  with them. A client may be freed before or after its pool.
+- Breaking: a `kmip_retry` of no `attempts` with another field given is refused when
+  connecting (`KMIP_STATUS_INVALID_ARGUMENT`): it was no retry, with a warning in the
+  logs. Leave the others at 0 for no retry.
 
 ### Changed
 

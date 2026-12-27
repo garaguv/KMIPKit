@@ -435,7 +435,7 @@ fn cosmian_takes_and_gives_its_own_items() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 #[ignore = "needs a KMIP server: see docs/interop.md"]
 async fn the_asynchronous_client_does_the_same() {
-    let pool = builder().pool_async(3);
+    let pool = builder().pool_async(3).await.unwrap();
     let mut client = pool.get().await.expect("the server accepts the connection");
     println!("connected, speaking KMIP {}", client.version());
 

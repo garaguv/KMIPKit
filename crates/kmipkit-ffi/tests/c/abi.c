@@ -2343,9 +2343,7 @@ static void test_listener(void)
     /* The server's side: it connects to the client's listener. */
     kmip_options opts = options();
     opts.port = port;
-    const uint32_t versions[] = {KMIP_VERSION_2_1};
-    opts.versions.items = versions;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *server = NULL;
     OK(kmip_connect(&opts, &server, &error));
     if (server != NULL) {
@@ -2587,9 +2585,7 @@ static void test_listener_tls_settings(void)
     listen.timeout_ms = 10000;
     /* One version of KMIP: connecting is the TLS handshake and no more. */
     kmip_options opts = options();
-    const uint32_t versions[] = {KMIP_VERSION_2_1};
-    opts.versions.items = versions;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_status connected;
 
     kmip_listener_options only_1_3 = listen;
@@ -2696,9 +2692,7 @@ static kmip_client *connect_through(kmip_listener_options listen, struct relay *
     pthread_create(&accepting, NULL, accept_connection, served);
     kmip_options opts = options();
     opts.port = relay->port;
-    static const uint32_t versions[] = {KMIP_VERSION_2_1};
-    opts.versions.items = versions;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
     pthread_join(accepting, NULL);
@@ -3310,9 +3304,7 @@ static void test_listener_close(void)
     CHECK(timeouts_of(&loop) >= 3);
     kmip_options opts = options();
     opts.port = kmip_listener_port(loop.listener);
-    const uint32_t versions[] = {KMIP_VERSION_2_1};
-    opts.versions.items = versions;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *server = NULL;
     OK(kmip_connect(&opts, &server, &error));
     if (server != NULL) {
@@ -3937,11 +3929,9 @@ static void test_async_pool_changes(void)
     CHECK(told.requests == 2);
 
     /* The settings change how JSON is written over the open connection. */
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     opts.port = (uint16_t)atoi(env("KMIP_TEST_ECHO_PORT"));
     opts.encoding = KMIP_ENCODING_JSON;
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     pool = NULL;
     OK(kmip_async_pool_new(&opts, 1, &pool, &error));
     ask_versions(pool, NULL, &outcomes);
@@ -4365,14 +4355,14 @@ static void test_async_client(void)
     wait_back(pool);
     CHECK(kmip_async_pool_idle(pool) >= 1);
 
-    /* A client outlives its pool: its calls go on, and the last of them, which
-     * frees it on the thread of the pool, ends that thread. */
+    /* Closing the pool closes its clients: their calls fail, and the last of
+     * them, which frees it on the thread of the pool, ends that thread. */
     client = take(pool, &taken);
     kmip_async_client *other = take(pool, &taken);
     kmip_async_pool_free(pool);
     kept = kmip_async_client_pool(client);
     ask_versions(kept, NULL, &first);
-    CHECK(outcome(&first, 4) == KMIP_STATUS_OK);
+    CHECK(outcome(&first, 4) == KMIP_STATUS_CONFIGURATION);
     kmip_async_client_free(client);
     taken.client = other;
     kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
@@ -4380,7 +4370,7 @@ static void test_async_client(void)
     OK(kmip_async_send(kmip_async_client_pool(other), KMIP_OPERATION_DISCOVER_VERSIONS, &request,
                        free_inside, &taken, &error));
     taken_wait(&taken, before + 1);
-    CHECK(taken.status == KMIP_STATUS_OK);
+    CHECK(taken.status == KMIP_STATUS_CONFIGURATION);
 
     outcomes_end(&second);
     outcomes_end(&first);
@@ -4801,12 +4791,10 @@ static char *echoed_create(kmip_client *client, const kmip_call *call)
 /* A client of the echo server in `encoding`, with `opts` as given. */
 static kmip_client *echo_client(kmip_options opts, uint32_t encoding)
 {
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     opts.port = (uint16_t)atoi(env("KMIP_TEST_ECHO_PORT"));
     opts.encoding = encoding;
     /* The echo server answers Discover Versions with a failure too. */
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
     return client;
@@ -5055,11 +5043,9 @@ static void test_profile_list_and_live_settings(void)
 
     /* On a client of a pool, until it goes back. */
     kmip_options opts = options();
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     opts.port = (uint16_t)atoi(env("KMIP_TEST_ECHO_PORT"));
     opts.encoding = KMIP_ENCODING_JSON;
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_pool *pool = NULL;
     OK(kmip_pool_new(&opts, 1, &pool, &error));
     kmip_client *lent = NULL;
@@ -5219,12 +5205,10 @@ static void test_another_after_one_refused(void)
  * in the call (0: says nothing), and returns the error. */
 static kmip_error *unread(uint32_t encoding, int64_t connection, int64_t call_keeps)
 {
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     kmip_options opts = options();
     opts.port = (uint16_t)atoi(env("KMIP_TEST_UNREADABLE_PORT"));
     opts.encoding = encoding;
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     opts.keep_unread_answer = connection;
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
@@ -5376,11 +5360,9 @@ static void test_error_values(void)
  * unless the connection or the call says not to compare. */
 static void test_identifier_check(void)
 {
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     kmip_options opts = options();
     opts.port = (uint16_t)atoi(env("KMIP_TEST_OTHER_IDENTIFIER_PORT"));
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     kmip_client *client = NULL;
     OK(kmip_connect(&opts, &client, &error));
     char *id = create_key(client, "elsewhere");
@@ -5634,11 +5616,9 @@ static void test_profile_detect_and_load(void)
  * KMIP_STATUS_TIMEOUT. */
 static void test_exchange_timeout(void)
 {
-    static const uint32_t version[] = {KMIP_VERSION_2_1};
     kmip_options opts = options();
     opts.port = (uint16_t)atoi(env("KMIP_TEST_TRICKLING_PORT"));
-    opts.versions.items = version;
-    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
     opts.timeout_ms = 5000;
     opts.exchange_timeout_ms = 300;
     kmip_retry never = KMIP_RETRY_INIT;

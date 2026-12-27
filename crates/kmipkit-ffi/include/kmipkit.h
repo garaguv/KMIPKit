@@ -2209,8 +2209,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never, whatever the other fields say:
-     * if one is given, the log warns of it.
+     * How many times more, at most. 0: never; with any other field given it is
+     * refused, with `KMIP_STATUS_INVALID_ARGUMENT`.
      */
     uint32_t attempts;
     /**
@@ -2562,8 +2562,9 @@ typedef struct kmip_options {
      */
     uint32_t encoding;
     /**
-     * The versions of KMIP to accept (`KMIP_VERSION_*`). One: that one,
-     * without asking the server. None: the one the server prefers.
+     * The versions of KMIP to agree on with the server (`KMIP_VERSION_*`),
+     * which is asked which of them it has, also if there is one. None: every
+     * one of the library. `version` asks nothing.
      */
     kmip_u32_list versions;
     /**
@@ -2593,6 +2594,7 @@ typedef struct kmip_options {
     /**
      * How long a pool makes a caller wait for a connection, in
      * milliseconds. 0, the default, or negative: for as long as it takes.
+     * `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
      */
     int64_t pool_wait_ms;
     /**
@@ -2799,6 +2801,13 @@ typedef struct kmip_options {
      * `insecure_skip_verification` nothing is checked.
      */
     const char *crl_file;
+    /**
+     * The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
+     * server whether it has it: one that does not refuses the first request.
+     * 0: one of `versions` is agreed on. With this, `versions` does nothing.
+     * From 1.5.0 on.
+     */
+    uint32_t version;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3585,15 +3594,18 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * Then `kmip_pool_get`, one that waits for a connection too, and every call
  * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
  * is sent. The connections nobody uses are closed now, and that of each
- * client lent when it is freed. The clients, and after them the pool, are
- * still to be freed. Closing twice does nothing. Null is accepted. From
+ * client lent when it is freed. The clients and the pool are still to be
+ * freed. Closing twice does nothing. Null is accepted. From
  * 1.5.0 on.
  */
 void kmip_pool_close(const kmip_pool *pool_pointer);
 
 /**
- * Closes the pool and frees it. The clients it lent are to be freed first.
- * Null is accepted.
+ * Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
+ * be using the pool: where another thread may be, call `kmip_pool_close` first,
+ * and this once that thread is done. A client it lent may be freed before or
+ * after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
+ * accepted.
  */
 void kmip_pool_free(kmip_pool *pool);
 
@@ -4576,10 +4588,11 @@ kmip_status kmip_async_pool_set_request_hook(
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
- * It does not wait for the clients taken from the pool
- * (`kmip_async_pool_get`), which go on working: the connection of each, and the
- * thread, end when the last of them is freed. Give them back before, for
- * nothing of the pool to be left when this returns.
+ * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+ * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
+ * sent. It does not wait for them to be freed: the connection of each, and the
+ * thread, end when the last of them is. Give them back before, for nothing of
+ * the pool to be left when this returns.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not

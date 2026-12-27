@@ -208,9 +208,6 @@ pub struct kmip_async_pool {
     context: Context,
     runtime: Handle,
     in_flight: Arc<InFlight>,
-    /// What TLS agreed on for the connection seen last, for when all are in
-    /// use.
-    tls: Mutex<Option<TlsDetails>>,
 }
 
 /// The thread of a pool: dropping it stops the thread and waits for it to
@@ -432,7 +429,7 @@ pub unsafe extern "C" fn kmip_async_pool_new(
         // SAFETY: the caller's promise (kmipkit.h).
         let builder = unsafe { client::builder(options) }?;
         let made = start(async move {
-            let connections = builder.pool_async(size);
+            let connections = builder.pool_async(size).await?;
             let version = connections.get().await?.version();
             Ok((connections, version))
         })?;
@@ -475,7 +472,6 @@ fn start(
     });
     let (pool, version) = asked.recv().map_err(|_| Failure::Panicked)??;
     Ok(kmip_async_pool {
-        tls: Mutex::new(pool.tls_details()),
         pool,
         context: Context { version },
         of_client: false,
@@ -582,11 +578,7 @@ pub unsafe extern "C" fn kmip_async_pool_copy_tls_details(
         let Ok(pool) = pool(pool_pointer) else {
             return false;
         };
-        let mut last = pool.tls.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(now) = pool.pool.tls_details() {
-            *last = Some(now);
-        }
-        let Some(details) = last.clone() else {
+        let Some(details) = pool.pool.tls_details() else {
             return false;
         };
         for (place, detail) in places {
@@ -792,10 +784,11 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// a request hook or a function of a `kmip_async_transport`. Null is accepted.
 /// `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
 ///
-/// It does not wait for the clients taken from the pool
-/// (`kmip_async_pool_get`), which go on working: the connection of each, and the
-/// thread, end when the last of them is freed. Give them back before, for
-/// nothing of the pool to be left when this returns.
+/// The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+/// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
+/// sent. It does not wait for them to be freed: the connection of each, and the
+/// thread, end when the last of them is. Give them back before, for nothing of
+/// the pool to be left when this returns.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
 /// over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -815,7 +808,9 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
         shared.in_flight.wait_for_none();
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.
-        drop(unsafe { Box::from_raw(pool) });
+        let pool = unsafe { Box::from_raw(pool) };
+        pool.pool.close();
+        drop(pool);
     })
 }
 
@@ -870,7 +865,6 @@ pub unsafe extern "C" fn kmip_async_pool_get(
                 Ok(client) => {
                     let pool = Pool::kept(client);
                     let client = Box::new(kmip_async_client(kmip_async_pool {
-                        tls: Mutex::new(pool.tls_details()),
                         pool,
                         of_client: true,
                         context,
@@ -1709,9 +1703,15 @@ mod tests {
 
     static STATUS: AtomicU32 = AtomicU32::new(u32::MAX);
 
-    /// A pool with its thread and no connection.
+    /// A pool with its thread, over a transport that is not used.
     fn idle(version: Version) -> kmip_async_pool {
-        let connections = kmipkit::Client::builder("localhost").pool_async(1);
+        struct Unused;
+        impl AsyncTransport for Unused {
+            fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> Exchange<'a> {
+                unreachable!("nothing is sent")
+            }
+        }
+        let connections = Pool::over(Unused, version);
         start(async move { Ok((connections, version)) }).unwrap()
     }
 

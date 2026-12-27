@@ -238,7 +238,8 @@ fn the_nearest_that_says_a_field_of_the_header_is_heard() {
     let pool = Client::builder("localhost")
         .version(Version::V2_1)
         .header_fields(everywhere)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let request = Client::over(Shared::new(&[Version::V2_1]), Version::V2_1)
         .get("1")
         .into_request();

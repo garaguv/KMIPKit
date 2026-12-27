@@ -82,7 +82,7 @@ Guide: [connecting](connecting.md).
 | `timeout_ms` | 30 seconds | `.timeout` |
 | `connect_timeout_ms` | As `timeout_ms` | `.connect_timeout` |
 | `exchange_timeout_ms` | 0: 120 seconds; negative: no bound beyond `timeout_ms` | `.exchange_timeout` |
-| `pool_wait_ms` | For as long as it takes (0 and negative are the same) | `.pool_wait` |
+| `pool_wait_ms` | For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait | `.pool_wait` |
 
 `timeout_ms` bounds each read and each write (writing a request, each part of
 reading its response), the TLS handshake as a whole and, unless
@@ -102,7 +102,7 @@ can have a limit of its own: `exchange_timeout_ms` of its `kmip_call`
 | Field | Default | In [configuration.md](../configuration.md#retries) |
 |---|---|---|
 | `retry` of `kmip_options` | Null: once, for the operations that only read | `.retry`. A pointer to a `kmip_retry`, read during the call. |
-| `attempts` | 0: never. The other fields then do nothing, and the [log](diagnostics.md) warns if one is given (from 1.4.0 on) | `Retry::times` |
+| `attempts` | 0: never. With another field given, connecting refuses the retry, `KMIP_STATUS_INVALID_ARGUMENT` | `Retry::times` |
 | `delay_ms` | 0: no wait | `Retry::delay` |
 | `backoff` | 0: the default, 2 | `Retry::backoff` |
 | `max_delay_ms` | 0: the default, 30 seconds | `Retry::max_delay` |
@@ -139,7 +139,8 @@ What is sent again and what is not:
 
 | Field | Default | In [configuration.md](../configuration.md#what-is-accepted) |
 |---|---|---|
-| `versions` | 2.0, 2.1 and 3.0 | `.versions`; with one version, `.version`: that one, without asking the server. A list of `KMIP_VERSION_*`. |
+| `versions` | 2.0, 2.1 and 3.0 | `.versions`: the server is asked which of them it has, also if there is one. A list of `KMIP_VERSION_*`. |
+| `version` | 0: one of `versions` is agreed on | `.version`: this one is spoken, without asking the server; `versions` does nothing then. |
 | `max_message_size` | 16 MiB | `.limits`: the largest response read, in bytes |
 | `max_depth` | 64 levels | `.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads) |
 | `minimum_tls_version` | `KMIP_TLS_1_2` | `TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`. |

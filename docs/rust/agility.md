@@ -1093,14 +1093,18 @@ async fn main() -> ExitCode {
     };
     let guard = Guard::new(policy, Mode::Enforce);
     // Every client the pool opens asks this guard.
-    let pool: Pool = common::builder().request_hook(guard.hook()).pool_async(2);
-    match example(&guard, &pool).await {
+    let builder = common::builder().request_hook(guard.hook());
+    match example(&guard, builder.pool_async(2)).await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => common::report(&error),
     }
 }
 
-async fn example(guard: &Guard, pool: &Pool) -> Result<(), Error> {
+async fn example(
+    guard: &Guard,
+    pool: impl Future<Output = Result<Pool, Error>>,
+) -> Result<(), Error> {
+    let pool = pool.await?;
     let mut client = pool.get().await?;
     let name = format!("payments-{}", common::unique_name("async-dek"));
     let key = guard

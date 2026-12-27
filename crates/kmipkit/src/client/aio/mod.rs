@@ -7,7 +7,7 @@ pub use pool::{Pool, PooledClient};
 use std::fmt;
 use std::mem::take;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use zeroize::Zeroizing;
@@ -48,6 +48,8 @@ pub struct Client {
     connector: Option<Box<ClientBuilder>>,
     /// Set when a message is given to the transport.
     sent: Arc<AtomicBool>,
+    /// The pool that lent it, if one did.
+    lent: Option<Arc<Lender>>,
     /// Everything that is not the connection: the same as the synchronous
     /// client's.
     pub(crate) core: Core,
@@ -119,6 +121,7 @@ impl Client {
             closed_tls: None,
             connector: None,
             sent: Arc::default(),
+            lent: None,
             core,
         }
     }
@@ -396,6 +399,7 @@ impl Client {
     ) -> Result<Secret<Vec<u8>>, Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        let _running = Running::of(self.lent.as_ref())?;
         let asked = self.core.outgoing_encoded(message, options);
         // As in `round_trip`: a hook may cancel its request.
         if self.core.hook.is_some() {
@@ -476,6 +480,7 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        let _running = Running::of(self.lent.as_ref())?;
         core::check_limit(limit)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
@@ -607,6 +612,38 @@ impl Client {
     }
 }
 
+/// What a client knows of the pool that lent it.
+#[derive(Default)]
+struct Lender {
+    closed: AtomicBool,
+    /// The requests not finished: those running, and the tasks waiting for a
+    /// connection.
+    running: AtomicUsize,
+}
+
+/// A request of a pool, counted while it is not finished.
+struct Running(Arc<Lender>);
+
+impl Running {
+    /// One more, unless the pool was closed. `None` for a client of no pool.
+    fn of(lender: Option<&Arc<Lender>>) -> Result<Option<Running>, Error> {
+        let Some(lender) = lender else {
+            return Ok(None);
+        };
+        if lender.closed.load(Ordering::SeqCst) {
+            return Err(Error::PoolClosed);
+        }
+        lender.running.fetch_add(1, Ordering::SeqCst);
+        Ok(Some(Running(Arc::clone(lender))))
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.0.running.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
 impl fmt::Debug for Client {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("aio::Client")
@@ -732,6 +769,7 @@ impl ClientBuilder {
     /// It tries again as [`connect_retry`](ClientBuilder::connect_retry)
     /// says, waiting without blocking the runtime.
     pub async fn connect_async(self) -> Result<Client, Error> {
+        self.usable()?;
         let mut failures = 0;
         loop {
             match self.clone().connect_async_once().await {
@@ -781,9 +819,8 @@ impl ClientBuilder {
 
     /// A pool of at most `size` asynchronous connections made as this
     /// builder says, for a program that talks to the server from several
-    /// tasks ([`aio::Pool`](Pool)). Nothing is opened until a client is
-    /// asked for.
-    pub fn pool_async(self, size: usize) -> Pool {
-        Pool::new(self, size)
+    /// tasks ([`aio::Pool`](Pool)). The first connection is opened now.
+    pub async fn pool_async(self, size: usize) -> Result<Pool, Error> {
+        Pool::new(self, size).await
     }
 }

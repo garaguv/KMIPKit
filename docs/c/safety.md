@@ -113,7 +113,7 @@ A request in flight of a `kmip_async_pool` can be cancelled
 | A `kmip_client` from a pool | It goes back to the pool, with what was changed on it undone. The connection stays open. |
 | A `kmip_client` from `kmip_client_over` | The transport's `close` is called. |
 | A `kmip_async_pool` from `kmip_async_pool_over` | As any `kmip_async_pool`; the transport's `close` is called, unless it was. |
-| `kmip_pool` | Its connections are closed. **The clients it lent are freed first.** |
+| `kmip_pool` | Its connections are closed, and the clients it lent: each is still to be freed, before or after. |
 | `kmip_async_pool` | It waits until every request has been answered and its function has returned, then closes the connections and stops its thread. |
 | `kmip_listener` | It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on. |
 | `kmip_connection` | The connection is closed. |

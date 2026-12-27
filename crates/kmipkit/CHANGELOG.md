@@ -22,6 +22,22 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   it was and can be sent again: it was lost before.
 - Breaking: `PollResponse::payload` gives the fields of a vendor too, as the other
   languages do: a program that compares it with a payload it expects has to expect them.
+- Breaking: `ClientBuilder::pool` gives a `Result`: write `.pool(8)?`. A pool of size
+  zero is refused (`Error::Configuration`); it had one connection.
+- Breaking: `ClientBuilder::pool_async` is `async`, gives a `Result` and opens the first
+  connection: write `.pool_async(8).await?`. A server that cannot be reached fails
+  there, as in the other languages, and not in the first request.
+- Breaking: `Pool::close` and `aio::Pool::close` close the clients the pool lent too,
+  each after the call it is in: its next call is `Error::Configuration`, and nothing is
+  sent. A lent client went on working. Dropping the pool without `close` closes no
+  client, as before.
+- Breaking: connecting refuses (`Error::Configuration`) a port 0, a `Retry` with
+  `backoff(0)`, and a `Retry::times(0)` with anything else said, which mean nothing.
+  Write `Retry::never()` for no retry.
+- Breaking: `aio::Pool::in_flight` counts the calls running through the clients taken
+  from the pool, and those waiting for a connection, as in the other languages.
+- Breaking: `aio::Pool::tls_details` gives what TLS agreed on for the last connection
+  opened, also when none is free: it was `None` then.
 
 ### Added
 

@@ -70,32 +70,26 @@ transport used on its own; which one counts on a builder is in
 [Rust settings](rust/settings.md#tls-settings-and-the-builder)
 ([timeouts](connections.md#timeouts)).
 
-**Zero, and not given.** The field is what each language makes of it, and zero
-does not say the same in all:
+**Zero, and not given.** Rust, Java, C#, C++, Python and Node.js can say that a
+setting is not given, so there a zero is a zero. In C and Go a field left at 0
+is one not given, and another value says "no wait":
 
-| | `timeout`, `connect_timeout` not given | The same, zero | `pool_wait` not given | `pool_wait` zero |
-|---|---|---|---|---|
-| Rust | The default; `None` is no limit | Refused when connecting (`Error::Configuration`, from 1.4.0 on) | For as long as it takes | Does not wait |
-| Java, C#, C++ | The default | Refused | For as long as it takes | Waits 1 ms |
-| C, Python, Go, Node.js | The default | The default | For as long as it takes | For as long as it takes |
+| | Not given | Zero | No limit |
+|---|---|---|---|
+| `timeout`, `connect_timeout`, `exchange_timeout` | The default | Refused before anything is sent. In C and Go, not given | `None` in Rust; negative in the rest |
+| `pool_wait` | For as long as it takes | Does not wait: one millisecond at most in the bindings. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
+| `max_delay` of a retry | 30 seconds | No wait. In C and Go, not given: to repeat without waiting, give no `delay` | |
+| `backoff` of a retry | 2 | Refused when connecting. In C and Go, not given | |
+| `attempts` of a retry | | Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting | |
+| `port` | 5696 | Refused when connecting. In C and Go, not given | |
+| The size of a pool | | Refused, in every language | |
+| `keep_unread_answer` | That of the connection; of the connection, nothing is kept | Keeps nothing. In C and Go, not given: there a negative number keeps nothing | |
 
-`exchange_timeout`, of the connection, a batch or one call, follows the first
-two columns: Rust, Java, C# and C++ refuse zero (Rust from 1.4.0 on), and in C,
-Python, Go and Node.js it is not given. No limit is `None` in Rust and a
-negative number in the rest.
-
-In the last row a field left at 0 is one not given. To not wait for a
-connection, every language has `try_get` (`tryGet`, `TryGet`).
+A negative number is refused where the table gives it no meaning. To not wait
+for a connection, every language has `try_get` too (`tryGet`, `TryGet`).
 
 A `delay` of a retry above zero and below a millisecond is one millisecond in
 every language that has a type for a time.
-
-The longest wait of a retry (`max_delay`) of zero is no wait in Rust and Java
-(Java from 1.5.0 on), one millisecond in C#, and the default, 30 seconds, in C, C++, Python, Go
-and Node.js. To repeat without waiting, in every language, give no `delay`:
-that is the default.
-
-A pool of size zero has one connection in Rust; the other languages refuse it.
 
 The times of a [listener](#listeners):
 
@@ -103,7 +97,8 @@ The times of a [listener](#listeners):
 |---|---|---|
 | Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
 | Java, C#, C++ | Refused | Refused |
-| C, Python, Go, Node.js | The default | The default |
+| Python, Node.js | Refused | The default |
+| C, Go | The default | The default |
 
 ## Retries
 
@@ -135,8 +130,8 @@ it*: the library cannot know, so it does not assume it.
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. | The program must not speak one of them, for example 3.0 while it is a draft. |
-| `.version(v)` | agreed with the server | One KMIP version, without asking. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
+| `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. The server is asked also if there is one. | The program must not speak one of them, for example 3.0 while it is a draft. |
+| `.version(v)` | agreed with the server | One KMIP version, without asking; `versions` does nothing then. Over a transport of the program's own too. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
 | `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels; so is 0, in every language | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
@@ -230,9 +225,8 @@ its errors that its logs could reach. It is never shown by the error's
 gives it, and it is erased from memory with the error
 ([secrets.md](secrets.md#what-is-erased-and-when)). A call turns it on for
 itself (`client.get(id).keep_unread_answer(4096)`), or off over the
-connection (`.keep_unread_answer(0)`). In C, Python, Go and Node.js 0 leaves it
-unset and a negative number keeps nothing; in Java and C# `null`, and in
-C++ an empty `std::optional`, leaves it unset and 0 keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
+connection (`.keep_unread_answer(0)`). In C and Go 0 leaves
+it unset and a negative number keeps nothing ([decision 0024](decisions/0024-keeping-an-answer-that-cannot-be-read.md)).
 
 ### The library's logs
 

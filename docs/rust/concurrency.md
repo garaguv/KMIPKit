@@ -32,7 +32,7 @@ when first needed and lent to whichever thread asks. Clones of a pool share
 its connections, and it is `Send + Sync`.
 
 ```rust
-let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
 // In each thread, or for each request a service handles:
 let mut client = pool.get()?;      // waits if the eight are in use
