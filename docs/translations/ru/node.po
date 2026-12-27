@@ -763,7 +763,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`certificateFile` and `keyFile`"
-msgstr ""
+msgstr "`certificateFile` и `keyFile`"
 
 #: docs/node/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key"
@@ -771,7 +771,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`certificatePem` and `keyPem`"
-msgstr ""
+msgstr "`certificatePem` и `keyPem`"
 
 #: docs/node/connecting.md
 msgid "The same, in memory"
@@ -779,7 +779,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
-msgstr ""
+msgstr "`pkcs12` и `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
@@ -831,7 +831,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "В файле должен быть список **каждого** центра сертификации из цепочки, включая корневой. С отозванным сертификатом соединение не устанавливается (`TlsError`), как и с сертификатом, для центра которого в файле нет списка либо этот список устарел или подписан кем-то другим. Все файлы TLS тогда читаются для каждого открываемого соединения, поэтому новый список не требует перезапуска; уже открытое соединение повторно не проверяется. Библиотека никогда не скачивает списки, а с `insecureSkipVerification` не проверяется ничего: [как поддерживать файл](1). Начиная с 1.5.0."
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1083,7 +1083,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`maxMessageSize` and `maxDepth`"
-msgstr ""
+msgstr "`maxMessageSize` и `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -1539,7 +1539,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "`client.sendOperation` принимает номер операции KMIP, начиная с 1.5.0, и поля её *Request Payload* в том виде, в каком вы их запишете: для поля, которого нет в её собственном запросе. Полезная нагрузка ответа возвращается как элемент, без разбора:"
 
 #: docs/node/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.sendOperation` does it in a pool, and `Batch.addOperation` in a batch, whose answer `BatchResults.get` gives."
@@ -2639,7 +2639,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "То, что производитель позволяет клиенту сказать о запросе помимо полезной нагрузки ([vendors.md](1)). Батч их не принимает: `batch.messageExtensions` задаёт их для одного запроса. Начиная с 1.5.0."
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
@@ -3175,7 +3175,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
-msgstr ""
+msgstr "`certificateFile` и `keyFile`, или `certificatePem` и `keyPem`, или `pkcs12` и `pkcs12Password`"
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
@@ -3215,7 +3215,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
-msgstr ""
+msgstr "120 секунд или `timeoutMs`, если он больше; без ограничения, если он выключен"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Некритичные расширения ответа находятся в `messageExtensions` этого ответа, чтобы программа могла их просмотреть. Библиотека не знает ни одного, поэтому ответ с критичным расширением — ошибка, как сказано в KMIP. В батче их задаёт для одного запроса `Batch.messageExtensions`. `sendRaw` и `sendOperation` отправляют их и возвращают только полезную нагрузку ответа. Начиная с 1.5.0."
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
@@ -3807,7 +3807,7 @@ msgstr ""
 
 #: docs/node/envelope.md
 msgid "64 KiB"
-msgstr ""
+msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
@@ -4139,7 +4139,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
-msgstr ""
+msgstr "`await object.close()` или `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
