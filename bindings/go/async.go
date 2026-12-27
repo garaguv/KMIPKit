@@ -32,8 +32,10 @@ import (
 // leaves its response as it was and abandons the request: one that waits for a
 // connection is not sent, and Error.NothingWasSent says so; the connection of
 // one already sent is closed, and the server may have done it. errors.Is finds
-// the error of the context in it. What Go gave is abandoned with Pending.Cancel. With a kmipkit_c older than 1.4.0 the request goes on, and
-// only its answer is dropped.
+// the error of the context in it. A RequestHook that is running is waited for:
+// until it ends nobody knows whether the request leaves. What Go gave is
+// abandoned with Pending.Cancel. With a kmipkit_c older than 1.4.0 the request
+// goes on, and only its answer is dropped.
 //
 // What the Options said can be changed while the pool is used
 // (AddCredential, SetSettings, SetTrace, SetRequestHook...). Acquire takes one

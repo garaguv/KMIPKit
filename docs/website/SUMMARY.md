@@ -1004,6 +1004,8 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [The KMIP client profiles](../client-profiles.md)
 - [Verifying a server](../../verifications/README.md)
   - [Rust](../../verifications/rust/README.md)
+  - [Trying your KMS with KMIPKit](../verifying-your-server.md)
+  - [Cases of your own, without code](../vendor-cases.md)
   - [C](../../verifications/c/README.md)
   - [Java](../../verifications/java/README.md)
   - [C#](../../verifications/csharp/README.md)
@@ -1013,6 +1015,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Node.js](../../verifications/node/README.md)
   - [Cosmian KMS in a container](../../verifications/cosmian/README.md)
   - [The PQCToday KMIP server](../../verifications/pqctoday/README.md)
+  - [A key pair of ML-DSA-65 and one of ML-KEM-768](../../verifications/post-quantum/README.md)
 
 # Tested KMS servers
 
