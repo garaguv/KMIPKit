@@ -436,7 +436,7 @@ def run_listener(certificates: Path) -> str:
             ca_file=certificates / "ca.pem",
             certificate_file=certificates / "client.pem",
             key_file=certificates / "client.key",
-            versions=[Version.V2_1],
+            version=Version.V2_1,
             timeout_ms=10_000,
         )
         with Client(server) as client:

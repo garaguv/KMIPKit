@@ -221,7 +221,7 @@ def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> 
     def versions(answer: Item) -> bool:
         return answer.child(Tag.PROTOCOL_VERSION) is not None
 
-    with Client(options(servers, versions=[Version.V2_1])) as client:
+    with Client(options(servers, version=Version.V2_1)) as client:
         assert versions(client.send_operation(Operation.DISCOVER_VERSIONS))
         batch = client.batch()
         asked = batch.add_operation(Operation.DISCOVER_VERSIONS)

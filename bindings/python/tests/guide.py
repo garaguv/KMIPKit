@@ -773,7 +773,7 @@ def _unread_answer() -> None:
         return
     # A server whose answers, in JSON, are not KMIP.
     settings = dataclasses.replace(
-        options, port=unreadable_port, encoding=Encoding.JSON, versions=(Version.V2_1,)
+        options, port=unreadable_port, encoding=Encoding.JSON, version=Version.V2_1
     )
     with Client(settings) as client:
         # [unread-answer]

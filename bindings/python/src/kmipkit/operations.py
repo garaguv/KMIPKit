@@ -3112,7 +3112,7 @@ class Operations:
 
     def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> ActivateResponse:
@@ -3124,7 +3124,7 @@ class Operations:
 
     def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -3347,7 +3347,7 @@ class Operations:
 
     def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3379,7 +3379,7 @@ class Operations:
 
     def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         attribute_reference: Item | int | None,
         *,
         current_attribute: Item | None = None,
@@ -3408,7 +3408,7 @@ class Operations:
 
     def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> DestroyResponse:
@@ -3440,7 +3440,7 @@ class Operations:
 
     def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3472,7 +3472,7 @@ class Operations:
 
     def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -3497,7 +3497,7 @@ class Operations:
 
     def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         attribute_references: Sequence[Item | int] | None = None,
         call: Call | None = None,
@@ -3628,7 +3628,7 @@ class Operations:
 
     def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3645,7 +3645,7 @@ class Operations:
 
     def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -3663,7 +3663,7 @@ class Operations:
 
     def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -3792,7 +3792,7 @@ class Operations:
 
     def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -3809,7 +3809,7 @@ class Operations:
 
     def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -3868,7 +3868,7 @@ class Operations:
 
     def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -3900,7 +3900,7 @@ class Operations:
 
     def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -3940,7 +3940,7 @@ class Operations:
 
     def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -3958,7 +3958,7 @@ class Operations:
 
     def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -3995,7 +3995,7 @@ class AsyncOperations:
 
     async def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> ActivateResponse:
@@ -4007,7 +4007,7 @@ class AsyncOperations:
 
     async def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -4230,7 +4230,7 @@ class AsyncOperations:
 
     async def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4262,7 +4262,7 @@ class AsyncOperations:
 
     async def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         attribute_reference: Item | int | None,
         *,
         current_attribute: Item | None = None,
@@ -4291,7 +4291,7 @@ class AsyncOperations:
 
     async def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         call: Call | None = None,
     ) -> DestroyResponse:
@@ -4323,7 +4323,7 @@ class AsyncOperations:
 
     async def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4355,7 +4355,7 @@ class AsyncOperations:
 
     async def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -4380,7 +4380,7 @@ class AsyncOperations:
 
     async def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         attribute_references: Sequence[Item | int] | None = None,
         call: Call | None = None,
@@ -4511,7 +4511,7 @@ class AsyncOperations:
 
     async def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4528,7 +4528,7 @@ class AsyncOperations:
 
     async def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -4546,7 +4546,7 @@ class AsyncOperations:
 
     async def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -4675,7 +4675,7 @@ class AsyncOperations:
 
     async def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -4692,7 +4692,7 @@ class AsyncOperations:
 
     async def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -4751,7 +4751,7 @@ class AsyncOperations:
 
     async def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -4783,7 +4783,7 @@ class AsyncOperations:
 
     async def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         call: Call | None = None,
@@ -4823,7 +4823,7 @@ class AsyncOperations:
 
     async def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -4841,7 +4841,7 @@ class AsyncOperations:
 
     async def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -4879,7 +4879,7 @@ class BatchOperations:
 
     def activate(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
     ) -> Receipt[ActivateResponse]:
         """Adds *Activate* to the batch: `ActivateRequest` has its fields.
 
@@ -4889,7 +4889,7 @@ class BatchOperations:
 
     def add_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
     ) -> Receipt[AddAttributeResponse]:
         """Adds *Add Attribute* to the batch: `AddAttributeRequest` has its fields.
@@ -5095,7 +5095,7 @@ class BatchOperations:
 
     def decrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5125,7 +5125,7 @@ class BatchOperations:
 
     def delete_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         attribute_reference: Item | int | None,
         *,
         current_attribute: Item | None = None,
@@ -5152,7 +5152,7 @@ class BatchOperations:
 
     def destroy(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
     ) -> Receipt[DestroyResponse]:
         """Adds *Destroy* to the batch: `DestroyRequest` has its fields.
 
@@ -5180,7 +5180,7 @@ class BatchOperations:
 
     def encrypt(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5210,7 +5210,7 @@ class BatchOperations:
 
     def get(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         key_format_type: int = 0,
         key_wrap_type: int = 0,
@@ -5233,7 +5233,7 @@ class BatchOperations:
 
     def get_attributes(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         attribute_references: Sequence[Item | int] | None = None,
     ) -> Receipt[GetAttributesResponse]:
@@ -5352,7 +5352,7 @@ class BatchOperations:
 
     def mac(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5368,7 +5368,7 @@ class BatchOperations:
 
     def mac_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         mac_data: Bytes | None,
         *,
@@ -5385,7 +5385,7 @@ class BatchOperations:
 
     def modify_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
         *,
         current_attribute: Item | None = None,
@@ -5501,7 +5501,7 @@ class BatchOperations:
 
     def re_key(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         *,
         offset: int | None = None,
         attributes: Attributes | None = None,
@@ -5517,7 +5517,7 @@ class BatchOperations:
 
     def re_key_key_pair(
         self,
-        private_key_unique_identifier: str | Id | None,
+        private_key_unique_identifier: str | Id,
         *,
         offset: int | None = None,
         common_attributes: Attributes | None = None,
@@ -5572,7 +5572,7 @@ class BatchOperations:
 
     def revoke(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         revocation_reason: Item | None,
         *,
         compromise_occurrence_date: int | None = None,
@@ -5601,7 +5601,7 @@ class BatchOperations:
 
     def set_attribute(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         new_attribute: Item | None,
     ) -> Receipt[SetAttributeResponse]:
         """Adds *Set Attribute* to the batch: `SetAttributeRequest` has its fields.
@@ -5636,7 +5636,7 @@ class BatchOperations:
 
     def sign(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         *,
         cryptographic_parameters: Item | None = None,
@@ -5653,7 +5653,7 @@ class BatchOperations:
 
     def signature_verify(
         self,
-        unique_identifier: str | Id | None,
+        unique_identifier: str | Id,
         data: Bytes | DataSource | None,
         signature_data: Bytes | None,
         *,
@@ -5685,7 +5685,7 @@ class BatchOperations:
 
 
 def activate_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
 ) -> ActivateRequest:
     """The *Activate* request of `client.activate`, without sending it.
 
@@ -5698,7 +5698,7 @@ def activate_request(
 
 
 def add_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
 ) -> AddAttributeRequest:
     """The *Add Attribute* request of `client.add_attribute`, without sending it.
@@ -5829,7 +5829,7 @@ def create_key_pair_request(
 
 
 def decrypt_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5851,7 +5851,7 @@ def decrypt_request(
 
 
 def delete_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     attribute_reference: Item | int | None,
     *,
     current_attribute: Item | None = None,
@@ -5870,7 +5870,7 @@ def delete_attribute_request(
 
 
 def destroy_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
 ) -> DestroyRequest:
     """The *Destroy* request of `client.destroy`, without sending it.
 
@@ -5883,7 +5883,7 @@ def destroy_request(
 
 
 def encrypt_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5904,7 +5904,7 @@ def encrypt_request(
 
 
 def get_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
     key_format_type: int = 0,
     key_wrap_type: int = 0,
@@ -5922,7 +5922,7 @@ def get_request(
 
 
 def get_attributes_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
     attribute_references: Sequence[Item | int] | None = None,
 ) -> GetAttributesRequest:
@@ -5962,7 +5962,7 @@ def locate_request(
 
 
 def mac_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -5981,7 +5981,7 @@ def mac_request(
 
 
 def mac_verify_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     mac_data: Bytes | None,
     *,
@@ -6001,7 +6001,7 @@ def mac_verify_request(
 
 
 def modify_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
     *,
     current_attribute: Item | None = None,
@@ -6017,7 +6017,7 @@ def modify_attribute_request(
 
 
 def re_key_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     *,
     offset: int | None = None,
     attributes: Attributes | None = None,
@@ -6037,7 +6037,7 @@ def re_key_request(
 
 
 def re_key_key_pair_request(
-    private_key_unique_identifier: str | Id | None,
+    private_key_unique_identifier: str | Id,
     *,
     offset: int | None = None,
     common_attributes: Attributes | None = None,
@@ -6082,7 +6082,7 @@ def register_request(
 
 
 def revoke_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     revocation_reason: Item | None,
     *,
     compromise_occurrence_date: int | None = None,
@@ -6098,7 +6098,7 @@ def revoke_request(
 
 
 def set_attribute_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     new_attribute: Item | None,
 ) -> SetAttributeRequest:
     """The *Set Attribute* request of `client.set_attribute`, without sending it.
@@ -6112,7 +6112,7 @@ def set_attribute_request(
 
 
 def sign_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     *,
     cryptographic_parameters: Item | None = None,
@@ -6132,7 +6132,7 @@ def sign_request(
 
 
 def signature_verify_request(
-    unique_identifier: str | Id | None,
+    unique_identifier: str | Id,
     data: Bytes | DataSource | None,
     signature_data: Bytes | None,
     *,

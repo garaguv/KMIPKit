@@ -40,7 +40,7 @@ from ._core import (
     _given,
 )
 from ._life import Life, Uncopied, received, taken
-from ._values import flag, number, set_field, text
+from ._values import flag, kept, limit, number, set_field, text
 from .constants import Encoding, Operation
 from .errors import InvalidRequest, KmipError, check, error_from
 from .item import Item
@@ -117,7 +117,8 @@ class Batch(BatchOperations, Uncopied):
     `keep_unread_answer` and `identifier_check` say how the message of the
     batch is written and read where servers differ, before what the
     connection says: they are the fields of `Call` of the same names, with
-    the same values; 0 says nothing, and the connection decides.
+    the same values; 0, or None for `keep_unread_answer`, says nothing, and
+    the connection decides.
     `keep_unread_answer` keeps the start of an answer to the batch that
     cannot be read in the error `send_batch` raises
     (`KmipError.unread_answer`); it can hold secrets. With
@@ -142,9 +143,9 @@ class Batch(BatchOperations, Uncopied):
         xml_namespace: int = 0,
         text_reading: int = 0,
         unreadable_attributes: int = 0,
-        keep_unread_answer: int = 0,
+        keep_unread_answer: int | None = None,
         identifier_check: int = 0,
-        exchange_timeout_ms: int = 0,
+        exchange_timeout_ms: int | None = None,
         client_correlation_value: str | None = None,
         header_fields: HeaderFields | None = None,
         any_order: bool = False,
@@ -397,13 +398,15 @@ def _write_options(batch: Batch, handle: int) -> None:
         error = c_void_p()
         check(library.kmip_batch_set_any_order(handle, True, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
-    settings["exchange_timeout_ms"] = batch.exchange_timeout_ms
+    settings["keep_unread_answer"] = kept(batch.keep_unread_answer, "Batch.keep_unread_answer")
+    settings["exchange_timeout_ms"] = limit(batch.exchange_timeout_ms, "Batch.exchange_timeout_ms")
     call = _ffi.kmip_call()
     call.size = sizeof(_ffi.kmip_call)
     for name, value in settings.items():
         set_field(call, name, value, f"Batch.{name}")
     correlation = batch.client_correlation_value
     if correlation is not None:
+        _convert.correlation_known()
         # ctypes keeps the bytes while `call` lives.
         call.client_correlation_value = text(correlation, "Batch.client_correlation_value")
     header = _convert.Keep()

@@ -310,6 +310,11 @@ def test_connection_errors(servers: Servers) -> None:
     with pytest.raises(kmipkit.TlsError) as untrusted:
         Client(options(servers, ca_file=None))
     assert untrusted.value.nothing_was_sent and untrusted.value.hint
+    # It may be in any of several files.
+    client = Client(options(servers, ca_file=None, ca_files=[servers.certificate, servers.ca]))
+    client.close()
+    with pytest.raises(TypeError, match="ca_files"):
+        Client(options(servers, ca_files=servers.ca))
     with pytest.raises(kmipkit.ConnectionFailure) as closed:
         Client(options(servers, port=1))
     assert closed.value.is_connection_failure
@@ -632,7 +637,7 @@ def test_listener(servers: Servers) -> None:
         address="127.0.0.1:0",
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
-        ca_file=servers.ca,
+        ca_files=(servers.ca,),
         timeout_ms=10_000,
     )
     ended: list[ServeEnd] = []
@@ -647,7 +652,7 @@ def test_listener(servers: Servers) -> None:
 
         thread = threading.Thread(target=accept)
         thread.start()
-        settings = options(servers, port=listener.port, versions=[Version.V2_1])
+        settings = options(servers, port=listener.port, version=Version.V2_1)
         with Client(settings) as server:
             send_as_server(server, received)
         thread.join()
@@ -665,6 +670,14 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
 
+def test_a_closed_listener_says_where_it_was(servers: Servers) -> None:
+    with Listener(listening(servers)) as listener:
+        port, address = listener.port, listener.address
+    assert port != 0 and (listener.port, listener.address) == (port, address)
+    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout_ms"):
+        Listener(dataclasses.replace(listening(servers), timeout_ms=0))
+
+
 def test_a_silent_server_holds_no_other(servers: Servers) -> None:
     """The handshakes are apart: the first to connect says nothing."""
     connected: list[Client] = []
@@ -673,7 +686,7 @@ def test_a_silent_server_holds_no_other(servers: Servers) -> None:
         with socket.create_connection(("127.0.0.1", listener.port)) as silent:
             first = listener.incoming()
             assert first.peer == "{}:{}".format(*silent.getsockname())
-            settings = options(servers, port=listener.port, versions=[Version.V2_1])
+            settings = options(servers, port=listener.port, version=Version.V2_1)
             thread = threading.Thread(target=lambda: connected.append(Client(settings)))
             thread.start()
             with listener.incoming() as second, second.handshake() as connection:
@@ -707,7 +720,7 @@ def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bo
         server = None
         # One version of KMIP: connecting is the TLS handshake and no more.
         with contextlib.suppress(kmipkit.TlsError):
-            server = Client(options(servers, port=listener.port, versions=[Version.V2_1], **client))
+            server = Client(options(servers, port=listener.port, version=Version.V2_1, **client))
         # The client stays until the listener has accepted. In TLS 1.3 its
         # handshake ends first, and a listener whose peer hangs up before it
         # has written its session tickets says, on Windows, that the
@@ -788,7 +801,7 @@ def connected(
     accepted: list[kmipkit.Connection] = []
     thread = threading.Thread(target=lambda: accepted.append(listener.accept()))
     thread.start()
-    client = options(servers, port=port, versions=[Version.V2_1], retry=kmipkit.Retry())
+    client = options(servers, port=port, version=Version.V2_1, retry=kmipkit.Retry())
     with Client(client) as server:
         thread.join(30)
         with accepted[0] as connection:
@@ -1179,7 +1192,7 @@ def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers)
         while len(timeouts) < 3 and time.monotonic() < deadline:
             time.sleep(0.01)
         assert len(timeouts) >= 3
-        with Client(options(servers, port=listener.port, versions=[Version.V2_1])) as server:
+        with Client(options(servers, port=listener.port, version=Version.V2_1)) as server:
             send_as_server(server, received)
         before = len(timeouts)
         while len(timeouts) <= before and time.monotonic() < deadline:
@@ -1374,7 +1387,7 @@ def test_trace_events_name_what_python_has(servers: Servers) -> None:
     wrong = options(
         servers,
         port=servers.https_port,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
         trace=events.append,
         timeout_ms=500,
         retry=kmipkit.Retry(),

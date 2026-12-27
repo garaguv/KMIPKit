@@ -83,7 +83,7 @@ def test_a_reference_stays_one(server: Server) -> None:
         "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
         "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"
     )
-    references = options(server, port=server.another("references"), versions=(Version.V3_0,))
+    references = options(server, port=server.another("references"), version=Version.V3_0)
     with Policy.from_yaml(text) as one, Guard(one) as guard, Client(references) as client:
         made = guard.create_key(client, "dek", "orders").unique_identifier
         client.activate(made)

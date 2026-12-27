@@ -334,7 +334,7 @@ It is off by default, and only for diagnosing: the answer can hold a key, a
 password or data. Nothing prints it unless the program does: the message,
 the hint, the detail, `str` and `repr` of the error, the `repr` of the
 `UnreadAnswer`, the trace and the logs do not have it. Do not log `data` or `text` where others
-read, and turn the setting off again (`Call(keep_unread_answer=-1)` turns
+read, and turn the setting off again (`Call(keep_unread_answer=0)` turns
 it off for one call on a connection that keeps it).
 
 ## The versions in use
@@ -346,7 +346,7 @@ print(kmipkit.__version__, kmipkit.library_version())  # the package, the native
 ```
 
 `kmipkit.abi_version()` is the binary interface of the native library
-loaded (`1`), the number that must match the package's
+loaded (`2`), the number that must match the package's
 ([releases](../releases.md#the-abi-of-the-c-library)), and
 `kmipkit.openssl_version()` (from 1.1.0 on) the OpenSSL it runs with
 ([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).

@@ -48,7 +48,7 @@ def unreadable(servers: Servers, **changes: object) -> Options:
         key_file=servers.key,
         timeout_ms=10_000,
         encoding=Encoding.JSON,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
@@ -90,7 +90,7 @@ def test_a_call_keeps_more_or_nothing(servers: Servers) -> None:
         assert whole.data == JSON and not whole.is_truncated
         assert whole.text == JSON.decode()
         # Negative: nothing, whatever the connection keeps.
-        assert failure(client, Call(keep_unread_answer=-1)).unread_answer is None
+        assert failure(client, Call(keep_unread_answer=0)).unread_answer is None
         # 0 says nothing: the connection's 9 bytes.
         said = failure(client, Call()).unread_answer
         assert said is not None and said.data == JSON[:9]
@@ -144,7 +144,7 @@ def test_the_raw_send_a_batch_and_the_connect(servers: Servers) -> None:
         assert batched.value.unread_answer.data == JSON[:20]
     # The agreement on the version, when only a refusal ends it.
     agreeing = unreadable(
-        servers, versions=(), negotiation=Negotiation.ONLY_REFUSALS, keep_unread_answer=1000
+        servers, version=None, negotiation=Negotiation.ONLY_REFUSALS, keep_unread_answer=1000
     )
     with pytest.raises(InvalidResponse) as connecting:
         Client(agreeing)
@@ -167,21 +167,21 @@ def test_the_asynchronous_pool(servers: Servers) -> None:
 
 
 def test_the_settings_say_it_too(servers: Servers) -> None:
-    assert Profile.find("Cosmian KMS", "5.30.0").settings().keep_unread_answer == 0
+    assert Profile.find("Cosmian KMS", "5.30.0").settings().keep_unread_answer is None
     assert Settings(keep_unread_answer=5).or_(Settings(keep_unread_answer=9)) == Settings(
         keep_unread_answer=5
     )
-    assert Call().with_settings(Settings(keep_unread_answer=-1)) == Call(keep_unread_answer=-1)
+    assert Call().with_settings(Settings(keep_unread_answer=0)) == Call(keep_unread_answer=0)
     assert unreadable(servers).with_settings(Settings(keep_unread_answer=7)).keep_unread_answer == 7
     with Client(unreadable(servers)) as client:
-        assert client.settings().keep_unread_answer == 0
+        assert client.settings().keep_unread_answer is None
         client.set_settings(Settings(keep_unread_answer=12))
         assert client.settings() == Settings(keep_unread_answer=12)
         answer = failure(client).unread_answer
         assert answer is not None and answer.data == JSON[:12]
-        # Any negative is nothing, read back as -1.
-        client.set_settings(Settings(keep_unread_answer=-5))
-        assert client.settings().keep_unread_answer == -1
+        # Zero is nothing, and is not one that was not given.
+        client.set_settings(Settings(keep_unread_answer=0))
+        assert client.settings().keep_unread_answer == 0
         assert failure(client).unread_answer is None
     # Checked as any number of the options is.
     with pytest.raises(TypeError, match=r"Options\.keep_unread_answer"):
@@ -191,6 +191,8 @@ def test_the_settings_say_it_too(servers: Servers) -> None:
         Client(unreadable(servers)) as client,
     ):
         client.discover_versions(call=Call(keep_unread_answer=2**63))
+    with pytest.raises(ValueError, match="cannot be negative"):
+        Client(unreadable(servers, keep_unread_answer=-1))
 
 
 def test_an_error_made_by_hand_has_none() -> None:

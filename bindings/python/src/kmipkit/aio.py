@@ -38,7 +38,7 @@ from . import _convert, _ffi, _library
 from ._core import Call, Request, Response
 from ._life import Life, received, taken
 from ._logs import in_a_line
-from ._values import buffer, number, wipe
+from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
@@ -649,6 +649,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         # only weakly, so the finalizer can hold it.
         self._held: list[Any] = [traced.function, hooked.function]
         self._life = life
+        with life.call() as handle:
+            self._version = Version(_lib().kmip_async_pool_version(handle))
         self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
@@ -658,10 +660,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         return await asyncio.to_thread(cls, options, size)
 
     @classmethod
-    async def over(cls, transport: AsyncTransport, version: int = 0) -> AsyncPool:
+    async def over(cls, transport: AsyncTransport, version: int | None = None) -> AsyncPool:
         """A pool that carries its messages through `transport` instead of
-        TLS. `version` is the KMIP version to speak (`Version`), or 0 to ask
-        the server which. `transport` runs on the event loop that awaits
+        TLS. `version` is the KMIP version to speak (`Version`), or None to
+        ask the server which. `transport` runs on the event loop that awaits
         this; the pool is used from any.
 
         It has one connection: its requests go one after the other. The pool
@@ -671,10 +673,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         sending anything. Make a new pool over a new transport then."""
         if not _library.has_async():
             raise RuntimeError("the KMIPKit library was built without its asynchronous pool")
-        version = number(version, c_uint32, "version")
+        spoken_version = spoken(version, "version")
         carrier = _Carrier(transport, asyncio.get_running_loop())
         # On another thread: the answer about the version needs this one.
-        return await asyncio.to_thread(cls._over, carrier, version)
+        return await asyncio.to_thread(cls._over, carrier, spoken_version)
 
     @classmethod
     def _over(cls, carrier: _Carrier, version: int) -> AsyncPool:
@@ -755,10 +757,9 @@ class AsyncPool(_Changeable, AsyncOperations):
     @property
     def version(self) -> Version:
         """The KMIP version the pool speaks: `str()` writes it as people do
-        (`"2.1"`), and it is the number `Version.V2_1` too."""
-        with self._life.call() as handle:
-            version: int = _lib().kmip_async_pool_version(handle)
-        return Version(version)
+        (`"2.1"`), and it is the number `Version.V2_1` too. Also after the
+        pool is closed."""
+        return self._version
 
     @property
     def tls_details(self) -> TlsDetails | None:

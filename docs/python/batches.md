@@ -300,7 +300,7 @@ try:
 except Pending as pending:
     polled = client.poll(asynchronous_correlation_value=pending.correlation_value)
     # Pending again until the server has it; then, the answer of Re-key:
-    response = ReKeyResponse.from_poll(polled)
+    response = ReKeyResponse.from_poll(polled, client.version)
     # client.cancel(asynchronous_correlation_value=...) gives up on it.
 ```
 
@@ -308,4 +308,4 @@ A batch says the same with `Batch(client, asynchronous=...)`.
 `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending.
 *Poll* returns the payload as items (`polled.fields`), because the library does
 not know which operation it was: `from_poll`, of the response of that operation,
-reads them (from 1.4.0 on).
+reads them.

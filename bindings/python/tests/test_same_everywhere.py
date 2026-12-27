@@ -55,41 +55,32 @@ WITHOUT_ONE: list[Callable[[Any], object]] = [
 
 
 @pytest.mark.parametrize("call", WITHOUT_ONE)
-def test_an_identifier_left_out_is_deprecated(call: Callable[[Any], object]) -> None:
+def test_an_identifier_left_out_is_an_error(call: Callable[[Any], object]) -> None:
     batch = unsent()
-    with pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)") as told:
+    with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
         call(batch)
-    # The warning is of the line of the program, and the request goes as in 1.3.0.
-    assert [warning.filename for warning in told] == [__file__]
-    assert len(batch) == 1
-    request: Any = batch.requests[0]
-    assert request.unique_identifier is None
+    assert len(batch) == 0
 
 
-def test_an_identifier_left_out_is_deprecated_in_a_client_and_a_pool() -> None:
-    with pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)") as told:
-        message = sent(lambda client: client.destroy(None))
-    assert [warning.filename for warning in told] == [__file__]
-    assert message.find(Tag.UNIQUE_IDENTIFIER) is None
-
-    kept: list[bytes] = []
-
-    class Transport:
-        async def exchange(self, request: bytes) -> bytes:
-            kept.append(request)
-            raise ConnectionResetError("no answer")
+def test_an_identifier_left_out_is_an_error_in_a_client_and_a_pool() -> None:
+    transport = Keeps()
+    client: Any = Client.over(transport, Version.V2_1)
+    with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
+        client.destroy(None)
+    assert transport.sent == []
 
     async def main() -> None:
-        async with await AsyncPool.over(Transport(), Version.V2_1) as pool:
-            await pool.destroy(None)
+        async with await AsyncPool.over(NeverAsked(), Version.V2_1) as made:
+            pool: Any = made
+            with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
+                await pool.destroy(None)
 
-    with (
-        pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)") as told,
-        pytest.raises(kmipkit.ConnectionFailure),
-    ):
-        asyncio.run(main())
-    assert [warning.filename for warning in told] == [__file__]
-    assert Item.decode(kept[0], Encoding.TTLV).find(Tag.UNIQUE_IDENTIFIER) is None
+    asyncio.run(main())
+
+
+class NeverAsked:
+    async def exchange(self, request: bytes) -> bytes:
+        raise AssertionError("a request was sent")
 
 
 def sent(call: Callable[[Client], object]) -> Item:
@@ -119,26 +110,24 @@ def test_a_certificate_request_has_the_key_in_it() -> None:
 
 
 @pytest.mark.parametrize("name", ["encrypt", "decrypt", "sign", "mac"])
-def test_data_left_out_is_deprecated(name: str) -> None:
+def test_data_left_out_is_an_error(name: str) -> None:
     batch = unsent()
     call: Callable[..., object] = getattr(batch, name)
-    with pytest.warns(DeprecationWarning, match="None as the data") as told:
+    with pytest.raises(TypeError, match="the data is None"):
         call("key", None)
-    assert [warning.filename for warning in told] == [__file__]
-    # Any warning of these would be an error (pyproject.toml).
     call("key", b"")
     call("key", DataSource.output_of(0))
     call("key", None, correlation_value=b"part", final_indicator=True)
-    assert len(batch) == 4
+    assert len(batch) == 3
 
 
 def test_data_may_be_a_digest_in_its_place() -> None:
     batch = unsent()
     batch.sign("key", None, digested_data=b"digest")
     batch.signature_verify("key", None, b"signature", digested_data=b"digest")
-    with pytest.warns(DeprecationWarning, match="None as the data"):
+    with pytest.raises(TypeError, match="the data is None"):
         batch.signature_verify("key", None, b"signature")
-    assert len(batch) == 3
+    assert len(batch) == 2
 
 
 def test_a_closed_object_says_so_in_a_class_of_its_own() -> None:

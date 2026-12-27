@@ -250,7 +250,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on). |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | required | The certificate the listener presents, as for a client ([connecting](connecting.md#client-certificates-mutual-tls)). |
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
-| `ca_file` or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
+| `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
 | `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. |

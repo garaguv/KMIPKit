@@ -18,13 +18,6 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
-### Deprecated
-
-- `None` as the identifier of a shortcut, and as its data unless the call gives a
-  digest or says that it is a part. It is sent as before, with a `DeprecationWarning`:
-  in a batch the server takes the object of the request before. The next MAJOR refuses
-  it. Write `Id.placeholder()`, and `b""` for no data.
-
 ### Fixed
 
 - `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
@@ -100,8 +93,6 @@ of the package (docs/releases.md).
 
 ### Added
 
-- `from_poll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
@@ -169,6 +160,9 @@ of the package (docs/releases.md).
   ([concurrency](../../docs/python/concurrency.md)).
 - `Batch(client, values_as_given=True)`: that of a `Call`, for the requests added after
   it is set.
+- `Options.version`: the KMIP version to speak, without asking the server.
+- `Options.ca_files` and `ListenerOptions.ca_files`: more files of authorities, beside
+  `ca_file` ([settings](../../docs/python/settings.md)). They need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -190,6 +184,40 @@ of the package (docs/releases.md).
   and the methods of the operations: the batch keeps the others. It was refused by
   `send_batch`. Catch it where the request is added. What is changed in the request
   afterwards, a `bytearray` included, is not sent.
+- Breaking: `Options.port`, `timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`,
+  `pool_wait_ms` and `keep_unread_answer` are `None` when they are not given, and so are
+  those of `Call`, `Batch`, `Settings` and `ListenerOptions`. A 0 was one not given; now
+  it is refused in a port and in the time limits (`ValueError`), `pool_wait_ms=0` does
+  not wait and `keep_unread_answer=0` keeps nothing. Write `None`, or nothing, for the
+  default.
+- Breaking: a negative `keep_unread_answer` is refused: write 0 to keep nothing.
+- Breaking: `Retry.backoff` is 2 by default and `max_delay_ms` 30,000. A `backoff` of 0
+  is refused, `max_delay_ms=0` is no wait, and a `Retry` without `attempts` that says
+  anything else is refused.
+- Breaking: a list of one version in `Options.versions` asks the server whether it has
+  it, as a longer one does. To speak a version without asking, write
+  `Options(version=Version.V2_1)`.
+- Breaking: `Client.over` and `AsyncPool.over` take `None`, and not 0, to ask the server
+  for the version.
+- Breaking: `KeyBlock.cryptographic_length` and `CryptographicDomainParameters.qlength`
+  are `None` if absent, and a 0 is sent and read as a 0. `cryptographic_length_is_zero`
+  and `qlength_is_zero` are gone.
+- Breaking: a `client_correlation_value` with a kmipkit_c older than 1.2.0, which would
+  not send it, is a `NotImplementedError`.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too. `Listener.address` is `None`, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `None` as the identifier of a shortcut (`client.destroy(None)`), and as its
+  data unless the call gives a digest or says that it is a part, is a `TypeError`: it
+  was sent without it, with a `DeprecationWarning`, and in a batch the server took the
+  object of the request before. Write `Id.placeholder()`, and `b""` for no data.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.from_poll(client.poll(...), client.version)`. It needs `kmipkit_c`
+  1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The wheel brings its own; a library of your own has to be of the
+  same release or newer.
 
 ## [1.3.0] - 2026-12-24
 

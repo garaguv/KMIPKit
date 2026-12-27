@@ -1363,7 +1363,7 @@ def test_a_policy_kept_in_a_kms(server: Server) -> None:
                 ),
             )
         ],
-        versions=[Version.V2_1],
+        version=Version.V2_1,
     )
     kms = dataclasses.replace(
         connection(server, server.port), version=Version.V2_1, timeout=timedelta(seconds=10)

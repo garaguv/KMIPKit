@@ -1285,7 +1285,7 @@ def test_an_empty_batch(servers: Servers) -> None:
 
 
 def test_a_batch_refuses_what_it_cannot_send_and_keeps_the_rest(servers: Servers) -> None:
-    with Client(options(servers, versions=[Version.V2_1])) as client:
+    with Client(options(servers, version=Version.V2_1)) as client:
         batch = client.batch()
         receipt = batch.discover_versions()
         with pytest.raises(ValueError, match=r"GetRequest\.unique_identifier"):

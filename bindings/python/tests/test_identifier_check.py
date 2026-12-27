@@ -46,7 +46,7 @@ def other(servers: Servers, **changes: object) -> Options:
         certificate_file=servers.certificate,
         key_file=servers.key,
         timeout_ms=10_000,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
     )
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 

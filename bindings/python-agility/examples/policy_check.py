@@ -101,7 +101,7 @@ def main() -> int:
         show("", policy.check(client))
     # [/alone]
 
-    kms = connection(core.host, core.port)
+    kms = connection(core.host, core.port or 5696)
     with (
         tempfile.TemporaryDirectory(prefix="kmipkit-example-check") as made,
         CentralServer(

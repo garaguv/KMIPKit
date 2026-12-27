@@ -392,6 +392,8 @@ class kmip_options(Structure):
         ("header_fields", POINTER(kmip_header_fields)),
         ("signature_algorithms", c_char_p),
         ("crl_file", c_char_p),
+        ("version", c_uint32),
+        ("ca_files", kmip_text_list),
     ]
 
 
@@ -2859,6 +2861,7 @@ class kmip_listener_options(Structure):
         ("cipher_suites", c_char_p),
         ("minimum_tls_version", c_uint32),
         ("message_timeout_ms", c_int64),
+        ("ca_files", kmip_text_list),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -3153,8 +3156,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_send": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_send_with": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), c_void_p, POINTER(c_void_p))),
     "kmip_send_raw": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_from_poll": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(c_void_p))),
-    "kmip_from_poll_version": (c_uint32, (c_void_p, c_uint32, c_uint32, c_void_p, POINTER(c_void_p))),
+    "kmip_from_poll": (c_uint32, (c_void_p, c_uint32, c_uint32, c_void_p, POINTER(c_void_p))),
     "kmip_send_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_client_exchange": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_call), POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
@@ -3359,8 +3361,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_vendor_tag_at": "1.4.0",
     "kmip_vendor_value_count": "1.4.0",
     "kmip_vendor_value_at": "1.4.0",
-    "kmip_from_poll": "1.4.0",
-    "kmip_from_poll_version": "1.5.0",
+    "kmip_from_poll": "1.5.0",
     "kmip_send_operation": "1.4.0",
     "kmip_client_exchange": "1.5.0",
     "kmip_pool_request_validate": "1.4.0",
@@ -3551,7 +3552,7 @@ KMIP_DATA_INDEX = 0x2
 KMIP_ENCODING_TTLV = 0x0
 KMIP_ENCODING_JSON = 0x1
 KMIP_ENCODING_XML = 0x2
-KMIP_ABI_VERSION = 0x1
+KMIP_ABI_VERSION = 0x2
 KMIP_TIME_STAMP_OMITTED = 0x1
 KMIP_TIME_STAMP_NOW = 0x2
 KMIP_TIME_STAMP_AT = 0x3

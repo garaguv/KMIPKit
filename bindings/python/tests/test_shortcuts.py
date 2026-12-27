@@ -596,9 +596,8 @@ def test_rusts_arguments_are_required() -> None:
         operations.create_key_pair_request()  # type: ignore[call-arg]
     with pytest.raises(TypeError):
         operations.encrypt_request("key-1")  # type: ignore[call-arg]
-    # None leaves the field out, as in the request form, until the next MAJOR.
-    with pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)"):
-        assert operations.activate_request(None).unique_identifier is None
+    with pytest.raises(TypeError, match=r"Id\.placeholder\(\)"):
+        operations.activate_request(None)  # type: ignore[arg-type]
 
 
 def test_a_name_without_its_type_is_the_name_of_the_shortcuts(client: Client) -> None:

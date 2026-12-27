@@ -78,7 +78,7 @@ def echo_options(servers: Servers, encoding: int = Encoding.JSON, **changes: Any
         key_file=servers.key,
         encoding=encoding,
         # The echo server answers Discover Versions with a failure too.
-        versions=[Version.V2_1],
+        version=Version.V2_1,
         timeout_ms=10_000,
     )
     return dataclasses.replace(base, **changes)

@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from kmipkit import Attributes, Batch, DataSource, Item, KmipError
+from kmipkit import Attributes, DataSource, Item, KmipError
 from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
@@ -316,7 +316,10 @@ def _ephemeral_batch(s: Session, argument: Any) -> bool:
     new = kit.active_aes(s, 256, CIPHER_USAGE)
     if new is None:
         return False
-    batch = Batch()
+    client = s.client()
+    if client is None:
+        return False
+    batch = client.batch()
     decrypted = batch.add(ciphertext.decrypt(old))
     encrypted = batch.add(
         EncryptRequest(
@@ -326,9 +329,6 @@ def _ephemeral_batch(s: Session, argument: Any) -> bool:
         )
     )
     batch.ephemeral(decrypted)
-    client = s.client()
-    if client is None:
-        return False
     try:
         results = client.send_batch(batch)
     except KmipError as error:
