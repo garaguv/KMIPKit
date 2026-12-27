@@ -16,7 +16,7 @@ use std::{env, fs, thread};
 use sha2::{Digest, Sha256};
 
 use crate::release::{self, PACKAGES, Package};
-use crate::verify::{Language, Library, build, tool};
+use crate::verify::{Language, Library, build, jobs, tool};
 
 const DOWNLOADS: &str = "https://github.com/garaguv/KMIPKit/releases/download";
 const GO: &str = "github.com/garaguv/KMIPKit/bindings";
@@ -566,7 +566,12 @@ fn program(
                     .args(["-S", ".", "-DKMIPKIT_AGILITY_CPP_FETCH_C=ON", "-B"])
                     .arg(&output),
             )?;
-            build(cmake().arg("--build").arg(&output).arg("--parallel"))?;
+            build(
+                cmake()
+                    .arg("--build")
+                    .arg(&output)
+                    .args(["--parallel", &jobs()]),
+            )?;
             command(output.join("kmipkit-verify-cpp"))
         }
         Language::Python => {

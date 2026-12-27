@@ -19,7 +19,7 @@ not installed ([how](../../docs/cpp/agility.md)).
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi -p kmipkit-test-server
 cmake -S bindings/cpp-agility -B bindings/cpp-agility/build
-cmake --build bindings/cpp-agility/build --parallel
+cmake --build bindings/cpp-agility/build --parallel 4
 ctest --test-dir bindings/cpp-agility/build --output-on-failure
 ```
 

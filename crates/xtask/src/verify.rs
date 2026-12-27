@@ -21,6 +21,7 @@
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -499,6 +500,7 @@ impl Tools<'_> {
                     "--config",
                     "Debug",
                     "--parallel",
+                    &jobs(),
                 ]))?;
                 let mut command = Command::new(build_dir.join(format!("kmipkit-verify-cpp{exe}")));
                 if cfg!(target_os = "linux") {
@@ -655,6 +657,17 @@ impl Tools<'_> {
 /// The tool the variable `name` says, or the one in PATH.
 pub(crate) fn tool(name: &str, default: &str) -> PathBuf {
     env::var_os(name).map_or_else(|| default.into(), PathBuf::from)
+}
+
+/// How many compilers at once: with no number, `cmake --parallel` starts one per file with some
+/// generators, and the machine runs out of memory.
+pub(crate) fn jobs() -> String {
+    env::var("CARGO_BUILD_JOBS")
+        .ok()
+        .and_then(|jobs| jobs.parse().ok())
+        .or_else(|| std::thread::available_parallelism().ok())
+        .map_or(1, NonZeroUsize::get)
+        .to_string()
 }
 
 /// Runs a step of a build. What it prints is shown if it fails.
