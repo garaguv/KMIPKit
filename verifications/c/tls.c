@@ -27,7 +27,8 @@
 /* What the server says to who connects. */
 static const char HELLO[] = "hello, signed by the KMS";
 
-const char *const TLS_FILE_NAMES[TLS_FILES] = {"config.yaml", "openssl.cnf", "password",
+#define TLS_FILES 4
+static const char *const TLS_FILE_NAMES[TLS_FILES] = {"config.yaml", "openssl.cnf", "password",
                                                "profile.yaml"};
 enum { CONFIG, OPENSSL_CONFIG, PASSWORD, PROFILE };
 

@@ -10,10 +10,11 @@
  * checks, in the same order, with the same rows, variants and texts.
  */
 
-/* mkdtemp, which macOS hides from a program that asks for POSIX alone */
-#define _POSIX_C_SOURCE 200809L
+/* nftw; and mkdtemp, which macOS hides from a program that asks for POSIX alone */
+#define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE
 
+#include <ftw.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,14 +61,33 @@ bool kept_envelope(session *s, const char *key, kmip_envelope **envelope)
     return true;
 }
 
+static int remove_one(const char *path, const struct stat *what, int kind, struct FTW *where)
+{
+    (void)what;
+    (void)kind;
+    (void)where;
+    remove(path);
+    return 0; /* the others go all the same */
+}
+
+static void remove_folder(void *path)
+{
+    /* What is in a folder first, and no link is followed. */
+    nftw(path, remove_one, 8, FTW_DEPTH | FTW_PHYS);
+    free(path);
+}
+
 const char *new_folder(session *s)
 {
     const char *temporary = getenv("TMPDIR");
     char *folder = keep_format(s, "%s/kmipkit-interop-XXXXXX",
                                temporary != NULL && *temporary != '\0' ? temporary : "/tmp");
-    return ensure(s, mkdtemp(folder) != NULL, "the folder of the files: %s cannot be made", folder)
-               ? folder
-               : NULL;
+    if (!ensure(s, mkdtemp(folder) != NULL, "the folder of the files: %s cannot be made",
+                folder)) {
+        return NULL;
+    }
+    keep_other(s, copy_text(folder), remove_folder);
+    return folder;
 }
 
 static bool seal(session *s, kmip_envelope *envelope, kmip_bytes *sealed)
@@ -202,12 +222,12 @@ static bool rewrap(session *s, const void *argument)
     return passed;
 }
 
-static bool write_file(session *s, const char *path, kmip_bytes data)
+bool write_file(session *s, const char *path, kmip_bytes data)
 {
     FILE *file = fopen(path, "wb");
     const bool written = file != NULL && fwrite(data.data, 1, data.len, file) == data.len;
     const bool closed = file != NULL && fclose(file) == 0;
-    return ensure(s, written && closed, "a sealed file: %s cannot be written", path);
+    return ensure(s, written && closed, "a file of this program: %s cannot be written", path);
 }
 
 /* kmip_envelope_rewrap_files, settled: the report, or NULL with the failure
@@ -302,12 +322,7 @@ static bool rewrap_files(session *s, const void *argument)
     for (size_t index = 0; index < FILES; index++) {
         files[index] = keep_format(s, "%s/%zu.sealed", folder, index);
     }
-    const bool passed = files_moved(s, files);
-    for (size_t index = 0; index < FILES; index++) {
-        unlink(files[index]);
-    }
-    rmdir(folder);
-    return passed;
+    return files_moved(s, files);
 }
 
 /* The bytes 0, 1, 2... 255, 0... */
@@ -698,12 +713,7 @@ static bool large_file(session *s, const void *argument)
     for (size_t i = 0; i < 4; i++) {
         files[i] = keep_format(s, "%s/%s", folder, names[i]);
     }
-    const bool passed = file_moved(s, envelope, files);
-    for (size_t i = 0; i < 4; i++) {
-        unlink(files[i]);
-    }
-    rmdir(folder);
-    return passed;
+    return file_moved(s, envelope, files);
 }
 
 static bool twice(session *s, const char *sealed_file, const char *broken_file)
@@ -736,16 +746,8 @@ static bool same_file_twice(session *s, const void *argument)
 {
     (void)argument;
     const char *folder = new_folder(s);
-    if (folder == NULL) {
-        return false;
-    }
-    const char *sealed = keep_format(s, "%s/sealed", folder);
-    const char *broken = keep_format(s, "%s/broken", folder);
-    const bool passed = twice(s, sealed, broken);
-    unlink(sealed);
-    unlink(broken);
-    rmdir(folder);
-    return passed;
+    return folder != NULL && twice(s, keep_format(s, "%s/sealed", folder),
+                                   keep_format(s, "%s/broken", folder));
 }
 
 void checks_envelope(session *s)

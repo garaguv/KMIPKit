@@ -8,14 +8,9 @@
  * checks, in the same order, with the same rows, variants and texts.
  */
 
-/* mkdtemp, which macOS hides from a program that asks for POSIX alone */
-#define _POSIX_C_SOURCE 200809L
-#define _DARWIN_C_SOURCE
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "checks.h"
 #include "tls.h"
@@ -239,13 +234,8 @@ static bool tls(session *s, const void *argument)
     }
     size_t length = 0;
     const uint8_t *der = kmip_signing_key_public_key(key, &length);
-    const bool passed = tls_with_a_key_of_the_kms(s, folder, kmip_signing_key_private_key(key),
-                                                  bytes_of(der, length));
-    for (size_t i = 0; i < TLS_FILES; i++) {
-        unlink(keep_format(s, "%s/%s", folder, TLS_FILE_NAMES[i]));
-    }
-    rmdir(folder);
-    return passed;
+    return tls_with_a_key_of_the_kms(s, folder, kmip_signing_key_private_key(key),
+                                     bytes_of(der, length));
 }
 
 void checks_signing(session *s)

@@ -8,6 +8,7 @@
 #define KMIPKIT_VERIFY_CHECKS_H
 
 #include "kit.h"
+#include "kmipkit_agility.h"
 #include "local.h"
 
 /* ---- connection.c ------------------------------------------------------------ */
@@ -125,9 +126,47 @@ bool kept_envelope(session *s, const char *key, kmip_envelope **envelope);
 /* An Open that must be refused as not authentic, and not for another reason. */
 bool envelope_refused(session *s, const char *step, kmip_envelope *envelope, kmip_bytes sealed,
                       const char *context);
-/* A folder for the files of a check, which removes both; NULL, with the failure
- * recorded, if it cannot be made. */
+/* A folder for the files of a check, removed with them when the check ends; NULL,
+ * with the failure recorded, if it cannot be made. */
 const char *new_folder(session *s);
+bool write_file(session *s, const char *path, kmip_bytes data);
+
+/* ---- checks_policies.c ------------------------------------------------------ */
+
+/* The policy of the checks, with the length of its data keys; kept. */
+const char *policy_text(session *s, int length);
+/* What a step of the package of crypto-agility gave. What it says by itself
+ * (`said`, which is freed), and is no failure of a request (s->error), is a
+ * wrong result. */
+bool agility_settle(session *s, const char *step, kmip_status status, kmip_agility_error *said);
+char *keep_agility_string(session *s, char *string);
+/* A store of `source`, which it takes, and a guard of its policies that
+ * enforces them; kept by the session. */
+bool new_store(session *s, kmip_agility_source *source, const kmip_agility_store_options *options,
+               kmip_agility_store **store, kmip_agility_guard **guard);
+typedef bool guarded_body(session *s, kmip_agility_guard *guard, const void *argument);
+/* Runs `body` with every request of the connection under `guard`. The
+ * connection is dropped afterwards, so that no other check has the guard, and
+ * the guard may be freed. */
+bool guarded(session *s, kmip_agility_guard *guard, guarded_body *body, const void *argument);
+/* A check that needs the rules of this program: with policies of the user
+ * (--policy) it is not run, since theirs may say anything else. */
+void ours(session *s, area a, const char *row, const char *variant, const char *sent,
+          check_body *body, const void *argument);
+/* A key made by a recipe. */
+bool make_by_recipe(session *s, const kmip_agility_guard *guard, const char *recipe,
+                    const char *name, const kmip_agility_created **made);
+bool expect_length(session *s, const char *id, int length);
+
+/* The answers of the package in JSON. The value of the member `name` of the
+ * object at `object`, or "" if it has none. */
+const char *json_member(const char *object, const char *name);
+/* The first object of an array, or the one after `object`; NULL: no more. */
+const char *json_first(const char *array);
+const char *json_next(const char *object);
+/* The value as JSON writes it, a text without its quotes; kept. No text these
+ * checks compare has anything JSON escapes. */
+const char *json_text(session *s, const char *value);
 
 /* ---- checks_signing.c ------------------------------------------------------- */
 
