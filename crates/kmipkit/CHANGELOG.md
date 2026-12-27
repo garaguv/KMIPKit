@@ -34,6 +34,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `aio::Pool::version`: the KMIP version the pool speaks, without taking a client, as in the
   other languages.
 
+### Changed
+
+- Breaking: `AsyncTransport::limit_next_exchange` returns nothing. `aio::Client` ends by
+  itself an exchange over a transport of the program: after the `timeout` of the call,
+  or else after what the new `AsyncTransport::exchange_timeout` says, 120 seconds by
+  default. An implementation of `limit_next_exchange` no longer returns a `bool`; one
+  whose exchanges may take longer implements `exchange_timeout`, with `None` for no
+  limit.
+
 ### Fixed
 
 - `validate_request` and `preview_request` refuse a `timeout` of zero, as

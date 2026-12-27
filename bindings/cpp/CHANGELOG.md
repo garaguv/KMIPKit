@@ -70,6 +70,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   1.4.0.
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- `Error::unread_answer()` has the answer when it is empty, 0 bytes, and was to be kept.
+  It said that there was none.
 
 ### Added
 
@@ -161,6 +163,18 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - `Pool::validate_request` and `Pool::preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/cpp/concurrency.md)).
+- `ListenerOptions::accept_timeout` of zero: `accept()` does not wait. It was refused.
+- `Connection::receive()` and `reply(response)`: answering the requests of a server one
+  by one. `RespondOptions`, for `respond`: the time of the response and the limits of
+  the request.
+- A function of a handler can close its own `Connection`, and `closed_here()` of an
+  error says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size()`
+  and `max_depth()` of `Responder`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
 
 ### Changed
 
@@ -173,6 +187,21 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - The option of CMake that downloads the C library looks for it in the release of KMIPKit that
   has it, `KMIPKIT_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a vector of those
+  to answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason::UnknownMessageExtension` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: an error of the kind `ErrorKind::Configuration` that a transport of the
+  program throws says that nothing was sent: the call fails with a `ConfigurationError`
+  whose `nothing_was_sent()` is true, and the transport stays open for the next one. For
+  a transport whose connection is lost, throw any other exception.
+- Breaking: `tls_details()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: a pool observed twice by `Telemetry` is reported once, under its last name,
+  and one that was closed reports nothing. For two names, use two pools.
+- Breaking: a length of 0 given to `Structures::key_block` is written as a 0. It was one
+  not given: give `std::nullopt`.
 
 ## [1.3.0] - 2026-12-24
 

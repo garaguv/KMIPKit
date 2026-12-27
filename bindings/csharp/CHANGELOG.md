@@ -164,6 +164,17 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/csharp/concurrency.md)).
+- `ListenerOptions.AcceptTimeout` of `TimeSpan.Zero`: `Accept()` does not wait. It was
+  refused.
+- `Connection.Receive()` and `Reply(response)`: answering the requests of a server one
+  by one. `Kmip.Respond` with a time and limits: the time of the response and the
+  limits of the request.
+- A function of a handler can close its own `Connection`, and `ClosedHere` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`MaxMessageSize` and
+  `MaxDepth` of `IResponder`), and an asynchronous one is told the limit of a call
+  (`LimitNextExchange`).
+- The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
 
 ### Changed
 
@@ -171,6 +182,20 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
   whether the request had not left.
+- Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UnknownMessageExtension` only if one it does not understand is critical.
+  It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `ErrorKind.Configuration` that a transport of
+  the program throws says that nothing was sent: the call fails with that kind and
+  `NothingWasSent`, and the transport stays open for the next one. For a transport whose
+  connection is lost, throw any other exception.
+- Breaking: `TlsDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.TtlvProblem` is the number of a problem that only a newer
+  library knows, without a name. It was null, which now is only no problem. A `switch`
+  over it needs a `default`.
 
 ## [1.3.0] - 2026-12-24
 

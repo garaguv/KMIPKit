@@ -470,7 +470,7 @@ Given to `kmip_listener_bind`
 | `encoding` | `KMIP_ENCODING_TTLV` |
 | `https`, `https_path` | `false`; `/kmip` |
 | `timeout_ms` | 30 seconds |
-| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
+| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
 | `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
@@ -490,7 +490,7 @@ its `size` set.
 |---|---|---|
 | `kmip_transport` | `size`, `user`, `exchange`, `close` | [Custom transports](connecting.md#custom-transports) |
 | `kmip_async_transport` | `size`, `user`, `exchange`, `close` | [A transport of your own](pools.md#a-transport-of-your-own) |
-| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message` | [The handler](server-requests.md#the-handler) |
+| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` | [The handler](server-requests.md#the-handler) |
 | `kmip_event` | `size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](telemetry.md) need): filled by the library, read by a trace function | [Tracing every exchange](diagnostics.md#tracing-every-exchange) |
 
 ## Envelopes and transfers

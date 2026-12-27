@@ -95,6 +95,17 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/node/concurrency.md)).
+- `AcceptedConnection.receive()` and `reply(response)`: answering the requests of a
+  server one by one. `RespondOptions`, for `respond`: the time of the response and the
+  limits of the request.
+- A function of a handler can close its own `AcceptedConnection`, and `closedHere` of an
+  error says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize` and
+  `maxDepth`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
 
 ### Deprecated
 
@@ -170,6 +181,22 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - The warning of a trace that throws says `a trace failed; the call goes on`, as in
   every language.
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives an array of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program throws says that
+  nothing was sent: the call fails with one whose `nothingWasSent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, throw
+  any other error.
+- Breaking: `tlsDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.acceptTimeoutMs` of 0 does not wait: `accept` takes a
+  server that has already connected, or fails with a `TimeoutFailure` at once. It was
+  the default. For the default, 5 minutes, leave it out.
+- Breaking: a `cryptographicLength` or a `qlength` of 0 is sent as a 0, in `keyBlock`,
+  the keys and `cryptographicDomainParameters`. It was one not given: leave it out.
 
 ## [1.3.0] - 2026-12-24
 

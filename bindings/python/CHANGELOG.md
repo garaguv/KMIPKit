@@ -172,6 +172,17 @@ of the package (docs/releases.md).
 - `Pool.validate_request` and `Pool.preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/python/concurrency.md)).
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `time_stamp`, `max_message_size` and `max_depth` of `respond`: the time of the
+  response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `closed_here` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size` and
+  `max_depth`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
 
 ### Changed
 
@@ -179,6 +190,20 @@ of the package (docs/releases.md).
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `ConfigurationError` that a transport of the program raises says that
+  nothing was sent: the call fails with one whose `nothing_was_sent` is true, and the
+  transport stays open for the next one. For a transport whose connection is lost, raise
+  any other exception.
+- Breaking: `tls_details` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
+  server that has already connected, or raises `TimeoutFailure` at once. It was the
+  default. For the default, 5 minutes, leave it out or give `None`.
 
 ## [1.3.0] - 2026-12-24
 

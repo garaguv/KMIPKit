@@ -1480,7 +1480,8 @@ final class Native {
     /**
      * <em>Cryptographic Domain Parameters</em>, what <em>Create Key Pair</em> takes for an
      * elliptic curve or a DSA or DH key: a curve ({@code KMIP_RECOMMENDED_CURVE_*})
-     * and the bit length of Q. 0 leaves either out.
+     * and the bit length of Q. 0 leaves either out: a length that is really 0 is
+     * added with {@code kmip_item_add} to a structure of the program's own.
      */
     static MemorySegment kmip_item_cryptographic_domain_parameters(int recommendedCurve, int qlength) {
         try {
@@ -1516,8 +1517,9 @@ final class Native {
      * format {@code key_format_type} ({@code KMIP_KEY_FORMAT_TYPE_RAW}, {@code _OPAQUE},
      * {@code _PKCS_8}, {@code _PKCS_1}, {@code _X_509}...), with its algorithm
      * ({@code KMIP_CRYPTOGRAPHIC_ALGORITHM_*}) and its length in bits, each left out
-     * with 0. What {@code kmip_item_symmetric_key} and the others below hold. Null
-     * if {@code key_format_type} is 0 or {@code key_material} is null.
+     * with 0. A length that is really 0 is added with {@code kmip_item_add}. What
+     * {@code kmip_item_symmetric_key} and the others below hold. Null if
+     * {@code key_format_type} is 0 or {@code key_material} is null.
      */
     static MemorySegment kmip_item_key_block(int keyFormatType, MemorySegment keyMaterial, long len, int cryptographicAlgorithm, int cryptographicLength) {
         try {

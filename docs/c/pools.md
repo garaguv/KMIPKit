@@ -411,12 +411,15 @@ static kmip_status pool_over(struct tunnel *tunnel, kmip_async_pool **pool, kmip
 |---|---|
 | `exchange` | Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile. |
 | The bytes of the request | Live only until `exchange` returns. Copy what is needed later, and erase the copy: it can carry a key or a password. |
-| `reply` | Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set` or `kmip_async_reply_fail`, inside `exchange` or later, from any thread. They free it. |
+| `reply` | Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it. |
+| Nothing was sent | `kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on. |
 | An answer that comes late | If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks. |
 | An answer that never comes | The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free. |
 | `close` | Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null. |
 | `user` | Must stay valid until `close` has been called. A reply still not given does not need it. |
 | `encoding`, `tls_version`, `tls_cipher_suite`, `tls_group` | As in [`kmip_transport`](connecting.md#custom-transports): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on. |
+| `tls_details` | As in `kmip_transport`: called each time `kmip_async_pool_copy_tls_details` asks while no request is under way, on its thread, and once when the pool is made. From 1.5.0 on. |
+| `limit_next_exchange` | Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on. |
 | The version | With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one). |
 
 The pool cannot open the transport again. After `close`, every later request

@@ -162,11 +162,38 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/java/concurrency.md)).
+- `ListenerOptions.acceptTimeout(Duration.ZERO)`: `accept()` does not wait. It was
+  refused.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `Kmip.respond` with a time and limits: the time of the response and the limits
+  of the request.
+- A function of a handler can close its own `Connection`, and `closedHere()` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize()` and
+  `maxDepth()`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
 
 ### Changed
 
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `CONFIGURATION` that a transport of the
+  program throws says that nothing was sent: the call fails with that kind and
+  `nothingWasSent()`, and the transport stays open for the next one. For a transport
+  whose connection is lost, throw any other exception.
+- Breaking: `tlsDetails()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
+  a newer library knows. It was null, which now is only no problem. A `switch` over
+  `TtlvProblem` needs a case for it.
 
 ## [1.3.0] - 2026-12-24
 

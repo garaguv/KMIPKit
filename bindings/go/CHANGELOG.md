@@ -189,6 +189,17 @@ its shared library: the notes of each release say which release of
   command looks there for the C libraries.
 - `ErrorValues.Missing` and `Unexpected`: whether the item `Tag` is what the structure
   `ParentTag` lacks, or what does not belong in it.
+- `ListenerOptions.AcceptTimeout` of `NoWait`: `Accept` does not wait.
+- `Connection.Receive` and `Connection.Reply`: answering the requests of a server one by
+  one. `RespondWith`: the time of the response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `ClosedHere` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`MaxMessageSize` and
+  `MaxDepth`), and an asynchronous one is told the limit of a call
+  (`LimitNextExchange`).
+- The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
 
 ### Changed
 
@@ -199,6 +210,19 @@ its shared library: the notes of each release say which release of
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
   closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
   stops where it is: the object may be left revoked, or deactivated, and not destroyed.
+- Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a slice of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReasonUnknownMessageExtension` only if one it does not understand is critical.
+  It needs `kmipkit_c` 1.5.0.
+- Breaking: an `*Error` of kind `StatusConfiguration` that a transport of the program
+  returns says that nothing was sent: the call fails with that kind and
+  `NothingWasSent`, and the transport stays open for the next one. For a transport whose
+  connection is lost, return any other error.
+- Breaking: `TLSDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.Waited` is negative when the failure is not of a pool, and 0
+  when the wait was less than a millisecond. Both were 0. Compare it with `>= 0`.
 
 ## [1.3.0] - 2026-12-24
 

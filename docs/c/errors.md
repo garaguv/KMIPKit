@@ -78,6 +78,7 @@ treat it as a failure about which nothing is known.
 | `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. | |
 | `kmip_error_is_connection_failure` | Whether the connection is what failed, and connecting again may help. | |
 | `kmip_error_is_not_in_version` | Whether the request was refused because it uses something the KMIP version of the connection does not have. | |
+| `kmip_error_closed_here` | Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on. | |
 | `kmip_error_result_status` | The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)... | 0 |
 | `kmip_error_result_reason` | Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`... | 0 |
 | `kmip_error_result_message` | Its *Result Message*: the server's own words. | Null. |
@@ -153,7 +154,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
-| `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: what is less than one is left out. |
+| `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: 0 if it was less than one. |
 | `item_name`, `kmip_version` | The version of KMIP of the connection lacks something of the request. | What it lacks, and that version: `"2.1"`. Alone, `kmip_version` is one this library does not support. |
 | `item_name`, `product`, `product_version` | The version of the vendor's product lacks something of the request. | What it lacks, and the product. |
 | `product`, `product_version`, `product_versions` | There is no profile for that product, or for that version. | What was asked for, and the versions the profile knows. |

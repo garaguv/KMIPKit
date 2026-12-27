@@ -689,14 +689,22 @@ another number), never be cut.
 
 | | |
 |---|---|
-| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set` or `kmip_reply_fail` before returning. |
+| `exchange` | Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning. |
 | `close` | Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null. |
 | `user` | Given to all of them. It must stay valid until `close` has been called. |
 | `encoding` | `KMIP_ENCODING_JSON` or `KMIP_ENCODING_XML`: `exchange` is given that text, and the reply is read as it. The library translates, with the names and settings of the client. 0: TTLV. |
 | `tls_version`, `tls_cipher_suite`, `tls_group` | What TLS agreed on for the connection the program opened, for `kmip_client_copy_tls_detail`. Copied by `kmip_client_over`. May be null. |
+| `tls_details` | The same, for a connection that changes: called each time `kmip_client_copy_tls_detail` asks, it says the three with `kmip_tls_details_set`. The three texts are then not looked at. From 1.5.0 on. |
 | `limit_next_exchange` | Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
 | `receive`, `reply` | For [`kmip_client_serve`](server-requests.md): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
+| `max_message_size`, `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `kmip_client_serve`. 0: 16 MiB and 64 levels. From 1.5.0 on. |
 | The `kmip_transport` structure | Started from `KMIP_TRANSPORT_INIT`, which sets its `size`. Read during `kmip_client_over`; it can be a local variable. |
+
+A transport that finds, before it writes anything, that it cannot send (a
+message too large for the tunnel, a tunnel that is not up yet) says so with
+`kmip_reply_fail_unsent(reply, why)`. The call fails with
+`KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the
+transport is not closed: the next call uses it. From 1.5.0 on.
 
 Such a client is not a TLS connection, so the settings of `kmip_options`
 do not apply to it; the transport does its own waiting. The client cannot
@@ -707,7 +715,7 @@ client over a new transport. A reply given with `kmip_reply_set` keeps the
 transport even when it cannot be read: the call fails with
 `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport.
 
-From `encoding` on, the fields are of 1.4.0: an older library does not look at
+From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0: an older library does not look at
 them, gives `exchange` TTLV and refuses a limit and `kmip_client_serve`.
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length`

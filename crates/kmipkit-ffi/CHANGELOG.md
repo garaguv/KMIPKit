@@ -167,6 +167,24 @@ says so, and the heading of the release gives the new number.
 - `kmip_pool_request_validate` and `kmip_pool_request_preview`: `kmip_request_validate` and
   `kmip_request_preview` with a pool, without a connection of it
   ([docs/c/pools.md](../../docs/c/pools.md)).
+- `kmip_reply_fail_unsent` and `kmip_async_reply_fail_unsent`: a transport of the
+  program says that nothing was sent and that its connection is good. The call fails
+  with `KMIP_STATUS_CONFIGURATION` and the transport stays.
+- `tls_details` in `kmip_transport` and `kmip_async_transport`, with
+  `kmip_tls_details_set`: what TLS agreed on, asked each time. `limit_next_exchange` in
+  `kmip_async_transport`: told the limit of a call. `max_message_size` and `max_depth`
+  in `kmip_transport`: the limits of what `receive` gives.
+- `kmip_connection_receive` and `kmip_connection_reply`: answering the requests of a
+  server one by one. `kmip_respond_with`: the time of the response and the limits of the
+  request.
+- `on_message_extensions` in `kmip_handler`: the *Message Extensions* of a request, all
+  at once. `on_message_extension` is not called if it is there.
+- `kmip_error_closed_here`: whether the connection of a listener ended because the
+  program closed it.
+- `KMIP_NO_WAIT` in `accept_timeout_ms`: `kmip_listener_accept` does not wait.
+- The probe takes `max_message_size` and `max_depth` of its `connection`.
+- `kmip_otel_new_with` in `kmipkit_otel.h`: the providers of OpenTelemetry of the
+  program.
 
 ### Changed
 
@@ -174,6 +192,12 @@ says so, and the heading of the release gives the new number.
   (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
   `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
   still waited for a connection had made no call, and tells none.
+- Breaking: a function that reads an attribute as a structure (`kmip_attributes_get_*`
+  with `found`) refuses a null `found` with `KMIP_STATUS_INVALID_ARGUMENT`. It wrote
+  through the null pointer. Give a place for it.
+- Breaking, in `kmipkit_otel.h`: a pool observed twice is reported once, under its last
+  name, and one that was closed reports nothing. For two names, use two pools. The meter
+  and the tracer have the version of the library.
 
 ### Changed
 

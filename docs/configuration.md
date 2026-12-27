@@ -63,7 +63,9 @@ in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Pyt
 must end in two seconds on a client whose other calls may take minutes, or
 for one slow operation. A transport of the program's own limits one exchange
 only if it can (`limit_next_exchange`, with the case of each language): over
-another, a call that asks for it fails before it is sent.
+another, a call that asks for it fails before it is sent. An asynchronous
+transport needs nothing: the client ends an exchange over it after the time of
+the call, or after 120 seconds.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in
@@ -102,8 +104,9 @@ The times of a [listener](#listeners):
 | | Zero in `timeout`, `handshake_timeout`, `message_timeout` | Zero in `accept_timeout` |
 |---|---|---|
 | Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
-| Java, C#, C++ | Refused | Refused |
-| C, Python, Go, Node.js | The default | The default |
+| Java, C#, C++ | Refused | Does not wait |
+| Python, Node.js | The default | Does not wait |
+| C, Go | The default | The default. `KMIP_NO_WAIT` and `NoWait` do not wait. |
 
 ## Retries
 
@@ -273,7 +276,7 @@ Seven of them are decisions with a default like those above:
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` 0, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` 0 or left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
+| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
 | `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (0 or unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
 | `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` 0, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` 0 or left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python, Go and Node.js a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
 | `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
