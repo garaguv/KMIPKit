@@ -30,6 +30,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
+// The version of every dependency is in gradle.lockfile, written with
+// ./gradlew buildPlugin test verifyPluginProjectConfiguration --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 tasks.withType<JavaCompile> {
     options.release = 21
 }

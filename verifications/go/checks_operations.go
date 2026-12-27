@@ -2336,14 +2336,18 @@ func (s *session) createSplitKey(how splitMethod, of string) ([]kmipkit.ID, bool
 	// as not unique.
 	attributes := aes256Attributes()
 	created := &kmipkit.CreateSplitKeyResponse{}
-	if !s.send("Create Split Key", &kmipkit.CreateSplitKeyRequest{
+	request := &kmipkit.CreateSplitKeyRequest{
 		ObjectType:        kmipkit.ObjectTypeSplitKey,
-		UniqueIdentifier:  kmipkit.TextID(of),
 		SplitKeyParts:     how.parts,
 		SplitKeyThreshold: how.threshold,
 		SplitKeyMethod:    how.method,
 		Attributes:        attributes,
-	}, created) {
+	}
+	// An empty TextID is sent, and is the identifier of nothing.
+	if of != "" {
+		request.UniqueIdentifier = kmipkit.TextID(of)
+	}
+	if !s.send("Create Split Key", request, created) {
 		return nil, false
 	}
 	ids := created.UniqueIdentifiers

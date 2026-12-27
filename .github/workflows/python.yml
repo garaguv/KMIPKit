@@ -15,7 +15,7 @@ on:
     - cron: '37 4 * * 1'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -64,7 +64,7 @@ jobs:
         working-directory: bindings/python-agility
         run: |
           uv venv --python 3.10
-          uv pip install --require-hashes --only-binary :all: -r ../python/requirements-dev.txt
+          uv pip install --require-hashes --only-binary :all: -r requirements.txt
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR
           .venv/bin/ruff check .
           .venv/bin/ruff format --check .
@@ -138,7 +138,7 @@ jobs:
         shell: bash
         run: |
           uv venv --python "$PYTHON"
-          uv pip install --require-hashes --only-binary :all: -r ../python/requirements-dev.txt
+          uv pip install --require-hashes --only-binary :all: -r requirements.txt
           uv pip install --only-binary :all: --build-constraints ../python/requirements-build.txt --no-deps -e . -e ../python # NOSONAR
           if [ "$RUNNER_OS" = Windows ]; then PY=.venv/Scripts/python; else PY=.venv/bin/python; fi
           "$PY" -m pytest -v

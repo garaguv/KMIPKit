@@ -18,6 +18,12 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Changed
+
+- `kmipkit-library` accepts a link in an archive only to a file beside it, as those of the
+  releases are (`libkmipkit_c.so` to `libkmipkit_c.so.1`). A link to a file in a directory below
+  was accepted too.
+
 ## [1.4.0] - 2026-12-27
 
 ### Added
