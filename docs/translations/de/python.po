@@ -1135,7 +1135,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`max_message_size` and `max_depth`"
-msgstr ""
+msgstr "`max_message_size` und `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -2975,7 +2975,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`."
-msgstr ""
+msgstr "`Encoding.TTLV`, `Encoding.JSON` oder `Encoding.XML`."
 
 #: docs/python/settings.md
 msgid "empty: the one the server prefers"
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Was ein Hersteller einen Client über eine Anfrage neben ihrem Payload sagen lässt ([vendors.md](1)). Ein Batch lehnt sie ab: `Batch.message_extensions` gibt sie einer einzelnen Anfrage mit. Ab 1.5.0."
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
@@ -3943,7 +3943,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "Der alte Trace kann von den Anfragen, die vor der Rückkehr von `set_trace` gesendet wurden, noch aufgerufen werden, bis jede beantwortet ist. Dann wird er freigegeben. Ebenso ist es mit dem alten Anfrage-Hook: Durch die Änderung wird keine Anfrage ungeprüft gesendet."
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."
@@ -4667,7 +4667,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Eine Operation, die KMIP nicht definiert und deren Nummer von `0x80000000` bis `0x8FFFFFFF` geht, wird über ihre Nummer und die Felder ihres *Request Payload* angefordert, mit `Client.send_operation` (oder `AsyncPool.send_operation`). Zurück kommt das *Response Payload*, wie der Server es gesendet hat:"
 
 #: docs/python/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
@@ -4675,7 +4675,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Die nicht kritischen Erweiterungen der Antwort stehen in `message_extensions` der Antwort, damit das Programm sie ansehen kann. Die Bibliothek kennt keine, eine Antwort mit einer kritischen ist also ein Fehler, wie KMIP es sagt. In einem Batch gibt `Batch.message_extensions` sie einer einzelnen Anfrage mit. `send_raw` und `send_operation` senden sie und liefern nur das Payload der Antwort. Ab 1.5.0."
 
 #: docs/python/vendors.md
 msgid "These are the library's, the same in every language ([vendors.md](1)): a vendor's field is kept in a response payload and among attributes, not inside another structure of KMIP; a request the server sends to the client ([answering the server](2)) does not keep a vendor's fields."
@@ -4815,7 +4815,7 @@ msgstr ""
 
 #: docs/python/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "Ab 1.5.0 fragt `kmipkit.fips_state()` das OpenSSL, mit dem die Bibliothek läuft: für das Log eines Programms beim Start oder um den Start ohne das Modul zu verweigern."
 
 #: docs/python/diagnostics.md
 msgid "It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`. It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."

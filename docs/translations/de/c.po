@@ -903,7 +903,7 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "Einen Schlüssel erzeugen, über seinen Namen finden, aktivieren, rotieren und mit `kmip_retire` außer Betrieb nehmen (nur widerrufen, wenn er Active ist, dann vernichtet)."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."
@@ -1311,11 +1311,11 @@ msgstr ""
 
 #: docs/c/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "Die Namen sind die von OpenSSL, durch Doppelpunkte getrennt, der bevorzugte zuerst (`mldsa87` benötigt OpenSSL 3.5 oder neuer). Ein Name, den es nicht kennt, ist beim Verbinden ein `KMIP_STATUS_CONFIGURATION`, und die Meldung sagt, welcher. Ein Server, dessen Zertifikat einen Schlüssel anderer Art hat, wird abgelehnt. TLS kündigt die Liste auch für die Signaturen der Zertifikate an, führen Sie also die der ganzen Kette auf. Die TLS-Details sagen nicht, welcher verwendet wurde. Ab 1.5.0."
 
 #: docs/c/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`KMIP_STATUS_TLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
-msgstr ""
+msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, auch die der Wurzel. Mit einem Zertifikat, das widerrufen wurde, kommt keine Verbindung zustande (`KMIP_STATUS_TLS`), und ebenso wenig mit einem, dessen Zertifizierungsstelle dort keine Liste hat oder nur eine, die veraltet oder von jemand anderem signiert ist. Alle TLS-Dateien werden dann für jede geöffnete Verbindung gelesen, eine neue Liste braucht also keinen Neustart; eine bereits offene Verbindung wird nicht noch einmal geprüft. Die Bibliothek lädt nie eine Liste herunter, und mit `insecure_skip_verification` wird nichts geprüft: [wie die Datei aktuell bleibt](1). Ab 1.5.0."
 
 #: docs/c/connecting.md
 msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -2299,11 +2299,11 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "**The key of a `kmip_key_block` is one of three**: `key_material`, the bytes of most formats; `key_material_structure`, an item that `kmip_transparent_rsa_private_key` and the other transparent formats make and read (and `kmip_seed_private_key`); or `wrapped_key_value`, with `key_wrapping_data`."
-msgstr ""
+msgstr "**Der Schlüssel eines `kmip_key_block` ist eines von dreien**: `key_material`, die Bytes der meisten Formate; `key_material_structure`, ein Item, das `kmip_transparent_rsa_private_key` und die anderen transparenten Formate erzeugen und lesen (und `kmip_seed_private_key`); oder `wrapped_key_value`, mit `key_wrapping_data`."
 
 #: docs/c/messages.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `kmip_key_information` is an *Encryption Key Information* or, with `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `kmip_rng_parameters` is *RNG Parameters* or, with `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Zwei davon haben ein `tag`**, weil ihr Item eines von zweien haben kann. `kmip_key_information` ist eine *Encryption Key Information* oder, mit `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, eine *MAC/Signature Key Information*; `kmip_rng_parameters` sind *RNG Parameters* oder, mit `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, ein *Random Number Generator*. 0 ist jeweils das erste. Beim Lesen eines Items wird es ausgefüllt, sodass Gelesenes mit demselben Tag geschrieben wird; innerhalb einer anderen Struktur bestimmt es das Feld."
 
 #: docs/c/messages.md
 msgid "**A credential for a request's header** is `kmip_credential_device`, `kmip_credential_attestation`, `kmip_credential_one_time_password`, `kmip_credential_hashed_password`, `kmip_credential_ticket`, `kmip_credential_username_and_password` or, in KMIP 3.0 only, `kmip_credential_password` and `kmip_credential_certificate`: its item goes in `credentials` of `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0 stores as objects are `kmip_password_credential`, `kmip_device_credential`, `kmip_otp_credential` and `kmip_hashed_password_credential`."
@@ -2367,7 +2367,7 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "`kmip_client_exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_client_exchange` sendet eine ganze Anfragenachricht, die das Programm in TTLV kodiert hat, über die Verbindung des Clients und liefert die Antwort in TTLV: um eine aufbewahrte Nachricht noch einmal zu senden oder um zu sehen, was ein Server mit einer ungültigen tut. Ab 1.5.0."
 
 #: docs/c/messages.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
@@ -3295,7 +3295,7 @@ msgstr ""
 
 #: docs/c/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`kmip_deactivate`), which 2.0 and 2.1 do not have. `kmip_retire` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**In KMIP 3.0 macht *Revoke* das Objekt immer Compromised**, gleich aus welchem Grund (§6.1.51). Um die Verwendung eines Schlüssels zu beenden, der nicht kompromittiert ist, gibt es *Deactivate* (`kmip_deactivate`), das 2.0 und 2.1 nicht haben. `kmip_retire` sendet das, was in der Version der Verbindung angebracht ist."
 
 #: docs/c/keys.md
 msgid "`kmip_retire` does the right thing for each state: it reads the object's *State* (*Get Attributes*), revokes the object only if it is Active, and then destroys it. It is a convenience of this library over those standard operations, not an operation of KMIP: three requests, each in a message of its own (two if `state` gives the state the program knows, `KMIP_STATE_*`; 0 reads it). The first that fails ends the call with its error. Rust's `client.retire(id, reason)`."
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/c/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `kmip_signing_key` says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "Geben Sie die Maske, ihren Hash und den Salt an und nicht nur das Padding: Für das, was fehlt, hat KMIP andere Werte, und die meisten Programme verifizieren diese Signatur nicht. Ein `kmip_signing_key` gibt sie von selbst an ([Schlüssel der Plattform](1))."
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`username` and `password`"
-msgstr ""
+msgstr "`username` und `password`"
 
 #: docs/c/options.md
 msgid "No credential"
@@ -4743,7 +4743,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
-msgstr ""
+msgstr "`profile_product` und `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"
@@ -5091,7 +5091,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `kmip_batch_set_message_extensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Was ein Hersteller einen Client über eine Anfrage neben ihrem Payload sagen lässt ([vendors.md](1)). Ein Batch lehnt sie ab: `kmip_batch_set_message_extensions` gibt sie einer einzelnen Anfrage mit. Ab 1.5.0."
 
 #: docs/c/options.md
 msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for every request in it. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
@@ -6131,7 +6131,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `kmip_incoming_read_exactly` gives the program the next bytes of the connection, as many as it asks for and none beyond."
-msgstr ""
+msgstr "Ein Load-Balancer, der TLS durchreicht, kann in einem Header, den er vor dem TLS-Handshake sendet (dem PROXY-Protokoll), sagen, wer sich verbunden hat. Die Bibliothek liest diesen Header nicht. Ab 1.5.0 liefert `kmip_incoming_read_exactly` dem Programm die nächsten Bytes der Verbindung, so viele, wie es verlangt, und keines darüber hinaus."
 
 #: docs/c/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with `KMIP_STATUS_TIMEOUT`; if the other end closes the connection before, with `KMIP_STATUS_CONNECTION`. After either the connection is of no use: `kmip_incoming_free`."
@@ -6191,7 +6191,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
-msgstr ""
+msgstr "Über HTTPS wählt jede Anfrage ihre Kodierung: `kmip_connection_encoding` nennt die der zuletzt empfangenen, in der auch ihre Antwort gesendet wird, ebenso in einer Funktion des Handlers. Vor der ersten ist es TTLV."
 
 #: docs/c/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `hand_over_unreadable` in the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with that error, unanswered; after `kmip_connection_reply` it can be called again. The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid Message*."
@@ -6291,23 +6291,23 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Why it did not end with `KMIP_PROBE_EXIT_DONE`."
-msgstr ""
+msgstr "Warum er nicht mit `KMIP_PROBE_EXIT_DONE` endete."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_finding` for each setting."
-msgstr ""
+msgstr "Ein `kmip_probe_finding` für jede Einstellung."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_observation` for each thing it saw that no setting changes."
-msgstr ""
+msgstr "Eine `kmip_probe_observation` für alles, was er gesehen hat und keine Einstellung ändert."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_object` for each object it made."
-msgstr ""
+msgstr "Ein `kmip_probe_object` für jedes Objekt, das er erzeugt hat."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_lost` where it cannot know whether an object is there: `names` and `why`."
-msgstr ""
+msgstr "Ein `kmip_probe_lost`, wo er nicht wissen kann, ob ein Objekt vorhanden ist: `names` und `why`."
 
 #: docs/c/probe.md
 msgid "The profile, as text: for a file, or for `kmip_profile_load_text`. Null if it could not be written."
@@ -6607,11 +6607,11 @@ msgstr ""
 
 #: docs/c/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
-msgstr ""
+msgstr "Die Namen in JSON und XML, der Text für Menschen und die Prüfung der Produktversion sind dann wie bei jedem anderen Produkt. Dieselbe Datei erneut zu laden ändert nichts. Eine, die nicht dem Format entspricht oder etwas anderes sagt als die Tabellen, die die Bibliothek zu diesem Produkt hat, wird mit dem Grund abgelehnt, und mit der Zeile dessen, was nicht dem Format entspricht: `KMIP_STATUS_INVALID_ARGUMENT`. Die Herstellerattribute der Datei werden geprüft und nicht behalten: Sie brauchen keine Tabelle ([nach Hersteller und Name](1)). Ab 1.5.0. Damit die Konstanten des Produkts für alle in der Bibliothek stehen: [einen Hersteller hinzufügen](2)."
 
 #: docs/c/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Eine Operation, die KMIP nicht definiert und deren Nummer von `0x80000000` bis `0x8FFFFFFF` geht, wird über ihre Nummer und die Felder ihres *Request Payload* angefordert, mit `kmip_send_operation` (oder `kmip_async_send_operation`). Zurück kommt das *Response Payload*, wie der Server es gesendet hat:"
 
 #: docs/c/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([messages](1))."
@@ -7079,7 +7079,7 @@ msgstr ""
 
 #: docs/c/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `kmip_create_key_pair_request_set_algorithm` is not used:"
-msgstr ""
+msgstr "Der Algorithmus legt die Größen fest, deshalb hat die Anfrage keine Länge, und `kmip_create_key_pair_request_set_algorithm` wird nicht verwendet:"
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -7099,7 +7099,7 @@ msgstr ""
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`kmip_jws_key_sign` nimmt, was JWS signiert, `base64url(header) + \".\" + base64url(claims)`, und den *Unique Identifier* des privaten Schlüssels. Die Antwort ist der dritte Teil des Tokens, vor base64url:"
 
 #: docs/c/jwt.md
 msgid "Free the signature with `kmip_buffer_free`."
@@ -7219,7 +7219,7 @@ msgstr ""
 
 #: docs/c/byok.md
 msgid "`kmip_byok_wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
-msgstr ""
+msgstr "`kmip_byok_wrap` nimmt die Kennung des Schlüssels im KMS und den öffentlichen Schlüssel, den die Cloud ausgegeben hat (PEM oder DER), und liefert die Bytes der Datei, die die Cloud importiert:"
 
 #: docs/c/byok.md
 msgid "The `kid` of the key exchange key, with its version"
@@ -7235,7 +7235,7 @@ msgstr ""
 
 #: docs/c/byok.md
 msgid "The KMS refused a step, which the message names. `kmip_error_hint` says what it lacks"
-msgstr ""
+msgstr "Das KMS hat einen Schritt abgelehnt, den die Meldung nennt. `kmip_error_hint` sagt, was ihm fehlt"
 
 #: docs/c/byok.md
 msgid "After an error, read its message: the KMS makes one or two objects to wrap with, and if they could not be destroyed it names them ([errors](1))."

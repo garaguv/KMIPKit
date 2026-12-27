@@ -415,7 +415,7 @@ msgstr ""
 
 #: docs/rust/operations.md
 msgid "`call.validate()`, `call.preview()` ([diagnostics](1))"
-msgstr ""
+msgstr "`call.validate()`, `call.preview()` ([Diagnose](1))"
 
 #: docs/rust/operations/create.md
 msgid "Create (Rust)"
@@ -5383,7 +5383,7 @@ msgstr ""
 
 #: docs/java/operations.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.validateRequest(request)`, `client.previewRequest(request)` ([Diagnose](1))"
 
 #: docs/java/operations.md
 msgid "The key of a managed object as bytes"
@@ -6771,7 +6771,7 @@ msgstr ""
 
 #: docs/csharp/operations.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([Diagnose](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.KeyBytes(managedObject)` ([keys](1))"
@@ -8511,7 +8511,7 @@ msgstr ""
 
 #: docs/python/operations.md
 msgid "`client.send_raw(request)`, `await pool.send_raw(request)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.send_raw(request)`, `await pool.send_raw(request)` ([Diagnose](1))"
 
 #: docs/python/operations.md
 msgid "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([requests](1))"
@@ -8523,7 +8523,7 @@ msgstr ""
 
 #: docs/python/operations.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.validate_request(request)`, `client.preview_request(request)` ([Diagnose](1))"
 
 #: docs/python/operations.md
 msgid "Answering what a server sends"
@@ -9767,7 +9767,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([Diagnose](1))"
 
 #: docs/go/operations.md
 msgid "`kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](1))"
@@ -10947,7 +10947,7 @@ msgstr ""
 
 #: docs/node/operations.md
 msgid "`client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](1))"
-msgstr ""
+msgstr "`client.sendRaw(request)`, `pool.sendRaw(request)` ([Diagnose](1))"
 
 #: docs/node/operations.md
 msgid "`client.sendOperation(number, fields)`, also on an `AsyncPool` ([requests](1))"

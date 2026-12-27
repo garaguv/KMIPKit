@@ -1479,7 +1479,7 @@ msgstr "[0083. Die Verifikation mit den veröffentlichten Paketen: das Programm 
 
 #: docs/website/SUMMARY.md
 msgid "[0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](1)"
-msgstr "[0084. Ein Weg in den acht Sprachen, und 1.5.0 ist die Minor-Version, die bricht](1)"
+msgstr "[0084. Ein Weg in den acht Sprachen, und 1.5.0 ist die Minor-Version mit inkompatiblen Änderungen](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0085. Revocation lists from memory, and the settings of TLS checked before connecting](1)"
@@ -2039,7 +2039,7 @@ msgstr "[Diagnose](1), [die Logs der Bibliothek](2), [Fehlerbehebung](3)"
 
 #: docs/rust.md
 msgid "A page for each operation of KMIP, with a basic and an advanced example, its fields and what can go wrong: the ones [the client sends](1), and the ones [the server sends](2)."
-msgstr "Eine Seite für jede Operation von KMIP, mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann: die, [die der Client sendet](1), und die, [die der Server sendet](2)."
+msgstr "Eine Seite für jede Operation von KMIP, mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann: [die der Client sendet](1) und [die der Server sendet](2)."
 
 #: docs/rust.md
 msgid "Advanced"
@@ -2239,7 +2239,7 @@ msgstr "Zwei Server mit unterschiedlichen Anforderungen, mit demselben Code: ein
 
 #: crates/kmipkit/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server; from 1.2.0 on"
-msgstr "Post-Quanten-Schlüssel: signiert und verifiziert mit ML-DSA und teilt ein Geheimnis mit ML-KEM, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0; ab 1.2.0"
+msgstr "Post-Quanten-Schlüssel: mit ML-DSA signieren und verifizieren und mit ML-KEM ein Geheimnis teilen, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0; ab 1.2.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on"
@@ -2467,7 +2467,7 @@ msgstr "Schlüsselaustauschgruppen und Post-Quanten-TLS"
 
 #: docs/rust/connecting.md
 msgid "The key exchange group decides how the two ends agree on the keys of the connection. A hybrid post-quantum group, such as `X25519MLKEM768`, mixes a classical curve with ML-KEM. A connection recorded today then stays safe even if a quantum computer can later break the curve. The library offers the groups OpenSSL offers by default (with OpenSSL 3.5 or later, that includes `X25519MLKEM768`). Telling it which groups to offer, and checking which one was agreed on, is a setting:"
-msgstr "Die Schlüsselaustauschgruppe bestimmt, wie sich die beiden Enden auf die Schlüssel der Verbindung einigen. Eine hybride Post-Quanten-Gruppe wie `X25519MLKEM768` kombiniert eine klassische Kurve mit ML-KEM. Eine heute aufgezeichnete Verbindung bleibt dann auch sicher, wenn ein Quantencomputer die Kurve später brechen kann. Die Bibliothek bietet die Gruppen an, die OpenSSL standardmäßig anbietet (mit OpenSSL 3.5 oder neuer gehört `X25519MLKEM768` dazu). Welche Gruppen sie anbietet, und die Prüfung, welche vereinbart wurde, ist eine Einstellung:"
+msgstr "Die Schlüsselaustauschgruppe bestimmt, wie sich die beiden Enden auf die Schlüssel der Verbindung einigen. Eine hybride Post-Quanten-Gruppe wie `X25519MLKEM768` kombiniert eine klassische Kurve mit ML-KEM. Eine heute aufgezeichnete Verbindung bleibt dann auch sicher, wenn ein Quantencomputer die Kurve später brechen kann. Die Bibliothek bietet die Gruppen an, die OpenSSL standardmäßig anbietet (mit OpenSSL 3.5 oder neuer gehört `X25519MLKEM768` dazu). Welche Gruppen sie anbieten soll, lässt sich einstellen, und welche vereinbart wurde, lässt sich prüfen:"
 
 #: docs/rust/connecting.md
 msgid "**The names** are those of the IANA registry of TLS Supported Groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `x25519`, `secp256r1`), or OpenSSL's aliases (`P-256`), separated by colons, the first preferred."
@@ -2503,7 +2503,7 @@ msgstr "Die Einstellungen vor dem Verbinden prüfen"
 
 #: docs/rust/connecting.md
 msgid "The error is the one that connecting would give. It says which setting by a word that is the same in every language ([the list](1)). What only the server can say, as whether it accepts the certificate, is not checked. A private key in an HSM may be asked for: its module is loaded and may log in. From 1.5.0 on."
-msgstr "Der Fehler ist derselbe, den das Verbinden ergäbe. Er nennt die Einstellung mit einem Wort, das in jeder Sprache gleich ist ([die Liste](1)). Was nur der Server sagen kann, etwa ob er das Zertifikat akzeptiert, wird nicht geprüft. Ein privater Schlüssel in einem HSM wird möglicherweise abgefragt: Sein Modul wird geladen und meldet sich unter Umständen an. Ab 1.5.0."
+msgstr "Der Fehler ist derselbe, den das Verbinden ergäbe. Er nennt die Einstellung mit einem Wort, das in jeder Sprache gleich ist ([die Liste](1)). Was nur der Server sagen kann, etwa ob er das Zertifikat akzeptiert, wird nicht geprüft. Ein privater Schlüssel in einem HSM kann abgefragt werden: Sein Modul wird geladen und kann sich anmelden. Ab 1.5.0."
 
 #: docs/rust/connecting.md
 msgid "HTTPS, JSON and XML"
@@ -3347,7 +3347,7 @@ msgstr "Glauben Sie diesem Header nur, wenn niemand außer dem Load-Balancer den
 
 #: docs/rust/server-requests.md
 msgid "Stopping"
-msgstr "Anhalten"
+msgstr "Beenden"
 
 #: docs/rust/server-requests.md
 msgid "Answering on the client's connection"
@@ -3371,7 +3371,7 @@ msgstr "Der Befehl"
 
 #: docs/rust/probe.md
 msgid "Ctrl-C and SIGTERM, as many times as they come, stop the measuring: the command destroys what it had made and ends with 1 ([the rule](1)). If it has to be killed, `--cleanup` [finishes](2)."
-msgstr "Strg-C und SIGTERM, so oft sie auch kommen, halten die Messung an: Der Befehl vernichtet, was er erzeugt hatte, und endet mit 1 ([die Regel](1)). Muss er hart beendet werden, [räumt `--cleanup` zu Ende auf](2)."
+msgstr "Strg-C und SIGTERM, so oft sie auch kommen, beenden die Messung: Der Befehl vernichtet, was er erzeugt hatte, und endet mit 1 ([die Regel](1)). Muss er hart beendet werden, [räumt `--cleanup` zu Ende auf](2)."
 
 #: docs/rust/probe.md
 msgid "A run"
@@ -3447,11 +3447,11 @@ msgstr "Niemand wird benachrichtigt."
 
 #: docs/rust/probe.md
 msgid "Nothing stops it."
-msgstr "Nichts hält ihn an."
+msgstr "Nichts beendet ihn vorzeitig."
 
 #: docs/rust/probe.md
 msgid "Whether it was stopped while it measured or cleaned up ([below](1))."
-msgstr "Ob er beim Messen oder beim Aufräumen angehalten wurde ([siehe unten](1))."
+msgstr "Ob er beim Messen oder beim Aufräumen vorzeitig beendet wurde ([siehe unten](1))."
 
 #: docs/rust/probe.md
 msgid "The identifier of the run."
@@ -3499,11 +3499,11 @@ msgstr "Nichts, was verwendet werden kann; mehr sagt der Server nicht."
 
 #: docs/rust/probe.md
 msgid "It may still be usable: [clean up](1)."
-msgstr "Es ist möglicherweise noch verwendbar: [aufräumen](1)."
+msgstr "Es kann noch verwendbar sein: [aufräumen](1)."
 
 #: docs/rust/probe.md
 msgid "Stopping it"
-msgstr "Den Lauf anhalten"
+msgstr "Den Lauf vorzeitig beenden"
 
 #: docs/rust/probe.md
 msgid "If the process ends in the middle"
@@ -3611,7 +3611,7 @@ msgstr "Ob das FIPS-Modul verwendet wird"
 
 #: docs/rust/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr "Ab 1.5.0 fragt `kmipkit::fips_state()` das OpenSSL, mit dem die Bibliothek läuft: für das Log eines Programms beim Start oder um ohne das Modul nicht zu starten."
+msgstr "Ab 1.5.0 fragt `kmipkit::fips_state()` das OpenSSL, mit dem die Bibliothek läuft: für das Log eines Programms beim Start oder um den Start ohne das Modul zu verweigern."
 
 #: docs/rust/diagnostics.md
 msgid "It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
@@ -3811,7 +3811,7 @@ msgstr "Eine Zeile über ihren Wert finden"
 
 #: docs/rust/envelope.md
 msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr "Ab 1.3.0. Eine zweite Spalte enthält einen Fingerabdruck des Werts, den die Abfragen vergleichen. **Sie zeigt, welche Zeilen gleiche Werte haben**: Lesen Sie vor allem anderen, [was sie verrät](1) und für welche Spalten sie nicht verwendet werden darf."
+msgstr "Ab 1.3.0. Eine zweite Spalte enthält einen Fingerabdruck des Werts, den die Abfragen vergleichen. **Sie zeigt, welche Zeilen gleiche Werte haben**: Lesen Sie vor allem anderen, [was sie verrät](1) und für welche Spalten man sie nicht verwendet."
 
 #: docs/rust/envelope.md
 msgid "Error"
@@ -3943,7 +3943,7 @@ msgstr "Das Format einer Serverprofildatei steht fest: Eine Datei mit `format: 1
 
 #: docs/rust/stability.md
 msgid "How the interface grows without breaking"
-msgstr "Wie die Schnittstelle wächst, ohne zu brechen"
+msgstr "Wie die Schnittstelle wächst, ohne inkompatibel zu werden"
 
 #: docs/rust/stability.md
 msgid "What may be added"
@@ -4087,7 +4087,7 @@ msgstr "PEM-Datei mit der Zertifizierungsstelle, die die Zertifikate der zu akze
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
-msgstr "Jedes Beispiel entfernt, was es erzeugt. Schlägt eines fehl, gibt es die Fehlerart aus und was geschehen ist, den Grund des Servers, wenn er es war, der abgelehnt hat, und, wenn die Bibliothek ihn kennt, einen Hinweis, was zu prüfen ist."
+msgstr "Jedes Beispiel entfernt, was es erzeugt. Schlägt eines fehl, gibt es die Fehlerart aus und was geschehen ist, den Grund des Servers, wenn er es war, der abgelehnt hat, und, wenn die Bibliothek es sagen kann, einen Hinweis, was zu prüfen ist."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "How the examples are written"
@@ -4335,7 +4335,7 @@ msgstr "Nach der Nachricht bleiben Bytes übrig."
 
 #: docs/c/errors.md
 msgid "The tag is in a range KMIP leaves unused."
-msgstr "Das Tag liegt in einem Bereich, den KMIP nicht verwendet."
+msgstr "Das Tag liegt in einem Bereich, den KMIP ungenutzt lässt."
 
 #: docs/c/errors.md
 msgid "The type is not one of KMIP."
@@ -4679,7 +4679,7 @@ msgstr "Nicht gemessen: `why`."
 
 #: docs/c/probe.md
 msgid "One transport or version needs what another refuses: `why`."
-msgstr "Ein Transport oder eine Version braucht, was ein anderer oder eine andere ablehnt: `why`."
+msgstr "Ein Transport oder eine Version braucht, was andere ablehnen: `why`."
 
 #: docs/c/probe.md
 msgid "It is as KMIP says."
@@ -4703,7 +4703,7 @@ msgstr "Frage"
 
 #: docs/c/diagnostics.md
 msgid "Use"
-msgstr "Womit"
+msgstr "Verwenden"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it"
@@ -4823,7 +4823,7 @@ msgstr "Geheimes Material darf im Klartext durch den Speicher dieses Prozesses g
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
-msgstr "Ob sie bis zum Ende gekommen ist, jedes Objekt im Ziel liegt und die Server über keines etwas Unterschiedliches sagen. Was nicht verglichen werden konnte, steht bei jedem Objekt"
+msgstr "Ob die Übertragung bis zum Ende gekommen ist, jedes Objekt im Ziel liegt und die Server über keines etwas Unterschiedliches sagen. Was nicht verglichen werden konnte, steht bei jedem Objekt"
 
 #: docs/c/transfer.md
 msgid "What there is to say of the run as a whole"
@@ -4979,7 +4979,7 @@ msgstr "Empfangen, was ein Server sendet: *Put*, *Notify*, *Query*; das Lauschen
 
 #: docs/java.md
 msgid "[Answering the server](1), [stopping](2)"
-msgstr "[Dem Server antworten](1), [anhalten](2)"
+msgstr "[Dem Server antworten](1), [beenden](2)"
 
 #: docs/java.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
@@ -5139,7 +5139,7 @@ msgstr "Windows x86-64 (`windows-latest`)"
 
 #: bindings/java/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
-msgstr "Post-Quanten-Schlüssel: signiert und verifiziert mit ML-DSA und teilt ein Geheimnis mit ML-KEM, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0. Ab 1.2.0."
+msgstr "Post-Quanten-Schlüssel: mit ML-DSA signieren und verifizieren und mit ML-KEM ein Geheimnis teilen, bis hin zu einer Nachricht, die eine Seite verschlüsselt und die andere entschlüsselt ([die Anleitung](1)). Benötigt einen Server mit KMIP 3.0. Ab 1.2.0."
 
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
@@ -5211,7 +5211,7 @@ msgstr "Ein Server, für den die Bibliothek kein Profil hat, oder eine Version, 
 
 #: docs/java/connecting.md
 msgid "Load it, every version, without giving one: `Profile.find` names it after."
-msgstr "Lädt es mit allen Versionen, ohne eine zu liefern: `Profile.find` nennt es danach."
+msgstr "Lädt es mit allen Versionen, ohne eines zurückzugeben: Danach liefert es `Profile.find`."
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
@@ -5423,7 +5423,7 @@ msgstr "Ob sicher ist, dass der Server nichts empfangen hat."
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr "Ob die `Connection` eines Listeners endete, weil dieses Programm sie geschlossen hat, und nicht verloren ging ([anhalten](1)). Ab 1.5.0."
+msgstr "Ob die `Connection` eines Listeners endete, weil dieses Programm sie geschlossen hat, und nicht verloren ging ([beenden](1)). Ab 1.5.0."
 
 #: docs/java/errors.md
 msgid "Whether the connection is what failed."
@@ -5587,7 +5587,7 @@ msgstr "Der Server hat so lange nichts gesendet, wie der Timeout dauert."
 
 #: docs/java/troubleshooting.md
 msgid "What to send in a report"
-msgstr "Was in eine Fehlermeldung an das Projekt gehört"
+msgstr "Was in einen Fehlerbericht gehört"
 
 #: docs/java/troubleshooting.md
 msgid "The issue tracker of the repository is where to report. Say:"
@@ -5627,7 +5627,7 @@ msgstr "die Zertifizierungsstellen, die OpenSSL auf dem System findet"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr "Eine PEM-Datei mit denen, die das Zertifikat des Servers signiert haben dürfen. Dann wird nur diesen vertraut. Mehrere stehen hintereinander in einer PEM-Datei."
+msgstr "Eine PEM-Datei mit den Zertifizierungsstellen, die das Zertifikat des Servers signiert haben dürfen. Dann wird nur diesen vertraut. Mehrere stehen hintereinander in einer PEM-Datei."
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
@@ -5855,7 +5855,7 @@ msgstr "Threads, Pools und Futures"
 
 #: docs/java/concurrency.md
 msgid "You have"
-msgstr "Vorhanden"
+msgstr "Sie haben"
 
 #: docs/java/concurrency.md
 msgid "A request cannot be interrupted"
@@ -6215,7 +6215,7 @@ msgstr "Ein Blind Index"
 
 #: docs/java/envelope.md
 msgid "From 1.3.0 on. `BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted columns](2) use it with a database library."
-msgstr "Ab 1.3.0. `BlindIndex` liefert einen Fingerabdruck eines Werts, der mit einem Schlüssel gebildet wird und für denselben Wert immer gleich ist, für eine zweite Spalte, die die Zeilen einer verschlüsselten findet. **Sie zeigt, welche Zeilen gleiche Werte haben**: [was sie verrät und wann sie nicht verwendet werden darf](1). [Verschlüsselte Spalten](2) verwenden ihn mit einer Datenbankbibliothek."
+msgstr "Ab 1.3.0. `BlindIndex` liefert einen mit einem Schlüssel gebildeten Fingerabdruck eines Werts, für denselben Wert immer gleich, für eine zweite Spalte, die die Zeilen einer verschlüsselten findet. **Sie zeigt, welche Zeilen gleiche Werte haben**: [was sie verrät und wann man sie nicht verwendet](1). [Verschlüsselte Spalten](2) verwenden ihn mit einer Datenbankbibliothek."
 
 #: docs/java/envelope.md
 msgid "Each returns the envelope, and waits for the calls running."
@@ -6231,7 +6231,7 @@ msgstr "Eine Spalte kennzeichnen"
 
 #: docs/java/field-encryption.md
 msgid "Adding it to a column with data, or changing its key"
-msgstr "Zu einer Spalte mit Daten hinzufügen oder ihren Schlüssel ändern"
+msgstr "Den Fingerabdruck zu einer Spalte mit Daten hinzufügen oder seinen Schlüssel ändern"
 
 #: docs/java/field-encryption.md
 msgid "Fewer calls to the KMS"
@@ -6379,7 +6379,7 @@ msgstr "Ein Benutzername und ein Passwort, die zusammen mit jeder Anfrage gesend
 
 #: docs/java/spring-boot.md
 msgid "A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr "*Device*-Zugangsdaten, die mit jeder Anfrage gesendet werden, für einen Server, der seine Clients daran erkennt. Jedes ihrer Felder außer dem Passwort bewirkt, dass sie gesendet werden. Ab 1.5.0."
+msgstr "Zugangsdaten vom Typ *Device*, die mit jeder Anfrage gesendet werden, für einen Server, der seine Clients daran erkennt. Jedes ihrer Felder außer dem Passwort bewirkt, dass sie gesendet werden. Ab 1.5.0."
 
 #: docs/java/spring-boot.md
 msgid "The most connections at once."
@@ -6611,7 +6611,7 @@ msgstr "Symptom"
 
 #: docs/csharp/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). From 1.4.0 on."
-msgstr "Weitere Zugangsdaten beliebigen Typs, die mit jeder Anfrage gesendet werden: *Credential*-Strukturen ([wie](1)). Ab 1.4.0."
+msgstr "Weitere Zugangsdaten beliebigen Typs, die mit jeder Anfrage gesendet werden: Strukturen vom Typ *Credential* ([wie](1)). Ab 1.4.0."
 
 #: docs/csharp/settings.md
 msgid "30 s"
@@ -6623,7 +6623,7 @@ msgstr "Was ein Hersteller einen Client über eine Anfrage neben ihrem Payload s
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr "Der alte Trace kann von den Anfragen, die vor der Rückkehr von `SetTrace` gesendet wurden, noch aufgerufen werden, bis jede beantwortet ist. Dann wird er losgelassen. Ebenso ist es mit dem alten Anfrage-Hook: Durch die Änderung wird keine Anfrage ungeprüft gesendet."
+msgstr "Der alte Trace kann von den Anfragen, die vor der Rückkehr von `SetTrace` gesendet wurden, noch aufgerufen werden, bis jede beantwortet ist. Dann wird er freigegeben. Ebenso ist es mit dem alten Anfrage-Hook: Durch die Änderung wird keine Anfrage ungeprüft gesendet."
 
 #: docs/csharp/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6635,7 +6635,7 @@ msgstr "**Solange ein Datenschlüssel wiederverwendet oder zwischengespeichert w
 
 #: docs/csharp/envelope.md
 msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr "`SealFile` und `OpenFile` nehmen zwei Pfade. Das Ziel wird in eine neue Datei daneben geschrieben und erst am Ende umbenannt; beim Öffnen kann diese Datei nur ihr Eigentümer lesen (unter Unix), und ein Fehler entfernt sie und lässt das Ziel, wie es war. Ein Fehler kommt unter Unix später: die Umbenennung, die sich nicht auf den Datenträger schreiben lässt. Seine Meldung sagt, dass das Ziel ersetzt wurde ([mehr dazu](1))."
+msgstr "`SealFile` und `OpenFile` nehmen zwei Pfade. Das Ziel wird in eine neue Datei daneben geschrieben und erst am Ende umbenannt; beim Öffnen kann diese Datei nur ihr Eigentümer lesen (unter Unix), und bei einem Fehler wird sie entfernt, und das Ziel bleibt, wie es war. Ein Fehler kommt unter Unix später: die Umbenennung, die sich nicht auf den Datenträger schreiben lässt. Seine Meldung sagt, dass das Ziel ersetzt wurde ([mehr dazu](1))."
 
 #: docs/csharp/envelope.md
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -6699,7 +6699,7 @@ msgstr "Zweck"
 
 #: docs/cpp/install.md
 msgid "`ON` when top-level"
-msgstr "`ON` als Hauptprojekt"
+msgstr "`ON`, wenn es das Hauptprojekt ist"
 
 #: bindings/cpp/README.md
 msgid "Licence"
@@ -6767,7 +6767,7 @@ msgstr "Dieselben Listen, im Speicher. Ist auch `crl_file` gesetzt, zählen die 
 
 #: docs/cpp/settings.md
 msgid "A *Username and Password* credential sent with every request."
-msgstr "*Username and Password*-Zugangsdaten, die mit jeder Anfrage gesendet werden."
+msgstr "Zugangsdaten vom Typ *Username and Password*, die mit jeder Anfrage gesendet werden."
 
 #: docs/cpp/settings.md
 msgid "one attempt"
@@ -6823,7 +6823,7 @@ msgstr "`kek_id` fehlt für Azure oder ist für eine andere Cloud angegeben. Es 
 
 #: docs/cpp/envelope.md
 msgid "`seal_file` and `open_file` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr "`seal_file` und `open_file` nehmen zwei Pfade. Das Ziel wird in eine neue Datei daneben geschrieben und erst am Ende umbenannt; beim Öffnen kann diese Datei nur ihr Eigentümer lesen (unter Unix), und ein Fehler entfernt sie und lässt das Ziel, wie es war. Ein Fehler kommt unter Unix später: die Umbenennung, die sich nicht auf den Datenträger schreiben lässt. Seine Meldung sagt, dass das Ziel ersetzt wurde ([mehr dazu](1))."
+msgstr "`seal_file` und `open_file` nehmen zwei Pfade. Das Ziel wird in eine neue Datei daneben geschrieben und erst am Ende umbenannt; beim Öffnen kann diese Datei nur ihr Eigentümer lesen (unter Unix), und bei einem Fehler wird sie entfernt, und das Ziel bleibt, wie es war. Ein Fehler kommt unter Unix später: die Umbenennung, die sich nicht auf den Datenträger schreiben lässt. Seine Meldung sagt, dass das Ziel ersetzt wurde ([mehr dazu](1))."
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -7247,7 +7247,7 @@ msgstr "*Register*, der *Object Type* wird aus dem Objekt gelesen"
 
 #: docs/python/shortcuts.md
 msgid "the six cryptographic starts"
-msgstr "die sechs kryptografischen Anfänge"
+msgstr "die sechs kryptografischen Kurzformen"
 
 #: docs/python/shortcuts.md
 msgid "What a shortcut fills"
@@ -7459,7 +7459,7 @@ msgstr "Wiederholung"
 
 #: docs/python/settings.md
 msgid "By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused."
-msgstr "Womit die Wartezeit jedes Mal multipliziert wird; 1 wartet jedes Mal gleich lang. 0 wird abgelehnt."
+msgstr "Um welchen Faktor die Wartezeit jedes Mal wächst; bei 1 bleibt sie gleich. 0 wird abgelehnt."
 
 #: docs/python/settings.md
 msgid "The longest wait. 0: no wait."
@@ -7631,7 +7631,7 @@ msgstr "Dort, wo der Client erstellt wird, in seinen `Options`; jeder Client ein
 
 #: docs/python/field-encryption.md
 msgid "Let the envelope reuse a data key and keep the opened ones ([what each setting costs](1)):"
-msgstr "Den Envelope einen Datenschlüssel wiederverwenden und die geöffneten behalten lassen ([was jede Einstellung kostet](1)):"
+msgstr "So verwendet der Envelope einen Datenschlüssel wieder und behält die geöffneten ([was jede Einstellung kostet](1)):"
 
 #: docs/python/safety.md
 msgid "Native code"

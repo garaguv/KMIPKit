@@ -74,6 +74,7 @@ Leicht zu verwechseln:
 
 | Englisch | Deutsch |
 |---|---|
+| accept (a connection, a server) | annehmen; akzeptieren |
 | activate, active | aktivieren, aktiv |
 | alias | Alias |
 | answer (noun, verb) | Antwort, antworten |
@@ -97,6 +98,7 @@ Leicht zu verwechseln:
 | breaking change | inkompatible Änderung |
 | build | bauen, Build |
 | C ABI | C-ABI |
+| cache, cached | zwischenspeichern, zwischengespeichert |
 | call | Aufruf |
 | carry (a message) | übertragen |
 | certificate, client certificate | Zertifikat, Client-Zertifikat |
@@ -122,6 +124,7 @@ Leicht zu verwechseln:
 | deprecated | veraltet |
 | destroy | vernichten |
 | directory, folder | Verzeichnis, Ordner |
+| disk | Datenträger |
 | draft | Entwurf |
 | encoding | Kodierung |
 | encrypt, decrypt | verschlüsseln, entschlüsseln |
@@ -151,9 +154,11 @@ Leicht zu verwechseln:
 | hint | Hinweis |
 | host name | Hostname |
 | identifier | Kennung |
+| instant server (of the measurements) | Sofortserver |
 | inventory | Inventar |
 | item (of a message; of a list) | Item; Element, Eintrag |
 | journal | Journal |
+| keep, kept | behalten; aufbewahren |
 | key block | Schlüsselblock |
 | key exchange group | Schlüsselaustauschgruppe |
 | key manager | Schlüsselverwaltungssystem |
@@ -180,10 +185,11 @@ Leicht zu verwechseln:
 | mutual TLS | gegenseitiges TLS (mTLS) |
 | name (attribute, of a key) | Name |
 | nesting, level | Verschachtelung, Ebene |
+| none (as a default value) | keiner; „none: required“ ist „keiner: erforderlich“ |
 | notice (*Notify*) | Mitteilung |
 | object | Objekt |
-| on, off | eingeschaltet, ausgeschaltet |
 | on the wire | auf der Leitung |
+| on, off | eingeschaltet, ausgeschaltet |
 | operation | Operation |
 | option, setting | Option, Einstellung |
 | outcome | Ergebnis |
@@ -203,8 +209,8 @@ Leicht zu verwechseln:
 | program | Programm |
 | protect | schützen |
 | raw | roh; „Rohnachricht“ |
-| reconnect | die Verbindung wieder aufbauen |
 | recipe | Rezept |
+| reconnect | die Verbindung wieder aufbauen |
 | record (in a server) | Eintrag |
 | refinement (of a shortcut) | Ergänzung |
 | refuse, refusal | ablehnen, Ablehnung |
@@ -224,6 +230,7 @@ Leicht zu verwechseln:
 | rotate, rotation | rotieren, Rotation |
 | round trip | Roundtrip |
 | run (of the probe, of a transfer) | Lauf |
+| run time | Laufzeit |
 | safe | sicher |
 | salt | Salt |
 | sample | Beispiel; Stichprobe |
@@ -241,6 +248,7 @@ Leicht zu verwechseln:
 | split key, share | geteilter Schlüssel, Teil |
 | state | Zustand |
 | state, status (of the project) | Stand |
+| stop (a run, a listener) | beenden; ein Batch: anhalten |
 | store (of policies) | Speicher |
 | stream | Stream |
 | strict | strikt: „Server, die nicht strikt sind“ |
@@ -269,3 +277,4 @@ Leicht zu verwechseln:
 | warning (the block) | Warnung |
 | wrap, unwrap, wrapped key | verpacken, auspacken, verpackter Schlüssel |
 | wrapping key | Wrapping-Schlüssel |
+| zero (as a value) | 0, nie „Null“: das liest sich wie `null` |
