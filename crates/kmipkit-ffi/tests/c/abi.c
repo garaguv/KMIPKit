@@ -1279,6 +1279,14 @@ static void test_pool_request(void)
           KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_pool_idle(pool) == 0 && kmip_pool_in_use(pool) == 0);
     kmip_pool_free(pool);
+
+    /* With a version the list does nothing, whatever it has. */
+    const uint32_t none[] = {0x0400};
+    opts.versions.items = none;
+    opts.versions.count = 1;
+    opts.version = KMIP_VERSION_2_1;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+    kmip_pool_free(pool);
 }
 
 static void count_retries(void *user, const kmip_event *event)
@@ -4810,7 +4818,10 @@ static void test_async_client(void)
      * them, which frees it on the thread of the pool, ends that thread. */
     client = take(pool, &taken);
     kmip_async_client *other = take(pool, &taken);
+    /* It waits for a connection, which only this thread can give back. */
+    ask_versions(pool, NULL, &second);
     kmip_async_pool_free(pool);
+    CHECK(outcome(&second, 2) == KMIP_STATUS_CONFIGURATION);
     kept = kmip_async_client_pool(client);
     ask_versions(kept, NULL, &first);
     CHECK(outcome(&first, 4) == KMIP_STATUS_CONFIGURATION);

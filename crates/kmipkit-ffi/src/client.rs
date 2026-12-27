@@ -1959,7 +1959,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
 /// Checks the TLS settings of `options` without connecting: it reads the files
 /// and gives everything to OpenSSL, as `kmip_connect` would, and keeps
 /// nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
-/// `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+/// `kmip_error_values.setting`; or `KMIP_STATUS_INVALID_ARGUMENT`, and no `setting`, for
+/// what these functions do not take: a certificate without its key, a number that is not
+/// one of `KMIP_TLS_*`. Nothing is sent and no name is looked up: `host` and
 /// the fields that are not of TLS are not looked at. Whether the server accepts them only
 /// connecting says. A private key that OpenSSL reads from a device, with a provider
 /// of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
@@ -2081,13 +2083,14 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
         None => builder,
     };
     builder = builder.encoding(item::encoding(options.encoding)?);
-    // SAFETY: a list of the caller.
-    let versions = unsafe { versions_of(&options.versions) }?;
-    if !versions.is_empty() {
-        builder = builder.versions(versions);
-    }
     if options.version != 0 {
         builder = builder.version(version(options.version)?);
+    } else {
+        // SAFETY: a list of the caller.
+        let versions = unsafe { versions_of(&options.versions) }?;
+        if !versions.is_empty() {
+            builder = builder.versions(versions);
+        }
     }
     if let Some(timeout) = wait(options.timeout_ms) {
         builder = builder.timeout(timeout);

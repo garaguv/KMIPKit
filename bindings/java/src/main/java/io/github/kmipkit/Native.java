@@ -2372,7 +2372,9 @@ final class Native {
      * Checks the TLS settings of {@code options} without connecting: it reads the files
      * and gives everything to OpenSSL, as {@code kmip_connect} would, and keeps
      * nothing. {@code KMIP_STATUS_OK}, or {@code KMIP_STATUS_CONFIGURATION} with which one is wrong in
-     * {@code kmip_error_values.setting}. Nothing is sent and no name is looked up: {@code host} and
+     * {@code kmip_error_values.setting}; or {@code KMIP_STATUS_INVALID_ARGUMENT}, and no {@code setting}, for
+     * what these functions do not take: a certificate without its key, a number that is not
+     * one of {@code KMIP_TLS_*}. Nothing is sent and no name is looked up: {@code host} and
      * the fields that are not of TLS are not looked at. Whether the server accepts them only
      * connecting says. A private key that OpenSSL reads from a device, with a provider
      * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
@@ -3896,7 +3898,8 @@ final class Native {
      * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
      * sent. It does not wait for them to be freed: the connection of each, and the
      * thread, end when the last of them is. Give them back before, for nothing of
-     * the pool to be left when this returns.
+     * the pool to be left when this returns. While they are all its connections, a
+     * request that waits for one fails with {@code KMIP_STATUS_CONFIGURATION}, and is not sent.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not

@@ -394,6 +394,14 @@ impl Pool {
         self.shared.log_closed(idle.len());
     }
 
+    /// Ends with [`Error::PoolClosed`] every [`get`](Pool::get), also one that
+    /// waits, and leaves the rest as it is: for the C library, which closes
+    /// the pool once its requests have ended.
+    #[doc(hidden)]
+    pub fn lend_no_more(&self) {
+        self.shared.permits.close();
+    }
+
     /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
         self.shared.lender.closed.load(Ordering::SeqCst)

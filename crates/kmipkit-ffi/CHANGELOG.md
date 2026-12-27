@@ -162,7 +162,8 @@ says so, and the heading of the release gives the new number.
   with `found`) refuses a null `found` with `KMIP_STATUS_INVALID_ARGUMENT`. It wrote
   through the null pointer. Give a place for it.
 - Breaking, in `kmipkit_otel.h`: a pool observed twice is reported once, under its last
-  name, and one that was closed reports nothing. For two names, use two pools. The meter
+  name. For two names, use two pools. One that was closed (`kmip_pool_close`) is reported
+  until its observation is freed. The meter
   and the tracer have the version of the library.
 - Breaking: `on_message_extension` of `kmip_handler`, called for each *Message Extension*
   by itself, is no more. Set `on_message_extensions`, called once with all those of a

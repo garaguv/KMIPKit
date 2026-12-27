@@ -82,6 +82,8 @@ struct InFlight {
 struct Requests {
     last: u64,
     each: HashMap<u64, (usize, Option<oneshot::Sender<()>>)>,
+    /// How many clients the program has, not freed.
+    kept: usize,
 }
 
 impl InFlight {
@@ -113,14 +115,36 @@ impl InFlight {
             .count()
     }
 
-    fn wait_for_none(&self) {
+    /// Waits until there is none in a pool that is being freed. While the
+    /// program has every connection, those that wait for one would wait for
+    /// whoever waits here: they end without it.
+    fn wait_for_none(&self, pool: &Pool) {
         let mut requests = self.requests();
         while !requests.each.is_empty() {
+            if requests.kept >= pool.size() {
+                pool.lend_no_more();
+            }
             requests = self
                 .none
                 .wait(requests)
                 .unwrap_or_else(PoisonError::into_inner);
         }
+    }
+}
+
+/// A client the program has: counted until it is freed.
+struct Kept(Arc<InFlight>);
+
+impl Kept {
+    fn one_more(all: &Arc<InFlight>) -> Kept {
+        all.requests().kept += 1;
+        Kept(Arc::clone(all))
+    }
+}
+
+impl Drop for Kept {
+    fn drop(&mut self) {
+        self.0.requests().kept -= 1;
     }
 }
 
@@ -788,7 +812,8 @@ pub unsafe extern "C" fn kmip_async_pool_set_request_hook(
 /// then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
 /// sent. It does not wait for them to be freed: the connection of each, and the
 /// thread, end when the last of them is. Give them back before, for nothing of
-/// the pool to be left when this returns.
+/// the pool to be left when this returns. While they are all its connections, a
+/// request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
 ///
 /// A request a `kmip_async_transport` never answers fails when its time is
 /// over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -805,7 +830,7 @@ pub unsafe extern "C" fn kmip_async_pool_free(pool: *mut kmip_async_pool) {
             return;
         }
         // Shared until then: the functions it waits for may use the pool.
-        shared.in_flight.wait_for_none();
+        shared.in_flight.wait_for_none(&shared.pool);
         // Stops the thread and waits for it.
         // SAFETY: as above, and nobody uses it any more.
         let pool = unsafe { Box::from_raw(pool) };
@@ -821,7 +846,10 @@ type ClientCallback =
 
 /// One connection of an asynchronous pool, kept by the program for several
 /// calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
-pub struct kmip_async_client(kmip_async_pool);
+pub struct kmip_async_client(
+    kmip_async_pool,
+    #[expect(dead_code, reason = "counts")] Kept,
+);
 
 /// Takes a connection of the pool, for several calls that go over the same one:
 /// the session of a server that keeps one for each connection, or several
@@ -864,14 +892,16 @@ pub unsafe extern "C" fn kmip_async_pool_get(
             move |completion, taken| match taken {
                 Ok(client) => {
                     let pool = Pool::kept(client);
-                    let client = Box::new(kmip_async_client(kmip_async_pool {
+                    let kept = Kept::one_more(&in_flight);
+                    let pool = kmip_async_pool {
                         pool,
                         of_client: true,
                         context,
                         runtime,
                         in_flight,
                         thread,
-                    }));
+                    };
+                    let client = Box::new(kmip_async_client(pool, kept));
                     let (function, user, _flight) = completion.take();
                     // SAFETY: the function the caller gave, with the user it
                     // gave; the client is the caller's from here.

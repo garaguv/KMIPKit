@@ -3431,7 +3431,9 @@ uint32_t kmip_profile_negotiation(const kmip_profile *profile);
  * Checks the TLS settings of `options` without connecting: it reads the files
  * and gives everything to OpenSSL, as `kmip_connect` would, and keeps
  * nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
- * `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+ * `kmip_error_values.setting`; or `KMIP_STATUS_INVALID_ARGUMENT`, and no `setting`, for
+ * what these functions do not take: a certificate without its key, a number that is not
+ * one of `KMIP_TLS_*`. Nothing is sent and no name is looked up: `host` and
  * the fields that are not of TLS are not looked at. Whether the server accepts them only
  * connecting says. A private key that OpenSSL reads from a device, with a provider
  * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
@@ -4729,7 +4731,8 @@ kmip_status kmip_async_pool_set_request_hook(
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
  * sent. It does not wait for them to be freed: the connection of each, and the
  * thread, end when the last of them is. Give them back before, for nothing of
- * the pool to be left when this returns.
+ * the pool to be left when this returns. While they are all its connections, a
+ * request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -6942,8 +6945,9 @@ typedef struct kmip_probe_options {
      * `insecure_skip_verification`, `cipher_*`, `groups`,
      * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
-     * `password` and `credentials`, `https_path`, and in `versions` the versions of KMIP to
-     * measure (none: every one the server answers in). The probe opens
+     * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+     * `versions` the versions of KMIP to measure (none: every one the server answers in), or
+     * in `version` the only one, whatever `versions` says. The probe opens
      * every connection and tries every setting itself, so any other field
      * that is set is refused
      * (`KMIP_STATUS_INVALID_ARGUMENT`).
