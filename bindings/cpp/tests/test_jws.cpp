@@ -114,6 +114,17 @@ int main(int argc, char** argv) {
                 }
             }
         }},
+        {"common_key_error_after_the_server_was_asked", [&] {
+            auto client = connected();
+            const Id key = client.create_aes_key(256).send().unique_identifier;
+            const auto read = error_of<ConfigurationError>(
+                [&] { (void)JwsKey(client, key); }, ErrorKind::Configuration);
+            KMIP_CHECK(!read.nothing_was_sent());
+            const std::vector<std::uint8_t> none{'n', 'o', 'n', 'e'};
+            const auto wrapped = error_of<ConfigurationError>(
+                [&] { (void)Byok::wrap(client, key, Cloud::Aws, none); }, ErrorKind::Configuration);
+            KMIP_CHECK(wrapped.nothing_was_sent());
+        }},
         {"common_jwt_vectors", [&] {
             auto client = connected();
             const auto registered = [&](Item object, spec::CryptographicUsageMask use) {

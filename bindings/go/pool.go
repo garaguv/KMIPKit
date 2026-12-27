@@ -38,6 +38,7 @@ type poolHeld struct {
 	mu      sync.Mutex
 	pool    *C.kmip_pool
 	handles optionHandles
+	size    int
 	lent    int
 	closed  bool
 	// clients are those lent, for Close; one that is forgotten can still be
@@ -86,7 +87,7 @@ func NewPool(options *Options, size int) (*Pool, error) {
 		handles.delete()
 		return nil, newError(status, failure)
 	}
-	held := &poolHeld{pool: pool, handles: handles, clients: map[*clientHeld]weak.Pointer[Client]{}}
+	held := &poolHeld{pool: pool, handles: handles, size: int(C.kmip_pool_size(pool)), clients: map[*clientHeld]weak.Pointer[Client]{}}
 	p := &Pool{held: held}
 	p.operations.send = p.SendWith
 	p.cleanup = runtime.AddCleanup(p, (*poolHeld).close, held)
@@ -166,12 +167,16 @@ func (p *Pool) take(ctx context.Context, wait bool) (*Client, error) {
 	return c, nil
 }
 
-// Size is how many connections the pool may have.
+// Size is how many connections the pool may have, also once it is closed.
 func (p *Pool) Size() int {
-	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_size(pool) })
+	if p.held == nil {
+		return 0
+	}
+	return p.held.size
 }
 
-// Idle is how many connections are open and not in use.
+// Idle is how many connections are open and not in use: 0 once the pool is
+// closed.
 func (p *Pool) Idle() int {
 	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_idle(pool) })
 }

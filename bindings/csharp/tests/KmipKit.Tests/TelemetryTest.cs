@@ -95,6 +95,15 @@ public sealed class TelemetryTest
             Assert.Equal(said, gauges.Count);
         }
 
+        // Closed: it still says its size, and nothing is said of it.
+        var closed = Pool.Open(options, 1);
+        using (Telemetry.ObservePool("telemetry-test", closed))
+        {
+            closed.Dispose();
+            meters.RecordObservableInstruments();
+        }
+        Assert.Equal(1, closed.Size);
+
         Assert.Equal(new[] { "Discover Versions ", "Get SERVER" }, measured.OrderBy(s => s));
         Assert.Equal(new[] { "idle=0", "used=1" }, gauges.OrderBy(s => s));
         Assert.Equal(new[] { "KMIP Discover Versions Unset", "KMIP Get Error" }, activities.OrderBy(s => s));

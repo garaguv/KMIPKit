@@ -1136,6 +1136,31 @@ fn the_limit_of_the_server_is_for_the_whole_response() {
     assert!(too_large(&exchange(&mut transport, &message)));
 }
 
+#[test]
+fn common_agility_listener_with_times_of_zero() {
+    let certificates = Certificates::new();
+    let folder = folder("times-of-zero");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    let zero = Some(Duration::ZERO);
+    let listener = ListenerConfig::new()
+        .identity_pem(
+            certificates.server.certificate_pem(),
+            certificates.server.key_pem(),
+        )
+        .ca_pem(certificates.authority.certificate_pem())
+        .timeout(zero)
+        .message_timeout(zero)
+        .accept_timeout(zero);
+    let server = CentralServer::builder(&folder, listener)
+        .address("127.0.0.1:0")
+        .start()
+        .unwrap();
+    let store = store(&certificates, &server).build();
+    let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(guard.policies().len(), 1);
+}
+
 /// The client was not told that the roles changed, so they did not.
 #[test]
 fn a_change_of_roles_whose_answer_is_too_large_is_not_made() {

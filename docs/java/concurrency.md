@@ -103,7 +103,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   [can be changed](#changing-the-asynchronous-pool).
 - `pool.size()` is the most connections it may have; `pool.idle()` how many
   are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent.
-  On a closed pool the three throw `IllegalStateException`.
+  A closed pool still says its size, and the other two are 0.
 - Closing the pool closes the clients it lent first, waiting for a request
   one of them is making. Using one afterwards throws
   `IllegalStateException`, and so does a `pool.get()` that waits in another
@@ -260,7 +260,8 @@ static void createMany(ClientOptions options, CreateRequest request) {
 - **Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a
   `CompletableFuture<BatchResults>` ([batches](batches.md)).
 - **Counters.** `pool.inFlight()` is how many requests have not been
-  answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`.
+  answered, 0 once the pool is closed; `pool.size()`, `pool.idle()` and
+  `pool.inUse()` are as in `Pool`.
 - **Closing waits** for every answer, then stops the library's thread. The
   clients taken with [`pool.get()`](#keeping-one-connection) are closed. From
   the moment closing starts, a request sent through the pool (also from

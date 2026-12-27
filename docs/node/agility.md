@@ -758,8 +758,8 @@ const store = new Store(Source.kmip(ofNow, ['payments']));
   `close()` and the `checkWith` that replaces it. The `timeoutMs` of the
   connection does not count it: give a limit to what it waits for. Once
   `close()` began it is not called any more.
-- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`
-  and `close()` fail with `ERR_KMIP_REENTRANT`.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`,
+  `onChange()` and `close()` fail with `ERR_KMIP_REENTRANT`.
 - The copies the library makes of a password are wiped. A text of JavaScript
   cannot be ([secrets](../secrets.md)).
 
@@ -962,8 +962,8 @@ The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
 published. It **keeps the process running** until `close()`; one started in a
-worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a
-`Listener.accept` without a limit keeps it. It has `address`,
+worker (`node:worker_threads`) ends with it, once no call of that server is in progress;
+other calls of the worker, as a `Listener.accept` without a limit, do not keep it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`

@@ -866,9 +866,18 @@ size_t kmip_error_unread_answer_length(const kmip_error *error);
 
 /**
  * The encoding the answer that could not be read arrived in
- * (`KMIP_ENCODING_*`); 0, `KMIP_ENCODING_TTLV`, also if nothing was kept.
+ * (`KMIP_ENCODING_*`), kept or not: before 1.6.0, `KMIP_ENCODING_TTLV` if it
+ * was not kept. 0, `KMIP_ENCODING_TTLV`, also for an error of anything else:
+ * `kmip_error_has_unread_answer` tells it.
  */
 uint32_t kmip_error_unread_answer_encoding(const kmip_error *error);
+
+/**
+ * Whether the error is that an answer arrived whole and could not be read,
+ * also if the call was not told to keep it: `kmip_error_unread_answer_encoding`
+ * says the encoding it arrived in. From 1.6.0 on.
+ */
+bool kmip_error_has_unread_answer(const kmip_error *error);
 
 /**
  * The answer that could not be read as text for a person: JSON and XML as
@@ -1206,6 +1215,15 @@ bool kmip_item_add(kmip_item *parent, kmip_item *child);
  * nested deeper than 128 levels.
  */
 kmip_item *kmip_item_clone(const kmip_item *item);
+
+/**
+ * Whether two items are the same: the tag, the type and the value of each, and
+ * of all that is inside, in the same order. A *Big Integer* is its bytes: `01`
+ * is not `00 01`, though TTLV may write both alike. Two null are equal, and a
+ * null is equal to no item; nor is one nested deeper than 128 levels. From
+ * 1.6.0 on.
+ */
+bool kmip_item_equal(const kmip_item *item, const kmip_item *other);
 
 /**
  * Frees an item the caller owns, with everything in it. Null is accepted.
@@ -3498,6 +3516,23 @@ uint32_t kmip_client_version(kmip_client *client);
 char *kmip_client_copy_tls_detail(kmip_client *client, uint32_t detail);
 
 /**
+ * What TLS agreed on for the connection the client has open, all of it at
+ * once: its version, cipher suite and key exchange group, as
+ * `kmip_client_copy_tls_detail` says each. The three are of one connection:
+ * asked for one by one, a transport of the caller that connects again between
+ * two of them may answer of two. Each text is for the caller to free with
+ * `kmip_string_free`, and null when it is not known (a key exchange may use no
+ * group); a place that is null is not written. False, with the three null,
+ * when no connection is open, when the transport is not TLS or if `client` is
+ * null. From 1.6.0 on.
+ */
+bool kmip_client_copy_tls_details(
+    kmip_client *client,
+    char **version,
+    char **cipher_suite,
+    char **group);
+
+/**
  * Adds a credential sent with every request from now on: a *Credential*
  * structure built with `kmip_item_*`. For one the program has from the
  * start, `credentials` of `kmip_options`; this is for one it gets later,
@@ -4356,6 +4391,16 @@ kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
     const kmip_call *call,
     kmip_error **error);
+
+/**
+ * Takes back what was said of how the batch is sent, as if nothing had been:
+ * `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`,
+ * `kmip_batch_set_any_order` and `kmip_batch_set_call`, but for its
+ * `values_as_given`, which is of the requests. Its requests stay as they are.
+ * For a batch that is sent again after an attempt that sent nothing, and in
+ * another way. From 1.6.0 on.
+ */
+kmip_status kmip_batch_clear_settings(kmip_batch *batch_pointer, kmip_error **error);
 
 /**
  * Adds the operation `operation` with its request structure; `receipt`

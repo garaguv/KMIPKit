@@ -19,9 +19,16 @@ from kmipkit import (
     KeyBlock,
     PrivateKey,
     PublicKey,
+    byok,
     jwk_set,
 )
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, Tag
+from kmipkit.constants import (
+    Cloud,
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
+    KeyFormatType,
+    Tag,
+)
 from kmipkit.operations import CreateKeyPairRequest
 
 from .conftest import ROOT, Servers
@@ -95,6 +102,17 @@ def test_another_library_verifies(
             assert verified(jwks, (signed + b"." + signature).decode())
             forged = header + b"." + base64url_encode(b'{"sub":"eva"}')
             assert not verified(jwks, (forged + b"." + signature).decode())
+
+
+def test_common_key_error_after_the_server_was_asked(servers: Servers) -> None:
+    with connected(servers) as client:
+        key = client.create_aes_key(256).unique_identifier
+        with pytest.raises(ConfigurationError) as read:
+            JwsKey(client, key)
+        with pytest.raises(ConfigurationError) as wrapped:
+            byok.wrap(client, key, Cloud.AWS, b"none")
+    assert not read.value.nothing_was_sent
+    assert wrapped.value.nothing_was_sent
 
 
 def test_common_jwt_vectors(servers: Servers) -> None:

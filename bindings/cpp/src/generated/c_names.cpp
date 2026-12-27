@@ -1115,6 +1115,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_batch_get_add_attribute", "BatchResults::get"},
     {"kmip_batch_get_set_attribute", "BatchResults::get"},
     {"kmip_blind_index_fingerprint", "BlindIndex::fingerprint"},
+    {"kmip_client_copy_tls_details", "Client::tls_details"},
     {"kmip_client_set_request_hook", "Client::set_request_hook"},
     {"kmip_create_key_pair_request", "CreateKeyPairRequest"},
     {"kmip_delegated_login_request", "DelegatedLoginRequest"},

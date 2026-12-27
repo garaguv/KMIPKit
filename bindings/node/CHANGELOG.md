@@ -7,6 +7,33 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Added
+
+- `KmipError.unreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
+
+### Changed
+
+- **Breaking**: `item.equals` compares the tag, the type and the value of each item, as the other
+  languages do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal
+  to the one read, `00 00 00 00 00 00 00 01`. Compare `encode()` for what
+  is written.
+- `Pool` and `AsyncPool` say their counts once they are closed, which threw a `StateError`: `size` as
+  before, and 0 for the rest.
+
+### Fixed
+
+- `client.tlsDetails()` gives the version, the cipher suite and the group of one connection, also over
+  a transport that connects again meanwhile.
+- The error of what the server gave (an object that is not a public key, a signature that cannot
+  be checked here) does not say that nothing was sent: the server was asked.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
+  next one.
+- What goes on by itself in a worker (`node:worker_threads`), as a central server of
+  `kmipkit-agility`, ends with it as soon as no call of its own is in progress: any other call of the
+  worker kept it.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

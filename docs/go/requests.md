@@ -394,7 +394,8 @@ func replacement(ctx context.Context, client *kmipkit.Client, id string) (string
 Reading one: `Child(tag)` is the first item with the tag directly inside,
 `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is
 `nil` (or empty) when there is none, and a method of a `nil` item returns
-nothing, so a path reads in one line:
+nothing. `Equal(other)` is whether two items are the same, with all that is inside; a
+*Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:
 
 ```go
 func wrappingMethod(object *kmipkit.Item) (kmipkit.WrappingMethod, bool) {

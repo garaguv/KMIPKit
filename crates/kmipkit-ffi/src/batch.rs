@@ -246,13 +246,16 @@ impl Receipts {
 
 impl kmip_batch {
     pub(crate) fn new(client: *mut kmip_client, context: Context) -> kmip_batch {
+        let mut requests = Requests::new(context.version);
+        // As the options of a call (`kmip_call::read`).
+        requests.texts_as_given = true;
         kmip_batch {
             client,
             context,
             pool: 0,
             receipts: Receipts::new(),
             contents: Arc::new(Mutex::new(Some(Contents {
-                requests: Requests::new(context.version),
+                requests,
                 outcomes: Vec::new(),
             }))),
         }
@@ -460,6 +463,25 @@ pub unsafe extern "C" fn kmip_batch_set_call(
                 batch.client_correlation_value = correlation;
             }
             batch.header_fields = header_fields.or(&batch.header_fields);
+            Ok(())
+        })
+    })
+}
+
+/// Takes back what was said of how the batch is sent, as if nothing had been:
+/// `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`,
+/// `kmip_batch_set_any_order` and `kmip_batch_set_call`, but for its
+/// `values_as_given`, which is of the requests. Its requests stay as they are.
+/// For a batch that is sent again after an attempt that sent nothing, and in
+/// another way. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_clear_settings(
+    batch_pointer: *mut kmip_batch,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        batch(batch_pointer)?.change(|batch| {
+            batch.requests.clear_settings();
             Ok(())
         })
     })

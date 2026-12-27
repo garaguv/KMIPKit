@@ -92,6 +92,7 @@ try {
   not of the failure is empty or 0. `std::nullopt` if the failure has none of
   them.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
+- `unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on.
 
 ## Was anything sent?
 

@@ -30,7 +30,8 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
   It is sent once: after that `Add`, `Send` and its settings throw, and another batch
   has to be made. If the exception says that nothing was sent (`NothingWasSent`: a
   batch with no request, a request hook that refused, a server that cannot be reached),
-  the batch stays as it was, and can be sent again.
+  the batch stays as it was, and can be sent again. `ClearSettings()` (from 1.6.0 on)
+  first takes back how it was to be sent; the requests stay.
 - **`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the
   operation's response. Pass a request directly (`new CreateRequest()...`) or
   `.Request` from a [shortcut](shortcuts.md#in-a-batch). A request that the

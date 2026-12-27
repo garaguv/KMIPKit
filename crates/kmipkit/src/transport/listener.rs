@@ -311,6 +311,23 @@ impl ListenerConfig {
         self
     }
 
+    /// The same settings, with the default of each time that is zero: for a
+    /// central server of policies, whose options at zero are not given.
+    #[doc(hidden)]
+    pub fn zero_is_the_default(mut self) -> ListenerConfig {
+        let zero = Some(Duration::ZERO);
+        let default = ListenerConfig::new();
+        if self.timeout == zero {
+            self.timeout = default.timeout;
+        }
+        if self.accept_timeout == zero {
+            self.accept_timeout = default.accept_timeout;
+        }
+        self.handshake_timeout = self.handshake_timeout.filter(|each| *each != zero);
+        self.message_timeout = self.message_timeout.filter(|each| *each != zero);
+        self
+    }
+
     /// The largest request accepted (see [`Limits`]).
     pub fn limits(mut self, limits: Limits) -> ListenerConfig {
         self.limits = limits;

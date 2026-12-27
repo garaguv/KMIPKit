@@ -142,6 +142,16 @@ int main() {
                 KMIP_CHECK_EQ(hex(read.encode(Encoding::Ttlv)), row[2]);
             }
         }},
+        {"common_item_equal_to_another", [] {
+            for (const auto& row : rows("item_equal_to_another")) {
+                const Item one = make(row[0], row[1]);
+                const Item other = make(row[2], row[3]);
+                const bool equal = row[4] == "equal";
+                KMIP_CHECK_EQ(one == other, equal);
+                KMIP_CHECK_EQ(
+                    Item::structure(Tag::Attributes, {one}) == Item::structure(Tag::Attributes, {other}), equal);
+            }
+        }},
         {"common_item_read_within_limits", [] {
             for (const auto& row : rows("item_read_within_limits")) {
                 const auto read = [&] {
@@ -374,7 +384,12 @@ int main() {
         }},
         {"common_request_with_a_zero_in_a_text", [] {
             Connected on;
-            (void)error_of([&] { (void)on.client.destroy(std::string("a\0b", 3)).send(); });
+            const std::string text("a\0b", 3);
+            (void)error_of([&] { (void)on.client.destroy(text).send(); });
+            CallOptions call{};
+            call.client_correlation_value = text;
+            (void)error_of([&] { (void)on.client.send(destroy("a-key"), call); });
+            (void)error_of([&] { (void)Structures::link(spec::LinkType::ReplacementObjectLink, text); });
             KMIP_CHECK(on.sent->empty());
         }},
         {"common_secrets_are_not_shown", [] {
@@ -452,6 +467,41 @@ int main() {
             KMIP_CHECK(failed.nothing_was_sent());
         }},
 
+        {"common_unread_answer_says_its_encoding", [] {
+            struct NoKmip : CustomTransport {
+                Bytes exchange(std::span<const std::uint8_t>) override { return {'{', '}'}; }
+                [[nodiscard]] Encoding encoding() const override { return Encoding::Json; }
+            };
+            auto client = Client::over(std::make_unique<NoKmip>(), Version::V2_1);
+            for (const std::int64_t kept : {0, 1}) {
+                CallOptions call{};
+                call.keep_unread_answer = kept;
+                const auto unread = error_of<InvalidResponseError>(
+                    [&] { (void)client.send(DiscoverVersionsRequest{}, call); }, ErrorKind::InvalidResponse);
+                KMIP_CHECK(unread.unread_encoding() == Encoding::Json);
+                KMIP_CHECK_EQ(unread.unread_answer().has_value(), kept > 0);
+            }
+            const auto failed = error_of<ConnectionError>(
+                [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
+            KMIP_CHECK(!failed.unread_encoding().has_value());
+        }},
+        {"common_tls_details_of_one_connection", [] {
+            struct Renewed : CustomTransport {
+                mutable int asked{0};
+                Bytes exchange(std::span<const std::uint8_t>) override {
+                    throw std::runtime_error("nothing is sent");
+                }
+                [[nodiscard]] std::optional<TlsDetails> tls_details() const override {
+                    return ++asked == 1 ? TlsDetails{"TLSv1.2", "one", "one"} : TlsDetails{"TLSv1.3", "two", "two"};
+                }
+            };
+            const auto client = Client::over(std::make_unique<Renewed>(), Version::V2_1);
+            for (const auto& [version, of] : {std::pair{"TLSv1.2", "one"}, std::pair{"TLSv1.3", "two"}}) {
+                const auto details = client.tls_details().value();
+                KMIP_CHECK(details.version == version && details.cipher_suite == of && details.group == of);
+            }
+        }},
+
         // Batches.
         {"common_batch_answer_that_cannot_be_read", [] {
             const auto operation = [](std::uint8_t type) {
@@ -506,6 +556,23 @@ int main() {
             fails([&] { (void)batch.send(); });
             KMIP_CHECK_EQ(on.sent->size(), 1u);
         }},
+        {"common_batch_setting_taken_back", [] {
+            Connected on;
+            Batch batch = on.client.batch();
+            CallOptions call;
+            call.client_correlation_value = "first";
+            batch.error_continuation(BatchErrorContinuationOption::Continue).call_options(call).any_order();
+            (void)batch.add(destroy("a-key"));
+            on.client.set_request_hook([](const Item&) { return Verdict::refuse("not now"); });
+            const auto refused = error_of<RefusedError>([&] { (void)batch.send(); }, ErrorKind::Refused);
+            KMIP_CHECK(refused.nothing_was_sent() && on.sent->empty());
+            on.client.set_request_hook(nullptr);
+            (void)batch.clear_settings().send();
+            const Item* header = on.sent->at(0).child(Tag::RequestHeader);
+            KMIP_CHECK(header->child(Tag::ClientCorrelationValue) == nullptr);
+            KMIP_CHECK(header->child(Tag::BatchErrorContinuationOption) == nullptr);
+            KMIP_CHECK(header->child(Tag::BatchOrderOption) == nullptr);
+        }},
         {"common_batch_that_is_empty", [] {
             Connected on;
             Batch batch = on.client.batch();
@@ -517,6 +584,33 @@ int main() {
         {"common_pool_of_size_zero", [] {
             (void)error_of([] { (void)Pool::open(nobody(), 0); });
             (void)error_of([] { (void)AsyncPool::open(nobody(), 0); });
+        }},
+        {"common_pool_counts_after_closing", [] {
+            struct Unused : AsyncTransport {
+                void exchange(std::span<const std::uint8_t>, AsyncReply) override {
+                    throw std::runtime_error("nothing is asked");
+                }
+            };
+            Pool pool = Pool::open(nobody(), 3);
+            AsyncPool other = AsyncPool::over(std::make_unique<Unused>(), Version::V2_1);
+            KMIP_CHECK(pool.size() == 3 && other.size() == 1);
+            pool.close();
+            other.close();
+            KMIP_CHECK(pool.size() == 3 && pool.idle() == 0 && pool.in_use() == 0);
+            KMIP_CHECK(other.size() == 1 && other.idle() == 0 && other.in_use() == 0 && other.in_flight() == 0);
+        }},
+        {"common_credentials_in_their_order", [] {
+            types::CredentialDevice device{};
+            device.device_serial_number = "serial-1";
+            ClientOptions options = nobody();
+            options.username = "ana";
+            options.credentials.push_back(device.to_item());
+            GetRequest request{};
+            request.unique_identifier = Id::of("a-key");
+            const std::string shown = Pool::open(options, 1).preview_request(request);
+            const auto user = shown.find("UsernameAndPassword");
+            const auto of = shown.find("Device");
+            KMIP_CHECK(user != std::string::npos && of != std::string::npos && user < of);
         }},
         {"common_pool_checks_without_a_connection", [] {
             const Pool pool = Pool::open(nobody(), 1);

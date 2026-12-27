@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- `Batch::clear_settings()` takes back how a batch is to be sent, for one that is sent again after an
+  attempt that sent nothing. Its requests stay.
+- `Error::unread_encoding()`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
+
+### Changed
+
+- `size()` of a `Pool` and of an `AsyncPool` is as before once they are closed: it was 0. `is_open()`
+  says whether one is closed.
+
+### Fixed
+
+- `Client::tls_details()` gives the version, the cipher suite and the group of one connection, also
+  over a transport that connects again meanwhile.
+- The error of what the server gave (an object that is not a public key, a signature that cannot
+  be checked here) does not say that nothing was sent: the server was asked.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

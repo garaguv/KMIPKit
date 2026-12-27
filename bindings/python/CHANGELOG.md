@@ -18,6 +18,30 @@ of the package (docs/releases.md).
 
 ## [Unreleased]
 
+### Added
+
+- `KmipError.unread_encoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
+
+### Changed
+
+- **Breaking**: `==` compares the tag, the type and the value of each item, as the other
+  languages do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal
+  to the one read, `00 00 00 00 00 00 00 01`. Compare `encode()` for what
+  is written, or `int.from_bytes(item.get_bytes(), "big", signed=True)` for the number.
+- `Pool` and `AsyncPool` say their counts once they are closed, which raised `ClosedError`: `size` as
+  before, and 0 for the rest.
+
+### Fixed
+
+- `Client.tls_details` gives the version, the cipher suite and the group of one connection, also over
+  a transport that connects again meanwhile.
+- The error of what the server gave (an object that is not a public key, a signature that cannot
+  be checked here) does not say that nothing was sent: the server was asked.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
+  next one.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

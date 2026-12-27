@@ -14,7 +14,9 @@ import type { Item } from '../src/index.ts';
 import {
   AsyncPool,
   Attributes,
+  byok,
   Client,
+  Cloud,
   ConfigurationError,
   CryptographicAlgorithm,
   CryptographicUsageMask,
@@ -176,6 +178,18 @@ test('a reference that a server of KMIP 3.0 gave is taken back', async () => {
   await assert.rejects(one.retire(Id.placeholder(), reason), /a message of its own/);
   assert.deepEqual((await one.retire(key, reason)).uniqueIdentifier, key);
   assert.deepEqual((await pool.retire(privateKey, reason)).uniqueIdentifier, privateKey);
+});
+
+test('common_key_error_after_the_server_was_asked', async () => {
+  const { uniqueIdentifier } = await client.createAesKey(256);
+  const kind = ConfigurationError;
+  await assert.rejects(JwsKey.read(client, uniqueIdentifier), (error) => {
+    return error instanceof kind && !error.nothingWasSent;
+  });
+  const none = Buffer.from('none');
+  await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), (error) => {
+    return error instanceof kind && error.nothingWasSent;
+  });
 });
 
 test('common_jwt_vectors', async () => {

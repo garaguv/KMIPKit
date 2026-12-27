@@ -154,7 +154,7 @@ object it names. Each is empty if the item does not say.
 
 The identifiers of KMIP 3.0 have types of their own (`Item::identifier`,
 `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads
-a Text String. Two items are equal (`==`) if their tag, type and value are.
+a Text String. Two items are equal (`==`) if their tag, type and value are; a *Big Integer* is its bytes, so `01` is not `00 01`.
 
 `child(tag)` looks directly inside a structure and `find(tag)` at any depth;
 `children_with(tag)` gives every direct child with that tag, and `count()` how

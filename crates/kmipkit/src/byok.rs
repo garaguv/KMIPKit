@@ -70,8 +70,10 @@ pub enum Cloud<'a> {
 /// | Symmetric (AES, HMAC) | RSA-OAEP with SHA-256 | RSA AES key wrap with SHA-1 |
 /// | Private (RSA, EC, Ed25519) | RSA AES key wrap with SHA-256 | RSA AES key wrap with SHA-1 |
 ///
-/// It asks the KMS for the key's algorithm and length, and refuses with
-/// [`Error::Key`] what the cloud does not import, before anything is made.
+/// A `wrapping_key` that is not one of the cloud's is an
+/// [`Error::KeyArgument`], and nothing is sent. It asks the KMS for the key's
+/// algorithm and length, and refuses with [`Error::Key`] what the cloud does
+/// not import, before anything is made.
 /// Then it registers `wrapping_key` and, for *RSA AES key wrap*, creates an
 /// AES key that is used once; both are named `kmipkit-byok-...`, and destroyed
 /// at the end, also after an error. `key` itself is not changed.
@@ -175,7 +177,7 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
     let key = PKey::public_key_from_pem(given)
         .or_else(|_| PKey::public_key_from_der(given))
         .map_err(|_| {
-            Error::Key(
+            Error::KeyArgument(
                 "the wrapping key is not a public key in PEM or DER (SubjectPublicKeyInfo); what \
                  the command line of AWS prints is in base64, and is decoded first"
                     .into(),
@@ -186,7 +188,7 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
         _ => &[2048, 3072, 4096],
     };
     if key.id() != Id::RSA || !lengths.contains(&key.bits()) {
-        return Err(Error::Key(format!(
+        return Err(Error::KeyArgument(format!(
             "the wrapping key is not one of {}: those are RSA keys of {} bits",
             cloud.name(),
             match cloud {
@@ -214,7 +216,7 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
         Some([host, "keys", name, version]) if [host, name, version].iter().all(|p| plain(p)) => {
             Ok(())
         }
-        _ => Err(Error::Key(
+        _ => Err(Error::KeyArgument(
             "the identifier of the key exchange key is not one of Azure: it is the `kid` that \
              `az keyvault key create` prints, https://VAULT.vault.azure.net/keys/NAME/VERSION"
                 .into(),

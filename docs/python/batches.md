@@ -130,7 +130,8 @@ A batch is sent once: after that, adding to it and sending it again raise
 `InvalidRequest`, and another has to be made. If the error of `send_batch` says
 that nothing was sent (`error.nothing_was_sent`: a batch with no request, a
 request hook that refused, a server that cannot be reached), the batch stays as it
-was, and can be sent again.
+was, and can be sent again, with its settings of then: one that was taken back
+(`batch.client_correlation_value = None`) is not sent.
 
 A request is read when it is added. One that the KMIP version of the connection
 does not have, or that cannot be written, is refused there, and the batch keeps the

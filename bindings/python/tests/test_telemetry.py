@@ -78,6 +78,8 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
             )
             assert used == [("idle", 0), ("used", 1)]
         assert pool.in_use == 0
+    # Closed: it still says its size, and is not reported.
+    assert pool.size == 2 and not points(reader, "kmip.client.connection.max")
 
     systems = {
         attributes["rpc.system.name"]
@@ -119,7 +121,7 @@ def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
 class APool:
     """What the gauges read of a pool."""
 
-    in_use, idle, size = 2, 1, 4
+    in_use, idle, size, closed = 2, 1, 4, False
 
 
 def test_a_pool_is_observed_until_it_is_stopped() -> None:

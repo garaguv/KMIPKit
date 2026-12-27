@@ -19,6 +19,28 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Added
+
+- `kmip_item_equal`: whether two items are the same, their tags, types and values and those of all
+  that is inside. A *Big Integer* is its bytes.
+- `kmip_batch_clear_settings` takes back how a batch is to be sent, for one that is sent again
+  after an attempt that sent nothing: `kmip_batch_set_call` only adds.
+- `kmip_client_copy_tls_details`: the version, the cipher suite and the group that TLS agreed on,
+  the three of one connection, as `kmip_async_pool_copy_tls_details` gives those of a pool.
+- `kmip_error_has_unread_answer`: whether an answer arrived whole and could not be read, kept or
+  not.
+
+### Changed
+
+- `kmip_error_unread_answer_encoding` says the encoding also when the answer was not kept; it said
+  `KMIP_ENCODING_TTLV`.
+
+### Fixed
+
+- `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` of what the server gave:
+  an object that is not a public key, a signature that cannot be checked here.
+- `kmip_error_unread_answer_text` does not end at a zero of the answer: it is U+FFFD.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

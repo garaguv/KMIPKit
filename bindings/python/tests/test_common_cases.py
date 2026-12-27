@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextlib
+import dataclasses
 import time
 import traceback
 from collections.abc import Callable
@@ -19,6 +20,7 @@ import kmipkit
 from kmipkit import (
     AsyncPool,
     Attributes,
+    Batch,
     Call,
     Client,
     ConnectionFailure,
@@ -36,18 +38,22 @@ from kmipkit import (
     Name,
     Options,
     Pool,
+    Refuse,
     Refused,
     Retry,
     SecretData,
+    TlsDetails,
     byok,
 )
 from kmipkit.constants import (
+    BatchErrorContinuationOption,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
     Encoding,
     EventKind,
     KeyFormatType,
+    LinkType,
     ObjectType,
     Operation,
     QueryFunction,
@@ -64,6 +70,7 @@ from kmipkit.operations import (
 )
 from kmipkit.structures import (
     Certificate,
+    CredentialDevice,
     CredentialUsernameAndPassword,
     MessageExtension,
     RevocationReason,
@@ -102,24 +109,26 @@ def identifiers(message: Item) -> list[object]:
 # Items, structures and requests.
 
 
+MAKE: dict[str, Callable[[str], Item]] = {
+    "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
+    "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
+    "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
+    "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
+    "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
+    "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
+    "bytes": lambda value: Item.bytes(Tag.COMMENT, unhex(value)),
+    "date": lambda value: Item.date_time(Tag.COMMENT, int(value)),
+    "interval": lambda value: Item.interval(Tag.COMMENT, int(value)),
+    "date-micros": lambda value: Item.date_time_extended(Tag.COMMENT, int(value)),
+    "identifier": lambda value: Item.identifier(Tag.COMMENT, unhex(value).decode()),
+    "reference": lambda value: Item.reference(Tag.COMMENT, unhex(value).decode()),
+    "name-reference": lambda value: Item.name_reference(Tag.COMMENT, unhex(value).decode()),
+}
+
+
 def test_common_item_written_and_read() -> None:
-    make: dict[str, Callable[[str], Item]] = {
-        "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
-        "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
-        "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
-        "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
-        "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
-        "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
-        "bytes": lambda value: Item.bytes(Tag.COMMENT, unhex(value)),
-        "date": lambda value: Item.date_time(Tag.COMMENT, int(value)),
-        "interval": lambda value: Item.interval(Tag.COMMENT, int(value)),
-        "date-micros": lambda value: Item.date_time_extended(Tag.COMMENT, int(value)),
-        "identifier": lambda value: Item.identifier(Tag.COMMENT, unhex(value).decode()),
-        "reference": lambda value: Item.reference(Tag.COMMENT, unhex(value).decode()),
-        "name-reference": lambda value: Item.name_reference(Tag.COMMENT, unhex(value).decode()),
-    }
     for kind, value, written in rows("item_written_and_read"):
-        assert make[kind](value).encode() == unhex(written), (kind, value)
+        assert MAKE[kind](value).encode() == unhex(written), (kind, value)
         read = Item.decode(unhex(written))
         said: Any = read.value
         if isinstance(said, str):
@@ -131,6 +140,14 @@ def test_common_item_written_and_read() -> None:
         else:
             assert said == int(value), written
         assert read.encode() == unhex(written)
+
+
+def test_common_item_equal_to_another() -> None:
+    for kind, value, other_kind, other, said in rows("item_equal_to_another"):
+        one, two = MAKE[kind](value), MAKE[other_kind](other)
+        assert (one == two) == (said == "equal"), (kind, value, other_kind, other)
+        within = [Item.structure(Tag.ATTRIBUTES, each) for each in (one, two)]
+        assert (within[0] == within[1]) == (said == "equal"), (kind, value, other_kind, other)
 
 
 def test_common_item_read_within_limits() -> None:
@@ -345,8 +362,17 @@ def test_common_attribute_reference_of_a_tag() -> None:
 
 def test_common_request_with_a_zero_in_a_text() -> None:
     client, sent = in_memory()
-    with client, pytest.raises(ValueError):
-        client.destroy("a\0b")
+    text = "a\0b"
+    with client:
+        for send in (
+            lambda: client.destroy(text),
+            lambda: client.destroy("a-key", call=Call(client_correlation_value=text)),
+            lambda: client.add_attribute(
+                "a-key", Item.link(LinkType.REPLACEMENT_OBJECT_LINK, text, Version.V2_1)
+            ),
+        ):
+            with pytest.raises(ValueError):
+                send()
     assert not sent
 
 
@@ -447,7 +473,62 @@ def test_common_nobody_listens() -> None:
     assert failed.value.nothing_was_sent
 
 
+def test_common_unread_answer_says_its_encoding() -> None:
+    class NoKmip(Canned):
+        encoding = Encoding.JSON
+
+    with Client.over(NoKmip(b"{}"), Version.V2_1) as client:
+        for kept in (None, 1):
+            with pytest.raises(InvalidResponse) as unread:
+                client.discover_versions(call=Call(keep_unread_answer=kept))
+            assert unread.value.unread_encoding == Encoding.JSON
+            assert (unread.value.unread_answer is None) == (kept is None)
+    with pytest.raises(ConnectionFailure) as nobody_there:
+        Client(Options(host="127.0.0.1", port=1))
+    assert nobody_there.value.unread_encoding is None
+
+
+def test_common_tls_details_of_one_connection() -> None:
+    of = [TlsDetails("TLSv1.2", "one", "one"), TlsDetails("TLSv1.3", "two", "two")]
+
+    class Renewed(InMemory):
+        @property
+        def tls_details(self) -> TlsDetails:
+            return next(asked)
+
+    asked = iter(of)
+    with Client.over(Renewed(), Version.V2_1) as client:
+        assert [client.tls_details, client.tls_details] == of
+
+
 # Batches.
+
+
+def test_common_batch_setting_taken_back() -> None:
+    client, sent = in_memory()
+    batch = Batch(
+        client,
+        error_continuation=BatchErrorContinuationOption.CONTINUE,
+        client_correlation_value="first",
+        any_order=True,
+    )
+    batch.destroy("a-key")
+    with client:
+        client.set_request_hook(lambda message: Refuse("not now"))
+        with pytest.raises(Refused) as refused:
+            client.send_batch(batch)
+        assert refused.value.nothing_was_sent and not sent
+        client.set_request_hook(None)
+        batch.error_continuation = 0
+        batch.client_correlation_value = None
+        batch.any_order = False
+        client.send_batch(batch)
+    for tag in (
+        Tag.CLIENT_CORRELATION_VALUE,
+        Tag.BATCH_ERROR_CONTINUATION_OPTION,
+        Tag.BATCH_ORDER_OPTION,
+    ):
+        assert sent[0].find(tag) is None
 
 
 def test_common_batch_answer_that_cannot_be_read() -> None:
@@ -529,6 +610,34 @@ def test_common_pool_of_size_zero() -> None:
             await AsyncPool.connect(nobody(), 0)
 
     asyncio.run(asynchronous())
+
+
+def test_common_pool_counts_after_closing() -> None:
+    pool = Pool(nobody(), 3)
+
+    async def asynchronous() -> AsyncPool:
+        class Unused:
+            async def exchange(self, request: bytes) -> bytes:
+                raise OSError("nothing is asked")
+
+        other = await AsyncPool.over(Unused(), Version.V2_1)
+        assert other.size == 1
+        await other.aclose()
+        return other
+
+    assert pool.size == 3
+    pool.close()
+    other = asyncio.run(asynchronous())
+    assert (pool.size, pool.idle, pool.in_use) == (3, 0, 0)
+    assert (other.size, other.idle, other.in_use, other.in_flight) == (1, 0, 0, 0)
+
+
+def test_common_credentials_in_their_order() -> None:
+    device = CredentialDevice(device_serial_number="serial-1").to_item()
+    options = dataclasses.replace(nobody(), username="ana", credentials=[device])
+    with Pool(options, 1) as pool:
+        shown = pool.preview_request(GetRequest(unique_identifier="a-key"))
+    assert 0 < shown.index("UsernameAndPassword") < shown.index("Device")
 
 
 def test_common_pool_checks_without_a_connection() -> None:

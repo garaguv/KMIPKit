@@ -408,6 +408,8 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
     'the options of a batch',
   );
   keepingNow((keep) => {
+    // What an attempt that sent nothing said, and the options no longer do.
+    attempt(keep, (error) => lib().kmip_batch_clear_settings(handle, error));
     // 0 is what is not said, as in the settings.
     if (present(errorContinuation) && errorContinuation !== 0) {
       const option = number(errorContinuation, 'uint32_t', 'BatchOptions.errorContinuation');
@@ -417,9 +419,9 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
       const indicator = number(asynchronous, 'uint32_t', 'BatchOptions.asynchronous');
       attempt(keep, (error) => lib().kmip_batch_set_asynchronous(handle, indicator, error));
     }
-    // Also false: it may have been true when it could not be sent.
-    const free = present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder');
-    attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, free, error));
+    if (present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder')) {
+      attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, true, error));
+    }
     if (Object.values(call).some(present)) {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));

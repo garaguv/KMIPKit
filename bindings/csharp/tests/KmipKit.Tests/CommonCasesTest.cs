@@ -121,6 +121,20 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonItemEqualToAnother()
+    {
+        foreach (string[] row in Rows("item_equal_to_another"))
+        {
+            Item one = Make(row[0], row[1]), other = Make(row[2], row[3]);
+            bool equal = row[4] == "equal";
+            Assert.True(equal == one.Equals(other), string.Join(' ', row));
+            Assert.True(
+                equal == Item.Structure(Tag.Attributes, one).Equals(Item.Structure(Tag.Attributes, other)),
+                string.Join(' ', row));
+        }
+    }
+
+    [Fact]
     public void CommonItemReadWithinLimits()
     {
         foreach (string[] row in Rows("item_read_within_limits"))
@@ -392,7 +406,12 @@ public sealed class CommonCasesTest
         (Client client, List<Item> sent) = Connected();
         using (client)
         {
-            Fails(ErrorKind.InvalidArgument, () => client.Destroy("a\0b").Send());
+            const string text = "a\0b";
+            Fails(ErrorKind.InvalidArgument, () => client.Destroy(text).Send());
+            Fails(ErrorKind.InvalidArgument, () => client.Send(
+                new DestroyRequest { UniqueIdentifier = "a-key" }, new Call().WithClientCorrelationValue(text)));
+            Fails(ErrorKind.InvalidArgument,
+                () => Item.Link(LinkType.ReplacementObjectLink, text, KmipVersion.V2_1));
         }
         Assert.Empty(sent);
     }
@@ -490,6 +509,45 @@ public sealed class CommonCasesTest
     public void CommonNobodyListens() => Assert.True(Fails(ErrorKind.Connection,
         () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).NothingWasSent);
 
+    /// <summary>Carries JSON, and gets an answer that is not KMIP.</summary>
+    private sealed class NoKmip : ITransport
+    {
+        Encoding ITransport.Encoding => Encoding.Json;
+
+        public byte[] Exchange(byte[] request) => "{}"u8.ToArray();
+    }
+
+    [Fact]
+    public void CommonUnreadAnswerSaysItsEncoding()
+    {
+        using Client client = Client.Over(new NoKmip(), KmipVersion.V2_1);
+        foreach (int kept in (int[])[0, 1])
+        {
+            KmipException unread = Fails(ErrorKind.InvalidResponse,
+                () => client.Send(new DiscoverVersionsRequest(), new Call().WithKeepUnreadAnswer(kept)));
+            Assert.Equal(Encoding.Json, unread.UnreadEncoding);
+            Assert.Equal(kept > 0, unread.UnreadAnswer is not null);
+        }
+        Assert.Null(Fails(ErrorKind.Connection,
+            () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).UnreadEncoding);
+    }
+
+    /// <summary>Says that it is another connection each time it is asked.</summary>
+    private sealed class Renewed(IEnumerator<TlsDetails> of) : ITransport
+    {
+        TlsDetails? ITransport.TlsDetails => of.MoveNext() ? of.Current : null;
+
+        public byte[] Exchange(byte[] request) => throw new InvalidOperationException("nothing is sent");
+    }
+
+    [Fact]
+    public void CommonTlsDetailsOfOneConnection()
+    {
+        List<TlsDetails> of = [new("TLSv1.2", "one", "one"), new("TLSv1.3", "two", "two")];
+        using Client client = Client.Over(new Renewed(of.GetEnumerator()), KmipVersion.V2_1);
+        Assert.Equal(of, [client.TlsDetails()!, client.TlsDetails()!]);
+    }
+
     // Batches.
 
     private static string OperationAs(int type) =>
@@ -565,6 +623,27 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonBatchSettingTakenBack()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            batch.WithOnError(BatchErrorContinuationOption.Continue).WithClientCorrelationValue("first").WithAnyOrder();
+            batch.Add(new DestroyRequest { UniqueIdentifier = "a-key" });
+            client.SetRequestHook(_ => Verdict.Refuse("not now"));
+            Assert.True(Fails(ErrorKind.Refused, () => batch.Send()).NothingWasSent);
+            Assert.Empty(sent);
+            client.SetRequestHook(null);
+            batch.ClearSettings().Send();
+        }
+        Item header = sent[0].Child(Tag.RequestHeader)!;
+        Assert.Null(header.Child(Tag.ClientCorrelationValue));
+        Assert.Null(header.Child(Tag.BatchErrorContinuationOption));
+        Assert.Null(header.Child(Tag.BatchOrderOption));
+    }
+
+    [Fact]
     public void CommonBatchThatIsEmpty()
     {
         (Client client, List<Item> sent) = Connected();
@@ -586,6 +665,28 @@ public sealed class CommonCasesTest
     {
         Assert.ThrowsAny<Exception>(() => Pool.Open(Nobody(), 0));
         Assert.ThrowsAny<Exception>(() => AsyncPool.Open(Nobody(), 0));
+    }
+
+    [Fact]
+    public void CommonPoolCountsAfterClosing()
+    {
+        Pool pool = Pool.Open(Nobody(), 3);
+        AsyncPool other = AsyncPool.Over(new InMemory(), KmipVersion.V2_1);
+        Assert.Equal((3, 1), (pool.Size, other.Size));
+        pool.Dispose();
+        other.Dispose();
+        Assert.Equal((3, 0, 0), (pool.Size, pool.Idle, pool.InUse));
+        Assert.Equal((1, 0, 0, 0), (other.Size, other.Idle, other.InUse, other.InFlight));
+    }
+
+    [Fact]
+    public void CommonCredentialsInTheirOrder()
+    {
+        Item device = new CredentialDevice { DeviceSerialNumber = "serial-1" }.ToItem();
+        using Pool pool = Pool.Open(Nobody().WithCredential("ana", null).WithCredential(device), 1);
+        string shown = pool.PreviewRequest(new GetRequest { UniqueIdentifier = "a-key" });
+        int user = shown.IndexOf("UsernameAndPassword", StringComparison.Ordinal);
+        Assert.InRange(user, 0, shown.IndexOf("Device", StringComparison.Ordinal) - 1);
     }
 
     [Fact]

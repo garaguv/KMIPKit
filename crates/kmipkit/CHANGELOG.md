@@ -14,6 +14,34 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Added
+
+- `Batch::clear_settings` takes back how a batch is to be sent, for one that is sent again after an
+  attempt that sent nothing. Its requests stay.
+- `Error::unread_encoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
+- `Error::KeyArgument`: what a call with a key was given cannot be used (a hash or a padding the
+  key does not take, a digest of another length, the wrapping key of a cloud that is not one of
+  its own), and nothing was sent.
+
+### Changed
+
+- **Breaking**: a text of a request with a zero byte is refused, and nothing is sent: an
+  identifier, a link, a name, a credential, a *Client Correlation Value*. What is written in C
+  ends the text there, and would name another object; the other languages refuse it too, and an
+  envelope already did. An item is the way to send one: the payload of `send_operation`, a field
+  of a vendor, the *Attribute Value* of a vendor attribute or a `Credential::Other`.
+- What `SigningKey::sign`, `sign_digest`, `decrypt` and `byok::wrap` refuse of what they are given,
+  before anything is sent, is `Error::KeyArgument` and no longer `Error::Key`. Its kind is the
+  same, `Configuration`.
+
+### Fixed
+
+- `Error::nothing_was_sent` is false for `Error::Key`: the KMS was asked for the key or for the
+  signature that it is about.
+- `UnreadAnswer::text` writes a zero as U+FFFD: in the other languages, whose texts are of C, the
+  text ended there.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

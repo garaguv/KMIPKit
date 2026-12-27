@@ -180,7 +180,9 @@ impl ErrorKind {
 
     /// Whether an error of this kind means that the request never left:
     /// the server cannot have done anything, and asking again is safe
-    /// whatever the operation.
+    /// whatever the operation. One [`Configuration`](ErrorKind::Configuration)
+    /// error is another matter, that of what the KMS gave
+    /// ([`Error::Key`]): [`Error::nothing_was_sent`] tells it.
     pub const fn nothing_was_sent(self) -> bool {
         matches!(
             self,
@@ -308,9 +310,11 @@ impl Error {
             Error::NoCommonVersion { .. } => ErrorKind::NoCommonVersion,
             Error::Refused(_) => ErrorKind::Refused,
             Error::Integrity(_) => ErrorKind::Integrity,
-            Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
-                ErrorKind::Configuration
-            }
+            Error::PoolClosed
+            | Error::Envelope(_)
+            | Error::Key(_)
+            | Error::KeyArgument(_)
+            | Error::Transfer(_) => ErrorKind::Configuration,
             Error::Byok { error, .. } => error.kind(),
         }
     }

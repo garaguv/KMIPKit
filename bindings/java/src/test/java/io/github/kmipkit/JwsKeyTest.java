@@ -86,6 +86,20 @@ class JwsKeyTest {
     }
 
     @Test
+    void commonKeyErrorAfterTheServerWasAsked() {
+        try (Client client = client()) {
+            Id key = client.createAesKey(256).send().uniqueIdentifier();
+            KmipException read = assertThrows(KmipException.class, () -> JwsKey.read(client, key));
+            KmipException wrapped = assertThrows(KmipException.class,
+                () -> Byok.wrap(client, key, Cloud.AWS, "none".getBytes(StandardCharsets.UTF_8), null));
+            assertEquals(ErrorKind.CONFIGURATION, read.kind());
+            assertEquals(ErrorKind.CONFIGURATION, wrapped.kind());
+            assertFalse(read.nothingWasSent(), read.toString());
+            assertTrue(wrapped.nothingWasSent(), wrapped.toString());
+        }
+    }
+
+    @Test
     void commonJwtVectors() throws IOException {
         int signed = 0;
         try (Client client = client()) {

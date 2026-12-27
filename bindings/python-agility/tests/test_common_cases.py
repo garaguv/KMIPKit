@@ -15,10 +15,20 @@ from kmipkit import Client
 from kmipkit.constants import CryptographicAlgorithm
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, CentralStatus, Guard, Inventory, Mode, Policy
+from kmipkit_agility import (
+    AgilityError,
+    CentralServer,
+    CentralStatus,
+    Guard,
+    Inventory,
+    Mode,
+    Policy,
+    Source,
+    Store,
+)
 
 from .conftest import Server
-from .test_agility import options
+from .test_agility import connection, options, serial, version, write
 from .test_rotation import connected, make
 
 CASES = runpy.run_path(str(Path(__file__).parents[2] / "python" / "tests" / "cases.py"))
@@ -63,6 +73,28 @@ def test_common_agility_page_of_size_zero(server: Server) -> None:
         made = make(guard, client, "dek", "python-common-page")
         found = guard.inventory(client, page_size=0).keys
     assert made in [key.unique_identifier for key in found]
+
+
+def test_common_agility_listener_with_times_of_zero(tmp_path: Path, server: Server) -> None:
+    write(tmp_path, version(1, "DES"))
+    clients = "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+    (tmp_path / "clients.yaml").write_text(clients)
+    zero = timedelta()
+    with (
+        CentralServer(
+            tmp_path,
+            server.file("server.pem"),
+            server.file("server.key"),
+            server.file("ca.pem"),
+            address="127.0.0.1:0",
+            timeout=zero,
+            message_timeout=zero,
+            accept_timeout=zero,
+        ) as central,
+        Store(Source.central(connection(server, central.port))) as store,
+        store.guard(Mode.ENFORCE) as guard,
+    ):
+        assert serial(guard) == 1
 
 
 @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")

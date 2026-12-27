@@ -1479,6 +1479,7 @@ fn generate_c_names_cpp(
         ("kmip_client_set_trace", "Client::set_trace"),
         ("kmip_client_set_request_hook", "Client::set_request_hook"),
         ("kmip_client_copy_tls_detail", "Client::tls_details"),
+        ("kmip_client_copy_tls_details", "Client::tls_details"),
         ("kmip_request_hook", "RequestHook"),
         ("kmip_verdict", "Verdict"),
         ("kmip_verdict_refuse", "Verdict::refuse"),
@@ -1620,6 +1621,7 @@ fn generate_c_names_cpp(
         ("kmip_batch_add_operation", "Batch::add_operation"),
         ("kmip_batch_get_payload", "BatchResults::get"),
         ("kmip_batch_set_any_order", "Batch::any_order"),
+        ("kmip_batch_clear_settings", "Batch::clear_settings"),
         ("kmip_batch_results_free", "~BatchResults"),
         ("kmip_batch_set_call", "Batch::call_options"),
         (

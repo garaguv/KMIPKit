@@ -394,10 +394,8 @@ nesting it accepts, with the names and the defaults of
 the other languages, in its own options.
 
 **Zero, and not given**, are the same in these settings, in every language: a
-time, a number or a size of zero is the default (in Rust, not the times of the
-`ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero
-is refused, and an `accept_timeout` of zero does not wait, which keeps a thread
-busy: do not give it), and an interval of zero for
+time, a number or a size of zero is the default (in Rust too for the times of the
+`ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for
 `StoreBuilder::every` is no periodic refresh. An interval above zero and under
 10 ms is 10 ms.
 

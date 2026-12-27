@@ -210,6 +210,18 @@ internal sealed class HandleLock
         }
     }
 
+    /// <summary>
+    /// What <paramref name="of"/>, which must be quick, counts of the handle while other calls use it, this thread's
+    /// too; 0 once it is freed.
+    /// </summary>
+    internal int Count(Func<nint, nuint> of)
+    {
+        lock (_sync)
+        {
+            return _handle == 0 || _freer != 0 ? 0 : checked((int)of(_handle));
+        }
+    }
+
     internal void Hold()
     {
         lock (_sync)

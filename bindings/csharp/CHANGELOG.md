@@ -16,6 +16,26 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ## [Unreleased]
 
+### Added
+
+- `Batch.ClearSettings()` takes back how a batch is to be sent, for one that is sent again after an
+  attempt that sent nothing. Its requests stay.
+- `KmipException.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or
+  not.
+
+### Changed
+
+- `Pool` and `AsyncPool` say their counts once they are closed, which threw: `Size` as before, and 0
+  for the rest. They can be read in a callback of a call with the pool too.
+
+### Fixed
+
+- `Client.TlsDetails()` gives the version, the cipher suite and the group of one connection, also over
+  a transport that connects again meanwhile.
+- The error of what the server gave (an object that is not a public key, a signature that cannot
+  be checked here) does not say that nothing was sent: the server was asked.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

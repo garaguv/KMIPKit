@@ -10,6 +10,12 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
+  central server is the default, as every other setting of it at zero and as in the other
+  languages. The first two were refused, and with the third a thread was always busy.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

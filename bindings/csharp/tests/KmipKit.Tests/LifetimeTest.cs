@@ -171,7 +171,7 @@ public sealed class LifetimeTest
             .WithConnectRetry(Retry.Of(2, TimeSpan.FromMilliseconds(1))), 1))
         {
             Assert.Throws<KmipLibraryException>(() => pool.Get());
-            Assert.Equal("Pool[in a call]", shown);
+            Assert.Equal("Pool[size=1, idle=0]", shown);
             Assert.IsType<InvalidOperationException>(refused);
             Assert.False(pool.IsClosed);
         }

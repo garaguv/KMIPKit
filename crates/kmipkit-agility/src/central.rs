@@ -1045,6 +1045,7 @@ impl CentralBuilder {
             .collect::<Vec<_>>();
         let listener = self
             .listener
+            .zero_is_the_default()
             .handshake_timeout(Some(self.handshake_timeout));
         let listener = Arc::new(Listener::bind(&address[..], &listener)?);
         let local = listener.local_addr()?;

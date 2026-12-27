@@ -10,6 +10,7 @@ mod servers;
 
 use fake::Shared;
 use josekit::jwk::JwkSet;
+use kmipkit::byok;
 use kmipkit::jws::{self, JwsKey};
 use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
@@ -221,6 +222,19 @@ fn common_jwt_vectors() {
     assert_eq!(signed, 4);
 }
 
+#[test]
+fn common_key_error_after_the_server_was_asked() {
+    let (mut client, _) = connected();
+    let secret = client.create_aes_key(256).send().unwrap().unique_identifier;
+    let read = JwsKey::read(&mut client, &secret, None).unwrap_err();
+    let cloud = byok::Cloud::Aws;
+    let wrapped = byok::wrap(&mut client, &secret, cloud, b"none").unwrap_err();
+    for (error, nothing_was_sent) in [(read, false), (wrapped, true)] {
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+}
+
 /// The JWK is the same in every format a server may answer with.
 #[test]
 fn every_format_of_a_public_key() {
@@ -298,6 +312,8 @@ fn refused(client: &mut Client, id: &str, algorithm: Option<&str>, why: &str) {
     assert!(matches!(error, Error::Key(_)), "{error:?}");
     assert!(error.to_string().contains(why), "{error}");
     assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
+    // The key was asked for.
+    assert!(!error.nothing_was_sent());
 }
 
 #[test]

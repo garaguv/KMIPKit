@@ -617,6 +617,7 @@ test('a function gives each connection', async () => {
           () => store.guard(Mode.ENFORCE),
           () => store.close(),
           () => store.checkWith('x', connection(server, 1)),
+          () => Promise.resolve().then(() => store.onChange(null)),
         ]) {
           await assert.rejects(use, { code: 'ERR_KMIP_REENTRANT' });
         }
@@ -1338,4 +1339,48 @@ test('a central server ends with the worker that started it', async () => {
     { timeout: 90_000 },
   );
   assert.deepEqual(stdout.trim().split('\n'), ['true', 'false', 'true']);
+});
+
+test('a central server ends with its worker, whatever else the worker waits for', async () => {
+  const where = folder();
+  await write(where, POLICY);
+  writeFileSync(join(where, 'clients.yaml'), CLIENTS);
+  const given = { folder: where, ...files(), address: '127.0.0.1:0' };
+  const listening = { ...files(), address: '127.0.0.1:0', acceptTimeoutMs: -1 };
+  const module = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;
+  const worker = `
+    import { parentPort } from 'node:worker_threads';
+    const { CentralServer } = await import(${JSON.stringify(module)});
+    const { Listener } = await import(${JSON.stringify(import.meta.resolve('kmipkit'))});
+    const listener = await Listener.bind(${JSON.stringify(listening)});
+    listener.accept().catch(() => {});
+    parentPort.postMessage((await CentralServer.start(${JSON.stringify(given)})).port);
+  `;
+  const code = `
+    import { connect } from 'node:net';
+    import { setTimeout as sleep } from 'node:timers/promises';
+    import { Worker } from 'node:worker_threads';
+    const worker = new Worker(
+      new URL('data:text/javascript,' + encodeURIComponent(${JSON.stringify(worker)})),
+    );
+    const port = await new Promise((resolve, reject) => {
+      worker.on('error', reject).on('message', resolve);
+    });
+    const answers = () => new Promise((resolve) => {
+      const socket = connect(port, '127.0.0.1');
+      socket.on('connect', () => { socket.destroy(); resolve(true); });
+      socket.on('error', () => resolve(false));
+    });
+    console.log(await answers());
+    await worker.terminate();
+    for (let i = 0; i < 100 && await answers(); i += 1) await sleep(50);
+    console.log(await answers());
+    process.exit();
+  `;
+  const { stdout } = await promisify(execFile)(
+    process.execPath,
+    ['--input-type=module', '-e', code],
+    { timeout: 60_000 },
+  );
+  assert.deepEqual(stdout.trim().split('\n'), ['true', 'false']);
 });

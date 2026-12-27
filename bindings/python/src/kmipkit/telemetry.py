@@ -175,13 +175,9 @@ class Telemetry:
                 pools = list(self._pools)
             for name, weak in pools:
                 pool = weak()
-                if pool is None:
+                if pool is None or pool.closed:
                     continue
-                try:
-                    now = (pool.in_use, pool.idle, pool.size)
-                except ValueError:  # closed
-                    continue
-                observations.extend(read(name, now))
+                observations.extend(read(name, (pool.in_use, pool.idle, pool.size)))
             return observations
 
         return observe

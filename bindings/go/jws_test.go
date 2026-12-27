@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -233,6 +234,21 @@ func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
 	defer pool.Close()
 	signing, err := kmipkit.ReadSigningKey(pool, private, public)
 	expect(t, err == nil && signing.PrivateKeyID() == private, fmt.Sprint("the signing key: ", err))
+}
+
+func TestCommonKeyErrorAfterTheServerWasAsked(t *testing.T) {
+	_, client := signingClient(t)
+	key := must(client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256))).UniqueIdentifier
+	_, read := kmipkit.ReadJWSKey(client, key, "")
+	_, wrapped := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, []byte("none"), "")
+	for _, each := range []struct {
+		err            error
+		nothingWasSent bool
+	}{{read, false}, {wrapped, true}} {
+		var failed *kmipkit.Error
+		expect(t, errors.As(each.err, &failed) && failed.Kind == kmipkit.StatusConfiguration &&
+			failed.NothingWasSent == each.nothingWasSent, fmt.Sprint(each.err))
+	}
 }
 
 func TestCommonJwtVectors(t *testing.T) {

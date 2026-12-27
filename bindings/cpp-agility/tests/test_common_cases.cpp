@@ -64,6 +64,22 @@ int main() {
             KMIP_CHECK(std::any_of(inventory.keys.begin(), inventory.keys.end(),
                 [&](const auto& key) { return key.unique_identifier == made; }));
         }},
+        {"common_agility_listener_with_times_of_zero", [] {
+            const Folder folder;
+            put(folder.string(), version(1, "DES"));
+            write(std::filesystem::path(folder.string()) / "clients.yaml",
+                "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+            CentralOptions options{};
+            options.folder = folder.string();
+            options.certificate_file = file("server.pem");
+            options.key_file = file("server.key");
+            options.ca_file = file("ca.pem");
+            options.address = "127.0.0.1:0";
+            options.timeout = options.message_timeout = options.accept_timeout = std::chrono::milliseconds(0);
+            const auto central = CentralServer::start(options);
+            Store store(Source::central(connection(central.port())));
+            KMIP_CHECK_EQ(serial(store.guard(Mode::Enforce)), 1u);
+        }},
         {"common_agility_listener_that_throws", [] {
             Guard guard(
                 Policy::from_yaml("format: 1\nname: orders\nrules:\n"

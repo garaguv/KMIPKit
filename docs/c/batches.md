@@ -71,7 +71,9 @@ kmip_attributes_free(attributes);
   (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says
   that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request,
   a request hook that refused, a server that cannot be reached), the batch stays
-  as it was, and can be sent again.
+  as it was, and can be sent again. `kmip_batch_clear_settings` (from 1.6.0 on)
+  first takes back how it was to be sent: what `kmip_batch_set_call` said, the
+  error continuation, the asynchronous indicator and the order. The requests stay.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
   another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.

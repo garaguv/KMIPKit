@@ -3,13 +3,36 @@
 // other files.
 
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
 import { AsyncPool, Client, Tag } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
-import { AgilityStatus, CentralStatus, Guard, Inventory, Mode, Policy } from '../src/index.ts';
-import { aes, closing, connected, failed, make, Operation, options, Server } from './helpers.ts';
+import {
+  AgilityStatus,
+  CentralServer,
+  CentralStatus,
+  Guard,
+  Inventory,
+  Mode,
+  Policy,
+  Source,
+  Store,
+} from '../src/index.ts';
+import {
+  aes,
+  closing,
+  connected,
+  connection,
+  failed,
+  folder,
+  make,
+  Operation,
+  options,
+  Server,
+} from './helpers.ts';
 
 const policy = (days = '90') => `\
 format: 1
@@ -63,6 +86,29 @@ test('common_agility_page_of_size_zero', async () => {
   const made = await make(guard, client, 'dek', 'node-common-page');
   const { keys } = await guard.inventory(client, 0);
   assert.ok(keys.some(({ uniqueIdentifier }) => uniqueIdentifier === made));
+});
+
+test('common_agility_listener_with_times_of_zero', async () => {
+  const where = folder();
+  writeFileSync(join(where, 'orders.yaml'), policy());
+  const clients = 'format: 1\nclients:\n  - cn: client\n    policies: [orders]\n';
+  writeFileSync(join(where, 'clients.yaml'), clients);
+  const central = closing(
+    await CentralServer.start({
+      folder: where,
+      certificateFile: server.file('server.pem'),
+      keyFile: server.file('server.key'),
+      caFile: server.file('ca.pem'),
+      address: '127.0.0.1:0',
+      timeoutMs: 0,
+      messageTimeoutMs: 0,
+      acceptTimeoutMs: 0,
+    }),
+  );
+  const store = closing(new Store(Source.central(connection(server, central.port))));
+  const guard = await store.guard(Mode.ENFORCE);
+  assert.equal(guard.policies().length, 1);
+  await store.close();
 });
 
 test('common_agility_listener_that_throws', async () => {

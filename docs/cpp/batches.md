@@ -75,7 +75,8 @@ A batch is sent once: after that, adding to it, changing it and sending it again
 throw an `InvalidRequestError`. Ask the client or the pool for another. If the
 error of sending it says that nothing was sent (`nothing_was_sent()`: a batch
 with no request, a request hook that refused, a server that cannot be reached),
-the batch stays as it was, and can be sent again.
+the batch stays as it was, and can be sent again. `clear_settings()` (from 1.6.0 on)
+first takes back how it was to be sent; the requests stay.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
 `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or

@@ -55,6 +55,7 @@ public class KmipException extends RuntimeException {
     private final boolean notInVersion;
     /** Transient: serializing the exception does not carry the answer, which can hold secrets. */
     private final transient UnreadAnswer unreadAnswer;
+    private final Encoding unreadEncoding;
     private final ErrorValues values;
 
     /**
@@ -85,6 +86,7 @@ public class KmipException extends RuntimeException {
         this.closedHere = false;
         this.notInVersion = false;
         this.unreadAnswer = null;
+        this.unreadEncoding = null;
         this.values = null;
     }
 
@@ -126,6 +128,8 @@ public class KmipException extends RuntimeException {
         this.closedHere = Native.kmip_error_closed_here(error);
         this.notInVersion = Native.kmip_error_is_not_in_version(error);
         this.unreadAnswer = unreadAnswer(error);
+        this.unreadEncoding = Native.kmip_error_has_unread_answer(error)
+            ? Encoding.of(Native.kmip_error_unread_answer_encoding(error)) : null;
         this.values = ErrorValues.of(error);
     }
 
@@ -422,6 +426,16 @@ public class KmipException extends RuntimeException {
      */
     public Optional<UnreadAnswer> unreadAnswer() {
         return Optional.ofNullable(unreadAnswer);
+    }
+
+    /**
+     * The encoding that an answer that could not be read arrived in, kept
+     * ({@link #unreadAnswer()}) or not. From 1.6.0 on.
+     *
+     * @return the encoding; empty for any other failure
+     */
+    public Optional<Encoding> unreadEncoding() {
+        return Optional.ofNullable(unreadEncoding);
     }
 
     /**

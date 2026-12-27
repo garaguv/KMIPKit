@@ -1553,6 +1553,25 @@ func TestSignedPoliciesOfACentralServer(t *testing.T) {
 }
 
 // What a listener panics with is logged, and the request goes on.
+func TestCommonAgilityListenerWithTimesOfZero(t *testing.T) {
+	s := needServer(t)
+	folder := t.TempDir()
+	write(t, folder, version(1, "DES"))
+	check(t, os.WriteFile(filepath.Join(folder, "clients.yaml"), []byte("format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"), 0o600))
+	central := must(agility.StartCentral(&agility.CentralOptions{
+		Folder: folder, CertificateFile: s.file("server.pem"), KeyFile: s.file("server.key"), CAFile: s.file("ca.pem"),
+		Address: "127.0.0.1:0", Timeout: 0, MessageTimeout: 0, AcceptTimeout: 0,
+	}))
+	defer central.Close()
+	store := must(agility.NewStore(must(agility.SourceCentral(s.connection(central.Port()))), nil))
+	defer store.Close()
+	guard := must(store.Guard(agility.ModeEnforce))
+	defer guard.Close()
+	if serial(t, guard) != 1 {
+		t.Fatal(serial(t, guard))
+	}
+}
+
 func TestCommonAgilityListenerThatThrows(t *testing.T) {
 	s := needServer(t)
 	policy := must(agility.PolicyFromYAML(policyText))

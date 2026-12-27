@@ -42,9 +42,9 @@ from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
+    _agreed,
     _Changeable,
     _request_hook_function,
-    _tls_details,
     _trace_function,
     fail_reply,
     options_to_c,
@@ -704,6 +704,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         self._life = life
         with life.call() as handle:
             self._version = Version(_lib().kmip_async_pool_version(handle))
+            self._size: int = _lib().kmip_async_pool_size(handle)
         self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
@@ -824,10 +825,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         used last, known from the moment the pool is made. None when the
         transport is not TLS. From 1.4.0 on."""
         with self._life.call() as handle:
-            lib = _lib()
-            texts = c_void_p(), c_void_p(), c_void_p()
-            lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
-            return _tls_details(text.value for text in texts)
+            return _agreed(_lib().kmip_async_pool_copy_tls_details, handle)
 
     @property
     def in_flight(self) -> int:
@@ -836,32 +834,26 @@ class AsyncPool(_Changeable, AsyncOperations):
         handed over (the coroutine that awaits it is resumed during that
         hand-over), so it may still count for a moment after the `await`
         returned. For a gauge of the load, not for synchronising: `aclose`
-        is what waits for every request."""
-        with self._life.call() as handle:
-            count: int = _lib().kmip_async_pool_in_flight(handle)
-        return count
+        is what waits for every request. 0 once the pool is closed."""
+        return self._life.count(_lib().kmip_async_pool_in_flight)
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have open at once."""
-        with self._life.call() as handle:
-            size: int = _lib().kmip_async_pool_size(handle)
-        return size
+        """How many connections the pool may have open at once, also once it is
+        closed."""
+        return self._size
 
     @property
     def idle(self) -> int:
-        """How many connections are open and waiting to be used."""
-        with self._life.call() as handle:
-            idle: int = _lib().kmip_async_pool_idle(handle)
-        return idle
+        """How many connections are open and waiting to be used: 0 once the
+        pool is closed."""
+        return self._life.count(_lib().kmip_async_pool_idle)
 
     @property
     def in_use(self) -> int:
-        """How many connections are lent to requests running now. From 1.2.0
-        on."""
-        with self._life.call() as handle:
-            in_use: int = _lib().kmip_async_pool_in_use(handle)
-        return in_use
+        """How many connections are lent to requests running now: 0 once the
+        pool is closed. From 1.2.0 on."""
+        return self._life.count(_lib().kmip_async_pool_in_use)
 
     # ---- Changing it -----------------------------------------------------
 

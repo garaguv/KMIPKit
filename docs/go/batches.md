@@ -169,7 +169,9 @@ Sending a batch again would repeat every request it has, also those that worked
 it again are an error of kind `StatusInvalidRequest`, and another has to be made. If
 the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with
 no request, a request hook that refused, a server that cannot be reached), or is that
-of a context that had ended, the batch stays as it was, and can be sent again.
+of a context that had ended, the batch stays as it was, and can be sent again, with
+the fields it has then: one that was taken back (`batch.ClientCorrelationValue = ""`)
+is not sent.
 
 A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
 

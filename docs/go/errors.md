@@ -108,6 +108,7 @@ and what is asked with a method:
 | `Origin()` | `OriginServer` or `OriginLibrary` ([above](#the-servers-or-the-librarys)). |
 | `Detail()` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `""` if there is nothing to add. Never a secret. |
 | `UnreadAnswer()` | The start of an answer that could not be read, when `KeepUnreadAnswer` asked for it; `nil` otherwise ([below](#an-answer-that-cannot-be-read)). |
+| `UnreadEncoding()` | The encoding that answer arrived in, kept or not; `false` for any other error. From 1.6.0 on. |
 
 `err.Error()` is the message, the same text Rust's `Display`, Java's
 `getMessage()`, C#'s `Message` and the `message` of Python and Node.js give

@@ -18,6 +18,28 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Added
+
+- `Error.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or not.
+- `Item.Equal`: whether two items are the same, their tags, types and values and those of all that
+  is inside. A *Big Integer* is its bytes.
+
+### Changed
+
+- `Size` of a `Pool` and of an `AsyncPool` is as before once they are closed: it was 0. `Closed` says
+  whether one is closed. With it take the same version of `bindings/go/otel`: an older one goes on
+  reporting a pool that is closed until `stop` is called.
+
+### Fixed
+
+- `Client.TLSDetails` gives the version, the cipher suite and the group of one connection, also over a
+  transport that connects again meanwhile.
+- The error of what the server gave (an object that is not a public key, a signature that cannot
+  be checked here) does not say that nothing was sent: the server was asked.
+- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
+  next one.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

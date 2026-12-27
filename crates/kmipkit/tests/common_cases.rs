@@ -8,14 +8,14 @@ use std::io;
 
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
-use kmipkit::client::{CallOptions, Event, HeaderFields, Retry};
+use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, Verdict};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, Name, RevocationReason, VendorAttribute,
+    Attribute, CryptographicDomainParameters, Link, Name, RevocationReason, VendorAttribute,
     WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
@@ -27,12 +27,14 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::spec::{
-    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction,
-    RevocationReasonCode, SecretDataType, Tag,
+    BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask, LinkType, Operation,
+    QueryFunction, RevocationReasonCode, SecretDataType, Tag,
 };
-use kmipkit::transport::{self, Transport};
+use kmipkit::transport::tls::TlsDetails;
+use kmipkit::transport::{self, Encoding, Transport, UnreadAnswer};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -89,32 +91,48 @@ fn all_it_says(error: &dyn std::error::Error) -> String {
 
 // Items, structures and requests.
 
+/// The value of a line, by the word of its type.
+fn value(kind: &str, value: &str) -> Value {
+    let text = |value: &str| String::from_utf8(hex(value)).unwrap();
+    match kind {
+        "integer" => Value::Integer(value.parse().unwrap()),
+        "long" => Value::LongInteger(value.parse().unwrap()),
+        "big" => Value::BigInteger(hex(value)),
+        "enumeration" => Value::Enumeration(value.parse().unwrap()),
+        "boolean" => Value::Boolean(value == "true"),
+        "text" => Value::TextString(text(value)),
+        "bytes" => Value::ByteString(hex(value)),
+        "date" => Value::DateTime(value.parse().unwrap()),
+        "interval" => Value::Interval(value.parse().unwrap()),
+        "date-micros" => Value::DateTimeExtended(value.parse().unwrap()),
+        "identifier" => Value::Identifier(text(value)),
+        "reference" => Value::Reference(text(value)),
+        "name-reference" => Value::NameReference(text(value)),
+        other => panic!("{other}"),
+    }
+}
+
 #[test]
 fn common_item_written_and_read() {
-    let text = |value: &str| String::from_utf8(hex(value)).unwrap();
     for row in rows("item_written_and_read") {
-        let (kind, value, bytes) = (row[0], row[1], hex(row[2]));
-        let made = match kind {
-            "integer" => Value::Integer(value.parse().unwrap()),
-            "long" => Value::LongInteger(value.parse().unwrap()),
-            "big" => Value::BigInteger(hex(value)),
-            "enumeration" => Value::Enumeration(value.parse().unwrap()),
-            "boolean" => Value::Boolean(value == "true"),
-            "text" => Value::TextString(text(value)),
-            "bytes" => Value::ByteString(hex(value)),
-            "date" => Value::DateTime(value.parse().unwrap()),
-            "interval" => Value::Interval(value.parse().unwrap()),
-            "date-micros" => Value::DateTimeExtended(value.parse().unwrap()),
-            "identifier" => Value::Identifier(text(value)),
-            "reference" => Value::Reference(text(value)),
-            "name-reference" => Value::NameReference(text(value)),
-            other => panic!("{other}"),
-        };
-        let made = Ttlv::new(Tag::Comment, made);
+        let bytes = hex(row[2]);
+        let made = Ttlv::new(Tag::Comment, value(row[0], row[1]));
         assert_eq!(ttlv::encode(&made).unwrap(), bytes, "{row:?}");
         let read = ttlv::decode(&bytes).unwrap();
         assert!(read == made, "{row:?}");
         assert_eq!(ttlv::encode(&read).unwrap(), bytes, "{row:?}");
+    }
+}
+
+#[test]
+fn common_item_equal_to_another() {
+    for row in rows("item_equal_to_another") {
+        let one = Ttlv::new(Tag::Comment, value(row[0], row[1]));
+        let other = Ttlv::new(Tag::Comment, value(row[2], row[3]));
+        assert_eq!(one == other, row[4] == "equal", "{row:?}");
+        let within = |item: &Ttlv| Ttlv::structure(Tag::Attributes, vec![item.clone()]);
+        let same = within(&one) == within(&other);
+        assert_eq!(same, row[4] == "equal", "{row:?}");
     }
 }
 
@@ -422,12 +440,25 @@ fn field(item: &Ttlv, tag: Tag) -> Option<i32> {
 #[test]
 fn common_request_with_a_zero_in_a_text() {
     let (mut client, shared) = in_memory();
-    client.destroy("a\0b").send().unwrap_err();
-    let sent = received(&shared).pop().unwrap();
-    assert_eq!(
-        sent.batch_items[0].payload[0].value,
-        Value::TextString("a\0b".into())
-    );
+    let text = "a\0b";
+    let link = Attribute::Link(Link {
+        link_type: LinkType::ReplacementObjectLink.into(),
+        linked_object: text.into(),
+    });
+    let refused = [
+        client.destroy(text).send().unwrap_err(),
+        client
+            .destroy("a-key")
+            .client_correlation_value(text)
+            .send()
+            .unwrap_err(),
+        client.add_attribute("a-key", link).send().unwrap_err(),
+    ];
+    for error in refused {
+        assert_eq!(error.kind(), ErrorKind::InvalidRequest);
+        assert!(error.to_string().contains("zero byte"), "{error}");
+    }
+    assert!(received(&shared).is_empty());
 }
 
 #[test]
@@ -531,6 +562,65 @@ fn common_nobody_listens() {
     assert!(error.nothing_was_sent());
 }
 
+/// Carries JSON, and gets an answer that is not KMIP.
+struct NoKmip;
+
+impl Transport for NoKmip {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        Err(transport::Error::DecodeText {
+            encoding: Encoding::Json,
+            error: kmipkit::codec::Error::new("", "it is not a ResponseMessage"),
+            answer: Some(UnreadAnswer::new(Encoding::Json, b"{}")),
+        })
+    }
+}
+
+#[test]
+fn common_unread_answer_says_its_encoding() {
+    let mut client = Client::over(NoKmip, Version::V2_1);
+    for kept in [0, 1] {
+        let options = CallOptions::new().keep_unread_answer(kept);
+        let error = client
+            .send_with(&DiscoverVersionsRequest::default(), &options)
+            .unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::InvalidResponse);
+        assert_eq!(error.unread_encoding(), Some(Encoding::Json));
+        assert_eq!(error.unread_answer().is_some(), kept > 0);
+    }
+    let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
+    assert_eq!(nobody.unread_encoding(), None);
+}
+
+/// Says that it is another connection each time it is asked.
+struct Renewed(Mutex<u32>);
+
+impl Transport for Renewed {
+    fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+        panic!("nothing is sent")
+    }
+
+    fn tls_details(&self) -> Option<TlsDetails> {
+        let mut asked = self.0.lock().unwrap();
+        *asked += 1;
+        let (version, of) = [("TLSv1.2", "one"), ("TLSv1.3", "two")][*asked as usize - 1];
+        let mut details = TlsDetails::new(version);
+        details.cipher_suite = Some(of.into());
+        details.group = Some(of.into());
+        Some(details)
+    }
+}
+
+#[test]
+fn common_tls_details_of_one_connection() {
+    let client = Client::over(Renewed(Mutex::new(0)), Version::V2_1);
+    for (version, of) in [("TLSv1.2", "one"), ("TLSv1.3", "two")] {
+        let details = client.tls_details().unwrap();
+        assert_eq!(details.version, version);
+        assert_eq!(details.cipher_suite.as_deref(), Some(of));
+        assert_eq!(details.group.as_deref(), Some(of));
+    }
+}
+
 // Batches.
 
 /// Answers as the server does, with each Operation of *Query* an Integer.
@@ -617,6 +707,36 @@ fn common_batch_is_sent_once() {
 }
 
 #[test]
+fn common_batch_setting_taken_back() {
+    let (mut client, shared) = in_memory();
+    let refuses = Arc::new(AtomicBool::new(true));
+    let hook = refuses.clone();
+    client.set_request_hook(move |_| {
+        if hook.load(Ordering::SeqCst) {
+            Verdict::Refuse("not now".to_string())
+        } else {
+            Verdict::Send
+        }
+    });
+    let mut batch = client
+        .batch()
+        .on_error(BatchErrorContinuationOption::Continue)
+        .client_correlation_value("first")
+        .any_order();
+    batch.add(&destroy("a-key")).unwrap();
+    let refused = batch.send().unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Refused);
+    assert!(refused.nothing_was_sent() && received(&shared).is_empty());
+    refuses.store(false, Ordering::SeqCst);
+    batch.clear_settings();
+    batch.send().unwrap();
+    let header = &received(&shared)[0].header;
+    assert_eq!(header.client_correlation_value, None);
+    assert_eq!(header.batch_error_continuation_option, None);
+    assert_eq!(header.batch_order_option, None);
+}
+
+#[test]
 fn common_batch_that_is_empty() {
     let (mut client, shared) = in_memory();
     client.batch().send().unwrap_err();
@@ -633,6 +753,38 @@ async fn common_pool_of_size_zero() {
     assert_eq!(refused.kind(), ErrorKind::Configuration);
     let refused = builder().pool_async(0).await.unwrap_err();
     assert_eq!(refused.kind(), ErrorKind::Configuration);
+}
+
+#[test]
+fn common_credentials_in_their_order() {
+    let pool = Client::builder("127.0.0.1")
+        .port(1)
+        .version(Version::V2_1)
+        .credential(Credential::UsernameAndPassword {
+            username: "ana".into(),
+            password: None,
+        })
+        .credential(Credential::Device {
+            device_serial_number: Some("serial-1".into()),
+            password: None,
+            device_identifier: None,
+            network_identifier: None,
+            machine_identifier: None,
+            media_identifier: None,
+        })
+        .pool(1)
+        .unwrap();
+    let get = GetRequest {
+        unique_identifier: Some("a-key".into()),
+        ..GetRequest::default()
+    };
+    let shown = pool.preview_request(&get, &CallOptions::default()).unwrap();
+    let place = |word: &str| {
+        shown
+            .find(word)
+            .unwrap_or_else(|| panic!("{word}: {shown}"))
+    };
+    assert!(place("UsernameAndPassword") < place("Device"), "{shown}");
 }
 
 #[test]
@@ -663,6 +815,18 @@ mod asynchronous {
         fn exchange_keeping_text<'a>(&'a mut self, _: &'a [u8]) -> kmipkit::aio::Exchange<'a> {
             panic!("it was asked")
         }
+    }
+
+    #[test]
+    fn common_pool_counts_after_closing() {
+        let pool = Client::builder("127.0.0.1").port(1).pool(3).unwrap();
+        let other = kmipkit::aio::Pool::over(NeverAsked, Version::V2_1);
+        assert_eq!((pool.size(), other.size()), (3, 1));
+        pool.close();
+        other.close();
+        assert_eq!((pool.size(), pool.idle(), pool.in_use()), (3, 0, 0));
+        assert_eq!((other.size(), other.idle(), other.in_use()), (1, 0, 0));
+        assert_eq!(other.in_flight(), 0);
     }
 
     #[test]

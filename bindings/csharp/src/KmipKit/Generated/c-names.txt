@@ -1867,6 +1867,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.AddCredential()
 kmip_client_add_vendor	Client.AddVendor()
 kmip_client_copy_tls_detail	Client.TlsDetails()
+kmip_client_copy_tls_details	Client.TlsDetails()
 kmip_client_exchange	Client.Exchange()
 kmip_client_over	Client.Over()
 kmip_client_remove_credential	Client.RemoveCredential()

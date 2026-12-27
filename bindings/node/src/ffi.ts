@@ -3223,6 +3223,7 @@ export interface Functions {
   kmip_error_unread_answer(error: Memory): ByValue;
   kmip_error_unread_answer_length(error: Memory): number;
   kmip_error_unread_answer_encoding(error: Memory): number;
+  kmip_error_has_unread_answer(error: Memory): boolean;
   kmip_error_unread_answer_text(error: Memory): Pointer | null;
   kmip_error_get_values(error: Memory): Pointer | null;
   kmip_error_clone(error: Memory): Pointer | null;
@@ -3249,6 +3250,7 @@ export interface Functions {
   kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number | bigint): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
+  kmip_item_equal(item: Memory, other: Memory): boolean;
   kmip_item_free(item: Memory): undefined;
   kmip_item_tag(item: Memory): number;
   kmip_item_type(item: Memory): number;
@@ -3350,6 +3352,7 @@ export interface Functions {
   kmip_client_free(client: Memory): undefined;
   kmip_client_version(client: Memory): number;
   kmip_client_copy_tls_detail(client: Memory, detail: number): Pointer | null;
+  kmip_client_copy_tls_details(client: Memory, version: Memory, cipherSuite: Memory, group: Memory): boolean;
   kmip_client_add_credential(client: Memory, credential: Memory, error: Memory): number;
   kmip_client_remove_credential(client: Memory, credential: Memory, removed: Memory, error: Memory): number;
   kmip_client_add_vendor(client: Memory, vendor: Memory, error: Memory): number;
@@ -3400,6 +3403,7 @@ export interface Functions {
   kmip_batch_set_asynchronous(batchPointer: Memory, indicator: number, error: Memory): number;
   kmip_batch_set_any_order(batchPointer: Memory, anyOrder: boolean, error: Memory): number;
   kmip_batch_set_call(batchPointer: Memory, call: Memory, error: Memory): number;
+  kmip_batch_clear_settings(batchPointer: Memory, error: Memory): number;
   kmip_batch_add(batchPointer: Memory, operation: number, request: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_add_operation(batchPointer: Memory, operation: number, payload: Memory, receipt: Memory, error: Memory): number;
   kmip_batch_set_ephemeral(batchPointer: Memory, receipt: number | bigint, error: Memory): number;

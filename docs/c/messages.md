@@ -500,6 +500,7 @@ read with:
 | `kmip_item_tag`, `kmip_item_type` | Its tag, and its type (`KMIP_ITEM_TYPE_*`); 0 for a null item |
 | `kmip_item_child(item, tag)` | The first item with that tag directly inside a structure |
 | `kmip_item_find(item, tag)` | The first item with that tag at any depth |
+| `kmip_item_equal(item, other)` | Whether the two are the same: their tags, types and values, and those of all that is inside. A *Big Integer* is its bytes: `01` is not `00 01`. Two null are equal. From 1.6.0 on |
 | `kmip_item_count`, `kmip_item_at` | The items of a structure, by position |
 | `kmip_item_get_integer`, `kmip_item_get_long_integer`, `kmip_item_get_enumeration`, `kmip_item_get_boolean`, `kmip_item_get_date_time`, `kmip_item_get_interval` | The value, through a pointer; `false`, and the pointer untouched, if the item is null or of another type |
 | `kmip_item_get_text`, `kmip_item_get_bytes` | The text or the bytes inside the item, as a `kmip_bytes` (no zero byte at the end of a text); `.data` null if the item has none |

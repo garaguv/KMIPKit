@@ -136,6 +136,14 @@ Batch& Batch::any_order() {
     return *this;
 }
 
+Batch& Batch::clear_settings() {
+    auto* batch = state().handle;
+    kmip_error* err = nullptr;
+    const kmip_status st = kmip_batch_clear_settings(batch, &err);
+    detail::check(st, &err);
+    return *this;
+}
+
 namespace {
 
 /// The payload of the answer to the request of `receipt`, or its error thrown.

@@ -50,7 +50,8 @@ results.get(&activated)?;
   `Error::InvalidRequest`: make another. If the error of sending it says that
   nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request
   hook that refused, a server that cannot be reached), the batch stays as it was,
-  and can be sent again.
+  and can be sent again. `Batch::clear_settings` (from 1.6.0 on) first takes back
+  how it was to be sent; the requests stay.
 
 ### Each request has its own outcome
 

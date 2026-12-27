@@ -20,7 +20,7 @@ import logging
 import os
 import threading
 import weakref
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Sequence
 from ctypes import (
     byref,
     c_bool,
@@ -58,7 +58,6 @@ from .constants import (
     Negotiation,
     ServeEnd,
     Status,
-    TlsDetail,
     Version,
     VersionFrom,
 )
@@ -196,10 +195,12 @@ class TlsDetails:
     group: str | None
 
 
-def _tls_details(texts: Iterable[Any]) -> TlsDetails | None:
-    """The version, cipher suite and group the library gave as texts, which
-    are freed; None without a version."""
-    version, suite, group = [_take_string(text) for text in texts]
+def _agreed(copy: Callable[..., bool], handle: int) -> TlsDetails | None:
+    """What `copy`, a function of the library, writes of the connection of
+    `handle`: the texts, which are freed; None if nothing is known."""
+    texts = c_void_p(), c_void_p(), c_void_p()
+    copy(handle, *map(byref, texts))
+    version, suite, group = [_take_string(text.value) for text in texts]
     return None if version is None else TlsDetails(version, suite, group)
 
 
@@ -1585,10 +1586,7 @@ class Client(_Changeable, Operations):
         no connection is open
         (after a failure, until the next request opens another)."""
         with self._life.call() as handle:
-            return _tls_details(
-                _lib().kmip_client_copy_tls_detail(handle, detail)
-                for detail in (TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP)
-            )
+            return _agreed(_library.lib().kmip_client_copy_tls_details, handle)
 
     # ---- Sending ---------------------------------------------------------
 
@@ -1953,6 +1951,7 @@ class Pool(Uncopied):
             finally:
                 keep.wipe()
             check(status, error)
+            self._size: int = _lib().kmip_pool_size(handle)
             self._life = Life(taken(handle), _lib().kmip_pool_free, "pool")
         # The trace and the hook live until the handle is freed (not in the
         # finalizer: a trace that refers to its pool would keep it for ever).
@@ -2009,25 +2008,19 @@ class Pool(Uncopied):
 
     @property
     def size(self) -> int:
-        """How many connections the pool may have."""
-        with self._life.call() as pool:
-            size: int = _lib().kmip_pool_size(pool)
-        return size
+        """How many connections the pool may have, also once it is closed."""
+        return self._size
 
     @property
     def idle(self) -> int:
-        """How many connections are open and not in use."""
-        with self._life.call() as pool:
-            idle: int = _lib().kmip_pool_idle(pool)
-        return idle
+        """How many connections are open and not in use: 0 once it is closed."""
+        return self._life.count(_lib().kmip_pool_idle)
 
     @property
     def in_use(self) -> int:
-        """How many connections the pool has lent and not had back. From
-        1.2.0 on."""
-        with self._life.call() as pool:
-            in_use: int = _library.lib().kmip_pool_in_use(pool)
-        return in_use
+        """How many connections the pool has lent and not had back: 0 once it is
+        closed. From 1.2.0 on."""
+        return self._life.count(_library.lib().kmip_pool_in_use)
 
     def send(self, request: Request[_R], call: Call | None = None) -> _R:
         """Sends a request through a client of the pool, taken for it with

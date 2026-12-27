@@ -40,7 +40,8 @@ get after destroy: refused (KMIP server: Get refused (Object Destroyed): "fake-1
   once: after that `add`, `send` and its settings throw, and another batch has to
   be made. If the exception says that nothing was sent (`nothingWasSent()`: a
   batch with no request, a request hook that refused, a server that cannot be
-  reached), the batch stays as it was, and can be sent again.
+  reached), the batch stays as it was, and can be sent again. `clearSettings()`
+  (from 1.6.0 on) first takes back how it was to be sent; the requests stay.
 - **`batch.add(request)`** returns a `Receipt<R>`, typed by the response of
   the operation. The request is one of the request form
   (`new CreateRequest()...`) or the one a [shortcut](shortcuts.md#in-a-batch)

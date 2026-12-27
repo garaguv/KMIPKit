@@ -10,10 +10,13 @@ import io.github.kmipkit.Id;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The common tests of crypto-agility: one for each case of {@code tests/common/cases.txt}, under the same name in
@@ -78,6 +81,22 @@ class CommonCasesTest {
             Id made = on.make("dek", "java-common-page");
             assertTrue(on.guard.inventory(on.client, 0).keys().stream()
                 .anyMatch(key -> key.uniqueIdentifier().equals(made)));
+        }
+    }
+
+    @Test
+    void commonAgilityListenerWithTimesOfZero(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("orders.yaml"), "format: 1\nname: orders\nrules:\n"
+            + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [orders]\n");
+        TestServer server = TestServer.get();
+        try (CentralServer central = CentralServer.builder(folder, server.file("server.pem"),
+                server.file("server.key"), server.file("ca.pem")).address("127.0.0.1:0")
+                .timeout(Duration.ZERO).messageTimeout(Duration.ZERO).acceptTimeout(Duration.ZERO).start();
+            Store store = Store.of(Source.central(server.connection(central.port())));
+            Guard guard = store.guard(Mode.ENFORCE)) {
+            assertEquals(1, guard.policies().size());
         }
     }
 

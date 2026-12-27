@@ -283,9 +283,17 @@ pub enum Error {
     Envelope(String),
     /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
     /// other libraries ([`crate::signing`]), and why: it is not a public key,
-    /// it is too short, or it does not sign in the way asked for. Its kind is
+    /// it is too short, it does not sign in the way asked for, or what it
+    /// signed cannot be checked here. The KMS was asked
+    /// ([`Error::nothing_was_sent`] is false). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
+    /// What a call with a key was given cannot be used: a hash or a padding
+    /// the key does not take, a digest of another length, the wrapping key of
+    /// a cloud that is not one of its own. Nothing was sent. Its kind is
+    /// [`ErrorKind::Configuration`]. From 1.6.0 on; it was
+    /// [`Error::Key`] before.
+    KeyArgument(String),
     /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
     /// requests. Its kind, and all that this error answers, are those of
     /// `error`. From 1.3.0 on.
@@ -425,6 +433,7 @@ impl fmt::Display for Message<'_> {
             Error::Integrity(what)
             | Error::Envelope(what)
             | Error::Key(what)
+            | Error::KeyArgument(what)
             | Error::Transfer(what) => f.write_str(what),
             Error::PoolTimeout { waited } => {
                 write!(
@@ -560,6 +569,7 @@ impl Error {
             | Error::NotPerformed
             | Error::Envelope(_)
             | Error::Key(_)
+            | Error::KeyArgument(_)
             | Error::Transfer(_) => return None,
         };
         Some(hint.to_string())
@@ -612,7 +622,8 @@ impl Error {
     /// cannot have done anything, and asking again is safe whatever the
     /// operation.
     ///
-    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, and
+    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
+    /// [`Error::Key`] and [`Error::Byok`], before which the KMS was asked. It is
     /// also true of a connection that could not be opened at all: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
@@ -631,8 +642,9 @@ impl Error {
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
-        // The requests before the one that failed were.
-        if matches!(self, Error::Byok { .. }) {
+        // The requests before the one that failed were, or the one that
+        // brought the key or the signature.
+        if matches!(self, Error::Byok { .. } | Error::Key(_)) {
             return false;
         }
         self.kind().nothing_was_sent()
@@ -673,6 +685,32 @@ impl Error {
             Error::Decode { answer, .. }
             | Error::DecodeText { answer, .. }
             | Error::Transport(transport::Error::DecodeText { answer, .. }) => answer.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The encoding that an answer that could not be read arrived in
+    /// ([`Error::Decode`], [`Error::DecodeText`]), kept
+    /// ([`Error::unread_answer`]) or not; `None` for any other error. From
+    /// 1.6.0 on.
+    ///
+    /// ```
+    /// use kmipkit::transport::Encoding;
+    /// use kmipkit::{Error, codec};
+    ///
+    /// let error = Error::DecodeText {
+    ///     encoding: Encoding::Json,
+    ///     error: codec::Error::new("ResponseMessage", "unknown"),
+    ///     answer: None,
+    /// };
+    /// assert_eq!(error.unread_encoding(), Some(Encoding::Json));
+    /// assert!(error.unread_answer().is_none());
+    /// ```
+    pub fn unread_encoding(&self) -> Option<Encoding> {
+        match self.cause() {
+            Error::Decode { .. } => Some(Encoding::Ttlv),
+            Error::DecodeText { encoding, .. }
+            | Error::Transport(transport::Error::DecodeText { encoding, .. }) => Some(*encoding),
             _ => None,
         }
     }
@@ -1376,6 +1414,7 @@ impl std::error::Error for Error {
             | Error::Integrity(_)
             | Error::Envelope(_)
             | Error::Key(_)
+            | Error::KeyArgument(_)
             | Error::Transfer(_)
             | Error::PoolTimeout { .. }
             | Error::PoolClosed
@@ -2490,6 +2529,15 @@ impl ClientBuilder {
         self
     }
 
+    /// [`credential`](ClientBuilder::credential), before those it has: for a
+    /// program that knows its user after its device. A user name goes first
+    /// in every language.
+    #[doc(hidden)]
+    pub fn credential_first(mut self, credential: Credential) -> ClientBuilder {
+        self.credentials.insert(0, credential);
+        self
+    }
+
     /// Says which product the server is: a vendor of
     /// [`vendors`](crate::vendors), at a version
     /// (`vendors::cosmian::version(5, 30, 0)`) or at any
@@ -3084,6 +3132,7 @@ mod tests {
             Error::Integrity("changed".to_string()),
             Error::Envelope("a file".to_string()),
             Error::Key("too short".to_string()),
+            Error::KeyArgument("the wrong hash".to_string()),
             Error::Transfer("a journal".to_string()),
             Error::Byok {
                 step: "wrapping the key".into(),
@@ -3222,6 +3271,7 @@ mod tests {
                 | Error::Integrity(_)
                 | Error::Envelope(_)
                 | Error::Key(_)
+                | Error::KeyArgument(_)
                 | Error::Transfer(_)
                 | Error::Byok { .. } => {}
             }

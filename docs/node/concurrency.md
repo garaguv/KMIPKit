@@ -44,7 +44,7 @@ try {
   says one: then it is a `PoolTimeout`.
 - `size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can
   still count a request for a moment after its promise resolves: `close()` is
-  what waits for all of them.
+  what waits for all of them. Once it is closed, `size` is as before and the rest are 0.
 - `sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`,
   `validateRequest` and `previewRequest` are there too. `serve` is not: it
   needs a connection of its own.
@@ -145,8 +145,8 @@ version the first connection agreed on; before there is one, for the newest of
 ([diagnostics](../diagnostics.md#checking-and-previewing-a-request)).
 
 `pool.close()` closes the clients it lent, each after the call it is in, and
-waits for them. On a closed pool `size`, `idle` and `inUse` throw a
-`StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
+waits for them. A closed pool still says its `size`, and its `idle` and
+`inUse` are 0; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is
 waiting for (a request hook): it is a `StateError`.
 
 ## One client from several places

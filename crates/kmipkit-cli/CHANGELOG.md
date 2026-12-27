@@ -11,6 +11,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- With a user name and a device, the user name goes first in each request, as in every language.
+  KMIP gives the order no meaning.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

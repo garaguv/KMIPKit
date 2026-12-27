@@ -34,14 +34,12 @@ import weakref
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from ctypes import (
-    addressof,
     byref,
     c_bool,
     c_char_p,
     c_int32,
     c_int64,
     c_size_t,
-    c_uint8,
     c_uint16,
     c_uint32,
     c_void_p,
@@ -55,7 +53,7 @@ from . import _ffi, _library
 from ._life import received, taken
 from ._values import buffer, flag, number, text, wipe
 from .constants import Encoding, ItemType, LinkType, Tag, Version
-from .errors import KmipError, check
+from .errors import check
 
 
 def _lib() -> Any:
@@ -795,22 +793,11 @@ class Item:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Item):
             return NotImplemented
-        if self._handle == other._handle:
-            return True
-        copies: list[bytearray] = []
-        try:
-            for item in (self, other):
-                with item._encoded() as out:
-                    memory = (c_uint8 * out.len).from_address(addressof(out.data.contents))
-                    copies.append(bytearray(memory))
-            return copies[0] == copies[1]
-        except KmipError:
-            # An item that cannot be written is equal to none.
-            return False
-        finally:
-            # They may hold a key.
-            for copy in copies:
-                copy[:] = bytes(len(copy))
+        # Always in the same order: two threads may compare the same two.
+        first, second = sorted((self, other), key=lambda item: item._handle)
+        with first._lock, second._lock:
+            same: bool = _library.lib().kmip_item_equal(first._handle, second._handle)
+        return same
 
     __hash__ = None  # type: ignore[assignment]
 

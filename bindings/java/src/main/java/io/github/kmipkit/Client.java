@@ -434,10 +434,15 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
      *     failure, until the next request opens another)
      */
     public java.util.Optional<TlsDetails> tlsDetails() {
-        return with(() -> TlsDetails.of(
-            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_VERSION),
-            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_CIPHER_SUITE),
-            Native.kmip_client_copy_tls_detail(pointer(), Abi.TLS_DETAIL_GROUP)));
+        return with(() -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment version = marshal.pointer();
+                MemorySegment suite = marshal.pointer();
+                MemorySegment group = marshal.pointer();
+                Native.kmip_client_copy_tls_details(pointer(), version, suite, group);
+                return TlsDetails.of(version.get(ADDRESS, 0), suite.get(ADDRESS, 0), group.get(ADDRESS, 0));
+            }
+        });
     }
 
     /**

@@ -166,6 +166,7 @@ public:
         std::optional<UnreadAnswer> unread_answer;
         std::optional<ErrorValues> values;
         bool closed_here{false};
+        std::optional<Encoding> unread_encoding;
     };
 
     explicit Error(Fields fields);
@@ -207,6 +208,11 @@ public:
     }
     [[nodiscard]] std::optional<UnreadAnswer>& unread_answer() noexcept {
         return fields_.unread_answer;
+    }
+    /// The encoding that an answer that could not be read arrived in, kept (`unread_answer`) or
+    /// not; none for any other error. From 1.6.0 on.
+    [[nodiscard]] std::optional<Encoding> unread_encoding() const noexcept {
+        return fields_.unread_encoding;
     }
 
 private:

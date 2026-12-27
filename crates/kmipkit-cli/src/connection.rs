@@ -257,7 +257,7 @@ impl Settings {
         let written = |name: &str| self.written(name);
         let mut builder = server::builder(host, "--", insecure, false, written, get, secret)?;
         if let Some(username) = self.get("username") {
-            builder = builder.credential(Credential::UsernameAndPassword {
+            builder = builder.credential_first(Credential::UsernameAndPassword {
                 username: username.to_string(),
                 password: self.password(username)?,
             });

@@ -87,6 +87,17 @@ public class JwsKeyTest
     }
 
     [Fact]
+    public void CommonKeyErrorAfterTheServerWasAsked()
+    {
+        using Client client = Connect();
+        Id key = client.CreateAesKey(256).Send().UniqueIdentifier;
+        var read = Assert.ThrowsAny<KmipException>(() => JwsKey.Read(client, key));
+        var wrapped = Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, "none"u8.ToArray()));
+        Assert.Equal((ErrorKind.Configuration, false), (read.Kind, read.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, true), (wrapped.Kind, wrapped.NothingWasSent));
+    }
+
+    [Fact]
     public void CommonJwtVectors()
     {
         using Client client = Connect();

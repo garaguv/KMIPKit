@@ -128,6 +128,10 @@ static void call_kmip_error_unread_answer_encoding(void *f, const value *a, valu
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const kmip_error *))f)(a[0].p);
 }
+static void call_kmip_error_has_unread_answer(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(const kmip_error *))f)(a[0].p);
+}
 static void call_kmip_error_unread_answer_text(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(const kmip_error *))f)(a[0].p);
@@ -243,6 +247,10 @@ static void call_kmip_item_add(void *f, const value *a, value *r) {
 static void call_kmip_item_clone(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_item * (*)(const kmip_item *))f)(a[0].p);
+}
+static void call_kmip_item_equal(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(const kmip_item *, const kmip_item *))f)(a[0].p, a[1].p);
 }
 static void call_kmip_item_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -850,6 +858,10 @@ static void call_kmip_client_copy_tls_detail(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->c = ((char * (*)(kmip_client *, uint32_t))f)(a[0].p, (uint32_t)a[1].u);
 }
+static void call_kmip_client_copy_tls_details(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(kmip_client *, char **, char **, char **))f)(a[0].p, a[1].p, a[2].p, a[3].p);
+}
 static void call_kmip_client_add_credential(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_item *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1096,6 +1108,10 @@ static void call_kmip_batch_set_any_order(void *f, const value *a, value *r) {
 static void call_kmip_batch_set_call(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_batch *, const kmip_call *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
+static void call_kmip_batch_clear_settings(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_batch *, kmip_error **))f)(a[0].p, a[1].p);
 }
 static void call_kmip_batch_add(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4028,6 +4044,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_error_unread_answer", call_kmip_error_unread_answer, "p", 's'},
     {"kmip_error_unread_answer_length", call_kmip_error_unread_answer_length, "p", 'z'},
     {"kmip_error_unread_answer_encoding", call_kmip_error_unread_answer_encoding, "p", 'u'},
+    {"kmip_error_has_unread_answer", call_kmip_error_has_unread_answer, "p", 'b'},
     {"kmip_error_unread_answer_text", call_kmip_error_unread_answer_text, "p", 'p'},
     {"kmip_error_get_values", call_kmip_error_get_values, "p", 'p'},
     {"kmip_error_clone", call_kmip_error_clone, "p", 'p'},
@@ -4054,6 +4071,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_text_of", call_kmip_item_text_of, "uupz", 'p'},
     {"kmip_item_add", call_kmip_item_add, "pp", 'b'},
     {"kmip_item_clone", call_kmip_item_clone, "p", 'p'},
+    {"kmip_item_equal", call_kmip_item_equal, "pp", 'b'},
     {"kmip_item_free", call_kmip_item_free, "p", 'v'},
     {"kmip_item_tag", call_kmip_item_tag, "p", 'u'},
     {"kmip_item_type", call_kmip_item_type, "p", 'u'},
@@ -4155,6 +4173,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_client_free", call_kmip_client_free, "p", 'v'},
     {"kmip_client_version", call_kmip_client_version, "p", 'u'},
     {"kmip_client_copy_tls_detail", call_kmip_client_copy_tls_detail, "pu", 'p'},
+    {"kmip_client_copy_tls_details", call_kmip_client_copy_tls_details, "pppp", 'b'},
     {"kmip_client_add_credential", call_kmip_client_add_credential, "ppp", 'u'},
     {"kmip_client_remove_credential", call_kmip_client_remove_credential, "pppp", 'u'},
     {"kmip_client_add_vendor", call_kmip_client_add_vendor, "ppp", 'u'},
@@ -4205,6 +4224,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_batch_set_asynchronous", call_kmip_batch_set_asynchronous, "pup", 'u'},
     {"kmip_batch_set_any_order", call_kmip_batch_set_any_order, "pbp", 'u'},
     {"kmip_batch_set_call", call_kmip_batch_set_call, "ppp", 'u'},
+    {"kmip_batch_clear_settings", call_kmip_batch_clear_settings, "pp", 'u'},
     {"kmip_batch_add", call_kmip_batch_add, "puppp", 'u'},
     {"kmip_batch_add_operation", call_kmip_batch_add_operation, "puppp", 'u'},
     {"kmip_batch_set_ephemeral", call_kmip_batch_set_ephemeral, "pzp", 'u'},

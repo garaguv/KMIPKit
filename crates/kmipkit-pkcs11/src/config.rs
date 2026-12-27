@@ -119,7 +119,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     if let Some(username) = &asks_for
         && let Some(password) = secret("password").map_err(told)?
     {
-        builder = builder.credential(user(username, &password));
+        builder = builder.credential_first(user(username, &password));
         asks_for = None;
     }
     Ok(Server {

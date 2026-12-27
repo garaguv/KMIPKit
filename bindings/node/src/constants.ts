@@ -240,7 +240,7 @@ export type TlsVersion = Open<typeof TlsVersion>;
 export const TlsDetail = {
   /**
    * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-   * for `Client.tlsDetails`.
+   * for `kmip_client_copy_tls_detail`.
    */
   VERSION: 0x1,
   /** The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`). */
