@@ -4571,1035 +4571,1035 @@ msgstr "最初の接続が、サーバーと KMIP のバージョンについて
 
 #: docs/c/pools.md
 msgid "Hold a client for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "クライアントは、スレッドの存続期間ではなく、ひとまとまりの作業の間だけ保持してください。そうしないと、ほかのスレッドが待つことになります。"
 
 #: docs/c/pools.md
 msgid "Argument"
-msgstr ""
+msgstr "引数"
 
 #: docs/c/pools.md
 msgid "Cancelling a request"
-msgstr ""
+msgstr "リクエストの取り消し"
 
 #: docs/c/pools.md
 msgid "Keeping one connection"
-msgstr ""
+msgstr "1 つの接続の保持"
 
 #: docs/c/pools.md
 msgid "Nothing was sent"
-msgstr ""
+msgstr "何も送信されなかった場合"
 
 #: docs/c/pools.md
 msgid "The version"
-msgstr ""
+msgstr "バージョン"
 
 #: docs/c/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*."
-msgstr ""
+msgstr "サーバーが送るその他の操作は、*Operation Not Supported* で拒否します。"
 
 #: docs/c/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. Unless the program reads them, the library ignores them, or, if one is marked critical, refuses the whole message with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed."
-msgstr ""
+msgstr "サーバーは、ベンダーが KMIP に追加した *Message Extension* をリクエストに含めることがあります。プログラムが読み取らない限り、ライブラリはそれを無視します。クリティカルと示されたものがあれば、KMIP の求めるとおり、メッセージ全体を *Unknown Message Extension* で拒否し、その中の何も実行しません。"
 
 #: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
-msgstr ""
+msgstr "TLS で直接、`/kmip`"
 
 #: docs/c/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "メッセージは、そのパスへの HTTPS の `POST` リクエストとして届きます。パスを指定すると、`https` も自動的に有効になります。"
 
 #: docs/c/server-requests.md
 msgid "0: 5 minutes"
-msgstr ""
+msgstr "0: 5 分"
 
 #: docs/c/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
-msgstr ""
+msgstr "接続してきたサーバーとの TLS ハンドシェイク全体にかけられる時間。読み書きがどのように分散していても、全体で数えます。この時間を過ぎるとハンドシェイクは失敗し、接続は閉じられます。そのため、ときどき 1 バイトを送るだけの相手が接続を占有し続けることはできません。負の数を指定すると、読み書きごとの `timeout_ms` のほかに制限はありません。"
 
 #: docs/c/server-requests.md
 msgid "0: TLS 1.2"
-msgstr ""
+msgstr "0: TLS 1.2"
 
 #: docs/c/server-requests.md
 msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "null: Mozilla のサーバー向け「intermediate」リスト（ECDHE と DHE、AES-GCM または ChaCha20-Poly1305）、TLS 1.3 の 3 つのスイート"
 
 #: docs/c/server-requests.md
 msgid "false"
-msgstr ""
+msgstr "false"
 
 #: docs/c/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests."
-msgstr ""
+msgstr "証明書の有無にかかわらず、どの相手も受け入れます。その場合、ポートに到達できる者は誰でも、プログラムに鍵をプッシュできます。テスト専用です。"
 
 #: docs/c/server-requests.md
 msgid "Carrying the messages yourself"
-msgstr ""
+msgstr "メッセージを自分で運ぶ"
 
 #: docs/c/probe.md
 msgid "There are two ways:"
-msgstr ""
+msgstr "方法は 2 つあります。"
 
 #: docs/c/probe.md
 msgid "The options"
-msgstr ""
+msgstr "オプション"
 
 #: docs/c/probe.md
 msgid "If not set"
-msgstr ""
+msgstr "設定しない場合"
 
 #: docs/c/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS."
-msgstr ""
+msgstr "TLS 上の KMIP と HTTPS のポート。"
 
 #: docs/c/probe.md
 msgid "5696 both"
-msgstr ""
+msgstr "どちらも 5696"
 
 #: docs/c/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run` and the `date` of its run."
-msgstr ""
+msgstr "サーバーと通信する代わりに再生するトランスクリプト。その実行の `run` と `date` を一緒に指定します。"
 
 #: docs/c/probe.md
 msgid "What the server said of itself."
-msgstr ""
+msgstr "サーバーが自分について伝えた内容。"
 
 #: docs/c/probe.md
 msgid "The exchanges, if `record` asked for them."
-msgstr ""
+msgstr "`record` で求めた場合の、やり取りの記録。"
 
 #: docs/c/probe.md
 msgid "The server needs `value`."
-msgstr ""
+msgstr "サーバーには `value` が必要です。"
 
 #: docs/c/probe.md
 msgid "Not measured: `why`."
-msgstr ""
+msgstr "測定していません。理由は `why` にあります。"
 
 #: docs/c/probe.md
 msgid "One transport or version needs what another refuses: `why`."
-msgstr ""
+msgstr "あるトランスポートまたはバージョンに必要なものを、別のものが拒否します。理由は `why` にあります。"
 
 #: docs/c/probe.md
 msgid "It is as KMIP says."
-msgstr ""
+msgstr "KMIP の定めるとおりです。"
 
 #: docs/c/probe.md
 msgid "It departs from KMIP, and no setting changes it."
-msgstr ""
+msgstr "KMIP から外れており、それを変える設定はありません。"
 
 #: docs/c/probe.md
 msgid "The server does not have it and says so, as KMIP allows."
-msgstr ""
+msgstr "サーバーにその機能はなく、KMIP が認めるとおり、サーバーがそう伝えています。"
 
 #: docs/c/probe.md
 msgid "The answer does not tell."
-msgstr ""
+msgstr "レスポンスからは判断できません。"
 
 #: docs/c/diagnostics.md
 msgid "To find out"
-msgstr ""
+msgstr "知りたいこと"
 
 #: docs/c/diagnostics.md
 msgid "Use"
-msgstr ""
+msgstr "使うもの"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it"
-msgstr ""
+msgstr "解決の手がかり"
 
 #: docs/c/diagnostics.md
 msgid "What was sent and what came back"
-msgstr ""
+msgstr "送信したものと返ってきたもの"
 
 #: docs/c/diagnostics.md
 msgid "[A trace](1)"
-msgstr ""
+msgstr "[トレース](1)"
 
 #: docs/c/diagnostics.md
 msgid "The exact bytes the server sent"
-msgstr ""
+msgstr "サーバーが送った正確なバイト列"
 
 #: docs/c/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden."
-msgstr ""
+msgstr "送信または受信したメッセージのテキスト。シークレットは伏せます。"
 
 #: docs/c/diagnostics.md
 msgid "Where the client connects again."
-msgstr ""
+msgstr "クライアントが再接続する先。"
 
 #: docs/c/diagnostics.md
 msgid "Which attempt this is, and how many there may be."
-msgstr ""
+msgstr "何回目の試行か、最大で何回試行するか。"
 
 #: docs/c/diagnostics.md
 msgid "The error, as text."
-msgstr ""
+msgstr "エラーのテキスト。"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it, or null."
-msgstr ""
+msgstr "解決の手がかり、または null。"
 
 #: docs/c/diagnostics.md
 msgid "The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on."
-msgstr ""
+msgstr "呼び出しの操作。KMIP の名前で示します。バッチの場合は `Batch` です。1.2.0 以降。"
 
 #: docs/c/diagnostics.md
 msgid "A request failed."
-msgstr ""
+msgstr "リクエストが失敗しました。"
 
 #: docs/c/diagnostics.md
 msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
-msgstr ""
+msgstr "すべての接続が使用中のプールで、呼び出しが接続を待ちました。1.2.0 以降。"
 
 #: docs/c/diagnostics.md
 msgid "What a trace never shows"
-msgstr ""
+msgstr "トレースに決して表示されないもの"
 
 #: docs/c/diagnostics.md
 msgid "The [shared page](1) says what is kept, what is not, and why it is off by default."
-msgstr ""
+msgstr "何が保持され、何が保持されないか、なぜデフォルトで無効なのかは、[共通のページ](1)にあります。"
 
 #: docs/c/diagnostics.md
 msgid "Each call that failed: its message, where it comes from, its kind and its hint."
-msgstr ""
+msgstr "失敗した呼び出しごとの、メッセージ、発生元、種類、ヒント。"
 
 #: docs/c/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
-msgstr ""
+msgstr "ライブラリが許容または調整したこと。再送したリクエスト、開き直した接続、読み飛ばしたレスポンスの一部。"
 
 #: docs/c/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners."
-msgstr ""
+msgstr "接続の開始と終了、プール、プロファイル、リスナー。"
 
 #: docs/c/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure."
-msgstr ""
+msgstr "各リクエストとレスポンスの要約、有効な設定、各失敗の技術的な詳細。"
 
 #: docs/c/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS and of the transport."
-msgstr ""
+msgstr "シークレットを除いた各メッセージのテキスト、TLS とトランスポートの各段階。"
 
 #: docs/c/telemetry.md
 msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "何を測定するかと、メトリクスのバックエンドが使うべき名前は、[全言語共通のページ](1)にあります。1.2.0 以降。"
 
 #: docs/c/telemetry.md
 msgid "The connections of a pool"
-msgstr ""
+msgstr "プールの接続"
 
 #: docs/c/telemetry.md
 msgid "The parent of a span"
-msgstr ""
+msgstr "スパンの親"
 
 #: docs/c/post-quantum.md
 msgid "Then activate both keys. For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "その後、両方の鍵をアクティブ化します。ML-KEM の場合は、アルゴリズムに ML-KEM-768 を、両方の鍵の用途に *Key Agreement* を指定します。"
 
 #: docs/c/jwt.md
 msgid "Another"
-msgstr ""
+msgstr "その他"
 
 #: docs/c/platform-keys.md
 msgid "With a library that signs with a callback"
-msgstr ""
+msgstr "コールバックで署名するライブラリと使う"
 
 #: docs/c/platform-keys.md
 msgid "The example"
-msgstr ""
+msgstr "サンプルコード"
 
 #: docs/c/byok.md
 msgid "The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS"
-msgstr ""
+msgstr "クラウドがその鍵をインポートできないか、ラッピング鍵がそのクラウドのものではありません。KMS には何も作られていません"
 
 #: docs/c/byok.md
 msgid "The KMS did not wrap the key as it was asked. It is not given"
-msgstr ""
+msgstr "KMS は、求めたとおりに鍵をラップしませんでした。その鍵は返されません"
 
 #: docs/c/transfer.md
 msgid "Secret material may pass through the memory of this process in clear"
-msgstr ""
+msgstr "シークレットのマテリアルが、平文でこのプロセスのメモリを通ってもよい"
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
-msgstr ""
+msgstr "最後まで進み、すべてのオブジェクトが移送先にあり、どのオブジェクトについても両方のサーバーの情報に違いがないかどうか。比較できなかったものは各オブジェクトにあります"
 
 #: docs/c/transfer.md
 msgid "What there is to say of the run as a whole"
-msgstr ""
+msgstr "実行全体について伝えること"
 
 #: docs/c/transfer.md
 msgid "The report for people and for a program, and the table of identifiers"
-msgstr ""
+msgstr "人とプログラムのためのレポート、および識別子の表"
 
 #: docs/c/transfer.md
 msgid "Of the last two, why"
-msgstr ""
+msgstr "最後の 2 つの場合の理由"
 
 #: docs/c/transfer.md
 msgid "Lists of texts: what the target does not have, what both say the same of, and what could not be compared"
-msgstr ""
+msgstr "テキストのリスト: 移送先にないもの、両方で一致したもの、比較できなかったもの"
 
 #: docs/c/transfer.md
 msgid "The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made"
-msgstr ""
+msgstr "名前、ジャーナル、またはラッピング鍵を使えないか、移送先がオブジェクトを作成できません。何も作られていません"
 
 #: docs/c/transfer.md
 msgid "The source could not be listed, or a connection was lost before the first object"
-msgstr ""
+msgstr "移送元の一覧を取得できなかったか、最初のオブジェクトより前に接続が失われました"
 
 #: docs/c/request-hook.md
 msgid "Refusing"
-msgstr ""
+msgstr "拒否"
 
 #: docs/c/request-hook.md
 msgid "Filling"
-msgstr ""
+msgstr "補完"
 
 #: docs/c/request-hook.md
 msgid "Those of [every hook](1), and:"
-msgstr ""
+msgstr "[すべてのフックに共通の規則](1)に加えて、次のものがあります。"
 
 #: docs/c/agility.md
 msgid "From the root of the repository:"
-msgstr ""
+msgstr "リポジトリのルートで実行します。"
 
 #: docs/c/agility.md
 msgid "Key"
-msgstr ""
+msgstr "キー"
 
 #: docs/c/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "別の KMS の鍵でシールしたデータも開きます。ローテーション後の古い鍵などです。"
 
 #: docs/c/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB."
-msgstr ""
+msgstr "シールするセグメントの大きさ。16 バイトから 16 MiB まで。"
 
 #: docs/c/envelope.md
 msgid "64 KiB."
-msgstr ""
+msgstr "64 KiB。"
 
 #: docs/c/envelope.md
 msgid "How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "再利用するデータ鍵がシールするバイト数。最大 1 TiB（1.3.0 以降）。0 にすると再利用を無効にします。"
 
 #: docs/c/envelope.md
 msgid "1 GiB."
-msgstr ""
+msgstr "1 GiB。"
 
 #: docs/c/envelope.md
 msgid "Streams"
-msgstr ""
+msgstr "ストリーム"
 
 #: docs/c/envelope.md
 msgid "Files"
-msgstr ""
+msgstr "ファイル"
 
 #: docs/c/safety.md
 msgid "One thread at a time, which need not be the one that accepted it."
-msgstr ""
+msgstr "一度に 1 つのスレッド。受け付けたスレッドである必要はありません。"
 
 #: docs/c/stability.md
 msgid "Said here so that nobody looks for it:"
-msgstr ""
+msgstr "探さなくて済むように、ここに書いておきます。"
 
 #: docs/c/bindings.md
 msgid "Source"
-msgstr ""
+msgstr "ソース"
 
 #: docs/c/bindings.md
 msgid "The Foreign Function & Memory API"
-msgstr ""
+msgstr "Foreign Function & Memory API"
 
 #: docs/c/bindings.md
 msgid "cgo"
-msgstr ""
+msgstr "cgo"
 
 #: docs/c/bindings.md
 msgid "An addon in C, through Node-API"
-msgstr ""
+msgstr "Node-API を使う C のアドオン"
 
 #: docs/c/bindings.md
 msgid "The library"
-msgstr ""
+msgstr "ライブラリ"
 
 #: docs/c/bindings.md
 msgid "Functions the library calls"
-msgstr ""
+msgstr "ライブラリが呼び出す関数"
 
 #: docs/c/bindings.md
 msgid "Binding"
-msgstr ""
+msgstr "バインディング"
 
 #: docs/java.md
 msgid "**How it is made**"
-msgstr ""
+msgstr "**仕組み**"
 
 #: docs/java.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr ""
+msgstr "**手元に KMIP サーバーがない場合。** リポジトリには、テストに使うサーバーがあります。このプログラムに必要な *Discover Versions*、*Create*、*Get*、*Destroy* に応答します。鍵のライフサイクル、その属性、*Locate*、そして XOR による *Encrypt* と *Decrypt* にも応答し、オブジェクトはメモリに保持します（[対応する操作](1)）。これは KMS ではありません。クローンの中で実行します。"
 
 #: docs/java.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
-msgstr ""
+msgstr "認証局、サーバー証明書、クライアント証明書を `/tmp/kmipkit-certs` に書き出し、標準入力が閉じられるまで 1 つ目のポート（TLS 上の KMIP。2 つ目は HTTPS）で待ち受けます。別の端末で、その 1 つ目のポートを使って実行します。"
 
 #: docs/java.md
 msgid "**Against your server**, the same command with its address and your certificates:"
-msgstr ""
+msgstr "**自分のサーバーに対して**は、同じコマンドを、そのアドレスと自分の証明書を指定して実行します。"
 
 #: docs/java.md
 msgid "A request is started with a shortcut, refined, and sent:"
-msgstr ""
+msgstr "リクエストは、ショートカットで始め、指定を追加し、送信します。"
 
 #: docs/java.md
 msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr ""
+msgstr "リクエスト形式は、ショートカットのない操作（*Query*、*Export*、*Derive Key* など）、ショートカットが扱わないフィールド、任意の操作のリクエストを扱うコードのためのものです（[リクエスト](1)）。"
 
 #: docs/java.md
 msgid "[Installing and running](1)"
-msgstr ""
+msgstr "[インストールと実行](1)"
 
 #: docs/java.md
 msgid "Write the requests programs write most in one line, as in Rust"
-msgstr ""
+msgstr "プログラムが最もよく書くリクエストを、Rust と同じように 1 行で書く"
 
 #: docs/java.md
 msgid "Build any request, read a response; attributes; any structure of KMIP"
-msgstr ""
+msgstr "任意のリクエストを組み立て、レスポンスを読み取る。属性。KMIP の任意の構造体"
 
 #: docs/java.md
 msgid "Take a password of the program's settings from the KMS"
-msgstr ""
+msgstr "プログラムの設定に使うパスワードを KMS から取得する"
 
 #: docs/java.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; stop listening"
-msgstr ""
+msgstr "サーバーが送るものを受け取る: *Put*、*Notify*、*Query*。待ち受けを停止する"
 
 #: docs/java.md
 msgid "[Answering the server](1), [stopping](2)"
-msgstr ""
+msgstr "[サーバーへの応答](1)、[停止](2)"
 
 #: docs/java.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
-msgstr ""
+msgstr "一部の形式しか読み取らないサーバーと通信する: プロファイルと、接続、呼び出し、バッチの設定"
 
 #: docs/java.md
 msgid "[Connecting: a server's profile](1), [every setting](2), [profiles.md](3)"
-msgstr ""
+msgstr "[接続: サーバーのプロファイル](1)、[すべての設定](2)、[profiles.md](3)"
 
 #: docs/java.md
 msgid "Ask a server which profile it needs; load a profile from a file"
-msgstr ""
+msgstr "どのプロファイルが必要かをサーバーに問い合わせる。ファイルからプロファイルを読み込む"
 
 #: docs/java.md
 msgid "[Detecting a server's profile](1), [loading one](2)"
-msgstr ""
+msgstr "[サーバーのプロファイルの検出](1)、[プロファイルの読み込み](2)"
 
 #: docs/java.md
 msgid "[Encrypted columns](1)"
-msgstr ""
+msgstr "[暗号化列](1)"
 
 #: docs/java.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS のどの証明書の期限が近いかを確認し、再発行させる（1.3.0 以降）"
 
 #: docs/java.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on)"
-msgstr ""
+msgstr "ポリシーなしで KMS にある鍵と証明書を確認し、その CycloneDX CBOM を書き出す（1.4.0 以降）"
 
 #: docs/java.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "プログラムを変えずにアルゴリズムを変える。各鍵の作り方と拒否するものを、ポリシーファイルで決める。鍵をローテーションし、移行する。フォルダー、KMS、または中央サーバーのポリシーに従う（別のパッケージ）"
 
 #: docs/java.md
 msgid "What happens when a connection is lost; what is sent again; pools"
-msgstr ""
+msgstr "接続が失われたときに起こること。何が再送されるか。プール"
 
 #: docs/java.md
 msgid "Every operation and its method"
-msgstr ""
+msgstr "すべての操作とそのメソッド"
 
 #: docs/java.md
 msgid "Every shortcut, with its Rust name"
-msgstr ""
+msgstr "すべてのショートカットと、その Rust での名前"
 
 #: docs/java.md
 msgid "Every exception, its cause and what to do"
-msgstr ""
+msgstr "すべての例外、その原因と対処"
 
 #: docs/java.md
 msgid "How the binding is made, generated and tested"
-msgstr ""
+msgstr "バインディングの仕組み、生成方法、テスト方法"
 
 #: docs/java.md
 msgid "Every class, method and constant"
-msgstr ""
+msgstr "すべてのクラス、メソッド、定数"
 
 #: docs/java/install.md
 msgid "Installing and running"
-msgstr ""
+msgstr "インストールと実行"
 
 #: docs/java/install.md
 msgid "Where the program runs:"
-msgstr ""
+msgstr "プログラムを実行する環境:"
 
 #: docs/java/install.md
 msgid "3.0 or later, or none"
-msgstr ""
+msgstr "3.0 以降、またはなし"
 
 #: docs/java/install.md
 msgid "Building the native library ([platforms.md](1))."
-msgstr ""
+msgstr "ネイティブライブラリのビルド（[platforms.md](1)）。"
 
 #: docs/java/install.md
 msgid "OpenSSL's headers"
-msgstr ""
+msgstr "OpenSSL のヘッダー"
 
 #: docs/java/install.md
 msgid "3.0 or later"
-msgstr ""
+msgstr "3.0 以降"
 
 #: docs/java/install.md
 msgid "Building the native library."
-msgstr ""
+msgstr "ネイティブライブラリのビルド。"
 
 #: docs/java/install.md
 msgid "The file, in the unpacked archive"
-msgstr ""
+msgstr "展開したアーカイブ内のファイル"
 
 #: docs/java/install.md
 msgid "Links to the system's OpenSSL 3."
-msgstr ""
+msgstr "システムの OpenSSL 3 にリンクします。"
 
 #: docs/java/install.md
 msgid "OpenSSL inside."
-msgstr ""
+msgstr "OpenSSL を内蔵しています。"
 
 #: docs/java/install.md
 msgid "Building from source"
-msgstr ""
+msgstr "ソースからのビルド"
 
 #: docs/java/install.md
 msgid "Flag"
-msgstr ""
+msgstr "フラグ"
 
 #: docs/java/install.md
 msgid "Finding the native library"
-msgstr ""
+msgstr "ネイティブライブラリの検索"
 
 #: docs/java/install.md
 msgid "Meant for"
-msgstr ""
+msgstr "想定する用途"
 
 #: docs/java/install.md
 msgid "The file named by the environment variable `KMIPKIT_LIBRARY`"
-msgstr ""
+msgstr "環境変数 `KMIPKIT_LIBRARY` が示すファイル"
 
 #: docs/java/install.md
 msgid "Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](1)."
-msgstr ""
+msgstr "最初に試します。ディストリビューションによる OpenSSL の更新と設定が適用されます。[FIPS プロバイダーと使う場合](1)もあります。"
 
 #: docs/java/install.md
 msgid "Used when the first does not load (no `libssl.so.3`)."
-msgstr ""
+msgstr "1 つ目を読み込めない場合（`libssl.so.3` がない場合）に使います。"
 
 #: docs/java/install.md
 msgid "macOS, Windows"
-msgstr ""
+msgstr "macOS、Windows"
 
 #: docs/java/install.md
 msgid "None: the system has no OpenSSL to link to."
-msgstr ""
+msgstr "なし。システムに、リンクする OpenSSL がありません。"
 
 #: docs/java/install.md
 msgid "Used."
-msgstr ""
+msgstr "使います。"
 
 #: docs/java/install.md
 msgid "A library of your own"
-msgstr ""
+msgstr "独自のライブラリ"
 
 #: docs/java/install.md
 msgid "What to ship"
-msgstr ""
+msgstr "配布するもの"
 
 #: docs/java/install.md
 msgid "Linux x86-64 (`ubuntu-latest`)"
-msgstr ""
+msgstr "Linux x86-64（`ubuntu-latest`）"
 
 #: docs/java/install.md
 msgid "macOS arm64 (`macos-latest`)"
-msgstr ""
+msgstr "macOS arm64（`macos-latest`）"
 
 #: docs/java/install.md
 msgid "Windows x86-64 (`windows-latest`)"
-msgstr ""
+msgstr "Windows x86-64（`windows-latest`）"
 
 #: bindings/java/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
-msgstr ""
+msgstr "耐量子暗号の鍵。ML-DSA で署名と検証をし、ML-KEM でシークレットを共有し、一方が暗号化したメッセージをもう一方が復号するところまで行います（[ガイド](1)）。KMIP 3.0 のサーバーが必要です。1.2.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
-msgstr ""
+msgstr "KMS の鍵を、AWS、Azure、Google 向けに KMS がラップし、それぞれがインポートするファイルにします（[ガイド](1)）。クラウドから渡された公開鍵のファイル `WRAPPING_KEY` が必要です。1.3.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
-msgstr ""
+msgstr "サーバーは環境変数で指定します。Rust と C のサンプルと同じ変数です。"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on, `Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "1.1.0 以降、`Envelope` は、KMS の鍵で保護した専用の鍵を使ってプログラム内でデータをシールし、データを暗号化し直さずに KMS の鍵をローテーションします（[エンベロープ暗号化](1)）。"
 
 #: bindings/java/README.md
 msgid "Running"
-msgstr ""
+msgstr "実行"
 
 #: bindings/java/README.md
 msgid "What is in it"
-msgstr ""
+msgstr "含まれるもの"
 
 #: docs/java/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. A server that does not follow KMIP in everything also needs its profile, one line more ([a server's profile](1)):"
-msgstr ""
+msgstr "これは、ポート 5696 の TLS 上の TTLV で、すべての KMIP サーバーが提供します。KMIP に完全には従わないサーバーには、プロファイルも必要です。1 行増えるだけです（[サーバーのプロファイル](1)）。"
 
 #: docs/java/connecting.md
 msgid "TLS is done by OpenSSL inside the native library. So:"
-msgstr ""
+msgstr "TLS は、ネイティブライブラリの中の OpenSSL が行います。そのため、次のようになります。"
 
 #: docs/java/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase:"
-msgstr ""
+msgstr "暗号化された PEM の秘密鍵（`BEGIN ENCRYPTED PRIVATE KEY`）には、パスフレーズが必要です。"
 
 #: docs/java/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "`AsyncPool` にもあります（`pool.tlsDetails()`、1.4.0 以降）。最後に使った接続で合意した内容で、プールを作った時点からわかります。"
 
 #: docs/java/connecting.md
 msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
-msgstr ""
+msgstr "`signatureAlgorithms` は、サーバーが TLS ハンドシェイクの署名に使ってもよいアルゴリズムを指定します。証明書を持つ場合は、このクライアントにも適用されます。デフォルトは OpenSSL のリストです。"
 
 #: docs/java/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `crlFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "デフォルトでは、サーバーの証明書が失効しているかどうかを確認しません。`crlFile` は、認証局の失効リスト（CRL）を収めた PEM ファイルで、指定するとこの確認が有効になります。"
 
 #: docs/java/connecting.md
 msgid "`crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`crlPem` は、同じリストをメモリから受け取ります。リストを置くディスクがないプログラム向けです。クライアントまたはプールが存続する間、リストは変わりません。両方の設定を使うと、両方のリストが有効です。"
 
 #: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "サーバーは、メッセージを HTTPS リクエストとして、また TTLV の代わりに JSON や XML で受け付けることがあります。どれも 1 行で指定でき、プログラムのほかの部分は変わりません。指定しない場合のポートは、TLS と同じ 5696 です。Cosmian KMS の HTTPS は、次の例のように 9998 です。"
 
 #: docs/java/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr ""
+msgstr "これはテストサーバー（`kmipkit-test-server`）が伝える内容で、このサーバーは自分がどの製品かを伝えません。Cosmian KMS 5.30.0 は伝えるので、その行は `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` になります（[サーバーのプロファイルの検出](1)）。"
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
-msgstr ""
+msgstr "サーバーのプロファイルの検出"
 
 #: docs/java/connecting.md
 msgid "Loading a profile from a file"
-msgstr ""
+msgstr "ファイルからのプロファイルの読み込み"
 
 #: docs/java/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded at run time:"
-msgstr ""
+msgstr "ライブラリにプロファイルがないサーバーや、まだ測定していないバージョンには、組み込みのものと同じ形式のファイル（[profiles/format.md](1)）でプロファイルを渡します。実行時に読み込まれます。"
 
 #: docs/java/connecting.md
 msgid "Load it, every version, without giving one: `Profile.find` names it after."
-msgstr ""
+msgstr "どのバージョンも指定せずに、すべてのバージョンを読み込みます。その後 `Profile.find` で指定します。"
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr ""
+msgstr "**同じプロファイルを 2 回読み込むと、最初のものが返ります**。等しい `Profile` です。ライブラリにすでにある製品とバージョンのプロファイルは、内容がまったく同じでない限り拒否されます。読み込んだプロファイルが既存のものを置き換えることは決してありません。1 つのプログラムで読み込めるプロファイルファイルは、最大 256 個です。"
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
-msgstr ""
+msgstr "サーバーは、証明書のほかに、すべてのリクエストに認証情報を求めることがあります。オプションに指定すると、リクエストごとに送られます。"
 
 #: docs/java/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure."
-msgstr ""
+msgstr "このオプションで作ったすべての接続が送ります。`Pool` や `AsyncPool` の接続も、障害の後で開き直した接続も同じです。"
 
 #: docs/java/connecting.md
 msgid "What it says"
-msgstr ""
+msgstr "示すもの"
 
 #: docs/java/connecting.md
 msgid "Without it"
-msgstr ""
+msgstr "ない場合"
 
 #: docs/java/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "`receive` が返してよいリクエストの最大の大きさと、最も深いネスト。これより大きいと `serve` が終了します。`over` が一度だけ問い合わせます。1.5.0 以降。"
 
 #: docs/java/connecting.md
 msgid "16 MiB and 64 levels"
-msgstr ""
+msgstr "16 MiB と 64 階層"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
-msgstr ""
+msgstr "自分で書いたペイロードで操作を送ります（[下記](1)）。"
 
 #: docs/java/requests.md
 msgid "Sends a message you encoded ([below](1))."
-msgstr ""
+msgstr "自分でエンコードしたメッセージを送ります（[下記](1)）。"
 
 #: docs/java/requests.md
 msgid "The fields of an operation"
-msgstr ""
+msgstr "操作のフィールド"
 
 #: docs/java/requests.md
 msgid "Field of KMIP"
-msgstr ""
+msgstr "KMIP のフィールド"
 
 #: docs/java/requests.md
 msgid "A number, an enumeration, a mask"
-msgstr ""
+msgstr "数値、列挙型、マスク"
 
 #: docs/java/requests.md
 msgid "Text"
-msgstr ""
+msgstr "テキスト"
 
 #: docs/java/requests.md
 msgid "Bytes (*IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "バイト列（*IV/Counter/Nonce* など）"
 
 #: docs/java/requests.md
 msgid "*Data*"
-msgstr ""
+msgstr "*Data*"
 
 #: docs/java/requests.md
 msgid "*Attributes*"
-msgstr ""
+msgstr "*Attributes*"
 
 #: docs/java/requests.md
 msgid "Several of one"
-msgstr ""
+msgstr "1 つのフィールドに複数"
 
 #: docs/java/requests.md
 msgid "The object with that identifier."
-msgstr ""
+msgstr "その識別子を持つオブジェクト。"
 
 #: docs/java/requests.md
 msgid "The object of the previous request of the batch ([batches](1)). Other values of `UniqueIdentifier` name other objects the server remembers."
-msgstr ""
+msgstr "バッチの直前のリクエストのオブジェクト（[バッチ](1)）。`UniqueIdentifier` のほかの値は、サーバーが覚えている別のオブジェクトを指します。"
 
 #: docs/java/requests.md
 msgid "An object by its *Name*."
-msgstr ""
+msgstr "*Name* で指定したオブジェクト。"
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "1.4.0 以降、KMIP の各属性には、その値の型で属性を追加するメソッドと、同じ名前で読み取るメソッドもあります。そのため、タグは必要ありません。"
 
 #: docs/java/requests.md
 msgid "Build"
-msgstr ""
+msgstr "作成"
 
 #: docs/java/requests.md
 msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
-msgstr ""
+msgstr "アイテムのテキストにはゼロ文字（`\"\\0\"`）を含めることができます。そのため、読み取ったアイテムは元のとおりに書き戻されます。ただし XML は別で、その文字がありません。リクエストや構造体のテキストフィールドは、今もゼロ文字を、何も送信しないうちに拒否します。1.4.0 以降。"
 
 #: docs/java/requests.md
 msgid "The structures every program builds"
-msgstr ""
+msgstr "どのプログラムも作る構造体"
 
 #: docs/java/requests.md
 msgid "*Revocation Reason*"
-msgstr ""
+msgstr "*Revocation Reason*"
 
 #: docs/java/requests.md
 msgid "*Cryptographic Domain Parameters*"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*"
 
 #: docs/java/requests.md
 msgid "*Protocol Version*"
-msgstr ""
+msgstr "*Protocol Version*"
 
 #: docs/java/requests.md
 msgid "Every structure as a class"
-msgstr ""
+msgstr "クラスとしてのすべての構造体"
 
 #: docs/java/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**そのうち 2 つには `tag` があります**。そのアイテムが 2 つのタグのどちらかを持つことがあるからです。`KeyInformation` は *Encryption Key Information* ですが、`Tag.MAC_SIGNATURE_KEY_INFORMATION` を指定すると *MAC/Signature Key Information* になります。`RngParameters` は *RNG Parameters* ですが、`Tag.RANDOM_NUMBER_GENERATOR` を指定すると *Random Number Generator* になります。0 は 1 つ目を示します。アイテムを読み取るとこの値が入るので、読み取ったものは同じタグで書かれます。別の構造体の中では、フィールドがタグを決めます。"
 
 #: docs/java/requests.md
 msgid "More than the fields: a `Call`"
-msgstr ""
+msgstr "フィールド以外の指定: `Call`"
 
 #: docs/java/requests.md
 msgid "How this request is written"
-msgstr ""
+msgstr "このリクエストの書き方"
 
 #: docs/java/requests.md
 msgid "Payloads the library does not read"
-msgstr ""
+msgstr "ライブラリが読み取らないペイロード"
 
 #: docs/java/requests.md
 msgid "`client.exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.exchange` は、プログラムが TTLV でエンコードしたリクエストメッセージ全体を、クライアントの接続で送り、レスポンスを TTLV で返します。保存しておいたメッセージをもう一度送るときや、正しくないメッセージをサーバーがどう扱うかを調べるときに使います。1.5.0 以降。"
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
-msgstr ""
+msgstr "操作 *Re-key Key Pair*"
 
 #: docs/java/requests.md
 msgid "The field *Unique Identifier*"
-msgstr ""
+msgstr "フィールド *Unique Identifier*"
 
 #: docs/java/requests.md
 msgid "The tag *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "タグ *Cryptographic Usage Mask*"
 
 #: docs/java/requests.md
 msgid "The value *Symmetric Key* of *Object Type*"
-msgstr ""
+msgstr "*Object Type* の値 *Symmetric Key*"
 
 #: docs/java/requests.md
 msgid "The bit *Encrypt* of *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask* のビット *Encrypt*"
 
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
-msgstr ""
+msgstr "ショートカットの形"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
-msgstr ""
+msgstr "追加の指定"
 
 #: docs/java/shortcuts.md
 msgid "the six cryptographic calls"
-msgstr ""
+msgstr "暗号処理の 6 つの呼び出し"
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has"
-msgstr ""
+msgstr "すべてのショートカットにあるもの"
 
 #: docs/java/shortcuts.md
 msgid "Without waiting: an AsyncPool"
-msgstr ""
+msgstr "待たずに実行: AsyncPool"
 
 #: docs/java/shortcuts.md
 msgid "In a batch"
-msgstr ""
+msgstr "バッチの中"
 
 #: docs/java/shortcuts.md
 msgid "Checking and previewing"
-msgstr ""
+msgstr "検査とプレビュー"
 
 #: docs/java/shortcuts.md
 msgid "What a request is sent with"
-msgstr ""
+msgstr "リクエストと一緒に送るもの"
 
 #: docs/java/shortcuts.md
 msgid "A field no shortcut covers"
-msgstr ""
+msgstr "ショートカットが扱わないフィールド"
 
 #: docs/java/shortcuts.md
 msgid "The classes"
-msgstr ""
+msgstr "クラス"
 
 #: docs/java/shortcuts.md
 msgid "Class"
-msgstr ""
+msgstr "クラス"
 
 #: docs/java/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオブジェクトを Compromised にします**（§6.1.51）。危殆化していない鍵の使用を終えるには *Deactivate*（`client.deactivate(...)`）を使いますが、2.0 と 2.1 にはありません。`client.retire(...)` は、接続のバージョンに応じて適切なほうを送ります。"
 
 #: docs/java/errors.md
 msgid "Exceptions"
-msgstr ""
+msgstr "例外"
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing."
-msgstr ""
+msgstr "サーバーが何も受け取っていないことが確実かどうか。"
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "リスナーの `Connection` が、失われたのではなく、このプログラムが閉じたために終わったかどうか（[停止](1)）。1.5.0 以降。"
 
 #: docs/java/errors.md
 msgid "Whether the connection is what failed."
-msgstr ""
+msgstr "失敗したのが接続かどうか。"
 
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
-msgstr ""
+msgstr "接続の KMIP バージョンにないものをリクエストが使っているかどうか。"
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
-msgstr ""
+msgstr "読み取れなかったレスポンス"
 
 #: docs/java/errors.md
 msgid "The `Encoding` the answer arrived in."
-msgstr ""
+msgstr "レスポンスが届いたときの `Encoding`。"
 
 #: docs/java/errors.md
 msgid "The length of the whole answer, in bytes."
-msgstr ""
+msgstr "レスポンス全体の長さ（バイト数）。"
 
 #: docs/java/errors.md
 msgid "Every kind"
-msgstr ""
+msgstr "すべての種類"
 
 #: docs/java/errors.md
 msgid "Sent?"
-msgstr ""
+msgstr "送信されたか"
 
 #: docs/java/errors.md
 msgid "The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks."
-msgstr ""
+msgstr "リクエストが、接続の KMIP バージョンまたはその XML で書けないか（テキスト内の制御文字）、大きすぎるか、宣言した製品にないものを使っています。"
 
 #: docs/java/errors.md
 msgid "The server refused or failed."
-msgstr ""
+msgstr "サーバーが拒否したか、失敗しました。"
 
 #: docs/java/errors.md
 msgid "The server offers none of the KMIP versions the client may speak."
-msgstr ""
+msgstr "サーバーは、クライアントが使える KMIP バージョンのどれも提供していません。"
 
 #: docs/java/errors.md
 msgid "Exceptions that are not `KmipException`"
-msgstr ""
+msgstr "`KmipException` ではない例外"
 
 #: docs/java/errors.md
 msgid "Exception"
-msgstr ""
+msgstr "例外"
 
 #: docs/java/errors.md
 msgid "Hints, and the names in them"
-msgstr ""
+msgstr "ヒントとその中の名前"
 
 #: docs/java/errors.md
 msgid "What is not an exception"
-msgstr ""
+msgstr "例外ではないもの"
 
 #: docs/java/errors.md
 msgid "What the library does, each failure included, is in its own logs when they are turned on ([the library's logs](1))."
-msgstr ""
+msgstr "ライブラリの動作は、失敗も含めて、ログを有効にするとライブラリ自身のログに残ります（[ライブラリのログ](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "[The library is found but cannot be loaded](1)"
-msgstr ""
+msgstr "[ライブラリは見つかるが読み込めない](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library has another ABI](1)"
-msgstr ""
+msgstr "[ライブラリの ABI が異なる](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [the name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[サーバーの証明書が信頼されない](1)、[証明書の名前がホストと異なる](2)"
 
 #: docs/java/troubleshooting.md
 msgid "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting"
-msgstr ""
+msgstr "接続時の `alert certificate required`、`alert unknown ca`、`the other end closed the connection`"
 
 #: docs/java/troubleshooting.md
 msgid "The first request waits and then fails, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "最初のリクエストが待たされてから失敗する、`the server did not answer in time`、`the other end closed the connection`、`404 Not Found`"
 
 #: docs/java/troubleshooting.md
 msgid "[The first request fails or hangs](1)"
-msgstr ""
+msgstr "[最初のリクエストが失敗する、または止まる](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The KMIP version](1)"
-msgstr ""
+msgstr "[KMIP のバージョン](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server does not read a form KMIP allows](1)"
-msgstr ""
+msgstr "[KMIP が許す形式をサーバーが読み取らない](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server has no profile for that version](1)"
-msgstr ""
+msgstr "[そのバージョンのサーバーのプロファイルがない](1)"
 
 #: docs/java/troubleshooting.md
 msgid "The library is found but cannot be loaded"
-msgstr ""
+msgstr "ライブラリは見つかるが読み込めない"
 
 #: docs/java/troubleshooting.md
 msgid "The library has another ABI"
-msgstr ""
+msgstr "ライブラリの ABI が異なる"
 
 #: docs/java/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one connected to, as happens when connecting by address or through a tunnel. Say which name it has:"
-msgstr ""
+msgstr "`IP address mismatch` または `hostname mismatch`: 証明書は信頼されていますが、接続先とは別の名前に対して発行されています。アドレスで接続する場合や、トンネルを通す場合に起こります。証明書の名前を指定してください。"
 
 #: docs/java/troubleshooting.md
 msgid "Against the test server of the repository, a client without a certificate sees:"
-msgstr ""
+msgstr "リポジトリのテストサーバーに対して、証明書のないクライアントでは次のようになります。"
 
 #: docs/java/troubleshooting.md
 msgid "With TLS 1.3 the refusal arrives after the handshake, with the first message, so the kind is `CONNECTION` and not `TLS`. If the certificate is right and the server still refuses, the server's log says why: the client sees only the alert."
-msgstr ""
+msgstr "TLS 1.3 では、拒否はハンドシェイクの後、最初のメッセージのときに届きます。そのため、種類は `TLS` ではなく `CONNECTION` です。証明書が正しいのにサーバーが拒否する場合、理由はサーバーのログにあります。クライアントに見えるのはアラートだけです。"
 
 #: docs/java/troubleshooting.md
 msgid "They are read when connecting, and the kind is `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "これらは接続時に読み取られ、種類は `CONFIGURATION` です。何も送信されていません。"
 
 #: docs/java/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate given twice, or a key in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
-msgstr ""
+msgstr "ファイルが PEM の秘密鍵ではありません。証明書を 2 回指定したか、鍵が DER です（`openssl pkey -inform DER -in key.der -out key.pem`）。"
 
 #: docs/java/troubleshooting.md
 msgid "The first request fails or hangs"
-msgstr ""
+msgstr "最初のリクエストが失敗する、または止まる"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing until the timeout, then `the server did not answer in time`, kind `TIMEOUT`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "タイムアウトまで何も起こらず、その後 `the server did not answer in time`、種類は `TIMEOUT` です。サーバーは HTTP リクエストを待っています。"
 
 #: docs/java/troubleshooting.md
 msgid "`the other end closed the connection`, kind `CONNECTION`."
-msgstr ""
+msgstr "`the other end closed the connection`、種類は `CONNECTION` です。"
 
 #: docs/java/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `HTTP`."
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`、種類は `HTTP` です。"
 
 #: docs/java/troubleshooting.md
 msgid "What each prints, with its hint:"
-msgstr ""
+msgstr "それぞれの表示と、そのヒントは次のとおりです。"
 
 #: docs/java/troubleshooting.md
 msgid "The server does not read a form KMIP allows"
-msgstr ""
+msgstr "KMIP が許す形式をサーバーが読み取らない"
 
 #: docs/java/troubleshooting.md
 msgid "What to do, the first that applies:"
-msgstr ""
+msgstr "対処は、次のうち最初に当てはまるものです。"
 
 #: docs/java/troubleshooting.md
 msgid "The server has no profile for that version"
-msgstr ""
+msgstr "そのバージョンのサーバーのプロファイルがない"
 
 #: docs/java/troubleshooting.md
 msgid "The server sent nothing for as long as the timeout."
-msgstr ""
+msgstr "タイムアウトの時間内に、サーバーから何も届きませんでした。"
 
 #: docs/java/troubleshooting.md
 msgid "What to send in a report"
-msgstr ""
+msgstr "報告に含めるもの"
 
 #: docs/java/troubleshooting.md
 msgid "The issue tracker of the repository is where to report. Say:"
-msgstr ""
+msgstr "報告は、リポジトリの Issue トラッカーで受け付けています。次のことを書いてください。"
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr ""
+msgstr "やり取りのトレース（[診断](1)）。トレースに鍵マテリアルが表示されることは決してありませんが、識別子、名前、サーバーのメッセージは含まれます。投稿する前に読んで確認してください。"
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
-msgstr ""
+msgstr "セキュリティ上の問題は、公開の場で報告しないでください。方法は [SECURITY.md](1) にあります。"
 
 #: docs/java/operations.md
 msgid "Attributes of an object"
