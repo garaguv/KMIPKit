@@ -78,10 +78,11 @@ static void disconnect(struct connected on)
     kmip_agility_guard_free(on.guard);
 }
 
-static void activate(kmip_client *client, const char *id)
+static void activate(kmip_client *client, const char *id, uint32_t kind)
 {
     kmip_activate_request request = KMIP_ACTIVATE_REQUEST_INIT;
     request.unique_identifier.text = id;
+    request.unique_identifier.kind = kind;
     kmip_activate_response response = KMIP_ACTIVATE_RESPONSE_INIT;
     CHECK(kmip_activate(client, &request, &response, NULL) == KMIP_STATUS_OK);
     kmip_response_free(&response);
@@ -93,9 +94,9 @@ static kmip_agility_created make(struct connected on, const char *recipe, const 
     kmip_agility_created created = {0};
     CHECK(kmip_agility_create_key(on.client, on.guard, recipe, name, &created, NULL, NULL)
           == KMIP_STATUS_OK);
-    activate(on.client, created.unique_identifier);
+    activate(on.client, created.unique_identifier, created.identifier_kind);
     if (created.public_key != NULL) {
-        activate(on.client, created.public_key);
+        activate(on.client, created.public_key, created.public_key_kind);
     }
     return created;
 }
