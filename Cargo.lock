@@ -389,6 +389,7 @@ dependencies = [
  "roxmltree",
  "rustls",
  "saphyr-parser",
+ "serde_core",
  "serde_json",
  "tokio",
  "tokio-openssl",

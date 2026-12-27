@@ -48,6 +48,7 @@ kmipkit v1.3.0
 │       └── libc v0.2.191
 ├── roxmltree v0.21.3
 │   └── memchr v2.8.4
+├── serde_core v1.0.230
 ├── serde_json v1.0.157
 │   ├── itoa v1.0.19
 │   ├── memchr v2.8.4
@@ -56,13 +57,14 @@ kmipkit v1.3.0
 └── zeroize v1.9.2
 ```
 
-### The five that were chosen
+### The six that were chosen
 
 | Crate | What KMIPKit uses it for | Why this one | What it pulls in |
 |---|---|---|---|
 | [`log`](https://crates.io/crates/log) | The library's own logs ([diagnostics](../diagnostics.md#the-librarys-logs)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](../decisions/0032-where-an-error-comes-from-and-the-librarys-logs.md)). | The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own. | Nothing. |
 | [`openssl`](https://crates.io/crates/openssl) | TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](licensing.md#cryptography-for-an-export-or-compliance-review)). | The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](../decisions/0008-tls-with-openssl.md)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](#native-code)). | `openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`. |
 | [`roxmltree`](https://crates.io/crates/roxmltree) | Reading the XML encoding. | Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code. | `memchr` |
+| [`serde_core`](https://crates.io/crates/serde_core) | The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between. | It is what `serde_json` is written with, so it brings nothing new. | Nothing. |
 | [`serde_json`](https://crates.io/crates/serde_json) | Reading the JSON encoding. | The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code. | `itoa`, `memchr`, `serde_core`, `zmij` |
 | [`zeroize`](https://crates.io/crates/zeroize) | Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](../secrets.md)). | Small, and what RustCrypto and rustls use ([decision 0011](../decisions/0011-erase-secrets-with-zeroize.md)). | Nothing. |
 
@@ -206,6 +208,7 @@ kmipkit-ffi v1.3.0
 │   │               ├── proc-macro2 v1.0.107 (*)
 │   │               ├── quote v1.0.47 (*)
 │   │               └── unicode-ident v1.0.27
+│   ├── serde_core v1.0.230
 │   ├── serde_json v1.0.157
 │   │   ├── itoa v1.0.19
 │   │   ├── memchr v2.8.4

@@ -56,7 +56,7 @@ use openssl::ssl::{SslAcceptor, SslMethod, SslStream, SslVerifyMode};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::https::{DEFAULT_PATH, Rest, is_too_large, read_line};
+use super::https::{Body, DEFAULT_PATH, Head, Rest, is_too_large, read_line};
 use super::tls::{
     HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
     handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
@@ -1021,7 +1021,7 @@ impl Connection {
     fn receive_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         while self.open {
             self.expect_message()?;
-            let (method, target, rest) = match self.read_http() {
+            let (accepted, rest) = match self.read_http(path) {
                 Ok(Some(request)) => request,
                 Ok(None) => break,
                 Err(error) => {
@@ -1038,9 +1038,8 @@ impl Connection {
                     return Err(error);
                 }
             };
-            let encoding = encoding_of(&rest.content_type);
-            let refusal = match (method.as_str(), target == path, encoding) {
-                ("POST", true, Some(encoding)) => {
+            let refusal = match accepted {
+                Ok(encoding) => {
                     self.encoding = encoding;
                     match encoding.read(rest.body, &self.limits, &self.names) {
                         Err(_) if !self.hand_over_unreadable => "400 Bad Request",
@@ -1050,18 +1049,21 @@ impl Connection {
                         }
                     }
                 }
-                (_, false, _) => "404 Not Found",
-                ("POST", true, None) => "415 Unsupported Media Type",
-                _ => "405 Method Not Allowed",
+                Err(status) => status,
             };
             self.refuse_http(refusal, rest.keep_alive)?;
         }
         Ok(None)
     }
 
-    /// Reads one HTTP request: its method, its target and what follows them.
-    /// `None` when the other end closed the connection before it.
-    fn read_http(&mut self) -> Result<Option<(String, String, Rest)>, Error> {
+    /// Reads one HTTP request to `path`: the encoding its head says, or the
+    /// status that refuses it, and what follows its first line. `None` when
+    /// the other end closed the connection before it.
+    #[expect(clippy::type_complexity, reason = "one caller, which takes it apart")]
+    fn read_http(
+        &mut self,
+        path: &str,
+    ) -> Result<Option<(Result<Encoding, &'static str>, Rest)>, Error> {
         let mut reader = self.ahead.over(&mut self.stream);
         match reader.fill_buf() {
             Ok([]) => return Ok(None),
@@ -1077,8 +1079,32 @@ impl Connection {
                 "not an HTTP request: {request_line:?}"
             )));
         };
-        let rest = Rest::read(&mut reader, version, false, &self.limits)?;
-        Ok(Some((method.to_string(), target.to_string(), rest)))
+        let mut head = Head::read(&mut reader, version)?;
+        let ends = head.body(false, &self.limits)?;
+        let accepted = match (method, target == path, encoding_of(&head.content_type)) {
+            ("POST", true, Some(encoding)) => Ok(encoding),
+            (_, false, _) => Err("404 Not Found"),
+            ("POST", true, None) => Err("415 Unsupported Media Type"),
+            _ => Err("405 Method Not Allowed"),
+        };
+        // The other end sends the body once it is told to go on. If it is
+        // refused instead, whether the body comes is not known: the answer is
+        // the last of the connection.
+        if head.waits && !matches!(ends, Body::Empty) {
+            if accepted.is_err() {
+                let rest = Rest {
+                    body: Zeroizing::default(),
+                    keep_alive: false,
+                    cut: false,
+                };
+                return Ok(Some((accepted, rest)));
+            }
+            self.stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n")?;
+            self.stream.flush()?;
+            reader = self.ahead.over(&mut self.stream);
+        }
+        let rest = Rest::read_body(&mut reader, head, &ends, &self.limits)?;
+        Ok(Some((accepted, rest)))
     }
 
     /// Answers a request that carries no KMIP message to answer.

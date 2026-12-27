@@ -45,6 +45,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
   reads and in the requests a listener reads.
 - The depth and the number of attributes of an XML are looked at before it is parsed.
+- JSON is read straight into the items of the message, with no tree of the JSON in between:
+  reading takes the memory of the message, a few times that of the text at most.
+- A listener over HTTPS answers `100 Continue` to a client that asks for it before it sends
+  the body (`Expect: 100-continue`), or the status that refuses the request, without
+  reading the body.
 - A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
   The panic went up through it once the server had answered, and the answer was lost: the
   identifier of a key just created, for one. It is logged at `error`, and the call goes on,

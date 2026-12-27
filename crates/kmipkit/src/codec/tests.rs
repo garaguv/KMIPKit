@@ -789,6 +789,34 @@ mod shared {
         assert!(json::decode(" {\"tag\":\"BatchItem\"}\n").is_ok());
     }
 
+    /// JSON gives no order to the members of an object, and an error says where
+    /// it is, and hides a secret, in any.
+    #[test]
+    fn json_members_are_read_in_any_order() {
+        let first = r#"{"tag":"KeyBlock","value":[{"tag":"KeyMaterial","type":"Integer","value":"hunter2"}]}"#;
+        let last = r#"{"value":[{"value":"hunter2","type":"Integer","tag":"KeyMaterial"}],"tag":"KeyBlock"}"#;
+        let short = json::decode(first).unwrap_err();
+        assert_eq!(short.path, "KeyBlock/KeyMaterial");
+        assert!(!short.message.contains("hunter2"), "{short}");
+        assert_eq!(json::decode(last).unwrap_err(), short);
+        let whole = |text: &str| json::decode(&text.replace("hunter2", "0x00000001")).unwrap();
+        assert_eq!(whole(last), whole(first));
+        // An array where no structure is, and one with something else in it.
+        for (text, path) in [
+            (r#"{"value":[],"tag":"Name","type":"TextString"}"#, "Name"),
+            (
+                r#"{"value":[{"tag":"Name"},1,{}],"tag":"BatchItem"}"#,
+                "BatchItem",
+            ),
+            (r#"{"value":[{"value":[]}],"tag":"BatchItem"}"#, "BatchItem"),
+        ] {
+            assert_eq!(json::decode(text).unwrap_err().path, path, "{text}");
+        }
+        // A text that is no JSON is said to be so, whatever else is wrong.
+        let error = json::decode(r#"{"tag":"NoSuchTag","value":[1,}"#).unwrap_err();
+        assert!(error.message.starts_with("invalid JSON"), "{error}");
+    }
+
     #[test]
     fn a_name_beside_a_tag_must_be_that_tags() {
         let wrong = [

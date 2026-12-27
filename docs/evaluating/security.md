@@ -65,7 +65,7 @@ Everything a peer can make the library read, and what reads it:
 | TLS records and certificates | OpenSSL | Not KMIPKit's code. |
 | The framing of a message on a TLS stream | `ttlv::message_length` | The 8-byte header says the length; a length over the limit is refused before anything is allocated for it. |
 | TTLV | `ttlv::decode`, written for this library | Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends. |
-| JSON | `serde_json`, then `codec::json` | Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error. |
+| JSON | `serde_json`, into `codec::json` | The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error. |
 | XML | `roxmltree`, then `codec::xml` | DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors. |
 | HTTP/1.1 responses (and requests, in the listener) | `transport/https.rs`, written for this library | Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression. |
 | KMIP messages, payloads, attributes, objects | `protocol` | Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted. |

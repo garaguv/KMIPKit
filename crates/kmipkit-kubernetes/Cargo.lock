@@ -876,6 +876,7 @@ dependencies = [
  "log",
  "openssl",
  "roxmltree",
+ "serde_core",
  "serde_json",
  "zeroize",
 ]

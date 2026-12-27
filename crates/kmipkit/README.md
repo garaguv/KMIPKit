@@ -87,8 +87,8 @@ clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.
 | `profile-files` | off | Loading server profiles from YAML files at run time (`Profile::from_file`), and the crate `saphyr-parser`. |
 | `opentelemetry` | off | Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`. |
 
-By default it depends on five crates: `openssl`, `zeroize`, `serde_json`,
-`roxmltree` and `log`, the facade its logs are written to.
+By default it depends on six crates: `openssl`, `zeroize`, `serde_json`,
+`serde_core`, `roxmltree` and `log`, the facade its logs are written to.
 
 ```rust
 // With the feature `tokio`: the same client, with `.await`.
