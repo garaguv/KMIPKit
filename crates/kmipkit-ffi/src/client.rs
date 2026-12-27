@@ -2095,7 +2095,7 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(timeout) = wait(options.connect_timeout_ms) {
         builder = builder.connect_timeout(timeout);
     }
-    // 0 says nothing, which is no bound: the same as negative.
+    // 0 says nothing: the default. Negative is no bound.
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         builder = builder.exchange_timeout(timeout);
     }

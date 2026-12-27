@@ -1166,6 +1166,7 @@ public final class ClientOptions {
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,
             "groups", groups,
+            "signatureAlgorithms", signatureAlgorithms,
             "crlFile", crlFile,
             "crlPem", crlPem,
             "minimumTlsVersion", minimumTlsVersion,

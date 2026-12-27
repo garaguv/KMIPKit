@@ -368,9 +368,11 @@ class SafetyTest {
     void optionsWithRetryAndVendors() {
         ClientOptions options = TestServer.get().options()
             .retry(new Retry(2, Duration.ofMillis(50), 2, Duration.ofSeconds(1), List.of(Operation.CREATE)))
+            .signatureAlgorithms("ecdsa_secp256r1_sha256")
             .vendor(Vendor.of(Cosmian.PRODUCT, 5, 30, 0))
             .vendor(Vendor.of("cosmian"));
         assertTrue(options.toString().contains("retry=Retry[attempts=2"), options.toString());
+        assertTrue(options.toString().contains("signatureAlgorithms=ecdsa_secp256r1_sha256"), options.toString());
         try (Client client = Client.connect(options)) {
             assertEquals(KmipVersion.V2_1, client.version());
             // The vendor's tag is known to the client: a field of it can be sent.

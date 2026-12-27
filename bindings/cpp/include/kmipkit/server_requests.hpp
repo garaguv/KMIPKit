@@ -202,7 +202,7 @@ public:
     [[nodiscard]] std::uint16_t port() const noexcept;
 
     /// The whole address it listens at ("127.0.0.1:5697"), with the port the system chose if the
-    /// options asked for port 0; empty if it is closed. From 1.4.0 on.
+    /// options asked for port 0; empty if it was moved from. From 1.4.0 on.
     [[nodiscard]] std::string address() const;
 
     /// Accepts the next incoming connection (or throws `TimeoutError` / `ListenerClosedError`).
