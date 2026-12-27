@@ -110,6 +110,25 @@ of the package (docs/releases.md).
 
 ### Added
 
+- *Message Extensions*: `Call(message_extensions=...)`
+  send them with a request, `Batch.message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/python/vendors.md](../../docs/python/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/python/vendors.md](../../docs/python/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendor_attribute`
+  and `Attributes.add_vendor_attribute` set one,
+  `("example", "tier")` in the
+  `attribute_references` of `get_attributes` and in `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendor_attribute` reads its value. The value is a Python
+  value
+  ([docs/python/vendors.md](../../docs/python/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).
@@ -195,6 +214,13 @@ of the package (docs/releases.md).
   HTTPS each request chooses. `ListenerOptions.hand_over_unreadable`: the program is
   told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
   `reply`. Both need `kmipkit_c` 1.5.0.
+- `Options.crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `Options.check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
@@ -267,6 +293,11 @@ of the package (docs/releases.md).
 - Breaking: `ListenerOptions.accept_timeout_ms` of 0 does not wait: `accept` takes a
   server that has already connected, or raises `TimeoutFailure` at once. It was the
   default. For the default, 5 minutes, leave it out or give `None`.
+- Breaking for a type checker: `Envelope.key` and the `private_key_id` of a key are a
+  `str | Id`, as they were given: an `Id` only if it was given one. Write
+  `str(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
+  server gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ## [1.3.0] - 2026-12-24
 

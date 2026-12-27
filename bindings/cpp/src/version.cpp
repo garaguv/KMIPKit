@@ -142,6 +142,28 @@ std::string vendor_product(std::string_view vendor) {
     return name != nullptr ? std::string(name) : std::string{};
 }
 
+namespace {
+
+template <typename Load>
+std::string loaded_vendor(std::string_view given, Load load) {
+    check_abi();
+    detail::Arena arena;
+    const char* product = nullptr;
+    kmip_error* err = nullptr;
+    detail::check(load(arena.c_str(given), &product, &err), &err);
+    return product;
+}
+
+} // namespace
+
+std::string load_vendor(std::string_view path) {
+    return loaded_vendor(path, kmip_vendor_load_file);
+}
+
+std::string load_vendor_text(std::string_view yaml) {
+    return loaded_vendor(yaml, kmip_vendor_load_text);
+}
+
 std::vector<std::string> vendor_products() {
     const std::size_t count = kmip_vendor_product_count();
     std::vector<std::string> out;

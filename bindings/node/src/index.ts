@@ -74,6 +74,8 @@ export {
   LibraryError,
   libraryPath,
   libraryVersion,
+  loadVendor,
+  loadVendorText,
   maskDescribe,
   opensslVersion,
   statusName,
@@ -88,12 +90,21 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { DecodeLimits, FipsState, ItemValue, Naming, VendorEntry } from './item.ts';
+export type {
+  DecodeLimits,
+  FipsState,
+  ItemValue,
+  Naming,
+  VendorAttributeName,
+  VendorAttributeValue,
+  VendorEntry,
+} from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';
+export { checkTls } from './options.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
 export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';

@@ -227,6 +227,7 @@ fn created_in(version: Version, id: &str) -> ResponseBatchItem {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     let payload = payload.encode(version).unwrap();
     ResponseBatchItem::success(Operation::Create, payload)
@@ -467,6 +468,7 @@ fn every_response_keeps_the_message_it_came_in() {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     assert!(built.raw_ttlv.is_empty());
     assert_eq!(first, built);

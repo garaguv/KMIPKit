@@ -46,17 +46,9 @@ foreach (Item attribute in client.GetAttributes(key).Send().Attributes!)
     Console.Write(attribute.Describe());
 }
 
-Attributes own = client.GetAttributes(key)
-    .WithAttribute(Item.Structure(Tag.AttributeReference,
-        Item.Text(Tag.VendorIdentification, "x"),
-        Item.Text(Tag.AttributeName, "cost-center")))
-    .Send().Attributes!;
-// Each one is a structure: the vendor, the name and the value.
-foreach (Item attribute in own.All(Tag.Attribute))
-{
-    Console.WriteLine($"{attribute.Child(Tag.AttributeName)!.TextValue} = "
-        + attribute.Child(Tag.AttributeValue)!.TextValue);
-}
+VendorAttributeName costCenter = ("example", "cost-center");
+Attributes own = client.GetAttributes(key).WithAttribute(costCenter).Send().Attributes!;
+Console.WriteLine(own.VendorAttribute(costCenter)?.TextValue ?? "not given");
 ```
 
 `Describe()` gives the name of the attribute and its value, with the dates and

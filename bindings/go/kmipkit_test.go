@@ -18,6 +18,7 @@ import (
 	"reflect"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -25,6 +26,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 var ctx = context.Background()
@@ -57,7 +59,7 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, ok && product == "Cosmian KMS", "vendor product")
 	_, ok = kmipkit.VendorProduct("no such product")
 	expect(t, !ok, "no vendor product")
-	expect(t, len(kmipkit.VendorProducts()) >= 1 && kmipkit.VendorProducts()[0] == "Cosmian KMS", "products")
+	expect(t, slices.Contains(kmipkit.VendorProducts(), "Cosmian KMS"), "products")
 	var listed int
 	for _, entry := range kmipkit.VendorTags("cosmian") {
 		if entry.WireName == "CertificateAttributes" {
@@ -76,11 +78,11 @@ func TestNamesAndStatuses(t *testing.T) {
 	}
 	expect(t, listed == 2 && len(kmipkit.VendorTags("no such product")) == 0, "what a vendor adds")
 	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
-	expect(t, ok && tag == kmipkit.CosmianTagCertificateAttributes, "vendor tag")
+	expect(t, ok && tag == cosmian.TagCertificateAttributes, "vendor tag")
 	expect(t, tag >= kmipkit.TagExtensionFirst && tag <= kmipkit.TagExtensionLast, "vendor range")
-	expect(t, uint32(kmipkit.CosmianBlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
+	expect(t, uint32(cosmian.BlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
 	value, ok := kmipkit.VendorValue("Cosmian KMS", kmipkit.TagBlockCipherMode, "GCMSIV")
-	expect(t, ok && value == uint32(kmipkit.CosmianBlockCipherModeGCMSIV), "vendor value by name")
+	expect(t, ok && value == uint32(cosmian.BlockCipherModeGCMSIV), "vendor value by name")
 
 	mask, ok := kmipkit.DescribeMask(kmipkit.TagCryptographicUsageMask,
 		uint32(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
@@ -167,7 +169,7 @@ func TestItems(t *testing.T) {
 	expect(t, got.Equal(when), "date time")
 
 	// The names of a vendor in JSON and XML.
-	theirs := kmipkit.Structure(kmipkit.CosmianTagCertificateAttributes,
+	theirs := kmipkit.Structure(cosmian.TagCertificateAttributes,
 		kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey))
 	names := &kmipkit.Naming{Vendors: []string{"cosmian"}, VendorNames: true, HexadecimalEnumerations: true}
 	for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingJSON, kmipkit.EncodingXML} {
@@ -178,7 +180,7 @@ func TestItems(t *testing.T) {
 		expect(t, err == nil && strings.Contains(string(named), "CertificateAttributes") &&
 			strings.Contains(string(named), "0x00000002"), "named "+encoding.String())
 		back, err := kmipkit.DecodeNaming(encoding, named, names)
-		expect(t, err == nil && back.Tag == kmipkit.CosmianTagCertificateAttributes, "decoded named")
+		expect(t, err == nil && back.Tag == cosmian.TagCertificateAttributes, "decoded named")
 		_, err = kmipkit.Decode(encoding, named)
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "unknown vendor name")
 	}
@@ -582,6 +584,71 @@ func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
 	refused("ed25519:NO-SUCH-NAME", "", kmipkit.StatusConfiguration, "NO-SUCH-NAME")
 	refused("", s.file("revoked.crl"), kmipkit.StatusTLS, "certificate revoked")
 	refused("", s.file("no-such.crl"), kmipkit.StatusConfiguration, "no-such.crl")
+}
+
+// The revocation lists in memory are as those of a file.
+func TestCommonRevocationListsFromText(t *testing.T) {
+	s := needServer(t)
+	read := func(name string) []byte {
+		list, err := os.ReadFile(s.file(name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return list
+	}
+	options := s.options()
+	options.CRLPEM = read("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile = s.file("ca.crl")
+	s.connect(t, options).Close()
+	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
+	_, err := kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {
+	s := needServer(t)
+	none, encrypted := s.file("no-such-file"), s.file("client-encrypted.key")
+	for _, wrong := range []struct {
+		setting string
+		change  func(*kmipkit.Options)
+	}{
+		{"ca_file", func(o *kmipkit.Options) { o.CAFile = none }},
+		{"certificate_file", func(o *kmipkit.Options) { o.CertificateFile = none }},
+		{"key_file", func(o *kmipkit.Options) { o.KeyFile = s.file("server.key") }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile = encrypted }},
+		{"key_passphrase", func(o *kmipkit.Options) { o.KeyFile, o.KeyPassphrase = encrypted, kmipkit.SecretText("hunter2") }},
+		{"cipher_list", func(o *kmipkit.Options) { o.CipherList = "NO-SUCH-CIPHER" }},
+		{"groups", func(o *kmipkit.Options) { o.Groups = "NO-SUCH-GROUP" }},
+		{"maximum_tls_version", func(o *kmipkit.Options) {
+			o.MinimumTLSVersion, o.MaximumTLSVersion = kmipkit.TLS13, kmipkit.TLS12
+		}},
+		{"crl_file", func(o *kmipkit.Options) { o.CRLFile = none }},
+		{"crl_pem", func(o *kmipkit.Options) { o.CRLPEM = []byte{} }},
+	} {
+		options := s.options()
+		wrong.change(options)
+		_, refused := kmipkit.Connect(options)
+		// Connecting says the same.
+		checked := options.CheckTLS()
+		for _, err := range []error{checked, refused} {
+			var found *kmipkit.Error
+			if !errors.As(err, &found) || found.Kind != kmipkit.StatusConfiguration || found.Values == nil {
+				t.Fatalf("%s: %v", wrong.setting, err)
+			}
+			expect(t, found.Values.Setting == wrong.setting, wrong.setting+", not "+found.Values.Setting)
+			expect(t, !strings.Contains(err.Error(), "hunter2"), "a secret")
+			expect(t, err.Error() == checked.Error(), "the same words")
+		}
+	}
+	// It needs no server, and what only the server can say is not an error.
+	good := &kmipkit.Options{
+		CertificateFile: s.file("client.pem"),
+		KeyFile:         encrypted,
+		KeyPassphrase:   kmipkit.SecretText("kmipkit test passphrase"),
+		CRLFile:         s.file("revoked.crl"),
+	}
+	expect(t, good.CheckTLS() == nil, "good settings")
 }
 
 // An ephemeral Decrypt keeps its output on the server for the Encrypt after
@@ -1902,12 +1969,12 @@ func TestRetireRevokesOnlyAnActiveObjectThenDestroysIt(t *testing.T) {
 	expect(t, err == nil, fmt.Sprint("retire a deactivated key: ", err))
 	expect(t, s.stored() == 0, "everything destroyed")
 
-	// The first request that fails is the error; what is not a server's
-	// identifier, or no reason, is refused before anything is sent.
+	// The first request that fails is the error; a place in
+	// a batch, or no reason, is refused before anything is sent.
 	_, err = client.Retire(ctx, active.UniqueIdentifier, reason)
 	expect(t, errors.Is(err, kmipkit.StatusServer), fmt.Sprint("retire again: ", err))
 	_, err = client.Retire(ctx, kmipkit.PlaceholderID(0), reason)
-	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a placeholder: ", err))
+	expect(t, errors.Is(err, kmipkit.StatusInvalidRequest), fmt.Sprint("a placeholder: ", err))
 	_, err = client.Retire(ctx, active.UniqueIdentifier, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("no reason: ", err))
 }

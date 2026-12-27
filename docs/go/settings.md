@@ -145,6 +145,7 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `Groups` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `CRLFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `CRLPEM` | nothing is checked | The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ## Server compatibility
 
@@ -402,6 +403,7 @@ this table; they do not wait, and change it for every goroutine
 | `ExchangeTimeout` | 0: the connection's | As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it. |
 | `ClientCorrelationValue` | "": none is sent; `EmptyText`: an empty one | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `HeaderFields` | `nil`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `MessageExtensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 
 A setting of a call comes before the connection's, which comes before its
 profile's ([profiles.md](../profiles.md#three-levels)). What belongs to the

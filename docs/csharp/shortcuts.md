@@ -94,15 +94,14 @@ before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept
 either form:
 
 - **a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like
-  `Cosmian.TagCertificateAttributes`), converted into an *Attribute Reference*;
-- **an *Attribute Reference* `Item`**, sent as given — used for vendor
-  attributes named by vendor identification and attribute name
-  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+  `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;
+- **the name of a vendor attribute**, a `VendorAttributeName`: the pair of its
+  vendor and its name
+  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name));
+- **an *Attribute Reference* `Item`**, sent as given.
 
 ```csharp
-Item tier = Item.Structure(Tag.AttributeReference,
-    Item.Text(Tag.VendorIdentification, "example"),
-    Item.Text(Tag.AttributeName, "tier"));
+VendorAttributeName tier = ("example", "tier");
 GetAttributesResponse read = client.GetAttributes(key)
     .WithAttribute(Tag.State)
     .WithAttribute(tier)
@@ -120,6 +119,7 @@ the request form (`client.Query(new QueryRequest()...)`), listed in
 |---|---|---|
 | `.name(text)` | `.WithName(text)` (*Uninterpreted Text String* *Name*) | `CreateCall`, `CreateKeyPairCall` (common attributes), `RegisterCall`, `LocateCall`, `ReKeyCall`, `CertifyCall` |
 | `.attribute(attribute)` | `.WithAttribute(item)` | the same |
+| `.vendor_attribute(name, value)` | `.WithVendorAttribute(name, value)`: the name of a [vendor attribute](vendors.md#vendor-attributes-by-vendor-and-name) and its value | the same |
 | `.usage(mask)` | `.WithUsage(mask)` | `CreateCall`, `RegisterCall` |
 | `.usage(private, public)` | `.WithUsage(privateMask, publicMask)` | `CreateKeyPairCall` |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `.WithPrivateKeyAttribute(item)`, `.WithPublicKeyAttribute(item)` | `CreateKeyPairCall` |

@@ -28,7 +28,7 @@ impl Client {
     ///
     /// 1. *Get Attributes* of the object's *State*, unless the call was told
     ///    the state ([`Retire::state`]) and the object by its identifier.
-    ///    An object named otherwise (its *Name*, in KMIP 3.0) is the one of
+    ///    An object named by its *Name* (in KMIP 3.0) is the one of
     ///    the identifier this answers for the rest of the call, even if the
     ///    name passes to another object meanwhile. Only the state is read: an
     ///    attribute of the answer that cannot be read is set aside
@@ -40,6 +40,12 @@ impl Client {
     ///    deactivate than to revoke, so the code is *Unspecified* and the
     ///    message, that of `reason` or, if it has none, the name of its code;
     /// 3. *Destroy*.
+    ///
+    /// The object is named to the server as the program names it, by its
+    /// identifier or, in KMIP 3.0, by a *Reference* to it. A place in a batch
+    /// ([`Identifier::Placeholder`], [`Identifier::Index`]) names nothing in a
+    /// message of its own: it is [`Error::InvalidRequest`], and nothing is
+    /// sent.
     ///
     /// An object whose state the server does not give is destroyed without
     /// revoking it. The first request that fails ends the call with its
@@ -103,8 +109,8 @@ impl<'c, C> Retire<'c, C> {
     }
 
     /// The object's state, as the program knows it: no *Get Attributes* is
-    /// sent (unless the object is not named by its identifier), and the
-    /// object is revoked only if `state` is *Active*.
+    /// sent (unless the object is named by its *Name*), and the object is
+    /// revoked only if `state` is *Active*.
     pub fn state(mut self, state: impl Into<Enumerated<State>>) -> Self {
         self.state = Some(state.into());
         self
@@ -127,17 +133,18 @@ impl<'c, C> Retire<'c, C> {
     }
 
     /// Whether the *Get Attributes* is sent: for the state, or for the
-    /// identifier of an object named otherwise.
-    fn asks(&self) -> bool {
-        self.state.is_none() || !matches!(self.unique_identifier, Identifier::Id(_))
+    /// identifier of an object named by its *Name*.
+    fn asks(&self) -> Result<bool, Error> {
+        (self.unique_identifier.outside_a_batch()).map_err(Error::InvalidRequest)?;
+        Ok(self.state.is_none() || !names_one(&self.unique_identifier))
     }
 
     /// Takes from the answer to it the state, unless the program told it,
     /// and the identifier the other requests name the object by.
     fn learn(&mut self, response: GetAttributesResponse) -> Result<(), Error> {
         self.state = self.state.or_else(|| state_of(&response));
-        if !matches!(self.unique_identifier, Identifier::Id(_)) {
-            if !matches!(response.unique_identifier, Identifier::Id(_)) {
+        if !names_one(&self.unique_identifier) {
+            if !names_one(&response.unique_identifier) {
                 return Err(Error::InvalidResponse(protocol::Error::Missing {
                     parent: Tag::ResponsePayload.into(),
                     tag: Tag::UniqueIdentifier,
@@ -186,6 +193,11 @@ impl<'c, C> Retire<'c, C> {
     }
 }
 
+/// Whether `id` is of one object, always the same: a *Name* may pass to another.
+fn names_one(id: &Identifier) -> bool {
+    matches!(id, Identifier::Id(_) | Identifier::Reference(_))
+}
+
 /// What takes an Active object out of use before it is destroyed.
 enum Ending {
     Revoke(RevokeRequest),
@@ -207,7 +219,7 @@ impl Retire<'_, Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub fn send(mut self) -> Result<DestroyResponse, Error> {
-        if self.asks() {
+        if self.asks()? {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())?;
@@ -228,7 +240,7 @@ impl Retire<'_, crate::aio::Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub async fn send(mut self) -> Result<DestroyResponse, Error> {
-        if self.asks() {
+        if self.asks()? {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())

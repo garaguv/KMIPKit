@@ -1,5 +1,7 @@
 package io.github.kmipkit.verify.checks;
 
+import io.github.kmipkit.Attributes;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
@@ -22,12 +24,21 @@ public final class Vendors {
     private Vendors() {}
 
     public static void run(Session s) {
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: tag", "set, read and located by",
+            "Create (AES-256); Add Attribute (the Vendor Attribute); Get Attributes, by its "
+                + "name; Locate, by its value, which must find the key and nothing else",
+            Vendors::tagSet);
+        s.check(Area.VENDOR_COSMIAN, "Vendor Attribute: tag", "deleted",
+            "Create (AES-256); Add Attribute (the Vendor Attribute); Delete Attribute, by its "
+                + "name; Get Attributes, by its name, and Locate, by its value, which must find "
+                + "nothing",
+            Vendors::tagDeleted);
         s.check(Area.VENDOR_COSMIAN, "Opaque Data Type: Vendor", "100 bytes",
             "Register (Opaque Object, Opaque Data Type 0x80123456); Get", Vendors::opaque);
         record Pair(int algorithm, int bits, int curve) {}
         for (Pair pair : List.of(
-                new Pair(CryptographicAlgorithm.ED25519, 256, Cosmian.RECOMMENDED_CURVE_CURVE_ED25519),
-                new Pair(CryptographicAlgorithm.ED448, 456, Cosmian.RECOMMENDED_CURVE_CURVE_ED448))) {
+                new Pair(CryptographicAlgorithm.ED25519, 256, Cosmian.RecommendedCurve.CURVE_ED25519),
+                new Pair(CryptographicAlgorithm.ED448, 456, Cosmian.RecommendedCurve.CURVE_ED448))) {
             s.check(Area.VENDOR_COSMIAN, "Recommended Curve: Curve Ed25519 and Curve Ed448",
                 Kit.enumName(Tag.CRYPTOGRAPHIC_ALGORITHM, pair.algorithm()),
                 "Create Key Pair; Get Attributes (Cryptographic Domain Parameters) of the public key",
@@ -38,9 +49,57 @@ public final class Vendors {
         }
     }
 
+    /** Its value is a JSON array of texts. */
+    private static String json(String tag) {
+        return "[\"" + tag + "\"]";
+    }
+
+    private record Tagged(String id, String tag) {}
+
+    /** A new key with a tag that no other object has. */
+    private static Tagged tagged(Session s) throws Fail {
+        String tag = s.name();
+        String id = Kit.createAes(s, 256, Kit.CIPHER_USAGE);
+        Envelopes.step(s, "Add Attribute", c ->
+            c.addAttribute(id, Item.vendorAttribute(Cosmian.Attribute.TAG, json(tag))).send());
+        return new Tagged(id, tag);
+    }
+
+    /** The tag of an object as the server gives it; empty if it has none. */
+    private static String tagOf(Session s, String id) throws Fail {
+        Item value = Envelopes.step(s, "Get Attributes", c ->
+            c.getAttributes(id).attribute(Cosmian.Attribute.TAG).send()).attributes()
+            .vendorAttribute(Cosmian.Attribute.TAG);
+        return value == null ? "" : value.textValue();
+    }
+
+    private static List<Id> withTheTag(Session s, String tag) throws Fail {
+        return Operations.locate(s, new Attributes().addVendorAttribute(Cosmian.Attribute.TAG, json(tag)));
+    }
+
+    private static void tagSet(Session s) throws Fail {
+        Tagged key = tagged(s);
+        String read = tagOf(s, key.id());
+        Session.ensure(read.contains(key.tag()),
+            () -> "Get Attributes returned " + read + ", without the tag " + key.tag());
+        List<Id> found = withTheTag(s, key.tag());
+        Session.ensure(found.size() == 1 && key.id().equals(Kit.text(found.get(0))),
+            () -> "Locate by the tag found " + found.size() + " objects, and not the key alone");
+    }
+
+    private static void tagDeleted(Session s) throws Fail {
+        Tagged key = tagged(s);
+        Envelopes.step(s, "Delete Attribute", c -> c.deleteAttribute(key.id(), Cosmian.Attribute.TAG).send());
+        String read = tagOf(s, key.id());
+        Session.ensure(!read.contains(key.tag()),
+            () -> "Get Attributes returned " + read + " after Delete Attribute");
+        Session.ensure(withTheTag(s, key.tag()).isEmpty(),
+            "Locate by the tag finds the key after Delete Attribute");
+    }
+
     private static void opaque(Session s) throws Fail {
         Item object = Item.structure(Tag.OPAQUE_OBJECT,
-            Item.enumeration(Tag.OPAQUE_DATA_TYPE, Cosmian.OPAQUE_DATA_TYPE_VENDOR),
+            Item.enumeration(Tag.OPAQUE_DATA_TYPE, Cosmian.OpaqueDataType.VENDOR),
             Item.bytes(Tag.OPAQUE_DATA_VALUE, Kit.bytes(21, 100)));
         Item got = Kit.get(s, Kit.register(s, object, null));
         Session.ensure(got.equals(object), () -> "Get returned " + Kit.describe(got));

@@ -161,6 +161,7 @@ class kmip_error_values(Structure):
         ("profile_key", c_char_p),
         ("missing", c_bool),
         ("unexpected", c_bool),
+        ("setting", c_char_p),
     ]
 
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
@@ -396,6 +397,7 @@ class kmip_options(Structure):
         ("crl_file", c_char_p),
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
+        ("crl_pem", kmip_bytes),
     ]
 
 
@@ -498,6 +500,7 @@ class kmip_call(Structure):
         ("exchange_timeout_ms", c_int64),
         ("client_correlation_value", c_char_p),
         ("header_fields", POINTER(kmip_header_fields)),
+        ("message_extensions", kmip_item_list),
     ]
 
 kmip_completion = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_void_p)
@@ -1333,6 +1336,7 @@ class kmip_activate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1354,6 +1358,7 @@ class kmip_add_attribute_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1377,6 +1382,7 @@ class kmip_adjust_attribute_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1397,6 +1403,7 @@ class kmip_archive_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1418,6 +1425,7 @@ class kmip_cancel_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1442,6 +1450,7 @@ class kmip_certify_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1468,6 +1477,7 @@ class kmip_check_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1491,6 +1501,7 @@ class kmip_create_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1513,6 +1524,7 @@ class kmip_create_credential_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1533,6 +1545,7 @@ class kmip_create_group_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1560,6 +1573,7 @@ class kmip_create_key_pair_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1587,6 +1601,7 @@ class kmip_create_split_key_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1607,6 +1622,7 @@ class kmip_create_user_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1629,6 +1645,7 @@ class kmip_deactivate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1652,6 +1669,7 @@ class kmip_decapsulate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1682,6 +1700,7 @@ class kmip_decrypt_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1705,6 +1724,7 @@ class kmip_delegated_login_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1727,6 +1747,7 @@ class kmip_delete_attribute_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1751,6 +1772,7 @@ class kmip_derive_key_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1771,6 +1793,7 @@ class kmip_destroy_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1791,6 +1814,7 @@ class kmip_discover_versions_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1814,6 +1838,7 @@ class kmip_encapsulate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1845,6 +1870,7 @@ class kmip_encrypt_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1872,6 +1898,7 @@ class kmip_export_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1898,6 +1925,7 @@ class kmip_get_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1919,6 +1947,7 @@ class kmip_get_attribute_list_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1941,6 +1970,7 @@ class kmip_get_attributes_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1960,6 +1990,7 @@ class kmip_get_constraints_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -1981,6 +2012,7 @@ class kmip_get_usage_allocation_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2006,6 +2038,7 @@ class kmip_hash_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2031,6 +2064,7 @@ class kmip_import_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2051,6 +2085,7 @@ class kmip_interop_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2075,6 +2110,7 @@ class kmip_join_split_key_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2101,6 +2137,7 @@ class kmip_locate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2120,6 +2157,7 @@ class kmip_log_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2142,6 +2180,7 @@ class kmip_login_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2161,6 +2200,7 @@ class kmip_logout_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2188,6 +2228,7 @@ class kmip_mac_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2216,6 +2257,7 @@ class kmip_mac_verify_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2238,6 +2280,7 @@ class kmip_modify_attribute_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2259,6 +2302,7 @@ class kmip_notify_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2278,6 +2322,7 @@ class kmip_obliterate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2300,6 +2345,7 @@ class kmip_obtain_lease_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2318,6 +2364,7 @@ class kmip_ping_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2345,6 +2392,7 @@ class kmip_pkcs11_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2365,6 +2413,7 @@ class kmip_poll_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2385,6 +2434,7 @@ class kmip_process_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2408,6 +2458,7 @@ class kmip_put_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2443,6 +2494,7 @@ class kmip_query_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2464,6 +2516,7 @@ class kmip_query_asynchronous_requests_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2490,6 +2543,7 @@ class kmip_re_certify_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2513,6 +2567,7 @@ class kmip_re_key_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2541,6 +2596,7 @@ class kmip_re_key_key_pair_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2562,6 +2618,7 @@ class kmip_re_provision_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2582,6 +2639,7 @@ class kmip_recover_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2605,6 +2663,7 @@ class kmip_register_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2627,6 +2686,7 @@ class kmip_revoke_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2647,6 +2707,7 @@ class kmip_rng_retrieve_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2667,6 +2728,7 @@ class kmip_rng_seed_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2688,6 +2750,7 @@ class kmip_set_attribute_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2707,6 +2770,7 @@ class kmip_set_constraints_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2726,6 +2790,7 @@ class kmip_set_defaults_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2746,6 +2811,7 @@ class kmip_set_endpoint_role_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2774,6 +2840,7 @@ class kmip_sign_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2804,6 +2871,7 @@ class kmip_signature_verify_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -2826,6 +2894,7 @@ class kmip_validate_response(Structure):
         ("raw_xml", kmip_bytes),
         ("extensions", kmip_item_list),
         ("unread_attributes", kmip_item_list),
+        ("message_extensions", kmip_item_list),
     ]
 
 
@@ -3130,6 +3199,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_profile_validate": (c_uint32, (c_char_p, POINTER(c_void_p))),
     "kmip_profile_settings": (c_uint32, (c_void_p, POINTER(kmip_settings), POINTER(c_void_p))),
     "kmip_profile_negotiation": (c_uint32, (c_void_p,)),
+    "kmip_options_check_tls": (c_uint32, (POINTER(kmip_options), POINTER(c_void_p))),
     "kmip_connect": (c_uint32, (POINTER(kmip_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_client_free": (None, (c_void_p,)),
     "kmip_client_version": (c_uint32, (c_void_p,)),
@@ -3156,6 +3226,8 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_tls_details_set": (None, (c_void_p, c_char_p, c_char_p, c_char_p)),
     "kmip_client_over": (c_uint32, (POINTER(kmip_transport), c_uint32, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_vendor_product": (c_char_p, (c_char_p,)),
+    "kmip_vendor_load_file": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_vendor_load_text": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_vendor_product_count": (c_size_t, ()),
     "kmip_vendor_product_at": (c_char_p, (c_size_t,)),
     "kmip_vendor_tag_count": (c_size_t, (c_char_p,)),
@@ -3185,6 +3257,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_batch_add_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_batch_set_ephemeral": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_batch_set_extensions": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p), c_size_t, POINTER(c_void_p))),
+    "kmip_batch_set_message_extensions": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p), c_size_t, POINTER(c_void_p))),
     "kmip_batch_send": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_batch_get": (c_uint32, (c_void_p, c_size_t, c_uint32, c_void_p, POINTER(c_void_p))),
     "kmip_batch_get_payload": (c_uint32, (c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
@@ -3222,7 +3295,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_async_exchange": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(kmip_call), kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_request_validate": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p))),
     "kmip_async_request_preview": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_async_retire": (c_uint32, (c_void_p, c_char_p, c_void_p, c_uint32, kmip_completion, c_void_p, POINTER(c_void_p))),
+    "kmip_async_retire": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_uint32, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_detect_profile": (c_uint32, (c_void_p, kmip_completion, c_void_p, POINTER(c_void_p))),
     "kmip_async_batch_new": (c_void_p, (c_void_p,)),
     "kmip_async_batch_send": (c_uint32, (c_void_p, c_void_p, kmip_batch_completion, c_void_p, POINTER(c_void_p))),
@@ -3254,7 +3327,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_create_request_set_aes_key": (c_uint32, (POINTER(kmip_create_request), c_void_p, c_int32, POINTER(c_void_p))),
     "kmip_create_key_pair_request_set_algorithm": (c_uint32, (POINTER(kmip_create_key_pair_request), c_void_p, c_uint32, c_int32, POINTER(c_void_p))),
     "kmip_register_request_set_object": (c_uint32, (POINTER(kmip_register_request), c_void_p, c_void_p, POINTER(c_void_p))),
-    "kmip_retire": (c_uint32, (c_void_p, c_char_p, c_void_p, c_uint32, POINTER(kmip_destroy_response), POINTER(c_void_p))),
+    "kmip_retire": (c_uint32, (c_void_p, POINTER(kmip_id), c_void_p, c_uint32, POINTER(kmip_destroy_response), POINTER(c_void_p))),
     "kmip_profile_detect": (c_uint32, (c_void_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_profile_identify": (c_uint32, (POINTER(kmip_query_response), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_detected_vendor_identification": (c_char_p, (c_void_p,)),
@@ -3268,10 +3341,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_detected_nearest": (c_void_p, (c_void_p,)),
     "kmip_detected_text": (c_char_p, (c_void_p,)),
     "kmip_detected_free": (None, (c_void_p,)),
-    "kmip_envelope_new": (c_uint32, (c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_envelope_new": (c_uint32, (POINTER(kmip_id), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_envelope_free": (None, (c_void_p,)),
-    "kmip_envelope_key": (c_char_p, (c_void_p,)),
-    "kmip_envelope_accept": (c_uint32, (c_void_p, c_char_p, POINTER(c_void_p))),
+    "kmip_envelope_key": (POINTER(kmip_id), (c_void_p,)),
+    "kmip_envelope_accept": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(c_void_p))),
     "kmip_envelope_accept_any_key": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_set_suite": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
     "kmip_envelope_set_segment_size": (c_uint32, (c_void_p, c_uint32, POINTER(c_void_p))),
@@ -3281,12 +3354,12 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_envelope_clear_data_keys": (c_uint32, (c_void_p, POINTER(c_void_p))),
     "kmip_envelope_seal": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_envelope_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
-    "kmip_envelope_rewrap": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_envelope_rewrap": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, POINTER(kmip_id), POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_envelope_seal_stream": (c_uint32, (c_void_p, c_void_p, kmip_read_function, c_void_p, kmip_write_function, c_void_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_open_stream": (c_uint32, (c_void_p, c_void_p, kmip_read_function, c_void_p, kmip_write_function, c_void_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_seal_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
     "kmip_envelope_open_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_void_p, c_size_t, POINTER(c_void_p))),
-    "kmip_envelope_rewrap_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, c_char_p, POINTER(c_void_p))),
+    "kmip_envelope_rewrap_file": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, POINTER(kmip_id), POINTER(c_void_p))),
     "kmip_envelope_rewrap_files": (c_uint32, (c_void_p, c_void_p, POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_rewrap_report_rewrapped": (c_size_t, (c_void_p,)),
     "kmip_rewrap_report_already": (c_size_t, (c_void_p,)),
@@ -3301,20 +3374,20 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_blind_index_open": (c_uint32, (c_void_p, c_void_p, c_void_p, c_size_t, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_fingerprint": (c_uint32, (c_void_p, c_void_p, c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_blind_index_free": (None, (c_void_p,)),
-    "kmip_jws_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_jws_key_read": (c_uint32, (c_void_p, POINTER(kmip_id), c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_jws_key_algorithm": (c_char_p, (c_void_p,)),
     "kmip_jws_key_kid": (c_char_p, (c_void_p,)),
     "kmip_jws_key_jwk": (c_char_p, (c_void_p,)),
-    "kmip_jws_key_sign": (c_uint32, (c_void_p, c_void_p, c_char_p, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_jws_key_sign": (c_uint32, (c_void_p, c_void_p, POINTER(kmip_id), c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_jws_jwk_set": (c_uint32, (POINTER(c_void_p), c_size_t, POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_jws_key_free": (None, (c_void_p,)),
-    "kmip_signing_key_read": (c_uint32, (c_void_p, c_char_p, c_char_p, POINTER(c_void_p), POINTER(c_void_p))),
-    "kmip_signing_key_private_key": (c_char_p, (c_void_p,)),
+    "kmip_signing_key_read": (c_uint32, (c_void_p, POINTER(kmip_id), POINTER(kmip_id), POINTER(c_void_p), POINTER(c_void_p))),
+    "kmip_signing_key_private_key": (POINTER(kmip_id), (c_void_p,)),
     "kmip_signing_key_public_key": (POINTER(c_uint8), (c_void_p, c_void_p)),
     "kmip_signing_key_sign": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_bool, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_signing_key_decrypt": (c_uint32, (c_void_p, c_void_p, c_uint32, c_uint32, c_void_p, c_size_t, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_signing_key_free": (None, (c_void_p,)),
-    "kmip_byok_wrap": (c_uint32, (c_void_p, c_char_p, c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
+    "kmip_byok_wrap": (c_uint32, (c_void_p, POINTER(kmip_id), c_uint32, c_void_p, c_size_t, c_char_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_transfer": (c_uint32, (c_void_p, c_void_p, c_char_p, c_char_p, POINTER(kmip_transfer_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_transfer_report_complete": (c_bool, (c_void_p,)),
     "kmip_transfer_report_dry_run": (c_bool, (c_void_p,)),
@@ -3372,6 +3445,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_type_to_item": "1.4.0",
     "kmip_type_from_item": "1.4.0",
     "kmip_type_free": "1.4.0",
+    "kmip_options_check_tls": "1.5.0",
     "kmip_pool_in_use": "1.2.0",
     "kmip_pool_close": "1.5.0",
     "kmip_reply_fail_unsent": "1.5.0",

@@ -437,10 +437,15 @@ macro_rules! payload {
                 /// as they arrived, if the client was told to keep them
                 /// instead of failing (`UnreadableAttributes::Keep`).
                 pub unread_attributes: Vec<$crate::ttlv::Ttlv>,
+                /// The *Message Extensions* of the answer that are not
+                /// critical, what a vendor says beside the payload. An
+                /// answer with a critical one is an error.
+                pub message_extensions: Vec<$crate::protocol::message::MessageExtension>,
             ]
             [
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
                 raw_ttlv: $crate::protocol::operations::Raw::default(),
                 raw_json: $crate::protocol::operations::Raw::default(),
                 raw_xml: $crate::protocol::operations::Raw::default(),
@@ -466,6 +471,13 @@ macro_rules! payload {
             fn set_unread_attributes(&mut self, attributes: Vec<$crate::ttlv::Ttlv>) {
                 self.unread_attributes = attributes;
             }
+
+            fn set_message_extensions(
+                &mut self,
+                extensions: Vec<$crate::protocol::message::MessageExtension>,
+            ) {
+                self.message_extensions = extensions;
+            }
         }
     };
     // The vendor fields of a payload: a response keeps them, a request has
@@ -488,7 +500,8 @@ macro_rules! payload {
             .field("raw_json", &$this.raw_json)
             .field("raw_xml", &$this.raw_xml)
             .field("extensions", &$crate::codec::Hidden(&$this.extensions))
-            .field("unread_attributes", &$crate::codec::Hidden(&$this.unread_attributes));
+            .field("unread_attributes", &$crate::codec::Hidden(&$this.unread_attributes))
+            .field("message_extensions", &$this.message_extensions);
     };
     (@debug_extensions RequestPayload $this:tt $shown:ident) => {};
     (

@@ -486,7 +486,8 @@ The tests build it with cargo and are skipped where there is none.
 
 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`,
 `go --check` and `node --check` fail if the generated part of a binding is not
-what the C headers and `spec/` generate: after `cargo xtask ffi`, run all six.
+what the C headers and `spec/` generate. `cargo xtask generate` writes them all, and
+`cargo xtask generate --check` checks them all.
 
 ## The common tests
 

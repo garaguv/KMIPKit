@@ -159,6 +159,123 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonVendorAttributeByItsName()
+    {
+        VendorAttributeName name = ("example", "tier");
+        var written = new Dictionary<string, string>();
+        foreach (string[] row in Rows("vendor_attribute_by_its_name"))
+        {
+            written[row[0]] = row[2];
+            if (row[0] == "reference")
+            {
+                continue;
+            }
+            CultureInfo culture = CultureInfo.InvariantCulture;
+            VendorAttributeValue value = row[0] switch
+            {
+                "text" => Utf8(row[1]),
+                "integer" => int.Parse(row[1], culture),
+                "boolean" => bool.Parse(row[1]),
+                "date" => DateTimeOffset.FromUnixTimeSeconds(long.Parse(row[1], culture)),
+                "bytes" => Unhex(row[1]),
+                _ => Item.LongInteger(Tag.AttributeValue, long.Parse(row[1], culture)),
+            };
+            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x").AddVendorAttribute(name, value);
+            Assert.Equal(row[2], Hex(list.At(1)));
+            Assert.Equal(row[2], Hex(Item.VendorAttribute(name, value)));
+            Assert.EndsWith(Hex(list.VendorAttribute(name)!), row[2], StringComparison.Ordinal);
+            Assert.Null(list.VendorAttribute(("example", "other")));
+        }
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            Assert.ThrowsAny<KmipException>(() =>
+                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256).WithVendorAttribute(name, 365).Send());
+            Assert.ThrowsAny<KmipException>(() => client.GetAttributes("key").WithAttribute(("example", "tier")).Send());
+            Assert.ThrowsAny<KmipException>(() => client.DeleteAttribute("key", name).Send());
+        }
+        Assert.Equal(3, sent.Count);
+        Assert.Contains(written["integer"], Hex(sent[0]), StringComparison.Ordinal);
+        Assert.Contains(written["reference"], Hex(sent[1]), StringComparison.Ordinal);
+        Assert.Contains(written["reference"], Hex(sent[2]), StringComparison.Ordinal);
+        Fails(ErrorKind.InvalidArgument, () => Item.VendorAttribute(name, Item.Integer(Tag.Comment, 1)));
+    }
+
+    private static string Hex(Item item) => Convert.ToHexString(item.Encode(Encoding.Ttlv)).ToLowerInvariant();
+
+    [Fact]
+    public void CommonMessageExtensions()
+    {
+        Dictionary<string, string> written = Rows("message_extensions").ToDictionary(row => row[0], row => row[1]);
+        var gold = new MessageExtension
+        {
+            VendorIdentification = "example",
+            VendorExtension = [Item.Text(0x540001, "gold")],
+        };
+        var seven = new MessageExtension
+        {
+            VendorIdentification = "acme",
+            CriticalityIndicator = true,
+            VendorExtension = [Item.Integer(0x540002, 7)],
+        };
+        DestroyRequest destroy = new DestroyRequest().WithUniqueIdentifier("key");
+        foreach (string kind in new[] { "read", "critical" })
+        {
+            var messages = new List<string>();
+            (Client client, _) = Connected(request =>
+            {
+                messages.Add(Convert.ToHexString(request).ToLowerInvariant());
+                return Unhex(written[kind]);
+            });
+            using (client)
+            using (Batch batch = client.Batch())
+            {
+                Call call = new Call().WithMessageExtension(gold).WithMessageExtension(seven);
+                if (kind == "read")
+                {
+                    Assert.Equal(Hex(gold.ToItem()), Hex(Assert.Single(client.Send(destroy, call).MessageExtensions).ToItem()));
+                }
+                else
+                {
+                    Assert.ThrowsAny<KmipException>(() => client.Send(destroy, call));
+                }
+                batch.Add(destroy);
+                batch.MessageExtensions(batch.Add(destroy), [gold, seven]);
+                // The answer has one item: only what was sent matters.
+                Record.Exception(() => batch.Send());
+            }
+            Assert.Equal(2, messages.Count);
+            foreach (string message in messages)
+            {
+                Assert.Equal(message.Length - written["request"].Length,
+                    message.IndexOf(written["request"], StringComparison.Ordinal));
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonVendorOfTheProgram()
+    {
+        string path = Path.Combine(TestServer.RepositoryRoot(), "vendors", "example.yaml");
+        string acme = Kmip.LoadVendor(path);
+        Assert.Equal("Acme KMS", acme);
+        Assert.Contains(acme, Kmip.VendorProducts());
+        Naming names = new Naming().WithVendor(acme).WithVendorNames(true);
+        foreach (string[] row in Rows("vendor_of_the_program"))
+        {
+            byte[] json = Item.Decode(Encoding.Ttlv, Unhex(row[0])).Encode(Encoding.Json, names);
+            Assert.Contains(row[1], System.Text.Encoding.UTF8.GetString(json), StringComparison.Ordinal);
+            Assert.Equal(row[0], Hex(Item.Decode(Encoding.Json, json, names)));
+        }
+        string text = File.ReadAllText(path);
+        Assert.Equal(acme, Kmip.LoadVendorText(text));
+        KmipException refused = Assert.ThrowsAny<KmipException>(
+            () => Kmip.LoadVendorText(text.Replace("Rack Position", "Rack Place", StringComparison.Ordinal)));
+        Assert.Equal(ErrorKind.InvalidArgument, refused.Kind);
+        Assert.Contains("something else", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();
@@ -399,6 +516,6 @@ public sealed class CommonCasesTest
             Rows("envelope_limits").ToDictionary(row => row[0], row => ulong.Parse(row[1], CultureInfo.InvariantCulture)),
             limits);
         using var envelope = new Envelope("a-key");
-        Assert.Equal("a-key", envelope.Key);
+        Assert.Equal("a-key", envelope.Key.Text);
     }
 }

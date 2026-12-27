@@ -110,10 +110,8 @@ public final class AgilityException extends RuntimeException {
                 Native.text((MemorySegment) Native.get(Native.ERROR_KEY, error)));
             if (status == UNFINISHED) {
                 told.unfinished = new Unfinished(
-                    Native.id(Native.text((MemorySegment) Native.get(Native.ERROR_NAMED, error)),
-                        Native.ERROR_NAMED_KIND, "kmip_agility_error_named_kind", error),
-                    keys(Native.ERROR_REPLACED, Native.ERROR_REPLACED_KIND, "kmip_agility_error_replaced_kind", error),
-                    keys(Native.ERROR_WAITING, Native.ERROR_WAITING_KIND, "kmip_agility_error_waiting_kind", error));
+                    Native.id((MemorySegment) Native.get(Native.ERROR_NAMED, error)),
+                    keys(Native.ERROR_REPLACED, error), keys(Native.ERROR_WAITING, error));
             }
             int one = (int) Native.get(Native.ERROR_CHECK, error, 0L);
             int other = (int) Native.get(Native.ERROR_CHECK, error, 1L);
@@ -127,11 +125,11 @@ public final class AgilityException extends RuntimeException {
         }
     }
 
-    /** The identifiers {@code function} gives of {@code error}, up to its NULL, each of the kind {@code kind} says. */
-    private static List<Id> keys(MethodHandle function, MethodHandle kind, String name, MemorySegment error) {
+    /** The identifiers {@code function} gives of {@code error}, up to its NULL. */
+    private static List<Id> keys(MethodHandle function, MemorySegment error) {
         List<Id> keys = new ArrayList<>();
         for (long index = 0;; index++) {
-            Id key = Native.id(Native.text((MemorySegment) Native.get(function, error, index)), kind, name, error, index);
+            Id key = Native.id((MemorySegment) Native.get(function, error, index));
             if (key == null) {
                 return List.copyOf(keys);
             }

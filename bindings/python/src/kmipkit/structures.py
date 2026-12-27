@@ -2109,7 +2109,7 @@ class MessageExtension(Structure):
     Attributes:
         vendor_identification: *Vendor Identification*.
         criticality_indicator: *Criticality Indicator*: if true, a receiver that does not understand
-            the extension must reject the batch item.
+            the extension must reject the whole message.
         vendor_extension: The fields of the *Vendor Extension* structure.
     """
 

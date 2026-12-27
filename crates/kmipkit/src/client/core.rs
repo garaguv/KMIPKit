@@ -277,7 +277,8 @@ impl Core {
         options: &CallOptions,
     ) -> Result<RequestMessage, Error> {
         fields.extend_from_slice(&options.extensions);
-        let item = RequestBatchItem::new(operation, fields);
+        let mut item = RequestBatchItem::new(operation, fields);
+        item.message_extensions = options.message_extensions.clone();
         let mut message = RequestMessage::new(self.version, vec![item]);
         message.header.asynchronous_indicator = options.asynchronous.map(Into::into);
         message.header.client_correlation_value = options.client_correlation_value.clone();
@@ -868,11 +869,13 @@ pub(crate) fn after_failure(error: &transport::Error) -> (bool, bool) {
     let usable = matches!(
         error,
         transport::Error::Configuration(_)
+            | transport::Error::Setting { .. }
             | transport::Error::Encoding(_)
             | transport::Error::DecodeText { .. }
     );
     let sent = match error {
         transport::Error::Configuration(_)
+        | transport::Error::Setting { .. }
         | transport::Error::Encoding(_)
         | transport::Error::Handshake(_) => false,
         transport::Error::Io(error) => !transport::is_opening(error),

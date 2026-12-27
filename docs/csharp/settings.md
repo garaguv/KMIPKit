@@ -84,6 +84,7 @@ How `TimeSpan?` values are interpreted:
 | `Retry` / `WithRetry(Retry?)` | once, immediately, read-only operations | Retry policy when a connected client loses its connection. |
 | `ConnectRetry` / `WithConnectRetry(Retry?)` | `null` (single attempt) | Retry policy while establishing the initial connection ([connections.md](../connections.md#connecting-to-a-server-that-is-not-ready)). `Also` is ignored here. |
 | `HeaderFields` / `WithHeaderFields(HeaderFields?)` | `null`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `MessageExtensions` / `WithMessageExtension(MessageExtension)` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on. |
 
 `Retry` builders and methods:
 
@@ -124,6 +125,7 @@ Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and
 | `Groups` / `WithGroups(string?)` | OpenSSL default | Key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `client.TlsDetails()` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `SignatureAlgorithms` / `WithSignatureAlgorithms(string?)` | OpenSSL default | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `CrlFile` / `WithCrlFile(string?)` | Nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `CrlPem` / `WithCrlPem(byte[]?)` | Nothing is checked | The same lists, in memory. With `CrlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ## Server compatibility
 

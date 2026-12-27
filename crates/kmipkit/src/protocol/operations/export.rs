@@ -12,6 +12,7 @@ use crate::Version;
 use crate::protocol::attributes::Attribute;
 use crate::protocol::fields::{Reader, Result, Writer};
 use crate::protocol::layout::{Attributes, Enumerate, Field, Optional, Required, Target, Typed};
+use crate::protocol::message::MessageExtension;
 use crate::protocol::objects::ManagedObject;
 use crate::protocol::{Enumerated, Identifier};
 use crate::spec::{KeyCompressionType, KeyFormatType, KeyWrapType, ObjectType, Tag};
@@ -61,6 +62,10 @@ pub struct ExportResponse {
     /// The attributes the server sent that could not be read, as they
     /// arrived, if the client was told to keep them instead of failing.
     pub unread_attributes: Vec<Ttlv>,
+    /// The *Message Extensions* of the answer that are not critical, what a
+    /// vendor says beside the payload. An answer with a critical one is an
+    /// error.
+    pub message_extensions: Vec<MessageExtension>,
 }
 
 impl fmt::Debug for ExportResponse {
@@ -93,6 +98,10 @@ impl Response for ExportResponse {
 
     fn set_unread_attributes(&mut self, attributes: Vec<Ttlv>) {
         self.unread_attributes = attributes;
+    }
+
+    fn set_message_extensions(&mut self, extensions: Vec<MessageExtension>) {
+        self.message_extensions = extensions;
     }
 }
 
@@ -129,6 +138,7 @@ impl Payload for ExportResponse {
             raw_xml: Raw::default(),
             extensions: response.extensions(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         response.finish()?;
         super::check_object_type(decoded.object_type, &decoded.object)?;

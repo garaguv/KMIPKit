@@ -106,7 +106,7 @@ jobs:
           for package in cpp cpp-agility; do
             cmake -S "bindings/$package" -B "build-$package" -DCMAKE_BUILD_TYPE=Release \
               ${BORINGSSL:+-DKMIPKIT_CPP_BORINGSSL=ON "-DCMAKE_PREFIX_PATH=$BORINGSSL"}
-            cmake --build "build-$package" --config Release --parallel
+            cmake --build "build-$package" --config Release --parallel 4
             ctest --test-dir "build-$package" -C Release --output-on-failure
             cmake --install "build-$package" --config Release --prefix "$RUNNER_TEMP/kmipkit-$package-install"
           done
@@ -127,7 +127,7 @@ jobs:
       - name: Build the battery
         run: |
           cmake -S verifications/cpp -B build-verify -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-verify --parallel
+          cmake --build build-verify --parallel 4
       # There is no KMIP server here: the battery's command line and claims
       # file are read, and it fails as it must when the server cannot be
       # reached.
@@ -166,10 +166,10 @@ jobs:
         run: |
           export LD_LIBRARY_PATH="$GITHUB_WORKSPACE/target/debug${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           cmake -S bindings/cpp -B build-telemetry -DKMIPKIT_CPP_OPENTELEMETRY=ON
-          cmake --build build-telemetry --parallel --target test_telemetry example_otel
+          cmake --build build-telemetry --parallel 4 --target test_telemetry example_otel
           ctest --test-dir build-telemetry -R '^test_telemetry$' --no-tests=error --output-on-failure
           cmake -S crates/kmipkit-ffi/examples/otel -B build-otel
-          cmake --build build-otel --parallel
+          cmake --build build-otel --parallel 4
 
   # One check that stands for every job above: the one the rulesets
   # require (docs/branching.md), so that a job added, renamed or with

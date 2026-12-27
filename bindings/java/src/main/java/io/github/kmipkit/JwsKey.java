@@ -60,6 +60,31 @@ public final class JwsKey {
     }
 
     /**
+     * {@link #read(Client, String)} with the identifier the server gave.
+     *
+     * @param client the client
+     * @param publicKey the <em>Unique Identifier</em> of the public key
+     * @return the key
+     * @throws KmipException as the other
+     */
+    public static JwsKey read(Client client, Id publicKey) {
+        return read(client, publicKey, null);
+    }
+
+    /**
+     * {@link #read(Client, Id, String)} with the text of the identifier.
+     *
+     * @param client the client
+     * @param publicKey the <em>Unique Identifier</em> of the public key
+     * @param algorithm the algorithm, or {@code null}
+     * @return the key
+     * @throws KmipException as the other
+     */
+    public static JwsKey read(Client client, String publicKey, String algorithm) {
+        return read(client, Id.of(publicKey), algorithm);
+    }
+
+    /**
      * The key, with one <em>Get</em> of the client.
      *
      * @param client the client
@@ -73,14 +98,14 @@ public final class JwsKey {
      *     public key, JOSE has no algorithm for it, it is not of {@code
      *     algorithm}, or it is an RSA key of less than 2048 bits
      */
-    public static JwsKey read(Client client, String publicKey, String algorithm) {
+    public static JwsKey read(Client client, Id publicKey, String algorithm) {
         Objects.requireNonNull(client, "client");
         Objects.requireNonNull(publicKey, "publicKey");
         return client.with(() -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment out = marshal.pointer();
                 MemorySegment error = marshal.pointer();
-                KmipException.check(Native.kmip_jws_key_read(client.pointer(), marshal.cText(publicKey, "publicKey"),
+                KmipException.check(Native.kmip_jws_key_read(client.pointer(), marshal.cId(publicKey, "publicKey"),
                     marshal.cText(algorithm, "algorithm"), out, error), error);
                 return new JwsKey(out.get(ADDRESS, 0));
             }
@@ -107,6 +132,19 @@ public final class JwsKey {
     }
 
     /**
+     * {@link #sign(Client, Id, byte[])} with the text of the identifier.
+     *
+     * @param client the client, its own or one of a pool
+     * @param privateKey the <em>Unique Identifier</em> of the private key of the pair
+     * @param signingInput the header and the claims, as the other takes them
+     * @return the signature
+     * @throws KmipException as the other
+     */
+    public byte[] sign(Client client, String privateKey, byte[] signingInput) {
+        return sign(client, Id.of(privateKey), signingInput);
+    }
+
+    /**
      * The signature of a token, with one <em>Sign</em> of the client. It is
      * checked here with the public key before it is given.
      *
@@ -120,7 +158,7 @@ public final class JwsKey {
      *     is not right: the private key is of another pair, or the server signs
      *     in another way
      */
-    public byte[] sign(Client client, String privateKey, byte[] signingInput) {
+    public byte[] sign(Client client, Id privateKey, byte[] signingInput) {
         Objects.requireNonNull(client, "client");
         Objects.requireNonNull(privateKey, "privateKey");
         Objects.requireNonNull(signingInput, "signingInput");
@@ -130,7 +168,7 @@ public final class JwsKey {
                 MemorySegment error = marshal.pointer();
                 try {
                     KmipException.check(Native.kmip_jws_key_sign(handle.get("key"), client.pointer(),
-                        marshal.cText(privateKey, "privateKey"), marshal.cBytes(signingInput), signingInput.length,
+                        marshal.cId(privateKey, "privateKey"), marshal.cBytes(signingInput), signingInput.length,
                         buffer, error), error);
                     return Read.buffer(buffer);
                 } finally {

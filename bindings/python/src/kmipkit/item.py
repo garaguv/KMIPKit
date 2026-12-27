@@ -27,6 +27,8 @@ the item, and changing the item does not change the copy.
 from __future__ import annotations
 
 import builtins
+import math
+import os
 import threading
 import weakref
 from collections.abc import Callable, Iterator, Sequence
@@ -46,7 +48,8 @@ from ctypes import (
     string_at,
 )
 from dataclasses import dataclass, field
-from typing import Any, NoReturn
+from datetime import datetime
+from typing import Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
@@ -200,6 +203,29 @@ def _sizeof(structure: Any) -> int:
     from ctypes import sizeof
 
     return sizeof(structure)
+
+
+class VendorAttributeName(NamedTuple):
+    """The name of a vendor attribute: its *Vendor Identification* and its
+    *Attribute Name*. A pair of texts is one too, `("example", "tier")`; the
+    names of a product are constants of it
+    (`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`)."""
+
+    vendor_identification: str
+    attribute_name: str
+
+
+def _vendor_name(name: tuple[str, str]) -> tuple[str, str]:
+    if (
+        not isinstance(name, tuple)
+        or len(name) != 2
+        or not all(isinstance(each, str) for each in name)
+    ):
+        raise TypeError(
+            "the name of a vendor attribute is a pair of texts, the Vendor Identification and "
+            "the Attribute Name"
+        )
+    return name
 
 
 class Item:
@@ -377,6 +403,53 @@ class Item:
             Tag.PROTOCOL_VERSION,
             cls.integer(Tag.PROTOCOL_VERSION_MAJOR, version >> 8),
             cls.integer(Tag.PROTOCOL_VERSION_MINOR, version & 0xFF),
+        )
+
+    @classmethod
+    def vendor_attribute(
+        cls,
+        name: tuple[str, str],
+        value: str | int | bool | datetime | builtins.bytes | bytearray | memoryview | Item,
+    ) -> Item:
+        """A vendor attribute, by its name and its value: the item that
+        *Add Attribute*, *Set Attribute* and *Modify Attribute* take.
+
+            Item.vendor_attribute(("example", "tier"), "gold")
+
+        The value is a text, an `int` (an Integer: 32 bits), a `bool`, a
+        `datetime` with its time zone (a Date Time, of whole seconds), bytes,
+        or, for any other type, an item with the tag `Tag.ATTRIBUTE_VALUE`:
+        `Item.long_integer(Tag.ATTRIBUTE_VALUE, 2**40)`."""
+        tag = Tag.ATTRIBUTE_VALUE
+        vendor, attribute = _vendor_name(name)
+        if isinstance(value, Item):
+            if value.tag != tag:
+                raise ValueError(
+                    "an item that is the value of a vendor attribute has the tag "
+                    "Tag.ATTRIBUTE_VALUE"
+                )
+        elif isinstance(value, str):
+            value = cls.text(tag, value)
+        elif isinstance(value, bool):
+            value = cls.boolean(tag, value)
+        elif isinstance(value, int):
+            value = cls.integer(tag, value)
+        elif isinstance(value, datetime):
+            if value.tzinfo is None:
+                raise ValueError("a datetime needs a time zone: datetime.now(timezone.utc)")
+            value = cls.date_time(tag, math.floor(value.timestamp()))
+        elif isinstance(value, (builtins.bytes, bytearray, memoryview)):
+            value = cls.bytes(tag, value)
+        else:
+            raise TypeError(
+                "the value of a vendor attribute is a str, an int, a bool, a datetime, bytes "
+                f"or an Item, not {type(value).__name__}"
+            )
+        return cls.structure(
+            Tag.ATTRIBUTE,
+            cls.text(Tag.VENDOR_IDENTIFICATION, vendor),
+            cls.text(Tag.ATTRIBUTE_NAME, attribute),
+            value,
         )
 
     @classmethod
@@ -915,6 +988,40 @@ def vendor_product(name: str) -> str | None:
     return None if found is None else bytes(found).decode("utf-8")
 
 
+def load_vendor(path: str | os.PathLike[str]) -> str:
+    """Loads what a vendor's product adds to KMIP from the file at `path`, a
+    `vendor.yaml` (vendors/README.md in the repository), for the rest of the
+    program: for a product the library does not have. Gives the name of the
+    product, which from then on goes wherever the library takes one
+    (`Vendor`, `Naming.vendors`, `vendor_tag`).
+
+    The same table loaded again is the one loaded first. The file is refused
+    with `InvalidArgument`, whose message says the line and the key, if it is
+    not in the format, if it uses a number or a name KMIP does not leave to
+    vendors, if it says something else than the table the library has of that
+    product, or once the program has loaded 256. Its `attributes` are checked
+    and not kept: a vendor attribute is asked for with its two texts. Safe
+    from any thread. From 1.5.0 on."""
+    if not isinstance(path, (str, os.PathLike)):
+        raise TypeError(f"path is a str or a path, not {type(path).__name__}")
+    return _loaded_vendor("kmip_vendor_load_file", _text(os.fspath(path)))
+
+
+def load_vendor_text(text: str) -> str:
+    """Loads what a vendor's product adds to KMIP from the text of a
+    `vendor.yaml`, as `load_vendor` does from a file. From 1.5.0 on."""
+    return _loaded_vendor("kmip_vendor_load_text", _text(text))
+
+
+def _loaded_vendor(function: str, given: bytes) -> str:
+    product = c_void_p()
+    error = c_void_p()
+    load = getattr(_lib(), function)
+    check(load(given, byref(product), byref(error)), error)
+    assert product.value is not None
+    return string_at(product.value).decode("utf-8")
+
+
 def vendor_products() -> list[str]:
     """The products the library has the extensions of."""
     c = _lib()
@@ -1026,9 +1133,12 @@ def vendor_value(product: str, tag: int, name: str) -> int:
 __all__ = [
     "Item",
     "Naming",
+    "VendorAttributeName",
     "VendorEntry",
     "abi_version",
     "library_version",
+    "load_vendor",
+    "load_vendor_text",
     "mask_describe",
     "status_name",
     "tag_in_version",

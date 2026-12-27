@@ -1140,7 +1140,7 @@ static bool retired(session *s, const void *argument)
         s, kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL));
     kmip_destroy_response gone = KMIP_DESTROY_RESPONSE_INIT;
     if (!session_settle(s, "retire the key",
-                        kmip_retire(s->client, id, reason, 0, &gone, &s->error), &gone)) {
+                        kmip_retire(s->client, &(kmip_id){.text = id}, reason, 0, &gone, &s->error), &gone)) {
         return false;
     }
     uint32_t state = 0;

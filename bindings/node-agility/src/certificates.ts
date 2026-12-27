@@ -156,18 +156,14 @@ export async function renewCertificate(
   const given = fields(options, RENEWAL, 'RenewalOptions');
   const attributes = present(given.attributes) ? list(given.attributes, 'attributes') : [];
   const start = (arena: Arena, out: Pointer, error: Pointer) => {
-    const [old, kind] = namedToC(certificate, arena, 'certificate');
-    const c = arena
-      .struct(ffi.kmip_agility_renewal)
-      .set('certificate', old)
-      .set('certificate_kind', kind);
+    const c = arena.struct(ffi.kmip_agility_renewal);
+    namedToC(certificate, c.get('certificate'), arena, 'certificate');
     if (given.offset !== undefined && given.offset !== null) {
       const seconds = number(given.offset, 'uint32_t', 'offset');
       c.set('offset', arena.cell('u').set('value', seconds).address);
     }
     if (given.publicKey !== undefined && given.publicKey !== null) {
-      const [key, what] = namedToC(given.publicKey, arena, 'publicKey');
-      c.set('public_key', key).set('public_key_kind', what);
+      namedToC(given.publicKey, c.get('public_key'), arena, 'publicKey');
     }
     lendBytes(given.certificateRequest, c.get('certificate_request'), arena, 'certificateRequest');
     if (attributes.length > 0) {

@@ -9,6 +9,25 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- *Message Extensions*: `messageExtensions` of a `Call`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `messageExtensions` of the response has those of the answer that are not critical
+  ([docs/node/vendors.md](../../docs/node/vendors.md#message-extensions)).
+- `loadVendor` and `loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/node/vendors.md](../../docs/node/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute` and
+  `Attributes.addVendorAttribute` set one,
+  `['example', 'tier']` in the `attributeReferences` of
+  `getAttributes` and in `deleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendorAttribute` reads its value. The value is a JavaScript
+  value
+  ([docs/node/vendors.md](../../docs/node/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `valuesAsGiven` of `BatchOptions`: that of a `Call`, for every request of a
   batch.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
@@ -111,6 +130,13 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   over HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is
   told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
   `reply`. Both need `kmipkit_c` 1.5.0.
+- `crlPem`: the revocation lists in memory, beside `crlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `checkTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `values.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Fixed
 
@@ -254,6 +280,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   the default. For the default, 5 minutes, leave it out.
 - Breaking: a `cryptographicLength` or a `qlength` of 0 is sent as a 0, in `keyBlock`,
   the keys and `cryptographicDomainParameters`. It was one not given: leave it out.
+- Breaking for a type checker: `Envelope.key` and `KmipKey.privateKeyId` are a
+  `string | Id`, as they were given: an `Id` only if it was given one. Write
+  `String(envelope.key)` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
+  gave, a *Reference* of KMIP 3.0 too, and not only a text.
 
 ## [1.3.0] - 2026-12-24
 

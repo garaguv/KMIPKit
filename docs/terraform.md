@@ -119,7 +119,8 @@ From 1.5.0 on the provider has the settings of TLS for who has [a list to follow
 [revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection. Also from
 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`,
 `connection = "per-request"` for a server that closes the connection after its answer, and the *Device* credential
-(`device_serial_number` and the rest). [All of them](../bindings/go-terraform/docs/index.md#arguments).
+(`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the
+certificate or the key, when it connects. [All of them](../bindings/go-terraform/docs/index.md#arguments).
 
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
 KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`.

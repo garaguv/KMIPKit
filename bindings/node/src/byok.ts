@@ -3,6 +3,8 @@
 
 import { Client } from './client.ts';
 import type { Cloud } from './constants.ts';
+import { identifier, idPointer } from './convert.ts';
+import type { Id } from './core.ts';
 import { attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer } from './item.ts';
@@ -27,19 +29,19 @@ import { bytes, number, text } from './values.ts';
  */
 export async function wrap(
   client: Client,
-  key: string,
+  key: string | Id,
   cloud: Cloud,
   wrappingKey: Uint8Array,
   kekId?: string | null,
 ): Promise<Buffer> {
-  const named = text(key, 'key');
+  const named = identifier(key, 'key');
   const to = number(cloud, 'uint32_t', 'cloud');
   // Copied before anything waits for the client.
   const wrapping = Buffer.from(bytes(wrappingKey, 'wrappingKey'));
   const kek = kekId === undefined || kekId === null ? null : text(kekId, 'kekId');
   return await Client.within(client, async (of, keep) => {
     const out = keep.struct(ffi.kmip_buffer);
-    const [k, w, wl] = [keep.text(named), keep.bytes(wrapping), wrapping.length];
+    const [k, w, wl] = [idPointer(named, keep, 'key'), keep.bytes(wrapping), wrapping.length];
     const id = kek === null ? null : keep.text(kek);
     await attemptOff(keep, (error) =>
       off().kmip_byok_wrap(of, k, to, w, wl, id, out.address, error),

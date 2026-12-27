@@ -9,6 +9,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -145,5 +146,41 @@ class JwsKeyTest {
             assertEquals(ErrorKind.INVALID_RESPONSE, error.kind());
         }
         assertEquals("{\"keys\":[]}", JwsKey.jwkSet(List.of()));
+    }
+
+    /** A server of KMIP 3.0 that names its objects by references, and takes nothing else back. */
+    @Test
+    void aReferenceTheServerGaveIsTakenBack() throws Exception {
+        TestServer server = TestServer.get();
+        ClientOptions options = server.options().port(Integer.parseInt(server.ask("references").split(" ")[1]))
+            .versions(KmipVersion.V3_0);
+        Item reason = Structures.revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION);
+        try (Pool pool = Pool.open(options, 1); AsyncPool async = AsyncPool.open(options, 1)) {
+            CreateKeyPairResponse pair;
+            Id key;
+            try (Client client = pool.get()) {
+                pair = client.createKeyPair(CryptographicAlgorithm.EC, 256)
+                    .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY).send();
+                assertEquals(IdKind.REFERENCE, pair.privateKeyUniqueIdentifier().kind());
+                client.activate(pair.privateKeyUniqueIdentifier()).send();
+                key = client.createAesKey(256)
+                    .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+                client.activate(key).send();
+                JwsKey.read(client, pair.publicKeyUniqueIdentifier())
+                    .sign(client, pair.privateKeyUniqueIdentifier(), new byte[] {1});
+                try (Envelope envelope = new Envelope(key)) {
+                    assertEquals(key, envelope.key());
+                    byte[] sealed = envelope.seal(client, new byte[] {1}, null);
+                    assertEquals(1, envelope.accept(key).open(client, envelope.rewrap(client, sealed, key), null)[0]);
+                }
+            }
+            KmipKey signing = KmipKey.read(pool, pair.privateKeyUniqueIdentifier(), pair.publicKeyUniqueIdentifier());
+            assertEquals(pair.privateKeyUniqueIdentifier(), signing.privateKeyId());
+            try (Client client = pool.get()) {
+                assertEquals(key, client.retire(key, reason).send().uniqueIdentifier());
+            }
+            assertEquals(pair.privateKeyUniqueIdentifier(),
+                async.retire(pair.privateKeyUniqueIdentifier(), reason).send().get().uniqueIdentifier());
+        }
     }
 }

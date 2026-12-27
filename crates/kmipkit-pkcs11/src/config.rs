@@ -102,7 +102,11 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     // A signature, or a message encrypted, twice does no harm, and the program
     // that waits for it does not know what a connection is.
     let again = Retry::times(1).also([Operation::Sign, Operation::Encrypt, Operation::Decrypt]);
-    let mut builder = server::builder(&host, "", insecure, true, get, secret)
+    let written = |name: &str| match get(name) {
+        Some(value) => format!("{name} {value}"),
+        None => name.into(),
+    };
+    let mut builder = server::builder(&host, "", insecure, true, written, get, secret)
         .map_err(told)?
         .retry(again)
         .pool_wait(server::seconds("", "pool-wait", get).map_err(told)?);

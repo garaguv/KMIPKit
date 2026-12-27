@@ -65,6 +65,11 @@ struct ClientOptions {
     /// opened; the library never downloads a list. With `insecure_skip_verification` nothing is
     /// checked. From 1.5.0 on; an older kmipkit_c refuses it.
     std::optional<std::string> crl_file{};
+    /// The same as `crl_file`, in memory: one list or several, one after another. With both, the
+    /// lists of both count. An empty one is refused, not taken for none. They are those of the client,
+    /// or of the pool, for as long as it lives: with new ones the program makes another. From 1.5.0
+    /// on; an older kmipkit_c refuses it.
+    std::optional<std::vector<std::uint8_t>> crl_pem{};
     std::optional<TlsVersion> minimum_tls_version{};
     std::optional<TlsVersion> maximum_tls_version{};
 
@@ -126,6 +131,14 @@ struct ClientOptions {
     std::optional<Negotiation> negotiation{};
     std::optional<std::int64_t> keep_unread_answer{};
     std::optional<IdentifierCheck> identifier_check{};
+
+    /// Checks the settings of TLS without connecting: it reads the files and gives everything to
+    /// OpenSSL, as `Client::connect` would, and keeps nothing. Nothing is sent and no name is looked
+    /// up: the host is not needed. Throws `ConfigurationError` if one cannot be used, and
+    /// `ErrorValues::setting` of its `values()` says which. Whether the server accepts them only
+    /// connecting says. A private key that OpenSSL reads from a device, with a provider of its own, is asked
+    /// for: its module is loaded, and may log in. From 1.5.0 on.
+    void check_tls() const;
 
     /// Applies a `Profile` (product and optional version) to these options.
     ClientOptions& with_profile(const Profile& p) {

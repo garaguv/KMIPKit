@@ -12,7 +12,7 @@ optional features.
 | Use what is on `main` and not released yet | [From Git](#from-git), [from a clone](#from-a-clone) |
 | Use the `.crate` file of a release | [From a release's files](#from-a-releases-files) |
 | Use the asynchronous client | [The `tokio` feature](#the-tokio-feature) |
-| Load server profiles from files at run time | [The `profile-files` feature](#the-profile-files-feature) |
+| Load server profiles, or the tables of a vendor, from files at run time | [The `profile-files` feature](#the-profile-files-feature) |
 | Measure the calls with OpenTelemetry | [The `opentelemetry` feature](#the-opentelemetry-feature) |
 | Know which version a project has | [Which version a project has](#which-version-a-project-has) |
 
@@ -147,7 +147,9 @@ How the asynchronous client is used is in
 
 For loading server profiles from files at run time
 (`Profile::from_file`, `profiles::load_file`;
-[profiles](../profiles.md#loading-a-profile-at-run-time)), add
+[profiles](../profiles.md#loading-a-profile-at-run-time)), and the tables of a
+vendor the library does not have (`vendors::load_file`;
+[vendors](vendors.md#defining-your-own-vendor)), add
 `features = ["profile-files"]`:
 
 ```toml

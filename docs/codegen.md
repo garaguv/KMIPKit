@@ -27,6 +27,11 @@ crates/kmipkit-ffi/include/*.h, src/generated.rs                 committed; neve
 the generated part of each binding                               committed; never edited
 ```
 
+`cargo xtask generate` runs all of it after the extraction, in that order. It
+is the only command to remember after a change of `spec/`, `vendors/`,
+`profiles/` or the source of an operation; `cargo xtask generate --check` says
+all that is out of date.
+
 Generated files are committed, so building the library runs no generator:
 a build needs only the compiler. Every generator has `--check`, which
 fails when a committed file is not what its sources generate; CI runs them
@@ -35,6 +40,7 @@ all.
 | Command | When to run it |
 |---|---|
 | `cargo xtask extract-spec <docs-dir>` | When the specification documents change. Needs the OASIS `.docx` files laid out as `<docs-dir>/<version>/kmip-spec-v<version>.docx`. They are not part of this repository. |
+| `cargo xtask generate` | After changing anything below: it runs the eight commands that follow, in order. |
 | `cargo xtask codegen` | After changing anything in `spec/` or in the generator. |
 | `cargo xtask codegen --check` | Run by CI: fails if the committed generated code is out of date. |
 | `cargo xtask ffi` | Generates the C ABI of the operations and the C headers, constants included, from the Rust source and these tables ([c-abi.md](c-abi.md#how-it-is-made)). `--check` is run by CI. |
@@ -164,9 +170,9 @@ on them; they are recorded for the encoding work:
 
 ## Vendor tables
 
-The same command generates one module per directory of `vendors/`, from
-tables of the same kind with the version of the product in every row. The
-format, the checks and how to add a vendor are in [vendors.md](vendors.md).
+The same command generates one module per directory of `vendors/`, from its
+`vendor.yaml`: tables of the same kind, with the version of the product each
+row exists since. The format, the checks and how to add a vendor are in [vendors.md](vendors.md).
 
 ## Server profiles
 

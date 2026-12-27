@@ -57,6 +57,13 @@ pub fn turns() -> impl Iterator<Item = usize> {
     (0..100).chain(std::iter::from_fn(|| panic!("still going after 100 turns")))
 }
 
+/// Each version of KMIP, and a server of 3.0 that names its objects by
+/// references and takes nothing else back.
+pub fn servers() -> impl Iterator<Item = (Version, bool)> {
+    let each = Version::ALL.iter().map(|version| (*version, false));
+    each.chain([(Version::V3_0, true)])
+}
+
 /// A client with the guard of [`before`], and its server.
 pub fn connected(version: Version) -> (Client, Shared, Guard) {
     let guard = Guard::new(before(), Mode::Enforce);

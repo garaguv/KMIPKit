@@ -223,7 +223,12 @@ public sealed class AspNetCoreTest
     [InlineData("KmipKit:PoolSize", "0", "KmipKit:PoolSize")]
     [InlineData("KmipKit:MinimumTlsVersion", "1.1", "KmipKit:MinimumTlsVersion: 1.1")]
     [InlineData("KmipKit:MaximumTlsVersion", "TLS1.3", "KmipKit:MaximumTlsVersion: TLS1.3")]
-    [InlineData("KmipKit:CrlFile", "no-such.crl", "KmipKit:CrlFile: no-such.crl")]
+    [InlineData("KmipKit:CrlFile", "no-such.crl", "KmipKit:CrlFile: ")]
+    [InlineData("KmipKit:Ca", "no-such.pem", "KmipKit:Ca: ")]
+    [InlineData("KmipKit:CipherList", "NO-SUCH-NAME", "KmipKit:CipherList: ")]
+    [InlineData("KmipKit:CipherSuites", "NO-SUCH-NAME", "KmipKit:CipherSuites: ")]
+    [InlineData("KmipKit:Groups", "NO-SUCH-NAME", "KmipKit:Groups: ")]
+    [InlineData("KmipKit:SignatureAlgorithms", "NO-SUCH-NAME", "KmipKit:SignatureAlgorithms: ")]
     [InlineData("KmipKit:Pkcs12", "no-such.p12", "KmipKit:Pkcs12: ")]
     [InlineData("KmipKit:Pkcs12Password", "x", "KmipKit:Pkcs12Password: ")]
     [InlineData("KmipKit:HttpsPath", "/kms", "KmipKit:HttpsPath: ")]
@@ -264,7 +269,7 @@ public sealed class AspNetCoreTest
         foreach ((string setting, string value) in new[]
         {
             ("SignatureAlgorithms", "rsa_pss_rsae_sha256"), ("MaximumTlsVersion", "1.2"),
-            ("CrlFile", TestServer.Get().PathOf("revoked.crl")), ("CipherList", "NO-SUCH-NAME"),
+            ("CrlFile", TestServer.Get().PathOf("revoked.crl")),
         })
         {
             using IHost host = Host(new Dictionary<string, string?> { [$"KmipKit:{setting}"] = value });

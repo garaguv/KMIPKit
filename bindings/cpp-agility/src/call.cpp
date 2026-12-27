@@ -12,15 +12,13 @@ namespace kmipkit::agility::detail {
 
 namespace {
 
-/// The identifiers `next` gives of `error`, up to its null, each of the kind `kind` says; texts if
-/// it is null.
+/// The identifiers `next` gives of `error`, up to its null.
 std::vector<Id> identifiers(
-    const char* (*next)(const kmip_agility_error*, std::size_t),
-    std::uint32_t (*kind)(const kmip_agility_error*, std::size_t),
+    const kmip_id* (*next)(const kmip_agility_error*, std::size_t),
     const kmip_agility_error* error) {
     std::vector<Id> keys;
-    while (const char* key = next(error, keys.size())) {
-        keys.push_back(id_of(key, kind != nullptr ? kind(error, keys.size()) : KMIP_ID_TEXT));
+    while (const kmip_id* key = next(error, keys.size())) {
+        keys.push_back(id_of(*key).value_or(Id{}));
     }
     return keys;
 }
@@ -40,15 +38,11 @@ void throw_error(kmip_status status, kmip_agility_error* error) {
     fields.column = kmip_agility_error_column(error);
     fields.key = text(kmip_agility_error_key(error));
     if (fields.status == Status::Unfinished) {
-        const ErrorKinds& kinds = error_kinds();
-        std::optional<Id> named;
-        if (const char* key = kmip_agility_error_named(error)) {
-            named = id_of(key, kinds.named != nullptr ? kinds.named(error) : KMIP_ID_TEXT);
-        }
+        const kmip_id* named = kmip_agility_error_named(error);
         fields.unfinished = Unfinished{
-            std::move(named),
-            identifiers(kmip_agility_error_replaced, kinds.replaced, error),
-            identifiers(kmip_agility_error_waiting, kinds.waiting, error)};
+            named != nullptr ? id_of(*named) : std::nullopt,
+            identifiers(kmip_agility_error_replaced, error),
+            identifiers(kmip_agility_error_waiting, error)};
     }
     const std::uint32_t one = kmip_agility_error_check(error, 0);
     const std::uint32_t other = kmip_agility_error_check(error, 1);

@@ -856,17 +856,17 @@ fn generic_form_hint(sent: &Sent) -> String {
 
 fn transport_hint(error: &transport::Error) -> Option<String> {
     let hint = match error {
-        transport::Error::Configuration(reason)
+        transport::Error::Setting { reason, .. }
             if reason.starts_with(tls::ENCRYPTED_KEY_WITHOUT_PASSPHRASE) =>
         {
             "give the passphrase of the key (`TlsConfig::key_passphrase`; for a listener, \
              `ListenerConfig::key_passphrase`). The library never asks for it on the terminal."
         }
-        transport::Error::Configuration(reason) if reason.starts_with(tls::KEY_NOT_DECRYPTED) => {
+        transport::Error::Setting { reason, .. } if reason.starts_with(tls::KEY_NOT_DECRYPTED) => {
             "check the passphrase given for the key (`TlsConfig::key_passphrase`; for a \
              listener, `ListenerConfig::key_passphrase`), and that the key file is the right one."
         }
-        transport::Error::Configuration(reason) if reason.contains(tls::ALGORITHM_NOT_THERE) => {
+        transport::Error::Setting { reason, .. } if reason.contains(tls::ALGORITHM_NOT_THERE) => {
             "OpenSSL's FIPS provider reads a PKCS#12 archive only with a PBMAC1 integrity check \
              (openssl pkcs12 -export -pbmac1_pbkdf2, OpenSSL 3.4 or later), and an encrypted \
              PEM key only as BEGIN ENCRYPTED PRIVATE KEY (openssl pkcs8 -topk8): \
@@ -881,7 +881,7 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "nothing reached the server and the transport is still good: put right what it says, \
              and send the request again."
         }
-        transport::Error::Configuration(_) => {
+        transport::Error::Configuration(_) | transport::Error::Setting { .. } => {
             "check the files given to `TlsConfig`: PEM certificates and keys, or a PKCS#12 \
              archive with its password."
         }
@@ -2275,6 +2275,7 @@ fn result<O: Operation>(
         }
     };
     response.set_raw(raw.clone());
+    response.set_message_extensions(item.message_extensions.clone());
     Ok(response)
 }
 
@@ -3131,12 +3132,17 @@ mod tests {
                 error: codec::Error::new(FORGED, FORGED),
                 answer: None,
             },
+            T::Setting {
+                setting: "ca_file",
+                reason: FORGED.into(),
+            },
             T::Http(FORGED.into()),
             T::ListenerClosed,
         ];
         for error in &transport {
             match error {
                 T::Configuration(_)
+                | T::Setting { .. }
                 | T::Io(_)
                 | T::Handshake(_)
                 | T::Framing(_)

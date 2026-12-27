@@ -17,7 +17,7 @@ import (
 )
 
 func TestALibraryOfAnotherABIIsRefused(t *testing.T) {
-	if abiProblem(abi) != "" || !strings.Contains(abiProblem(99), "has ABI 99, and this program was built for ABI 1:") {
+	if abiProblem(abi) != "" || !strings.Contains(abiProblem(99), "has ABI 99, and this program was built for ABI 2:") {
 		t.Fatalf("got %q and %q", abiProblem(abi), abiProblem(99))
 	}
 }

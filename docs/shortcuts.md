@@ -103,6 +103,12 @@ An object whose state the server does not give is destroyed without
 revoking it. The first request that fails ends the call with its error,
 and what was done stays done.
 
+The identifier is the one the server gave, as it gave it: a server of KMIP
+3.0 may name its objects by a *Reference*, and take nothing else back. The
+*ID Placeholder* and a place in a batch are refused, and nothing is sent:
+each request goes in a message of its own, and there is no earlier one that
+they could name.
+
 | Language | Retire | The state already known |
 |---|---|---|
 | Rust | `client.retire(id, reason).send()?` | `.state(State::Active)` |
@@ -112,7 +118,7 @@ and what was done stays done.
 | Python | `client.retire(id, reason.to_item())` | `state=State.ACTIVE` |
 | Go | `client.Retire(ctx, kmipkit.TextID(id), reason.Item())` | `kmipkit.WithState(kmipkit.StateActive)` |
 | Node.js | `await client.retire(id, revocationReason(code))` | `State.ACTIVE` as the third argument |
-| C | `kmip_retire(client, id, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
+| C | `kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error)` | `KMIP_STATE_ACTIVE` instead of 0 |
 
 The reason is a *Revocation Reason*: `RevocationReason::new(code)` in
 Rust; in the bindings an item of that structure, as each makes one: Java
@@ -152,26 +158,24 @@ shortcuts.
 
 Rust's `delete_attribute(id, ...)` and `.attribute(...)` of
 `get_attributes` take an `impl Into<AttributeReference>`, and every binding
-takes the same two forms:
+takes the same three forms:
 
 - **a tag**: the *Attribute Reference* to the attribute of that tag, a
   standard one (*State*) or one with a tag of a vendor;
-- **an *Attribute Reference* item**, sent as it is: what names a vendor's
-  attribute by its *Vendor Identification* and *Attribute Name*, a
-  structure (Rust's `AttributeReference::Vendor`).
+- **the name of a vendor attribute**, its *Vendor Identification* and its
+  *Attribute Name* ([vendors.md](vendors.md#vendor-attributes-by-vendor-and-name));
+- **an *Attribute Reference* item**, sent as it is.
 
-| Language | A tag | An *Attribute Reference* item |
-|---|---|---|
-| Java | `deleteAttribute(id, Tag.STATE)`, `.attribute(Tag.STATE)`: an `int` | `deleteAttribute(id, item)`, `.attribute(item)`: an `Item` |
-| C# | `DeleteAttribute(id, Tag.State)`, `.WithAttribute(Tag.State)`: a `uint` | `DeleteAttribute(id, item)`, `.WithAttribute(item)`: an `Item` |
-| C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)`: a `Tag` | `delete_attribute(id, item)`, `.attribute(item)`: an `Item` |
-| Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]`: an `int` | `delete_attribute(id, item)`, `attribute_references=[item]`: an `Item` |
-| Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)`: a `Tag` | the same with an `*Item`; both take a `kmipkit.AttributeReference` |
-| Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]`: a number | `deleteAttribute(id, item)`, `attributeReferences: [item]`: an `Item` |
-| C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | any item, built with `kmip_item_structure` |
-
-[vendors.md](vendors.md#vendor-attributes-by-vendor-and-name) has
-the structure; each binding's vendors page shows it in its language.
+| Language | A tag | The name of a vendor attribute | An item |
+|---|---|---|---|
+| Rust | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)` | `("example", "tier")` | `AttributeReference` |
+| C | `kmip_item_attribute_reference(KMIP_TAG_STATE)` | `kmip_item_vendor_attribute_reference("example", "tier")` | built with `kmip_item_structure` |
+| Java | `deleteAttribute(id, Tag.STATE)`, `.attribute(Tag.STATE)` | `VendorAttributeName.of("example", "tier")` | `Item` |
+| C# | `DeleteAttribute(id, Tag.State)`, `.WithAttribute(Tag.State)` | `("example", "tier")` | `Item` |
+| C++ | `delete_attribute(id, Tag::State)`, `.attribute(Tag::State)` | `{"example", "tier"}` | `Item` |
+| Python | `delete_attribute(id, Tag.STATE)`, `attribute_references=[Tag.STATE]` | `("example", "tier")` | `Item` |
+| Go | `NewDeleteAttributeRequest(id, kmipkit.TagState)`, `WithAttributeReference(kmipkit.TagState)` | `kmipkit.VendorAttributeName{...}` | `*Item` |
+| Node.js | `deleteAttribute(id, Tag.STATE)`, `attributeReferences: [Tag.STATE]` | `['example', 'tier']` | `Item` |
 
 ## Where the shortcuts are tested
 

@@ -14,8 +14,8 @@ use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    AdjustmentValue, AttributeReference, CreateResponse, DerivationParameters,
-    GetAttributesRequest, LeaseTime, Payload, Response, Rights,
+    AdjustmentValue, CreateResponse, DerivationParameters, GetAttributesRequest, LeaseTime,
+    Payload, Response, Rights,
 };
 use kmipkit::protocol::{self, Identifier};
 use kmipkit::spec::{
@@ -308,6 +308,7 @@ fn poll_returns_the_response_of_the_operation_polled() {
         raw_xml: Default::default(),
         extensions: Vec::new(),
         unread_attributes: Vec::new(),
+        message_extensions: Vec::new(),
     };
     // The server answers a Poll with the batch item of the Create.
     let item = ResponseBatchItem::success(Operation::Create, created.encode(version).unwrap());
@@ -932,37 +933,26 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
                 .is_err()
         );
 
-        // A vendor's attribute, asked for and deleted by its vendor and name.
-        let tier = Attribute::Vendor(VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-            attribute_value: Some(Value::TextString("gold".into())),
-        });
-        let tier_reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-        };
-        let tiers = |client: &mut Client| {
+        // A vendor's attribute, set, asked for, read and deleted by its name.
+        let name = ("example", "tier");
+        let tier = |client: &mut Client| {
             let read = client
                 .get_attributes(created.clone())
-                .attribute(tier_reference.clone())
+                .attribute(name)
                 .send()
                 .unwrap();
-            read.attributes
-                .into_iter()
-                .filter(|a| matches!(a, Attribute::Vendor(_)))
-                .collect::<Vec<_>>()
+            VendorAttribute::find(&read.attributes, name).cloned()
         };
         client
-            .add_attribute(created.clone(), tier.clone())
+            .add_attribute(created.clone(), VendorAttribute::new(name, "gold"))
             .send()
             .unwrap();
-        assert_eq!(tiers(&mut client), vec![tier]);
+        assert_eq!(tier(&mut client), Some("gold".into()));
         client
-            .delete_attribute(created.clone(), tier_reference.clone())
+            .delete_attribute(created.clone(), name)
             .send()
             .unwrap();
-        assert!(tiers(&mut client).is_empty());
+        assert_eq!(tier(&mut client), None);
 
         let reason = RevocationReason {
             code: RevocationReasonCode::CessationOfOperation.into(),
@@ -1151,4 +1141,50 @@ fn retire_names_the_object_by_the_identifier_it_read() {
         .send()
         .unwrap();
     assert_eq!(server.0.lock().unwrap().stored(), 0);
+}
+
+/// A server of KMIP 3.0 may name its objects by references and take nothing
+/// else back; and the answer to a name may be one.
+#[test]
+fn retire_takes_back_the_reference_the_server_gave() {
+    let reason = || RevocationReason::new(RevocationReasonCode::Superseded);
+    let server = Shared::new(&[Version::V3_0]);
+    server.0.lock().unwrap().refers = true;
+    let mut client = Client::over(server.clone(), Version::V3_0);
+    for state in [None, Some(kmipkit::spec::State::Active)] {
+        let key = client.create_aes_key(128).send().unwrap().unique_identifier;
+        assert!(matches!(key, Identifier::Reference(_)));
+        client.activate(&key).send().unwrap();
+        let mut call = client.retire(&key, reason());
+        if let Some(state) = state {
+            call = call.state(state);
+        }
+        assert_eq!(call.send().unwrap().unique_identifier, key);
+    }
+    assert_eq!(server.0.lock().unwrap().stored(), 0);
+}
+
+/// Each request goes in a message of its own: there is no earlier one that a
+/// placeholder could name.
+#[test]
+fn retire_refuses_a_place_in_a_batch_before_it_sends() {
+    let server = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(server.clone(), Version::V2_1);
+    let sent = server.0.lock().unwrap().received.len();
+    for place in [Identifier::placeholder(), Identifier::Index(0)] {
+        let error = client
+            .retire(
+                place,
+                RevocationReason::new(RevocationReasonCode::Superseded),
+            )
+            .state(kmipkit::spec::State::Active)
+            .send()
+            .unwrap_err();
+        assert!(matches!(error, Error::InvalidRequest(_)), "{error:?}");
+        assert!(
+            error.to_string().contains("a message of its own"),
+            "{error}"
+        );
+    }
+    assert_eq!(server.0.lock().unwrap().received.len(), sent);
 }

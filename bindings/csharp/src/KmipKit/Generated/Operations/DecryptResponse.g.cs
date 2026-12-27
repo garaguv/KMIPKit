@@ -28,6 +28,7 @@ public sealed class DecryptResponse : Response, IEquatable<DecryptResponse>
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -59,8 +60,9 @@ public sealed class DecryptResponse : Response, IEquatable<DecryptResponse>
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         UniqueIdentifier = uniqueIdentifier;
         Data = data;
@@ -88,7 +90,8 @@ public sealed class DecryptResponse : Response, IEquatable<DecryptResponse>
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -101,13 +104,13 @@ public sealed class DecryptResponse : Response, IEquatable<DecryptResponse>
     }
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public DecryptResponse WithUniqueIdentifier(Id? value) => new(value, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public DecryptResponse WithUniqueIdentifier(Id? value) => new(value, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Data"/> replaced.</summary>
-    public DecryptResponse WithData(byte[]? value) => new(UniqueIdentifier, value, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public DecryptResponse WithData(byte[]? value) => new(UniqueIdentifier, value, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="CorrelationValue"/> replaced.</summary>
-    public DecryptResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, Data, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public DecryptResponse WithCorrelationValue(byte[]? value) => new(UniqueIdentifier, Data, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(DecryptResponse? other) => other is not null
@@ -118,13 +121,14 @@ public sealed class DecryptResponse : Response, IEquatable<DecryptResponse>
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is DecryptResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, CorrelationValue, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("DecryptResponse", "UniqueIdentifier", UniqueIdentifier, "Data", Data, "CorrelationValue", CorrelationValue);

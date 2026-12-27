@@ -18,6 +18,21 @@ what KMIP defines, and what KMIPKit does with it, and write what came back.
 >   with 1. It does not show a value that may say something of somebody: write yours down
 >   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
+## If you make a KMS
+
+Three things, each on its own. None needs the others, and the first needs
+nothing from us:
+
+1. **Verify it**: this page. The report is yours.
+2. **Its profile**, if a connection has to do something that is not the default
+   of KMIP to talk to it: `kmipkit-probe` measures it and writes the file
+   ([adding a server](adding-a-server.md)). Any program loads it from the file.
+3. **Its tables**, if it adds something to KMIP: tags, values of enumerations,
+   operations, vendor attributes. With them your users write
+   `Acme.Operation.TOKENIZE` instead of a number, in the eight languages
+   ([adding a vendor](vendors.md#adding-a-vendor)). Any program loads them from
+   the file too.
+
 ## Which suite
 
 | You want to know | `--suite` |

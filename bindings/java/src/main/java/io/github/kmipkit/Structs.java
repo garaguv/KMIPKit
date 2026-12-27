@@ -101,7 +101,8 @@ final class Structs {
         JAVA_LONG.withName("profile_column"),
         ADDRESS.withName("profile_key"),
         JAVA_BOOLEAN.withName("missing"),
-        JAVA_BOOLEAN.withName("unexpected"));
+        JAVA_BOOLEAN.withName("unexpected"),
+        ADDRESS.withName("setting"));
 
     /**
      * A <em>Unique Identifier</em>: almost always the text a server gave
@@ -352,7 +353,8 @@ final class Structs {
         ADDRESS.withName("signature_algorithms"),
         ADDRESS.withName("crl_file"),
         JAVA_INT.withName("version"),
-        Structs.KMIP_TEXT_LIST.withName("ca_files"));
+        Structs.KMIP_TEXT_LIST.withName("ca_files"),
+        Structs.KMIP_BYTES.withName("crl_pem"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -471,7 +473,8 @@ final class Structs {
         JAVA_INT.withName("identifier_check"),
         JAVA_LONG.withName("exchange_timeout_ms"),
         ADDRESS.withName("client_correlation_value"),
-        ADDRESS.withName("header_fields"));
+        ADDRESS.withName("header_fields"),
+        Structs.KMIP_ITEM_LIST.withName("message_extensions"));
 
     /**
      * A way of the caller's own to carry the messages of an asynchronous pool

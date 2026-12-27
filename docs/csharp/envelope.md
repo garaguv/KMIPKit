@@ -73,7 +73,8 @@ Each returns the envelope, and waits for the calls running.
 A negative number or time is an `ArgumentOutOfRangeException`.
 The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size
 of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`.
-`envelope.Key` is the identifier of the KMS key it seals with. All are from 1.4.0 on.
+`envelope.Key` is the identifier of the KMS key it seals with,
+an `Id`. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `envelope.ClearDataKeys()` (from 1.3.0 on)

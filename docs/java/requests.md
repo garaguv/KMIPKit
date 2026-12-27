@@ -250,7 +250,7 @@ to write:
 | *Cryptographic Domain Parameters* | `Structures.cryptographicDomainParameters(recommendedCurve, qlength)`, 0 for one left out |
 | *Key Block* in the clear, and the objects of *Register* around it | `Structures.keyBlock(format, material, algorithm, length)`; `Structures.symmetricKey(block)`, `privateKey`, `publicKey`, `secretData(type, block)`; `Structures.certificate(type, der)` ([keys](keys.md#importing-and-exporting-keys)) |
 | *Protocol Version* | `ProtocolVersion.all(response.protocolVersions())` reads those of *Discover Versions*; `toString()` is `"2.1"`; `new ProtocolVersion(2, 1).item()` writes one |
-| Cosmian KMS's *Certificate Attributes* | `io.github.kmipkit.vendors.CosmianCertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
+| Cosmian KMS's *Certificate Attributes* | `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](vendors.md#cosmian-kms-certificate-attributes)) |
 
 ```java
 Item gcm = new CryptographicParameters()

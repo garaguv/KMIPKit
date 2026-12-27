@@ -33,11 +33,14 @@ from kmipkit import (
     Certificate,
     Client,
     CryptographicParameters,
+    Envelope,
     Id,
     Item,
+    JwsKey,
     KeyBlock,
     Name,
     Options,
+    Pool,
     Receipt,
     Request,
     RevocationReason,
@@ -51,6 +54,7 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
     HashingAlgorithm,
+    IdKind,
     KeyCompressionType,
     KeyFormatType,
     KeyWrapType,
@@ -66,6 +70,7 @@ from kmipkit.constants import (
     Version,
     WrappingMethod,
 )
+from kmipkit.cryptography import private_key
 from kmipkit.operations import (
     ActivateRequest,
     AddAttributeRequest,
@@ -804,6 +809,42 @@ def test_retire_without_blocking(servers: Servers) -> None:
 
     asyncio.run(run())
     assert servers.stored() == 0
+
+
+def test_a_reference_the_server_gave_is_taken_back(servers: Servers) -> None:
+    """A server of KMIP 3.0 that names its objects by references, and takes nothing else back."""
+    given = options(servers)
+    given.port, given.versions = servers.another("references"), [Version.V3_0]
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
+
+    async def retired(key: str | Id) -> str | Id:
+        async with await AsyncPool.connect(given, 1) as pool:
+            return (await pool.retire(key, reason)).unique_identifier
+
+    with Pool(given, 2) as pool, pool.get() as client:
+        pair = client.create_key_pair(
+            CryptographicAlgorithm.EC,
+            256,
+            usage=(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY),
+        )
+        private, public = pair.private_key_unique_identifier, pair.public_key_unique_identifier
+        assert isinstance(private, Id) and private.kind == IdKind.REFERENCE
+        client.activate(private)
+        key = client.create_aes_key(
+            256, usage=CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT
+        ).unique_identifier
+        client.activate(key)
+        JwsKey(client, public).sign(client, private, b"a.b")
+        signing: Any = private_key(pool, private, public)
+        assert signing.private_key_id == private
+        with Envelope(key) as envelope:
+            assert envelope.key == key
+            sealed = envelope.seal(client, b"a", b"")
+            assert envelope.accept(key).open(client, sealed, b"") == b"a"
+        with pytest.raises(kmipkit.InvalidRequest, match="a message of its own"):
+            client.retire(Id.placeholder(), reason)
+        assert client.retire(key, reason).unique_identifier == key
+    assert asyncio.run(retired(private)) == private
 
 
 def test_encrypt_then_decrypt(client: Client, registered: str | Id) -> None:

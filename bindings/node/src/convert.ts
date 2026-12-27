@@ -30,6 +30,7 @@ import {
   readText,
   Struct,
 } from './native.ts';
+import { type MessageExtension, messageExtension } from './types.ts';
 import {
   bytes,
   fields,
@@ -135,6 +136,21 @@ function idToC(c: Loose, value: unknown, keep: Keep, what: string): void {
   c.set('kind', number(value.kind, 'uint32_t', what));
   c.set('number', number(value.number, 'int32_t', what));
   if (value.text !== null) c.set('text', keep.text(text(value.text, what)));
+}
+
+/** `value`, or an error if it is not an identifier: before anything waits. */
+export function identifier(value: unknown, what: string): string | Id {
+  if (value instanceof Id) return value;
+  if (typeof value !== 'string')
+    throw new TypeError(`${what} is a string or an Id, not ${kindOf(value)}`);
+  return text(value, what);
+}
+
+/** The identifier of a function that is not a request. */
+export function idPointer(value: string | Id, keep: Keep, what: string): Pointer {
+  const c = keep.struct(ffi.kmip_id);
+  idToC(loose(c), value, keep, what);
+  return c.address;
 }
 
 function bytesToC(c: Loose, value: unknown, keep: Keep, what: string): void {
@@ -324,6 +340,18 @@ function extensionsToC(c: Loose, extensions: unknown, keep: Keep, owner: string)
     .set('count', items.length);
 }
 
+/** Writes `items` in the list `field`, if there are any. */
+function itemsToC(c: Loose, field: string, items: readonly Item[], keep: Keep): void {
+  if (items.length === 0) return;
+  const given = items.map((each) => itemToC(each, keep, field));
+  (c.get(field) as Loose).set('items', keep.array('p', given)).set('count', given.length);
+}
+
+/** The items of the *Message Extensions* a program gives. */
+export function messageExtensionItems(given: unknown, what: string): Item[] {
+  return list(given ?? [], what).map((each) => messageExtension.toItem(each as MessageExtension));
+}
+
 /** Writes the settings of `given` in a structure that has them, each checked. */
 export function settingsToC(c: Loose, given: object, owner: string): void {
   const of = given as Record<string, unknown>;
@@ -431,6 +459,8 @@ export function callToC(
     );
   }
   extensionsToC(c, given.extensions, keep, 'Call');
+  const messages = messageExtensionItems(given.messageExtensions, 'Call.messageExtensions');
+  itemsToC(c, 'message_extensions', messages, keep);
   return c.address;
 }
 
@@ -578,6 +608,9 @@ export function responseFromC<R extends Response>(
     rawXml,
     extensions: itemsFromC(from.get('extensions') as Loose) ?? [],
     unreadAttributes: itemsFromC(from.get('unread_attributes') as Loose) ?? [],
+    messageExtensions: (itemsFromC(from.get('message_extensions') as Loose) ?? []).map((each) =>
+      messageExtension.fromItem(each),
+    ),
   });
 }
 
@@ -610,12 +643,9 @@ export function responseFromPoll<R extends Response>(
   return keepingNow((keep) => {
     const c = keep.struct(ffi.kmip_poll_response);
     responseToC(polled, c, keep);
-    const unread = polled.unreadAttributes.map((each) => itemToC(each, keep, 'unreadAttributes'));
-    if (unread.length > 0) {
-      (loose(c).get('unread_attributes') as Loose)
-        .set('items', keep.array('p', unread))
-        .set('count', unread.length);
-    }
+    itemsToC(loose(c), 'unread_attributes', polled.unreadAttributes, keep);
+    const messages = messageExtensionItems(polled.messageExtensions, 'messageExtensions');
+    itemsToC(loose(c), 'message_extensions', messages, keep);
     const response = keep.struct(SPECIFICATION.struct);
     attempt(keep, (error) =>
       lib().kmip_from_poll(c.address, operation, version, response.address, error),

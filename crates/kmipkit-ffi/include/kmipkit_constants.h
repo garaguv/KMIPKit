@@ -1474,4 +1474,35 @@
 #define KMIP_COSMIAN_REVOCATION_REASON_CODE_REMOVE_FROM_CRL 0x80000002u
 #define KMIP_COSMIAN_REVOCATION_REASON_CODE_AA_COMPROMISE 0x80000003u
 
+/* The vendor attributes of Cosmian KMS, by name: the Vendor Identification
+ * (its server can be given another) and the Attribute Name of each, for
+ * kmip_attributes_add_vendor_attribute and the functions beside it. */
+#define KMIP_COSMIAN_VENDOR_IDENTIFICATION "cosmian"
+/* `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for. */
+#define KMIP_COSMIAN_ATTRIBUTE_TAG "tag"
+/* `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca. */
+#define KMIP_COSMIAN_ATTRIBUTE_X509_EXTENSION "x509-extension"
+/* `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify. */
+#define KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS "requested_validity_days"
+/* `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object. */
+#define KMIP_COSMIAN_ATTRIBUTE_WRAPPING_KEY_ID "wrapping_key_id"
+/* `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server. */
+#define KMIP_COSMIAN_ATTRIBUTE_PGP_USER_ID "pgp-user-id"
+/* `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server. */
+#define KMIP_COSMIAN_ATTRIBUTE_COVERCRYPT_ACCESS_STRUCTURE "cover_crypt_access_structure"
+/* `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server. */
+#define KMIP_COSMIAN_ATTRIBUTE_COVERCRYPT_ACCESS_POLICY "cover_crypt_access_policy"
+/* `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server. */
+#define KMIP_COSMIAN_ATTRIBUTE_COVERCRYPT_ATTRIBUTES "cover_crypt_attributes"
+/* `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server. */
+#define KMIP_COSMIAN_ATTRIBUTE_COVERCRYPT_REKEY_ACTION "cover_crypt_rekey_action"
+/* `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian. */
+#define KMIP_COSMIAN_ATTRIBUTE_CRYPTO_OFFICER_CEREMONY "x-cosmian-crypto-officer-ceremony"
+/* `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+#define KMIP_COSMIAN_ATTRIBUTE_SPLIT_KEY_SOURCE "x-cosmian-split-key-source"
+/* `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+#define KMIP_COSMIAN_ATTRIBUTE_SHARE_WRAPPING_KEY "x-cosmian-share-wrapping-key"
+/* `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM. */
+#define KMIP_COSMIAN_ATTRIBUTE_HSM_LABEL "hsm-label"
+
 #endif /* KMIPKIT_CONSTANTS_H */

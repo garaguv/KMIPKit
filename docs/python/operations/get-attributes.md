@@ -48,23 +48,15 @@ Reads all of them, for an inventory, and then one attribute of your own (a
 vendor attribute), which is asked for by its vendor and its name.
 
 ```python
-from kmipkit import Item
-from kmipkit.constants import Tag
-
 # Without references, the answer has every attribute.
 everything = client.get_attributes(key).attributes
 print(len(everything), "attributes")
 for attribute in everything:
     print(attribute.describe(), end="")
 
-cost_center = Item.structure(
-    Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "Cost Center"),
-)
+cost_center = ("example", "Cost Center")
 answer = client.get_attributes(key, attribute_references=[cost_center])
-own = answer.attributes.get(Tag.ATTRIBUTE)
-value = own.child(Tag.ATTRIBUTE_VALUE) if own is not None else None
+value = answer.attributes.vendor_attribute(cost_center)
 print("cost center:", value.value if value is not None else "not given")
 ```
 

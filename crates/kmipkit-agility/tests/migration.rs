@@ -117,8 +117,9 @@ fn a_key_is_replaced_and_keeps_reading_its_data() {
 
 #[test]
 fn both_keys_of_a_pair_are_replaced() {
-    for version in Version::ALL {
-        let (mut client, _, guard) = connected(version);
+    for (version, refers) in keys::servers() {
+        let (mut client, shared, guard) = connected(version);
+        shared.0.lock().unwrap().refers = refers;
         let old = active(&mut client, &guard, "signing", "k");
         guard.set_policy(after());
         let migrated = guard.migrate(&mut client, "signing", "k").unwrap().unwrap();

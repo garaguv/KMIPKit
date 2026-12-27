@@ -44,7 +44,7 @@ public static unsafe class Byok
     /// <param name="kekId">The identifier of that key in Azure (<c>kid</c>), with its version; null for the
     /// others.</param>
     public static byte[] Wrap(
-        Client client, string key, Cloud cloud, ReadOnlySpan<byte> wrappingKey, string? kekId = null)
+        Client client, Id key, Cloud cloud, ReadOnlySpan<byte> wrappingKey, string? kekId = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(key);
@@ -59,7 +59,7 @@ public static unsafe class Byok
                 nint error = arena.AllocPointer();
                 KmipBuffer* buffer = arena.AllocBuffer();
                 KmipException.Check(
-                    Native.kmip_byok_wrap(handle, arena.WriteText(key, "key"), (uint)cloud, bytes, length,
+                    Native.kmip_byok_wrap(handle, arena.IdPointer(key, "key"), (uint)cloud, bytes, length,
                         arena.WriteText(kekId, "kekId"), (nint)buffer, error),
                     error);
                 return Envelope.TakeBuffer(buffer, wipe: false);

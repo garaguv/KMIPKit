@@ -36,6 +36,7 @@ use openssl::pkey_ctx::PkeyCtx;
 use openssl::rsa::{Padding, Rsa};
 use openssl::sign::{RsaPssSaltlen, Verifier};
 
+use crate::protocol::Identifier;
 use crate::protocol::attributes::CryptographicParameters;
 use crate::protocol::objects::{KeyMaterial, ManagedObject};
 use crate::protocol::operations::{Data, DecryptRequest, SignRequest};
@@ -60,7 +61,7 @@ const WHOLE: usize = 1 << 20;
 /// (a [`Pool`](crate::client::Pool) gives them).
 #[derive(Debug)]
 pub struct SigningKey {
-    private_key: String,
+    private_key: Identifier,
     public: PublicKey,
 }
 
@@ -73,10 +74,12 @@ impl SigningKey {
     /// RSA of 2048 bits or more, P-256, P-384, P-521 or Ed25519.
     pub fn read(
         client: &mut Client,
-        private_key: &str,
-        public_key: &str,
+        private_key: impl Into<Identifier>,
+        public_key: impl Into<Identifier>,
     ) -> Result<SigningKey, Error> {
-        let public = PublicKey::read(client, public_key)?;
+        let private_key = private_key.into();
+        (private_key.outside_a_batch()).map_err(Error::InvalidRequest)?;
+        let public = PublicKey::read(client, &public_key.into())?;
         let known = match &public.plain {
             Some(plain) => plain.kmip == CryptographicAlgorithm::Ed25519,
             None => public.key.id() == Id::RSA || public.curve().is_some(),
@@ -90,13 +93,13 @@ impl SigningKey {
         }
         public.long_enough()?;
         Ok(SigningKey {
-            private_key: private_key.to_string(),
+            private_key,
             public,
         })
     }
 
     /// The *Unique Identifier* of the private key.
-    pub fn private_key(&self) -> &str {
+    pub fn private_key(&self) -> &Identifier {
         &self.private_key
     }
 
@@ -210,7 +213,7 @@ impl SigningKey {
             }
         }
         let answer = client.send(&DecryptRequest {
-            unique_identifier: Some(self.private_key.as_str().into()),
+            unique_identifier: Some(self.private_key.clone()),
             cryptographic_parameters: Some(CryptographicParameters {
                 padding_method: Some(PaddingMethod::Oaep.into()),
                 hashing_algorithm: Some(hash.into()),
@@ -414,7 +417,8 @@ impl std::fmt::Debug for PublicKey {
 
 impl PublicKey {
     /// Reads the public key `id` with one *Get*.
-    pub(crate) fn read(client: &mut Client, id: &str) -> Result<PublicKey, Error> {
+    pub(crate) fn read(client: &mut Client, id: &Identifier) -> Result<PublicKey, Error> {
+        id.outside_a_batch().map_err(Error::InvalidRequest)?;
         // With no Key Format Type: a server gives the format it has, and none
         // is given by every server when asked for it (docs/jwt.md).
         let got = client.get(id).send()?;
@@ -536,17 +540,18 @@ impl PublicKey {
     pub(crate) fn sign(
         &self,
         client: &mut Client,
-        private_key: &str,
+        private_key: &Identifier,
         scheme: Scheme,
         input: Input<'_>,
         algorithm: &str,
     ) -> Result<Vec<u8>, Error> {
+        (private_key.outside_a_batch()).map_err(Error::InvalidRequest)?;
         let (data, digested_data) = match input {
             Input::Message(message) => (Some(Data::from(message)), None),
             Input::Digest(digest) => (None, Some(digest.to_vec())),
         };
         let answer = client.send(&SignRequest {
-            unique_identifier: Some(private_key.into()),
+            unique_identifier: Some(private_key.clone()),
             cryptographic_parameters: scheme.parameters(),
             data,
             digested_data,
@@ -562,7 +567,7 @@ impl PublicKey {
     fn checked(
         &self,
         signature: Vec<u8>,
-        private_key: &str,
+        private_key: &Identifier,
         scheme: Scheme,
         input: Input<'_>,
         algorithm: &str,
@@ -790,7 +795,7 @@ mod tests {
             let key = PublicKey::of_info(public).unwrap();
             let why = key.checked(
                 vec![1; size],
-                "key-1",
+                &"key-1".into(),
                 scheme,
                 Input::Digest(&[7; 32]),
                 "any",

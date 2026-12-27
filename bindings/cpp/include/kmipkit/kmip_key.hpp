@@ -10,6 +10,7 @@
 
 #include "kmipkit/client.hpp"
 #include "kmipkit/secret.hpp"
+#include "kmipkit/types.hpp"
 
 namespace kmipkit {
 
@@ -31,14 +32,16 @@ public:
     ///
     /// Throws an error of `ErrorKind::Configuration` if it is not a public key, or is not RSA of
     /// 2048 bits or more, P-256, P-384, P-521 or Ed25519.
-    KmipKey(Client& client, std::string_view private_key, std::string_view public_key);
+    KmipKey(Client& client, const Id& private_key, const Id& public_key);
+    KmipKey(Client& client, std::string_view private_key, std::string_view public_key)
+        : KmipKey(client, Id::of(std::string(private_key)), Id::of(std::string(public_key))) {}
     // No move: a key that was moved from would be none.
     KmipKey(const KmipKey&) = default;
     KmipKey& operator=(const KmipKey&) = default;
     ~KmipKey() = default;
 
     /// The *Unique Identifier* of the private key, as the constructor was given it.
-    [[nodiscard]] const std::string& private_key() const noexcept;
+    [[nodiscard]] const Id& private_key() const noexcept;
 
     /// The public key as a DER SubjectPublicKeyInfo.
     [[nodiscard]] const std::vector<std::uint8_t>& public_key() const noexcept;

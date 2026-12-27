@@ -282,7 +282,17 @@ fn what_is_given_says_that_it_is_a_reference() {
         .unwrap();
     assert!(found.keys.iter().all(|key| refers(&key.unique_identifier)));
 
-    // Not a pair: the public key is known by a link, which is not how it is named.
+    // A pair: its public key is found by the link, and named as the pair is.
+    let done = run(&guard, &mut client, rotation("signing", false), usize::MAX)
+        .0
+        .unwrap();
+    assert!(refers(done.key.unwrap().public_key.as_ref().unwrap()));
+    let json: serde_json::Value = serde_json::from_str(&done.json.unwrap()).unwrap();
+    for which in ["created", "replaced"] {
+        assert_eq!(json[which]["public_key_kind"], 1, "{json}");
+    }
+    assert_eq!(json["problems"], serde_json::json!([]));
+
     let (mut client, shared, guard) = with_key("dek", Version::V3_0);
     shared.0.lock().unwrap().refers = true;
     let done = run(&guard, &mut client, rotation("dek", false), usize::MAX)

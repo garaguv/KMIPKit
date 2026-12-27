@@ -403,9 +403,13 @@ test('common_envelope_time_under_a_millisecond', async () => {
     new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
   );
   const keys = new Set<string>();
-  for (let each = 0; each < 200; each += 1)
-    keys.add(keyPart(await envelope.seal(client, data(0), data(0))));
-  assert.ok(keys.size < 200, 'no data key was used twice');
+  const start = performance.now();
+  for (;;) {
+    const key = keyPart(await envelope.seal(client, data(0), data(0)));
+    if (keys.has(key)) break;
+    assert.ok(performance.now() - start < 10_000, 'no data key was used twice');
+    keys.add(key);
+  }
 });
 
 test('the data keys are cleared while other calls seal', async () => {

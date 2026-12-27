@@ -486,16 +486,20 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
 
     /// <summary>Revokes the object if Active, then destroys it, asynchronously on a pooled connection.</summary>
     public RetireCall<Task<DestroyResponse>> Retire(string id, Item reason) =>
+        Retire(Id.Of(id), reason);
+
+    /// <summary>
+    /// Retires the object of any <see cref="Id"/>: in KMIP 3.0, also a Reference or a Name. A place in a batch
+    /// (<see cref="Id.Placeholder"/>, <see cref="Id.Index"/>) names nothing here, and the call fails with
+    /// <see cref="ErrorKind.InvalidRequest"/>.
+    /// </summary>
+    public RetireCall<Task<DestroyResponse>> Retire(Id id, Item reason) =>
         new(SendRetireAsync, id, reason);
 
-    /// <summary>Retires the object identified by a server-assigned text <see cref="Id"/>.</summary>
-    public RetireCall<Task<DestroyResponse>> Retire(Id id, Item reason) =>
-        Retire(Id.RequireServerText(id, nameof(Retire)), reason);
-
-    private Task<DestroyResponse> SendRetireAsync(string id, Item reason, uint state, CancellationToken cancellationToken) =>
+    private Task<DestroyResponse> SendRetireAsync(Id id, Item reason, uint state, CancellationToken cancellationToken) =>
         Start(new DestroyRequest().ReadResponse, (h, arena, user, errPtr) => Native.kmip_async_retire(
             h,
-            arena.WriteText(id, "id"),
+            arena.IdPointer(id, "id"),
             arena.WriteItem(reason),
             state,
             Upcalls.CompletionPtr,

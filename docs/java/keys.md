@@ -507,7 +507,7 @@ Sign*.
   `client.register(Structures.certificate(CertificateType.X_509, der))`.
 - How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the
   standard attributes above and reads the subject only from a structure of
-  its own, which `CosmianCertificateAttributes` builds; the program shows
+  its own, which `Cosmian.CertificateAttributes` builds; the program shows
   that form too (`KMIP_PROFILE="Cosmian KMS 5.30.0"`), and
   [vendor extensions](vendors.md#cosmian-kms-certificate-attributes)
   explains it.

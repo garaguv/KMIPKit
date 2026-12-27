@@ -7,7 +7,7 @@ kmip
   Needs of the server: nothing but KMIP.
   Options of its own: --server-settings
     operations: Each operation of KMIP.
-    messages: Batches, the Asynchronous Indicator and the fields of a header.
+    messages: Batches, the Asynchronous Indicator, the fields of a header and Message Extensions.
     connection: The versions of TLS, and IPv6.
     objects: Each type of object, and each structure of the messages.
     formats: The formats a key is registered in and read in.
@@ -79,5 +79,5 @@ client
 vendor
   What a product adds to KMIP: the one that --vendor names, and no other.
   Needs of the server: to be that product.
-    cosmian: Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.
+    cosmian: Cosmian KMS: its algorithms, its attributes, its ways of wrapping a key and its own structures.
     cases: Requests and right answers in files, without code. Only the program in Rust.

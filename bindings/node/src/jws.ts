@@ -3,7 +3,8 @@
 // program's: this is not a library of tokens.
 
 import { Client } from './client.ts';
-import { keepingNow } from './convert.ts';
+import { identifier, idPointer, keepingNow } from './convert.ts';
+import type { Id } from './core.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { takeBuffer, takeText } from './item.ts';
@@ -51,13 +52,20 @@ export class JwsKey {
    * What is not a public key, a key JOSE has no algorithm for, one that is not of `algorithm`, and an
    * RSA key of less than 2048 bits are a `ConfigurationError`.
    */
-  static async read(client: Client, publicKey: string, algorithm?: string | null): Promise<JwsKey> {
-    const named = text(publicKey, 'publicKey');
+  static async read(
+    client: Client,
+    publicKey: string | Id,
+    algorithm?: string | null,
+  ): Promise<JwsKey> {
+    const named = identifier(publicKey, 'publicKey');
     const wanted =
       algorithm === undefined || algorithm === null ? null : text(algorithm, 'algorithm');
     return await Client.within(client, async (of, keep) => {
       const out = keep.cell('p');
-      const [k, a] = [keep.text(named), wanted === null ? null : keep.text(wanted)];
+      const [k, a] = [
+        idPointer(named, keep, 'publicKey'),
+        wanted === null ? null : keep.text(wanted),
+      ];
       await attemptOff(keep, (error) => off().kmip_jws_key_read(of, k, a, out.address, error));
       return new JwsKey(out.get('value')!);
     });
@@ -69,17 +77,21 @@ export class JwsKey {
    *
    * The signature is checked here with the public key before it is given: one that is not right is an
    * `InvalidResponse` (the private key is of another pair, or the server signs in another way). */
-  async sign(client: Client, privateKey: string, signingInput: Uint8Array): Promise<Buffer> {
+  async sign(client: Client, privateKey: string | Id, signingInput: Uint8Array): Promise<Buffer> {
     // Copied before anything waits for the client.
     const [named, given] = [
-      text(privateKey, 'privateKey'),
+      identifier(privateKey, 'privateKey'),
       Buffer.from(bytes(signingInput, 'signingInput')),
     ];
     try {
       return await this.#life.use((key) =>
         Client.within(client, async (of, keep) => {
           const out = keep.struct(ffi.kmip_buffer);
-          const [k, d, dl] = [keep.text(named), keep.bytes(given), given.length];
+          const [k, d, dl] = [
+            idPointer(named, keep, 'privateKey'),
+            keep.bytes(given),
+            given.length,
+          ];
           await attemptOff(keep, (error) =>
             off().kmip_jws_key_sign(key, of, k, d, dl, out.address, error),
           );

@@ -15,9 +15,9 @@ import (
 // exportedNames are the exported identifiers of the package, read from its
 // sources: types, functions, variables and constants as `X`, methods and
 // fields as `T.X` (a field alone is not a name a program can write).
-func exportedNames(t *testing.T) map[string]bool {
+func exportedNames(t *testing.T, directory string) map[string]bool {
 	t.Helper()
-	files, err := filepath.Glob("*.go")
+	files, err := filepath.Glob(filepath.Join(directory, "*.go"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func exportedNames(t *testing.T) map[string]bool {
 var (
 	codeSpan    = regexp.MustCompile("`([^`]*)`")
 	quotedText  = regexp.MustCompile(`"[^"]*"`)
-	identifiers = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?`)
+	identifiers = regexp.MustCompile(`[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*){0,2}`)
 )
 
 // Every hint of the library (crates/kmipkit-ffi/tests/hints.txt, as C writes
@@ -105,7 +105,11 @@ func TestEveryHintNamesWhatGoHas(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer file.Close()
-	names := exportedNames(t)
+	names := exportedNames(t, ".")
+	// What a product adds is in a package of its own.
+	for name := range exportedNames(t, "cosmian") {
+		names["cosmian."+name] = true
+	}
 	lines := bufio.NewScanner(file)
 	lines.Buffer(make([]byte, 1<<20), 1<<20)
 	hints := 0

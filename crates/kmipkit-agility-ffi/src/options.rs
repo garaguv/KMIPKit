@@ -146,6 +146,7 @@ pub struct kmip_options {
     pub crl_file: *const c_char,
     pub version: u32,
     pub ca_files: kmip_list<*const c_char>,
+    pub crl_pem: kmip_bytes,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -292,6 +293,9 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     if let Some(path) = text(options.crl_file, "crl_file")? {
         tls = tls.crl_file(path);
     }
+    if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
+        tls = tls.crl_pem(pem);
+    }
     let version = |number, field| match number {
         0 => Ok(None),
         12 => Ok(Some(TlsVersion::Tls12)),
@@ -428,24 +432,17 @@ unsafe fn products_of(vendors: &kmip_list<kmip_vendor>) -> Result<Vec<Product>, 
         }
         // SAFETY: null or C text.
         let name = unsafe { text(vendor.product, "vendors.product") }?
-            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?
-            .to_lowercase();
-        let known = vendors::ALL
-            .iter()
-            .find(|known| {
-                let product = known.product.to_lowercase();
-                product == name || product.split(' ').next() == Some(&name)
-            })
-            .ok_or_else(|| {
-                Failure::argument(format!("the library knows no product called `{name}`"))
-            })?;
+            .ok_or_else(|| Failure::argument("options.vendors.product is null"))?;
+        let known = vendors::find(&name).ok_or_else(|| {
+            Failure::argument(format!("the library knows no product called `{name}`"))
+        })?;
         products.push(if vendor.versioned {
             Product::at(
                 known,
                 ProductVersion::new(vendor.major, vendor.minor, vendor.patch),
             )
         } else {
-            Product::from(*known)
+            Product::from(known)
         });
     }
     Ok(products)

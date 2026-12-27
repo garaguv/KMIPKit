@@ -1,15 +1,17 @@
-package kmipkit
+package cosmian
 
-// The structures of vendors that are more than a tag, written by hand next
-// to the tables of their names (VendorTag): the Go side of
+// The structures of Cosmian KMS that are more than a tag, written by hand
+// next to the names of its tables (constants_gen.go): the Go side of
 // kmipkit::vendors::cosmian in Rust.
 
-/*
-#include "kmipkit.h"
-*/
-import "C"
+import (
+	"strings"
+	"unicode/utf8"
 
-// CosmianCertificateAttributes is Cosmian KMS's Certificate Attributes (its
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+)
+
+// CertificateAttributes is Cosmian KMS's Certificate Attributes (its
 // tag 0x540001): the subject and the issuer of the certificate Certify
 // makes, as that server reads them. Every field is a Text String of KMIP's
 // Certificate Attributes (KMIP 2.1 §4.6), named as there: SubjectCN is
@@ -18,19 +20,19 @@ import "C"
 //
 // It goes in the request as an attribute of the vendor:
 //
-//	attributes := kmipkit.NewAttributes().Add(kmipkit.CosmianCertificateAttributes{
+//	attributes := kmipkit.NewAttributes().Add(cosmian.CertificateAttributes{
 //		SubjectCN: "backup-signer", SubjectO: "Example", SubjectC: "ES",
 //	}.Item())
 //
 // The standard way, one attribute per field
-// (AddText(TagCertificateSubjectCN, ...)), is what KMIP says and what other
+// (AddText(kmipkit.TagCertificateSubjectCN, ...)), is what KMIP says and what other
 // servers read; Cosmian KMS 5.30.0 refuses it (docs/interop.md).
 //
 // INTEROP (2026-12-09, Cosmian KMS 5.30.0): the server reads the subject of
 // Certify only from this structure of its own. Standard: KMIP 2.1 §4.6
 // defines one attribute per field (Certificate Subject CN...), which is
 // what the library sends unless this is given.
-type CosmianCertificateAttributes struct {
+type CertificateAttributes struct {
 	// SubjectCN is Certificate Subject CN: the common name.
 	SubjectCN string
 	// SubjectO is Certificate Subject O: the organization.
@@ -84,37 +86,41 @@ type CosmianCertificateAttributes struct {
 // Item is the structure with every field, the empty ones too, as an
 // attribute of the vendor for a Certify request (Attributes.Add); nil if a
 // field holds a zero byte or is not UTF-8.
-func (c CosmianCertificateAttributes) Item() *Item {
-	a := newArena()
-	defer a.free()
-	s := (*C.kmip_cosmian_certificate_attributes)(a.alloc(C.sizeof_kmip_cosmian_certificate_attributes))
-	s.size = C.sizeof_kmip_cosmian_certificate_attributes
-	s.subject_cn = a.cText(c.SubjectCN)
-	s.subject_o = a.cText(c.SubjectO)
-	s.subject_ou = a.cText(c.SubjectOU)
-	s.subject_email = a.cText(c.SubjectEmail)
-	s.subject_c = a.cText(c.SubjectC)
-	s.subject_st = a.cText(c.SubjectST)
-	s.subject_l = a.cText(c.SubjectL)
-	s.subject_uid = a.cText(c.SubjectUID)
-	s.subject_serial_number = a.cText(c.SubjectSerialNumber)
-	s.subject_title = a.cText(c.SubjectTitle)
-	s.subject_dc = a.cText(c.SubjectDC)
-	s.subject_dn_qualifier = a.cText(c.SubjectDNQualifier)
-	s.issuer_cn = a.cText(c.IssuerCN)
-	s.issuer_o = a.cText(c.IssuerO)
-	s.issuer_ou = a.cText(c.IssuerOU)
-	s.issuer_email = a.cText(c.IssuerEmail)
-	s.issuer_c = a.cText(c.IssuerC)
-	s.issuer_st = a.cText(c.IssuerST)
-	s.issuer_l = a.cText(c.IssuerL)
-	s.issuer_uid = a.cText(c.IssuerUID)
-	s.issuer_serial_number = a.cText(c.IssuerSerialNumber)
-	s.issuer_title = a.cText(c.IssuerTitle)
-	s.issuer_dc = a.cText(c.IssuerDC)
-	s.issuer_dn_qualifier = a.cText(c.IssuerDNQualifier)
-	if a.err != nil {
-		return nil
+func (c CertificateAttributes) Item() *kmipkit.Item {
+	item := kmipkit.Structure(TagCertificateAttributes)
+	for _, field := range []struct {
+		tag  kmipkit.Tag
+		text string
+	}{
+		{kmipkit.TagCertificateSubjectCN, c.SubjectCN},
+		{kmipkit.TagCertificateSubjectO, c.SubjectO},
+		{kmipkit.TagCertificateSubjectOU, c.SubjectOU},
+		{kmipkit.TagCertificateSubjectEmail, c.SubjectEmail},
+		{kmipkit.TagCertificateSubjectC, c.SubjectC},
+		{kmipkit.TagCertificateSubjectST, c.SubjectST},
+		{kmipkit.TagCertificateSubjectL, c.SubjectL},
+		{kmipkit.TagCertificateSubjectUID, c.SubjectUID},
+		{kmipkit.TagCertificateSubjectSerialNumber, c.SubjectSerialNumber},
+		{kmipkit.TagCertificateSubjectTitle, c.SubjectTitle},
+		{kmipkit.TagCertificateSubjectDC, c.SubjectDC},
+		{kmipkit.TagCertificateSubjectDNQualifier, c.SubjectDNQualifier},
+		{kmipkit.TagCertificateIssuerCN, c.IssuerCN},
+		{kmipkit.TagCertificateIssuerO, c.IssuerO},
+		{kmipkit.TagCertificateIssuerOU, c.IssuerOU},
+		{kmipkit.TagCertificateIssuerEmail, c.IssuerEmail},
+		{kmipkit.TagCertificateIssuerC, c.IssuerC},
+		{kmipkit.TagCertificateIssuerST, c.IssuerST},
+		{kmipkit.TagCertificateIssuerL, c.IssuerL},
+		{kmipkit.TagCertificateIssuerUID, c.IssuerUID},
+		{kmipkit.TagCertificateIssuerSerialNumber, c.IssuerSerialNumber},
+		{kmipkit.TagCertificateIssuerTitle, c.IssuerTitle},
+		{kmipkit.TagCertificateIssuerDC, c.IssuerDC},
+		{kmipkit.TagCertificateIssuerDNQualifier, c.IssuerDNQualifier},
+	} {
+		if strings.ContainsRune(field.text, 0) || !utf8.ValidString(field.text) {
+			return nil
+		}
+		item.Add(kmipkit.Text(field.tag, field.text))
 	}
-	return ownedByC(C.kmip_item_cosmian_certificate_attributes(s))
+	return item
 }

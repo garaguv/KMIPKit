@@ -347,6 +347,28 @@ public sealed class Batch : IDisposable
         return this;
     }
 
+    /// <summary>
+    /// Adds <em>Message Extensions</em> to the request <paramref name="receipt"/> was given for: what
+    /// <see cref="Call.WithMessageExtension"/> is for a request sent alone, with the rules of <see cref="Extensions"/>.
+    /// From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is not of a request of this batch.</exception>
+    public Batch MessageExtensions(Receipt receipt, IReadOnlyList<Types.MessageExtension> extensions)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        ArgumentNullException.ThrowIfNull(extensions);
+        _lock.Use(h =>
+        {
+            using var arena = new MarshalArena();
+            nint errPtr = arena.AllocPointer();
+            var given = arena.WriteMessageExtensions(extensions);
+            RequireOwn(receipt);
+            KmipException.Check(
+                Native.kmip_batch_set_message_extensions(h, receipt.Given, given.Items, given.Count, errPtr), errPtr);
+        });
+        return this;
+    }
+
     private void RequireOwn(Receipt receipt)
     {
         if (!_added.Contains(receipt))

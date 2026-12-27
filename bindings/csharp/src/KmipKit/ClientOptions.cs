@@ -17,6 +17,7 @@ public sealed class ClientOptions
     private readonly List<Item> _credentials = new();
     private readonly List<Vendor> _vendors = new();
     private byte[]? _caPem;
+    private byte[]? _crlPem;
     private byte[]? _certificatePem;
     private byte[]? _keyPem;
     private byte[]? _pkcs12;
@@ -125,6 +126,17 @@ public sealed class ClientOptions
     /// nothing is checked. From 1.5.0 on; an older native library refuses it.
     /// </summary>
     public string? CrlFile { get; set; }
+
+    /// <summary>
+    /// The same as <see cref="CrlFile"/>, in memory: one list or several, one after another. With both, the lists of
+    /// both count. They are those of the client, or of the pool, for as long as it lives: with new ones the program
+    /// makes another. From 1.5.0 on; an older native library refuses it.
+    /// </summary>
+    public byte[]? CrlPem
+    {
+        get => _crlPem is null ? null : (byte[])_crlPem.Clone();
+        set => _crlPem = value is null ? null : (byte[])value.Clone();
+    }
 
     /// <summary>Minimum TLS version accepted (default: TLS 1.2).</summary>
     public TlsVersion? MinimumTlsVersion { get; set; }
@@ -325,6 +337,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="CrlFile"/>.</summary>
     public ClientOptions WithCrlFile(string? path) { CrlFile = path; return this; }
+
+    /// <summary>Sets <see cref="CrlPem"/>.</summary>
+    public ClientOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
 
     /// <summary>Sets <see cref="MinimumTlsVersion"/>.</summary>
     public ClientOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
@@ -550,6 +565,29 @@ public sealed class ClientOptions
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "the options do not name the host");
         }
+        return Fill(arena, traceUser, hookUser);
+    }
+
+    /// <summary>
+    /// Checks the settings of TLS without connecting: it reads the files and gives everything to OpenSSL, as
+    /// <see cref="Client.Connect(ClientOptions)"/> would, and keeps nothing. Nothing is sent and no name is looked up:
+    /// the host is not needed. Whether the server accepts them only connecting says. A private key that OpenSSL reads from a
+    /// device, with a provider of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="KmipLibraryException">
+    /// Of kind <see cref="ErrorKind.Configuration"/> if one cannot be used: <see cref="ErrorValues.Setting"/> of its
+    /// <see cref="KmipException.Values"/> says which.
+    /// </exception>
+    public void CheckTls()
+    {
+        Library.Require("kmip_options_check_tls", "kmipkit_c 1.5.0");
+        using var arena = new MarshalArena();
+        nint error = arena.AllocPointer();
+        KmipException.Check(Native.kmip_options_check_tls(Fill(arena, 0, 0), error), error);
+    }
+
+    private unsafe nint Fill(MarshalArena arena, nint traceUser, nint hookUser)
+    {
         ArgumentOutOfRangeException.ThrowIfEqual(Port ?? 1, 0, nameof(Port));
         NotZero(Timeout, nameof(Timeout));
         NotZero(ConnectTimeout, nameof(ConnectTimeout));
@@ -581,13 +619,14 @@ public sealed class ClientOptions
         {
             Library.RequireCredentials();
         }
-        if (SignatureAlgorithms is not null || CrlFile is not null || CaFiles.Count != 0)
+        if (SignatureAlgorithms is not null || CrlFile is not null || _crlPem is not null || CaFiles.Count != 0)
         {
             Library.RequireTlsChecks();
         }
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
         o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
         o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
+        o->CrlPem = arena.WriteBytes(_crlPem);
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);
         o->Https = Https ? (byte)1 : (byte)0;
@@ -672,6 +711,7 @@ public sealed class ClientOptions
         "Groups", Groups,
         "SignatureAlgorithms", SignatureAlgorithms,
         "CrlFile", CrlFile,
+        "CrlPem", _crlPem,
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,

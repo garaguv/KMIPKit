@@ -38,7 +38,7 @@ from kmipkit.constants import IdKind
 ENVIRONMENT = "KMIPKIT_AGILITY_LIBRARY"
 
 #: The binary interface this package is written for: KMIP_AGILITY_ABI_VERSION.
-ABI = 1
+ABI = 2
 
 
 class Finding(Structure):
@@ -83,16 +83,21 @@ class Bytes(Structure):
     _fields_ = [("data", c_void_p), ("len", c_size_t)]
 
 
+class Identifier(Structure):
+    """The core's `kmip_id`."""
+
+    _fields_ = [("text", c_char_p), ("kind", c_uint32), ("number", c_int32)]
+
+
 class Encrypted(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("unique_identifier", c_char_p),
+        ("unique_identifier", Identifier),
         ("data", Bytes),
         ("iv_counter_nonce", Bytes),
         ("authenticated_encryption_tag", Bytes),
         ("authenticated_encryption_additional_data", Bytes),
         ("cryptographic_parameters", Bytes),
-        ("identifier_kind", c_uint32),
     ]
 
 
@@ -108,10 +113,9 @@ class SignWith(Structure):
 class Signature(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("public_key", c_char_p),
+        ("public_key", Identifier),
         ("signature", Bytes),
         ("cryptographic_parameters", Bytes),
-        ("public_key_kind", c_uint32),
     ]
 
 
@@ -135,13 +139,11 @@ class Task(Structure):
 class Renewal(Structure):
     _fields_ = [
         ("size", c_size_t),
-        ("certificate", c_char_p),
+        ("certificate", Identifier),
         ("offset", POINTER(c_uint32)),
-        ("public_key", c_char_p),
+        ("public_key", Identifier),
         ("certificate_request", Bytes),
         ("attributes", Bytes),
-        ("certificate_kind", c_uint32),
-        ("public_key_kind", c_uint32),
     ]
 
 
@@ -157,8 +159,8 @@ Step._fields_ = [
     ("offset", c_uint32),
     ("has_offset", c_bool),
     ("problems", c_uint32),
-    ("unique_identifier", c_void_p),
-    ("public_key", c_void_p),
+    ("unique_identifier", Identifier),
+    ("public_key", Identifier),
     ("items", c_void_p),
     ("items_len", c_size_t),
     ("json", c_void_p),
@@ -270,12 +272,9 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_error_line": (c_size_t, (_P,)),
     "kmip_agility_error_column": (c_size_t, (_P,)),
     "kmip_agility_error_key": (c_char_p, (_P,)),
-    "kmip_agility_error_named": (c_char_p, (_P,)),
-    "kmip_agility_error_replaced": (c_char_p, (_P, c_size_t)),
-    "kmip_agility_error_waiting": (c_char_p, (_P, c_size_t)),
-    "kmip_agility_error_named_kind": (c_uint32, (_P,)),
-    "kmip_agility_error_replaced_kind": (c_uint32, (_P, c_size_t)),
-    "kmip_agility_error_waiting_kind": (c_uint32, (_P, c_size_t)),
+    "kmip_agility_error_named": (POINTER(Identifier), (_P,)),
+    "kmip_agility_error_replaced": (POINTER(Identifier), (_P, c_size_t)),
+    "kmip_agility_error_waiting": (POINTER(Identifier), (_P, c_size_t)),
     "kmip_agility_error_check": (c_uint32, (_P, c_size_t)),
     "kmip_agility_error_check_why": (c_char_p, (_P, c_size_t)),
     "kmip_agility_error_free": (None, (_P,)),
@@ -365,7 +364,6 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_status_has_trouble": (_S, (c_char_p, POINTER(c_bool), _PP)),
     "kmip_agility_central_clients": (_S, (_P, _PP, _PP)),
     "kmip_agility_central_policies": (_S, (_P, _PP, _PP, _PP)),
-    "kmip_agility_step_identifier_kind": (c_uint32, (POINTER(Step),)),
     "kmip_agility_central_check": (_S, (_P, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_check_with_server": (_S, (c_char_p, c_char_p, c_char_p, c_uint64, _PP, _PP)),
     "kmip_agility_central_free": (None, (_P,)),
@@ -399,10 +397,6 @@ LATER = frozenset(
         "kmip_agility_policy_under",
         "kmip_agility_signing_key_sign_with",
         "kmip_agility_status_has_trouble",
-        "kmip_agility_step_identifier_kind",
-        "kmip_agility_error_named_kind",
-        "kmip_agility_error_replaced_kind",
-        "kmip_agility_error_waiting_kind",
         "kmip_agility_connecting_use",
         "kmip_agility_connecting_fail",
     }
@@ -501,8 +495,6 @@ def identifier(text: str, kind: int | None) -> str | Id:
     return Id(IdKind(kind), text) if kind else text
 
 
-def kind_of(function: str, *arguments: Any) -> int:
-    """What `function` says of an identifier; an older library lacks it, and
-    then it is a text."""
-    said = getattr(lib(), function, None)
-    return 0 if said is None else int(said(*arguments))
+def identifier_of(value: Identifier) -> str | Id | None:
+    """A copy of what the library gave, or None if there is none."""
+    return None if value.text is None else identifier(value.text.decode("utf-8"), value.kind)

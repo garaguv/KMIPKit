@@ -82,7 +82,7 @@ public sealed class AsyncChangesTest
 
             // The names of a vendor are written once it is told.
             Call vendors = new Call().WithExtensionNames(ExtensionNames.ByName)
-                .WithExtension(Item.Structure(Cosmian.TagCertificateAttributes));
+                .WithExtension(Item.Structure(Cosmian.Tag.CertificateAttributes));
             Assert.DoesNotContain("CertificateAttributes", await Written(pool, vendors));
             pool.AddVendor(Vendor.Of(Cosmian.Product));
             Assert.Contains("CertificateAttributes", await Written(pool, vendors));

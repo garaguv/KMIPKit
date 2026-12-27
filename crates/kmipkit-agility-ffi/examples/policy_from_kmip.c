@@ -122,8 +122,8 @@ static int make(kmip_client *client, const kmip_agility_guard *guard)
     if (status != KMIP_STATUS_OK) {
         return problem != NULL ? agility_failed(problem) : common_report(status, error);
     }
-    printf("made %s as the recipe payments-dek says\n", key.unique_identifier);
-    common_retire(client, key.unique_identifier);
+    printf("made %s as the recipe payments-dek says\n", key.unique_identifier.text);
+    common_retire(client, key.unique_identifier.text);
     kmip_agility_created_free(&key);
     return EXIT_SUCCESS;
 }

@@ -5,6 +5,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import java.lang.foreign.MemorySegment;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -206,6 +207,55 @@ public final class Kmip {
     public static String vendorProduct(String name) {
         try (Marshal marshal = new Marshal()) {
             return Read.cText(Native.kmip_vendor_product(marshal.cText(Objects.requireNonNull(name, "name"), "the product")));
+        }
+    }
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the file {@code path},
+     * a {@code vendor.yaml} (vendors/README.md in the repository), for the
+     * rest of the program: for a product the library does not have. From then
+     * on the name it gives goes wherever the library takes one
+     * ({@link Vendor}, {@link Naming#vendor}, {@link #vendorTag}).
+     *
+     * <p>The same table loaded again is the one loaded first. Its
+     * {@code attributes} are checked and not kept: a vendor attribute is asked
+     * for with its two texts. Safe from any thread. From 1.5.0 on.
+     *
+     * @param path the file
+     * @return the name of the product
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT}, whose
+     *     message says the line and the key, if the file is not in the format,
+     *     if it uses a number or a name KMIP does not leave to vendors, if it
+     *     says something else than the table the library has of that product,
+     *     or once the program has loaded 256
+     */
+    public static String loadVendor(Path path) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment product = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_vendor_load_file(
+                marshal.cText(Objects.requireNonNull(path, "path").toString(), "path"), product, error), error);
+            return Read.cText(product.get(ADDRESS, 0));
+        }
+    }
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the text of a
+     * {@code vendor.yaml}, as {@link #loadVendor} does from a file. From 1.5.0
+     * on.
+     *
+     * @param text the text
+     * @return the name of the product
+     * @throws KmipException of kind {@link ErrorKind#INVALID_ARGUMENT} if the
+     *     text is refused
+     */
+    public static String loadVendorText(String text) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment product = marshal.pointer();
+            MemorySegment error = marshal.pointer();
+            KmipException.check(Native.kmip_vendor_load_text(
+                marshal.cText(Objects.requireNonNull(text, "text"), "text"), product, error), error);
+            return Read.cText(product.get(ADDRESS, 0));
         }
     }
 

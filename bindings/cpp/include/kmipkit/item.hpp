@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -172,6 +173,38 @@ private:
     Tag tag_{static_cast<Tag>(0u)};
     ItemType type_{ItemType::Structure};
     Value value_{};
+};
+
+/// The value of a vendor attribute. These convert to it: a text, an integer (an Integer; a Long
+/// Integer if it has 64 bits), a `bool`, a `system_clock::time_point` (a Date Time, to the second),
+/// bytes, or, for any other type, an item with the tag `Tag::AttributeValue`.
+struct VendorAttributeValue {
+    VendorAttributeValue(const char* text) : VendorAttributeValue(std::string_view(text)) {}
+    VendorAttributeValue(std::string_view text)
+        : item(Item::text(Tag::AttributeValue, std::string(text))) {}
+    VendorAttributeValue(const std::string& text)
+        : item(Item::text(Tag::AttributeValue, text)) {}
+    template <typename Number>
+        requires(std::signed_integral<Number> && !std::same_as<Number, char>)
+    VendorAttributeValue(Number number) {
+        if constexpr (sizeof(Number) <= sizeof(std::int32_t)) {
+            item = Item::integer(Tag::AttributeValue, number);
+        } else {
+            item = Item::long_integer(Tag::AttributeValue, number);
+        }
+    }
+    /// A template so that nothing else becomes a `bool`: not a pointer, not an unsigned number.
+    template <std::same_as<bool> Flag>
+    VendorAttributeValue(Flag flag) : item(Item::boolean(Tag::AttributeValue, flag)) {}
+    VendorAttributeValue(std::chrono::system_clock::time_point when)
+        : item(Item::date_time(Tag::AttributeValue, when)) {}
+    VendorAttributeValue(std::span<const std::uint8_t> bytes)
+        : item(Item::bytes(Tag::AttributeValue, bytes)) {}
+    VendorAttributeValue(const std::vector<std::uint8_t>& bytes)
+        : item(Item::bytes(Tag::AttributeValue, bytes)) {}
+    VendorAttributeValue(Item value) : item(std::move(value)) {}
+
+    Item item;
 };
 
 } // namespace kmipkit

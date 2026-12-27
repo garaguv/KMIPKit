@@ -36,7 +36,7 @@ import (
 // kmipkit_c older than that, ReadSigningKey fails.
 type SigningKey struct {
 	pool       *Pool
-	privateKey string
+	privateKey ID
 	public     crypto.PublicKey
 	handle     *C.kmip_signing_key
 	// self is what ReadSigningKey made, which frees handle: a copy, and a view
@@ -65,7 +65,7 @@ func (k *SigningKey) WithContext(ctx context.Context) *SigningKey {
 //
 // What is not a public key, and what is not RSA of 2048 bits or more, P-256,
 // P-384, P-521 or Ed25519 fail with StatusConfiguration.
-func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, error) {
+func ReadSigningKey(pool *Pool, privateKey, publicKey ID) (*SigningKey, error) {
 	if C.kmipkit_go_signing_key_present() == 0 {
 		return nil, &Error{
 			Kind:           StatusConfiguration,
@@ -85,7 +85,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 	err = client.with(func(c *C.kmip_client) error {
 		a := newArena()
 		defer a.free()
-		private, public := a.cText(privateKey), a.cText(publicKey)
+		private, public := a.idPointer(privateKey), a.idPointer(publicKey)
 		if a.err != nil {
 			return a.err
 		}
@@ -111,7 +111,7 @@ func ReadSigningKey(pool *Pool, privateKey, publicKey string) (*SigningKey, erro
 
 // PrivateKeyID is the Unique Identifier of the private key, as ReadSigningKey
 // was given it.
-func (k *SigningKey) PrivateKeyID() string { return k.privateKey }
+func (k *SigningKey) PrivateKeyID() ID { return k.privateKey }
 
 // Public is the public key: an *rsa.PublicKey, an *ecdsa.PublicKey or an
 // ed25519.PublicKey.
@@ -232,9 +232,6 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	if !known || !knownMask {
 		return nil, signingRefused("RSA-OAEP with another hash than SHA-1, SHA-256, SHA-384 and SHA-512")
 	}
-	if d.key.privateKey == "" {
-		return nil, signingRefused("the private key has an empty identifier")
-	}
 	parameters := &CryptographicParameters{
 		PaddingMethod:                 PaddingMethodOAEP,
 		HashingAlgorithm:              hash,
@@ -245,7 +242,7 @@ func (d remoteDecrypter) Decrypt(_ io.Reader, ciphertext []byte, opts crypto.Dec
 	var plain []byte
 	err := d.key.with(func(client *Client) error {
 		answer, err := client.Decrypt(nil, &DecryptRequest{
-			UniqueIdentifier:        TextID(d.key.privateKey),
+			UniqueIdentifier:        d.key.privateKey,
 			CryptographicParameters: parameters.Item(),
 			Data:                    DataBytes(nonNil(ciphertext)), // nil would send no Data.
 		})

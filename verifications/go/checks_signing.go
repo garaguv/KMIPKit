@@ -107,7 +107,7 @@ func (s *session) platformKey(algorithm kmipkit.CryptographicAlgorithm, bits int
 	if !ok {
 		return nil, false
 	}
-	key, err := kmipkit.ReadSigningKey(pool, private, public)
+	key, err := kmipkit.ReadSigningKey(pool, kmipkit.TextID(private), kmipkit.TextID(public))
 	return key, s.settle("Read the public key", err)
 }
 
@@ -124,11 +124,11 @@ func changedKeys(s *session) bool {
 			return false
 		}
 		var err error
-		keys[i], err = kmipkit.ReadJWSKey(s.client, public, "ES256")
+		keys[i], err = kmipkit.ReadJWSKey(s.client, kmipkit.TextID(public), "ES256")
 		if !s.settle("Read the public key", err) || s.connection() == nil {
 			return false
 		}
-		if _, err = keys[i].Sign(s.client, private, signingMessage); !s.settle("Sign", err) {
+		if _, err = keys[i].Sign(s.client, kmipkit.TextID(private), signingMessage); !s.settle("Sign", err) {
 			return false
 		}
 	}

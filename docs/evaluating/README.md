@@ -78,7 +78,7 @@ reading; nothing is a plan.
   committed response time ([`SECURITY.md`](../../SECURITY.md)).
 - **Attack surface.** What a peer can make it parse: TTLV, JSON, XML,
   HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature
-  `profile-files`, also the server profile files a program loads. All of it bounded
+  `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded
   in size, depth and time ([what is read](security.md#what-is-read-from-the-network)).
 - **Fuzzing.** Eleven fuzzers over all of that, on every change and every
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
@@ -86,7 +86,7 @@ reading; nothing is a plan.
   package apart, are not fuzzed.
 - **`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few
   calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the
-  module makes, and a key derivation. Confined, besides, to the
+  module makes, a key derivation, and a revocation list given as text. Confined, besides, to the
   two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs
   under sanitizers, and to the PKCS#11 module ([the boundary](security.md#unsafe-and-the-boundary-with-other-languages)).
 - **Secrets.** Erased from memory when freed, where the library controls

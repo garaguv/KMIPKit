@@ -158,8 +158,9 @@ bean gets it instead of the starter's. Spring's SSL bundles are not read:
 the files are given to the library as they are. The certificates and the key are read at the first connection and kept; with
 `kmipkit.crl-file`, every file is read again for each connection.
 
-The names of the lists of TLS are OpenSSL's to know: a wrong one fails the first connection, which is at the start with
-`kmipkit.pool.connect-at-start`.
+A wrong setting of TLS fails the start, by its name: a file of `kmipkit.ca` or `kmipkit.crl-file` that cannot be read
+or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the
+first connection, which is at the start with `kmipkit.pool.connect-at-start`. From 1.5.0 on.
 
 ## Secrets from the KMS
 

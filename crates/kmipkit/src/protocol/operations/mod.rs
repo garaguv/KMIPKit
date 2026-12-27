@@ -177,6 +177,7 @@ pub use validate::{ValidateRequest, ValidateResponse};
 pub use raw::{Raw, RawMessages};
 
 use super::fields::{Reader, Result};
+use super::message::MessageExtension;
 use super::objects::ManagedObject;
 use super::{Enumerated, Error};
 use crate::Version;
@@ -216,6 +217,10 @@ pub trait Response: Payload {
     /// Sets the `unread_attributes` field. The client does, when the
     /// response arrives.
     fn set_unread_attributes(&mut self, attributes: Vec<Ttlv>);
+
+    /// Sets the `message_extensions` field: the *Message Extensions* of the
+    /// batch item. The client does, when the response arrives.
+    fn set_message_extensions(&mut self, extensions: Vec<MessageExtension>);
 }
 
 /// A request payload: it knows which operation it asks for and what the

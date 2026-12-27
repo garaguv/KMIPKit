@@ -48,9 +48,43 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   does in the other languages: the panic went through the call before. In a task of
   crypto-agility it lost what the task had done, such as the identifier of a new key
   ([docs/request-hook.md](../../docs/request-hook.md)).
+- Breaking: `Envelope::key` and `SigningKey::private_key` give an `&Identifier`, not a
+  text: a server of KMIP 3.0 may name its objects by a *Reference* and take nothing else
+  back. Write `envelope.key().to_string()` where a text is needed.
+- `Envelope::new`, `accept`, `rewrap` and `rewrap_file`, `JwsKey::read` and `sign`,
+  `SigningKey::read` and `byok::wrap` take any `Into<Identifier>`: a text as before, or the
+  identifier the server gave, a *Reference* too.
+- `Client::retire` takes the *Reference* that a server answers a *Name* with, and refuses
+  the *ID Placeholder* and a place in a batch before it sends anything.
+- Breaking: a setting of TLS that cannot be used (a file, a key, a cipher) is
+  `transport::Error::Setting { setting, reason }`. It was `transport::Error::Configuration`,
+  which is now for the other settings: a `match` on it has to name both. The kind of the
+  client's error is the same, `ErrorKind::Configuration`.
 
 ### Added
 
+- *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)).
+- `vendors::load_file` and `vendors::load_str` (feature `profile-files`): a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#defining-your-own-vendor)).
+- The bits a vendor adds to a mask have names, as its tags and the values it adds
+  to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
+- `vendors::all` and `vendors::find`: the products the library has the tables of,
+  and one by its name.
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and
+  `WithAttributes::vendor_attribute` set one,
+  `("example", "tier")` in `get_attributes(..).attribute(..)` and `delete_attribute`
+  ask for it and delete it, and
+  `VendorAttribute::find` reads its value. A text, a
+  number, a `bool`, a `SystemTime` and bytes convert into a `ttlv::Value`
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values
   of enumerations go as the numbers given, without checking that the KMIP
   version in use defines them. Only `protocol::as_received` did it before, and
@@ -106,6 +140,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - The example `config_secret`: a function to copy that reads a password of the program's
   settings from the KMS when it starts
   ([docs/rust/keys.md](../../docs/rust/keys.md#a-secret-for-the-programs-settings)).
+- `TlsConfig::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `TlsConfig::check`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `transport::Error::Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
 
 ### Fixed
 

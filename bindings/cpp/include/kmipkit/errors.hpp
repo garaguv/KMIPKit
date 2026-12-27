@@ -142,6 +142,9 @@ struct ErrorValues {
     /// Whether the item `tag` does not belong in the structure `parent_tag`, or is in it more times
     /// than KMIP allows.
     bool unexpected{false};
+    /// A setting of TLS cannot be used: which, by the name of its field in C (`"key_passphrase"`), the
+    /// same word in every language. From 1.5.0 on.
+    std::string setting{};
 };
 
 /// Base exception thrown for all KMIPKit errors.

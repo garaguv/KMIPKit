@@ -299,7 +299,7 @@ int main() {
         }},
         {"the_limits_and_the_key_are_public", [&] {
             Envelope envelope("a-key");
-            KMIP_CHECK_EQ(envelope.key(), std::string("a-key"));
+            KMIP_CHECK_EQ(envelope.key().text, std::string("a-key"));
             envelope.segment_size(Envelope::default_segment_size)
                 .reuse_data_key(Envelope::max_reuse_messages, std::chrono::hours(1))
                 .reuse_data_key_bytes(Envelope::max_reuse_bytes);

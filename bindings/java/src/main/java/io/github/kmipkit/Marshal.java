@@ -183,6 +183,13 @@ final class Marshal implements AutoCloseable {
         return pointer;
     }
 
+    /** The C identifier of {@code id}, for the functions that are not requests. */
+    MemorySegment cId(Id id, String field) {
+        MemorySegment segment = arena.allocate(Structs.KMIP_ID);
+        id(segment, 0, id, field);
+        return segment;
+    }
+
     // ---- The fields of the generated structures, by kind.
 
     void id(MemorySegment structure, long offset, Id id, String field) {

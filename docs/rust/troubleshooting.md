@@ -143,7 +143,8 @@ own log says why: the library sees only the alert.
 ## The certificate or key files cannot be read
 
 They are read when connecting, and the error is of the kind `Configuration`:
-nothing was sent.
+nothing was sent. `TlsConfig::check` says it before
+([how](connecting.md#check-the-settings-before-connecting)).
 
 ```text
 error: KMIPKit: a setting cannot be used: cannot read the file /nonexistent/ca.pem (it does not exist)

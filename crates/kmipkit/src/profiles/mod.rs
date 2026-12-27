@@ -62,10 +62,10 @@ use crate::vendors::{Product, ProductVersion, Vendor};
 
 mod detect;
 #[cfg(feature = "profile-files")]
-mod format;
+pub(crate) mod format;
 mod generated;
 #[cfg(feature = "profile-files")]
-mod loaded;
+pub(crate) mod loaded;
 
 pub use detect::{Detected, identify};
 pub use generated::*;
@@ -451,10 +451,13 @@ pub enum Error {
     Load(LoadError),
 }
 
-/// Why a profile file was refused: where in it, and what is wrong.
+/// Why a file read at run time was refused, a profile or the table of a
+/// vendor ([`vendors`](crate::vendors)): where in it, and what is wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct LoadError {
+    /// What the message calls it: `the profile`.
+    pub(crate) what: &'static str,
     /// The file, if it was read from one.
     pub file: Option<String>,
     /// The line, from 1; 0 when it is about the whole file.
@@ -469,7 +472,7 @@ pub struct LoadError {
 
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("the profile ")?;
+        write!(f, "{} ", self.what)?;
         if let Some(file) = &self.file {
             write!(f, "{file} ")?;
         }

@@ -31,7 +31,7 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...
 	if err != nil {
 		return nil, err
 	}
-	told, err := retireArguments(nil, id, reason, options)
+	told, err := retireArguments(nil, reason, options)
 	if err != nil {
 		return nil, err
 	}
@@ -40,14 +40,14 @@ func (p *AsyncPool) Retire(ctx context.Context, id ID, reason *Item, options ...
 	err = p.with(func(pool *C.kmip_async_pool) error {
 		a := newArena()
 		defer a.free()
-		text := a.cText(id.Text)
+		named := a.idPointer(id)
 		r := a.item(reason)
 		if a.err != nil {
 			return a.err
 		}
 		handle := p.handle(pending)
 		var failure *C.kmip_error
-		status := C.kmipkit_go_async_retire(pool, text, r, C.uint32_t(told.state),
+		status := C.kmipkit_go_async_retire(pool, named, r, C.uint32_t(told.state),
 			C.uintptr_t(handle), &failure)
 		if status != C.KMIP_STATUS_OK {
 			// The completion function is never called then.

@@ -89,6 +89,25 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- *Message Extensions*: `message_extensions` of `kmip_call`
+  send them with a request, `kmip_batch_set_message_extensions` with one request of a batch, and
+  `message_extensions` of the response has those of the answer that are not critical
+  ([docs/c/vendors.md](../../docs/c/vendors.md#message-extensions)).
+- `kmip_vendor_load_file` and `kmip_vendor_load_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/c/vendors.md](../../docs/c/vendors.md#defining-your-own-vendor)).
+- The bits a vendor adds to a mask have names, as its tags and the values it adds
+  to an enumeration have ([docs/vendors.md](../../docs/vendors.md)).
+- A vendor attribute by its name, the pair of its vendor and its name: `kmip_item_vendor_attribute`
+  and `kmip_attributes_add_vendor_attribute` set one,
+  `kmip_item_vendor_attribute_reference` serves to
+  ask for it and delete it, and
+  `kmip_attributes_get_vendor_attribute` reads its value. They are functions of the header
+  ([docs/c/vendors.md](../../docs/c/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS` and `KMIP_COSMIAN_VENDOR_IDENTIFICATION`.
 - `ca_files`, in `kmip_options` and in `kmip_listener_options`: more files of authorities, beside
   `ca_file` ([settings](../../docs/c/options.md#server-address-and-client-identity)).
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
@@ -209,6 +228,13 @@ says so, and the heading of the release gives the new number.
 - `hand_over_unreadable` in `kmip_listener_options`: the program is told of a request
   over HTTPS whose JSON or XML cannot be read, and answers it with
   `kmip_connection_reply`.
+- `crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `kmip_options_check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `setting` of `kmip_error_values` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
@@ -279,6 +305,14 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+- Breaking: `kmip_retire`, `kmip_async_retire`, `kmip_envelope_new`, `kmip_envelope_accept`,
+  `kmip_envelope_rewrap`, `kmip_envelope_rewrap_file`, `kmip_jws_key_read`,
+  `kmip_jws_key_sign`, `kmip_signing_key_read` and `kmip_byok_wrap` take each identifier as
+  a `const kmip_id *`, as every request does, and not as a text: a server of KMIP 3.0 may
+  name its objects by a *Reference* and take nothing else back. Give the one of the
+  response, `&created.unique_identifier`; for a text, write `&(kmip_id){.text = id}`.
+- Breaking: `kmip_envelope_key` and `kmip_signing_key_private_key` give a `const kmip_id *`:
+  its text is `->text`.
 
 ## [1.3.0] - 2026-12-24
 

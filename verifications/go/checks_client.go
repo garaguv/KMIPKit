@@ -783,7 +783,7 @@ func errorOfWhatWasClosed(s *session) bool {
 	return s.saysClosed("a request of a client", ofClient) &&
 		s.saysClosed("asking a pool for a client", ofPool) &&
 		s.saysClosed("a request of an asynchronous pool", ofAsync) &&
-		s.saysClosed("a setting of an envelope", envelope.Accept("another"))
+		s.saysClosed("a setting of an envelope", envelope.Accept(kmipkit.TextID("another")))
 }
 
 // ---- Calls written by the program -------------------------------------------------------------------

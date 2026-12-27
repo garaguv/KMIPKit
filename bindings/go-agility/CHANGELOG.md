@@ -12,6 +12,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: it needs `kmipkit_agility_c` 1.5.0 or newer, whose ABI is 2, and refuses an
+  earlier one when it loads it. Take the library of the same release, or a newer one.
 - Breaking: the identifiers of the results are a `kmipkit.ID`, and not a `string`: those of
   `Created`, `RotatedKey`, `InventoryKey`, `InventoryCertificate`, `Unfinished`, and what
   `Guard.Key` and `KeyAsync` return. Before, a server of KMIP 3.0 that names its keys with
@@ -132,6 +134,10 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `Inventory.CSV`, `CBOM` and `CBOMWith` write the keys, and the certificates, there are when
   they are called: what a program left out or changed was written as the server had said it,
   and an inventory without its `JSON` was an error.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 

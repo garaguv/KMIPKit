@@ -50,7 +50,7 @@ from kmipkit.operations import (
 )
 
 from . import _ffi
-from ._ffi import identifier, kind_of, lib, needs_130
+from ._ffi import identifier, identifier_of, lib, needs_130
 from ._owned import Owned, bare, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
@@ -539,7 +539,7 @@ def _done(step: _ffi.Step) -> Done:
     text = _text(step.json)
     one, other = step.signatures
     return Done(
-        _named(step),
+        identifier_of(step.unique_identifier),
         None if text is None else json.loads(text),
         encrypted_of(step.encrypted),
         (signature_of(one), signature_of(other)) if one and other else None,
@@ -638,14 +638,6 @@ def _tell(
     lib().kmip_agility_steps_answer(steps, payload, len(payload or b""), told, lost)
 
 
-def _named(step: _ffi.Step) -> str | Id | None:
-    """The identifier of a step."""
-    text = _text(step.unique_identifier)
-    if text is None:
-        return None
-    return identifier(text, kind_of("kmip_agility_step_identifier_kind", byref(step)))
-
-
 def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
     """The next request, or the end; `failure` itself, that of the last
     request, if the task ends with it."""
@@ -662,7 +654,7 @@ def _next(steps: c_void_p, failure: BaseException | None) -> _ffi.Step:
 def _request(step: _ffi.Step) -> Request[Any]:
     """The request of `step`, typed. A field this package does not know is an
     error: without it the request would ask for something else."""
-    operation, key = step.operation, _named(step)
+    operation, key = step.operation, identifier_of(step.unique_identifier)
     offset = step.offset if step.has_offset else None
     items = list(read_item(step.items, step.items_len))
     fields = {field.tag: field for field in read_item(step.fields, step.fields_len)}

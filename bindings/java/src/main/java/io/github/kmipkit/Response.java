@@ -1,5 +1,6 @@
 package io.github.kmipkit;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.util.List;
 
 /**
@@ -43,4 +44,13 @@ public interface Response {
      * @return the items, maybe none
      */
     List<Item> unreadAttributes();
+
+    /**
+     * The <em>Message Extensions</em> of the answer that are not critical,
+     * what a vendor says beside the payload. An answer with a critical one is
+     * an error.
+     *
+     * @return the extensions, maybe none
+     */
+    List<MessageExtension> messageExtensions();
 }

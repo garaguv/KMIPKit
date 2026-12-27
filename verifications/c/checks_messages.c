@@ -708,6 +708,59 @@ static bool client_correlation_value(session *s, const void *argument)
            ensure(s, found.operations.count > 0, "the answer has no operations");
 }
 
+/* A Message Extension of a vendor that no server knows. If it is critical the
+ * server has to reject the whole message; if it is not, KMIP says that it may
+ * go on as if it were not there, and does not oblige it (2.1, 9.13). */
+static bool message_extension(session *s, const void *argument)
+{
+    const bool critical = *(const bool *)argument;
+    if (session_client(s) == NULL) {
+        return false;
+    }
+    const kmip_item *field = keep_item(s, kmip_item_text(0x54F001, "kmipkit-interop"));
+    kmip_message_extension extension = KMIP_MESSAGE_EXTENSION_INIT;
+    extension.vendor_identification = "kmipkit.interop";
+    extension.criticality_indicator = critical;
+    extension.vendor_extension = (kmip_item_list){&field, 1};
+    kmip_item *item = NULL;
+    kmip_error *error = NULL;
+    kmip_status status = kmip_message_extension_to_item(&extension, &item, &error);
+    if (status != KMIP_STATUS_OK) {
+        return fail_step(s, "Message Extension", status, error);
+    }
+    const kmip_item *sent = keep_item(s, item);
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    kmip_query_request request = KMIP_QUERY_REQUEST_INIT;
+    request.query_functions.items = functions;
+    request.query_functions.count = 1;
+    kmip_call call = KMIP_CALL_INIT;
+    call.message_extensions = (kmip_item_list){&sent, 1};
+    /* A refusal is what the check looks at: it does not go through GO(). */
+    kmip_query_response found = KMIP_QUERY_RESPONSE_INIT;
+    status = kmip_send_with(s->client, KMIP_OPERATION_QUERY, &request, &call, &found, &error);
+    if (status == KMIP_STATUS_OK) {
+        keep_response(s, &found);
+    } else if (kmip_error_is_connection_failure(error)) {
+        session_reconnect(s);
+    }
+    answer query_answer = answer_of(s, status, error);
+    if (answered(query_answer)) {
+        if (critical) {
+            return fail_wrong(s, "the server did what was asked, and did not refuse a critical "
+                                 "extension that it does not know");
+        }
+        note(s, "the server passed over the extension");
+        return true;
+    }
+    if (query_answer.status != KMIP_STATUS_SERVER) {
+        return fail_answer(s, "Query", query_answer);
+    }
+    uint32_t reason = kmip_error_result_reason(query_answer.error);
+    note(s, "the server refused the message: %s",
+         reason != 0 ? enum_name(s, KMIP_TAG_RESULT_REASON, reason) : "no Result Reason");
+    return true;
+}
+
 void checks_messages(session *s)
 {
     batches(s);
@@ -719,4 +772,13 @@ void checks_messages(session *s)
     check(s, AREA, "Client Correlation Value", "on a Query",
           "Query (Query Operations) with a Client Correlation Value", client_correlation_value,
           NULL);
+    static const bool NOT_CRITICAL = false, CRITICAL = true;
+    check(s, AREA, "Message Extension", "not critical",
+          "Query (Query Operations) with a Message Extension of an unknown vendor, which is "
+          "not critical: the server may pass over it",
+          message_extension, &NOT_CRITICAL);
+    check(s, AREA, "Message Extension", "critical",
+          "Query (Query Operations) with a Message Extension of an unknown vendor, which is "
+          "critical: the server must refuse the message",
+          message_extension, &CRITICAL);
 }

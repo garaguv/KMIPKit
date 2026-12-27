@@ -52,6 +52,7 @@ import (
 	"slices"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 const (
@@ -434,7 +435,7 @@ func plain(algorithm kmipkit.CryptographicAlgorithm) cryptoParameters {
 // INTEROP (2026-12-08, Cosmian KMS 5.30.0)
 // Change: a Block Cipher Mode value outside the standard, a row of the suite
 // vendor (--vendor cosmian).
-// It is kmipkit.CosmianBlockCipherModeGCMSIV in the table below.
+// It is cosmian.BlockCipherModeGCMSIV in the table below.
 // Reason: KMIP has no Block Cipher Mode for AES-GCM-SIV; this is the value
 // Cosmian KMS adds for it.
 // Standard: KMIP 2.1 section 11.3 (Block Cipher Mode Enumeration); values
@@ -473,7 +474,7 @@ var symmetricCiphers = []symmetric{
 	{"AES-XTS", "a 256-bit key", kmipkit.CryptographicAlgorithmAES, 32, aesMode(kmipkit.BlockCipherModeXTS), 16,
 		48, "AES-128-XTS", false, false},
 	{"AES-GCM-SIV", "AES-256, Cosmian's Block Cipher Mode 0x80000002", kmipkit.CryptographicAlgorithmAES, 32,
-		aesMode(kmipkit.CosmianBlockCipherModeGCMSIV), 12, 45, "", false, true},
+		aesMode(cosmian.BlockCipherModeGCMSIV), 12, 45, "", false, true},
 	{"AES Key Wrap (RFC 3394) as a mode of Encrypt", "AES-256", kmipkit.CryptographicAlgorithmAES, 32,
 		aesMode(kmipkit.BlockCipherModeNISTKeyWrap), 0, 32, "", false, false},
 	{"AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt", "AES-256", kmipkit.CryptographicAlgorithmAES,
@@ -1227,11 +1228,11 @@ func signToken(signer jwsSigner) checkBody {
 		if !made || s.connection() == nil {
 			return false
 		}
-		key, err := kmipkit.ReadJWSKey(s.client, public, signer.name)
+		key, err := kmipkit.ReadJWSKey(s.client, kmipkit.TextID(public), signer.name)
 		if !s.settle("Read the public key", err) || s.connection() == nil {
 			return false
 		}
-		_, err = key.Sign(s.client, private, []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
+		_, err = key.Sign(s.client, kmipkit.TextID(private), []byte("eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJhbmEifQ"))
 		return s.settle("Sign", err)
 	}
 }
@@ -2349,7 +2350,7 @@ func wrappedForACloud(s *session) bool {
 	if !s.localOK(could) || s.connection() == nil {
 		return false
 	}
-	wrapped, err := kmipkit.BYOKWrap(s.client, private, kmipkit.CloudAWS, cloud, "")
+	wrapped, err := kmipkit.BYOKWrap(s.client, kmipkit.TextID(private), kmipkit.CloudAWS, cloud, "")
 	if !s.settle("Wrap for a cloud", err) ||
 		!s.ensure(len(wrapped) > 256, "the wrapped key has only %d bytes", len(wrapped)) {
 		return false

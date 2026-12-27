@@ -58,7 +58,7 @@ public final class MessageExtension extends KmipStructure {
 
     /**
      * <em>Criticality Indicator</em>: if true, a receiver that does not understand
-     * the extension must reject the batch item.
+     * the extension must reject the whole message.
      *
      * @return the value, as set or read
      */
@@ -68,7 +68,7 @@ public final class MessageExtension extends KmipStructure {
 
     /**
      * <em>Criticality Indicator</em>: if true, a receiver that does not understand
-     * the extension must reject the batch item.
+     * the extension must reject the whole message.
      *
      * @param value the value
      * @return this object

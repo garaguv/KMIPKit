@@ -1590,6 +1590,13 @@ std::string certify_request(
             .attributes = attributes});
 }
 
+/// The same subject inside the structure Cosmian KMS reads, Certificate Attributes.
+Item cosmian_subject(const std::string& common_name) {
+    return vendors::cosmian::CertificateAttributes{
+        .subject_cn = common_name, .subject_o = "KMIPKit interoperability", .subject_c = "ES"}
+        .to_item();
+}
+
 /// Certify of a new public key, with the subject in the structure of Cosmian KMS or in the
 /// attributes of KMIP.
 Certified certified_with(Session& s, bool cosmian, const std::string& common_name) {
@@ -1597,13 +1604,7 @@ Certified certified_with(Session& s, bool cosmian, const std::string& common_nam
     auto attributes =
         Attributes{}.add_enumeration(Tag::CertificateType, to_raw(CertificateType::X509));
     if (cosmian) {
-        // The structure Cosmian KMS 5.30.0 reads, with a tag of its own.
-        attributes.add_item(
-            vendors::cosmian::CertificateAttributes{
-                .subject_cn = common_name,
-                .subject_o = "KMIPKit interoperability",
-                .subject_c = "ES"}
-                .to_item());
+        attributes.add_item(cosmian_subject(common_name));
     } else {
         add_subject_attributes(attributes, common_name);
     }
@@ -1705,6 +1706,50 @@ void certify_cosmian_subject(Session& s) {
     expect_certificate_of(s, made.certificate, common_name, made.public_id);
     expect_link(s, made.certificate, LinkType::PublicKeyLink, made.public_id);
     expect_link(s, made.public_id, LinkType::CertificateLink, made.certificate);
+}
+
+/// The certificate that Certify of a new public key makes with one of Cosmian's vendor
+/// attributes.
+StoredCertificate certified_by_vendor(
+    Session& s, VendorAttributeName name, const VendorAttributeValue& value) {
+    const kit::Pair pair = certifying_pair(s);
+    const auto attributes =
+        Attributes{}
+            .add_enumeration(Tag::CertificateType, to_raw(CertificateType::X509))
+            .add_item(cosmian_subject(s.name()))
+            .vendor_attribute(name, value);
+    return get_certificate(
+        s,
+        certify(
+            s, "Certify",
+            CertifyRequest{
+                .unique_identifier = Id::of(pair.public_id), .attributes = attributes}));
+}
+
+void certify_for_days(Session& s) {
+    const StoredCertificate made =
+        certified_by_vendor(s, vendors::cosmian::Attribute::RequestedValidityDays, 7);
+    int days = 0;
+    int seconds = 0;
+    const bool read = ASN1_TIME_diff(
+                          &days, &seconds, X509_get0_notBefore(made.parsed),
+                          X509_get0_notAfter(made.parsed)) == 1;
+    ensure(read, "the dates of the certificate cannot be read");
+    ensure(days == 7, [&] { return std::format("the certificate lasts {} days", days); });
+}
+
+void certify_with_extension(Session& s) {
+    static constexpr std::string_view asked =
+        "[v3_ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n";
+    // Basic Constraints in DER: critical, an authority, with a path length of 0.
+    static constexpr std::array<std::uint8_t, 20> wanted{
+        0x30, 0x12, 0x06, 0x03, 0x55, 0x1D, 0x13, 0x01, 0x01, 0xFF,
+        0x04, 0x08, 0x30, 0x06, 0x01, 0x01, 0xFF, 0x02, 0x01, 0x00};
+    const StoredCertificate made = certified_by_vendor(
+        s, vendors::cosmian::Attribute::X509Extension, Bytes(asked.begin(), asked.end()));
+    ensure(
+        !std::ranges::search(made.der, wanted).empty(),
+        "the certificate does not have the Basic Constraints asked for");
 }
 
 void certify_pkcs10(Session& s) {
@@ -1884,6 +1929,17 @@ void certificates(Session& s) {
         "Cosmian's extension tag); Get of the certificate and of the public key; compare the "
         "subject and the key",
         certify_cosmian_subject);
+    s.check(
+        AREA_VENDOR_COSMIAN, "Vendor Attribute: requested_validity_days", "7 days",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute); Get of "
+        "the certificate, which must last 7 days",
+        certify_for_days);
+    s.check(
+        AREA_VENDOR_COSMIAN, "Vendor Attribute: x509-extension", "Basic Constraints",
+        "Create Key Pair (RSA 2048); Certify (public key; the Vendor Attribute, with a "
+        "Basic Constraints that is critical and has a path length of 0); Get of the "
+        "certificate, which must have it",
+        certify_with_extension);
     s.check(
         OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
         "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "

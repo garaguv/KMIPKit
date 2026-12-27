@@ -467,6 +467,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_profile_negotiation(nint profile);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_options_check_tls(nint options, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_connect(nint options, nint client, nint error);
 
     [LibraryImport(LibraryName)]
@@ -543,6 +546,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_vendor_product(nint name);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_vendor_load_file(nint path, nint product, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_vendor_load_text(nint text, nint product, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nuint kmip_vendor_product_count();
@@ -630,6 +639,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_set_extensions(nint batchPointer, nuint receipt, nint extensions, nuint count, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_batch_set_message_extensions(nint batchPointer, nuint receipt, nint messageExtensions, nuint count, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_batch_send(nint batchPointer, nint results, nint error);
@@ -1293,6 +1305,7 @@ internal static unsafe partial class Native
         "kmip_profile_validate",
         "kmip_profile_settings",
         "kmip_profile_negotiation",
+        "kmip_options_check_tls",
         "kmip_connect",
         "kmip_client_free",
         "kmip_client_version",
@@ -1319,6 +1332,8 @@ internal static unsafe partial class Native
         "kmip_tls_details_set",
         "kmip_client_over",
         "kmip_vendor_product",
+        "kmip_vendor_load_file",
+        "kmip_vendor_load_text",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
         "kmip_vendor_tag_count",
@@ -1348,6 +1363,7 @@ internal static unsafe partial class Native
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
         "kmip_batch_set_extensions",
+        "kmip_batch_set_message_extensions",
         "kmip_batch_send",
         "kmip_batch_get",
         "kmip_batch_get_payload",

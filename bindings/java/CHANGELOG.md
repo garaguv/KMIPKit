@@ -98,6 +98,25 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- *Message Extensions*: `Call.messageExtension`
+  send them with a request, `Batch.messageExtensions` with one request of a batch, and
+  `Response.messageExtensions()` has those of the answer that are not critical
+  ([docs/java/vendors.md](../../docs/java/vendors.md#message-extensions)).
+- `Kmip.loadVendor` and `Kmip.loadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/java/vendors.md](../../docs/java/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
+  `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
+  a
+  `VendorAttributeName` in `getAttributes(id).attribute(..)` and `deleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendorAttribute` reads its value. The value is a Java
+  value
+  ([docs/java/vendors.md](../../docs/java/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `BatchResults.error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
@@ -201,9 +220,24 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `reply`.
   Both need `kmipkit_c` 1.5.0.
+- `ClientOptions.crlPem`: the revocation lists in memory, beside `crlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions.checkTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
+- Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
+  more component, the last, `messageExtensions`. A program that makes one itself, in a
+  test, gives it too: `List.of()`.
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
+  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/java/vendors.md)).
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
 - Breaking: a batch is sent once. After it was sent, adding to it, changing it and
@@ -253,6 +287,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
   a newer library knows. It was null, which now is only no problem. A `switch` over
   `TtlvProblem` needs a case for it.
+- Breaking: `Envelope.key()` and `KmipKey.privateKeyId()` give an `Id`: write
+  `envelope.key().text()` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
+  a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
+  `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
 
 ## [1.3.0] - 2026-12-24
 

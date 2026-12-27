@@ -32,7 +32,7 @@ static const char context[] = "table=users;column=iban";
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT;
 kmip_buffer opened = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_envelope_seal(envelope, client, (const uint8_t *)iban, sizeof iban - 1,
                        (const uint8_t *)context, sizeof context - 1, &sealed,
                        &error) == KMIP_STATUS_OK &&
@@ -73,7 +73,7 @@ static const char value[] = "ES91 2100 0418 4502 0005 1332";
 kmip_envelope *envelope = NULL;
 kmip_buffer stored = KMIP_BUFFER_INIT;
 kmip_buffer opened = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_envelope_seal(envelope, client, (const uint8_t *)value, sizeof value - 1,
                        (const uint8_t *)column, sizeof column - 1, &stored,
                        &error) == KMIP_STATUS_OK) {
@@ -106,7 +106,7 @@ written are not found any more.
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed_key = KMIP_BUFFER_INIT;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_blind_index_new_key(envelope, client, &sealed_key, &error) == KMIP_STATUS_OK) {
     FILE *file = fopen("iban-index.key", "wbx"); /* x: fail if there is one already */
     bool stored = file != NULL && fwrite(sealed_key.data, 1, sealed_key.len, file) == sealed_key.len;
@@ -133,7 +133,7 @@ if (file != NULL) {
 kmip_envelope *envelope = NULL;
 kmip_blind_index *ibans = NULL;
 char *fingerprint = NULL;
-if (kmip_envelope_new(key, &envelope, &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error) == KMIP_STATUS_OK &&
     kmip_blind_index_open(envelope, client, sealed_key, sealed_len,
                           (const uint8_t *)column, sizeof column - 1, &ibans,
                           &error) == KMIP_STATUS_OK &&
@@ -175,7 +175,7 @@ A `time_ms` of a program that counts in something smaller has to be rounded up:
 `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`,
 `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and
 `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the
-KMS key it seals with, lent by the envelope. All are from 1.4.0 on.
+KMS key it seals with, a `kmip_id` lent by the envelope. All are from 1.4.0 on.
 
 **While a data key is reused or cached, a KMS key that was revoked goes on
 working**, until the time given passes. `kmip_envelope_clear_data_keys`
@@ -254,10 +254,11 @@ source.
 kmip_buffer sealed = KMIP_BUFFER_INIT; /* sealed with old-key-id */
 kmip_envelope *rotated = NULL;
 kmip_buffer rewrapped = KMIP_BUFFER_INIT;
-if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
-    kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK) {
-    if (kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len, "new-key-id", &rewrapped,
-                             &error) == KMIP_STATUS_OK) {
+if (kmip_envelope_new(&(kmip_id){.text = "new-key-id"}, &rotated, &error) == KMIP_STATUS_OK &&
+    kmip_envelope_accept(rotated, &(kmip_id){.text = "old-key-id"}, &error) == KMIP_STATUS_OK) {
+    if (kmip_envelope_rewrap(rotated, client, sealed.data, sealed.len,
+                             &(kmip_id){.text = "new-key-id"}, &rewrapped, &error) ==
+        KMIP_STATUS_OK) {
         printf("%zu bytes to store in place of the old ones\n", rewrapped.len);
     } else { /* keep the old ones: there is nothing to replace them with */
         fprintf(stderr, "%s\n", kmip_error_message(error));
@@ -286,8 +287,8 @@ What the file keeps, and what to check before you destroy the old key:
 const char *files[] = {"invoices/march.sealed", "invoices/april.sealed"};
 kmip_envelope *rotated = NULL;
 kmip_rewrap_report *report = NULL;
-if (kmip_envelope_new("new-key-id", &rotated, &error) == KMIP_STATUS_OK &&
-    kmip_envelope_accept(rotated, "old-key-id", &error) == KMIP_STATUS_OK &&
+if (kmip_envelope_new(&(kmip_id){.text = "new-key-id"}, &rotated, &error) == KMIP_STATUS_OK &&
+    kmip_envelope_accept(rotated, &(kmip_id){.text = "old-key-id"}, &error) == KMIP_STATUS_OK &&
     kmip_envelope_rewrap_files(rotated, client, files, 2, &report, &error) == KMIP_STATUS_OK) {
     printf("%zu rewrapped, %zu already done\n", kmip_rewrap_report_rewrapped(report),
            kmip_rewrap_report_already(report));

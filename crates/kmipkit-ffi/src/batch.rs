@@ -9,8 +9,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use kmipkit::client::{BatchResults, Receipt, Requests};
+use kmipkit::protocol::message::MessageExtension;
 use kmipkit::protocol::operations::{Operation, Response};
-use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration};
+use kmipkit::spec::{AsynchronousIndicator, BatchErrorContinuationOption, Enumeration, Tag};
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error};
 
@@ -32,6 +33,13 @@ pub(crate) trait Outcome: Send {
 
     /// `kmip_batch_set_extensions`.
     fn add_extensions(&self, requests: &mut Requests, fields: Vec<Ttlv>) -> Result<(), Error>;
+
+    /// `kmip_batch_set_message_extensions`.
+    fn add_message_extensions(
+        &self,
+        requests: &mut Requests,
+        extensions: Vec<MessageExtension>,
+    ) -> Result<(), Error>;
 
     /// Fills the response structure of that operation.
     fn give(
@@ -68,6 +76,14 @@ where
         requests.extensions(&self.receipt, fields)
     }
 
+    fn add_message_extensions(
+        &self,
+        requests: &mut Requests,
+        extensions: Vec<MessageExtension>,
+    ) -> Result<(), Error> {
+        requests.message_extensions(&self.receipt, extensions)
+    }
+
     fn give(
         &self,
         results: &BatchResults,
@@ -102,6 +118,14 @@ impl Outcome for NumberedResult {
 
     fn add_extensions(&self, requests: &mut Requests, fields: Vec<Ttlv>) -> Result<(), Error> {
         requests.extensions(&self.receipt, fields)
+    }
+
+    fn add_message_extensions(
+        &self,
+        requests: &mut Requests,
+        extensions: Vec<MessageExtension>,
+    ) -> Result<(), Error> {
+        requests.message_extensions(&self.receipt, extensions)
     }
 
     fn give(&self, _: &BatchResults, _: *mut c_void, _: Context) -> Result<(), Failure> {
@@ -374,8 +398,9 @@ pub unsafe extern "C" fn kmip_batch_set_any_order(
 /// (`tag_names`, `mask_names`...) and its `header_fields`, which come before
 /// those of the connection for the message of the batch. Its
 /// `values_as_given`, from 1.5.0 on, is for the requests added after; it was
-/// refused before. Its `extensions` must be empty: fields of a vendor are of
-/// one request (`kmip_batch_set_extensions`).
+/// refused before. Its `extensions` and `message_extensions` must be empty:
+/// what a vendor adds is of one request (`kmip_batch_set_extensions`,
+/// `kmip_batch_set_message_extensions`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_set_call(
     batch_pointer: *mut kmip_batch,
@@ -386,6 +411,12 @@ pub unsafe extern "C" fn kmip_batch_set_call(
         let batch = batch(batch_pointer)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let call: kmip_call = unsafe { crate::memory::sized(call) }?;
+        if call.message_extensions.count != 0 {
+            return Err(Failure::argument(
+                "a batch has no message_extensions: give them to one request with \
+                 kmip_batch_set_message_extensions",
+            ));
+        }
         if call.extensions.count != 0 {
             return Err(Failure::argument(
                 "a batch has no extensions: give them to one request with kmip_batch_set_extensions",
@@ -567,6 +598,33 @@ pub unsafe extern "C" fn kmip_batch_set_extensions(
         batch.change(|contents| {
             let outcome = batch.receipts.outcome(receipt, &contents.outcomes)?;
             Ok(outcome.add_extensions(&mut contents.requests, fields)?)
+        })
+    })
+}
+
+/// Adds `count` *Message Extensions* to the request with receipt `receipt`:
+/// what `kmip_call.message_extensions` is for a request sent alone. The rest
+/// is as `kmip_batch_set_extensions` says.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_batch_set_message_extensions(
+    batch_pointer: *mut kmip_batch,
+    receipt: usize,
+    message_extensions: *const *const kmip_item,
+    count: usize,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let batch = batch(batch_pointer)?;
+        // Everything is read before the batch changes.
+        let list = crate::memory::kmip_list {
+            items: message_extensions,
+            count,
+        };
+        let read = crate::convert::get::structures(&list, Tag::MessageExtension, batch.context)
+            .map_err(|failure| failure.at("message_extensions"))?;
+        batch.change(|contents| {
+            let outcome = batch.receipts.outcome(receipt, &contents.outcomes)?;
+            Ok(outcome.add_message_extensions(&mut contents.requests, read)?)
         })
     })
 }

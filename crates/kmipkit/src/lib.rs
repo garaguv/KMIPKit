@@ -108,7 +108,7 @@
 //! | Feature | Default | Adds |
 //! |---|---|---|
 //! | `tokio` | off | The asynchronous client, `kmipkit::aio`, on the tokio runtime, and the crates `tokio` and `tokio-openssl`. |
-//! | `profile-files` | off | Server profiles read from a file or a text while the program runs (`profiles::load_file`, `profiles::load_str`), and the crate `saphyr-parser`. |
+//! | `profile-files` | off | Server profiles and tables of vendors read from a file or a text while the program runs (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 //!
 //! Building needs Rust 1.94 or later and OpenSSL with its headers.
 //!
@@ -125,8 +125,8 @@
 //!   [`Secret`]s: overwritten in memory when dropped, and printed as
 //!   `<redacted>`.
 //! - The crate has `unsafe` code in one file, `src/module.rs`: the few calls
-//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`]
-//!   and for the suite 2 of [`envelope`].
+//!   to OpenSSL that the crate `openssl` does not have, for [`fips_state`],
+//!   for the suite 2 of [`envelope`] and for a revocation list given as text.
 //!
 //! # The layers
 //!

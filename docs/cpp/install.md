@@ -30,7 +30,7 @@ rpath to it. With the C++ source archive:
 ```bash
 tar -xzf kmipkit-cpp-1.3.0.tar.gz
 cmake -S kmipkit-cpp-1.3.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
-cmake --build build --parallel
+cmake --build build --parallel 4
 ```
 
 or in a project that adds the binding with `add_subdirectory` or
@@ -60,7 +60,7 @@ cmake -S kmipkit-cpp-1.3.0 -B build \
     -DCMAKE_BUILD_TYPE=Release \
     -DKMIPKIT_C_INCLUDE_DIR="$PWD/kmipkit_c-1.3.0-linux-x86_64/include" \
     -DKMIPKIT_C_LIBRARY="$PWD/kmipkit_c-1.3.0-linux-x86_64/lib/libkmipkit_c.so"
-cmake --build build --parallel
+cmake --build build --parallel 4
 cmake --install build --prefix /usr/local
 ```
 
@@ -75,7 +75,7 @@ Inside the repository, CMake automatically discovers
 ```bash
 cargo build -p kmipkit-ffi -p kmipkit-test-server --release --locked
 cmake -S bindings/cpp -B bindings/cpp/build -DCMAKE_BUILD_TYPE=Release
-cmake --build bindings/cpp/build --parallel
+cmake --build bindings/cpp/build --parallel 4
 ctest --test-dir bindings/cpp/build --output-on-failure
 cmake --install bindings/cpp/build --prefix /usr/local
 ```

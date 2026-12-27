@@ -45,16 +45,10 @@ for (Item attribute : client.getAttributes(key).send().attributes()) {
     System.out.print(attribute.describe());
 }
 
-Attributes own = client.getAttributes(key)
-    .attribute(Item.structure(Tag.ATTRIBUTE_REFERENCE,
-        Item.text(Tag.VENDOR_IDENTIFICATION, "x"),
-        Item.text(Tag.ATTRIBUTE_NAME, "cost-center")))
-    .send().attributes();
-// Each one is a structure: the vendor, the name and the value.
-for (Item attribute : own.all(Tag.ATTRIBUTE)) {
-    System.out.println(attribute.child(Tag.ATTRIBUTE_NAME).textValue() + " = "
-        + attribute.child(Tag.ATTRIBUTE_VALUE).textValue());
-}
+VendorAttributeName costCenter = VendorAttributeName.of("example", "cost-center");
+Attributes own = client.getAttributes(key).attribute(costCenter).send().attributes();
+Item value = own.vendorAttribute(costCenter);
+System.out.println(value == null ? "not given" : value.textValue());
 ```
 
 `describe()` gives the name of the attribute and its value, with the dates and

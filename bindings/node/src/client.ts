@@ -2,13 +2,15 @@
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { Encoding, TlsDetail, Version } from './constants.ts';
-import type { Call, Request, Response, Settings } from './core.ts';
+import type { Call, Id, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
 import { Batch, batchOf, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
+  identifier,
+  idPointer,
   keeping,
   loose,
   needs,
@@ -32,7 +34,7 @@ import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
-import { bytes, callable, fields, kindOf, number, spoken, text } from './values.ts';
+import { bytes, callable, fields, kindOf, number, spoken } from './values.ts';
 
 /** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
  * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
@@ -118,12 +120,12 @@ export function settingsStruct(settings: Settings, keep: Keep): Pointer {
 
 /** The arguments of `retire` as C takes them. */
 export function retireToC(
-  uniqueIdentifier: string,
+  uniqueIdentifier: string | Id,
   reason: Item,
   state: State | null | undefined,
   keep: Keep,
 ): [Pointer, Pointer, number] {
-  const identifier = text(uniqueIdentifier, 'uniqueIdentifier');
+  const named = identifier(uniqueIdentifier, 'uniqueIdentifier');
   if (!(reason instanceof Item)) {
     throw new TypeError(`reason is an Item (a Revocation Reason), not ${kindOf(reason)}`);
   }
@@ -131,7 +133,7 @@ export function retireToC(
   if (known === 0 && typeof state === 'number') {
     throw new RangeError('state is a State, not 0: leave it out to read it from the server');
   }
-  return [keep.text(identifier), keep.item(reason), known];
+  return [idPointer(named, keep, 'uniqueIdentifier'), keep.item(reason), known];
 }
 
 /** `transport`, or an error if it cannot be one. */
@@ -721,12 +723,15 @@ export class Client extends Operations<'client'> {
    *    compromise, with the message of `reason` or the name of its code;
    * 3. *Destroy*, whose response it gives.
    *
+   * The object is any string or, in KMIP 3.0, an `Id` that is a *Reference* or a *Name*. A place in a
+   * batch (`Id.placeholder()`, `Id.index(n)`) names nothing here, and is an `InvalidRequest`.
+   *
    * An object whose state the server does not give is destroyed without revoking it. The first request
    * that fails is the error, and what was done stays done: an object revoked and not destroyed is
    * Deactivated (or Compromised, as `reason` says).
    */
   async retire(
-    uniqueIdentifier: string,
+    uniqueIdentifier: string | Id,
     reason: Item,
     state?: State | null,
   ): Promise<DestroyResponse> {

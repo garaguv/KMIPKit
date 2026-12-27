@@ -14,6 +14,7 @@
 
 #include "kmipkit/client.hpp"
 #include "kmipkit/secret.hpp"
+#include "kmipkit/types.hpp"
 
 namespace kmipkit {
 
@@ -75,7 +76,8 @@ public:
 
     /// An envelope that seals with the KMS key `key` (an AES key, *Active*, that may *Encrypt*
     /// and *Decrypt*) and opens only what it sealed.
-    explicit Envelope(std::string_view key);
+    explicit Envelope(const Id& key);
+    explicit Envelope(std::string_view key) : Envelope(Id::of(std::string(key))) {}
     Envelope(const Envelope&) = delete;
     Envelope& operator=(const Envelope&) = delete;
     Envelope(Envelope&& other) noexcept;
@@ -85,9 +87,10 @@ public:
 
     /// The *Unique Identifier* of the KMS key it seals with, as the constructor was given it.
     /// From 1.4.0 on.
-    [[nodiscard]] std::string key() const;
+    [[nodiscard]] Id key() const;
     /// Also opens (and rewraps) data sealed with the KMS key `key`: an older one.
-    Envelope& accept(std::string_view key);
+    Envelope& accept(const Id& key);
+    Envelope& accept(std::string_view key) { return accept(Id::of(std::string(key))); }
     /// Opens data sealed with any KMS key the client may use. Off by default: whoever can write
     /// sealed data then chooses the key it is opened with.
     Envelope& accept_any_key();
@@ -128,7 +131,11 @@ public:
     /// The same sealed data for the KMS key `new_key`: only its key part changes, the data is
     /// copied, and the context is not needed. Its key must be one this envelope accepts.
     [[nodiscard]] std::vector<std::uint8_t> rewrap(
-        Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const;
+        Client& client, std::span<const std::uint8_t> sealed, const Id& new_key) const;
+    [[nodiscard]] std::vector<std::uint8_t> rewrap(
+        Client& client, std::span<const std::uint8_t> sealed, std::string_view new_key) const {
+        return rewrap(client, sealed, Id::of(std::string(new_key)));
+    }
 
     /// Seals what `in` gives until its end to `out`, a segment at a time. What a stream
     /// throws, or a stream that fails (a file that did not open), makes this throw.
@@ -154,7 +161,11 @@ public:
     /// `rewrap` of the file `source` into the file `target`, which may be `source`. An error
     /// after the rename says that `target` was replaced.
     void rewrap_file(Client& client, std::string_view source,
-        std::string_view target, std::string_view new_key) const;
+        std::string_view target, const Id& new_key) const;
+    void rewrap_file(Client& client, std::string_view source,
+        std::string_view target, std::string_view new_key) const {
+        rewrap_file(client, source, target, Id::of(std::string(new_key)));
+    }
     /// Moves the sealed `files` to this envelope's key, in place: what a rotation of the KMS key
     /// needs. A file already under it is left alone; any other is rewrapped, so its key must be
     /// one the envelope accepts. The header of each file is read, every time, so a run that was

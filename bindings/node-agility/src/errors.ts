@@ -2,10 +2,10 @@
 
 import type { Identifier } from 'kmipkit';
 import type { Arena, Pointer } from 'kmipkit/internal';
-import { constantName, readText } from 'kmipkit/internal';
+import { constantName, ffi, readStruct, readText } from 'kmipkit/internal';
 
-import { lib, library } from './library.ts';
-import { identifierFromC, identifierIn } from './migration.ts';
+import { lib } from './library.ts';
+import { namedFromC } from './migration.ts';
 
 /** What kind of failure an `AgilityError` is: the same numbers in every language. */
 export const AgilityStatus = {
@@ -160,19 +160,13 @@ export function checksOf(
 function errorOf(status: number, error: Pointer | null): AgilityError {
   if (error === null) return new AgilityError(status, `kmipkit-agility: status ${status}`);
   const c = lib();
-  const says = library().has('1.5.0');
-  const keys = (
-    read: (error: Pointer, index: number) => Pointer | null,
-    kind: (error: Pointer, index: number) => number,
-  ): Identifier[] => {
+  const identifierAt = (at: Pointer | null): Identifier | null =>
+    at === null ? null : namedFromC(readStruct(ffi.kmip_id, at));
+  const keys = (read: (error: Pointer, index: number) => Pointer | null): Identifier[] => {
     const found: Identifier[] = [];
-    for (let at = read(error, 0); at !== null; at = read(error, found.length)) {
-      const its = says ? kind(error, found.length) : undefined;
-      found.push(identifierFromC(readText(at) ?? '', its));
-    }
+    for (let its; (its = identifierAt(read(error, found.length))) !== null;) found.push(its);
     return found;
   };
-  const named = readText(c.kmip_agility_error_named(error));
   const numbers = [c.kmip_agility_error_check(error, 0), c.kmip_agility_error_check(error, 1)] as [
     number,
     number,
@@ -184,9 +178,9 @@ function errorOf(status: number, error: Pointer | null): AgilityError {
     unfinished:
       status === AgilityStatus.UNFINISHED
         ? {
-            named: identifierIn(named, says ? c.kmip_agility_error_named_kind(error) : null),
-            replaced: keys(c.kmip_agility_error_replaced, c.kmip_agility_error_replaced_kind),
-            waiting: keys(c.kmip_agility_error_waiting, c.kmip_agility_error_waiting_kind),
+            named: identifierAt(c.kmip_agility_error_named(error)),
+            replaced: keys(c.kmip_agility_error_replaced),
+            waiting: keys(c.kmip_agility_error_waiting),
           }
         : null,
     checks: numbers.some((number) => number !== 0)

@@ -69,7 +69,7 @@ func checksEnvelope(s *session) {
 
 // envelopeOf is an envelope of key, closed when the check ends.
 func (s *session) envelopeOf(key string) (*kmipkit.Envelope, bool) {
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if !s.settle("Envelope", err) {
 		return nil, false
 	}
@@ -179,7 +179,7 @@ func envelopeRewrap(s *session) bool {
 	if !ok || s.connection() == nil {
 		return false
 	}
-	rewrapped, err := first.Rewrap(s.client, sealed, secondKey)
+	rewrapped, err := first.Rewrap(s.client, sealed, kmipkit.TextID(secondKey))
 	return s.settle("Rewrap", err) && s.opens("Open with the second key", second, rewrapped,
 		"the data opened after the rewrap is not the data sealed")
 }
@@ -204,7 +204,7 @@ func envelopeRewrapFiles(s *session) bool {
 		return false
 	}
 	moving, ok := s.envelopeOf(newKey)
-	if !ok || !s.settle("Envelope", moving.Accept(oldKey)) {
+	if !ok || !s.settle("Envelope", moving.Accept(kmipkit.TextID(oldKey))) {
 		return false
 	}
 	var files []string
@@ -592,7 +592,7 @@ func envelopeSameFileTwice(s *session) bool {
 		return false
 	}
 	moving, ok := s.envelopeOfNewKey()
-	if !ok || !s.settle("Envelope", moving.Accept(oldKey)) {
+	if !ok || !s.settle("Envelope", moving.Accept(kmipkit.TextID(oldKey))) {
 		return false
 	}
 	folder, ok := s.folder()

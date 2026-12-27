@@ -26,13 +26,13 @@ struct JwsKeyState {
 };
 } // namespace detail
 
-JwsKey::JwsKey(Client& client, std::string_view public_key, std::string_view algorithm) {
+JwsKey::JwsKey(Client& client, const Id& public_key, std::string_view algorithm) {
     auto function = KMIPKIT_C(kmip_jws_key_read);
     auto state = std::make_shared<detail::JwsKeyState>();
     detail::Arena arena;
     const detail::Use use(client.state_);
     kmip_error* error = nullptr;
-    detail::check(function(use.handle(), arena.c_str(public_key),
+    detail::check(function(use.handle(), arena.id_pointer(public_key),
                       algorithm.empty() ? nullptr : arena.c_str(algorithm), &state->handle, &error),
         &error);
     state->algorithm = KMIPKIT_C(kmip_jws_key_algorithm)(state->handle);
@@ -46,12 +46,12 @@ const std::string& JwsKey::kid() const noexcept { return state_->kid; }
 const std::string& JwsKey::jwk() const noexcept { return state_->jwk; }
 
 std::vector<std::uint8_t> JwsKey::sign(
-    Client& client, std::string_view private_key, std::string_view signing_input) const {
+    Client& client, const Id& private_key, std::string_view signing_input) const {
     detail::Arena arena;
     const detail::Use use(client.state_);
     detail::Buffer signature;
     kmip_error* error = nullptr;
-    detail::check(KMIPKIT_C(kmip_jws_key_sign)(state_->handle, use.handle(), arena.c_str(private_key),
+    detail::check(KMIPKIT_C(kmip_jws_key_sign)(state_->handle, use.handle(), arena.id_pointer(private_key),
                       reinterpret_cast<const std::uint8_t*>(signing_input.data()), signing_input.size(),
                       &signature.value, &error),
         &error);

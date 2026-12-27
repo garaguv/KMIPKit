@@ -88,13 +88,12 @@ structures; `register.rs` shows a payload written by hand.
    method of `Client` that takes what the operation always needs, and methods
    of `Call<'_, XxxRequest>` for what is asked most often. Every other field
    is reachable with `Call::with`. They only fill the request.
-8. **Regenerate the C ABI**: `cargo xtask ffi`. The operation gets its C
+8. **Regenerate the code**: `cargo xtask generate`. The operation gets its C
    structures and its `kmip_<operation>` functions from the payloads just
    written ([c-abi.md](c-abi.md#how-it-is-made)); if a field has a type the
    ABI has no C form for, the command says so.
-   Then the bindings: `cargo xtask java`, `csharp`, `cpp`, `python`,
-   `go` and `node` give the operation its request and response in each
-   language, without writing a line
+   The bindings get its request and its response in each language, without
+   writing a line
    ([decision 0020](decisions/0020-the-bindings.md)).
 9. **Test it:**
    - add the operation to the `implemented!` table of

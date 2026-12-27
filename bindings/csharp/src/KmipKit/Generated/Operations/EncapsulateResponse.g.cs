@@ -27,6 +27,7 @@ public sealed class EncapsulateResponse : Response, IEquatable<EncapsulateRespon
         public KmipBytes RawXml;
         public KmipItemList Extensions;
         public KmipItemList UnreadAttributes;
+        public KmipItemList MessageExtensions;
     }
 
     /// <summary>
@@ -47,8 +48,9 @@ public sealed class EncapsulateResponse : Response, IEquatable<EncapsulateRespon
         byte[]? rawJson = null,
         byte[]? rawXml = null,
         IReadOnlyList<Item>? extensions = null,
-        IReadOnlyList<Item>? unreadAttributes = null)
-        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes = null,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
+        : base(rawTtlv, rawJson, rawXml, extensions, unreadAttributes, messageExtensions)
     {
         UniqueIdentifier = uniqueIdentifier;
         Data = data;
@@ -74,7 +76,8 @@ public sealed class EncapsulateResponse : Response, IEquatable<EncapsulateRespon
             NativeRead.Bytes(native.RawJson),
             NativeRead.Bytes(native.RawXml),
             NativeRead.Items(native.Extensions),
-            NativeRead.Items(native.UnreadAttributes));
+            NativeRead.Items(native.UnreadAttributes),
+            NativeRead.MessageExtensions(native.MessageExtensions));
     }
 
     internal unsafe void Write(MarshalArena arena, nint pointer)
@@ -86,10 +89,10 @@ public sealed class EncapsulateResponse : Response, IEquatable<EncapsulateRespon
     }
 
     /// <summary>Returns a copy of this response with <see cref="UniqueIdentifier"/> replaced.</summary>
-    public EncapsulateResponse WithUniqueIdentifier(Id? value) => new(value, Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncapsulateResponse WithUniqueIdentifier(Id? value) => new(value, Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <summary>Returns a copy of this response with <see cref="Data"/> replaced.</summary>
-    public EncapsulateResponse WithData(byte[]? value) => new(UniqueIdentifier, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public EncapsulateResponse WithData(byte[]? value) => new(UniqueIdentifier, value, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public bool Equals(EncapsulateResponse? other) => other is not null
@@ -99,13 +102,14 @@ public sealed class EncapsulateResponse : Response, IEquatable<EncapsulateRespon
         && Show.Same(_rawJson, other._rawJson)
         && Show.Same(_rawXml, other._rawXml)
         && Show.Same(Extensions, other.Extensions)
-        && Show.Same(UnreadAttributes, other.UnreadAttributes);
+        && Show.Same(UnreadAttributes, other.UnreadAttributes)
+        && Show.Same(MessageExtensions, other.MessageExtensions);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is EncapsulateResponse other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes);
+    public override int GetHashCode() => Show.Hash(UniqueIdentifier, Data, _rawTtlv, _rawJson, _rawXml, Extensions, UnreadAttributes, MessageExtensions);
 
     /// <inheritdoc />
     public override string ToString() => Show.Structure("EncapsulateResponse", "UniqueIdentifier", UniqueIdentifier, "Data", Data);

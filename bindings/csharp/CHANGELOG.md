@@ -97,6 +97,28 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- *Message Extensions*: `Call.WithMessageExtension`
+  send them with a request, `Batch.MessageExtensions` with one request of a batch, and
+  `Response.MessageExtensions` has those of the answer that are not critical
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#message-extensions)).
+- `Kmip.LoadVendor` and `Kmip.LoadVendorText`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.VendorAttribute`,
+  `Attributes.AddVendorAttribute` and `WithVendorAttribute` of a call set one,
+  `("example", "tier")` in
+  `GetAttributes(id).WithAttribute(..)` and `DeleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a C#
+  value
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.RequestedValidityDays`.
+- The example `ConfigSecretExample`: a function to copy that reads a password of the
+  program's settings from the KMS when it starts, without the package `KmipKit.AspNetCore`
+  ([docs/csharp/keys.md](../../docs/csharp/keys.md#a-secret-for-the-programs-settings)).
 - `BatchResults.Error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
@@ -201,9 +223,21 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
   of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
   Both need `kmipkit_c` 1.5.0.
+- `ClientOptions.CrlPem`: the revocation lists in memory, beside `CrlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions.CheckTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.Setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CertificateAttributes` and `Cosmian.CryptographicAlgorithm.Covercrypt`, where they were
+  `Cosmian.TagCertificateAttributes` and `Cosmian.CryptographicAlgorithmCovercrypt`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/csharp/vendors.md)).
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
@@ -257,6 +291,13 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - Breaking: `ErrorValues.TtlvProblem` is the number of a problem that only a newer
   library knows, without a name. It was null, which now is only no problem. A `switch`
   over it needs a `default`.
+- Breaking: `Envelope.Key` and the `PrivateKeyId` of `KmipRsa`, `KmipECDsa` and `KmipEd25519` are
+  an `Id`: write `envelope.Key.Text` where a text is needed.
+- Breaking for a program that was compiled with 1.4.0: `Envelope`, `JwsKey`, `KmipRsa`,
+  `KmipECDsa`, `KmipEd25519` and `Byok.Wrap` take an `Id`. Compile it again; a `string` is
+  still taken. They, and `Retire`, take a *Reference* of KMIP 3.0 too. `Retire` with a place in a
+  batch fails when it is sent, with `InvalidRequest`, and no longer with an
+  `ArgumentException` before.
 
 ## [1.3.0] - 2026-12-24
 

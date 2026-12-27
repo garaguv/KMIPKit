@@ -5,7 +5,8 @@ import { inspect } from 'node:util';
 import { withArena } from './errors.ts';
 import { Tag } from './constants.ts';
 import type { CryptographicUsageMask, NameType } from './constants.ts';
-import { Item, shown, tagOf, takeText } from './item.ts';
+import { Item, shown, tagOf, takeText, vendorNameOf } from './item.ts';
+import type { VendorAttributeName, VendorAttributeValue } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib } from './native.ts';
@@ -166,6 +167,33 @@ export class Attributes extends StandardAttributes {
     const given = itemOf(item);
     const added = lib().kmip_attributes_add_item(this.handle, given.copied());
     return this.#added(given.tag, added, 'is nested too deep');
+  }
+
+  /** A vendor attribute, by its name and its value:
+   *
+   *     new Attributes().addVendorAttribute(['example', 'tier'], 'gold');
+   *     new Attributes().addVendorAttribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365);
+   *
+   * What the value may be: `VendorAttributeValue`. */
+  addVendorAttribute(name: VendorAttributeName, value: VendorAttributeValue): this {
+    return this.addItem(Item.vendorAttribute(name, value));
+  }
+
+  /** The value of the first vendor attribute with this name, or null if it is not there:
+   * `attributes.vendorAttribute(['example', 'tier'])?.value`. Both parts of the name are compared
+   * exactly. */
+  vendorAttribute(name: VendorAttributeName): Item | null {
+    const [vendor, attribute] = vendorNameOf(name);
+    for (const item of this.getAll(Tag.ATTRIBUTE)) {
+      if (
+        item.child(Tag.VENDOR_IDENTIFICATION)?.getText() === vendor &&
+        item.child(Tag.ATTRIBUTE_NAME)?.getText() === attribute
+      ) {
+        const value = item.child(Tag.ATTRIBUTE_VALUE);
+        if (value !== null) return value;
+      }
+    }
+    return null;
   }
 
   /** An attribute sent as it is (a copy of it): the library does not check it against the

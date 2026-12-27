@@ -43,7 +43,7 @@ extern "C" {
  * kmip_agility_abi_version() before anything else; the bindings refuse a
  * library of another one.
  */
-#define KMIP_AGILITY_ABI_VERSION 1u
+#define KMIP_AGILITY_ABI_VERSION 2u
 
 /**
  * The version of the binary interface of the library that is running: what
@@ -284,26 +284,19 @@ size_t kmip_agility_error_column(const kmip_agility_error *error);
 const char *kmip_agility_error_key(const kmip_agility_error *error);
 /**
  * With KMIP_AGILITY_STATUS_UNFINISHED, the Active key that has the name, or
- * null if none has it. Like those of the two functions after it, the text
- * belongs to the error, and is null with any other status.
+ * null if none has it. Like those of the two functions after it, it belongs
+ * to the error, is null with any other status, and its `kind` is KMIP_ID_TEXT,
+ * or KMIP_ID_REFERENCE if a server of KMIP 3.0 names its objects so.
  */
-const char *kmip_agility_error_named(const kmip_agility_error *error);
+const kmip_id *kmip_agility_error_named(const kmip_agility_error *error);
 /**
  * The keys the new ones replace, from index 0 to the first null, and the one
  * in use: the data is under them, and they are not to be destroyed. None:
  * not known.
  */
-const char *kmip_agility_error_replaced(const kmip_agility_error *error, size_t index);
+const kmip_id *kmip_agility_error_replaced(const kmip_agility_error *error, size_t index);
 /** The new keys that wait for the name, the same way. */
-const char *kmip_agility_error_waiting(const kmip_agility_error *error, size_t index);
-/**
- * What the identifier each of those three gives is, as the `kind` of a kmip_id:
- * KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 wrote it so; also
- * KMIP_ID_TEXT where they give null. From 1.5.0 on.
- */
-uint32_t kmip_agility_error_named_kind(const kmip_agility_error *error);
-uint32_t kmip_agility_error_replaced_kind(const kmip_agility_error *error, size_t index);
-uint32_t kmip_agility_error_waiting_kind(const kmip_agility_error *error, size_t index);
+const kmip_id *kmip_agility_error_waiting(const kmip_agility_error *error, size_t index);
 /**
  * With KMIP_AGILITY_STATUS_NOT_VERIFIED, what the signature `index` (0 or 1)
  * is, KMIP_AGILITY_CHECK_*; 0 if it was not looked at: the same key or
@@ -705,20 +698,16 @@ kmip_status kmip_agility_policy_recipe(
 /** Frees what a key request points to, and empties it. Null is accepted. */
 void kmip_agility_key_request_free(kmip_agility_key_request *request);
 
-/** The key kmip_agility_create_key made. */
+/**
+ * The key kmip_agility_create_key made. The `kind` of each is KMIP_ID_TEXT, or
+ * KMIP_ID_REFERENCE if a server of KMIP 3.0 names its objects so: pass it whole
+ * to the next request.
+ */
 typedef struct kmip_agility_created {
-    /** The Unique Identifier of the object made; of a pair, the private key. */
-    char *unique_identifier;
-    /** Of a pair, the public key's; null otherwise. */
-    char *public_key;
-    /**
-     * What `unique_identifier` is, as the `kind` of a kmip_id: KMIP_ID_TEXT, or
-     * KMIP_ID_REFERENCE if a server of KMIP 3.0 names its keys so. From 1.5.0 on,
-     * as the one after it.
-     */
-    uint32_t identifier_kind;
-    /** What `public_key` is, in the same way. */
-    uint32_t public_key_kind;
+    /** The object made; of a pair, the private key. */
+    kmip_id unique_identifier;
+    /** Of a pair, the public key; its `text` is null otherwise. */
+    kmip_id public_key;
 } kmip_agility_created;
 
 /** Frees the identifiers of a kmip_agility_created, and empties it. */
@@ -727,26 +716,23 @@ static inline void kmip_agility_created_free(kmip_agility_created *created)
     if (created == NULL) {
         return;
     }
-    free(created->unique_identifier);
-    free(created->public_key);
-    created->unique_identifier = NULL;
-    created->public_key = NULL;
-    created->identifier_kind = KMIP_ID_TEXT;
-    created->public_key_kind = KMIP_ID_TEXT;
+    free((void *)created->unique_identifier.text);
+    free((void *)created->public_key.text);
+    memset(created, 0, sizeof *created);
 }
 
-/** A copy of `text`, by malloc; null for null. */
-static inline char *kmip_agility_copy_(const char *text)
+/** A copy of `id`, its text by malloc; null if there is none. */
+static inline kmip_id kmip_agility_copy_(kmip_id id)
 {
-    if (text == NULL) {
-        return NULL;
+    if (id.text != NULL) {
+        size_t len = strlen(id.text) + 1;
+        char *copy = (char *)malloc(len);
+        if (copy != NULL) {
+            memcpy(copy, id.text, len);
+        }
+        id.text = copy;
     }
-    size_t len = strlen(text) + 1;
-    char *copy = (char *)malloc(len);
-    if (copy != NULL) {
-        memcpy(copy, text, len);
-    }
-    return copy;
+    return id;
 }
 
 /** The attributes in `items`, a structure, for the caller to free. */
@@ -803,10 +789,7 @@ static inline kmip_status kmip_agility_create_key(
     if (created == NULL) {
         return KMIP_STATUS_INVALID_ARGUMENT;
     }
-    created->unique_identifier = NULL;
-    created->public_key = NULL;
-    created->identifier_kind = KMIP_ID_TEXT;
-    created->public_key_kind = KMIP_ID_TEXT;
+    memset(created, 0, sizeof *created);
     kmip_agility_key_request made = KMIP_AGILITY_KEY_REQUEST_INIT;
     kmip_status status = kmip_agility_guard_key_request(
         guard, recipe, name, kmip_client_version(client), &made, agility_error);
@@ -830,9 +813,8 @@ static inline kmip_status kmip_agility_create_key(
         kmip_create_response response = KMIP_CREATE_RESPONSE_INIT;
         status = kmip_create(client, &request, &response, error);
         if (status == KMIP_STATUS_OK) {
-            created->unique_identifier = kmip_agility_copy_(response.unique_identifier.text);
-            created->identifier_kind = response.unique_identifier.kind;
-            if (created->unique_identifier == NULL) {
+            created->unique_identifier = kmip_agility_copy_(response.unique_identifier);
+            if (created->unique_identifier.text == NULL) {
                 status = KMIP_STATUS_INTERNAL;
             }
         }
@@ -847,12 +829,9 @@ static inline kmip_status kmip_agility_create_key(
         kmip_create_key_pair_response response = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
         status = kmip_create_key_pair(client, &request, &response, error);
         if (status == KMIP_STATUS_OK) {
-            created->unique_identifier =
-                kmip_agility_copy_(response.private_key_unique_identifier.text);
-            created->identifier_kind = response.private_key_unique_identifier.kind;
-            created->public_key = kmip_agility_copy_(response.public_key_unique_identifier.text);
-            created->public_key_kind = response.public_key_unique_identifier.kind;
-            if (created->unique_identifier == NULL || created->public_key == NULL) {
+            created->unique_identifier = kmip_agility_copy_(response.private_key_unique_identifier);
+            created->public_key = kmip_agility_copy_(response.public_key_unique_identifier);
+            if (created->unique_identifier.text == NULL || created->public_key.text == NULL) {
                 kmip_agility_created_free(created);
                 status = KMIP_STATUS_INTERNAL;
             }
@@ -994,8 +973,11 @@ static inline kmip_status kmip_agility_create_key(
 typedef struct kmip_agility_encrypted {
     /** sizeof(kmip_agility_encrypted): set by its _INIT macro. */
     size_t size;
-    /** The key: its identifier and not its name, which will lead to another. */
-    const char *unique_identifier;
+    /**
+     * The key: its identifier and not its name, which will lead to another.
+     * Its `kind` is KMIP_ID_TEXT or, of KMIP 3.0, KMIP_ID_REFERENCE.
+     */
+    kmip_id unique_identifier;
     /** Required: not null. */
     kmip_bytes data;
     kmip_bytes iv_counter_nonce;
@@ -1006,13 +988,6 @@ typedef struct kmip_agility_encrypted {
      * TTLV (kmip_item_encode); null: the key's own.
      */
     kmip_bytes cryptographic_parameters;
-    /**
-     * What `unique_identifier` is, as the `kind` of a kmip_id: KMIP_ID_TEXT
-     * (0) or, of KMIP 3.0, KMIP_ID_REFERENCE. From 1.3.0 on: an older
-     * library refuses a kind that is not 0. In a structure of a step, look at
-     * it only if `size` reaches it; it is KMIP_ID_TEXT otherwise.
-     */
-    uint32_t identifier_kind;
 } kmip_agility_encrypted;
 
 /** A key to sign with: the one in use of a name, made by a recipe. */
@@ -1030,8 +1005,8 @@ typedef struct kmip_agility_sign_with {
 typedef struct kmip_agility_signature {
     /** sizeof(kmip_agility_signature): set by its _INIT macro. */
     size_t size;
-    /** The identifier of the public key of the one that signed. */
-    const char *public_key;
+    /** The public key of the one that signed, as the key above. */
+    kmip_id public_key;
     /** Required: not null. */
     kmip_bytes signature;
     /**
@@ -1040,8 +1015,6 @@ typedef struct kmip_agility_signature {
      * identifier: somebody else may choose a weak hash.
      */
     kmip_bytes cryptographic_parameters;
-    /** What `public_key` is, as `identifier_kind` of kmip_agility_encrypted. */
-    uint32_t public_key_kind;
 } kmip_agility_signature;
 
 /** The three ready to be filled. */
@@ -1101,8 +1074,8 @@ typedef struct kmip_agility_task {
 typedef struct kmip_agility_renewal {
     /** sizeof(kmip_agility_renewal): set by its _INIT macro. */
     size_t size;
-    /** The identifier of the certificate. Required. */
-    const char *certificate;
+    /** The certificate, of the kinds of kmip_agility_encrypted. Required. */
+    kmip_id certificate;
     /**
      * The seconds until the new certificate is Active in the server; null: at
      * once.
@@ -1110,9 +1083,9 @@ typedef struct kmip_agility_renewal {
     const uint32_t *offset;
     /**
      * The public key of a new pair in the server, for a certificate of
-     * another key (Certify); null: the same key (Re-certify).
+     * another key (Certify); with no `text`: the same key (Re-certify).
      */
-    const char *public_key;
+    kmip_id public_key;
     /**
      * A PKCS#10 certificate request, DER or PEM, or null; not together with
      * `public_key`. If its key is that of the certificate it is a Re-certify,
@@ -1126,10 +1099,6 @@ typedef struct kmip_agility_renewal {
      * Activation Date.
      */
     kmip_bytes attributes;
-    /** What `certificate` is, as `identifier_kind` of kmip_agility_encrypted. */
-    uint32_t certificate_kind;
-    /** What `public_key` is, in the same way. */
-    uint32_t public_key_kind;
 } kmip_agility_renewal;
 
 /** A kmip_agility_renewal ready to be filled. */
@@ -1167,13 +1136,15 @@ typedef struct kmip_agility_step {
     uint32_t problems;
     /**
      * Done: the key with the name, or the new one (of a pair, the private
-     * key; of a renewal, the certificate); null if there was nothing to do,
-     * and for the other tasks. Otherwise the object of the request; null for
-     * a Locate, a Create, a Create Key Pair and a Certify of a request.
+     * key; of a renewal, the certificate); its `text` is null if there was
+     * nothing to do, and for the other tasks. Otherwise the object of the
+     * request; with no `text` for a Locate, a Create, a Create Key Pair and a
+     * Certify of a request. Its `kind` is KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a
+     * server of KMIP 3.0 names its objects so.
      */
-    char *unique_identifier;
+    kmip_id unique_identifier;
     /** Done: the public key of the new pair, or of the new certificate. */
-    char *public_key;
+    kmip_id public_key;
     /**
      * An Attributes structure in TTLV, for kmip_item_decode: the attributes
      * of a Locate or a Create; the references of a Get Attributes; the new
@@ -1226,15 +1197,6 @@ typedef struct kmip_agility_step {
 
 /** Frees what a step points to, and empties it. Null is accepted. */
 void kmip_agility_step_free(kmip_agility_step *step);
-
-/**
- * What the `unique_identifier` of a step is, as the `kind` of a kmip_id:
- * KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 wrote it so. From
- * 1.3.0 on; of a task that is done, from 1.5.0 on.
- */
-uint32_t kmip_agility_step_identifier_kind(const kmip_agility_step *step);
-/** What its `public_key` is, in the same way. From 1.5.0 on. */
-uint32_t kmip_agility_step_public_key_kind(const kmip_agility_step *step);
 
 /**
  * A task under way. The procedure and its checks are this library's; the
@@ -1390,7 +1352,7 @@ static inline kmip_status kmip_agility_send_(
     size_t known = (parameters != NULL) +
                    (size_t)(bytes.data != NULL || data.kind == KMIP_DATA_OUTPUT_OF);
 
-    kmip_id id = {step->unique_identifier, kmip_agility_step_identifier_kind(step), 0};
+    const kmip_id id = step->unique_identifier;
     const uint32_t *offset = step->has_offset ? &step->offset : NULL;
     /* How many items the request has, where it is not any number. */
     const size_t listed = kmip_item_count(items);
@@ -1855,39 +1817,24 @@ static inline kmip_status kmip_agility_run(
 }
 
 /**
- * The Unique Identifier of the Active key named `name`; of a pair, the
- * private key. `unique_identifier` receives it, to be freed with
- * kmip_agility_string_free, and `identifier_kind` what it is, as the `kind` of
- * a kmip_id: KMIP_ID_TEXT, or KMIP_ID_REFERENCE if a server of KMIP 3.0 names it
- * so; it may be null. It asks the server each time: keep it as long
+ * Finds the Active key named `name`; of a pair, the private key. `found` starts
+ * as KMIP_AGILITY_STEP_INIT and receives it in its `unique_identifier`; freed
+ * with kmip_agility_step_free. It asks the server each time: keep it as long
  * as a rotation may take to be noticed. No recipe is needed. Fails as
- * kmip_agility_run; a null `unique_identifier` is
- * KMIP_STATUS_INVALID_ARGUMENT, with neither error set.
+ * kmip_agility_run.
  */
 static inline kmip_status kmip_agility_key(
     kmip_client *client,
     const kmip_agility_guard *guard,
     const char *name,
-    char **unique_identifier,
-    uint32_t *identifier_kind,
+    kmip_agility_step *found,
     kmip_agility_error **agility_error,
     kmip_error **error)
 {
-    if (unique_identifier == NULL) {
-        return KMIP_STATUS_INVALID_ARGUMENT;
-    }
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_KEY;
     task.name = name;
-    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
-    kmip_status status = kmip_agility_run(client, guard, &task, &done, agility_error, error);
-    *unique_identifier = done.unique_identifier;
-    done.unique_identifier = NULL;
-    if (identifier_kind != NULL) {
-        *identifier_kind = kmip_agility_step_identifier_kind(&done);
-    }
-    kmip_agility_step_free(&done);
-    return status;
+    return kmip_agility_run(client, guard, &task, found, agility_error, error);
 }
 
 /**
@@ -1919,7 +1866,7 @@ static inline kmip_status kmip_agility_rotate(
 /**
  * kmip_agility_rotate only if the key is older than the rotate_every of
  * its recipe: otherwise KMIP_STATUS_OK and a `rotated` whose
- * `unique_identifier` is null.
+ * `unique_identifier` has no `text`.
  */
 static inline kmip_status kmip_agility_rotate_if_due(
     kmip_client *client,
@@ -2095,7 +2042,7 @@ kmip_status kmip_agility_inventory_cbom(
  * says now, if it is not what the recipe says (its algorithm, length or
  * usage mask, of either key of a pair). `migrated` starts as
  * KMIP_AGILITY_STEP_INIT and is freed with kmip_agility_step_free; its
- * `unique_identifier` is null if there was nothing to do.
+ * `unique_identifier` has no `text` if there was nothing to do.
  *
  * Look at `problems`: with KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED it stopped
  * before its end, and calling it again goes on with the same new key. The

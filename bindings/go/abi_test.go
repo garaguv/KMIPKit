@@ -20,6 +20,8 @@ var noWrapper = map[string]string{
 
 	"kmip_copy_fips_state": "called by shim.c through a reference that may be null",
 
+	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
+
 	// Envelope encryption came with 1.1.0 too: shim.c calls its functions
 	// through weak references (Unix) or GetProcAddress (Windows), so that a
 	// library older than 1.1.0 still links and loads.
@@ -131,6 +133,7 @@ var noWrapper = map[string]string{
 	"kmip_batch_set_any_order":               "called by shim.c through a reference that may be null",
 	"kmip_batch_set_extensions":              "called by shim.c through a reference that may be null",
 	"kmip_async_send_operation":              "called by shim.c through a reference that may be null",
+	"kmip_options_check_tls":                 "called by shim.c through a reference that may be null",
 	"kmip_client_exchange":                   "called by shim.c through a reference that may be null",
 	"kmip_async_exchange":                    "called by shim.c through a reference that may be null",
 	"kmip_async_pool_get":                    "called by shim.c through a reference that may be null",

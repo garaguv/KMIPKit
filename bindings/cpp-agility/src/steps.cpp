@@ -338,29 +338,25 @@ std::optional<Item> item_of(const kmip_bytes& bytes) {
 /// What a task gave, copied: the step is freed.
 Done done_of(const kmip_agility_step& step) {
     Done done{};
-    done.key = id_of(step).value_or(Id{});
+    done.key = id_of(step.unique_identifier).value_or(Id{});
     done.json = text(step.json);
     if (const kmip_agility_encrypted* data = step.encrypted) {
         done.encrypted = Encrypted{
-            text(data->unique_identifier),
+            text(data->unique_identifier.text),
             bytes_of(data->data).value_or(std::vector<std::uint8_t>{}),
             bytes_of(data->iv_counter_nonce),
             bytes_of(data->authenticated_encryption_tag),
             bytes_of(data->authenticated_encryption_additional_data),
             item_of(data->cryptographic_parameters),
-            // An older library's has no kind.
-            fits<std::uint32_t>(data->size, offsetof(kmip_agility_encrypted, identifier_kind)) &&
-                data->identifier_kind == KMIP_ID_REFERENCE};
+            data->unique_identifier.kind == KMIP_ID_REFERENCE};
     }
     for (std::size_t index = 0; index < 2; ++index) {
         if (const kmip_agility_signature* signature = step.signatures[index]) {
             done.signatures[index] = KeySignature{
-                text(signature->public_key),
+                text(signature->public_key.text),
                 bytes_of(signature->signature).value_or(std::vector<std::uint8_t>{}),
                 item_of(signature->cryptographic_parameters),
-                fits<std::uint32_t>(
-                    signature->size, offsetof(kmip_agility_signature, public_key_kind)) &&
-                    signature->public_key_kind == KMIP_ID_REFERENCE};
+                signature->public_key.kind == KMIP_ID_REFERENCE};
         }
         done.checks[index] = signature_check_of(step.checks[index], step.check_whys[index]);
     }
@@ -437,7 +433,7 @@ private:
 } // namespace
 
 AnyRequest request_of(const kmip_agility_step& step) {
-    const std::optional<Id> key = id_of(step);
+    const std::optional<Id> key = id_of(step.unique_identifier);
     const std::optional<std::uint32_t> offset =
         step.has_offset ? std::optional(step.offset) : std::nullopt;
     std::vector<Item> items = items_of(step.items, step.items_len);
@@ -672,8 +668,7 @@ std::optional<Secret> c_item(const std::optional<Item>& item) {
 CEncrypted::CEncrypted(const Encrypted& data)
     : unique_identifier(c_text(data.unique_identifier)),
       parameters(c_item(data.cryptographic_parameters)) {
-    c.unique_identifier = unique_identifier.c_str();
-    c.identifier_kind = c_kind(data.reference);
+    c.unique_identifier = c_id(unique_identifier.c_str(), data.reference);
     c.data = c_bytes(std::span(data.data));
     c.iv_counter_nonce = c_bytes(data.iv_counter_nonce);
     c.authenticated_encryption_tag = c_bytes(data.authenticated_encryption_tag);

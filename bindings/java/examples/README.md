@@ -217,7 +217,7 @@ Operation Failed (Invalid Field): Invalid Request: Certify from Subject: the sub
 ```
 
 With `KMIP_PROFILE="Cosmian KMS 5.30.0"` the example sends that structure instead, which
-`io.github.kmipkit.vendors.CosmianCertificateAttributes` builds with every
+`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every
 field ([vendors](../../../docs/java/vendors.md#cosmian-kms-certificate-attributes)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake
 server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does
 not carry out Create Key Pair or Certify

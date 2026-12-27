@@ -693,6 +693,11 @@ typedef struct kmip_error_values {
      * is in it more times than KMIP allows.
      */
     bool unexpected;
+    /**
+     * A setting of TLS cannot be used: the name of its field in
+     * `kmip_options` or `kmip_listener_options` (`"key_passphrase"`). From 1.5.0 on.
+     */
+    const char *setting;
 } kmip_error_values;
 
 /**
@@ -2813,8 +2818,8 @@ typedef struct kmip_options {
      * was revoked does not connect, and neither does one whose authority
      * has no list in it, or one out of date or signed by somebody else. The file
      * is read again for each connection that is opened; the library never
-     * downloads a list. A file that cannot be read fails with
-     * `KMIP_STATUS_CONFIGURATION` when connecting. With
+     * downloads a list. A file that cannot be read, or that has no list, or
+     * something else in PEM, fails with `KMIP_STATUS_CONFIGURATION` when connecting. With
      * `insecure_skip_verification` nothing is checked.
      */
     const char *crl_file;
@@ -2831,6 +2836,13 @@ typedef struct kmip_options {
      * list is refused. From 1.5.0 on.
      */
     kmip_text_list ca_files;
+    /**
+     * The revocation lists of `crl_file` as PEM bytes: one or several, one after
+     * another. With `crl_file` too, the lists of both count. They are those of
+     * the client, or of the pool, for as long as it lives: with new ones the program
+     * makes another. From 1.5.0 on.
+     */
+    kmip_bytes crl_pem;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -3417,6 +3429,17 @@ kmip_status kmip_profile_settings(
 uint32_t kmip_profile_negotiation(const kmip_profile *profile);
 
 /**
+ * Checks the TLS settings of `options` without connecting: it reads the files
+ * and gives everything to OpenSSL, as `kmip_connect` would, and keeps
+ * nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
+ * `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+ * the fields that are not of TLS are not looked at. Whether the server accepts them only
+ * connecting says. A private key that OpenSSL reads from a device, with a provider
+ * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+ */
+kmip_status kmip_options_check_tls(const kmip_options *options, kmip_error **error);
+
+/**
  * Connects to a server: TLS, and unless the options name one version, the
  * agreement on the version of KMIP. `client` receives the connection, to
  * free with `kmip_client_free`.
@@ -3801,7 +3824,32 @@ kmip_status kmip_client_over(
 const char *kmip_vendor_product(const char *name);
 
 /**
- * How many products the library has the extensions of.
+ * Loads what a vendor's product adds to KMIP from the file `path`, a
+ * `vendor.yaml` (vendors/README.md), for the rest of the program: for a
+ * product the library does not have. From then on the library takes its name
+ * wherever it takes one (`kmip_vendor.product`, `kmip_vendor_tag`...).
+ * `product`, which may be null, receives that name, which lives as long as
+ * the program.
+ *
+ * The same table loaded again is the one loaded first. The file is refused,
+ * with its line and key in the message of the error
+ * (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * number or a name KMIP does not leave to vendors, if it says something else
+ * than the table the library has of that product, or if the program has
+ * loaded as many as it may (256). Its `attributes` are checked and not kept:
+ * a vendor attribute is asked for with its two texts. Safe from any thread.
+ */
+kmip_status kmip_vendor_load_file(const char *path, const char **product, kmip_error **error);
+
+/**
+ * Loads what a vendor's product adds to KMIP from the text of a
+ * `vendor.yaml`, as `kmip_vendor_load_file` does from a file.
+ */
+kmip_status kmip_vendor_load_text(const char *text, const char **product, kmip_error **error);
+
+/**
+ * How many products the library has the extensions of: those built into it,
+ * then those loaded (`kmip_vendor_load_file`).
  */
 size_t kmip_vendor_product_count(void);
 
@@ -4020,6 +4068,14 @@ typedef struct kmip_call {
      * connection.
      */
     const kmip_header_fields *header_fields;
+    /**
+     * The *Message Extensions* of the request, what a vendor lets a client
+     * say beside the payload: items that `kmip_message_extension_to_item`
+     * makes. A server that does not know a critical one refuses the
+     * request, and ignores one that is not critical. Those of the answer
+     * are in the `message_extensions` of the response.
+     */
+    kmip_item_list message_extensions;
 } kmip_call;
 
 /** A `kmip_call` with nothing set. */
@@ -4278,8 +4334,9 @@ kmip_status kmip_batch_set_any_order(
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
  * those of the connection for the message of the batch. Its
  * `values_as_given`, from 1.5.0 on, is for the requests added after; it was
- * refused before. Its `extensions` must be empty: fields of a vendor are of
- * one request (`kmip_batch_set_extensions`).
+ * refused before. Its `extensions` and `message_extensions` must be empty:
+ * what a vendor adds is of one request (`kmip_batch_set_extensions`,
+ * `kmip_batch_set_message_extensions`).
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
@@ -4343,6 +4400,18 @@ kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
     size_t receipt,
     const kmip_item *const *extensions,
+    size_t count,
+    kmip_error **error);
+
+/**
+ * Adds `count` *Message Extensions* to the request with receipt `receipt`:
+ * what `kmip_call.message_extensions` is for a request sent alone. The rest
+ * is as `kmip_batch_set_extensions` says.
+ */
+kmip_status kmip_batch_set_message_extensions(
+    kmip_batch *batch_pointer,
+    size_t receipt,
+    const kmip_item *const *message_extensions,
     size_t count,
     kmip_error **error);
 
@@ -4974,11 +5043,14 @@ kmip_status kmip_async_request_preview(
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, nothing is sent and
  * `completion` is never called, if `pool`, `unique_identifier`, `reason`
- * or `completion` is null, or `reason` is not a *Revocation Reason*.
+ * or `completion` is null, `unique_identifier` has no text, or `reason` is
+ * not a *Revocation Reason*. A place in a batch (`KMIP_ID_PLACEHOLDER`,
+ * `KMIP_ID_INDEX`) names no object here, and ends with
+ * `KMIP_STATUS_INVALID_REQUEST`, as in `kmip_retire`.
  */
 kmip_status kmip_async_retire(
     const kmip_async_pool *pool_pointer,
-    const char *unique_identifier,
+    const kmip_id *unique_identifier,
     const kmip_item *reason,
     uint32_t state,
     kmip_completion completion,
@@ -5655,18 +5727,24 @@ kmip_status kmip_register_request_set_object(
  * kmip_item *reason =
  *     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
  * kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
- * kmip_retire(client, key, reason, 0, &destroyed, &error);
+ * kmip_retire(client, &created.unique_identifier, reason, 0, &destroyed, &error);
  * kmip_response_free(&destroyed);
  * kmip_item_free(reason);
  * ```
  *
+ * The object is named to the server as `unique_identifier` says, by its text
+ * or, in KMIP 3.0, by a *Reference* or a *Name*. A place in a batch
+ * (`KMIP_ID_PLACEHOLDER`, `KMIP_ID_INDEX`) names nothing in a message of its
+ * own: it fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent.
+ *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, and sends nothing, if
- * `client`, `unique_identifier` or `reason` is null or `reason` is not a
- * *Revocation Reason*, or `response` does not come from its `_INIT` macro.
+ * `client`, `unique_identifier` or `reason` is null, `unique_identifier` has
+ * no text, `reason` is not a *Revocation Reason*, or `response` does not come
+ * from its `_INIT` macro.
  */
 kmip_status kmip_retire(
     kmip_client *client,
-    const char *unique_identifier,
+    const kmip_id *unique_identifier,
     const kmip_item *reason,
     uint32_t state,
     kmip_destroy_response *response,
@@ -5823,9 +5901,11 @@ typedef int32_t (*kmip_write_function)(void *, const uint8_t *, size_t);
 
 /**
  * An envelope that seals with the KMS key `key` (its *Unique Identifier*)
- * and opens only what that key sealed. `envelope` receives it.
+ * and opens only what that key sealed. `envelope` receives it. The sealed data
+ * keeps the text of the identifier, so a *Name* or a place in a batch does not
+ * seal: `kmip_envelope_seal` says so.
  */
-kmip_status kmip_envelope_new(const char *key, kmip_envelope **envelope, kmip_error **error);
+kmip_status kmip_envelope_new(const kmip_id *key, kmip_envelope **envelope, kmip_error **error);
 
 /**
  * Frees an envelope, erasing the data keys it kept. Null is accepted.
@@ -5837,14 +5917,17 @@ void kmip_envelope_free(kmip_envelope *envelope);
  * `kmip_envelope_new` was given it: lent, valid until the envelope is freed.
  * Null for null.
  */
-const char *kmip_envelope_key(const kmip_envelope *envelope);
+const kmip_id *kmip_envelope_key(const kmip_envelope *envelope);
 
 /**
  * Also opens (and rewraps) data sealed with the KMS key `key`: an older
  * key, after a rotation. The identifier written in sealed data is not
  * trusted: an envelope opens only with the keys it was told.
  */
-kmip_status kmip_envelope_accept(kmip_envelope *envelope, const char *key, kmip_error **error);
+kmip_status kmip_envelope_accept(
+    kmip_envelope *envelope,
+    const kmip_id *key,
+    kmip_error **error);
 
 /**
  * Opens data sealed with any KMS key the client may use. Off by default:
@@ -5962,7 +6045,7 @@ kmip_status kmip_envelope_rewrap(
     kmip_client *client,
     const uint8_t *sealed,
     size_t sealed_len,
-    const char *new_key,
+    const kmip_id *new_key,
     kmip_buffer *rewrapped,
     kmip_error **error);
 
@@ -6040,7 +6123,7 @@ kmip_status kmip_envelope_rewrap_file(
     kmip_client *client,
     const char *source,
     const char *target,
-    const char *new_key,
+    const kmip_id *new_key,
     kmip_error **error);
 
 /**
@@ -6220,7 +6303,7 @@ void kmip_blind_index_free(kmip_blind_index *index);
  */
 kmip_status kmip_jws_key_read(
     kmip_client *client,
-    const char *public_key,
+    const kmip_id *public_key,
     const char *algorithm,
     kmip_jws_key **key,
     kmip_error **error);
@@ -6259,7 +6342,7 @@ const char *kmip_jws_key_jwk(const kmip_jws_key *key);
 kmip_status kmip_jws_key_sign(
     const kmip_jws_key *key,
     kmip_client *client,
-    const char *private_key,
+    const kmip_id *private_key,
     const uint8_t *signing_input,
     size_t signing_input_len,
     kmip_buffer *signature,
@@ -6294,8 +6377,8 @@ void kmip_jws_key_free(kmip_jws_key *key);
  */
 kmip_status kmip_signing_key_read(
     kmip_client *client,
-    const char *private_key,
-    const char *public_key,
+    const kmip_id *private_key,
+    const kmip_id *public_key,
     kmip_signing_key **key,
     kmip_error **error);
 
@@ -6303,7 +6386,7 @@ kmip_status kmip_signing_key_read(
  * The *Unique Identifier* of the private key, as `kmip_signing_key_read` was
  * given it. Of the key: valid until it is freed.
  */
-const char *kmip_signing_key_private_key(const kmip_signing_key *key);
+const kmip_id *kmip_signing_key_private_key(const kmip_signing_key *key);
 
 /**
  * The public key as a DER SubjectPublicKeyInfo, and in `length` how many
@@ -6414,7 +6497,7 @@ void kmip_signing_key_free(kmip_signing_key *key);
  */
 kmip_status kmip_byok_wrap(
     kmip_client *client,
-    const char *key,
+    const kmip_id *key,
     uint32_t cloud,
     const uint8_t *wrapping_key,
     size_t wrapping_key_len,
@@ -6827,9 +6910,9 @@ typedef struct kmip_probe_options {
      * The server and how to reach it, as for `kmip_connect`: `host`, TLS
      * (`ca_*`, `certificate_*`, `key_*`, `pkcs12*`, `server_name`,
      * `insecure_skip_verification`, `cipher_*`, `groups`,
-     * `signature_algorithms`, `crl_file`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
-     * `connect_timeout_ms`, `exchange_timeout_ms`), `username` and
-     * `password` or one item in `credentials`, `https_path`, and in `versions` the versions of KMIP to
+     * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
+     * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
+     * `password` and `credentials`, `https_path`, and in `versions` the versions of KMIP to
      * measure (none: every one the server answers in). The probe opens
      * every connection and tries every setting itself, so any other field
      * that is set is refused

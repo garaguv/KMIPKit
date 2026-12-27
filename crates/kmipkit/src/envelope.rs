@@ -48,6 +48,7 @@ use openssl::pkey::Id;
 use openssl::pkey_ctx::PkeyCtx;
 use openssl::symm::{self, Cipher};
 
+use crate::protocol::Identifier;
 use crate::protocol::attributes::CryptographicParameters;
 use crate::spec::{BlockCipherMode, CryptographicAlgorithm, ResultReason};
 use crate::{Client, Error, Secret, module};
@@ -143,8 +144,8 @@ fn crypto(error: &ErrorStack) -> Error {
 /// settings, its request hook and its logs. Nothing of the data, the
 /// context or the keys is logged.
 pub struct Envelope {
-    key: String,
-    accepted: Vec<String>,
+    key: Identifier,
+    accepted: Vec<Identifier>,
     any_key: bool,
     suite: u32,
     segment: u32,
@@ -243,7 +244,7 @@ struct Header {
 impl Envelope {
     /// An envelope that seals with the KMS key `key` (its *Unique
     /// Identifier*) and opens only what that key sealed.
-    pub fn new(key: impl Into<String>) -> Envelope {
+    pub fn new(key: impl Into<Identifier>) -> Envelope {
         Envelope {
             key: key.into(),
             accepted: Vec::new(),
@@ -261,7 +262,7 @@ impl Envelope {
     /// older key, after a rotation. The identifier written in sealed data
     /// is not trusted: an envelope opens only with the keys it was told.
     #[must_use]
-    pub fn accept(mut self, key: impl Into<String>) -> Envelope {
+    pub fn accept(mut self, key: impl Into<Identifier>) -> Envelope {
         self.accepted.push(key.into());
         self
     }
@@ -369,7 +370,7 @@ impl Envelope {
     }
 
     /// The *Unique Identifier* of the KMS key it seals with.
-    pub fn key(&self) -> &str {
+    pub fn key(&self) -> &Identifier {
         &self.key
     }
 
@@ -549,11 +550,11 @@ impl Envelope {
         &self,
         client: &mut Client,
         sealed: &[u8],
-        new_key: &str,
+        new_key: impl Into<Identifier>,
     ) -> Result<Vec<u8>, Error> {
         let mut reader = sealed;
         let mut rewrapped = Vec::with_capacity(sealed.len() + MAX_IDENTIFIER);
-        self.rewrap_stream(client, &mut reader, &mut rewrapped, new_key)?;
+        self.rewrap_stream(client, &mut reader, &mut rewrapped, &new_key.into())?;
         Ok(rewrapped)
     }
 
@@ -569,7 +570,7 @@ impl Envelope {
         client: &mut Client,
         source: impl AsRef<Path>,
         target: impl AsRef<Path>,
-        new_key: &str,
+        new_key: impl Into<Identifier>,
     ) -> Result<(), Error> {
         let input = open_input(source.as_ref())?;
         let target = target.as_ref();
@@ -583,7 +584,7 @@ impl Envelope {
             Err(_) => target.to_path_buf(),
         };
         let mut output = Partial::beside(&followed)?;
-        self.rewrap_stream(client, input, &mut output.file, new_key)?;
+        self.rewrap_stream(client, input, &mut output.file, &new_key.into())?;
         #[cfg(unix)]
         if let Ok(old) = fs::metadata(&followed) {
             output.keep_owner_and_mode(&old)?;
@@ -614,7 +615,7 @@ impl Envelope {
                 continue;
             }
             let moved = info_file(path).and_then(|info| {
-                if info.key == self.key {
+                if self.key.is(&info.key) {
                     return Ok(false);
                 }
                 self.rewrap_file(client, path, path, &self.key)?;
@@ -634,7 +635,7 @@ impl Envelope {
         client: &mut Client,
         mut reader: impl Read,
         mut writer: impl Write,
-        new_key: &str,
+        new_key: &Identifier,
     ) -> Result<(), Error> {
         let header = Header::read(&mut reader)?;
         let data_key = self.unwrap(client, &header)?;
@@ -731,7 +732,7 @@ impl Envelope {
     fn opened_keys(&self, client: &mut Client, header: &Header) -> Result<Keys, Error> {
         // The cache is of keys this envelope accepted when they were opened;
         // it may accept fewer now.
-        self.check_accepted(&header.key)?;
+        self.accepted(&header.key)?;
         let mut of = header.fixed[..BOUND].to_vec();
         of.extend_from_slice(&header.part);
         let state = self.state();
@@ -767,9 +768,14 @@ impl Envelope {
         Ok(keys)
     }
 
-    fn check_accepted(&self, key: &str) -> Result<(), Error> {
-        if self.any_key || key == self.key || self.accepted.iter().any(|accepted| accepted == key) {
-            return Ok(());
+    /// The KMS key that sealed data names `key`, as the program named it.
+    fn accepted(&self, key: &str) -> Result<Identifier, Error> {
+        let mut told = std::iter::once(&self.key).chain(&self.accepted);
+        if let Some(told) = told.find(|told| told.is(key)) {
+            return Ok(told.clone());
+        }
+        if self.any_key {
+            return Ok(self.key.alike(key.into()));
         }
         Err(Error::Envelope(format!(
             "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
@@ -778,9 +784,9 @@ impl Envelope {
 
     /// The data key of `header`, decrypted by the KMS.
     fn unwrap(&self, client: &mut Client, header: &Header) -> Result<Secret<Vec<u8>>, Error> {
-        self.check_accepted(&header.key)?;
+        let key = self.accepted(&header.key)?;
         let opened = client
-            .decrypt(header.key.as_str(), header.wrapped.clone())
+            .decrypt(key, header.wrapped.clone())
             .parameters(gcm())
             .iv(header.iv.clone())
             .tag(header.tag.clone())
@@ -878,10 +884,16 @@ fn gcm() -> CryptographicParameters {
 /// whose header starts with `bound`.
 fn wrap(
     client: &mut Client,
-    kms_key: &str,
+    named: &Identifier,
     data_key: &[u8],
     bound: &[u8],
 ) -> Result<Vec<u8>, Error> {
+    named.outside_a_batch().map_err(Error::InvalidRequest)?;
+    let (Identifier::Id(kms_key) | Identifier::Reference(kms_key)) = named else {
+        return Err(Error::Envelope(format!(
+            "the sealed data keeps the identifier of its KMS key, and the name `{named}` may pass to another key: give the identifier"
+        )));
+    };
     if kms_key.is_empty() || kms_key.len() > MAX_IDENTIFIER {
         return Err(Error::Envelope(format!(
             "the identifier of the KMS key must have 1 to {MAX_IDENTIFIER} bytes"
@@ -899,7 +911,7 @@ fn wrap(
     let mut iv = vec![0; 12];
     openssl::rand::rand_bytes(&mut iv).map_err(|error| crypto(&error))?;
     let sealed = client
-        .encrypt(kms_key, data_key)
+        .encrypt(named, data_key)
         .parameters(gcm())
         .iv(iv.clone())
         .additional_data(bound.to_vec())

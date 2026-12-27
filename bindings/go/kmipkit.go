@@ -414,6 +414,10 @@ type ErrorValues struct {
 	// Unexpected is whether the item Tag does not belong in the structure
 	// ParentTag, or is in it more times than KMIP allows.
 	Unexpected bool
+	// Setting is, when a setting of TLS cannot be used, which: the name of its
+	// field in C ("key_passphrase"), the same word in every language. From
+	// 1.5.0 on.
+	Setting string
 }
 
 // TTLVProblem is what is wrong with the TTLV of a message
@@ -478,6 +482,7 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		ProfileKey:          goText(v.profile_key),
 		Missing:             bool(v.missing),
 		Unexpected:          bool(v.unexpected),
+		Setting:             goText(v.setting),
 		Waited:              -1,
 	}
 	if v.waited_ms >= 0 {

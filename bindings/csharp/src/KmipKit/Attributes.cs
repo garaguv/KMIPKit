@@ -63,6 +63,13 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
         return this;
     }
 
+    /// <summary>
+    /// Adds a vendor attribute, by its name and its value: <c>AddVendorAttribute(("example", "tier"), "gold")</c>,
+    /// <c>AddVendorAttribute(Cosmian.Attribute.RequestedValidityDays, 365)</c>.
+    /// </summary>
+    public Attributes AddVendorAttribute(VendorAttributeName name, VendorAttributeValue value) =>
+        AddItem(Item.VendorAttribute(name, value));
+
     public Attributes AddRaw(Item item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -83,6 +90,25 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
             if (item.Tag == tag)
             {
                 return item;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The value of the first vendor attribute with this name, or null if it is not there:
+    /// <c>attributes.VendorAttribute(("example", "tier"))?.TextValue</c>. Both parts of the name are compared exactly.
+    /// </summary>
+    public Item? VendorAttribute(VendorAttributeName name)
+    {
+        foreach (var item in All(Tag.Attribute))
+        {
+            if (item.Child(Tag.VendorIdentification)?.TextValue is { } vendor
+                && item.Child(Tag.AttributeName)?.TextValue is { } attribute
+                && item.Child(Tag.AttributeValue) is { } value
+                && new VendorAttributeName(vendor, attribute) == name)
+            {
+                return value;
             }
         }
         return null;

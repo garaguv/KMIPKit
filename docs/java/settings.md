@@ -105,6 +105,7 @@ A `Duration` here means:
 | `retry(Retry)` | once, at once, the requests that only read | When a request is sent again after the connection failed. |
 | `connectRetry(Retry)` | null: one attempt | How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). `also` means nothing here. |
 | `headerFields(HeaderFields)` | null: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `messageExtension(MessageExtension)` | none | One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 
 `Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`,
 or `Retry.of(attempts, delay)` for the usual case.
@@ -150,6 +151,7 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `groups(String)` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signatureAlgorithms(String)` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crlFile(Path)` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crlPem(byte[])` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ## Server compatibility
 

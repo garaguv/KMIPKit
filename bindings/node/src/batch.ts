@@ -10,6 +10,7 @@ import type { Keep, Raw } from './convert.ts';
 import {
   callToC,
   keepingNow,
+  messageExtensionItems,
   needs,
   requestToC,
   specificationOf,
@@ -23,12 +24,16 @@ import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib, library, readValue } from './native.ts';
 import { Operations } from './operations.ts';
+import type { MessageExtension } from './types.ts';
 import { fields, flag, kindOf, number, present } from './values.ts';
 
 /** What a batch is sent with: the settings and the fields of a `Call`, but for its extensions,
  * which each request has, and its signal, which `AsyncPool.sendBatch` takes; and how the server goes
  * on after a failure. */
-export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven' | 'signal'> {
+export interface BatchOptions extends Omit<
+  Call,
+  'extensions' | 'messageExtensions' | 'valuesAsGiven' | 'signal'
+> {
   /** What the server does with the rest when an operation fails; 0: the server's default. */
   errorContinuation?: BatchErrorContinuationOption | undefined;
   /** Whether the server may answer later; 0: nothing is said. */
@@ -231,6 +236,32 @@ export class Batch extends Operations<'batch'> {
       );
       attempt(keep, (error) =>
         lib().kmip_batch_set_extensions(
+          this.#c.handle,
+          this.#sent[receipt.index]!.receipt,
+          items,
+          given.length,
+          error,
+        ),
+      );
+    });
+  }
+
+  /** Adds *Message Extensions* to the request `receipt` was given for: what `Call.messageExtensions`
+   * is for a request sent alone, with the rules of `extensions`. From 1.5.0 on. */
+  messageExtensions(
+    receipt: Receipt<Response | Item>,
+    extensions: readonly MessageExtension[],
+  ): void {
+    ofThisBatch(receipt, this);
+    const given = messageExtensionItems(extensions, 'messageExtensions');
+    if (given.length === 0) return;
+    keepingNow((keep) => {
+      const items = keep.array(
+        'p',
+        given.map((each) => keep.item(each)),
+      );
+      attempt(keep, (error) =>
+        lib().kmip_batch_set_message_extensions(
           this.#c.handle,
           this.#sent[receipt.index]!.receipt,
           items,

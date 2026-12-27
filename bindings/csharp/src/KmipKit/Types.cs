@@ -63,15 +63,6 @@ public sealed class Id : IEquatable<Id>
     [return: NotNullIfNotNull(nameof(text))]
     public static implicit operator Id?(string? text) => text is null ? null : Of(text);
 
-    internal static string RequireServerText(Id? id, string method)
-    {
-        if (id is null || id.Kind != IdKind.Text || string.IsNullOrEmpty(id.Text))
-        {
-            throw new ArgumentException($"{method} requires a server-assigned text Id", nameof(id));
-        }
-        return id.Text;
-    }
-
     /// <inheritdoc />
     public bool Equals(Id? other) =>
         other is not null && Kind == other.Kind && Text == other.Text && Number == other.Number;
@@ -511,12 +502,18 @@ public sealed class Naming
 public sealed class Call
 {
     private readonly List<Item> _extensions = new();
+    private readonly List<Types.MessageExtension> _messageExtensions = new();
     private int? _keepUnreadAnswer;
     private bool _keepUnreadAnswerDisabled;
     private long _exchangeTimeoutMs;
 
     public uint? Asynchronous { get; set; }
     public IReadOnlyList<Item>? Extensions => _extensions.Count == 0 ? null : _extensions;
+
+    /// <summary>The <em>Message Extensions</em> of the request (<see cref="WithMessageExtension"/>), or null.</summary>
+    public IReadOnlyList<Types.MessageExtension>? MessageExtensions =>
+        _messageExtensions.Count == 0 ? null : _messageExtensions;
+
     public bool ValuesAsGiven { get; set; }
     public TagNames? TagNames { get; set; }
     public EnumerationNames? EnumerationNames { get; set; }
@@ -550,6 +547,19 @@ public sealed class Call
 
     public Call WithAsynchronous(uint indicator) { Asynchronous = indicator; return this; }
     public Call WithExtension(Item item) { ArgumentNullException.ThrowIfNull(item); _extensions.Add(item); return this; }
+
+    /// <summary>
+    /// Adds a <em>Message Extension</em>: what a vendor lets a client say beside the payload. A server that does not
+    /// know a critical one refuses the request, and ignores one that is not critical. From 1.5.0 on; an older
+    /// kmipkit_c refuses them.
+    /// </summary>
+    public Call WithMessageExtension(Types.MessageExtension extension)
+    {
+        ArgumentNullException.ThrowIfNull(extension);
+        _messageExtensions.Add(extension);
+        return this;
+    }
+
     public Call WithValuesAsGiven(bool v = true) { ValuesAsGiven = v; return this; }
     public Call WithTagNames(TagNames v) { TagNames = v; return this; }
     public Call WithEnumerationNames(EnumerationNames v) { EnumerationNames = v; return this; }
@@ -656,6 +666,7 @@ public abstract class Response
         c->Size = given;
         polled.Write(arena, (nint)c);
         c->UnreadAttributes = arena.WriteItems(polled.UnreadAttributes);
+        c->MessageExtensions = arena.WriteMessageExtensions(polled.MessageExtensions);
         c->RawTtlv = arena.WriteBytes(polled._rawTtlv);
         c->RawJson = arena.WriteBytes(polled._rawJson);
         c->RawXml = arena.WriteBytes(polled._rawXml);
@@ -679,13 +690,15 @@ public abstract class Response
         byte[]? rawJson,
         byte[]? rawXml,
         IReadOnlyList<Item>? extensions,
-        IReadOnlyList<Item>? unreadAttributes)
+        IReadOnlyList<Item>? unreadAttributes,
+        IReadOnlyList<Types.MessageExtension>? messageExtensions = null)
     {
         _rawTtlv = rawTtlv;
         _rawJson = rawJson;
         _rawXml = rawXml;
         Extensions = Show.List(extensions);
         UnreadAttributes = Show.List(unreadAttributes);
+        MessageExtensions = Show.List(messageExtensions);
     }
 
     /// <summary>Erases the message as it arrived, for a response the program never sees.</summary>
@@ -710,6 +723,12 @@ public abstract class Response
 
     /// <summary>Attributes that could not be decoded when <see cref="UnreadableAttributes.Keep"/> is active.</summary>
     public IReadOnlyList<Item> UnreadAttributes { get; }
+
+    /// <summary>
+    /// The <em>Message Extensions</em> of the answer that are not critical, what a vendor says beside the payload. An
+    /// answer with a critical one is an error.
+    /// </summary>
+    public IReadOnlyList<Types.MessageExtension> MessageExtensions { get; }
 }
 
 /// <summary>

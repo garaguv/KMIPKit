@@ -54,7 +54,7 @@ On Linux x86-64:
 curl -LO https://github.com/garaguv/KMIPKit/releases/download/cpp-v1.3.0/kmipkit-cpp-1.3.0.tar.gz
 tar -xzf kmipkit-cpp-1.3.0.tar.gz
 cmake -S kmipkit-cpp-1.3.0 -B build -DCMAKE_BUILD_TYPE=Release -DKMIPKIT_CPP_FETCH_C=ON
-cmake --build build --parallel
+cmake --build build --parallel 4
 cmake --install build --prefix "$HOME/.local"
 ```
 

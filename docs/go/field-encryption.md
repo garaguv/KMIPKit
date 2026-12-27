@@ -161,7 +161,7 @@ func rewrapIBAN(db *sql.DB, client *kmipkit.Client, envelope *kmipkit.Envelope, 
 	if err != nil || info.Key == newKey {
 		return err
 	}
-	moved, err := envelope.Rewrap(client, sealed, newKey)
+	moved, err := envelope.Rewrap(client, sealed, kmipkit.TextID(newKey))
 	if err != nil {
 		return err
 	}

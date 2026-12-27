@@ -2,8 +2,10 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.StructLayout;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -51,6 +53,7 @@ final class Sending {
             MemorySegment given = marshal.sized(poll);
             polled.write(marshal, given);
             marshal.items(given, Layouts.offset(poll, "unread_attributes"), polled.unreadAttributes());
+            marshal.items(given, Layouts.offset(poll, "message_extensions"), items(polled.messageExtensions()));
             marshal.bytes(given, Layouts.offset(poll, "raw_ttlv"), polled.rawTtlv());
             marshal.bytes(given, Layouts.offset(poll, "raw_json"), polled.rawJson());
             marshal.bytes(given, Layouts.offset(poll, "raw_xml"), polled.rawXml());
@@ -80,5 +83,10 @@ final class Sending {
             KmipException.check(preview.call(marshal, text, error), error);
             return Read.ownedText(text.get(ADDRESS, 0));
         }
+    }
+
+    /** The items of the <em>Message Extensions</em> a program gives. */
+    static List<Item> items(List<MessageExtension> extensions) {
+        return extensions.stream().map(MessageExtension::item).toList();
     }
 }

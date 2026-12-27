@@ -80,6 +80,7 @@ internal unsafe struct KmipErrorValues
     public nint ProfileKey;
     public byte Missing;
     public byte Unexpected;
+    public nint Setting;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -309,6 +310,7 @@ internal unsafe struct KmipOptions
     public nint CrlFile;
     public uint Version;
     public KmipTextList CaFiles;
+    public KmipBytes CrlPem;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -411,6 +413,7 @@ internal unsafe struct KmipCall
     public long ExchangeTimeoutMs;
     public nint ClientCorrelationValue;
     public nint HeaderFields;
+    public KmipItemList MessageExtensions;
 }
 
 [StructLayout(LayoutKind.Sequential)]

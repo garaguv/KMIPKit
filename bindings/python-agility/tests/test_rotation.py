@@ -90,7 +90,7 @@ def make(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     client.activate(made.unique_identifier)
     if made.public_key is not None:
         client.activate(made.public_key)
-    return made.unique_identifier
+    return str(made.unique_identifier)
 
 
 @contextmanager

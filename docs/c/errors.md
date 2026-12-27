@@ -160,6 +160,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `product`, `product_version`, `product_versions` | There is no profile for that product, or for that version. | What was asked for, and the versions the profile knows. |
 | `tag`, `parent_tag`, `expected_tag`, `expected_type`, `found_type` | A message is not as KMIP defines it. | The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected. |
 | `missing`, `unexpected` | A field of a structure is not there, or is there and should not be. | `missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure. |
+| `setting` | A setting of TLS cannot be used. | Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](../tls-recipes.md#which-setting-is-wrong)). From 1.5.0 on. |
 | `ttlv_problem`, `ttlv_offset`, `ttlv_value` | The TTLV is wrong. | What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have. |
 | `item_path` | The JSON or XML is wrong. | Where: `"ResponseMessage/BatchItem/Operation"`. |
 | `problem` | A value of an item, a JSON or XML document, or a profile is wrong. | What is wrong, without where. |

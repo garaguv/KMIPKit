@@ -92,6 +92,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- *Message Extensions*: `.message_extension` of a call and `CallOptions::message_extensions`
+  send them with a request, `Batch::message_extensions` with one request of a batch, and
+  `info.message_extensions` of the response has those of the answer that are not critical
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#message-extensions)).
+- `load_vendor` and `load_vendor_text`: a product the
+  library does not have is described in a `vendor.yaml`, read when the program
+  runs. Its names are then known in JSON and XML, in the text for a person and
+  in the check of the product's version
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#defining-your-own-vendor)).
+- A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
+  `Attributes::vendor_attribute` and that of a call set one,
+  `{"example", "tier"}` in
+  `get_attributes(id).attribute(..)` and `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes::vendor_attribute` reads its value. The value is a C++
+  value of any type of KMIP
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `BatchResults::error(receipt)`: the error of one request as a
   `std::optional<Error>`, without throwing it.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
@@ -197,9 +216,27 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   HTTPS each request chooses. `ListenerOptions::hand_over_unreadable`: the program is
   told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
   `reply`. Both need `kmipkit_c` 1.5.0.
+- `ClientOptions::crl_pem`: the revocation lists in memory, beside `crl_file`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions::check_tls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues::setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 
+- Breaking: `Attributes::custom(vendor, name, text)` is
+  `Attributes::vendor_attribute({vendor, name}, value)`,
+  `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and
+  `Structures::custom_attribute_reference(vendor, name)` is
+  `Structures::attribute_reference({vendor, name})`.
+- Breaking: the names of a product are in its namespace by kind:
+  `vendors::cosmian::Tag::CertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithm::Covercrypt`, where they were
+  `vendors::cosmian::TagCertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithmCovercrypt`. `vendors::cosmian::Product` is the name of
+  the product ([vendors](../../docs/cpp/vendors.md)).
 - `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
   program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
   that of `InvalidArgumentError` first, as the compiler warns.
@@ -282,6 +319,10 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
   and one that was closed reports nothing. For two names, use two pools.
 - Breaking: a length of 0 given to `Structures::key_block` is written as a 0. It was one
   not given: give `std::nullopt`.
+- Breaking: `Envelope::key()` gives an `Id` and `KmipKey::private_key()` a `const Id&`: write
+  `envelope.key().text` where a text is needed.
+- `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
+  one the server gave, a *Reference* of KMIP 3.0 too.
 
 ## [1.3.0] - 2026-12-24
 

@@ -87,6 +87,7 @@ An identifier is `request.unique_identifier.text = id` (a `kmip_id`,
 |---|---|
 | `.name(text)` | `kmip_attributes_add_name(attributes, text, 0)` on the list the request points to (the common attributes of a key pair) |
 | `.attribute(attribute)` | `kmip_attributes_add_item(attributes, item)`, or a `kmip_attributes_add_*` by tag |
+| `.vendor_attribute(name, value)` | `kmip_attributes_add_item` with a `kmip_item_vendor_attribute` ([vendor attributes](vendors.md)) |
 | `.usage(mask)` | `kmip_attributes_add_usage(attributes, mask)` |
 | `.usage(private, public)` | `kmip_attributes_add_usage` on two more lists, `private_key_attributes` and `public_key_attributes` of the request |
 | `.private_key_attribute(a)`, `.public_key_attribute(a)` | `kmip_attributes_add_item` on those lists |
@@ -135,12 +136,12 @@ Attributes*. [The life of a key](keys.md#the-life-of-a-key) shows it, and
 kmip_item *reason =
     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
 kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-kmip_status status = kmip_retire(client, key, reason, 0, &destroyed, &error);
+kmip_status status = kmip_retire(client, &(kmip_id){.text = key}, reason, 0, &destroyed, &error);
 kmip_response_free(&destroyed);
 kmip_item_free(reason);
 ```
 
-Through an asynchronous pool, `kmip_async_retire(pool, key, reason, 0,
+Through an asynchronous pool, `kmip_async_retire(pool, &(kmip_id){.text = key}, reason, 0,
 completion, user, &error)` returns once it has read its arguments (the
 reason can be freed then); the pool sends the requests one after the
 other on one of its connections, and calls `completion` with a `const

@@ -135,7 +135,7 @@ void certificate_request(Session& s) {
 void tls(Session& s) {
     const KmipKey key = key_of(s, pair_of(s, CryptographicAlgorithm::EC, 256));
     const Folder folder(s);
-    if (!tls_with_a_key_of_the_kms(s.raw(), folder.path().c_str(), key.private_key().c_str(),
+    if (!tls_with_a_key_of_the_kms(s.raw(), folder.path().c_str(), key.private_key().text.c_str(),
                                    local_argument(key.public_key()))) {
         throw Fail(s.raw());
     }

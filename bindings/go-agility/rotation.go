@@ -869,11 +869,11 @@ func requestOf(step *C.kmip_agility_step) (kmipkit.Request, func(), error) {
 	}
 	// An ID cannot carry it: the request would name no object, and the server
 	// would take the one of the ID Placeholder.
-	if step.unique_identifier != nil && *step.unique_identifier == 0 {
+	if step.unique_identifier.text != nil && *step.unique_identifier.text == 0 {
 		return nil, wipe, argument("the unique identifier of an object is empty")
 	}
 	asked := asked{
-		operation: kmipkit.Operation(step.operation), id: idOfStep(step),
+		operation: kmipkit.Operation(step.operation), id: idFromC(step.unique_identifier),
 		most: int32(step.maximum_items), past: int32(step.offset_items), items: listed.Items,
 	}
 	if step.has_offset {

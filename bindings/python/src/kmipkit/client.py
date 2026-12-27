@@ -42,6 +42,7 @@ from ._core import (
     SETTING_TYPES,
     Call,
     HeaderFields,
+    Id,
     Request,
     Response,
     Settings,
@@ -724,6 +725,11 @@ class Options:
             each connection that is opened; the library never downloads a
             list. With `insecure_skip_verification` nothing is checked. From
             1.5.0 on; an older kmipkit_c refuses it.
+        crl_pem: The same as `crl_file`, in memory: one list or several, one
+            after another. With both, the lists of both count. They are those
+            of the client, or of the pool, for as long as it lives: with new
+            ones the program makes another. From 1.5.0 on; an older kmipkit_c
+            refuses it.
         minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
@@ -882,6 +888,7 @@ class Options:
     header_fields: HeaderFields | None = None
     signature_algorithms: str | None = None
     crl_file: str | os.PathLike[str] | None = None
+    crl_pem: Buffer | None = None
     version: int | None = None
 
     def with_settings(self, settings: Settings) -> Options:
@@ -889,6 +896,24 @@ class Options:
         settings (`ClientBuilder::settings` in Rust); what `settings` does
         not say stays as it was."""
         return dataclasses.replace(self, **_given_settings(settings))
+
+    def check_tls(self) -> None:
+        """Checks the settings of TLS without connecting: it reads the files
+        and gives everything to OpenSSL, as `Client` would, and keeps nothing.
+        Nothing is sent and no name is looked up. A `ConfigurationError` if
+        one cannot be used, whose `values.setting` says which. Whether the server
+        accepts them only connecting says. A private key that OpenSSL
+        reads from a device, with a provider of its own, is asked for: its module
+        is loaded, and may log in. From 1.5.0 on."""
+        library = _library.lib_since("1.5.0")
+        keep = _convert.Keep()
+        error = c_void_p()
+        try:
+            c, _ = options_to_c(self, keep)
+            status = library.kmip_options_check_tls(byref(c), byref(error))
+        finally:
+            keep.wipe()
+        check(status, error)
 
 
 def _path(value: str | os.PathLike[str] | None, keep: _convert.Keep, what: str) -> bytes | None:
@@ -1107,17 +1132,25 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     if options.https_path is not None:
         c.https_path = keep.text(options.https_path, "Options.https_path")
     if (
-        options.signature_algorithms is not None or options.crl_file is not None or options.ca_files
+        options.signature_algorithms is not None
+        or options.crl_file is not None
+        or options.crl_pem is not None
+        or options.ca_files
     ) and not _library.has_release("1.2.0"):
         # It passes over what it does not know, and says nothing.
         raise NotImplementedError(
-            "the kmipkit_c library is older than Options.signature_algorithms, Options.crl_file "
-            "and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or later"
+            "the kmipkit_c library is older than Options.signature_algorithms, Options.crl_file, "
+            "Options.crl_pem and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or later"
         )
     for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "Options.ca_files")
-    for name, secret in (("ca_pem", False), ("certificate_pem", False), ("key_pem", True)):
+    for name, secret in (
+        ("ca_pem", False),
+        ("certificate_pem", False),
+        ("key_pem", True),
+        ("crl_pem", False),
+    ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.data(value, secret, f"Options.{name}"))
@@ -1810,7 +1843,7 @@ class Client(_Changeable, Operations):
     # ---- Retiring an object ---------------------------------------------
 
     def retire(
-        self, unique_identifier: str, reason: Item, state: int | None = None
+        self, unique_identifier: str | Id, reason: Item, state: int | None = None
     ) -> DestroyResponse:
         """Revokes the object if it is Active, then destroys it: what a
         program does to take an object out of use whatever state it is in.
@@ -1836,18 +1869,22 @@ class Client(_Changeable, Operations):
            the name of its code;
         3. *Destroy*, whose response it returns.
 
+        The object is any `str` or, in KMIP 3.0, an `Id` that is a *Reference*
+        or a *Name*. A place in a batch (`Id.placeholder()`, `Id.index(n)`)
+        names nothing here, and raises `InvalidRequest`.
+
         An object whose state the server does not give is destroyed without
         revoking it. The first request that fails raises its `KmipError`,
         and what was done stays done: an object revoked and not destroyed
         is Deactivated (or Compromised, as `reason` says).
         """
-        known = _retire_arguments(unique_identifier, reason, state)
+        known = _retire_arguments(reason, state)
         keep = _convert.Keep()
         c_response = DestroyResponse._C()
         c_response.size = sizeof(DestroyResponse._C)  # as its _INIT macro sets it
         error = c_void_p()
         try:
-            identifier = keep.text(unique_identifier, "unique_identifier")
+            identifier = _convert.id_pointer(unique_identifier, "unique_identifier")
             given = keep.item(reason)
             with self._life.call() as handle:
                 status = _lib().kmip_retire(
@@ -1924,12 +1961,9 @@ def _expect_client(client: object) -> None:
         raise TypeError(f"expected a Client, not {type(client).__name__}")
 
 
-def _retire_arguments(unique_identifier: object, reason: object, state: int | None) -> int:
+def _retire_arguments(reason: object, state: int | None) -> int:
     """Checks the arguments of `retire` (`Client.retire`, `AsyncPool.retire`)
     and gives the state as C takes it: 0 to read it from the server."""
-    if not isinstance(unique_identifier, str):
-        given = type(unique_identifier).__name__
-        raise TypeError(f"unique_identifier is the str a server gave, not {given}")
     if not isinstance(reason, Item):
         raise TypeError(f"reason is an Item (a Revocation Reason), not {type(reason).__name__}")
     known = 0 if state is None else number(state, c_uint32, "state")

@@ -22,7 +22,7 @@ use std::fs;
 use std::path::Path;
 
 #[path = "../../kmipkit/src/profiles/format.rs"]
-mod format;
+pub(crate) mod format;
 
 use format::{File, Version};
 

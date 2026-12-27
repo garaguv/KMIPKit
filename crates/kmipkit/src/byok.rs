@@ -84,15 +84,17 @@ pub enum Cloud<'a> {
 /// [`docs/byok.md`]: https://github.com/garaguv/KMIPKit/blob/main/docs/byok.md
 pub fn wrap(
     client: &mut Client,
-    key: &str,
+    key: impl Into<Identifier>,
     cloud: Cloud<'_>,
     wrapping_key: &[u8],
 ) -> Result<Vec<u8>, Error> {
+    let key = key.into();
+    key.outside_a_batch().map_err(Error::InvalidRequest)?;
     let wrapping_key = public_key(cloud, wrapping_key)?;
     if let Cloud::Azure { kek_id } = cloud {
         check_kek_id(kek_id)?;
     }
-    let target = Target::read(client, key, cloud)?;
+    let target = Target::read(client, &key, cloud)?;
     let mut run = Run {
         client,
         made: Vec::new(),
@@ -222,7 +224,7 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
 
 /// The key to wrap, as the KMS says it is.
 struct Target<'a> {
-    id: &'a str,
+    id: &'a Identifier,
     private: bool,
     /// How long the key is, in bytes; of a private one, its secret number.
     size: usize,
@@ -231,7 +233,11 @@ struct Target<'a> {
 impl<'a> Target<'a> {
     /// Reads what the key is, with one *Get Attributes* and, of an EC key,
     /// another for its curve.
-    fn read(client: &mut Client, id: &'a str, cloud: Cloud<'_>) -> Result<Target<'a>, Error> {
+    fn read(
+        client: &mut Client,
+        id: &'a Identifier,
+        cloud: Cloud<'_>,
+    ) -> Result<Target<'a>, Error> {
         let mut read = |tags: &[Tag]| {
             let request = GetAttributesRequest {
                 unique_identifier: Some(id.into()),
@@ -385,7 +391,7 @@ impl Run<'_> {
         let aes = self.create(suffix)?;
         let once = "wrapping the AES key that is used once with the key of the cloud";
         let mut wrapped = self.get_wrapped(
-            &aes.to_string(),
+            &aes,
             KeyFormatType::Raw,
             &rsa,
             oaep(hash),
@@ -493,7 +499,7 @@ impl Run<'_> {
     #[allow(clippy::too_many_arguments)] // two calls, and what differs between them
     fn get_wrapped(
         &mut self,
-        id: &str,
+        id: &Identifier,
         format: KeyFormatType,
         with: &Identifier,
         parameters: CryptographicParameters,
@@ -532,7 +538,7 @@ impl Run<'_> {
                     reason: Some(reason),
                     ..
                 } if reason == ResultReason::NotExtractable
-                    && self.made.iter().any(|made| made.to_string() == id) =>
+                    && self.made.iter().any(|made| made == id) =>
                 {
                     Some(
                         "this KMS does not let the AES key that is used once leave it, not \

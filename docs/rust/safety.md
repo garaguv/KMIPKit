@@ -136,8 +136,8 @@ The parsers are fuzzed; what that covers and what it does not is in
 
 The crate has one file with `unsafe` code,
 [`src/module.rs`](../../crates/kmipkit/src/module.rs) (from 1.5.0 on), which asks OpenSSL for the state
-of its FIPS module, for a nonce made inside it and for a key derivation, and reads nothing of a
-server; the lint `unsafe_code = "deny"` refuses it
+of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list
+that you give as text, and reads nothing of a server; the lint `unsafe_code = "deny"` refuses it
 anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate
 ([security.md](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
 

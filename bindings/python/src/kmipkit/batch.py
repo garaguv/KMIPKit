@@ -45,6 +45,7 @@ from .constants import Encoding, Operation
 from .errors import InvalidRequest, KmipError, check, error_from
 from .item import Item
 from .operations import BatchOperations
+from .structures import MessageExtension
 
 if TYPE_CHECKING:
     from .aio import AsyncPool
@@ -293,6 +294,26 @@ class Batch(BatchOperations, Uncopied):
             try:
                 array = keep.array(c_void_p, [keep.item(each) for each in items])
                 status = library.kmip_batch_set_extensions(
+                    handle, given, array, len(items), byref(error)
+                )
+            finally:
+                keep.wipe()
+        check(status, error)
+
+    def message_extensions(
+        self, receipt: Receipt[Any], extensions: Sequence[MessageExtension]
+    ) -> None:
+        """Adds *Message Extensions* to the request `receipt` was given for:
+        what `Call.message_extensions` is for a request sent alone, with the
+        rules of `extensions`. From 1.5.0 on."""
+        given = self._given(receipt)
+        items = _convert.message_extensions(extensions, "message_extensions")
+        keep = _convert.Keep()
+        error = c_void_p()
+        with self._life.call() as handle:
+            try:
+                array = keep.array(c_void_p, [keep.item(each) for each in items])
+                status = _lib().kmip_batch_set_message_extensions(
                     handle, given, array, len(items), byref(error)
                 )
             finally:

@@ -1282,7 +1282,8 @@ static bool sign_token(session *s, const void *argument)
                       &public) ||
         session_client(s) == NULL ||
         !session_settle(s, "Read the public key",
-                        kmip_jws_key_read(s->client, public, signer->name, &key, &s->error),
+                        kmip_jws_key_read(s->client, &(kmip_id){.text = public}, signer->name, &key,
+                                          &s->error),
                         NULL)) {
         return false;
     }
@@ -1290,8 +1291,9 @@ static bool sign_token(session *s, const void *argument)
     const bool passed =
         session_client(s) != NULL &&
         session_settle(s, "Sign",
-                       kmip_jws_key_sign(key, s->client, private, (const uint8_t *)INPUT,
-                                         strlen(INPUT), &signature, &s->error),
+                       kmip_jws_key_sign(key, s->client, &(kmip_id){.text = private},
+                                         (const uint8_t *)INPUT, strlen(INPUT), &signature,
+                                         &s->error),
                        NULL);
     kmip_buffer_free(&signature);
     kmip_jws_key_free(key);
@@ -2532,8 +2534,8 @@ static bool wrapped_for_a_cloud(session *s, const void *argument)
     }
     kmip_buffer buffer = KMIP_BUFFER_INIT;
     if (!session_settle(s, "Wrap for a cloud",
-                        kmip_byok_wrap(s->client, private, KMIP_CLOUD_AWS, cloud.data, cloud.len,
-                                       NULL, &buffer, &s->error),
+                        kmip_byok_wrap(s->client, &(kmip_id){.text = private}, KMIP_CLOUD_AWS,
+                                       cloud.data, cloud.len, NULL, &buffer, &s->error),
                         NULL)) {
         return false;
     }

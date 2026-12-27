@@ -72,9 +72,10 @@ Everything a peer can make the library read, and what reads it:
 
 A server profile file is not read from the network, but a program may
 load one it was handed (`profiles::load_file`, feature `profile-files`,
-off by default): `saphyr-parser` reads its YAML as events, and
+off by default), and the file of a vendor too (`vendors::load_file`):
+`saphyr-parser` reads their YAML as events, and
 `profiles/format.rs` refuses anchors, aliases, tags, keys given twice,
-more than four levels, lists of more than 256 items, files over 64 KiB and
+more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and
 every key and value the format does not have, with the line and the key.
 A profile never sets TLS, credentials or where the server is
 ([format](../profiles/format.md#what-a-profile-never-sets)).
@@ -98,7 +99,7 @@ cover every row of the table above that is KMIPKit's:
 | `client` | The whole client against a server that answers anything. |
 | `serve` | The client answering a server that sends anything. |
 | `http`, `stream` | HTTP as the transport and the listener read it; where a message ends on a stream. |
-| `profiles` | Any text as a server profile file (feature `profile-files`). |
+| `profiles` | Any text as a server profile file and as the file of a vendor (feature `profile-files`). |
 | `envelope` | Any bytes as sealed data of [envelope encryption](../envelope.md). |
 | `address` | Any bytes as the file with the address of a key, which the [PKCS#11 module](../pkcs11.md#as-a-provider-of-openssl) reads as a provider of OpenSSL. |
 
@@ -147,7 +148,7 @@ is fuzzed (`envelope`, [above](#how-it-is-fuzzed)).
 
 **The Rust library has one file with `unsafe` code**, from 1.5.0 on:
 [`crates/kmipkit/src/module.rs`](../../crates/kmipkit/src/module.rs). It calls what OpenSSL has
-and the crate `openssl` does not offer, for three things:
+and the crate `openssl` does not offer, for four things:
 
 - **the state of the FIPS module**: which one is loaded, and whether it is used by default
   ([decision 0072](../decisions/0072-the-state-of-the-fips-module.md));
@@ -155,9 +156,12 @@ and the crate `openssl` does not offer, for three things:
   the reading of it;
 - **the key derivation KBKDF**. This and the nonce are what
   [suite 2](../envelope.md#the-two-suites) of the envelope needs
-  ([decision 0071](../decisions/0071-envelope-suite-2.md#unsafe-in-the-library-in-one-file)).
+  ([decision 0071](../decisions/0071-envelope-suite-2.md#unsafe-in-the-library-in-one-file));
+- **a revocation list that is not in a file**: adding it to the store of the certificates that a
+  connection trusts ([decision 0085](../decisions/0085-revocation-lists-from-memory.md)). The list is read by
+  the crate `openssl`.
 
-Its functions take nothing or slices, and give values of Rust: no pointer leaves the file, and each
+Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each
 block says why it is sound (a lint fails without it). The test program of the C ABI calls them
 under the sanitizers.
 
@@ -354,9 +358,9 @@ request into `main` must pass the check of the branch model
   release](../releases.md#openssl-in-the-prebuilt-libraries) brings no FIPS
   provider.
 - Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by
-  itself: it only reads the ones in a file it is given, and by default none
-  ([why](../decisions/0077-revocation-of-the-servers-certificate.md)). The tools (the command line, the
-  PKCS#11 module, Terraform, Kubernetes) and the listener have no setting for it.
+  itself: it only reads the ones it is given, and by default none
+  ([why](../decisions/0077-revocation-of-the-servers-certificate.md)). The listener has no setting for it: the
+  certificate of whoever connects is not looked for in any list.
 - Memory protection beyond erasing: no `mlock`, no guard pages.
 - Envelope encryption has not been reviewed by anyone outside the project,
   and no other tool reads its format yet.

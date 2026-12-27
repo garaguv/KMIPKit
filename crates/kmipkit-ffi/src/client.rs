@@ -4,7 +4,7 @@
 use std::ffi::{CString, c_char, c_void};
 use std::io;
 use std::ptr;
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use zeroize::Zeroizing;
@@ -512,8 +512,8 @@ pub struct kmip_options {
     /// was revoked does not connect, and neither does one whose authority
     /// has no list in it, or one out of date or signed by somebody else. The file
     /// is read again for each connection that is opened; the library never
-    /// downloads a list. A file that cannot be read fails with
-    /// `KMIP_STATUS_CONFIGURATION` when connecting. With
+    /// downloads a list. A file that cannot be read, or that has no list, or
+    /// something else in PEM, fails with `KMIP_STATUS_CONFIGURATION` when connecting. With
     /// `insecure_skip_verification` nothing is checked.
     pub crl_file: *const c_char,
     /// The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
@@ -525,6 +525,11 @@ pub struct kmip_options {
     /// `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
     /// list is refused. From 1.5.0 on.
     pub ca_files: kmip_list<*const c_char>,
+    /// The revocation lists of `crl_file` as PEM bytes: one or several, one after
+    /// another. With `crl_file` too, the lists of both count. They are those of
+    /// the client, or of the pool, for as long as it lives: with new ones the program
+    /// makes another. From 1.5.0 on.
+    pub crl_pem: kmip_bytes,
 }
 
 /// KMIP 2.0.
@@ -718,12 +723,8 @@ pub(crate) unsafe fn write_settings(
 
 fn product(vendor: &kmip_vendor) -> Result<Product, Failure> {
     // SAFETY: null or C text (kmipkit.h).
-    let name = unsafe { memory::required_text(vendor.product) }?.to_lowercase();
-    let known = vendors::ALL.iter().find(|known| {
-        let product = known.product.to_lowercase();
-        product == name || product.split(' ').next() == Some(&name)
-    });
-    let known: &'static Vendor = known.ok_or_else(|| {
+    let name = unsafe { memory::required_text(vendor.product) }?;
+    let known = vendors::find(&name).ok_or_else(|| {
         Failure::argument(format!("the library knows no product called `{name}`"))
     })?;
     Ok(if vendor.versioned {
@@ -1932,6 +1933,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if let Some(path) = text(options.crl_file)? {
         tls = tls.crl_file(path);
     }
+    if let Some(pem) = bytes(options.crl_pem) {
+        tls = tls.crl_pem(pem);
+    }
     tls = match options.minimum_tls_version {
         0 => tls,
         KMIP_TLS_1_2 => tls.minimum_version(TlsVersion::Tls12),
@@ -1950,6 +1954,26 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
             "maximum_tls_version is not one of KMIP_TLS_*",
         )),
     }
+}
+
+/// Checks the TLS settings of `options` without connecting: it reads the files
+/// and gives everything to OpenSSL, as `kmip_connect` would, and keeps
+/// nothing. `KMIP_STATUS_OK`, or `KMIP_STATUS_CONFIGURATION` with which one is wrong in
+/// `kmip_error_values.setting`. Nothing is sent and no name is looked up: `host` and
+/// the fields that are not of TLS are not looked at. Whether the server accepts them only
+/// connecting says. A private key that OpenSSL reads from a device, with a provider
+/// of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_options_check_tls(
+    options: *const kmip_options,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: options of the caller that keep the rules of kmipkit.h.
+        let options: kmip_options = unsafe { memory::sized(options) }?;
+        // SAFETY: the same.
+        Ok(unsafe { tls_of(&options) }?.check()?)
+    })
 }
 
 /// The credentials of the options: the user name and password, if any, and
@@ -3058,10 +3082,73 @@ pub unsafe extern "C" fn kmip_vendor_product(name: *const c_char) -> *const c_ch
     })
 }
 
-/// How many products the library has the extensions of.
+/// Loads what a vendor's product adds to KMIP from the file `path`, a
+/// `vendor.yaml` (vendors/README.md), for the rest of the program: for a
+/// product the library does not have. From then on the library takes its name
+/// wherever it takes one (`kmip_vendor.product`, `kmip_vendor_tag`...).
+/// `product`, which may be null, receives that name, which lives as long as
+/// the program.
+///
+/// The same table loaded again is the one loaded first. The file is refused,
+/// with its line and key in the message of the error
+/// (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+/// number or a name KMIP does not leave to vendors, if it says something else
+/// than the table the library has of that product, or if the program has
+/// loaded as many as it may (256). Its `attributes` are checked and not kept:
+/// a vendor attribute is asked for with its two texts. Safe from any thread.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_load_file(
+    path: *const c_char,
+    product: *mut *const c_char,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: C text of the caller (kmipkit.h).
+        let path =
+            unsafe { memory::text(path) }?.ok_or_else(|| Failure::argument("path is required"))?;
+        // SAFETY: the caller's promise (kmipkit.h).
+        unsafe { vendor_loaded(vendors::load_file(path), product) }
+    })
+}
+
+/// Loads what a vendor's product adds to KMIP from the text of a
+/// `vendor.yaml`, as `kmip_vendor_load_file` does from a file.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_vendor_load_text(
+    text: *const c_char,
+    product: *mut *const c_char,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        // SAFETY: C text of the caller (kmipkit.h).
+        let text =
+            unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
+        // SAFETY: the caller's promise (kmipkit.h).
+        unsafe { vendor_loaded(vendors::load_str(&text), product) }
+    })
+}
+
+/// Gives the name of a product loaded.
+///
+/// # Safety
+/// `product` is null or a place to write a pointer.
+unsafe fn vendor_loaded(
+    vendor: Result<&'static Vendor, vendors::LoadError>,
+    product: *mut *const c_char,
+) -> Result<(), Failure> {
+    let vendor = vendor.map_err(profiles::Error::Load)?;
+    if !product.is_null() {
+        // SAFETY: the caller's promise.
+        unsafe { product.write(memory::static_text(vendor.product)) };
+    }
+    Ok(())
+}
+
+/// How many products the library has the extensions of: those built into it,
+/// then those loaded (`kmip_vendor_load_file`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_vendor_product_count() -> usize {
-    guard_value(0, || vendors::ALL.len())
+    guard_value(0, || vendors::all().len())
 }
 
 /// The full name of the product at `index` (from 0 to
@@ -3069,7 +3156,7 @@ pub unsafe extern "C" fn kmip_vendor_product_count() -> usize {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_vendor_product_at(index: usize) -> *const c_char {
     guard_value(std::ptr::null(), || {
-        vendors::ALL
+        vendors::all()
             .get(index)
             .map_or(ptr::null(), |vendor| memory::static_text(vendor.product))
     })
@@ -3122,13 +3209,16 @@ unsafe impl Sync for kmip_vendor_entry {}
 type VendorEntries = [Vec<kmip_vendor_entry>; 2];
 
 fn vendor_entries(product: *const c_char) -> Option<&'static VendorEntries> {
-    static ENTRIES: OnceLock<Vec<VendorEntries>> = OnceLock::new();
+    // One for each product asked about, made once.
+    static ENTRIES: Mutex<Vec<(&str, &VendorEntries)>> = Mutex::new(Vec::new());
     let vendor = vendor(product)?;
-    let index = vendors::ALL
-        .iter()
-        .position(|known| known.product == vendor.product)?;
-    let all = ENTRIES.get_or_init(|| vendors::ALL.iter().map(|known| entries_of(known)).collect());
-    all.get(index)
+    let mut all = ENTRIES.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some((_, entries)) = all.iter().find(|(product, _)| *product == vendor.product) {
+        return Some(entries);
+    }
+    let entries: &'static VendorEntries = Box::leak(Box::new(entries_of(vendor)));
+    all.push((vendor.product, entries));
+    Some(entries)
 }
 
 fn entries_of(vendor: &vendors::Vendor) -> VendorEntries {

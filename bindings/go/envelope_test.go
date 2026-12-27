@@ -62,7 +62,7 @@ func kindOf(err error) kmipkit.Status {
 
 func newEnvelope(t *testing.T, key string) *kmipkit.Envelope {
 	t.Helper()
-	envelope, err := kmipkit.NewEnvelope(key)
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestACopyOfAnEnvelopeIsTheOriginal(t *testing.T) {
 	duplicate := copied(envelope)
 	expect(t, duplicate.Close() == nil && envelope.Closed(), "closing the copy closes the original")
 	expect(t, envelope.Close() == nil && duplicate.Closed(), "once")
-	expect(t, kindOf(duplicate.Accept("another")) == kmipkit.StatusInvalidArgument, "a closed one")
+	expect(t, kindOf(duplicate.Accept(kmipkit.TextID("another"))) == kmipkit.StatusInvalidArgument, "a closed one")
 }
 
 func TestEnvelopeEverySizeOpensAndEveryChangeIsRefused(t *testing.T) {
@@ -133,7 +133,7 @@ func TestEnvelopeAnotherKeyIsAcceptedOnlyWhenSaidAndRewrapMovesTheData(t *testin
 		t.Fatal(err)
 	}
 	strict, accepting, anyone := newEnvelope(t, rotated), newEnvelope(t, rotated), newEnvelope(t, rotated)
-	if err := accepting.Accept(old); err != nil {
+	if err := accepting.Accept(kmipkit.TextID(old)); err != nil {
 		t.Fatal(err)
 	}
 	if err := anyone.AcceptAnyKey(); err != nil {
@@ -147,7 +147,7 @@ func TestEnvelopeAnotherKeyIsAcceptedOnlyWhenSaidAndRewrapMovesTheData(t *testin
 			t.Fatal(err)
 		}
 	}
-	rewrapped, err := accepting.Rewrap(client, sealed, rotated)
+	rewrapped, err := accepting.Rewrap(client, sealed, kmipkit.TextID(rotated))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ func TestEnvelopeFilesMoveToTheNewKeyAndAStoppedRunGoesOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	envelope := newEnvelope(t, rotated)
-	if err := envelope.Accept(old); err != nil {
+	if err := envelope.Accept(kmipkit.TextID(old)); err != nil {
 		t.Fatal(err)
 	}
 	if report, err := envelope.RewrapFiles(client, files[:1]); err != nil || report.Rewrapped != 1 {
@@ -243,7 +243,7 @@ func TestEnvelopeStreamsThatLoseDataFail(t *testing.T) {
 
 func TestEnvelopeSettingsLimitsAndKey(t *testing.T) {
 	envelope := newEnvelope(t, "a-key")
-	expect(t, envelope.Key() == "a-key", "the key")
+	expect(t, envelope.Key() == kmipkit.TextID("a-key"), "the key")
 	for _, err := range []error{envelope.ReuseDataKey(1, -1), envelope.CacheDataKeys(1, -time.Second)} {
 		if !errors.Is(err, kmipkit.StatusInvalidArgument) {
 			t.Errorf("a negative time: %v", err)
@@ -292,7 +292,7 @@ func envelopeAndClients(t *testing.T) (envelope *kmipkit.Envelope, client, other
 	if other, err = kmipkit.Connect(acmeOptions(s)); err != nil {
 		t.Fatal(err)
 	}
-	if envelope, err = kmipkit.NewEnvelope(kmsKey(t, client)); err != nil {
+	if envelope, err = kmipkit.NewEnvelope(kmipkit.TextID(kmsKey(t, client))); err != nil {
 		t.Fatal(err)
 	}
 	return envelope, client, other
@@ -302,7 +302,7 @@ func TestWhatACallCallsCannotChangeNorCloseItsEnvelope(t *testing.T) {
 	envelope, client, other := envelopeAndClients(t)
 	refused := 0
 	tries := func() {
-		for _, err := range []error{envelope.Accept("another"), envelope.AcceptAnyKey(), envelope.SetSegmentSize(64),
+		for _, err := range []error{envelope.Accept(kmipkit.TextID("another")), envelope.AcceptAnyKey(), envelope.SetSegmentSize(64),
 			envelope.ReuseDataKey(5, time.Minute), envelope.ReuseDataKeyBytes(5), envelope.CacheDataKeys(5, time.Minute),
 			envelope.Close()} {
 			if kindOf(err) == kmipkit.StatusInvalidArgument && strings.Contains(err.Error(), "in a call") {
@@ -448,7 +448,7 @@ func TestASuiteIsWrittenWhenSetAndReadWithoutSaying(t *testing.T) {
 	client := s.connect(t, acmeOptions(s))
 	key, other := kmsKey(t, client), kmsKey(t, client)
 	envelopeOf := func(key string) *kmipkit.Envelope {
-		envelope, err := kmipkit.NewEnvelope(key)
+		envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -477,7 +477,7 @@ func TestASuiteIsWrittenWhenSetAndReadWithoutSaying(t *testing.T) {
 	if opened, err := plain.Open(client, sealed["second"], []byte("c")); err != nil || !bytes.Equal(opened, data) {
 		t.Fatal(opened, err)
 	}
-	moved, err := plain.Rewrap(client, sealed["second"], other)
+	moved, err := plain.Rewrap(client, sealed["second"], kmipkit.TextID(other))
 	if err != nil || moved[5] != 2 {
 		t.Fatal(err)
 	}
@@ -501,7 +501,7 @@ func TestTheVectorsOfSuite2OpenThroughAKMS(t *testing.T) {
 	options := s.options()
 	options.Port = uint16(port)
 	client := s.connect(t, options)
-	envelope, err := kmipkit.NewEnvelope("vector-kms-key")
+	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID("vector-kms-key"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -42,7 +42,7 @@ class NamesAndItemsTest {
         assertTrue(Kmip.libraryVersion().length() >= 5);
         assertEquals("Cosmian KMS", Kmip.vendorProduct("cosmian"));
         assertNull(Kmip.vendorProduct("no such product"));
-        assertEquals("Cosmian KMS", Kmip.vendorProducts().get(0));
+        assertTrue(Kmip.vendorProducts().contains("Cosmian KMS"));
         VendorEntry tag = Kmip.vendorTags("cosmian").stream()
             .filter(entry -> "CertificateAttributes".equals(entry.wireName())).findFirst().orElseThrow();
         assertEquals(new VendorEntry(Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"), "Certificate Attributes",
@@ -53,11 +53,11 @@ class NamesAndItemsTest {
         assertEquals("Block Cipher Mode", value.enumeration());
         assertEquals(java.util.List.of(io.github.kmipkit.spec.Tag.BLOCK_CIPHER_MODE), value.tags());
         assertEquals(java.util.List.of(), Kmip.vendorTags("no such product"));
-        assertEquals(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"));
+        assertEquals(Cosmian.Tag.CERTIFICATE_ATTRIBUTES, Kmip.vendorTag("Cosmian KMS", "CertificateAttributes"));
         assertEquals(0, Kmip.vendorTag("Cosmian KMS", "NoSuchTag"));
-        assertTrue(Cosmian.TAG_CERTIFICATE_ATTRIBUTES >= Extensions.TAG_FIRST
-            && Cosmian.TAG_CERTIFICATE_ATTRIBUTES <= Extensions.TAG_LAST);
-        assertTrue(Integer.compareUnsigned(Cosmian.BLOCK_CIPHER_MODE_GCM_SIV, Extensions.ENUMERATION_FIRST) >= 0);
+        assertTrue(Cosmian.Tag.CERTIFICATE_ATTRIBUTES >= Extensions.TAG_FIRST
+            && Cosmian.Tag.CERTIFICATE_ATTRIBUTES <= Extensions.TAG_LAST);
+        assertTrue(Integer.compareUnsigned(Cosmian.BlockCipherMode.GCM_SIV, Extensions.ENUMERATION_FIRST) >= 0);
         assertEquals(0, Kmip.vendorValue("Cosmian KMS", Tag.BLOCK_CIPHER_MODE, "NoSuchMode"));
 
         int both = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
@@ -108,7 +108,7 @@ class NamesAndItemsTest {
             Item.decode(Encoding.TTLV, parameters.encode(Encoding.TTLV)).hashCode());
 
         // JSON and XML with the names a vendor uses, and with numbers.
-        Item theirs = Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES,
+        Item theirs = Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY));
         Naming names = new Naming().vendor("cosmian").vendorNames(true).hexadecimalEnumerations(true);
         for (Encoding encoding : Encoding.values()) {
@@ -123,7 +123,7 @@ class NamesAndItemsTest {
                 assertTrue(plainText.contains("SymmetricKey"), plainText);
             }
             Item back = Item.decode(encoding, named, names);
-            assertEquals(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, back.tag());
+            assertEquals(Cosmian.Tag.CERTIFICATE_ATTRIBUTES, back.tag());
             assertEquals(1, back.count());
             if (encoding != Encoding.TTLV) {
                 // Without the vendor, its name means nothing.

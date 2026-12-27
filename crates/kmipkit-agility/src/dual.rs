@@ -267,7 +267,7 @@ impl Guard {
                 "a signature of {who} would not count: {why}. Say how to sign in its Cryptographic Parameters"
             ))));
         }
-        match public_key(&read.attributes).zip(kind(&read)) {
+        match public_key(&id, &read.attributes).zip(kind(&read)) {
             Some((public, kind)) => Ok((id, public, kind)),
             None => Err(KeyError::NotKnown(format!(
                 "the server does not say the public key of {who} or its algorithm"
@@ -390,7 +390,7 @@ impl Guard {
         for (signature, read) in signatures.iter().zip(read) {
             let before = match read {
                 Ok(read) => {
-                    let private = match private_key(&read.attributes) {
+                    let private = match private_key(&signature.public_key, &read.attributes) {
                         Some(id) => {
                             let found = client.attributes(&id, wanted.clone()).await;
                             found.and_then(|found| {
@@ -452,7 +452,7 @@ fn is_pair_of(
     };
     is(public, ObjectType::PublicKey)
         && is(private, ObjectType::PrivateKey)
-        && public_key(&private.attributes).is_some_and(|back| back.to_string() == id.to_string())
+        && public_key(id, &private.attributes).is_some_and(|back| back == *id)
 }
 
 /// Why `signature`, of the public key with the attributes `public`, does not

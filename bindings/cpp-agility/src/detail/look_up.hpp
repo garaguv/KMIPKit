@@ -19,12 +19,8 @@
 #ifdef __ELF__
 // Linked if the library has it, the static one too; null if it does not.
 #pragma weak kmip_agility_inventory_export
-#pragma weak kmip_agility_step_identifier_kind
 #pragma weak kmip_agility_connecting_use
 #pragma weak kmip_agility_connecting_fail
-#pragma weak kmip_agility_error_named_kind
-#pragma weak kmip_agility_error_replaced_kind
-#pragma weak kmip_agility_error_waiting_kind
 #endif
 
 namespace kmipkit::agility::detail {
@@ -67,19 +63,14 @@ inline Id id_of(std::string text, std::uint32_t kind) {
     return Id{std::move(text), static_cast<IdKind>(kind), 0};
 }
 
-/// That of a step; none if it has none. Its kind is asked in the same way: a text if the library is
-/// older than 1.3.0, which does not say it.
-inline std::optional<Id> id_of(const kmip_agility_step& step) {
-    using Kind = decltype(&::kmip_agility_step_identifier_kind);
-#ifdef __ELF__
-    static const Kind kind = &::kmip_agility_step_identifier_kind;
-#else
-    static const Kind kind = reinterpret_cast<Kind>(find("kmip_agility_step_identifier_kind"));
-#endif
-    if (step.unique_identifier == nullptr) {
-        return std::nullopt;
-    }
-    return id_of(step.unique_identifier, kind != nullptr ? kind(&step) : KMIP_ID_TEXT);
+/// A copy of the one the library gave; none if it has none.
+inline std::optional<Id> id_of(const kmip_id& id) {
+    return id.text == nullptr ? std::nullopt : std::optional(id_of(id.text, id.kind));
+}
+
+/// The identifier `text` for the library, a reference or not; it points to `text`.
+inline kmip_id c_id(const char* text, bool reference) noexcept {
+    return {text, reference ? KMIP_ID_REFERENCE : KMIP_ID_TEXT, 0};
 }
 
 /// Whether the library is older than 1.1.0. One linked statically, which cannot be looked into, is
@@ -111,38 +102,6 @@ struct Connecting {
 inline const Connecting& connecting_functions() noexcept {
     static const Connecting functions;
     return functions;
-}
-
-/// What says the kinds of the keys of a migration that did not end, in the same way: null if the
-/// library is older than 1.5.0.
-struct ErrorKinds {
-#ifdef __ELF__
-    decltype(&::kmip_agility_error_named_kind) named = &::kmip_agility_error_named_kind;
-    decltype(&::kmip_agility_error_replaced_kind) replaced = &::kmip_agility_error_replaced_kind;
-    decltype(&::kmip_agility_error_waiting_kind) waiting = &::kmip_agility_error_waiting_kind;
-#else
-    decltype(&::kmip_agility_error_named_kind) named =
-        reinterpret_cast<decltype(named)>(find("kmip_agility_error_named_kind"));
-    decltype(&::kmip_agility_error_replaced_kind) replaced =
-        reinterpret_cast<decltype(replaced)>(find("kmip_agility_error_replaced_kind"));
-    decltype(&::kmip_agility_error_waiting_kind) waiting =
-        reinterpret_cast<decltype(waiting)>(find("kmip_agility_error_waiting_kind"));
-#endif
-};
-
-inline const ErrorKinds& error_kinds() noexcept {
-    static const ErrorKinds kinds;
-    return kinds;
-}
-
-/// The kind of an identifier for the library, which one older than 1.3.0 does not look at.
-inline std::uint32_t c_kind(bool reference) {
-    if (reference && older_than_1_3()) {
-        fail(Status::Configuration,
-            "the kmipkit_agility_c library is older than a reference as a key, and would take it for "
-            "an identifier: use 1.3.0 or later");
-    }
-    return reference ? KMIP_ID_REFERENCE : KMIP_ID_TEXT;
 }
 
 }  // namespace kmipkit::agility::detail

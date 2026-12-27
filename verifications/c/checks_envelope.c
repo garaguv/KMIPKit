@@ -40,7 +40,8 @@ bool kms_key(session *s, const char **id)
 static kmip_envelope *envelope_of(session *s, const char *key)
 {
     kmip_envelope *envelope = NULL;
-    if (!session_settle(s, "Envelope", kmip_envelope_new(key, &envelope, &s->error), NULL)) {
+    if (!session_settle(s, "Envelope",
+                        kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &s->error), NULL)) {
         return NULL;
     }
     return envelope;
@@ -212,7 +213,8 @@ static bool rewrap(session *s, const void *argument)
         passed = session_client(s) != NULL &&
                  session_settle(s, "Rewrap",
                                 kmip_envelope_rewrap(first, s->client, sealed.data, sealed.len,
-                                                     second_key, &buffer, &s->error),
+                                                     &(kmip_id){.text = second_key}, &buffer,
+                                                     &s->error),
                                 NULL);
         passed = passed && opens(s, "Open with the second key", second, keep_buffer(s, buffer),
                                  "the data opened after the rewrap is not the data sealed");
@@ -258,7 +260,9 @@ static bool files_moved(session *s, const char *const *files)
     kmip_envelope *first = envelope_of(s, old_key);
     kmip_envelope *moving = first != NULL ? envelope_of(s, new_key) : NULL;
     bool passed = moving != NULL &&
-                  session_settle(s, "Envelope", kmip_envelope_accept(moving, old_key, &s->error),
+                  session_settle(s, "Envelope",
+                                 kmip_envelope_accept(moving, &(kmip_id){.text = old_key},
+                                                      &s->error),
                                  NULL);
     for (size_t index = 0; passed && index < FILES; index++) {
         kmip_bytes sealed = {0};
@@ -725,7 +729,7 @@ static bool twice(session *s, const char *sealed_file, const char *broken_file)
         !seal(s, old_one, &sealed) || !write_file(s, sealed_file, sealed) ||
         !write_file(s, broken_file, text_bytes("no sealed data")) ||
         !kept_envelope(s, new_key, &moving) ||
-        !session_settle(s, "Envelope", kmip_envelope_accept(moving, old_key, &s->error), NULL)) {
+        !session_settle(s, "Envelope", kmip_envelope_accept(moving, &(kmip_id){.text = old_key}, &s->error), NULL)) {
         return false;
     }
     const char *const files[] = {sealed_file, broken_file, sealed_file, broken_file};

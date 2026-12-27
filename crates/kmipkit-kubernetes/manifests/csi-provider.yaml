@@ -80,19 +80,12 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
-              # Its logs, which the node rotates. Its other file is in /tmp.
+              # Its logs, which the node rotates.
               ephemeral-storage: 256Mi
           volumeMounts:
             - name: providers
               mountPath: /providers
-            - name: tmp
-              mountPath: /tmp
       volumes:
-        # The revocation lists of a connection, while it is open.
-        - name: tmp
-          emptyDir:
-            medium: Memory
-            sizeLimit: 64Mi
         - name: providers
           hostPath:
             # linux.providersDir of the driver's chart.

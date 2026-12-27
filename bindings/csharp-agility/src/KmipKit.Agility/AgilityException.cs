@@ -115,11 +115,9 @@ public sealed class AgilityException : Exception
         if (status == AgilityStatus.Unfinished)
         {
             Unfinished = new Unfinished(
-                AgilityNative.Named(
-                    NativeRead.Text(AgilityNative.kmip_agility_error_named(error)),
-                    AgilityNative.SaysKinds.Value ? AgilityNative.kmip_agility_error_named_kind(error) : 0),
-                Keys(AgilityNative.kmip_agility_error_replaced, AgilityNative.kmip_agility_error_replaced_kind, error),
-                Keys(AgilityNative.kmip_agility_error_waiting, AgilityNative.kmip_agility_error_waiting_kind, error));
+                IdAt(AgilityNative.kmip_agility_error_named(error)),
+                Keys(AgilityNative.kmip_agility_error_replaced, error),
+                Keys(AgilityNative.kmip_agility_error_waiting, error));
         }
         uint one = AgilityNative.kmip_agility_error_check(error, 0);
         uint other = AgilityNative.kmip_agility_error_check(error, 1);
@@ -172,13 +170,15 @@ public sealed class AgilityException : Exception
     }
 
     /// <summary>The identifiers <paramref name="at"/> gives of <paramref name="error"/>, up to its null.</summary>
-    private static IReadOnlyList<Id> Keys(Func<nint, nuint, nint> at, Func<nint, nuint, uint> kind, nint error)
+    private static IReadOnlyList<Id> Keys(Func<nint, nuint, nint> at, nint error)
     {
         var keys = new List<Id>();
-        while (NativeRead.Text(at(error, (nuint)keys.Count)) is { } key)
+        while (IdAt(at(error, (nuint)keys.Count)) is { } key)
         {
-            keys.Add(AgilityNative.Named(key, AgilityNative.SaysKinds.Value ? kind(error, (nuint)keys.Count) : 0)!);
+            keys.Add(key);
         }
         return keys.AsReadOnly();
     }
+
+    private static unsafe Id? IdAt(nint pointer) => pointer == 0 ? null : NativeRead.Id(*(KmipId*)pointer);
 }

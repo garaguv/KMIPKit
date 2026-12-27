@@ -45,6 +45,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `groups` | OpenSSL's | The key exchange groups to offer ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)) |
 | `signatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crlFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crlPem` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 
 ### The protocol
 
@@ -213,6 +214,7 @@ What one request is sent with, in the field `call` of any operation:
 | `signal` | none | An `AbortSignal` that [cancels it](concurrency.md#cancelling-a-request). Of an `AsyncPool` only |
 | `clientCorrelationValue` | none is sent | A text of the program that a server may write in its logs |
 | `headerFields` | the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
+| `messageExtensions` | none | What a vendor lets a client say of a request beside its payload ([vendors.md](vendors.md#message-extensions)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on. |
 | the fields of [`Settings`](#settings-as-one-value) | the connection's | Before those of the connection |
 
 ```ts

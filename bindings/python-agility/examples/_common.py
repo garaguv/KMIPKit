@@ -161,6 +161,6 @@ def retire(client: Client, identifier: str | Id | None) -> None:
         return
     reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION, None).to_item()
     try:
-        client.retire(str(identifier), reason)
+        client.retire(identifier, reason)
     except KmipError as error:
         print(f"could not destroy {identifier}: {error.message}", file=sys.stderr)

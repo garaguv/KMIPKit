@@ -282,6 +282,23 @@ func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
 	})
 }
 
+// MessageExtensions adds Message Extensions to the request receipt was given
+// for: what CallOptions.MessageExtensions is for a request sent alone, with
+// the rules of Extensions. From 1.5.0 on.
+func (b *Batch) MessageExtensions(receipt Receipt, extensions []MessageExtension) error {
+	return b.with(func(a *arena, batch *C.kmip_batch) error {
+		list := a.messageExtensions(extensions, "Batch.MessageExtensions")
+		if a.err != nil {
+			return a.err
+		}
+		var failure *C.kmip_error
+		if status := C.kmip_batch_set_message_extensions(batch, C.size_t(receipt), list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		return nil
+	})
+}
+
 // Len is how many requests the batch has.
 func (b *Batch) Len() int {
 	if b.held == nil {

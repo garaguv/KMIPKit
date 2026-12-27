@@ -12,13 +12,24 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
-- Breaking: `kmip_agility_key` has one more argument, `identifier_kind`, after
-  `unique_identifier`: it receives whether the identifier is a text (`KMIP_ID_TEXT`) or a
-  *Reference* of KMIP 3.0 (`KMIP_ID_REFERENCE`). Write `NULL` there if the server does not
-  name its keys with references. The function is in the header: a program that is not
-  compiled again is not affected.
-- `kmip_agility_created` has `identifier_kind` and `public_key_kind` at its end. Only
-  functions of the header use it, so the number of the ABI is the same.
+- Breaking: the ABI is number 2 (`KMIP_AGILITY_ABI_VERSION`), and the library
+  `libkmipkit_agility_c.so.2` (macOS `libkmipkit_agility_c.2.dylib`): compile the program
+  again with the headers of this release and of `kmipkit_c` 1.5.0.
+- Breaking: each identifier is a `kmip_id`, its text and its kind, as in the core: the
+  `unique_identifier` of `kmip_agility_created`, `kmip_agility_encrypted` and
+  `kmip_agility_step`, the `public_key` of `kmip_agility_created`, `kmip_agility_step`,
+  `kmip_agility_signature` and `kmip_agility_renewal`, and the `certificate` of
+  `kmip_agility_renewal`. Pass it whole to the next request
+  (`request.unique_identifier = key.unique_identifier`): a server of KMIP 3.0 may name its
+  objects by a *Reference* and take nothing else back. Its text is `.text`, null for none.
+  `identifier_kind`, `public_key_kind` and `certificate_kind` are gone: write
+  `encrypted.unique_identifier.kind`.
+- Breaking: `kmip_agility_step_identifier_kind` is gone: read `step.unique_identifier.kind`.
+- Breaking: `kmip_agility_key` fills a `kmip_agility_step`, as `kmip_agility_rotate` does,
+  and not a `char *`: start it with `KMIP_AGILITY_STEP_INIT`, read its `unique_identifier`,
+  and free it with `kmip_agility_step_free`.
+- Breaking: `kmip_agility_error_named`, `kmip_agility_error_replaced` and
+  `kmip_agility_error_waiting` give a `const kmip_id *`: the text is `->text`.
 - `kmip_agility_store_free` may be called by the own listener of the store: nothing is
   waited for there. Before, it waited for itself.
 - Breaking: `https_path` turns HTTPS on by itself, as in Rust.
@@ -30,12 +41,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Added
 
-- What each identifier of a result is, a text or a *Reference* of KMIP 3.0:
-  `kmip_agility_step_public_key_kind`, `kmip_agility_error_named_kind`,
-  `kmip_agility_error_replaced_kind` and `kmip_agility_error_waiting_kind`;
-  `kmip_agility_step_identifier_kind` of a task that is done; and in the JSON of a
-  rotation, a migration, an inventory, the certificates and a renewal, a number next to
-  each identifier, with its name and `_kind`.
+- What each identifier of a result is, a text or a *Reference* of KMIP 3.0, also in the
+  JSON of a rotation, a migration, an inventory, the certificates and a renewal: a number
+  next to each, with its name and `_kind`.
 - The connection of a store and of the reading of a server takes
   `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
   header a program says.
@@ -73,6 +81,13 @@ A change to the library adds a line under **Unreleased** in the same commit.
   *Reference* of KMIP 3.0: `identifier_kind` of `kmip_agility_encrypted`, `public_key_kind` of
   `kmip_agility_signature`, and `certificate_kind` and `public_key_kind` of
   `kmip_agility_renewal`. The two first also say it of what a task gives.
+- `crl_pem`, in the options of a connection: the revocation lists in memory, as in
+  `kmipkit_c`.
+
+### Changed
+
+- `options.vendors` with a product the library does not know is refused with the name as
+  the program wrote it, and not in lower case.
 
 ### Fixed
 
@@ -102,6 +117,10 @@ A change to the library adds a line under **Unreleased** in the same commit.
 - A policy with a zero character (`"\0"`) in its name, or in that of a recipe or a rule, is not
   valid. C and the languages over it read another name, U+FFFD in its place, which could be that
   of another recipe.
+- The pairs of a server of KMIP 3.0 that names its objects by a *Reference*, and takes
+  nothing else back, can be rotated, migrated and verified, and their certificates
+  renewed. It failed, with no key made: the other key of the pair is found by a link, and
+  was asked for with an *Identifier*. It is named as the key that has the link is.
 
 ## [1.2.0] - 2026-12-24
 

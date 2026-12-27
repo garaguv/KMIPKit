@@ -1675,6 +1675,7 @@ mod operations {
             raw_xml: Default::default(),
             extensions: Vec::new(),
             unread_attributes: Vec::new(),
+            message_extensions: Vec::new(),
         };
         for version in Version::ALL {
             let fields = round_trip(&request, version);
@@ -1753,6 +1754,7 @@ mod operations {
             raw_xml: Default::default(),
             extensions: vec![key.clone()],
             unread_attributes: vec![key],
+            message_extensions: Vec::new(),
         };
         for shown in [format!("{polled:?}"), format!("{created:?}")] {
             assert!(!shown.contains("ABAB"), "{shown}");
@@ -1875,6 +1877,7 @@ mod operations {
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             };
             let mut fields = round_trip(&response, Version::V2_1);
             assert_eq!(fields[2].tag, response.object.tag());
@@ -1952,6 +1955,7 @@ mod operations {
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             };
             let fields = round_trip(&response, version);
             assert_eq!(tags(&fields), [Tag::CryptographicUsageMask]);
@@ -1980,6 +1984,7 @@ mod operations {
                 raw_xml: Default::default(),
                 extensions: Vec::new(),
                 unread_attributes: Vec::new(),
+                message_extensions: Vec::new(),
             };
             assert_eq!(round_trip(&response, version), fields);
             assert!(round_trip(&DiscoverVersionsRequest::default(), version).is_empty());

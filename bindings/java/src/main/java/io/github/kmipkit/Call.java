@@ -5,6 +5,7 @@ import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
+import io.github.kmipkit.types.MessageExtension;
 import java.lang.foreign.MemorySegment;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,9 +61,11 @@ public final class Call {
     private static final long CLIENT_CORRELATION_VALUE =
         Layouts.offset(Structs.KMIP_CALL, "client_correlation_value");
     private static final long HEADER_FIELDS = Layouts.offset(Structs.KMIP_CALL, "header_fields");
+    private static final long MESSAGE_EXTENSIONS = Layouts.offset(Structs.KMIP_CALL, "message_extensions");
 
     private int asynchronous;
     private final List<Item> extensions = new ArrayList<>();
+    private final List<MessageExtension> messageExtensions = new ArrayList<>();
     private boolean valuesAsGiven;
     private TagNames tagNames;
     private EnumerationNames enumerationNames;
@@ -108,6 +111,20 @@ public final class Call {
      */
     public Call extension(Item extension) {
         extensions.add(Objects.requireNonNull(extension, "extension"));
+        return this;
+    }
+
+    /**
+     * A <em>Message Extension</em> of the request: what a vendor lets a client
+     * say beside the payload. A server that does not know a critical one
+     * refuses the request, and ignores one that is not critical. From 1.5.0
+     * on; an older native library refuses them.
+     *
+     * @param extension the extension
+     * @return this call
+     */
+    public Call messageExtension(MessageExtension extension) {
+        messageExtensions.add(Objects.requireNonNull(extension, "extension"));
         return this;
     }
 
@@ -379,6 +396,9 @@ public final class Call {
         structure.set(ADDRESS, CLIENT_CORRELATION_VALUE,
             marshal.cText(clientCorrelationValue, "Call.clientCorrelationValue"));
         structure.set(ADDRESS, HEADER_FIELDS, HeaderFields.write(marshal, headerFields));
+        if (!messageExtensions.isEmpty()) {
+            marshal.items(structure, MESSAGE_EXTENSIONS, Sending.items(messageExtensions));
+        }
         return structure;
     }
 
@@ -392,6 +412,7 @@ public final class Call {
         return Show.structure("Call",
             "asynchronous", asynchronous == 0 ? null : asynchronous,
             "extensions", extensions.isEmpty() ? null : extensions,
+            "messageExtensions", messageExtensions.isEmpty() ? null : messageExtensions,
             "valuesAsGiven", valuesAsGiven ? true : null,
             "tagNames", tagNames,
             "enumerationNames", enumerationNames,

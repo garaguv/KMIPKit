@@ -54,12 +54,12 @@ static bool listed(const char *inventory, const char *id)
 }
 
 /* Whether the old key still decrypts what it encrypted. */
-static kmip_status read_old(kmip_client *client, const char *key, const kmip_item *gcm,
+static kmip_status read_old(kmip_client *client, kmip_id key, const kmip_item *gcm,
                             const kmip_encrypt_response *encrypted, const char *order,
                             kmip_error **error)
 {
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-    decrypt.unique_identifier.text = key;
+    decrypt.unique_identifier = key;
     decrypt.cryptographic_parameters = gcm;
     decrypt.data.data = encrypted->data.data;
     decrypt.data.len = encrypted->data.len;
@@ -83,8 +83,8 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
 {
     /* The key in use, by its name. What is kept is the identifier of the
      * key with the data, not the name: the name will lead to another key. */
-    char *key = NULL;
-    kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, refused, error);
+    kmip_agility_step old = KMIP_AGILITY_STEP_INIT;
+    kmip_status status = kmip_agility_key(client, guard, name, &old, refused, error);
     const char *order = "order 1: 3 pens";
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
@@ -97,7 +97,7 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-        encrypt.unique_identifier.text = key;
+        encrypt.unique_identifier = old.unique_identifier;
         encrypt.cryptographic_parameters = gcm_random;
         encrypt.data.data = (const uint8_t *)order;
         encrypt.data.len = strlen(order);
@@ -111,7 +111,7 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
                                             refused, error);
     }
     if (status == KMIP_STATUS_OK) {
-        const bool due = rotated->unique_identifier != NULL;
+        const bool due = rotated->unique_identifier.text != NULL;
         printf("rotated because it was due: %s\n", due ? "yes" : "no");
         /* New material now, whatever its age. */
         if (!due) {
@@ -130,15 +130,17 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
         print_escaped(rotated->json);
     }
     /* [/rotate] */
-    char *in_use = NULL;
+    kmip_agility_step in_use = KMIP_AGILITY_STEP_INIT;
     if (status == KMIP_STATUS_OK) {
-        status = kmip_agility_key(client, guard, name, &in_use, NULL, refused, error);
+        status = kmip_agility_key(client, guard, name, &in_use, refused, error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("the name leads to the new key: %s\n",
-               strcmp(in_use, rotated->unique_identifier) == 0 ? "yes" : "no");
+               strcmp(in_use.unique_identifier.text, rotated->unique_identifier.text) == 0
+                   ? "yes"
+                   : "no");
         /* With the identifier kept, what the old key encrypted is still read. */
-        status = read_old(client, key, gcm, &encrypted, order, error);
+        status = read_old(client, old.unique_identifier, gcm, &encrypted, order, error);
     }
 
     /* [inventory] */
@@ -152,7 +154,10 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
         printf("every page was read: %s\n",
                strstr(inventory, "\"complete\":true") != NULL ? "yes" : "no");
         printf("both keys are in the inventory: %s\n",
-               listed(inventory, key) && listed(inventory, in_use) ? "yes" : "no");
+               listed(inventory, old.unique_identifier.text) &&
+                       listed(inventory, in_use.unique_identifier.text)
+                   ? "yes"
+                   : "no");
         /* The same inventory as a CycloneDX CBOM, for tools that read one. */
         char *cbom = NULL;
         status = kmip_agility_inventory_export(inventory, KMIP_AGILITY_EXPORT_CBOM, &cbom,
@@ -165,8 +170,8 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     }
     kmip_agility_string_free(inventory);
     /* [/inventory] */
-    kmip_agility_string_free(in_use);
-    kmip_agility_string_free(key);
+    kmip_agility_step_free(&in_use);
+    kmip_agility_step_free(&old);
     kmip_response_free(&encrypted);
     kmip_item_free(gcm);
     kmip_item_free(gcm_random);
@@ -201,13 +206,13 @@ int main(void)
     }
     /* A key is made Pre-Active: the program activates it, once. */
     if (status == KMIP_STATUS_OK) {
-        status = common_activate(client, made.unique_identifier, &error);
+        status = common_activate(client, made.unique_identifier.text, &error);
     }
     if (status == KMIP_STATUS_OK) {
         status = example(client, guard, name, &rotated, &refused, &error);
     }
-    common_retire(client, rotated.unique_identifier);
-    common_retire(client, made.unique_identifier);
+    common_retire(client, rotated.unique_identifier.text);
+    common_retire(client, made.unique_identifier.text);
     kmip_agility_step_free(&rotated);
     kmip_agility_created_free(&made);
     kmip_client_free(client);

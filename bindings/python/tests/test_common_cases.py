@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import contextlib
 import traceback
 from collections.abc import Callable
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
@@ -15,6 +17,7 @@ import pytest
 import kmipkit
 from kmipkit import (
     AsyncPool,
+    Attributes,
     Client,
     ConnectionFailure,
     Envelope,
@@ -31,6 +34,7 @@ from kmipkit import (
     SecretData,
 )
 from kmipkit.constants import (
+    CryptographicAlgorithm,
     Encoding,
     KeyFormatType,
     ObjectType,
@@ -41,9 +45,9 @@ from kmipkit.constants import (
     Version,
 )
 from kmipkit.operations import DestroyRequest, GetRequest, QueryRequest, RegisterRequest
-from kmipkit.structures import CredentialUsernameAndPassword
+from kmipkit.structures import CredentialUsernameAndPassword, MessageExtension
 
-from .cases import rows, unhex
+from .cases import LIST, rows, unhex
 
 
 class InMemory:
@@ -139,6 +143,109 @@ def test_common_structure_missing_or_unexpected() -> None:
         assert values is not None
         assert values.tag == int(tag, 16)
         assert (values.missing, values.unexpected) == (what == "missing", what == "unexpected")
+
+
+def test_common_vendor_attribute_by_its_name() -> None:
+    name = ("example", "tier")
+    make: dict[str, Callable[[str], Any]] = {
+        "text": lambda value: unhex(value).decode(),
+        "integer": int,
+        "boolean": lambda value: value == "true",
+        "date": lambda value: datetime.fromtimestamp(int(value), timezone.utc),
+        "bytes": unhex,
+        "long": lambda value: Item.long_integer(Tag.ATTRIBUTE_VALUE, int(value)),
+    }
+    written = {}
+    for kind, value, digits in rows("vendor_attribute_by_its_name"):
+        written[kind] = unhex(digits)
+        if kind == "reference":
+            continue
+        given = make[kind](value)
+        attributes = Attributes().add_vendor_attribute(("other", "tier"), "x")
+        attributes.add_vendor_attribute(name, given)
+        assert attributes[1].encode() == unhex(digits)
+        assert Item.vendor_attribute(name, given).encode() == unhex(digits)
+        read = attributes.vendor_attribute(name)
+        assert read is not None and unhex(digits).endswith(read.encode())
+        assert attributes.vendor_attribute(("example", "other")) is None
+    client, sent = in_memory()
+    with client:
+        with pytest.raises(KmipError):
+            client.create_symmetric_key(
+                CryptographicAlgorithm.AES,
+                256,
+                attributes=Attributes().add_vendor_attribute(name, 365),
+            )
+        with pytest.raises(KmipError):
+            client.get_attributes("key", attribute_references=[name])
+        with pytest.raises(KmipError):
+            client.delete_attribute("key", name)
+    for message, kind in zip(sent, ("integer", "reference", "reference"), strict=True):
+        assert written[kind] in message.encode()
+    with pytest.raises(ValueError):
+        Item.vendor_attribute(name, Item.integer(Tag.COMMENT, 1))
+
+
+class Canned:
+    """A transport of the program that answers always the same."""
+
+    def __init__(self, answer: bytes) -> None:
+        self.answer = answer
+        self.sent: list[bytes] = []
+
+    def exchange(self, request: bytes) -> bytes:
+        self.sent.append(bytes(request))
+        return self.answer
+
+
+def test_common_message_extensions() -> None:
+    written = {row[0]: unhex(row[1]) for row in rows("message_extensions")}
+    gold = MessageExtension(
+        vendor_identification="example",
+        criticality_indicator=False,
+        vendor_extension=[Item.text(0x540001, "gold")],
+    )
+    seven = MessageExtension(
+        vendor_identification="acme",
+        criticality_indicator=True,
+        vendor_extension=[Item.integer(0x540002, 7)],
+    )
+    request = DestroyRequest(unique_identifier="key")
+    for kind in ("read", "critical"):
+        transport = Canned(written[kind])
+        with Client.over(transport, Version.V2_1) as client:
+            call = kmipkit.Call(message_extensions=[gold, seven])
+            if kind == "read":
+                assert client.send(request, call=call).message_extensions == (gold,)
+            else:
+                with pytest.raises(KmipError):
+                    client.send(request, call=call)
+            batch = client.batch()
+            batch.add(request)
+            batch.message_extensions(batch.add(request), [gold, seven])
+            # The answer has one item: only what was sent matters.
+            with contextlib.suppress(KmipError):
+                client.send_batch(batch)
+        assert len(transport.sent) == 2
+        for message in transport.sent:
+            assert message.endswith(written["request"])
+            assert message.count(written["request"]) == 1
+
+
+def test_common_vendor_of_the_program() -> None:
+    path = LIST.parents[2] / "vendors" / "example.yaml"
+    acme = kmipkit.load_vendor(path)
+    assert acme == "Acme KMS" and acme in kmipkit.vendor_products()
+    names = kmipkit.Naming(vendors=[acme], vendor_names=True)
+    for data, word in rows("vendor_of_the_program"):
+        item = Item.decode(unhex(data))
+        json = item.encode(Encoding.JSON, names)
+        assert word.encode() in json
+        assert Item.decode(json, Encoding.JSON, names).encode() == unhex(data)
+    whole = path.read_text("utf-8")
+    assert kmipkit.load_vendor_text(whole) == acme
+    with pytest.raises(InvalidArgument, match="something else"):
+        kmipkit.load_vendor_text(whole.replace("Rack Position", "Rack Place"))
 
 
 def test_common_request_with_an_empty_identifier() -> None:

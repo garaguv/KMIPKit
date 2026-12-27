@@ -126,8 +126,11 @@ The other three secrets are the same, but nobody asks for them on the terminal: 
 `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
 
 From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to
-`--crl-file`, the path, the time limits, `--connection` and the device. A list with a name that OpenSSL does
-not have is refused before connecting, by the name of its setting.
+`--crl-file`, the path, the time limits, `--connection` and the device.
+
+A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or
+`KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a
+list with a name that OpenSSL does not have. From 1.5.0 on.
 
 ### The configuration file
 

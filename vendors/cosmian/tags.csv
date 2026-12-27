@@ -1,2 +1,0 @@
-value,name,wire_name,type,since,until,since_is,source
-540001,Certificate Attributes,CertificateAttributes,Structure,5.30.0,,verified,crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0; sent to a 5.30.0 server

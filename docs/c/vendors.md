@@ -107,35 +107,26 @@ a vendor's attribute this way when it is told the server is that product.
 
 ### Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor,
-as above. The other is the standard *Vendor Attribute*: an *Attribute*
-structure that names itself by its *Vendor Identification* and *Attribute
-Name*, part of KMIP and needing none of this page. Its *Attribute
-Reference*, what *Get Attributes* and *Delete Attribute* name it by, is a
-structure with those two, built as any item and put in
-`attribute_references` or `attribute_reference` of the request as any
-reference is; the library sends it as it is
-([a tag or an Attribute Reference](../shortcuts.md#a-tag-or-an-attribute-reference)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Four functions
+of the header take the two texts:
 
 ```c
-/* The attribute: its vendor, its name and its value. */
-kmip_item *tier = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
-bool built = kmip_item_add(tier, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, "example"));
-built &= kmip_item_add(tier, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, "tier"));
-built &= kmip_item_add(tier, kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, "gold"));
+/* Set it: its vendor, its name and its value. */
+kmip_item *tier = kmip_item_vendor_attribute(
+    "example", "tier", kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, "gold"));
 kmip_add_attribute_request add = KMIP_ADD_ATTRIBUTE_REQUEST_INIT;
 add.unique_identifier.text = key;
 add.new_attribute = tier;
 kmip_add_attribute_response added = KMIP_ADD_ATTRIBUTE_RESPONSE_INIT;
-kmip_status status = built ? kmip_add_attribute(client, &add, &added, &error)
-                           : KMIP_STATUS_INVALID_ARGUMENT;
+kmip_status status = tier != NULL ? kmip_add_attribute(client, &add, &added, &error)
+                                  : KMIP_STATUS_INVALID_ARGUMENT;
 kmip_response_free(&added);
 kmip_item_free(tier);
 
-/* Its Attribute Reference: the vendor and the name. */
-kmip_item *reference = kmip_item_structure(KMIP_TAG_ATTRIBUTE_REFERENCE);
-kmip_item_add(reference, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, "example"));
-kmip_item_add(reference, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, "tier"));
+/* Ask for it, and read its value. */
+kmip_item *reference = kmip_item_vendor_attribute_reference("example", "tier");
 const kmip_item *const wanted[] = {reference};
 kmip_get_attributes_request get = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
 get.unique_identifier.text = key;
@@ -145,11 +136,11 @@ kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
 if (status == KMIP_STATUS_OK &&
     kmip_get_attributes(client, &get, &read, &error) == KMIP_STATUS_OK) {
     const kmip_item *value =
-        kmip_item_child(kmip_attributes_get(read.attributes, KMIP_TAG_ATTRIBUTE),
-                        KMIP_TAG_ATTRIBUTE_VALUE);
+        kmip_attributes_get_vendor_attribute(read.attributes, "example", "tier");
     kmip_bytes text = kmip_item_get_text(value);
     printf("tier: %.*s\n", (int)text.len, text.data != NULL ? (const char *)text.data : "");
 
+    /* Delete it. */
     kmip_delete_attribute_request forget = KMIP_DELETE_ATTRIBUTE_REQUEST_INIT;
     forget.unique_identifier.text = key;
     forget.attribute_reference = reference;
@@ -161,8 +152,27 @@ kmip_response_free(&read);
 kmip_item_free(reference);
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification,
-attribute_name }`.
+The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`;
+the attribute becomes its owner. The value that is read belongs to the
+list, and is null if the attribute is not there. A list of attributes takes
+one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate
+that is valid for a year:
+
+```c
+kmip_attributes *attributes = kmip_attributes_new();
+bool given = kmip_attributes_add_vendor_attribute(
+    attributes, KMIP_COSMIAN_VENDOR_IDENTIFICATION,
+    KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS,
+    kmip_item_integer(KMIP_TAG_ATTRIBUTE_VALUE, 365));
+
+kmip_certify_request certify = KMIP_CERTIFY_REQUEST_INIT;
+certify.unique_identifier.text = public_key;
+certify.attributes = attributes;
+```
+
+A server that was given another vendor takes that text instead of
+`KMIP_COSMIAN_VENDOR_IDENTIFICATION`.
 
 ### Cosmian KMS: the subject of a certificate
 
@@ -370,6 +380,46 @@ refused before it is sent:
 INVALID_REQUEST: KMIPKit: the request cannot be sent: Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1
 ```
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `kmip_vendor_load_file`
+reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+<!-- c-example: crates/kmipkit-ffi/tests/c/guide.c#own-vendor -->
+```c
+const char *acme = NULL; /* "Acme KMS", for as long as the program runs */
+if (kmip_vendor_load_file(vendor_file, &acme, &error) != KMIP_STATUS_OK) {
+    fprintf(stderr, "%s\n", kmip_error_message(error));
+    kmip_error_free(error);
+    return;
+}
+const kmip_vendor products[] = {
+    {.size = sizeof(kmip_vendor), .product = acme, .versioned = true, .major = 2, .minor = 1},
+};
+options.vendors.items = products;
+options.vendors.count = 1;
+
+const uint32_t rack = kmip_vendor_tag(acme, "RackPosition");
+const uint32_t tokenize = kmip_vendor_value(acme, KMIP_TAG_OPERATION, "Tokenize");
+printf("%06X %08X\n", rack, tokenize);
+```
+
+<!-- c-output: guide#own-vendor -->
+```text
+54A001 8000A001
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+`KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to
@@ -400,6 +450,48 @@ sent. In a batch it is `kmip_batch_add_operation`, whose answer
 `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an
 operation of KMIP too, for a payload of the program's own
 ([messages](messages.md#a-payload-you-write-yourself)).
+
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
+
+```c
+/* 0x540001 stands for a tag the vendor documents. */
+kmip_item *field = kmip_item_text(0x540001, "gold");
+const kmip_item *fields[] = {field};
+kmip_message_extension extension = KMIP_MESSAGE_EXTENSION_INIT;
+extension.vendor_identification = "example";
+extension.criticality_indicator = false;
+extension.vendor_extension = (kmip_item_list){fields, 1};
+kmip_item *item = NULL;
+kmip_error *error = NULL;
+if (kmip_message_extension_to_item(&extension, &item, &error) == KMIP_STATUS_OK) {
+    const kmip_item *extensions[] = {item};
+    kmip_call call = KMIP_CALL_INIT;
+    call.message_extensions = (kmip_item_list){extensions, 1};
+    kmip_get_request request = KMIP_GET_REQUEST_INIT;
+    request.unique_identifier.text = "an-id";
+    kmip_get_response response = KMIP_GET_RESPONSE_INIT;
+    if (kmip_send_with(client, KMIP_OPERATION_GET, &request, &call, &response, &error) == KMIP_STATUS_OK) {
+        printf("%zu\n", response.message_extensions.count);
+    }
+    kmip_response_free(&response);
+}
+kmip_error_free(error);
+kmip_item_free(item);
+kmip_item_free(field);
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, each an item that `kmip_message_extension_from_item` reads,
+for the program to look at. The library knows none, so an answer with a
+critical one is an error, as KMIP says. In a batch,
+`kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw`
+and `kmip_send_operation` send them and give only the payload of the answer.
+From 1.5.0 on.
 
 ## Limits
 

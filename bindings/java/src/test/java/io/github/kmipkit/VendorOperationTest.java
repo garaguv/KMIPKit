@@ -135,7 +135,7 @@ class VendorOperationTest {
         List<Item> sent = new ArrayList<>();
         Handler handler = new Handler().onQuery((query, version, answer) -> new QueryResponse(
             answer.operations(), null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null, List.of(field(9)), null));
+            null, null, null, List.of(field(9)), null, null));
         Transport keeping = request -> {
             sent.add(Item.decode(Encoding.TTLV, request));
             return Kmip.respond(handler, request).reply();

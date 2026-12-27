@@ -82,11 +82,12 @@ final class Starts {
         return Item.owned(reference, "the attribute reference");
     }
 
-    /**
-     * An <em>Attribute Reference</em> given as an item, sent as it is: a
-     * vendor's attribute by its <em>Vendor Identification</em> and
-     * <em>Attribute Name</em> (Rust: {@code AttributeReference::Vendor}).
-     */
+    /** An <em>Attribute Reference</em> to a vendor attribute (Rust: {@code AttributeReference::Vendor}). */
+    static Item attributeReference(VendorAttributeName name) {
+        return name.item(Tag.ATTRIBUTE_REFERENCE);
+    }
+
+    /** An <em>Attribute Reference</em> given as an item, sent as it is. */
     static Item attributeReference(Item reference) {
         return Objects.requireNonNull(reference, "attributeReference");
     }

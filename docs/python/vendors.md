@@ -82,40 +82,49 @@ print(hex(vendor_value("Cosmian KMS", Tag.BLOCK_CIPHER_MODE, "GCMSIV")))
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
-tag, as a standard attribute is,
-`client.get_attributes(key, attribute_references=[Cosmian.Tag.CERTIFICATE_ATTRIBUTES])`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, which `get_attributes` and
-`delete_attribute` take as an `Item` and send as it is
-([shortcuts](shortcuts.md#what-a-shortcut-fills)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). A pair of
+texts is its name wherever one is taken:
 
 ```python
 from kmipkit import Item
-from kmipkit.constants import Tag
 
-# The attribute: its vendor, its name and its value.
-tier = Item.structure(
-    Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-    Item.text(Tag.ATTRIBUTE_VALUE, "gold"),
-)
-client.add_attribute(key, tier)
+tier = ("example", "tier")
+client.add_attribute(key, Item.vendor_attribute(tier, "gold"))
 
-# Its Attribute Reference: the vendor and the name.
-reference = Item.structure(
-    Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-)
-read = client.get_attributes(key, attribute_references=[reference])
-client.delete_attribute(key, reference)
+read = client.get_attributes(key, attribute_references=[tier]).attributes
+value = read.vendor_attribute(tier)
+print("tier:", value.value if value is not None else "not given")
+
+client.delete_attribute(key, tier)
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
+A list of attributes takes one with `add_vendor_attribute(name, value)`.
+The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
+
+```python
+from kmipkit import Attributes
+from kmipkit.vendors import Cosmian
+
+days = Attributes().add_vendor_attribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365)
+client.certify(public_key, attributes=days)
+```
+
+The value is one of these; anything else is refused:
+
+| Value | Type of KMIP |
+|---|---|
+| `str` | Text String |
+| `int` | Integer: 32 bits |
+| `bool` | Boolean |
+| `datetime` with its time zone | Date Time, to the second |
+| `bytes`, `bytearray`, `memoryview` | Byte String |
+| `Item` with the tag `Tag.ATTRIBUTE_VALUE` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`("other", Cosmian.Attribute.TAG.attribute_name)`.
 
 ## Cosmian KMS: the subject of a certificate
 
@@ -197,6 +206,36 @@ that hold it), and the versions of the product that have it (`since`, `until`;
 `introduced`, whether it appeared in the first or that is only the oldest one
 checked) (from 1.4.0 on).
 
+## Defining your own vendor
+
+A product the library does not have is described in a file, a `vendor.yaml` in
+[the format of the library's own tables](../../vendors/README.md), which `load_vendor`
+reads for the rest of the program (`load_vendor_text`, its text). From then on the
+library takes the name of the product wherever it takes one:
+
+```python
+import kmipkit
+from kmipkit import Client, Vendor
+from kmipkit.constants import Tag
+
+acme = kmipkit.load_vendor("vendor.yaml")  # "Acme KMS"
+options.vendors = [Vendor(acme, (2, 1, 0))]
+
+rack = kmipkit.vendor_tag(acme, "RackPosition")
+tokenize = kmipkit.vendor_value(acme, Tag.OPERATION, "Tokenize")
+with Client(options) as client:
+    client.send_operation(tokenize, [kmipkit.Item.integer(rack, 7)])
+```
+
+The names in JSON and XML, the text for a person and the check of the product's
+version are then those of any other product. The same file loaded again changes
+nothing. One that is not in the format, or that says something else than the
+tables the library has of that product, is refused with the line and the key:
+`InvalidArgument`. The vendor attributes of the file are checked and not kept: they need
+no table ([by vendor and name](#vendor-attributes-by-vendor-and-name)). From
+1.5.0 on. To have the constants of the product in the library, for everybody:
+[adding a vendor](../vendors.md#adding-a-vendor).
+
 ## Operations of a vendor
 
 An operation KMIP does not define, whose number is `0x80000000` to
@@ -221,6 +260,36 @@ sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get`
 gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for
 a payload of the program's own
 ([requests](requests.md#a-payload-you-write-yourself)).
+
+## Message Extensions
+
+A *Message Extension* is what a vendor lets a client say of a request beside its
+payload: its *Vendor Identification*, whether it is critical, and its fields. A
+server that does not know a critical one refuses the whole message, and may go
+on without one that is not critical.
+
+```python
+from kmipkit import Call, Item
+from kmipkit.operations import GetRequest
+from kmipkit.structures import MessageExtension
+
+# 0x540001 stands for a tag the vendor documents.
+tier = MessageExtension(
+    vendor_identification="example",
+    criticality_indicator=False,
+    vendor_extension=[Item.text(0x540001, "gold")],
+)
+got = client.send(GetRequest(unique_identifier="an-id"), Call(message_extensions=[tier]))
+for extension in got.message_extensions:
+    print(extension.vendor_identification)
+```
+
+The extensions of the answer that are not critical come in `message_extensions`
+of the response, for the program to look at. The library knows none, so an
+answer with a critical one is an error, as KMIP says. In a batch,
+`Batch.message_extensions` gives them to one request. `send_raw` and
+`send_operation` send them and give only the payload of the answer. From 1.5.0
+on.
 
 ## Limits
 

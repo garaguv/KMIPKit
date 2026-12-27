@@ -637,7 +637,7 @@ const std::vector<Symmetric> SYMMETRIC = {
      AES,
      32,
      AES,
-     vendors::cosmian::BlockCipherModeGCMSIV,
+     vendors::cosmian::BlockCipherMode::GCMSIV,
      {},
      12,
      45,

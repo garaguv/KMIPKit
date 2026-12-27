@@ -191,7 +191,7 @@ class AgilityTest {
     void aLibraryOfAnotherAbiIsRefused() {
         assertEquals(null, Native.abiProblem(Native.ABI));
         assertTrue(Native.abiProblem(99).startsWith(
-            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 1: "));
+            "the library kmipkit_agility_c has ABI 99, and this jar needs ABI 2: "));
     }
 
     @Test
@@ -239,7 +239,7 @@ class AgilityTest {
     @Test
     void dataIsKeptWithAnIdentifierOrAReference() {
         Function<Id, Encrypted> of = id -> Encrypted.of(new EncryptResponse(id, new byte[1], null, null, null, null,
-            null, null, List.of(), List.of()), null, null);
+            null, null, List.of(), List.of(), List.of()), null, null);
         for (Id id : List.of(Id.of("k"), Id.reference("k"))) {
             assertEquals(id, of.apply(id).id());
         }

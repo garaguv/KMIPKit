@@ -17,7 +17,7 @@ library handles the versions *of KMIP* is another page:
 | Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0 and 1.3.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0 and 1.1.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0 and 1.2.0, its C library and Go module 1.0.1, 1.1.0 and 1.2.0, the others 1.1.0, 1.2.0 and 1.3.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0 and 1.3.0, the command line 1.2.0 and 1.3.0, the plugins 1.2.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0. The first release of a package is started by hand; the later ones start by themselves from their release commit. |
 | Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
-| ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
+| ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); the same of crypto-agility (`KMIP_AGILITY_ABI_VERSION`). |
 | On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
 
 ## Each package has its own version
@@ -197,8 +197,7 @@ Each still gives the library's version for information:
 [configuration](configuration.md#loading-the-library-bindings).
 
 To change the ABI: give `KMIP_ABI_VERSION` the next number in
-`crates/kmipkit-ffi/src/item.rs`, run `cargo xtask ffi` and the binding
-generators, and say so in the C changelog. Once per release is enough:
+`crates/kmipkit-ffi/src/item.rs`, run `cargo xtask generate`, and say so in the C changelog. Once per release is enough:
 several breaking commits between two releases share one new number.
 
 ### The ABI of the C library of crypto-agility
@@ -206,8 +205,8 @@ several breaking commits between two releases share one new number.
 `kmipkit_agility_c` has a number of its own, by the same rule and held the same
 way: `KMIP_AGILITY_ABI_VERSION` in `kmipkit_agility.h`, and
 `kmip_agility_abi_version()` in the library. `cargo xtask ffi` writes its
-interface in `crates/kmipkit-agility-ffi/abi.txt`, with the two types of the
-core it is made of (`kmip_bytes`, `kmip_status`), and
+interface in `crates/kmipkit-agility-ffi/abi.txt`, with the types of the
+core it is made of (`kmip_bytes`, `kmip_id`, `kmip_status`), and
 `cargo xtask ffi --since <old abi.txt> c-agility` compares it; the release
 workflow does it against the last release of `c-agility`. The library of an
 archive is `libkmipkit_agility_c.so.<abi>` (macOS

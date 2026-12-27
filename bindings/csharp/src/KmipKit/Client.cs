@@ -484,13 +484,17 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// Revokes the object if it is Active (or deactivates in KMIP 3.0 for non-compromise reasons), then destroys it.
     /// </summary>
     public RetireCall<DestroyResponse> Retire(string id, Item reason) =>
+        Retire(Id.Of(id), reason);
+
+    /// <summary>
+    /// Retires the object of any <see cref="Id"/>: in KMIP 3.0, also a Reference or a Name. A place in a batch
+    /// (<see cref="Id.Placeholder"/>, <see cref="Id.Index"/>) names nothing here, and the call fails with
+    /// <see cref="ErrorKind.InvalidRequest"/>.
+    /// </summary>
+    public RetireCall<DestroyResponse> Retire(Id id, Item reason) =>
         new((of, why, state, _) => SendRetire(of, why, state), id, reason);
 
-    /// <summary>Retires the object identified by a server-assigned text <see cref="Id"/>.</summary>
-    public RetireCall<DestroyResponse> Retire(Id id, Item reason) =>
-        Retire(Id.RequireServerText(id, nameof(Retire)), reason);
-
-    private unsafe DestroyResponse SendRetire(string id, Item reason, uint state)
+    private unsafe DestroyResponse SendRetire(Id id, Item reason, uint state)
     {
         var destroy = new DestroyRequest();
         return _lock.Use(h =>
@@ -501,7 +505,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             nint errPtr = arena.AllocPointer();
             uint status = Native.kmip_retire(
                 h,
-                arena.WriteText(id, "id"),
+                arena.IdPointer(id, "id"),
                 arena.WriteItem(reason),
                 state,
                 respPtr,

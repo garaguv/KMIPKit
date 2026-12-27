@@ -2366,6 +2366,26 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_OPTIONS_CHECK_TLS =
+        Library.function("kmip_options_check_tls", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Checks the TLS settings of {@code options} without connecting: it reads the files
+     * and gives everything to OpenSSL, as {@code kmip_connect} would, and keeps
+     * nothing. {@code KMIP_STATUS_OK}, or {@code KMIP_STATUS_CONFIGURATION} with which one is wrong in
+     * {@code kmip_error_values.setting}. Nothing is sent and no name is looked up: {@code host} and
+     * the fields that are not of TLS are not looked at. Whether the server accepts them only
+     * connecting says. A private key that OpenSSL reads from a device, with a provider
+     * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+     */
+    static int kmip_options_check_tls(MemorySegment options, MemorySegment error) {
+        try {
+            return (int) KMIP_OPTIONS_CHECK_TLS.invokeExact(options, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CONNECT =
         Library.function("kmip_connect", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -2811,11 +2831,54 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_VENDOR_LOAD_FILE =
+        Library.function("kmip_vendor_load_file", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the file {@code path}, a
+     * {@code vendor.yaml} (vendors/README.md), for the rest of the program: for a
+     * product the library does not have. From then on the library takes its name
+     * wherever it takes one ({@code kmip_vendor.product}, {@code kmip_vendor_tag}...).
+     * {@code product}, which may be null, receives that name, which lives as long as
+     * the program.
+     *
+     * The same table loaded again is the one loaded first. The file is refused,
+     * with its line and key in the message of the error
+     * ({@code KMIP_STATUS_INVALID_ARGUMENT}), if it is not in the format, if it uses a
+     * number or a name KMIP does not leave to vendors, if it says something else
+     * than the table the library has of that product, or if the program has
+     * loaded as many as it may (256). Its {@code attributes} are checked and not kept:
+     * a vendor attribute is asked for with its two texts. Safe from any thread.
+     */
+    static int kmip_vendor_load_file(MemorySegment path, MemorySegment product, MemorySegment error) {
+        try {
+            return (int) KMIP_VENDOR_LOAD_FILE.invokeExact(path, product, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VENDOR_LOAD_TEXT =
+        Library.function("kmip_vendor_load_text", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Loads what a vendor's product adds to KMIP from the text of a
+     * {@code vendor.yaml}, as {@code kmip_vendor_load_file} does from a file.
+     */
+    static int kmip_vendor_load_text(MemorySegment text, MemorySegment product, MemorySegment error) {
+        try {
+            return (int) KMIP_VENDOR_LOAD_TEXT.invokeExact(text, product, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_VENDOR_PRODUCT_COUNT =
         Library.function("kmip_vendor_product_count", FunctionDescriptor.of(JAVA_LONG));
 
     /**
-     * How many products the library has the extensions of.
+     * How many products the library has the extensions of: those built into it,
+     * then those loaded ({@code kmip_vendor_load_file}).
      */
     static long kmip_vendor_product_count() {
         try {
@@ -3260,8 +3323,9 @@ final class Native {
      * ({@code tag_names}, {@code mask_names}...) and its {@code header_fields}, which come before
      * those of the connection for the message of the batch. Its
      * {@code values_as_given}, from 1.5.0 on, is for the requests added after; it was
-     * refused before. Its {@code extensions} must be empty: fields of a vendor are of
-     * one request ({@code kmip_batch_set_extensions}).
+     * refused before. Its {@code extensions} and {@code message_extensions} must be empty:
+     * what a vendor adds is of one request ({@code kmip_batch_set_extensions},
+     * {@code kmip_batch_set_message_extensions}).
      */
     static int kmip_batch_set_call(MemorySegment batchPointer, MemorySegment call, MemorySegment error) {
         try {
@@ -3344,6 +3408,22 @@ final class Native {
     static int kmip_batch_set_extensions(MemorySegment batchPointer, long receipt, MemorySegment extensions, long count, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_SET_EXTENSIONS.invokeExact(batchPointer, receipt, extensions, count, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_SET_MESSAGE_EXTENSIONS =
+        Library.function("kmip_batch_set_message_extensions", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * Adds {@code count} <em>Message Extensions</em> to the request with receipt {@code receipt}:
+     * what {@code kmip_call.message_extensions} is for a request sent alone. The rest
+     * is as {@code kmip_batch_set_extensions} says.
+     */
+    static int kmip_batch_set_message_extensions(MemorySegment batchPointer, long receipt, MemorySegment messageExtensions, long count, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_SET_MESSAGE_EXTENSIONS.invokeExact(batchPointer, receipt, messageExtensions, count, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4150,7 +4230,10 @@ final class Native {
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, nothing is sent and
      * {@code completion} is never called, if {@code pool}, {@code unique_identifier}, {@code reason}
-     * or {@code completion} is null, or {@code reason} is not a <em>Revocation Reason</em>.
+     * or {@code completion} is null, {@code unique_identifier} has no text, or {@code reason} is
+     * not a <em>Revocation Reason</em>. A place in a batch ({@code KMIP_ID_PLACEHOLDER},
+     * {@code KMIP_ID_INDEX}) names no object here, and ends with
+     * {@code KMIP_STATUS_INVALID_REQUEST}, as in {@code kmip_retire}.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
@@ -4794,14 +4877,20 @@ final class Native {
      * kmip_item *reason =
      *     kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_CESSATION_OF_OPERATION, NULL);
      * kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
-     * kmip_retire(client, key, reason, 0, &destroyed, &error);
+     * kmip_retire(client, &created.unique_identifier, reason, 0, &destroyed, &error);
      * kmip_response_free(&destroyed);
      * kmip_item_free(reason);
      * }</pre>
      *
+     * The object is named to the server as {@code unique_identifier} says, by its text
+     * or, in KMIP 3.0, by a <em>Reference</em> or a <em>Name</em>. A place in a batch
+     * ({@code KMIP_ID_PLACEHOLDER}, {@code KMIP_ID_INDEX}) names nothing in a message of its
+     * own: it fails with {@code KMIP_STATUS_INVALID_REQUEST}, and nothing is sent.
+     *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, and sends nothing, if
-     * {@code client}, {@code unique_identifier} or {@code reason} is null or {@code reason} is not a
-     * <em>Revocation Reason</em>, or {@code response} does not come from its {@code _INIT} macro.
+     * {@code client}, {@code unique_identifier} or {@code reason} is null, {@code unique_identifier} has
+     * no text, {@code reason} is not a <em>Revocation Reason</em>, or {@code response} does not come
+     * from its {@code _INIT} macro.
      */
     static int kmip_retire(MemorySegment client, MemorySegment uniqueIdentifier, MemorySegment reason, int state, MemorySegment response, MemorySegment error) {
         try {
@@ -5021,7 +5110,9 @@ final class Native {
 
     /**
      * An envelope that seals with the KMS key {@code key} (its <em>Unique Identifier</em>)
-     * and opens only what that key sealed. {@code envelope} receives it.
+     * and opens only what that key sealed. {@code envelope} receives it. The sealed data
+     * keeps the text of the identifier, so a <em>Name</em> or a place in a batch does not
+     * seal: {@code kmip_envelope_seal} says so.
      */
     static int kmip_envelope_new(MemorySegment key, MemorySegment envelope, MemorySegment error) {
         try {
@@ -6956,6 +7047,7 @@ final class Native {
         "kmip_profile_validate",
         "kmip_profile_settings",
         "kmip_profile_negotiation",
+        "kmip_options_check_tls",
         "kmip_connect",
         "kmip_client_free",
         "kmip_client_version",
@@ -6982,6 +7074,8 @@ final class Native {
         "kmip_tls_details_set",
         "kmip_client_over",
         "kmip_vendor_product",
+        "kmip_vendor_load_file",
+        "kmip_vendor_load_text",
         "kmip_vendor_product_count",
         "kmip_vendor_product_at",
         "kmip_vendor_tag_count",
@@ -7011,6 +7105,7 @@ final class Native {
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
         "kmip_batch_set_extensions",
+        "kmip_batch_set_message_extensions",
         "kmip_batch_send",
         "kmip_batch_get",
         "kmip_batch_get_payload",

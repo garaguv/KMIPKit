@@ -106,11 +106,11 @@ guide.
 ## Changing a binding
 
 - The generated files are never edited: change the generator in
-  `crates/xtask` and run it. `cargo xtask java --check`, `csharp --check`, `cpp --check`,
+  `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`,
   `python --check`, `go --check` and `node --check` fail when a generated file is not what its
   sources generate; CI runs them.
-- After `cargo xtask ffi`, run all six: an operation or a constant
-  reaches every binding without writing a line. A new function of the ABI
+- `cargo xtask generate` takes an operation or a constant
+  to every binding without writing a line. A new function of the ABI
   gets a wrapper in each runtime, with its test.
 - The tests of every binding run against the same program,
   `kmipkit-test-server`

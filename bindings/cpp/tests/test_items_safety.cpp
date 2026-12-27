@@ -338,7 +338,7 @@ int main() {
                 Tag::ActivationDate, system_clock::time_point(std::chrono::milliseconds(-500)));
             KMIP_CHECK(list.get(Tag::ActivationDate)->as_date_time() == -1);
 
-            const Attributes vendor = Attributes{}.custom("example", "tier", "gold");
+            const Attributes vendor = Attributes{}.vendor_attribute({"example", "tier"}, "gold");
             KMIP_CHECK(
                 vendor.at(0) ==
                 Item::structure(

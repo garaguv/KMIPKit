@@ -63,6 +63,8 @@ import java.util.Objects;
  *     {@code parentTag}
  * @param unexpected whether the item {@code tag} does not belong in the
  *     structure {@code parentTag}, or is in it more times than KMIP allows
+ * @param setting a setting of TLS cannot be used: which, by the name of its
+ *     field in C ({@code "key_passphrase"}), the same word in every language. From 1.5.0 on
  */
 public record ErrorValues(
         String requestedIdentifier,
@@ -91,7 +93,8 @@ public record ErrorValues(
         int profileColumn,
         String profileKey,
         boolean missing,
-        boolean unexpected) implements Serializable {
+        boolean unexpected,
+        String setting) implements Serializable {
     private static final long REQUESTED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "requested_identifier");
     private static final long ANSWERED_IDENTIFIER = Layouts.offset(Structs.KMIP_ERROR_VALUES, "answered_identifier");
     private static final long UNREADABLE_ATTRIBUTES = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unreadable_attributes");
@@ -119,6 +122,7 @@ public record ErrorValues(
     private static final long PROFILE_KEY = Layouts.offset(Structs.KMIP_ERROR_VALUES, "profile_key");
     private static final long MISSING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "missing");
     private static final long UNEXPECTED = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unexpected");
+    private static final long SETTING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "setting");
 
     /** A copy of the values the error has, or null if it has none or the library is older than 1.4.0. */
     @SuppressWarnings("restricted") // a structure of the error, read while it is there
@@ -155,6 +159,7 @@ public record ErrorValues(
             Read.text(values, PROFILE_FILE),
             (int) values.get(JAVA_LONG, PROFILE_LINE), (int) values.get(JAVA_LONG, PROFILE_COLUMN),
             Read.text(values, PROFILE_KEY),
-            values.get(JAVA_BOOLEAN, MISSING), values.get(JAVA_BOOLEAN, UNEXPECTED));
+            values.get(JAVA_BOOLEAN, MISSING), values.get(JAVA_BOOLEAN, UNEXPECTED),
+            Read.text(values, SETTING));
     }
 }

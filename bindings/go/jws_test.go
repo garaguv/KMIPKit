@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -57,7 +58,7 @@ func signingPair(t *testing.T, client *kmipkit.Client, algorithm kmipkit.Cryptog
 
 func readJWSKey(t *testing.T, client *kmipkit.Client, public, algorithm string) *kmipkit.JWSKey {
 	t.Helper()
-	key, err := kmipkit.ReadJWSKey(client, public, algorithm)
+	key, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(public), algorithm)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +93,7 @@ func TestJWSAnotherLibraryVerifiesEveryAlgorithm(t *testing.T) {
 			}
 			header := encode([]byte(`{"alg":"` + name + `","kid":"` + key.KID() + `"}`))
 			input := header + "." + encode([]byte(`{"sub":"ana"}`))
-			signature, err := key.Sign(client, private, []byte(input))
+			signature, err := key.Sign(client, kmipkit.TextID(private), []byte(input))
 			if err != nil {
 				t.Fatalf("%s: %v", name, err)
 			}
@@ -117,17 +118,17 @@ func TestJWSWhatWouldNotVerifyIsRefused(t *testing.T) {
 		{weak, "", "1024 bits"},
 		{public, "HS256", "not with `HS256`"},
 	} {
-		_, err := kmipkit.ReadJWSKey(client, c.id, c.algorithm)
+		_, err := kmipkit.ReadJWSKey(client, kmipkit.TextID(c.id), c.algorithm)
 		if kindOf(err) != kmipkit.StatusConfiguration || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%s: %v", c.why, err)
 		}
 	}
 	key := readJWSKey(t, client, public, "")
-	if _, err := key.Sign(client, other, []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidResponse {
+	if _, err := key.Sign(client, kmipkit.TextID(other), []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidResponse {
 		t.Errorf("the key of another pair: %v", err)
 	}
 	for _, none := range []*kmipkit.JWSKey{nil, {}} {
-		if _, err := none.Sign(client, private, []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidArgument {
+		if _, err := none.Sign(client, kmipkit.TextID(private), []byte("a.b")); kindOf(err) != kmipkit.StatusInvalidArgument {
 			t.Errorf("a key that was not read: %v", err)
 		}
 	}
@@ -168,6 +169,72 @@ func TestJWSTheExample(t *testing.T) {
 	}
 }
 
+// A server of KMIP 3.0 that names its objects by references, and takes nothing
+// else back.
+func TestAReferenceTheServerGaveIsTakenBack(t *testing.T) {
+	s := needServer(t)
+	options, ctx := s.options(), context.Background()
+	port, err := strconv.ParseUint(strings.Fields(s.ask(t, "references"))[1], 10, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options.Port, options.Versions = uint16(port), []kmipkit.Version{kmipkit.Version30}
+	client := s.connect(t, options)
+	pair, err := client.CreateKeyPair(ctx, &kmipkit.CreateKeyPairRequest{
+		CommonAttributes: kmipkit.NewAttributes().
+			Add(kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmEC)).
+			AddInteger(kmipkit.TagCryptographicLength, 256),
+		PrivateKeyAttributes: kmipkit.NewAttributes().AddMask(kmipkit.TagCryptographicUsageMask, uint32(kmipkit.CryptographicUsageMaskSign)),
+		PublicKeyAttributes:  kmipkit.NewAttributes().AddMask(kmipkit.TagCryptographicUsageMask, uint32(kmipkit.CryptographicUsageMaskVerify)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	private, public := pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
+	expect(t, private.Kind == kmipkit.IDReference, "it is a reference")
+	made, err := client.CreateAESKey(ctx, 256,
+		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := made.UniqueIdentifier
+	for _, id := range []kmipkit.ID{private, key} {
+		if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	jws, err := kmipkit.ReadJWSKey(client, public, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = jws.Sign(client, private, []byte("a.b"))
+	expect(t, err == nil, fmt.Sprint("sign: ", err))
+	envelope, err := kmipkit.NewEnvelope(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer envelope.Close()
+	expect(t, envelope.Key() == key && envelope.Accept(key) == nil, "the key of the envelope")
+	sealed, err := envelope.Seal(client, []byte("a"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opened, err := envelope.Open(client, sealed, nil)
+	expect(t, err == nil && string(opened) == "a", fmt.Sprint("open: ", err))
+
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	retired, err := client.Retire(ctx, key, reason)
+	expect(t, err == nil && retired.UniqueIdentifier == key, fmt.Sprint("retire: ", err))
+	pool, err := kmipkit.NewPool(options, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	signing, err := kmipkit.ReadSigningKey(pool, private, public)
+	expect(t, err == nil && signing.PrivateKeyID() == private, fmt.Sprint("the signing key: ", err))
+}
+
 func TestCommonJwtVectors(t *testing.T) {
 	_, client := signingClient(t)
 	list := must(os.ReadFile("../../docs/jwt/vectors.txt"))
@@ -198,7 +265,7 @@ func TestCommonJwtVectors(t *testing.T) {
 		if key.Algorithm() != words[1] || key.KID() != words[2] {
 			t.Errorf("%s: %s %s", words[0], key.Algorithm(), key.KID())
 		}
-		made := base64.RawURLEncoding.EncodeToString(must(key.Sign(client, private, []byte(words[5]))))
+		made := base64.RawURLEncoding.EncodeToString(must(key.Sign(client, kmipkit.TextID(private), []byte(words[5]))))
 		if (made == words[6]) == (words[1][:2] == "ES") {
 			t.Errorf("%s: %s", words[0], made)
 		}

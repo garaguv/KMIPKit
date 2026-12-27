@@ -269,15 +269,16 @@ static int misuse(void)
     connection.credentials.items = credentials;
     connection.credentials.count = 1;
     connection.username = "alice";
-    refused(&options, "a probe takes one credential");
+    /* Several credentials are not refused: what is after them is. */
+    const uint32_t five = 5;
+    options.transports.items = &five;
+    options.transports.count = 1;
+    refused(&options, "transports: 5");
     connection.username = NULL;
     kmip_item_free(device);
     connection.credentials.items = NULL;
     connection.credentials.count = 0;
 
-    const uint32_t five = 5;
-    options.transports.items = &five;
-    options.transports.count = 1;
     refused(&options, "transports: 5");
     options.transports.count = 0;
     options.vendor = "acme";

@@ -9,11 +9,9 @@ use std::time::Duration;
 
 use kmipkit::client::{ClientBuilder, Connection};
 use kmipkit::protocol::credential::Credential;
-use kmipkit::transport::Encoding;
 use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::transport::{self, Encoding};
 use kmipkit::{Client, Secret, Version, profiles};
-use openssl::error::ErrorStack;
-use openssl::ssl::{SslContext, SslContextBuilder, SslMethod};
 
 /// The settings of a connection, by flag name, and their variables.
 pub const SETTINGS: &[(&str, &str)] = &[
@@ -69,6 +67,9 @@ pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait"];
 pub struct Problem {
     pub message: String,
     pub hint: Option<String>,
+    /// The library refused a file or a secret of TLS: the name it gives to that
+    /// setting.
+    pub setting: Option<&'static str>,
 }
 
 impl Problem {
@@ -76,6 +77,7 @@ impl Problem {
         Problem {
             message,
             hint: Some(hint.into()),
+            setting: None,
         }
     }
 
@@ -83,6 +85,7 @@ impl Problem {
         Problem {
             message,
             hint: None,
+            setting: None,
         }
     }
 }
@@ -298,80 +301,63 @@ pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Re
     }
 }
 
-/// The TLS versions, algorithms and revocation lists of a server. Each list
-/// is given to OpenSSL here once, so that a wrong one is refused at the start,
-/// by the name of its setting. The file of the revocation lists is not kept with
-/// `hold_files`: it is read again for each connection, because it changes.
+/// The TLS versions, algorithms and revocation lists of a server. The file of
+/// the lists is not kept with `hold_files`: it is read again for each connection,
+/// because it changes.
 fn algorithms(
     mut tls: TlsConfig,
-    flag: &str,
+    written: impl Fn(&str) -> String,
     get: impl Fn(&str) -> Option<String>,
 ) -> Result<TlsConfig, Problem> {
     let version = |name: &str| match get(name).as_deref() {
         None => Ok(None),
         Some("1.2") => Ok(Some(TlsVersion::Tls12)),
         Some("1.3") => Ok(Some(TlsVersion::Tls13)),
-        Some(other) => Err(Problem::usage(format!("{flag}{name} {other}: 1.2 or 1.3"))),
+        Some(_) => Err(Problem::usage(format!("{}: 1.2 or 1.3", written(name)))),
     };
-    let (minimum, maximum) = (
-        version("minimum-tls-version")?,
-        version("maximum-tls-version")?,
-    );
-    if let Some(maximum) = maximum {
-        if minimum > Some(maximum) {
-            return Err(Problem::usage(format!(
-                "{flag}maximum-tls-version is older than {flag}minimum-tls-version"
-            )));
-        }
-        tls = tls.maximum_version(maximum);
-    }
-    if let Some(minimum) = minimum {
+    if let Some(minimum) = version("minimum-tls-version")? {
         tls = tls.minimum_version(minimum);
     }
-    type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
-    type Set = fn(TlsConfig, String) -> TlsConfig;
-    let lists: [(&str, Try, Set); 4] = [
-        (
-            "cipher-list",
-            SslContextBuilder::set_cipher_list,
-            TlsConfig::cipher_list,
-        ),
-        (
-            "cipher-suites",
-            SslContextBuilder::set_ciphersuites,
-            TlsConfig::cipher_suites,
-        ),
-        (
-            "groups",
-            SslContextBuilder::set_groups_list,
-            TlsConfig::groups,
-        ),
-        (
-            "signature-algorithms",
-            SslContextBuilder::set_sigalgs_list,
-            TlsConfig::signature_algorithms,
-        ),
-    ];
-    for (name, attempt, set) in lists {
-        let Some(list) = get(name) else { continue };
-        SslContext::builder(SslMethod::tls_client())
-            .and_then(|mut context| attempt(&mut context, &list))
-            .map_err(|_| {
-                Problem::usage(format!(
-                    "{flag}{name} {list}: this OpenSSL does not have it, or not all of it"
-                ))
-            })?;
-        tls = set(tls, list);
+    if let Some(maximum) = version("maximum-tls-version")? {
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(list) = get("cipher-list") {
+        tls = tls.cipher_list(list);
+    }
+    if let Some(suites) = get("cipher-suites") {
+        tls = tls.cipher_suites(suites);
+    }
+    if let Some(groups) = get("groups") {
+        tls = tls.groups(groups);
+    }
+    if let Some(algorithms) = get("signature-algorithms") {
+        tls = tls.signature_algorithms(algorithms);
     }
     if let Some(path) = get("crl-file") {
-        std::fs::File::open(&path)
-            .map_err(|error| Problem::new(format!("{flag}crl-file {path}: {error}"), CRL_HINT))?;
         tls = tls.crl_file(path);
     }
     Ok(tls)
 }
 
-const CRL_HINT: &str = "it must be a PEM file with the revocation lists of every authority of the chain (docs/tls-recipes.md#revoked-certificates)";
+/// What the library says of a setting of TLS that cannot be used
+/// (`transport::Error::Setting`), with the setting as `written` says that the
+/// person wrote it, given its name in [`SETTINGS`].
+pub fn wrong(setting: &'static str, reason: &str, written: impl Fn(&str) -> String) -> Problem {
+    let (name, is_file) = match setting {
+        "ca_file" | "ca_pem" => ("ca".into(), true),
+        "certificate_file" | "certificate_pem" => ("cert".into(), true),
+        "key_file" | "key_pem" => ("key".into(), true),
+        "key_passphrase" => ("key-passphrase-file".into(), true),
+        "pkcs12" => ("pkcs12".into(), true),
+        "pkcs12_password" => ("pkcs12-password-file".into(), true),
+        "crl_file" => ("crl-file".into(), true),
+        other => (other.replace('_', "-"), false),
+    };
+    Problem {
+        setting: is_file.then_some(setting),
+        ..Problem::usage(format!("{}: {reason}", written(&name)))
+    }
+}
 
 /// A time limit, in whole seconds.
 pub fn seconds(
@@ -429,12 +415,18 @@ fn device(
 /// [`SETTINGS`], `secret` each of [`SECRETS`] but the password of the user, and
 /// `flag` is what goes before their names in a problem. With
 /// `hold_files` the certificates and the key are read now and kept in memory,
-/// not at the first connection.
+/// not at the first connection. `written` gives a setting as the person wrote it,
+/// with its value.
+///
+/// The settings of TLS are checked, but for who the client is: a key may be in a
+/// device, which would be logged in to twice. The connection says what is wrong
+/// with that, before it sends anything ([`wrong`]).
 pub fn builder(
     host: &str,
     flag: &str,
     insecure: bool,
     hold_files: bool,
+    written: impl Fn(&str) -> String,
     get: impl Fn(&str) -> Option<String>,
     secret: impl Fn(&str) -> Result<Option<Secret<String>>, Problem>,
 ) -> Result<ClientBuilder, Problem> {
@@ -452,6 +444,20 @@ pub fn builder(
             true => tls.ca_pem(read(ca)?),
             false => tls.ca_file(ca),
         };
+    }
+    if let Some(name) = get("server-name") {
+        tls = tls.server_name(name);
+    }
+    if insecure {
+        tls = tls.insecure_skip_verification();
+    }
+    tls = algorithms(tls, &written, &get)?;
+    match tls.check() {
+        Err(transport::Error::Setting { setting, reason }) => {
+            return Err(wrong(setting, &reason, &written));
+        }
+        Err(error) => return Err(Problem::new(error.to_string(), "docs/tls-recipes.md")),
+        Ok(()) => {}
     }
     let archive = get("pkcs12");
     match (get("cert"), get("key")) {
@@ -489,13 +495,6 @@ pub fn builder(
         let password = secret("pkcs12-password")?.unwrap_or_default();
         tls = tls.identity_pkcs12(read(archive)?, password.as_str());
     }
-    if let Some(name) = get("server-name") {
-        tls = tls.server_name(name);
-    }
-    if insecure {
-        tls = tls.insecure_skip_verification();
-    }
-    tls = algorithms(tls, flag, &get)?;
     let mut builder = Client::builder(host).tls(tls);
     let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
         "ttlv-tls" => false,

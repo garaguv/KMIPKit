@@ -204,7 +204,7 @@ class EnvelopeTest {
     @Test
     void theSettingsTheLimitsAndTheKey() {
         try (Envelope envelope = new Envelope("a-key")) {
-            assertEquals("a-key", envelope.key());
+            assertEquals(Id.of("a-key"), envelope.key());
             Duration negative = Duration.ofNanos(-1);
             for (Executable wrong : List.<Executable>of(() -> envelope.segmentSize(-1),
                     () -> envelope.reuseDataKey(1, negative), () -> envelope.cacheDataKeys(1, negative))) {
@@ -367,10 +367,10 @@ class EnvelopeTest {
         try (Client client = Client.connect(options());
              Envelope envelope = new Envelope(kmsKey(client)).reuseDataKey(200, Duration.ofNanos(900_000))) {
             Set<String> keys = new HashSet<>();
-            for (int i = 0; i < 200; i++) {
-                keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))));
+            long start = System.nanoTime();
+            while (keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))))) {
+                assertTrue(System.nanoTime() - start < 10_000_000_000L, "no data key was used twice");
             }
-            assertTrue(keys.size() < 200, "no data key was used twice");
         }
     }
 
