@@ -3807,7 +3807,7 @@ msgstr ""
 
 #: docs/node/envelope.md
 msgid "64 KiB"
-msgstr ""
+msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
@@ -3927,7 +3927,7 @@ msgstr ""
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "La clave de las huellas se crea una sola vez, con `BlindIndex.newKey(envelope, client)` o con [la línea de comandos](1), y se guarda con los ajustes del programa."
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."

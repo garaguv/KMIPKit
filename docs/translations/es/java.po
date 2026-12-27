@@ -4883,11 +4883,11 @@ msgstr ""
 
 #: docs/java/field-encryption.md
 msgid "`the text is not valid Unicode` when a row is written"
-msgstr ""
+msgstr "`the text is not valid Unicode` al escribir una fila"
 
 #: docs/java/field-encryption.md
 msgid "`the column does not hold a sealed value: it is not base64` when a row is read"
-msgstr ""
+msgstr "`the column does not hold a sealed value: it is not base64` al leer una fila"
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException`"
@@ -5699,7 +5699,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/java/CHANGELOG.md`](1): un apartado por versión, y lo que todavía no se ha publicado, en *Unreleased*."
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
@@ -5795,7 +5795,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "De lo que da [la sonda](1), decide por `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, y por los nombres de `setting()` y de `value()`. Sus textos, su informe y lo que imprime su comando son para personas, y cambian de una versión a otra ([qué puede cambiar](2))."
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."

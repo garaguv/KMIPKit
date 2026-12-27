@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "`Envelope::info` (bytes) and `Envelope::info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope::info` (bytes) y `Envelope::info_file` (una ruta) leen la cabecera sin el KMS: un `SealedInfo` con la clave del KMS que nombra (`key`), `segment_size`, `header_size`, `sealed_size` y `plaintext_size`. Nada de eso está autenticado hasta que se abren los datos."
 
 #: docs/cpp/safety.md
 msgid "Part of the [C++ guide](1). See also [secrets in memory](2)."
