@@ -11,13 +11,13 @@ below, a version this page names or its count of the packages of
 
 | Question | Answer |
 |---|---|
-| How many crates does the Rust library bring? | 20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 5 more. |
-| And the native library every other language loads? | Those 26, the 5 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 32, and nothing else. |
+| How many crates does the Rust library bring? | 20 on Linux: 7 chosen, 13 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more. |
+| And the native library every other language loads? | Those 26, the 4 of [profile files](#with-profile-files) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else. |
 | What does each binding add? | Nothing beyond its language's standard library. |
 | What native code? | Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](../releases.md#openssl-in-the-prebuilt-libraries)). |
 | Where do dependencies come from? | crates.io only. A git or other registry source fails the build of the policy. |
 | Are versions pinned? | `Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](#the-policy-and-who-enforces-it)). |
-| Who watches for vulnerabilities in them? | `cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](#automated-updates)). |
+| Who watches for vulnerabilities in them? | `cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](#automated-updates)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](../../.github/workflows/openssl.yml), every day. |
 | Are there prebuilt binaries? | Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](../releases.md#what-a-release-contains)). Or you build from source ([below](#building-from-source-and-checking-what-you-built)). |
 
 ## The dependency tree
@@ -31,23 +31,23 @@ kmipkit v1.5.0
 ├── foreign-types v0.3.2
 │   └── foreign-types-shared v0.1.1
 ├── log v0.4.35
-├── openssl v0.10.82
+├── openssl v0.10.83
 │   ├── bitflags v2.13.2
 │   ├── cfg-if v1.0.5
 │   ├── foreign-types v0.3.2 (*)
 │   ├── libc v0.2.191
-│   ├── openssl-macros v0.1.1 (proc-macro)
+│   ├── openssl-macros v0.1.2 (proc-macro)
 │   │   ├── proc-macro2 v1.0.107
 │   │   │   └── unicode-ident v1.0.27
 │   │   ├── quote v1.0.47
 │   │   │   └── proc-macro2 v1.0.107 (*)
-│   │   └── syn v2.0.119
+│   │   └── syn v3.0.10
 │   │       ├── proc-macro2 v1.0.107 (*)
 │   │       ├── quote v1.0.47 (*)
 │   │       └── unicode-ident v1.0.27
-│   └── openssl-sys v0.9.118
+│   └── openssl-sys v0.9.119
 │       └── libc v0.2.191
-├── openssl-sys v0.9.118 (*)
+├── openssl-sys v0.9.119 (*)
 ├── roxmltree v0.21.3
 │   └── memchr v2.8.4
 ├── serde_core v1.0.230
@@ -117,7 +117,7 @@ program load server profiles from YAML files at run time
 ([format](../profiles/format.md),
 [decision 0031](../decisions/0031-discovering-and-loading-server-profiles.md)),
 and the tables of a vendor ([format](../../vendors/README.md)),
-and adds the YAML parser and what it brings: 5 crates.
+and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already.
 
 ```bash
 cargo tree -p saphyr-parser -e normal --locked
@@ -140,9 +140,9 @@ saphyr-parser v0.4.1
 
 | Crate | What KMIPKit uses it for | Why this one | What it pulls in |
 |---|---|---|---|
-| [`saphyr-parser`](https://crates.io/crates/saphyr-parser) | Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value. | Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85. | `arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`, which uses `syn` 3. |
+| [`saphyr-parser`](https://crates.io/crates/saphyr-parser) | Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value. | Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85. | `arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`. |
 
-Of the 5, two only run in the compiler (`thiserror-impl` and `syn` 3);
+Of the 4, one only runs in the compiler (`thiserror-impl`);
 `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in
 profiles are generated into the library from the same files by
 `cargo xtask codegen`, with the same module, and need none of them.
@@ -151,7 +151,7 @@ profiles are generated into the library from the same files by
 
 The feature `opentelemetry` is off by default. Turned on, it adds the
 OpenTelemetry API for Rust, for the metrics and spans of
-[`kmipkit::telemetry`](../telemetry.md), and what it brings: 7 crates, of
+[`kmipkit::telemetry`](../telemetry.md), and what it brings: 6 crates, of
 which `thiserror` and its macro are those of profile files.
 
 ```bash
@@ -160,18 +160,18 @@ cargo tree -p kmipkit -e normal --locked --features opentelemetry
 
 | Crate | What KMIPKit uses it for | Why this one | What it pulls in |
 |---|---|---|---|
-| [`opentelemetry`](https://crates.io/crates/opentelemetry) | Making a measure and a span of each call, through the providers the program installed. | The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter. | `futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl` and `syn` 3. |
+| [`opentelemetry`](https://crates.io/crates/opentelemetry) | Making a measure and a span of each call, through the providers the program installed. | The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter. | `futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`. |
 
 ### The native library of the other languages
 
 `kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the
 asynchronous client and profile files, and on `tokio` and `zeroize`, which
-are already there, and on `log`, which is too: 31 crates, the 26 of the
-asynchronous client and the 5 of profile files. It also depends on
+are already there, and on `log`, which is too: 30 crates, the 26 of the
+asynchronous client and the 4 of profile files. It also depends on
 `kmipkit-probe`, the [profile probe](../probe.md), which is of this
 repository and, on Linux and macOS, brings one crate more: `nix`, with only
 its `user` part, to know whose process it is before it reads the ledger of
-a run; what `nix` needs is there already. That makes 32. The handling of
+a run; what `nix` needs is there already. That makes 31. The handling of
 signals is only in the probe's program. The tree of Linux, which is also
 that of macOS (`--target` gives it on any system):
 
@@ -185,23 +185,23 @@ kmipkit-ffi v1.5.0
 │   ├── foreign-types v0.3.2
 │   │   └── foreign-types-shared v0.1.1
 │   ├── log v0.4.35
-│   ├── openssl v0.10.82
+│   ├── openssl v0.10.83
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
 │   │   ├── foreign-types v0.3.2 (*)
 │   │   ├── libc v0.2.191
-│   │   ├── openssl-macros v0.1.1 (proc-macro)
+│   │   ├── openssl-macros v0.1.2 (proc-macro)
 │   │   │   ├── proc-macro2 v1.0.107
 │   │   │   │   └── unicode-ident v1.0.27
 │   │   │   ├── quote v1.0.47
 │   │   │   │   └── proc-macro2 v1.0.107 (*)
-│   │   │   └── syn v2.0.119
+│   │   │   └── syn v3.0.10
 │   │   │       ├── proc-macro2 v1.0.107 (*)
 │   │   │       ├── quote v1.0.47 (*)
 │   │   │       └── unicode-ident v1.0.27
-│   │   └── openssl-sys v0.9.118
+│   │   └── openssl-sys v0.9.119
 │   │       └── libc v0.2.191
-│   ├── openssl-sys v0.9.118 (*)
+│   ├── openssl-sys v0.9.119 (*)
 │   ├── roxmltree v0.21.3
 │   │   └── memchr v2.8.4
 │   ├── saphyr-parser v0.4.1
@@ -210,10 +210,7 @@ kmipkit-ffi v1.5.0
 │   │       └── thiserror-impl v2.0.21 (proc-macro)
 │   │           ├── proc-macro2 v1.0.107 (*)
 │   │           ├── quote v1.0.47 (*)
-│   │           └── syn v3.0.10
-│   │               ├── proc-macro2 v1.0.107 (*)
-│   │               ├── quote v1.0.47 (*)
-│   │               └── unicode-ident v1.0.27
+│   │           └── syn v3.0.10 (*)
 │   ├── serde_core v1.0.230
 │   ├── serde_json v1.0.157
 │   │   ├── itoa v1.0.19
@@ -229,8 +226,8 @@ kmipkit-ffi v1.5.0
 │   │   └── socket2 v0.6.5
 │   │       └── libc v0.2.191
 │   ├── tokio-openssl v0.6.5
-│   │   ├── openssl v0.10.82 (*)
-│   │   ├── openssl-sys v0.9.118 (*)
+│   │   ├── openssl v0.10.83 (*)
+│   │   ├── openssl-sys v0.9.119 (*)
 │   │   └── tokio v1.54.2 (*)
 │   └── zeroize v1.9.2
 ├── kmipkit-probe v1.5.0
@@ -240,7 +237,7 @@ kmipkit-ffi v1.5.0
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
 │   │   └── libc v0.2.191
-│   ├── openssl v0.10.82 (*)
+│   ├── openssl v0.10.83 (*)
 │   └── serde_json v1.0.157 (*)
 ├── log v0.4.35
 ├── tokio v1.54.2 (*)
@@ -249,14 +246,15 @@ kmipkit-ffi v1.5.0
 
 Built without its `async` feature
 (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the
-first tree and the 5 of profile files.
+first tree and the 4 of profile files.
 
 Built with its feature `vendored-openssl`, as the macOS and Windows
 archives of a release, every Python wheel and [other
 files](#native-code) are
 ([why](../releases.md#openssl-in-the-prebuilt-libraries)), one more crate
-comes in: `openssl-src` (300.6.1+3.6.3 in `Cargo.lock`), which carries the
-source of OpenSSL 3.6.3. Its code runs only at build time, but what it
+comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the
+source of OpenSSL 4.0.4 ([why this one](../decisions/0087-the-openssl-inside-has-support.md)).
+Its code runs only at build time, but what it
 compiles, OpenSSL, is linked into the library: in those files OpenSSL is
 part of what KMIPKit ships.
 
@@ -343,7 +341,7 @@ until used.
 | | |
 |---|---|
 | OpenSSL, built from source and in the Linux archives of a release | Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship. |
-| OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
+| OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module | Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](../releases.md#openssl-in-the-prebuilt-libraries) a workflow asks whether there is a newer one ([what is supported](../releases.md#what-is-supported)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it. Which one a program runs with: `kmip_openssl_version()` and its counterparts. |
 | C in this repository | No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), the npm package has a small addon in C, compiled for each platform (`bindings/node/native`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`). |
 | The headers | `crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`). |
 

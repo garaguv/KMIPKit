@@ -18,6 +18,11 @@ its shared library: the notes of each release say which release of
 
 ## [Unreleased]
 
+### Changed
+
+- `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

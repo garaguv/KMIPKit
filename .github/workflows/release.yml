@@ -630,7 +630,7 @@ jobs:
           abi="$(sed -n 's/^abi //p' crates/kmipkit-ffi/abi.txt)"
           case "$PLATFORM" in
             linux-*) openssl="the system's OpenSSL 3 (libssl.so.3), which must be installed" ;;
-            *) openssl="OpenSSL $(sed -n 's/^version = "300\.[0-9.]*+\(.*\)"$/\1/p' Cargo.lock | head -n 1), built into the library" ;;
+            *) openssl="OpenSSL $(sed -n '/^name = "openssl-src"$/{n;s/^version = ".*+\(.*\)"$/\1/p;}' Cargo.lock), built into the library" ;;
           esac
           {
             echo "kmipkit_c $VERSION for $PLATFORM (ABI $abi)"
@@ -821,13 +821,13 @@ jobs:
             esac
           done
       # OpenSSL's licence, which every package that carries it has (OpenSSL
-      # 3 is under Apache-2.0): from its sources, which the build above used.
+      # 3 and later are under Apache-2.0): from its sources, which the build above used.
       - name: The licence of OpenSSL
         if: contains(fromJSON(needs.plan.outputs.build), 'python') || env.PACKAGES == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          source="$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$/\1/p' Cargo.lock | head -n 1)"
+          source="$(sed -n '/^name = "openssl-src"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
           licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
           [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
           for module in wheel-lib/*/; do cp "$licence" "$module/LICENSE-OpenSSL.txt"; done

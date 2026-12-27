@@ -581,9 +581,9 @@ languages share, needs no case: a test of the C library is enough.
 
 ## Continuous integration
 
-Fourteen workflows in [`.github/workflows/`](../.github/workflows) check
+Fifteen workflows in [`.github/workflows/`](../.github/workflows) check
 the repository, and four more only a part of it when it changes (below).
-Eleven of the fourteen run on
+Eleven of the fifteen run on
 every push to `main` and to the branches releases are made from
 (`release/*`, `hotfix/*`: [branching](branching.md#what-runs-where)), on
 every pull request and on a schedule (what
@@ -591,7 +591,8 @@ breaks without a commit: a new Rust, a new OpenSSL, a new advisory). Of the
 other four, `docs.yml` runs on every change but on no schedule, and it also
 publishes the website; `branches.yml`, on pull requests only;
 `interop.yml`, every night and by hand, never on a change; and
-`interop-published.yml`, after a release and by hand. The
+`interop-published.yml`, after a release and by hand. `openssl.yml` runs every day, by hand, and
+on a pull request that changes a lock file. The
 systems are GitHub's hosted runners for Linux, macOS and Windows
 ([platforms.md](platforms.md#where-it-is-tested)).
 
@@ -605,6 +606,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `go.yml` | The generated files are up to date (`xtask go --check`); gofmt and `go vet`; the tests on the three systems, with Go 1.24 and the current one, and under the race detector on Linux; the examples and the verification program build. | Weekly; by hand |
 | `node.yml` | The generated files are up to date (`xtask node --check`); TypeScript, ESLint and Prettier on the two packages and the battery, and a program that takes the packages as they are published; the tests on the three systems with Node.js 22 and 26, and 24 on Linux; the verification program's own tests, and that it starts. | Weekly; by hand |
 | `dependencies.yml` | `cargo-deny` with the policy in [`deny.toml`](../deny.toml): no known vulnerability, only the licences listed, only crates.io; for the workspace, for the fuzzers and for what runs in Kubernetes ([supply chain](evaluating/supply-chain.md#the-policy-and-who-enforces-it)). | Daily |
+| `openssl.yml` | **The OpenSSL inside the packages**: that it is of a line with support and the newest of it, by OpenSSL's page (`cargo xtask openssl`: [what to do when it fails](releases.md#openssl-in-the-prebuilt-libraries)); and the tests of the Rust and C libraries, of crypto-agility and of the PKCS#11 module with it, since the other workflows use the OpenSSL of each system. | Daily; by hand; a pull request that changes a lock file |
 | `fuzz.yml` | The fuzzers of `fuzz/`: twenty seconds each on every change, ten minutes every night, from the corpus the nightly run keeps ([fuzzing](#fuzzing)). | Nightly; by hand |
 | `interop.yml` | **The eight verification programs against Cosmian KMS 5.31.0** in a container ([`verifications/cosmian`](../verifications/cosmian/README.md)): they must say the same of every check (`cargo xtask verify`), and the summary of the Rust report must be the published one ([the report](interop/cosmian-kms-5.31.0.md#every-check)). Then it runs the suites of what KMIPKit does, `vendor` too. The reports are an artifact of the run. A second job runs the examples of every language against the same server: those of the core (`verifications/cosmian/examples.sh`) and those of crypto-agility (`agility-examples.sh`): a policy, a store of a folder, a central server, a check of what the KMS can do, a rotation, a migration and the certificates that expire in each, and every one must end well. A third job runs the Rust program against the PQCToday KMIP server 0.17.0, which speaks KMIP 3.0 alone, built from its sources at a fixed commit ([`verifications/pqctoday`](../verifications/pqctoday/README.md)): the job fails if the library cannot read more of its answers than when the job was written, or if many fewer checks pass. | Nightly; by hand (`gh workflow run interop.yml`) |
 | `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |

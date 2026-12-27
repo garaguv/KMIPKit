@@ -14,6 +14,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

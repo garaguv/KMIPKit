@@ -19,6 +19,13 @@ says so, and the heading of the release gives the new number.
 
 ## [Unreleased]
 
+### Changed
+
+- The OpenSSL inside the archives for macOS and Windows is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

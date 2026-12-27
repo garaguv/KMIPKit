@@ -144,11 +144,12 @@ and Windows on x86-64.
 | The [PKCS#11 module](pkcs11.md) as it is released, through its functions, when it or the library changes | yes, on arm64 too | yes | yes | `pkcs11.yml` |
 | The [Terraform provider](terraform.md) as it is released, with Terraform, when it or the library changes | yes, on arm64 too | yes | yes | `terraform.yml` |
 | The [image for Kubernetes](kubernetes.md), in a cluster, when it or the library changes | yes | | | `kubernetes.yml` |
+| The tests of the Rust and C libraries, of crypto-agility and of the PKCS#11 module, with the OpenSSL that the [packages carry](releases.md#openssl-in-the-prebuilt-libraries), every day and when it changes | yes | yes | yes | `openssl.yml` |
 | The fuzzers | yes | | | `fuzz.yml` |
 
-Each runner brings its own OpenSSL, so three versions are covered without
+But for `openssl.yml`, each runner brings its own OpenSSL, so three versions are covered without
 choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest
-Homebrew has. The workflows run every week too, so that a new Rust, OpenSSL,
+Homebrew has (4.1.1 in December 2026). The workflows run every week too, so that a new Rust, OpenSSL,
 JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit.
 
 ## What is not tested

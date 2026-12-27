@@ -7,7 +7,7 @@
 //! - each `<crate> v<version>` of the page, and each `` `<crate>` (<version>
 //!   in `Cargo.lock`) ``, must be a package of `Cargo.lock` at that version
 //!   (or, for the second, the build metadata of it: `openssl-src`'s
-//!   `300.6.1+3.6.3` carries OpenSSL 3.6.3);
+//!   `400.0.3+4.0.4` carries OpenSSL 4.0.4);
 //! - the sentence that counts the packages of `Cargo.lock` must count them.
 //!
 //! And the `Cargo.lock` of what runs in Kubernetes, a project of its own, has
@@ -15,16 +15,26 @@
 //!
 //! The other numbers of the page are prose that a person writes from the
 //! trees; the trees and versions they are written from are what is checked.
+//!
+//! `cargo xtask openssl`, apart because it reads the network, is whether that
+//! OpenSSL is one that OpenSSL supports
+//! (`docs/decisions/0087-the-openssl-inside-has-support.md`).
 
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+
+use crate::published::download;
 
 /// The page.
 pub const DOC: &str = "docs/evaluating/supply-chain.md";
 
 /// The other `Cargo.lock` whose OpenSSL is released.
 const NESTED: &str = "crates/kmipkit-kubernetes/Cargo.lock";
+
+/// OpenSSL's page of its releases: the newest of each line with support, and no
+/// other.
+const RELEASES: &str = "https://openssl-library.org/source/";
 
 /// A package of `Cargo.lock`.
 #[derive(Debug, PartialEq)]
@@ -52,6 +62,57 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     let mut found: Vec<String> = found.into_iter().map(|p| format!("{DOC}: {p}")).collect();
     found.extend(apart(&locked, &lock(&read(NESTED)?)?));
     Ok(found)
+}
+
+/// `cargo xtask openssl`: whether the OpenSSL inside the packages has support and
+/// is the newest of its line, today and by OpenSSL's own page.
+pub fn openssl(root: &Path) -> Result<(), String> {
+    let text = fs::read_to_string(root.join("Cargo.lock")).map_err(|e| e.to_string())?;
+    let page = download(RELEASES).map_err(|e| format!("{RELEASES}: {e}"))?;
+    println!(
+        "{}",
+        supported(&lock(&text)?, &String::from_utf8_lossy(&page))?
+    );
+    Ok(())
+}
+
+/// What `openssl` says of the lock file `locked` and the text of `RELEASES`.
+fn supported(locked: &[Locked], page: &str) -> Result<String, String> {
+    let ours = locked
+        .iter()
+        .find(|package| package.name == "openssl-src")
+        .and_then(|package| package.version.split_once('+'))
+        .map(|(_, openssl)| openssl)
+        .ok_or("Cargo.lock: no openssl-src with the version of its OpenSSL")?;
+    let is_version = |text: &&str| {
+        text.split('.').count() == 3 && text.split('.').all(|number| number.parse::<u32>().is_ok())
+    };
+    let mut newest: Vec<&str> = page
+        .split("/openssl-")
+        .filter_map(|rest| rest.split_once(".tar.gz\"").map(|(version, _)| version))
+        .filter(is_version)
+        .collect();
+    newest.dedup();
+    if newest.is_empty() {
+        return Err(format!(
+            "{RELEASES} names no release as it did: read it, and correct this check"
+        ));
+    }
+    let all = newest.join(", ");
+    if newest.contains(&ours) {
+        return Ok(format!(
+            "OpenSSL {ours}, inside the packages, is the newest of its line. With support: {all}"
+        ));
+    }
+    let line = |version: &str| version.rsplit_once('.').map(|(line, _)| line.to_string());
+    let why = match newest.iter().find(|version| line(version) == line(ours)) {
+        Some(version) => format!("OpenSSL {version} has come after it"),
+        None => "its line has no support".to_string(),
+    };
+    Err(format!(
+        "OpenSSL {ours} is inside the packages, and {why}. With support, by {RELEASES}: {all}. What \
+         to do: docs/releases.md, \"OpenSSL in the prebuilt libraries\""
+    ))
 }
 
 /// The packages the lock file `nested` must have at the version of `locked`,
@@ -266,7 +327,7 @@ mod tests {
 
     const LOCK: &str = "version = 4\n\n\
         [[package]]\nname = \"kmipkit\"\nversion = \"0.1.0\"\ndependencies = [\n \"zeroize\",\n]\n\n\
-        [[package]]\nname = \"openssl-src\"\nversion = \"300.6.1+3.6.3\"\n\
+        [[package]]\nname = \"openssl-src\"\nversion = \"400.0.3+4.0.4\"\n\
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\n\
         [[package]]\nname = \"zeroize\"\nversion = \"1.9.2\"\n\
         source = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
@@ -276,14 +337,14 @@ mod tests {
         let locked = lock(LOCK).unwrap();
         assert_eq!(locked.len(), 3);
         assert!(!locked[0].sourced && locked[2].sourced);
-        let right = "kmipkit v0.1.0\n└── zeroize v1.9.2\n\n`openssl-src` (300.6.1+3.6.3 in \
-                     `Cargo.lock`), OpenSSL of `openssl-src` (3.6.3 in `Cargo.lock`).\n\
+        let right = "kmipkit v0.1.0\n└── zeroize v1.9.2\n\n`openssl-src` (400.0.3+4.0.4 in \
+                     `Cargo.lock`), OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`).\n\
                      `Cargo.lock` lists 3 packages: the 1 of this workspace and 2 from\n\
                      crates.io.";
         assert_eq!(mentions(right, &locked), Vec::<String>::new());
         let wrong = right
             .replace("v1.9.2", "v1.9.1")
-            .replace("(3.6.3", "(3.6.2")
+            .replace("(4.0.4", "(4.0.3")
             .replace("the 1 of", "the 2 of");
         let found = mentions(&wrong, &locked);
         assert_eq!(found.len(), 3, "{found:?}");
@@ -294,10 +355,40 @@ mod tests {
     fn the_other_lock_has_the_same_openssl() {
         let locked = lock(LOCK).unwrap();
         assert_eq!(apart(&locked, &locked), Vec::<String>::new());
-        let older = lock(&LOCK.replace("300.6.1+3.6.3", "300.6.0+3.6.2")).unwrap();
+        let older = lock(&LOCK.replace("400.0.3+4.0.4", "400.0.2+4.0.3")).unwrap();
         let found = apart(&locked, &older);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert!(found[0].contains("openssl-src 300.6.0+3.6.2, and Cargo.lock has 300.6.1+3.6.3"));
+        assert!(found[0].contains("openssl-src 400.0.2+4.0.3, and Cargo.lock has 400.0.3+4.0.4"));
+    }
+
+    #[test]
+    fn an_openssl_without_support_or_behind_is_refused() {
+        let page = |versions: &[&str]| -> String {
+            let row = |version: &&str| {
+                format!(
+                    "<td><a href=\"https://example.com/openssl-{version}/openssl-{version}.tar.gz\">\
+                     openssl-{version}.tar.gz</a> (<a href=\"https://example.com/openssl-{version}/\
+                     openssl-{version}.tar.gz.asc\">PGP</a>)</td>\n"
+                )
+            };
+            versions.iter().map(row).collect()
+        };
+        let locked = lock(LOCK).unwrap();
+        let said = supported(&locked, &page(&["4.1.1", "4.0.4", "3.5.10"])).unwrap();
+        assert!(
+            said.ends_with("With support: 4.1.1, 4.0.4, 3.5.10"),
+            "{said}"
+        );
+        let behind = supported(&locked, &page(&["4.1.1", "4.0.10"])).unwrap_err();
+        assert!(
+            behind.contains("OpenSSL 4.0.10 has come after it"),
+            "{behind}"
+        );
+        let ended = supported(&locked, &page(&["4.1.1", "3.5.10"])).unwrap_err();
+        assert!(ended.contains("its line has no support"), "{ended}");
+        // A page that changed is not a page with nothing wrong.
+        assert!(supported(&locked, "<p>openssl-4.0.4.zip</p>").is_err());
+        assert!(supported(&[], &page(&["4.0.4"])).is_err());
     }
 
     #[test]

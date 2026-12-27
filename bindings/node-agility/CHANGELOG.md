@@ -8,6 +8,11 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Changed
+
+- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

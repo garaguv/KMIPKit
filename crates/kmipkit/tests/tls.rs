@@ -23,7 +23,10 @@ use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
+use openssl::bn::{BigNum, BigNumContext};
+use openssl::ec::{Asn1Flag, EcGroup, EcKey, EcKeyRef, EcPoint, PointConversionForm};
 use openssl::pkcs12::Pkcs12;
+use openssl::pkey::Private;
 use openssl::ssl::{
     SslAcceptor, SslConnector, SslMethod, SslOptions, SslStream, SslVerifyMode, SslVersion,
 };
@@ -396,7 +399,6 @@ fn common_tls_checked_without_connecting() {
             new().cipher_suites("TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"),
         ),
         ("cipher_suites", new().cipher_suites("\0")),
-        ("groups", new().groups("NO-SUCH-GROUP")),
         ("groups", new().groups("P-256\0")),
         (
             "signature_algorithms",
@@ -434,6 +436,19 @@ fn common_tls_checked_without_connecting() {
             "{refused}"
         );
         wrong.push(("signature_algorithms", config));
+    }
+    for names in [
+        "NO-SUCH-GROUP",
+        "P-384:NO-SUCH-GROUP",
+        "NO-SUCH-GROUP:P-384",
+    ] {
+        let config = new().groups(names);
+        let refused = config.check().unwrap_err().to_string();
+        assert!(
+            refused.contains("the key exchange group \"NO-SUCH-GROUP\" is not one"),
+            "{refused}"
+        );
+        wrong.push(("groups", config));
     }
     if !fips::refuses("a PKCS#12 archive without PBMAC1") {
         let archive = Pkcs12::builder()
@@ -477,6 +492,89 @@ fn common_tls_checked_without_connecting() {
         .key_passphrase(certificates::KEY_PASSPHRASE)
         .check()
         .unwrap();
+}
+
+/// The curves that RFC 8422 took out of TLS, which an OpenSSL 3 still has and
+/// OpenSSL 4 does not: a program that names one is told which
+/// (docs/upgrading-to-1.5.1.md).
+#[test]
+fn an_old_curve_that_openssl_4_took_out_is_refused_by_its_name() {
+    if openssl::version::number() < 0x4000_0000 {
+        eprintln!("not tried: only OpenSSL 4 took them out");
+        return;
+    }
+    for name in ["P-224", "secp192r1", "secp256k1", "sect283k1"] {
+        for groups in [
+            name.to_string(),
+            format!("P-256:{name}"),
+            format!("*{name}/P-384"),
+        ] {
+            let error = TlsConfig::new().groups(&groups).check().unwrap_err();
+            let expected = format!("the key exchange group \"{name}\" is not one this OpenSSL has");
+            assert!(error.to_string().contains(&expected), "{groups}: {error}");
+        }
+        // OpenSSL's own way to say "if you have it".
+        TlsConfig::new()
+            .groups(format!("?{name}:P-256"))
+            .check()
+            .unwrap();
+    }
+}
+
+/// A key that has the parameters of its curve written out, as some old programs
+/// write it, and not the name of the curve: read if they are those of a known one.
+/// OpenSSL 4 reads no other.
+#[test]
+fn a_client_key_can_have_the_parameters_of_a_known_curve() {
+    if fips::refuses("a key with the parameters of its curve") {
+        return;
+    }
+    let certificates = Certificates::new();
+    let port = serve(&certificates, SslVersion::TLS1_2);
+    let identity = |key: &EcKeyRef<Private>| {
+        TlsConfig::new()
+            .ca_pem(certificates.authority.certificate_pem())
+            .identity_pem(
+                certificates.client.certificate_pem(),
+                key.private_key_to_pem().unwrap(),
+            )
+    };
+
+    let own = certificates.client.key.ec_key().unwrap();
+    let mut group = EcGroup::from_curve_name(own.group().curve_name().unwrap()).unwrap();
+    group.set_asn1_flag(Asn1Flag::EXPLICIT_CURVE);
+    let known = EcKey::from_private_components(&group, own.private_key(), own.public_key());
+    let known = known.unwrap();
+    assert!(known.private_key_to_pem().unwrap().len() > own.private_key_to_pem().unwrap().len());
+    TlsTransport::connect("localhost", port, &identity(&known)).unwrap();
+
+    // The same curve from another point: nobody has a name for it.
+    let mut context = BigNumContext::new().unwrap();
+    let [mut p, mut a, mut b, mut order, mut cofactor] =
+        std::array::from_fn(|_| BigNum::new().unwrap());
+    group
+        .components_gfp(&mut p, &mut a, &mut b, &mut context)
+        .unwrap();
+    group.order(&mut order, &mut context).unwrap();
+    group.cofactor(&mut cofactor, &mut context).unwrap();
+    let mut other = EcGroup::from_components(p, a, b, &mut context).unwrap();
+    let bytes = own
+        .public_key()
+        .to_bytes(&group, PointConversionForm::UNCOMPRESSED, &mut context)
+        .unwrap();
+    let point = EcPoint::from_bytes(&other, &bytes, &mut context).unwrap();
+    other.set_generator(point, order, cofactor).unwrap();
+    other.set_asn1_flag(Asn1Flag::EXPLICIT_CURVE);
+    let error = identity(&EcKey::generate(&other).unwrap())
+        .check()
+        .unwrap_err()
+        .to_string();
+    if openssl::version::number() >= 0x4000_0000 {
+        assert!(
+            error.contains("the private key cannot be read as PEM"),
+            "{error}"
+        );
+    }
 }
 
 /// The lists given as text are as those of a file, every one of them counts,

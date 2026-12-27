@@ -235,10 +235,10 @@ key from a certificate.
 
 ## What CI checks
 
-Seventeen workflows in [`.github/workflows/`](../../.github/workflows) check
+Eighteen workflows in [`.github/workflows/`](../../.github/workflows) check
 changes: thirteen of them any change (one, `docs.yml`, also publishes the
 website; another, `branches.yml`, looks only at the branches of a pull
-request), and four only a change of what they check. `interop.yml`
+request), and five only a change of what they check. `interop.yml`
 verifies Cosmian KMS every night, never on a change, `release.yml` makes
 the releases, and `interop-published.yml` tries what each one published ([all of them](../testing.md#continuous-integration)). "Every
 change" below is every pull request and every push to `main`, `release/*` and
@@ -247,6 +247,7 @@ change" below is every pull request and every push to `main`, `release/*` and
 | Workflow | What it checks | When |
 |---|---|---|
 | `dependencies.yml` | [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) with [`deny.toml`](../../deny.toml): no known vulnerability or unmaintained crate, only the allowed licences, only crates.io. | Every change, and daily. |
+| `openssl.yml` | That the OpenSSL inside the packages is of a line that OpenSSL supports and the newest of it, and the tests of the crates with it ([decision 0087](../decisions/0087-the-openssl-inside-has-support.md)). | A change of a lock file, and daily. |
 | `fuzz.yml` | The twelve fuzzers. | Every change (twenty seconds each), and nightly (ten minutes each). |
 | `codeql.yml` | GitHub's CodeQL static analysis of the Rust code and of the workflows. | Every change but a pull request from a fork (which has no permission to publish findings), and weekly. |
 | `zizmor.yml` | [zizmor](https://github.com/zizmorcore/zizmor) audits the workflows themselves: permissions, unpinned actions, injection. | Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job. |

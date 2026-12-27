@@ -497,6 +497,20 @@ provider, the image for Kubernetes and the PKCS#11 module. Each package that car
 OpenSSL has its licence text, `LICENSE-OpenSSL.txt` (Apache-2.0, as
 KMIPKit).
 
+**Which OpenSSL is inside**: the newest of a line that OpenSSL supports
+([decision 0087](decisions/0087-the-openssl-inside-has-support.md)). From 1.5.1 on it is 4.0.4; 1.5.0 has 3.6.3, whose line has
+no support since November 2026. `cargo xtask openssl` asks OpenSSL's page whether it still is, and
+[`openssl.yml`](../.github/workflows/openssl.yml) runs it every day. When it fails:
+
+1. `cargo update -p openssl-src` in the root and in `crates/kmipkit-kubernetes`, and `cargo xtask openssl` again. If
+   the newest version of the crate is behind too, `--precise` takes another whose OpenSSL has support and is the newest of its line.
+2. The tests with it: the second job of that workflow, which the pull request runs.
+3. The pages that name the version: `cargo xtask check` says where the supply chain page is wrong, and
+   `git grep` finds the rest. What was measured with one version goes on saying which.
+4. A PATCH of every package of the table that has OpenSSL built in.
+
+If no version of the crate has one with support, the decision says when to build OpenSSL without it.
+
 ## Checking a download
 
 Every file of a release is listed in the checksums of its package,

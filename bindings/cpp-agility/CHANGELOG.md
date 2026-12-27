@@ -10,6 +10,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- `KMIPKIT_AGILITY_CPP_FETCH_C` fetches the C libraries 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

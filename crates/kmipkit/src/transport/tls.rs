@@ -690,12 +690,7 @@ impl TlsConfig {
             self.cipher_suites.as_deref(),
         )?;
         if let Some(groups) = &self.groups {
-            builder
-                .set_groups_list(without_nul("groups", groups)?)
-                .map_err(invalid(
-                    "groups",
-                    "the key exchange groups are not ones this OpenSSL has",
-                ))?;
+            key_exchange_groups(&mut builder, groups)?;
         }
         if let Some(algorithms) = &self.signature_algorithms {
             signature_algorithms(&mut builder, algorithms)?;
@@ -789,6 +784,23 @@ fn signature_algorithms(builder: &mut SslContextBuilder, algorithms: &str) -> Re
         .find(|name| builder.set_sigalgs_list(name).is_err())
         .unwrap_or(algorithms);
     let what = format!("the signature algorithm \"{refused}\" is not one this OpenSSL has");
+    Err(invalid(setting, &what)(error))
+}
+
+/// Sets the key exchange groups, and names the one that OpenSSL does not have:
+/// its own error has the whole list.
+fn key_exchange_groups(builder: &mut SslContextBuilder, groups: &str) -> Result<(), Error> {
+    let setting = "groups";
+    let Err(error) = builder.set_groups_list(without_nul(setting, groups)?) else {
+        return Ok(());
+    };
+    // The marks of OpenSSL 3.5 before a name: offered first, taken out.
+    let refused = groups
+        .split([':', '/'])
+        .map(|name| name.trim().trim_start_matches(['*', '-']))
+        .find(|name| builder.set_groups_list(name).is_err())
+        .unwrap_or(groups);
+    let what = format!("the key exchange group \"{refused}\" is not one this OpenSSL has");
     Err(invalid(setting, &what)(error))
 }
 
