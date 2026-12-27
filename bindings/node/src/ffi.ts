@@ -3384,6 +3384,7 @@ export interface Functions {
   kmip_vendor_value(product: Memory, tag: number, name: Memory): number;
   kmip_send(client: Memory, operation: number, request: Memory, response: Memory, error: Memory): number;
   kmip_send_with(client: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
+  kmip_pool_send_with(poolPointer: Memory, operation: number, request: Memory, call: Memory, response: Memory, error: Memory): number;
   kmip_send_raw(client: Memory, operation: number, request: Memory, call: Memory, payload: Memory, error: Memory): number;
   kmip_from_poll(polled: Memory, operation: number, version: number, response: Memory, error: Memory): number;
   kmip_send_operation(client: Memory, operation: number, payload: Memory, call: Memory, responsePayload: Memory, error: Memory): number;

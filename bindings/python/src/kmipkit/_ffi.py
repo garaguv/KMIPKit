@@ -3238,6 +3238,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_vendor_value": (c_uint32, (c_char_p, c_uint32, c_char_p)),
     "kmip_send": (c_uint32, (c_void_p, c_uint32, c_void_p, c_void_p, POINTER(c_void_p))),
     "kmip_send_with": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), c_void_p, POINTER(c_void_p))),
+    "kmip_pool_send_with": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), c_void_p, POINTER(c_void_p))),
     "kmip_send_raw": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_from_poll": (c_uint32, (c_void_p, c_uint32, c_uint32, c_void_p, POINTER(c_void_p))),
     "kmip_send_operation": (c_uint32, (c_void_p, c_uint32, c_void_p, POINTER(kmip_call), POINTER(c_void_p), POINTER(c_void_p))),

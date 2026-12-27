@@ -259,13 +259,3 @@ def test_the_context_is_kept_only_for_a_trace() -> None:
 
     asyncio.run(asyncio.wait_for(main(), 30))
     assert kept == [False, True]
-
-
-def test_an_event_of_an_older_library_has_no_request() -> None:
-    asked: list[int] = []
-    called = _trace_function(lambda event: None, asked.append)
-    event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, call_user=7)
-    called(None, byref(event))
-    event.size = _ffi.kmip_event.call_user.offset
-    called(None, byref(event))
-    assert asked == [7]

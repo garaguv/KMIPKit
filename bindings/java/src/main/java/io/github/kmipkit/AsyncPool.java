@@ -162,6 +162,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         private MemorySegment user;
         /** What was current where the request was made: it ends with that current too, and then lets it go. */
         private Upcalls.Made made = Upcalls.Made.NOTHING;
+        /** What {@link #wasSent} says, once the library does. */
+        private final CompletableFuture<Boolean> sent = new CompletableFuture<>();
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -329,7 +331,9 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
         Upcalls.Made made = future.made;
         future.made = Upcalls.Made.NOTHING;
+        boolean sent = !(failure instanceof KmipException ended && ended.nothingWasSent());
         Runnable complete = () -> made.run(() -> {
+            future.sent.complete(sent);
             if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
                 // The library may say it before cancel ends the future.
                 future.completeExceptionally(new CancellationException());
@@ -757,8 +761,30 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             if (failure instanceof Error serious) {
                 throw serious;
             }
+            future.sent.complete(false);
             future.completeExceptionally(failure);
         }
+    }
+
+    /**
+     * Whether anything of a request had been sent: for one that was cancelled.
+     * A future that is cancelled is complete at once, before the library knows
+     * it, and its {@link CancellationException} does not say it; the one this
+     * gives completes soon after, when the request has ended, and does not
+     * fail. False: the server received nothing of it. True: the server may
+     * have done it. From 1.5.0 on.
+     *
+     * @param request the future that a method of an asynchronous pool, of one
+     *     of its clients or of a batch gave
+     * @return whether anything of it had been sent
+     * @throws IllegalArgumentException if it is another future, as the one of
+     *     {@code thenApply}
+     */
+    public static CompletableFuture<Boolean> wasSent(CompletableFuture<?> request) {
+        if (request instanceof InFlight<?> future) {
+            return future.sent.copy();
+        }
+        throw new IllegalArgumentException("not the future of a request of an asynchronous pool");
     }
 
     private interface Change {

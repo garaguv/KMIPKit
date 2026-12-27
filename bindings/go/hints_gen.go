@@ -3075,6 +3075,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_pool_new", "NewPool"},
 	{"kmip_pool_request_preview", "Pool.PreviewRequest"},
 	{"kmip_pool_request_validate", "Pool.ValidateRequest"},
+	{"kmip_pool_send_with", "Pool.SendWith"},
 	{"kmip_pool_size", "Pool.Size"},
 	{"kmip_private_key", "PrivateKey"},
 	{"kmip_private_key.key_block", "PrivateKey.KeyBlock"},

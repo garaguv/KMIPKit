@@ -5594,6 +5594,43 @@ static void test_nothing_sent_without_a_place_for_the_answer(void)
     kmip_attributes_free(attributes);
 }
 
+static void common_pool_sends_by_itself(void)
+{
+    kmip_options opts = options();
+    kmip_pool *pool = NULL;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+    const kmip_discover_versions_request discover = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+    kmip_discover_versions_response versions = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+    OK(kmip_pool_send_with(pool, KMIP_OPERATION_DISCOVER_VERSIONS, &discover, NULL, &versions,
+                           &error));
+    CHECK(versions.protocol_versions.count > 0);
+    kmip_response_free(&versions);
+    CHECK(kmip_pool_idle(pool) == 1 && kmip_pool_in_use(pool) == 0);
+    /* What cannot be sent gives the connection back too. */
+    REFUSED_UNSENT(kmip_pool_send_with(pool, KMIP_OPERATION_DISCOVER_VERSIONS, &discover, NULL,
+                                       NULL, &error),
+                   "response");
+    CHECK(kmip_pool_idle(pool) == 1 && kmip_pool_in_use(pool) == 0);
+    kmip_pool_free(pool);
+
+    opts.port = (uint16_t)atoi(env("KMIP_TEST_ECHO_PORT"));
+    opts.encoding = KMIP_ENCODING_XML;
+    opts.version = KMIP_VERSION_2_1;
+    OK(kmip_pool_new(&opts, 1, &pool, &error));
+    kmip_get_request get = KMIP_GET_REQUEST_INIT;
+    get.unique_identifier.text = "a-key";
+    kmip_call call = KMIP_CALL_INIT;
+    call.client_correlation_value = "by-the-pool";
+    kmip_get_response got = KMIP_GET_RESPONSE_INIT;
+    kmip_error *error = NULL;
+    CHECK(kmip_pool_send_with(pool, KMIP_OPERATION_GET, &get, &call, &got, &error) ==
+          KMIP_STATUS_SERVER);
+    CHECK(strstr(kmip_error_result_message(error), "by-the-pool") != NULL);
+    kmip_error_free(error);
+    CHECK(kmip_pool_idle(pool) == 1 && kmip_pool_in_use(pool) == 0);
+    kmip_pool_free(pool);
+}
+
 /* What a list or a structure refused is in the error of the call that uses it,
  * though something else was added after. */
 static void test_what_was_refused_is_not_sent(void)
@@ -6939,6 +6976,7 @@ int main(void)
     test_listener_message_timeout();
     test_connection_close();
     test_client_correlation_value();
+    common_pool_sends_by_itself();
     test_header_fields();
     test_vendor_operation();
     test_numbered_operation();

@@ -22,8 +22,10 @@ from kmipkit import (
     Item,
     KmipError,
     Options,
+    Pool,
     Refuse,
     Send,
+    ServerError,
     Settings,
     Vendor,
     Verdict,
@@ -42,7 +44,7 @@ from kmipkit.constants import (
     UnreadableAttributes,
     Version,
 )
-from kmipkit.operations import DiscoverVersionsRequest
+from kmipkit.operations import DiscoverVersionsRequest, GetRequest
 from kmipkit.vendors import Cosmian
 
 from .conftest import Servers
@@ -64,6 +66,17 @@ def echo(servers: Servers, **changes: Any) -> Options:
         version=Version.V2_1,
         **changes,
     )
+
+
+def test_common_pool_sends_by_itself(servers: Servers) -> None:
+    with Pool(options(servers), 1) as pool:
+        assert pool.send(DiscoverVersionsRequest()).protocol_versions
+        assert (pool.idle, pool.in_use) == (1, 0)
+    with Pool(echo(servers), 1) as pool:
+        call = Call(client_correlation_value="by-the-pool")
+        with pytest.raises(ServerError, match="by-the-pool"):
+            pool.send(GetRequest(unique_identifier="a-key"), call)
+        assert (pool.idle, pool.in_use) == (1, 0)
 
 
 async def written(pool: AsyncPool) -> str:

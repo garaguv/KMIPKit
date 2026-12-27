@@ -47,6 +47,27 @@ async function echoed(sent: Promise<unknown>): Promise<string> {
   return text;
 }
 
+test('common_pool_sends_by_itself', async () => {
+  const pool = closing(await Pool.connect(server.options(), 1));
+  const { protocolVersions } = await pool.send(new k.DiscoverVersionsRequest({}));
+  assert.ok(protocolVersions!.length > 0);
+  assert.deepEqual([pool.idle, pool.inUse], [1, 0]);
+
+  const refusing = closing(await Pool.connect(echo(), 1));
+  const request = new k.GetRequest({ uniqueIdentifier: 'a-key' });
+  const call = { clientCorrelationValue: 'by-the-pool' };
+  const held = await refusing.get();
+  const sent = echoed(refusing.send(request, call));
+  // What it sends is what it was given, and not what is there when its turn comes.
+  request.uniqueIdentifier = 'another';
+  call.clientCorrelationValue = 'another';
+  await held.close();
+  const text = await sent;
+  assert.match(text, /by-the-pool/);
+  assert.match(text, /a-key/);
+  assert.deepEqual([refusing.idle, refusing.inUse], [1, 0]);
+});
+
 test('the life of a key', async () => {
   const { uniqueIdentifier } = await client.createAesKey(256, { name: 'life', usage: USAGE });
   assert.equal(typeof uniqueIdentifier, 'string');

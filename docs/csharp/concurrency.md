@@ -63,6 +63,9 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - `pool.Get()` waits for an available connection; `pool.TryGet()` returns `null`
   immediately if all connections are busy. Exceeding `ClientOptions.PoolWait`
   throws `KmipLibraryException` with `ErrorKind.PoolTimeout`.
+- `pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client:
+  the pool takes one for it and has it back at the end. For several requests one
+  after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on.
 - `pool.ValidateRequest(request)` and `pool.PreviewRequest(request)`
   check and show a request without a client of the pool: they need no
   connection, and send nothing. The request is checked for the KMIP version the

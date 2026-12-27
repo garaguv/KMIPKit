@@ -13,9 +13,11 @@ use std::thread;
 use std::time::Duration;
 
 use certificates::Certificates;
-use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
+use kmipkit::client::{CallOptions, ClientBuilder, Connection, Event, Retry};
 use kmipkit::protocol::credential::Credential;
-use kmipkit::protocol::operations::{NotifyRequest, PutRequest};
+use kmipkit::protocol::operations::{
+    DiscoverVersionsRequest, GetRequest, NotifyRequest, PutRequest,
+};
 use kmipkit::s2c::{Handler, Refusal};
 use kmipkit::{Client, Error, ErrorKind, Version};
 use servers::{Server, serve, serve_talkative};
@@ -364,6 +366,34 @@ fn a_pool_shares_its_connections_between_threads() {
     drop(first);
     assert!(pool.try_get().is_some());
     drop(second);
+}
+
+#[test]
+fn common_pool_sends_by_itself() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool(1).unwrap();
+    let discover = DiscoverVersionsRequest {
+        protocol_versions: Vec::new(),
+    };
+    pool.send(&discover).unwrap();
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+
+    let get = GetRequest {
+        unique_identifier: Some("not-there".into()),
+        ..GetRequest::default()
+    };
+    let mut options = CallOptions::new();
+    options.client_correlation_value = Some("by-the-pool".into());
+    let refused = pool.send_with(&get, &options).unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Server);
+    let state = server.state.lock().unwrap();
+    let header = &state.received.last().unwrap().header;
+    assert_eq!(
+        header.client_correlation_value.as_deref(),
+        Some("by-the-pool")
+    );
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 }
 
 #[test]

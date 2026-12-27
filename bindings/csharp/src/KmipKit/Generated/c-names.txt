@@ -2324,6 +2324,7 @@ kmip_pool_get	Pool.Get()
 kmip_pool_idle	Pool.Idle
 kmip_pool_in_use	Pool.InUse
 kmip_pool_new	Pool.Open()
+kmip_pool_send_with	Pool.Send()
 kmip_pool_size	Pool.Size
 kmip_pool_try_get	Pool.TryGet()
 kmip_private_key	PrivateKey

@@ -235,6 +235,8 @@ says so, and the heading of the release gives the new number.
 - `setting` of `kmip_error_values` says which setting of TLS cannot be used, when checking and when
   connecting, by a word that is the same in every language, as `key_passphrase`.
 - The probe takes several credentials, as a client does: it refused more than one.
+- `kmip_pool_send_with`: one request without taking a client of the pool. The pool takes
+  one for it and has it back at the end.
 
 ### Changed
 

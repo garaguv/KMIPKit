@@ -69,6 +69,25 @@ async fn a_pool_says_what_tls_agreed_on() {
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
 }
 
+/// A request without taking a client, with what it is sent with.
+#[tokio::test]
+async fn a_pool_sends_by_itself() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let pool = builder(&certificates, &server).pool_async(1).await.unwrap();
+    pool.send(&discover()).await.unwrap();
+    let mut options = CallOptions::new();
+    options.client_correlation_value = Some("by-the-pool".into());
+    pool.send_with(&discover(), &options).await.unwrap();
+    let state = server.state.lock().unwrap();
+    let header = &state.received.last().unwrap().header;
+    assert_eq!(
+        header.client_correlation_value.as_deref(),
+        Some("by-the-pool")
+    );
+    assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+}
+
 /// The first connection is opened when the pool is made: the version is
 /// agreed, and a server that is not there is known then.
 #[tokio::test]

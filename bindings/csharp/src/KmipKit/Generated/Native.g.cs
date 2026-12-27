@@ -584,6 +584,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_send_with(nint client, uint operation, nint request, nint call, nint response, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_pool_send_with(nint poolPointer, uint operation, nint request, nint call, nint response, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_send_raw(nint client, uint operation, nint request, nint call, nint payload, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1344,6 +1347,7 @@ internal static unsafe partial class Native
         "kmip_vendor_value",
         "kmip_send",
         "kmip_send_with",
+        "kmip_pool_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
         "kmip_send_operation",

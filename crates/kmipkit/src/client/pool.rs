@@ -183,6 +183,37 @@ impl Pool {
         }
     }
 
+    /// Sends one request through a client of the pool, taken for it with
+    /// [`get`](Pool::get) and given back at the end: [`Client::send`].
+    ///
+    /// ```no_run
+    /// # fn example(pool: &kmipkit::Pool) -> Result<(), kmipkit::Error> {
+    /// use kmipkit::protocol::operations::get::GetRequest;
+    ///
+    /// let request = GetRequest {
+    ///     unique_identifier: Some("the-key-id".into()),
+    ///     ..GetRequest::default()
+    /// };
+    /// let key = pool.send(&request)?;
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// For several calls one after another take a client. From 1.5.0 on.
+    pub fn send<O: Operation>(&self, request: &O) -> Result<O::Response, Error> {
+        self.get()?.send(request)
+    }
+
+    /// [`send`](Pool::send) with what the request is sent with besides its
+    /// fields: [`Client::send_with`]. From 1.5.0 on.
+    pub fn send_with<O: Operation>(
+        &self,
+        request: &O,
+        options: &CallOptions,
+    ) -> Result<O::Response, Error> {
+        self.get()?.send_with(request, options)
+    }
+
     /// Closes the pool, for every clone of it, and the clients it lent, each
     /// after the call it is in, which ends as it would have.
     ///

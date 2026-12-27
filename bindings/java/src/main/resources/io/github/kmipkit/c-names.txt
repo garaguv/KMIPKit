@@ -2197,6 +2197,7 @@ kmip_pool_get	Pool.get()
 kmip_pool_idle	Pool.idle()
 kmip_pool_in_use	Pool.inUse()
 kmip_pool_new	Pool.open
+kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()
 kmip_pool_try_get	Pool.tryGet()
 kmip_private_key	PrivateKey

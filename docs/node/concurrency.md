@@ -133,6 +133,10 @@ gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
+`await pool.send(request, call)` (from 1.5.0 on) sends one request, made with the
+class of its operation (`new EncryptRequest({...})`), without taking a client:
+the pool takes one for it and has it back at the end.
+
 `await pool.validateRequest(request)` and `await pool.previewRequest(request)`
 (from 1.4.0 on) check and show a request without a client of the pool: they
 need no connection, and send nothing. The request is checked for the KMIP

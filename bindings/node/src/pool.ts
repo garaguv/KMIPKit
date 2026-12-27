@@ -269,6 +269,14 @@ export class Pool {
     }
   }
 
+  /** Sends a request with a connection of the pool, taken for it as `get` does and given back at the
+   * end: `Client.send`. For several requests one after another, `use`. From 1.5.0 on. */
+  async send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+    return await Client.sending(request, call, (body) =>
+      this.use((client) => Client.within(client, body)),
+    );
+  }
+
   /** How many connections the pool may have. */
   get size(): number {
     return lib().kmip_pool_size(this.#life.handle);

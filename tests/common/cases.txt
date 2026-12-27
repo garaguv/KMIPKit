@@ -263,6 +263,12 @@ server none
 do Makes a pool for port 1 of 127.0.0.1, where nobody listens, with KMIP 2.1; checks a Get of `a-key` with it (`validate`), and shows it (`preview`).
 then Both work, the text has `a-key`, and the pool has no connection in use and none idle.
 
+case pool_sends_by_itself
+row A request sent by the blocking pool itself
+server test
+do With a pool of 1 connection, and without taking a client, sends a Discover Versions. With another pool, to a server that refuses every request, sends a Get whose call has the Client Correlation Value `by-the-pool`.
+then The first is answered. The second is the error of the server, which received the value. After each the connection is back: one idle and none in use.
+
 case pool_shared_by_threads
 row A pool of connections
 server any

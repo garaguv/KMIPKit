@@ -147,6 +147,18 @@ public sealed class Pool : IDisposable
     }
 
     /// <summary>
+    /// Sends a request through a client of the pool, taken for it with <see cref="Get"/> and given back at the end,
+    /// as <see cref="Client.Send{TResponse}(Request{TResponse}, Call?)"/> sends it. For several requests one after
+    /// another take a client. From 1.5.0 on.
+    /// </summary>
+    public TResponse Send<TResponse>(Request<TResponse> request, Call? call = null) where TResponse : Response
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        using Client client = Get();
+        return client.Send(request, call);
+    }
+
+    /// <summary>
     /// <see cref="Client.ValidateRequest"/> for a request that would go through a client of the pool. It needs no
     /// connection: it neither opens one nor waits for one, and sends nothing. The request is checked for the version of
     /// KMIP the first connection agreed on; before the pool has opened one, for the newest the options allow. From 1.4.0 on.

@@ -547,16 +547,30 @@ export class Client extends Operations<'client'> {
 
   /** Sends a request and gives its response, or a `KmipError`. `call` says what it is sent with
    * besides its fields. */
-  async send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+  send<R extends Response>(request: Request<R>, call?: Call | null): Promise<R> {
+    return Client.sending(request, call, (body) => this.#call(body));
+  }
+
+  /** Sends a request with the client that `run` gives, the one of a pool when there is one.
+   * @internal */
+  static async sending<R extends Response>(
+    request: Request<R>,
+    call: Call | null | undefined,
+    run: (body: (handle: Pointer) => Promise<R>) => Promise<R>,
+  ): Promise<R> {
     const { operation, response } = specificationOf(request);
-    // Read now, not when its turn comes: the program may change it after.
-    return await this.#given(request, call, async (handle, c, given, keep) => {
-      const Class = response() as unknown as new (values: object) => R;
-      const answer = keep.struct((Class as unknown as typeof Response).SPECIFICATION.struct);
-      await attemptOff(keep, (error) =>
-        off().kmip_send_with(handle, operation, c, given, answer.address, error),
-      );
-      return takeResponse(Class, answer);
+    return await keeping(async (keep) => {
+      // Read now, not when its turn comes: the program may change it after.
+      const c = requestToC(request, keep).address;
+      const given = callToC(call, keep);
+      return await run(async (handle) => {
+        const Class = response() as unknown as new (values: object) => R;
+        const answer = keep.struct((Class as unknown as typeof Response).SPECIFICATION.struct);
+        await attemptOff(keep, (error) =>
+          off().kmip_send_with(handle, operation, c, given, answer.address, error),
+        );
+        return takeResponse(Class, answer);
+      });
     });
   }
 

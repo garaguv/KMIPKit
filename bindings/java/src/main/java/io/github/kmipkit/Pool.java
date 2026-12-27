@@ -133,6 +133,37 @@ public final class Pool implements AutoCloseable {
         });
     }
 
+    /**
+     * {@link #send(Request, Call)} without a call.
+     *
+     * @param <R> the response of the operation
+     * @param request the request
+     * @return the response
+     * @throws KmipException if no connection could be had, the request could not be sent, or
+     *     the server refused it
+     */
+    public <R extends Response> R send(Request<R> request) {
+        return send(request, null);
+    }
+
+    /**
+     * Sends a request through a client of the pool, taken for it with {@link #get} and given back
+     * at the end: {@link Client#send(Request, Call)}. For several requests one after another take
+     * a client. From 1.5.0 on.
+     *
+     * @param <R> the response of the operation
+     * @param request the request
+     * @param call what it is sent with, or null for nothing more
+     * @return the response
+     * @throws KmipException if no connection could be had, the request could not be sent, or
+     *     the server refused it
+     */
+    public <R extends Response> R send(Request<R> request, Call call) {
+        try (Client client = get()) {
+            return client.send(request, call);
+        }
+    }
+
     /** Refuses {@code what} in a function the library calls while this thread has a connection of the pool. */
     private void refuseReentry(String what) {
         if (lock.getReadHoldCount() > 0) {

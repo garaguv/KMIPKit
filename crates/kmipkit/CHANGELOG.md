@@ -146,6 +146,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
 - `transport::Error::Setting` says which setting of TLS cannot be used, when checking and when
   connecting, by a word that is the same in every language, as `key_passphrase`.
+- `Pool::send` and `Pool::send_with`, and those of `aio::Pool`: one request without
+  taking a client. The pool takes one for it and has it back at the end.
 
 ### Fixed
 

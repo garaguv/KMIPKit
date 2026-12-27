@@ -227,6 +227,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
   connecting, by a word that is the same in every language, as `key_passphrase`.
 - The probe takes several credentials, as a client does: it refused more than one.
+- `Pool.send(request)` and `send(request, call)`: one request without taking a client. The
+  pool takes one for it and has it back at the end.
+- `AsyncPool.wasSent(future)`: whether a request that was cancelled had been sent.
 
 ### Changed
 

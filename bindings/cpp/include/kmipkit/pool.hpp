@@ -39,6 +39,14 @@ public:
     /// Borrows a client immediately if one is idle or capacity remains, else `std::nullopt`.
     [[nodiscard]] std::optional<Client> try_get() const;
 
+    /// Sends a request through a client of the pool, taken for it with `get` and given back at the
+    /// end: `Client::send`. For several requests one after another take a client. From 1.5.0 on.
+    template <typename Request>
+    [[nodiscard]] typename OperationTraits<Request>::response_type send(
+        const Request& request, const CallOptions& call = {}) const {
+        return get().send(request, call);
+    }
+
     /// Whether it is open: not closed, being closed, nor moved from. From 1.3.0 on.
     [[nodiscard]] bool is_open() const noexcept;
 

@@ -36,12 +36,6 @@ static void *work(void *argument)
     kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 
     for (int message = 0; message < MESSAGES && worker->status == KMIP_STATUS_OK; message++) {
-        /* Waits here if the three connections are in use. */
-        kmip_client *client = NULL;
-        worker->status = kmip_pool_get(worker->pool, &client, &worker->error);
-        if (worker->status != KMIP_STATUS_OK) {
-            break;
-        }
         char text[64];
         int length = snprintf(text, sizeof text, "message %d of worker %d", message,
                               worker->number);
@@ -51,10 +45,12 @@ static void *work(void *argument)
         encrypt.data.data = (const uint8_t *)text;
         encrypt.data.len = (size_t)length;
         kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
-        worker->status = kmip_encrypt(client, &encrypt, &encrypted, &worker->error);
+        /* The pool takes a connection for one request and has it back at the
+         * end: kmip_pool_get is for several in a row. Waits here if the three
+         * connections are in use. */
+        worker->status = kmip_pool_send_with(worker->pool, KMIP_OPERATION_ENCRYPT, &encrypt, NULL,
+                                             &encrypted, &worker->error);
         kmip_response_free(&encrypted);
-        /* Freeing a client of a pool gives its connection back. */
-        kmip_client_free(client);
     }
     kmip_item_free(parameters);
     return NULL;

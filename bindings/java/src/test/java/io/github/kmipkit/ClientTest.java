@@ -384,6 +384,23 @@ class ClientTest {
     }
 
     @Test
+    void commonPoolSendsByItself() {
+        TestServer server = TestServer.get();
+        try (Pool pool = Pool.open(server.options(), 1)) {
+            assertFalse(pool.send(new DiscoverVersionsRequest()).protocolVersions().isEmpty());
+            assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
+        }
+        try (Pool pool = Pool.open(server.echoOptions(Encoding.JSON), 1)) {
+            KmipException refused = assertThrows(KmipException.class,
+                () -> pool.send(new GetRequest().uniqueIdentifier("a-key"),
+                    new Call().clientCorrelationValue("by-the-pool")));
+            assertEquals(ErrorKind.SERVER, refused.kind());
+            assertTrue(refused.getMessage().contains("by-the-pool"));
+            assertEquals(List.of(1, 0), List.of(pool.idle(), pool.inUse()));
+        }
+    }
+
+    @Test
     void pool() throws Exception {
         ClientOptions options = TestServer.get().options().poolWait(Duration.ofSeconds(10));
         Client kept;

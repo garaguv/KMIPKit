@@ -35,6 +35,11 @@ progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
 `get()` waits for a free connection; with zero, and with `try_get()`, it does
 not wait.
 
+`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one
+request without taking a client: the pool takes one for it and has it back at
+the end. For several requests one after another, or for the shortcuts
+(`client.encrypt(...)`), take a client.
+
 `pool.validate_request(request)` and `pool.preview_request(request)` (from
 1.4.0 on) check and show a request without a client of the pool: they need no
 connection, and send nothing. The request is checked for the KMIP version the

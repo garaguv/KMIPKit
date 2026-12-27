@@ -137,6 +137,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `values.setting` says which setting of TLS cannot be used, when checking and when
   connecting, by a word that is the same in every language, as `key_passphrase`.
 - The probe takes several credentials, as a client does: it refused more than one.
+- `Pool.send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
 
 ### Fixed
 

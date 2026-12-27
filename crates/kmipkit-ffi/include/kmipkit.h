@@ -4118,6 +4118,19 @@ kmip_status kmip_send_with(
     kmip_error **error);
 
 /**
+ * `kmip_send_with` through a client of the pool, taken for this request as
+ * `kmip_pool_get` takes one and given back at the end. Several threads may
+ * call it at once. `call` may be null. From 1.5.0 on.
+ */
+kmip_status kmip_pool_send_with(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    void *response,
+    kmip_error **error);
+
+/**
  * Sends a request and gives the payload of the response as the server
  * sent it, without reading it: a *Response Payload* item with its fields,
  * for the caller to free with `kmip_item_free`. For a response the

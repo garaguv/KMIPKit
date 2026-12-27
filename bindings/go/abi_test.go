@@ -14,8 +14,8 @@ import (
 // must be called by the binding: TestEveryABIFunctionIsUsed fails when the
 // header gains one that is in neither place.
 var noWrapper = map[string]string{
-	"kmip_item_key_block":                      "KeyBlock.ToItem writes it with kmip_type_to_item",
-	"kmip_respond":                             "Respond is kmip_respond_with with no limits given",
+	"kmip_item_key_block": "KeyBlock.ToItem writes it with kmip_type_to_item",
+	"kmip_respond":        "Respond is kmip_respond_with with no limits given",
 	"kmip_item_cosmian_certificate_attributes": "cosmian.CertificateAttributes writes the structure in Go",
 
 	"kmip_signing_key_decrypt":               "the Decrypter of a SigningKey sends its Decrypt itself",
@@ -32,8 +32,9 @@ var noWrapper = map[string]string{
 
 	// One function behind all: the binding sends with the _with forms, and
 	// a nil CallOptions is what the plain ones do.
-	"kmip_send":       "kmip_send_with with a null call is the same",
-	"kmip_async_send": "kmip_async_send_with with a null call is the same",
+	"kmip_pool_send_with": "Pool.SendWith takes a client and sends with it",
+	"kmip_send":           "kmip_send_with with a null call is the same",
+	"kmip_async_send":     "kmip_async_send_with with a null call is the same",
 
 	// Attributes are Go values until a request is sent, then given to C
 	// whole, item by item: the typed adders are kmip_attributes_add_item

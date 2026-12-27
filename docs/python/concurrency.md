@@ -104,6 +104,7 @@ with Pool(dataclasses.replace(options, pool_wait_ms=5_000), 2) as pool:
 |---|---|
 | `pool.get()` | A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`. |
 | `pool.try_get()` | The same without waiting: `None` if every connection is in use. |
+| `pool.send(request, call=None)` | Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on. |
 | `pool.validate_request(request)`, `pool.preview_request(request)` | Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on. |
 | `client.close()`, or the end of its `with` | Gives the connection back. |
 | `pool.size`, `pool.idle`, `pool.in_use` | How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`. |

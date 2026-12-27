@@ -2030,6 +2030,14 @@ class Pool(Uncopied):
             in_use: int = _library.lib().kmip_pool_in_use(pool)
         return in_use
 
+    def send(self, request: Request[_R], call: Call | None = None) -> _R:
+        """Sends a request through a client of the pool, taken for it with
+        `get` and given back at the end: `Client.send`. For several requests
+        one after another take a client. From 1.5.0 on."""
+        _convert.check_request(request)
+        with self.get() as client:
+            return client.send(request, call)
+
     def validate_request(self, request: Request[Any], call: Call | None = None) -> None:
         """`Client.validate_request` for a request that would go through a
         client of the pool. It needs no connection: it neither opens one nor

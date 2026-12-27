@@ -1890,6 +1890,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_notify_request", "NotifyRequest"},
     {"kmip_otp_credential", "types::OtpCredential"},
     {"kmip_pkcs11_request", "PKCS11Request"},
+    {"kmip_pool_send_with", "Pool::send"},
     {"kmip_profile_detect", "Client::detect_profile"},
     {"kmip_query_response", "QueryResponse"},
     {"kmip_re_key_request", "ReKeyRequest"},

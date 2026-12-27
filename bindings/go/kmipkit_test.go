@@ -738,6 +738,29 @@ func TestPool(t *testing.T) {
 	two.Close()
 }
 
+func TestCommonPoolSendsByItself(t *testing.T) {
+	s := needServer(t)
+	open := func(options *kmipkit.Options) *kmipkit.Pool {
+		pool, err := kmipkit.NewPool(options, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { pool.Close() })
+		return pool
+	}
+	pool := open(s.options())
+	var versions kmipkit.DiscoverVersionsResponse
+	err := pool.Send(ctx, &kmipkit.DiscoverVersionsRequest{}, &versions)
+	expect(t, err == nil && len(versions.ProtocolVersions) > 0, fmt.Sprint("answered: ", err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back")
+
+	pool = open(echoOptions(s, kmipkit.EncodingJSON))
+	err = pool.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("a-key")},
+		&kmipkit.GetResponse{}, &kmipkit.CallOptions{ClientCorrelationValue: "by-the-pool"})
+	expect(t, errors.Is(err, kmipkit.StatusServer) && strings.Contains(err.Error(), "by-the-pool"), fmt.Sprint(err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back after an error")
+}
+
 func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 	options := needServer(t).options()
 	options.PoolWait = 10 * time.Second

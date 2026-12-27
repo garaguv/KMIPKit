@@ -41,6 +41,7 @@ SOURCE = Path(kmipkit.__file__).parent
 NOT_WRAPPED = {
     # kmip_send_with with no call is the same, and the binding always passes one.
     "kmip_send": "kmip_send_with with a null call",
+    "kmip_pool_send_with": "Pool.send takes a client and sends with it",
     "kmip_async_send": "kmip_async_send_with with a null call",
     # An error is copied into the exception at once: nothing is lent to keep.
     "kmip_error_clone": "errors are copied into a KmipError",
