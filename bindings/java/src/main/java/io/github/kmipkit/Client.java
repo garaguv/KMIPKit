@@ -42,10 +42,13 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     private Upcalls.Given hook;
     private final Pool pool;
 
+    private final KmipVersion version;
+
     private Client(MemorySegment pointer, Upcalls.Given trace, Upcalls.Given hook, Pool pool) {
         this.trace = trace;
         this.hook = hook;
         this.pool = pool;
+        this.version = KmipVersion.of(Native.kmip_client_version(pointer));
         // What the cleaner runs must not refer to this client; it keeps the
         // pool, which must outlive the clients it lent.
         Holder holder = new Holder(trace.user(), hook.user());
@@ -409,12 +412,12 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * The version of KMIP the client speaks.
+     * The version of KMIP the client speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return with(() -> KmipVersion.of(Native.kmip_client_version(pointer())));
+        return version;
     }
 
     /**
@@ -774,10 +777,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         if (handle.isClosed()) {
             return "Client[closed]";
         }
-        try {
-            return inCall() ? "Client[in a call]" : "Client[" + version() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Client[closed]";
-        }
+        return inCall() ? "Client[in a call]" : "Client[" + version + "]";
     }
 }

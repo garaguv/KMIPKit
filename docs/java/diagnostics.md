@@ -330,7 +330,7 @@ System.out.println(Kmip.valueName(Tag.STATE, State.PRE_ACTIVE));  // "Pre-Active
 
 `Kmip.libraryVersion()` is the first thing to print in a start-up log line
 or a bug report: it says which native library the JVM loaded, and
-`Kmip.abiVersion()` its binary interface (`1`)
+`Kmip.abiVersion()` its binary interface (`2`)
 ([troubleshooting](troubleshooting.md#what-to-send-in-a-report)).
 `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy
 of the jar's own, or the one the program names. For a library that Java or the

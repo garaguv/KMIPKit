@@ -81,8 +81,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
-- `fromPoll(polled, version)` of every response: the answer of a *Poll* read
-  in the version of the connection and in no other.
 - `BatchResults.error(receipt)`: the error of one request, or null, without
   throwing it.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
@@ -161,6 +159,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/java/concurrency.md)).
 - `Batch.valuesAsGiven()`: that of a `Call`, for the requests added after.
+- `ClientOptions.version(KmipVersion)`: the KMIP version to speak, without asking the
+  server.
+- `ClientOptions.caFiles` and `ListenerOptions.caFiles`: more files of authorities,
+  beside `caFile` ([settings](../../docs/java/settings.md)). They need `kmipkit_c`
+  1.5.0.
 
 ### Changed
 
@@ -176,6 +179,25 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   cannot be written, is refused by `Batch.add` and `Batch.addOperation`, and the batch
   keeps the others. It was refused when the batch was sent, and the others were lost.
   Catch it where the request is added.
+- Breaking: a port of 0 is refused, and `ClientOptions.port` takes an `Integer`: null,
+  or not calling it, is 5696.
+- Breaking: a list of one version in `ClientOptions.versions` asks the server whether it
+  has it, as a longer one does. To speak a version without asking, write
+  `version(KmipVersion.V2_1)`.
+- Breaking: a `Retry` with a `backoff` of 0 is refused: write 2, which it meant, or
+  `Retry.of`. So is one without `attempts` that says anything else.
+- Breaking: a `clientCorrelationValue` with a kmipkit_c older than 1.2.0, which would
+  not send it, is an `UnsupportedOperationException`.
+- `Client.version`, `AsyncPool.version`, `Listener.port` and `Listener.address` are
+  given after closing too. `Listener.address` is null, and not an error, with a
+  kmipkit_c older than 1.4.0.
+- Breaking: `fromPoll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse.fromPoll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. The jar brings its own; a library of your own has to be of the
+  same release or newer.
 
 ## [1.3.0] - 2026-12-24
 

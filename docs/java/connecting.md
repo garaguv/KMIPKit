@@ -629,7 +629,7 @@ ClientOptions narrowed = new ClientOptions().host("kms.example.com")
     .versions(KmipVersion.V2_0, KmipVersion.V2_1);
 // This one, without asking.
 ClientOptions fixed = new ClientOptions().host("kms.example.com")
-    .versions(KmipVersion.V2_1);
+    .version(KmipVersion.V2_1);
 ```
 
 `client.version()` says which one the connection speaks. All those the

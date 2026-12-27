@@ -172,7 +172,7 @@ why.
 ## The library has another ABI
 
 ```text
-Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 2, and this jar needs ABI 1: use a release of kmipkit_c with ABI 1 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
+Exception in thread "main" java.lang.UnsatisfiedLinkError: the KMIPKit library /opt/app/lib/libkmipkit_c.so has ABI 1, and this jar needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or -Dkmipkit.library.checkAbi=false to use it anyway (docs/java/troubleshooting.md#the-library-has-another-abi)
 ```
 
 The jar is generated for one binary interface of the C library, its ABI
@@ -191,7 +191,7 @@ the library anyway, for who knows that the two agree.
 A library with no ABI at all is refused with another message:
 
 ```text
-the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 1)
+the library /opt/app/lib/libkmipkit_c.so has no function kmip_abi_version: it is not the KMIPKit library, or one older than this jar can use (it needs ABI 2)
 ```
 
 The version of the library (`Kmip.libraryVersion()`) is not checked: it
@@ -452,7 +452,7 @@ A server that speaks none of the versions the client may use fails
 server, which this library does not speak, or the client was limited with
 `.versions(...)` to versions the server lacks. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`.versions(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
+`.version(KmipVersion.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 
@@ -507,7 +507,7 @@ would be valid without them.
 <!-- error: unread-answer -->
 ```text
 error: KMIPKit: the server's answer is not KMIP in JSON: unknown tag "NoSuchTag"; tags this library does not know must be written in hexadecimal
-hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.versions`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
+hint: the server sent something that is not KMIP in this encoding, and it may have done what was asked; the error says where in the answer, and what was found. A server may write names KMIP does not define: if it is a product this library has a profile for, its profile (`ClientOptions.profile(Profile.find(product, version))`) reads its names and sets the rest it needs: `Profile.find("Cosmian KMS", "5.30.0")`, `Profile.find("Utimaco ESKM", "8.54.9")`. It may also answer in a KMIP version other than the one asked (`ClientOptions.version`), or not offer this encoding (`ClientOptions.encoding`). To see what it answers, `ClientOptions.keepUnreadAnswer` or `Call.keepUnreadAnswer` keeps the start of the answer in the error (`KmipException.unreadAnswer()`): only while diagnosing, since it can hold secrets. Or `Client.sendRaw` on a connection in TTLV, which has no names, gives the payload unread; in JSON or XML it cannot read this answer either. `Client.detectProfile()` asks the server which product it is and names the profile there is for it, built in or loaded; if there is none, the command kmipkit-probe measures what the server needs and writes its profile, to be loaded (docs/probe.md).
 ```
 
 To see the answer itself, as it arrived, tell the client to keep its

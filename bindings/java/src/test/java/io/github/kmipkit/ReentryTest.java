@@ -190,7 +190,7 @@ class ReentryTest {
                 java.net.Socket silent = new java.net.Socket("127.0.0.1", listener.port())) {
             assertEquals("127.0.0.1:" + listener.port(), listener.address());
             CompletableFuture<Client> connecting = CompletableFuture.supplyAsync(() -> Client.connect(
-                test.options().port(listener.port()).versions(KmipVersion.V2_1)));
+                test.options().port(listener.port()).version(KmipVersion.V2_1)));
             Incoming first = listener.incoming();
             assertEquals("127.0.0.1:" + silent.getLocalPort(), first.peer());
             Incoming second = listener.incoming();
@@ -232,7 +232,7 @@ class ReentryTest {
                     return connection.serve(handler);
                 }
             });
-            try (Client server = Client.connect(test.options().port(listener.port()).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(listener.port()).version(KmipVersion.V2_1))) {
                 server.query(QUERY);
             }
             assertEquals(ServeEnd.CLOSED, served.get(30, TimeUnit.SECONDS));
@@ -340,39 +340,6 @@ class ReentryTest {
         assertEquals(2, thrown.size());
         allRefused(thrown);
         pool.close();
-    }
-
-    /** What is closed between the two things its text asks of it says so. */
-    @Test
-    void theTextOfAClientClosedMeanwhile() throws Exception {
-        CountDownLatch asked = new CountDownLatch(1);
-        CountDownLatch answer = new CountDownLatch(1);
-        Client client = Client.over(request -> {
-            asked.countDown();
-            answer.await();
-            return Kmip.respond(new Handler(), request).reply();
-        }, KmipVersion.V3_0);
-        Thread.ofPlatform().daemon().start(() -> client.query(QUERY));
-        assertTrue(asked.await(10, TimeUnit.SECONDS));
-        // Both wait for the call to end, the close first.
-        waiting(Thread.ofPlatform().daemon().start(client::close));
-        CompletableFuture<String> text = new CompletableFuture<>();
-        waiting(Thread.ofPlatform().daemon().start(() -> {
-            try {
-                text.complete(client.toString());
-            } catch (RuntimeException failure) {
-                text.completeExceptionally(failure);
-            }
-        }));
-        answer.countDown();
-        assertEquals("Client[closed]", text.get(10, TimeUnit.SECONDS));
-    }
-
-    private static void waiting(Thread thread) throws InterruptedException {
-        for (int i = 0; i < 1000 && thread.getState() != Thread.State.WAITING; i++) {
-            Thread.sleep(10);
-        }
-        assertEquals(Thread.State.WAITING, thread.getState());
     }
 
     /** Each get that waits for the only connection ends, though what the first was given is never closed. */

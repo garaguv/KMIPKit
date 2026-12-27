@@ -350,7 +350,9 @@ final class Structs {
         Structs.KMIP_ITEM_LIST.withName("credentials"),
         ADDRESS.withName("header_fields"),
         ADDRESS.withName("signature_algorithms"),
-        ADDRESS.withName("crl_file"));
+        ADDRESS.withName("crl_file"),
+        JAVA_INT.withName("version"),
+        Structs.KMIP_TEXT_LIST.withName("ca_files"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -524,7 +526,8 @@ final class Structs {
         ADDRESS.withName("cipher_list"),
         ADDRESS.withName("cipher_suites"),
         JAVA_INT.withName("minimum_tls_version"),
-        JAVA_LONG.withName("message_timeout_ms"));
+        JAVA_LONG.withName("message_timeout_ms"),
+        Structs.KMIP_TEXT_LIST.withName("ca_files"));
 
     /**
      * What sealed data says of itself, read without the KMS

@@ -276,23 +276,27 @@ class SafetyTest {
         assertEquals(1, ClientOptions.millis(Duration.ZERO), "a pool wait of zero does not wait");
         assertEquals(Long.MAX_VALUE, ClientOptions.millis(Duration.ofSeconds(Long.MAX_VALUE)));
 
-        assertThrows(IllegalArgumentException.class, () -> new Retry(-1, Duration.ZERO, 0, null, null));
-        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ofMillis(-1), 0, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(-1, Duration.ZERO, 2, null, null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ofMillis(-1), 2, null, null));
         assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ZERO, -2, null, null));
         assertThrows(IllegalArgumentException.class,
-            () -> new Retry(1, Duration.ZERO, 0, Duration.ofSeconds(-1), null));
+            () -> new Retry(1, Duration.ZERO, 2, Duration.ofSeconds(-1), null));
+        assertThrows(IllegalArgumentException.class, () -> new Retry(1, Duration.ZERO, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () -> Retry.of(0, Duration.ofMillis(1)), "no attempts");
+        assertEquals(0, Retry.of(0, Duration.ZERO).attempts(), "never");
+        assertThrows(IllegalArgumentException.class, () -> new ClientOptions().port(0));
 
         assertEquals(1, delay(Duration.ofNanos(1)), "less than a millisecond is one, not none");
         assertEquals(0, delay(Duration.ZERO));
         assertEquals(5, delay(Duration.ofMillis(5)));
-        assertEquals(0, delay(new Retry(1, Duration.ofMillis(5), 0, Duration.ZERO, null)), "a longest wait of zero is none");
-        assertEquals(5, delay(new Retry(1, Duration.ofMillis(5), 0, Duration.ofNanos(1), null)));
+        assertEquals(0, delay(new Retry(1, Duration.ofMillis(5), 2, Duration.ZERO, null)), "a longest wait of zero is none");
+        assertEquals(5, delay(new Retry(1, Duration.ofMillis(5), 2, Duration.ofNanos(1), null)));
 
         // As long as Java can say: no ArithmeticException, and it connects.
         ClientOptions longest = TestServer.get().options()
             .timeout(Duration.ofSeconds(Long.MAX_VALUE))
             .connectTimeout(Duration.ofSeconds(Long.MAX_VALUE))
-            .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 0, Duration.ofSeconds(Long.MAX_VALUE), null));
+            .retry(new Retry(1, Duration.ofSeconds(Long.MAX_VALUE), 2, Duration.ofSeconds(Long.MAX_VALUE), null));
         try (Client client = Client.connect(longest)) {
             assertEquals(KmipVersion.V2_1, client.version());
         }
@@ -328,6 +332,36 @@ class SafetyTest {
         assertTrue(nowhere.toString().contains("connectRetry=Retry[attempts=2"), nowhere.toString());
         assertThrows(KmipException.class, () -> Client.connect(nowhere));
         assertEquals(2, retries.get());
+    }
+
+    /** A list of one version is a question; the version given alone is not. */
+    @Test
+    void oneVersionInTheListIsAskedFor() {
+        TestServer test = TestServer.get();
+        Client.connect(test.options().versions(KmipVersion.V2_1)).close();
+        // The echo server refuses Discover Versions.
+        ClientOptions echo = test.options().port(test.echoPort).encoding(Encoding.JSON).versions(KmipVersion.V2_1);
+        assertThrows(KmipException.class, () -> Client.connect(echo));
+        Client.connect(echo.version(KmipVersion.V2_1)).close();
+    }
+
+    @Test
+    void theVersionAndTheAddressAreKnownAfterClosing() {
+        TestServer test = TestServer.get();
+        Client client = Client.connect(test.options());
+        client.close();
+        assertEquals(KmipVersion.V2_1, client.version());
+        AsyncPool pool = AsyncPool.open(test.options(), 1);
+        pool.close();
+        assertEquals(KmipVersion.V2_1, pool.version());
+        Listener listener = Listener.bind(new ListenerOptions("127.0.0.1:0")
+            .certificateFile(test.file("server.pem")).keyFile(test.file("server.key")).caFile(test.file("ca.pem")));
+        int port = listener.port();
+        String address = listener.address();
+        listener.close();
+        assertTrue(port > 0 && address.endsWith(":" + port), address);
+        assertEquals(port, listener.port());
+        assertEquals(address, listener.address());
     }
 
     @Test

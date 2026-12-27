@@ -296,7 +296,7 @@ public class KmipKitAutoConfiguration {
         }
         if (properties.getKmipVersion() != null) {
             String version = properties.getKmipVersion();
-            options.versions(Arrays.stream(KmipVersion.values()).filter(each -> each.toString().equals(version))
+            options.version(Arrays.stream(KmipVersion.values()).filter(each -> each.toString().equals(version))
                 .findFirst().orElseThrow(() -> wrong("kmipkit.kmip-version", version + " is not one of 2.0, 2.1, 3.0")));
         }
         if (properties.getProfileFile() != null) {

@@ -168,7 +168,7 @@ class ServeTest {
         ListenerOptions options = new ListenerOptions("127.0.0.1:0")
             .certificateFile(test.file("server.pem"))
             .keyFile(test.file("server.key"))
-            .caFile(test.file("ca.pem"))
+            .caFiles(test.file("ca.pem"))
             .timeout(java.time.Duration.ofSeconds(10));
         try (Listener listener = Listener.bind(options)) {
             int port = listener.port();
@@ -182,7 +182,7 @@ class ServeTest {
                 }
             });
             // The server's side: it connects to the client's listener.
-            try (Client server = Client.connect(test.options().port(port).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(port).version(KmipVersion.V2_1))) {
                 sendAsServer(server, received);
             }
             assertEquals(ServeEnd.CLOSED, served.get(30, TimeUnit.SECONDS));
@@ -216,7 +216,7 @@ class ServeTest {
             Client server = null;
             // One version of KMIP: connecting is the TLS handshake and no more.
             try {
-                server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1));
+                server = Client.connect(client.port(listener.port()).version(KmipVersion.V2_1));
             } catch (KmipException refused) {
                 connecting = refused;
             }
@@ -306,8 +306,8 @@ class ServeTest {
     private static Client connected(TestServer test, Listener listener, int port, AtomicReference<Connection> accepted)
         throws Exception {
         CompletableFuture<Connection> accepting = CompletableFuture.supplyAsync(listener::accept);
-        Client client = Client.connect(test.options().port(port).versions(KmipVersion.V2_1).retry(Retry.of(0,
-            java.time.Duration.ofMillis(1))));
+        Client client = Client.connect(test.options().port(port).version(KmipVersion.V2_1).retry(Retry.of(0,
+            java.time.Duration.ZERO)));
         accepted.set(accepting.get(30, TimeUnit.SECONDS));
         return client;
     }
@@ -441,7 +441,7 @@ class ServeTest {
                 Thread.sleep(10);
             }
             assertTrue(timeouts.get() >= 3, "timeouts: " + timeouts.get());
-            try (Client server = Client.connect(test.options().port(listener.port()).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(listener.port()).version(KmipVersion.V2_1))) {
                 sendAsServer(server, received);
             }
             int before = timeouts.get();

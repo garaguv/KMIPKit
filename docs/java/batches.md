@@ -258,7 +258,8 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
         try {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.fromPoll(
-                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)));
+                client.poll(new PollRequest().asynchronousCorrelationValue(correlation)),
+                client.version());
         } catch (KmipException still) {
             if (still.kind() != ErrorKind.PENDING) {
                 throw still;
@@ -275,7 +276,7 @@ static CreateResponse createLater(Client client, CreateRequest request) throws I
 | `MANDATORY` | must perform it asynchronously. |
 
 With the correlation value: `client.poll(...)` asks for the result, which
-`fromPoll` of the response of the operation reads (from 1.4.0 on),
+`fromPoll` of the response of the operation reads,
 `client.cancel(...)` asks the server to stop, and, from KMIP 2.1,
 `client.process(...)` asks it to start without waiting and
 `client.queryAsynchronousRequests(...)` lists what is pending.

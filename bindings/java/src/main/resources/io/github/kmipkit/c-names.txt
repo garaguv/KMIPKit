@@ -1407,6 +1407,7 @@ attribute_reference	attributeReference
 authenticated_encryption_additional_data	authenticatedEncryptionAdditionalData
 block_cipher_mode	CryptographicParameters.blockCipherMode
 ca_file	ClientOptions.caFile
+ca_files	ClientOptions.caFiles
 ca_pem	ClientOptions.caPem
 cancellation_result	CancelResponse.cancellationResult()
 capability_information	QueryResponse.capabilityInformation()
@@ -2042,6 +2043,7 @@ kmip_listener_is_closed	Listener.isClosed()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.acceptTimeout
 kmip_listener_options.ca_file	ListenerOptions.caFile
+kmip_listener_options.ca_files	ListenerOptions.caFiles
 kmip_listener_options.ca_pem	ListenerOptions.caPem
 kmip_listener_options.certificate_file	ListenerOptions.certificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
@@ -2117,6 +2119,7 @@ kmip_opaque_object	OpaqueObject
 kmip_operations	Operations
 kmip_options	ClientOptions
 kmip_options.ca_file	ClientOptions.caFile
+kmip_options.ca_files	ClientOptions.caFiles
 kmip_options.ca_pem	ClientOptions.caPem
 kmip_options.certificate_file	ClientOptions.certificateFile
 kmip_options.certificate_pem	ClientOptions.certificatePem
@@ -2164,6 +2167,7 @@ kmip_options.timeout_ms	ClientOptions.timeout
 kmip_options.trace	ClientOptions.trace
 kmip_options.unreadable_attributes	ClientOptions.unreadableAttributes
 kmip_options.vendors	ClientOptions.vendor
+kmip_options.version	ClientOptions.version
 kmip_options.versions	ClientOptions.versions
 kmip_options.xml_namespace	ClientOptions.xmlNamespace
 kmip_otp_credential	OtpCredential

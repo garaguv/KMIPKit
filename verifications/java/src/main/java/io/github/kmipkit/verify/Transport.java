@@ -185,7 +185,7 @@ public enum Transport {
         }
         options.connection(connection());
         if (version != null) {
-            options.versions(version);
+            options.version(version);
         }
         if (this == TTLV_TLS) {
             options.port(port("tls-port", 5696));

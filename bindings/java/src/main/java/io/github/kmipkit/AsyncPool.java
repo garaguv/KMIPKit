@@ -135,12 +135,15 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         }
     }
 
+    private final KmipVersion version;
+
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
         this.functions = given;
         this.handle = new Handle(this, pointer, Native::kmip_async_pool_free, null);
         this.pointer = pointer;
         this.requests = pointer;
+        this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -150,6 +153,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.handle = new Handle(this, client, Native::kmip_async_client_free, pool);
         this.pointer = Native.kmip_async_client_pool(client);
         this.requests = pool.pointer;
+        this.version = pool.version;
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -930,12 +934,12 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * The version of KMIP the pool speaks.
+     * The version of KMIP the pool speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return shared(pool -> KmipVersion.of(Native.kmip_async_pool_version(pool)));
+        return version;
     }
 
     /**

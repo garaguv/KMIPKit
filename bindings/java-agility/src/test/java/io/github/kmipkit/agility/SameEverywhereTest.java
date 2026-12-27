@@ -72,7 +72,7 @@ class SameEverywhereTest {
                     attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}
                 """);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
-             Client client = Client.connect(TestServer.get().options().port(port).versions(KmipVersion.V3_0))) {
+             Client client = Client.connect(TestServer.get().options().port(port).version(KmipVersion.V3_0))) {
             String made = guard.createKey(client, "dek", "orders").uniqueIdentifier();
             client.activate(made).send();
             assertEquals(made, guard.key(client, "orders"));

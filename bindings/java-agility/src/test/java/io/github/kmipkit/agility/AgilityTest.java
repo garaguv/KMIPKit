@@ -865,7 +865,7 @@ class AgilityTest {
                      .messageTimeout(honest ? null : Duration.ofSeconds(1)).start();
                  TricklingRelay relay = new TricklingRelay(central.port());
                  Client client = Client.connect(server.options().port(relay.port())
-                     .retry(Retry.of(0, Duration.ofMillis(1))))) {
+                     .retry(Retry.of(0, Duration.ZERO)))) {
                 relay.trickle(honest ? 1 : 200);
                 if (honest) {
                     assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
@@ -1286,7 +1286,7 @@ class AgilityTest {
         byte[] text = version(5, "DES").replace("payments", name).getBytes(StandardCharsets.UTF_8);
         // Any other connection: here JSON over HTTPS, with the certificate from memory.
         Supplier<ClientOptions> https = () -> new ClientOptions().host("localhost").port(server.https).https(true)
-            .encoding(Encoding.JSON).versions(KmipVersion.V2_1).caFile(server.file("ca.pem"))
+            .encoding(Encoding.JSON).version(KmipVersion.V2_1).caFile(server.file("ca.pem"))
             .certificatePem(read(server.file("client.pem"))).keyPem(read(server.file("client.key")))
             .credential("alice", "secret").credential(Item.structure(Tag.CREDENTIAL,
                 Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),

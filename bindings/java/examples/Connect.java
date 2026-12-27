@@ -45,7 +45,7 @@ public final class Connect {
         // TTLV over TLS on port 5696 is what every KMIP server offers. Others:
         //   options.port(9998).https(true)          messages in HTTPS requests
         //   options.encoding(Encoding.JSON)         JSON instead of TTLV
-        //   options.versions(KmipVersion.V2_1)      do not ask, speak this version
+        //   options.version(KmipVersion.V2_1)      do not ask, speak this version
         //   options.credential(username, password)  a user name and password too
         //   options.groups("X25519MLKEM768:x25519")  a post-quantum key exchange first
         if (System.getenv("KMIP_PORT") != null) {

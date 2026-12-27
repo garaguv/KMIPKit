@@ -709,8 +709,9 @@ final class Native {
      * {@code child} would then be nested deeper than 128 levels, the most an item is
      * read with. (A message is sent with 64 at most: a request with more fails
      * before anything is sent.)
-     * {@code parent} stays as it was, and is sent without {@code child}: look at the answer.
-     * The logs say, as a warning, what was not added and why.
+     * {@code parent} stays as it was, but the call that uses it fails with
+     * {@code KMIP_STATUS_INVALID_ARGUMENT}, which says what was not added and why, as
+     * the logs do.
      */
     static boolean kmip_item_add(MemorySegment parent, MemorySegment child) {
         try {
@@ -1756,9 +1757,9 @@ final class Native {
      * Like every {@code kmip_attributes_add_*}, returns false if it adds nothing:
      * the list is null, {@code tag} is not a tag, a text is null or not UTF-8, the
      * bytes or an item are null, or an item is nested too deep
-     * ({@code kmip_item_add}). The list stays as it was, and is sent without it: look
-     * at the answer, of all of them once ({@code ok &amp;= ...}). The logs say, as a
-     * warning, what was not added and why.
+     * ({@code kmip_item_add}). The list stays as it was, but the call that uses it
+     * fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, which says what was not added
+     * and why, as the logs do.
      */
     static boolean kmip_attributes_add_integer(MemorySegment attributes, int tag, int value) {
         try {
@@ -2657,8 +2658,8 @@ final class Native {
      * Then {@code kmip_pool_get}, one that waits for a connection too, and every call
      * of a client lent before fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing
      * is sent. The connections nobody uses are closed now, and that of each
-     * client lent when it is freed. The clients, and after them the pool, are
-     * still to be freed. Closing twice does nothing. Null is accepted. From
+     * client lent when it is freed. The clients and the pool are still to be
+     * freed. Closing twice does nothing. Null is accepted. From
      * 1.5.0 on.
      */
     static void kmip_pool_close(MemorySegment poolPointer) {
@@ -2673,8 +2674,11 @@ final class Native {
         Library.function("kmip_pool_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Closes the pool and frees it. The clients it lent are to be freed first.
-     * Null is accepted.
+     * Closes the pool, as {@code kmip_pool_close} does, and frees it. No other call may
+     * be using the pool: where another thread may be, call {@code kmip_pool_close} first,
+     * and this once that thread is done. A client it lent may be freed before or
+     * after; until then its calls fail with {@code KMIP_STATUS_CONFIGURATION}. Null is
+     * accepted.
      */
     static void kmip_pool_free(MemorySegment pool) {
         try {
@@ -2938,38 +2942,23 @@ final class Native {
     }
 
     private static final MethodHandle KMIP_FROM_POLL =
-        Library.function("kmip_from_poll", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        Library.function("kmip_from_poll", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
 
     /**
      * Reads the answer of a <em>Poll</em> as the response of the operation polled:
      * {@code polled} is the {@code kmip_poll_response} that {@code kmip_poll} filled,
      * {@code operation} the operation that was left pending ({@code KMIP_OPERATION_*}),
-     * and {@code response} its response structure, filled as if the server had
-     * answered at once and freed with {@code kmip_response_free}. {@code polled} is only
-     * read, and is freed apart. Nothing is sent. An answer that is not one of
-     * that operation is a {@code KMIP_STATUS_INVALID_ARGUMENT}. The typed
-     * {@code kmip_&lt;operation&gt;_from_poll} functions of the header call this.
+     * {@code version} that of the connection ({@code kmip_client_version},
+     * {@code kmip_async_pool_version}), and {@code response} its response structure, filled as
+     * if the server had answered at once and freed with {@code kmip_response_free}.
+     * {@code polled} is only read, and is freed apart. Nothing is sent. An answer that
+     * is not one of that operation in that version is a
+     * {@code KMIP_STATUS_INVALID_ARGUMENT}. The typed {@code kmip_&lt;operation&gt;_from_poll}
+     * functions of the header call this. From 1.5.0 on.
      */
-    static int kmip_from_poll(MemorySegment polled, int operation, MemorySegment response, MemorySegment error) {
+    static int kmip_from_poll(MemorySegment polled, int operation, int version, MemorySegment response, MemorySegment error) {
         try {
-            return (int) KMIP_FROM_POLL.invokeExact(polled, operation, response, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_FROM_POLL_VERSION =
-        Library.function("kmip_from_poll_version", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
-
-    /**
-     * {@code kmip_from_poll}, for a program that knows the KMIP version of the
-     * connection ({@code KMIP_VERSION_*}, or {@code kmip_client_version}): the answer is read
-     * in that version and no other, as the server's answer at once is.
-     * {@code kmip_from_poll} reads it in the first version it can. From 1.5.0 on.
-     */
-    static int kmip_from_poll_version(MemorySegment polled, int operation, int version, MemorySegment response, MemorySegment error) {
-        try {
-            return (int) KMIP_FROM_POLL_VERSION.invokeExact(polled, operation, version, response, error);
+            return (int) KMIP_FROM_POLL.invokeExact(polled, operation, version, response, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3753,10 +3742,11 @@ final class Native {
      * a request hook or a function of a {@code kmip_async_transport}. Null is accepted.
      * {@code kmip_async_pool_cancel} ends sooner what is not worth waiting for.
      *
-     * It does not wait for the clients taken from the pool
-     * ({@code kmip_async_pool_get}), which go on working: the connection of each, and the
-     * thread, end when the last of them is freed. Give them back before, for
-     * nothing of the pool to be left when this returns.
+     * The clients taken from the pool ({@code kmip_async_pool_get}) are closed too: from
+     * then on their calls fail with {@code KMIP_STATUS_CONFIGURATION}, and nothing is
+     * sent. It does not wait for them to be freed: the connection of each, and the
+     * thread, end when the last of them is. Give them back before, for nothing of
+     * the pool to be left when this returns.
      *
      * A request a {@code kmip_async_transport} never answers fails when its time is
      * over (120 seconds, or {@code kmip_call.exchange_timeout_ms}), so this does not
@@ -6804,7 +6794,6 @@ final class Native {
         "kmip_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
-        "kmip_from_poll_version",
         "kmip_send_operation",
         "kmip_client_exchange",
         "kmip_request_validate",
