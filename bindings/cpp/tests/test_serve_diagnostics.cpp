@@ -53,6 +53,7 @@ std::string base64(const std::string& bytes) {
 
 ListenerOptions listening(const TestServer& server) {
     ListenerOptions opts{};
+    opts.address = "127.0.0.1:0";
     opts.certificate_file = (server.dir / "server.pem").string();
     opts.key_file = (server.dir / "server.key").string();
     opts.ca_file = (server.dir / "ca.pem").string();
