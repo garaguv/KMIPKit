@@ -82,6 +82,29 @@ public final class Structures {
     }
 
     /**
+     * An <em>Attribute Reference</em> to an attribute by its tag: what <em>Adjust
+     * Attribute</em> and <em>Delete Attribute</em> take. From 1.5.0 on.
+     *
+     * @param attributeTag the tag of the attribute ({@link io.github.kmipkit.spec.Tag#STATE}...),
+     *     of KMIP or of a vendor
+     * @return the item
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is not the tag of an attribute
+     */
+    public static Item attributeReference(int attributeTag) {
+        return Starts.attributeReference(attributeTag);
+    }
+
+    /**
+     * An <em>Attribute Reference</em> to a vendor attribute, by its name. From 1.5.0 on.
+     *
+     * @param name its vendor and its name
+     * @return the item
+     */
+    public static Item attributeReference(VendorAttributeName name) {
+        return Starts.attributeReference(name);
+    }
+
+    /**
      * <em>Cryptographic Domain Parameters</em>, what <em>Create Key Pair</em>
      * takes for an elliptic curve or a DSA or DH key (as an attribute:
      * {@link Attributes#addItem(Item)}).

@@ -352,6 +352,10 @@ int main() {
                 KMIP_CHECK(*on.sent->at(0).find(Tag::UniqueIdentifier) == Item::reference(Tag::UniqueIdentifier, "k1"));
             }
         }},
+        {"common_attribute_reference_of_a_tag", [] {
+            const Bytes bytes = unhex_bytes(rows("attribute_reference_of_a_tag").at(0).at(0));
+            KMIP_CHECK(Structures::attribute_reference(Tag::State).encode(Encoding::Ttlv) == bytes);
+        }},
         {"common_structure_with_a_zero", [] {
             for (const std::optional<std::int32_t> length : {std::optional<std::int32_t>(0), std::optional<std::int32_t>()}) {
                 types::KeyBlock block{};

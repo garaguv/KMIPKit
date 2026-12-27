@@ -20,6 +20,9 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- `NewAttributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/go/requests.md](../../docs/go/requests.md)).
 - *Message Extensions*: `CallOptions.MessageExtensions`
   send them with a request, `Batch.MessageExtensions` with one request of a batch, and
   `MessageExtensions` of the response has those of the answer that are not critical

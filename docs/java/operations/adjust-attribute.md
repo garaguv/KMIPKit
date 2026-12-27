@@ -27,7 +27,7 @@ Adds one day to the *Protection Period* of a key, without reading it first.
 int day = (int) Duration.ofDays(1).toSeconds();
 client.adjustAttribute(new AdjustAttributeRequest()
     .uniqueIdentifier(key)
-    .attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.PROTECTION_PERIOD))
+    .attributeReference(Structures.attributeReference(Tag.PROTECTION_PERIOD))
     .adjustmentType(AdjustmentType.INCREMENT)
     .adjustmentValue(Item.interval(Tag.ADJUSTMENT_VALUE, day)));
 
@@ -51,7 +51,7 @@ static void forbidReading(Client client, String key) {
     }
     client.adjustAttribute(new AdjustAttributeRequest()
         .uniqueIdentifier(key)
-        .attributeReference(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.EXTRACTABLE))
+        .attributeReference(Structures.attributeReference(Tag.EXTRACTABLE))
         .adjustmentType(AdjustmentType.NEGATE));
     if (extractable(client, key)) {
         throw new IllegalStateException("somebody else changed it at the same time");

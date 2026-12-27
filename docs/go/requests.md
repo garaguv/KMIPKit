@@ -360,11 +360,11 @@ again as it was, but in XML, which has no such character.
 `ItemTypeDateTime`, `ItemTypeInterval`, `ItemTypeDateTimeExtended`,
 `ItemTypeIdentifier`, `ItemTypeReference`, `ItemTypeNameReference`. An
 *Attribute Reference* is an Enumeration whose value is the tag of the
-attribute: `Enumeration(kmipkit.TagAttributeReference, kmipkit.TagState)`,
-which `kmipkit.WithAttributeReference(kmipkit.TagState)` and
+attribute: `kmipkit.NewAttributeReference(kmipkit.TagState)` makes it (from 1.5.0 on),
+and `kmipkit.WithAttributeReference(kmipkit.TagState)` and
 `kmipkit.NewDeleteAttributeRequest(id, tag)` write for an attribute given
 by its tag. A vendor's attribute named by its vendor and name has a
-structure instead, which they take as an item
+structure instead, which the three make of a `VendorAttributeName`
 ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
 
 A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link

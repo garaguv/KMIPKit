@@ -173,6 +173,13 @@ server none
 do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay.
 then It fails after three retries, which the trace tells, in less than 30 seconds.
 
+case attribute_reference_of_a_tag
+row The same: *Attribute Reference*
+server none
+do Makes the Attribute Reference of the attribute State from its tag, with the function or the type that is for it, and writes it in TTLV.
+then The bytes are those of the line.
+data 42013b05000000040042008d00000000
+
 case structure_with_a_zero
 row A 0 told from a value that is not there, in the length of a *Key Block*
 server none

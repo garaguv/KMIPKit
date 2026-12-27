@@ -278,6 +278,7 @@ keyword arguments; `to_item()` gives the item a request takes, the same
 | `Name(value)` | *Name* (Uninterpreted Text String), in the form of the connection's version | Add Attribute, Modify Attribute |
 | `KeyBlock(key_format_type, key_material, cryptographic_algorithm=0, cryptographic_length=None)` | *Key Block* in the clear | inside the objects below |
 | `SymmetricKey(block)`, `PrivateKey(block)`, `PublicKey(block)`, `SecretData(secret_data_type, block)`, `Certificate(certificate_type, value)` | the objects | `object` of Register ([keys](keys.md#importing-and-exporting-keys)) |
+| `Item.attribute_reference(tag)`, `Item.attribute_reference((vendor, name))` | *Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on. | `attribute_reference` of Adjust and Delete Attribute |
 | `Item.protocol_version(version)`, `item.get_protocol_version()` | *Protocol Version*, as a `Version` | `protocol_versions` of Discover Versions |
 
 <!-- python-example: bindings/python/tests/guide.py#structures -->

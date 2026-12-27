@@ -29,7 +29,7 @@ func protectLonger(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) 
 	const days30 = 30 * 24 * 60 * 60 // seconds
 	adjusted, err := client.AdjustAttribute(ctx, &kmipkit.AdjustAttributeRequest{
 		UniqueIdentifier:   key,
-		AttributeReference: kmipkit.Enumeration(kmipkit.TagAttributeReference, kmipkit.TagProtectionPeriod),
+		AttributeReference: kmipkit.NewAttributeReference(kmipkit.TagProtectionPeriod),
 		AdjustmentType:     kmipkit.AdjustmentTypeIncrement,
 		AdjustmentValue:    kmipkit.Interval(kmipkit.TagAdjustmentValue, days30),
 	})
@@ -56,7 +56,7 @@ func shortenProtection(
 	batch := client.NewBatch()
 	adjust, err := batch.Add(&kmipkit.AdjustAttributeRequest{
 		UniqueIdentifier:   key,
-		AttributeReference: kmipkit.Enumeration(kmipkit.TagAttributeReference, kmipkit.TagProtectionPeriod),
+		AttributeReference: kmipkit.NewAttributeReference(kmipkit.TagProtectionPeriod),
 		AdjustmentType:     kmipkit.AdjustmentTypeDecrement,
 		AdjustmentValue:    kmipkit.Interval(kmipkit.TagAdjustmentValue, days*24*60*60),
 	}, nil)

@@ -569,7 +569,7 @@ NAMES: dict[str, str] = {
     "kmip_interop": "Client.interop",
     "kmip_item": "Item",
     "kmip_item_add": "Item.add",
-    "kmip_item_attribute_reference": "Item.reference",
+    "kmip_item_attribute_reference": "Item.attribute_reference",
     "kmip_item_big_integer": "Item.big_integer",
     "kmip_item_boolean": "Item.boolean",
     "kmip_item_bytes": "Item.bytes",

@@ -21,6 +21,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- `Structures.attributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/java/requests.md](../../docs/java/requests.md)).
 - *Message Extensions*: `Call.messageExtension`
   send them with a request, `Batch.messageExtensions` with one request of a batch, and
   `Response.messageExtensions()` has those of the answer that are not critical

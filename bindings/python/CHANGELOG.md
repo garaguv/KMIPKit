@@ -20,6 +20,9 @@ of the package (docs/releases.md).
 
 ### Added
 
+- `Item.attribute_reference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/python/requests.md](../../docs/python/requests.md)).
 - *Message Extensions*: `Call(message_extensions=...)`
   send them with a request, `Batch.message_extensions` with one request of a batch, and
   `message_extensions` of the response has those of the answer that are not critical

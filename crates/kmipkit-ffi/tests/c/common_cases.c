@@ -612,6 +612,23 @@ static void common_request_with_limits_of_zero(void)
     close_in_memory(&on);
 }
 
+static void reference_of_a_tag(const row *row)
+{
+    uint8_t bytes[FIELD];
+    const size_t len = unhex(row->field[0], bytes);
+    kmip_item *reference = kmip_item_attribute_reference(KMIP_TAG_STATE);
+    kmip_buffer written = KMIP_BUFFER_INIT;
+    OK(kmip_item_encode(reference, KMIP_ENCODING_TTLV, &written, &error));
+    CHECK(written.len == len && memcmp(written.data, bytes, len) == 0);
+    kmip_buffer_free(&written);
+    kmip_item_free(reference);
+}
+
+static void common_attribute_reference_of_a_tag(void)
+{
+    rows("attribute_reference_of_a_tag", reference_of_a_tag);
+}
+
 static void common_structure_with_a_zero(void)
 {
     static const int32_t zero = 0;
@@ -1170,6 +1187,7 @@ int main(void)
     common_request_with_an_empty_identifier();
     common_request_with_an_empty_text();
     common_request_with_limits_of_zero();
+    common_attribute_reference_of_a_tag();
     common_structure_with_a_zero();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();

@@ -794,6 +794,12 @@ func ptrTo[T any](value T) *T { return &value }
 // Rust: `impl Into<AttributeReference>`, a `Tag` or an `AttributeReference`.
 type AttributeReference interface{ attributeReferenceItem() *Item }
 
+// NewAttributeReference is the Attribute Reference to an attribute: what
+// Adjust Attribute takes. The attribute is its Tag (TagState...), of KMIP or
+// of a vendor, or a VendorAttributeName. A number that is not a tag is
+// refused when the request is sent. From 1.5.0 on.
+func NewAttributeReference(attribute AttributeReference) *Item { return referenceOf(attribute) }
+
 func (tag Tag) attributeReferenceItem() *Item    { return attributeReference(tag) }
 func (item *Item) attributeReferenceItem() *Item { return item }
 

@@ -268,6 +268,15 @@ test('common_helpers_take_a_reference', async () => {
   }
 });
 
+test('common_attribute_reference_of_a_tag', () => {
+  const bytes = unhex(rows('attribute_reference_of_a_tag')[0]![0]!);
+  assert.deepEqual(Item.attributeReference(Tag.STATE).encode(), bytes);
+  const tier = Item.attributeReference(['example', 'tier']);
+  assert.equal(tier.child(Tag.ATTRIBUTE_NAME)?.value, 'tier');
+  assert.throws(() => Item.attributeReference(0x12), RangeError);
+  assert.throws(() => Item.attributeReference(null as never), TypeError);
+});
+
 test('common_structure_with_a_zero', () => {
   for (const length of [0, undefined]) {
     const block = k.types.keyBlock.toItem({

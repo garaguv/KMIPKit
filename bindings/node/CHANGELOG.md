@@ -9,6 +9,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Added
 
+- `Item.attributeReference`: the *Attribute Reference* of an attribute, by its tag or, for a vendor
+  attribute, by its name, that *Adjust Attribute* and *Delete Attribute* take
+  ([docs/node/requests.md](../../docs/node/requests.md)).
 - *Message Extensions*: `messageExtensions` of a `Call`
   send them with a request, `Batch.messageExtensions` with one request of a batch, and
   `messageExtensions` of the response has those of the answer that are not critical

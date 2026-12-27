@@ -22,7 +22,8 @@ use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
+    AttributeReference, DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest,
+    RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::spec::{
@@ -372,6 +373,16 @@ fn common_helpers_take_a_reference() {
     for named in asked {
         assert_eq!(named, Value::Reference("k1".into()));
     }
+}
+
+#[test]
+fn common_attribute_reference_of_a_tag() {
+    let row = &rows("attribute_reference_of_a_tag")[0];
+    let reference = AttributeReference::from(Tag::State);
+    let item = reference
+        .encode(Tag::AttributeReference, Version::V2_1)
+        .unwrap();
+    assert_eq!(ttlv::encode(&item).unwrap(), hex(row[0]));
 }
 
 #[test]

@@ -19,7 +19,7 @@ from . import _library
 from ._core import Bytes, DataSource, Id
 from .attributes import Attributes
 from .constants import Tag
-from .item import Item, _tag, _vendor_name
+from .item import Item
 
 
 def _lib() -> Any:
@@ -127,17 +127,7 @@ def reference(attribute: Item | int | tuple[str, str] | None) -> Item | None:
     attribute, `("example", "tier")`, is the reference to that one."""
     if attribute is None or isinstance(attribute, Item):
         return attribute
-    if isinstance(attribute, tuple):
-        vendor, name = _vendor_name(attribute)
-        return Item.structure(
-            Tag.ATTRIBUTE_REFERENCE,
-            Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
-            Item.text(Tag.ATTRIBUTE_NAME, name),
-        )
-    made = _lib().kmip_item_attribute_reference(_tag(attribute))
-    if not made:
-        raise ValueError(f"{attribute:#08x} is not a tag")
-    return Item._own(made, "Attribute Reference")
+    return Item.attribute_reference(attribute)
 
 
 def references(

@@ -368,6 +368,24 @@ export class Item {
     );
   }
 
+  /** An *Attribute Reference* to an attribute, by its tag (`Tag.STATE`...), of KMIP or of a vendor,
+   * or, for a vendor attribute, by its name (`['example', 'tier']`): what *Adjust Attribute* and
+   * *Delete Attribute* take. From 1.5.0 on. */
+  static attributeReference(attribute: number | VendorAttributeName): Item {
+    if (typeof attribute === 'object') {
+      const [vendor, name] = vendorNameOf(attribute);
+      return Item.structure(
+        Tag.ATTRIBUTE_REFERENCE,
+        Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+        Item.text(Tag.ATTRIBUTE_NAME, name),
+      );
+    }
+    const tag = tagOf(attribute);
+    const made = lib().kmip_item_attribute_reference(tag);
+    if (made === null) throw new RangeError(`0x${tag.toString(16)} is not a tag`);
+    return Item.own(made);
+  }
+
   /** A vendor attribute, by its name and its value: the item that *Add Attribute*, *Set Attribute*
    * and *Modify Attribute* take.
    *

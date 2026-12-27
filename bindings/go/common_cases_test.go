@@ -403,6 +403,14 @@ func (f *firstTransport) Exchange(request []byte) ([]byte, error) {
 	return f.loopBack.Exchange(request)
 }
 
+func TestCommonAttributeReferenceOfATag(t *testing.T) {
+	encoded := must(hex.DecodeString(commonRows(t, "attribute_reference_of_a_tag")[0][0]))
+	written := must(kmipkit.Encode(kmipkit.NewAttributeReference(kmipkit.TagState), kmipkit.EncodingTTLV))
+	expect(t, bytes.Equal(written, encoded), hex.EncodeToString(written))
+	tier := kmipkit.NewAttributeReference(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"})
+	expect(t, tier.Child(kmipkit.TagAttributeName).Text == "tier", "the name of a vendor attribute")
+}
+
 func TestCommonRequestWithAZeroInAText(t *testing.T) {
 	client, transport := commonInMemory(t)
 	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a\x00b")))

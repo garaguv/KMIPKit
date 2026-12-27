@@ -337,6 +337,15 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonAttributeReferenceOfATag() {
+        byte[] bytes = unhex(rows("attribute_reference_of_a_tag").get(0)[0]);
+        assertArrayEquals(bytes, Structures.attributeReference(Tag.STATE).encode(Encoding.TTLV));
+        Item tier = Structures.attributeReference(new VendorAttributeName("example", "tier"));
+        assertEquals("tier", tier.child(Tag.ATTRIBUTE_NAME).textValue());
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Structures.attributeReference(0x12));
+    }
+
+    @Test
     void commonStructureWithAZero() {
         for (Integer length : new Integer[] {0, null}) {
             Item block = new KeyBlock().keyFormatType(KeyFormatType.RAW).keyMaterial(new byte[] {1})
