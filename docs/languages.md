@@ -188,7 +188,7 @@ language have a type as objects.
 | Closing a pool closes the clients it lent, each after its call [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The attempts of a retry, without a wait between them [(11)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cancelling a request that is under way [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What was cancelled says whether it had been sent [(13)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What was cancelled says whether it had been sent [(13)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One client of an asynchronous pool kept for several calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -271,7 +271,7 @@ language have a type as objects.
 | The CSV and the CBOM of an inventory that the program filtered or changed [(20)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The certificates that end soon, and renewing them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(21)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A task that is cancelled once the server made the key says which [(22)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A task that is cancelled once the server made the key says which [(22)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A task over the asynchronous pool that makes nothing: to cancel it ends the request under way | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The keys that a server of KMIP 3.0 names with a *Reference*: they say so in every result | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -391,7 +391,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C a pool, a listener and a connection say it, and for the rest there is nothing to say it: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
 - **(11)** With no `delay`, which is the default. A longest wait of zero says the same, but in C and Go, where a zero is one not given: 30 seconds.
 - **(12)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
-- **(13)** Rust: the program that cancels drops the future, and there is nobody left to tell. The trace tells that a call was cancelled, but not whether it had been sent: take it as sent. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
+- **(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
 - **(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call.
 - **(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
 - **(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds, and in Rust it is as given; in the others one under a millisecond is rounded up, and never down to zero, which is off.
@@ -400,7 +400,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(19)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
 - **(20)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has.
 - **(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
-- **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
+- **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 
 ## How it is known

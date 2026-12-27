@@ -6,6 +6,11 @@
 //! asynchronous one (`aio::Client`) each have a [`Core`] and differ only in
 //! how they carry the bytes it prepares.
 
+#[cfg(feature = "tokio")]
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::{Duration, Instant};
 
 use zeroize::Zeroizing;
@@ -42,6 +47,11 @@ pub(crate) struct Begun {
     started: Instant,
     /// Who to tell, and of which operation: nothing without a trace.
     trace: Option<(Tracer, String)>,
+    /// The client's, false when the call began: whether this call was sent.
+    sent: Arc<AtomicBool>,
+    /// What it said before, which it says again: the C library asks it of
+    /// several calls together.
+    sent_before: bool,
 }
 
 #[cfg(feature = "tokio")]
@@ -56,6 +66,7 @@ impl Begun {
 #[cfg(feature = "tokio")]
 impl Drop for Begun {
     fn drop(&mut self) {
+        let sent = self.sent.fetch_or(self.sent_before, Ordering::Relaxed);
         let Some((tracer, operation)) = self.trace.take() else {
             return;
         };
@@ -65,6 +76,7 @@ impl Drop for Begun {
             tracer.emit(&Event::Cancelled {
                 operation,
                 duration: self.started.elapsed(),
+                sent,
             });
         }
     }
@@ -224,13 +236,15 @@ impl Core {
     /// future the program may drop. [`Begun::ended`] before
     /// [`traced`](Core::traced).
     #[cfg(feature = "tokio")]
-    pub(crate) fn begun(&self, operation: &dyn std::fmt::Display) -> Begun {
+    pub(crate) fn begun(&self, operation: &dyn std::fmt::Display, sent: &Arc<AtomicBool>) -> Begun {
         Begun {
             started: Instant::now(),
             trace: self
                 .tracer
                 .clone()
                 .map(|tracer| (tracer, operation.to_string())),
+            sent_before: sent.swap(false, Ordering::Relaxed),
+            sent: Arc::clone(sent),
         }
     }
 
@@ -1017,6 +1031,8 @@ mod tests {
                 }),
                 "Get".into(),
             )),
+            sent: Arc::default(),
+            sent_before: false,
         };
         let unwinding = begun();
         let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {

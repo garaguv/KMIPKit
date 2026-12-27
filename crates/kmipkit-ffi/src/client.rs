@@ -898,6 +898,7 @@ impl Tracer {
             Event::Cancelled {
                 operation: called,
                 duration,
+                ..
             } => {
                 told.kind = KMIP_EVENT_CALL;
                 operation = optional(Some(called));

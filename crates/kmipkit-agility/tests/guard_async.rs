@@ -136,6 +136,54 @@ async fn the_asynchronous_client_rotates_and_lists_the_same() {
     .unwrap();
 }
 
+/// Dropped as soon as the server had answered the *Re-key*, a rotation gives
+/// nothing: the listener has the new key.
+#[tokio::test]
+async fn common_agility_cancelled_rotation_keeps_the_new_key() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let guard = Guard::new(Policy::from_yaml(POLICY).unwrap(), Mode::Enforce);
+    let mut client = Client::builder("localhost")
+        .port(server.port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .connect_async()
+        .await
+        .unwrap();
+    let old = guard
+        .create_key_async(&mut client, "payments-dek", "k")
+        .await
+        .unwrap()
+        .unique_identifier;
+    client.activate(&old).send().await.unwrap();
+
+    let (tell, mut told) = tokio::sync::mpsc::unbounded_channel();
+    guard.on_new_key(move |name, key| {
+        tell.send((name.to_string(), key.clone())).unwrap();
+        panic!("a listener that panics ends no task");
+    });
+    let options = RotateOptions::default();
+    let (name, new) = tokio::select! {
+        biased;
+        told = told.recv() => told.unwrap(),
+        ended = guard.rotate_async(&mut client, "payments-dek", "k", options) => {
+            panic!("it was not dropped: {ended:?}")
+        }
+    };
+    assert_eq!(name, "k");
+    let id = new.unique_identifier;
+    assert_ne!(id, old);
+    client.get(&id).send().await.unwrap();
+
+    // One that is not dropped tells it too, and gives the same.
+    client.activate(&id).send().await.ok();
+    let rotated = guard
+        .rotate_async(&mut client, "payments-dek", "k", options)
+        .await
+        .unwrap();
+    assert_eq!(told.recv().await.unwrap().1, rotated.created);
+}
+
 #[tokio::test]
 async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
     let certificates = Certificates::new();

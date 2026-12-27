@@ -681,10 +681,14 @@ impl Guard {
         let (_, mark) = self.recipe(recipe_name)?;
         let new = match new {
             Some(new) => new,
-            None => match self.next_key(&recipe, name, client.version())? {
-                KeyRequest::Object(request) => Created::object(client.send(&request).await?),
-                KeyRequest::Pair(request) => Created::pair(client.send(&request).await?),
-            },
+            None => {
+                let new = match self.next_key(&recipe, name, client.version())? {
+                    KeyRequest::Object(request) => Created::object(client.send(&request).await?),
+                    KeyRequest::Pair(request) => Created::pair(client.send(&request).await?),
+                };
+                self.tell_new_key(name, &new);
+                new
+            }
         };
         // From here on nothing returns early.
         let wanted = Wanted {

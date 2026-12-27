@@ -1067,6 +1067,18 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             .is_err()
     );
     slow.store(false, Ordering::SeqCst);
+    // Dropped after its hook was asked and before anything left.
+    client.set_request_hook(|_| kmipkit::client::Verdict::Send);
+    {
+        let mut unsent = std::pin::pin!(client.get(&id).send());
+        for _ in 0..2 {
+            std::future::poll_fn(|context| {
+                assert!(unsent.as_mut().poll(context).is_pending());
+                std::task::Poll::Ready(())
+            })
+            .await;
+        }
+    }
     drop(client);
     // A future dropped while it waits for a connection made no call.
     let held = pool.get().await.unwrap();
@@ -1088,10 +1100,14 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
             Event::Cancelled {
                 operation,
                 duration,
+                sent,
             } => {
-                assert!(*duration >= Duration::from_millis(50), "{duration:?}");
+                assert!(
+                    !sent || *duration >= Duration::from_millis(50),
+                    "{duration:?}"
+                );
                 assert!(*duration < Duration::from_secs(5), "{duration:?}");
-                format!("cancelled {operation}")
+                format!("cancelled {operation}, sent: {sent}")
             }
             other => format!("{other:?}"),
         })
@@ -1100,8 +1116,9 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
         told,
         [
             "call Create None",
-            "cancelled Get",
-            "cancelled Batch",
+            "cancelled Get, sent: true",
+            "cancelled Batch, sent: true",
+            "cancelled Get, sent: false",
             "call Get None"
         ]
     );

@@ -16,6 +16,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   or `on_change`, as the other languages can.
 - The function `identifier_kind` says what an identifier is as the C library does, and the
   JSON of `Steps` has it next to each identifier (`unique_identifier_kind`).
+- `Guard::on_new_key`: a function that is told the new key of a rotation or a migration
+  as soon as the server has made it, for a future that is dropped before its end.
 
 ### Changed
 
