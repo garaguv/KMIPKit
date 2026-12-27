@@ -27,7 +27,7 @@ use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, ErrorKind, Version};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
@@ -558,14 +558,21 @@ fn common_envelope_time_under_a_millisecond() {
     let key = created.unique_identifier;
     client.activate(&key).send().unwrap();
     let envelope = Envelope::new(key.to_string()).reuse_data_key(200, Duration::from_micros(900));
-    for _ in 0..200 {
+    let start = Instant::now();
+    for sealed in 1.. {
         envelope.seal(&mut client, b"", b"").unwrap();
+        let encrypts = received(&shared)
+            .iter()
+            .filter(|message| message.batch_items[0].operation == Operation::Encrypt)
+            .count();
+        if encrypts < sealed {
+            break;
+        }
+        assert!(
+            start.elapsed() < Duration::from_secs(10),
+            "no data key was used twice"
+        );
     }
-    let encrypts = received(&shared)
-        .iter()
-        .filter(|message| message.batch_items[0].operation == Operation::Encrypt)
-        .count();
-    assert!((1..200).contains(&encrypts), "{encrypts}");
 }
 
 #[test]

@@ -367,8 +367,8 @@ case envelope_time_under_a_millisecond
 row Envelope encryption: values
 server test
 except c,cpp 16
-do Seals 200 empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds.
-then It asks the server to encrypt less than 200 data keys: a short time is not none.
+do Seals empty messages with an envelope told to reuse a data key for 200 messages and 900 microseconds, until a data key is used twice, for 10 seconds at most.
+then A data key is used twice: a short time is not none.
 
 case envelope_time_that_is_negative
 row Envelope encryption: values

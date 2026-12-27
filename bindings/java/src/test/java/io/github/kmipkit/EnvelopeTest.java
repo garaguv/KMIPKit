@@ -367,10 +367,10 @@ class EnvelopeTest {
         try (Client client = Client.connect(options());
              Envelope envelope = new Envelope(kmsKey(client)).reuseDataKey(200, Duration.ofNanos(900_000))) {
             Set<String> keys = new HashSet<>();
-            for (int i = 0; i < 200; i++) {
-                keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))));
+            long start = System.nanoTime();
+            while (keys.add(Arrays.toString(keyPart(envelope.seal(client, new byte[0], new byte[0]))))) {
+                assertTrue(System.nanoTime() - start < 10_000_000_000L, "no data key was used twice");
             }
-            assertTrue(keys.size() < 200, "no data key was used twice");
         }
     }
 

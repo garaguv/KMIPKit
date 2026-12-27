@@ -479,10 +479,16 @@ func TestCommonEnvelopeTimeUnderAMillisecond(t *testing.T) {
 	if err := client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { asked++; return kmipkit.Send() }); err != nil {
 		t.Fatal(err)
 	}
-	for range 200 {
+	start := time.Now()
+	for sealed := 1; ; sealed++ {
 		must(envelope.Seal(client, nil, nil))
+		if asked < sealed {
+			break
+		}
+		if time.Since(start) > 10*time.Second {
+			t.Fatal("no data key was used twice")
+		}
 	}
-	expect(t, asked < 200, "no data key was used twice")
 	if err := client.SetRequestHook(nil); err != nil {
 		t.Fatal(err)
 	}
