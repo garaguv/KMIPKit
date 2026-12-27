@@ -1075,6 +1075,27 @@ fn vendors(root: &Path, spec: &Spec) -> Result<String, String> {
             }
             body.push_str("  },\n");
         }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                body,
+                "  /** The names of the *Vendor Attributes* of {}, each with its vendor. */\n  \
+                 Attribute: {{\n    /** The *Vendor Identification* of these attributes. For a \
+                 server that was given another:\n     * `['other', name[1]]`. */\n    \
+                 VENDOR_IDENTIFICATION: '{}',",
+                vendor.product, vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    body,
+                    "    /** {} */\n    {}: ['{}', '{}'],",
+                    one.doc,
+                    python::screaming(&one.name),
+                    vendor.vendor_identification,
+                    one.attribute_name
+                );
+            }
+            body.push_str("  },\n");
+        }
         body.push_str("} as const;\n\n");
     }
     let imports = if imports.is_empty() {
@@ -1178,8 +1199,10 @@ fn shortcut_type(python: &str) -> Result<&'static str, String> {
         "int | None" => "number | null",
         "int" => "number",
         "tuple[int, int] | None" => "readonly [number, number] | null",
-        "Sequence[Item | int] | None" => "readonly (Item | number)[] | null",
-        "Item | int | None" => "Item | number | null",
+        "Sequence[Item | int | tuple[str, str]] | None" => {
+            "readonly (Item | number | VendorAttributeName)[] | null"
+        },
+        "Item | int | tuple[str, str] | None" => "Item | number | VendorAttributeName | null",
         other => return Err(format!("the type `{other}` has no form in Node")),
     })
 }
@@ -1249,7 +1272,7 @@ fn operations_module(operations: &[Operation]) -> Result<String, String> {
          import {{ responseFromPoll }} from './convert.ts';\n\
          import {{ Request, Response, split }} from './core.ts';\n\
          import * as ffi from './ffi.ts';\n\
-         import type {{ Item }} from './item.ts';\n\
+         import type {{ Item, VendorAttributeName }} from './item.ts';\n\
          import * as shortcuts from './shortcuts.ts';\n\n\
          {body}\
          /** The class of the request of each operation. */\n\

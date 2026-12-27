@@ -220,6 +220,16 @@ OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> Client::delete_at
         *this, std::move(req));
 }
 
+OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> Client::delete_attribute(
+    std::string_view id, VendorAttributeName name) {
+    return delete_attribute(Id::of(std::string(id)), Structures::attribute_reference(name));
+}
+
+OperationCall<DeleteAttributeRequest, DeleteAttributeResponse> Client::delete_attribute(
+    Id id, VendorAttributeName name) {
+    return delete_attribute(std::move(id), Structures::attribute_reference(name));
+}
+
 ReKeyCall<ReKeyResponse> Client::re_key(std::string_view id) {
     return re_key(Id::of(std::string(id)));
 }
@@ -523,6 +533,16 @@ AsyncPool::delete_attribute(std::string_view id, Tag attribute_tag) {
 OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
 AsyncPool::delete_attribute(Id id, Tag attribute_tag) {
     return delete_attribute(std::move(id), Structures::attribute_reference(attribute_tag));
+}
+
+OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
+AsyncPool::delete_attribute(std::string_view id, VendorAttributeName name) {
+    return delete_attribute(Id::of(std::string(id)), Structures::attribute_reference(name));
+}
+
+OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
+AsyncPool::delete_attribute(Id id, VendorAttributeName name) {
+    return delete_attribute(std::move(id), Structures::attribute_reference(name));
 }
 
 OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>

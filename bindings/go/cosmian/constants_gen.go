@@ -96,3 +96,50 @@ const (
 	// RevocationReasonCodeAACompromise is *AA Compromise*.
 	RevocationReasonCodeAACompromise kmipkit.RevocationReasonCode = 0x80000003
 )
+
+// VendorIdentification is the *Vendor Identification* of the attributes of
+// Cosmian KMS, unless its server was given another.
+const VendorIdentification = "cosmian"
+
+// The names of the *Vendor Attributes* of Cosmian KMS, each with its vendor.
+var (
+	// AttributeTag is `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.
+	AttributeTag = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "tag"}
+	// AttributeX509Extension is `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.
+	AttributeX509Extension = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "x509-extension"}
+	// AttributeRequestedValidityDays is `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.
+	AttributeRequestedValidityDays = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "requested_validity_days"}
+	// AttributeWrappingKeyID is `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.
+	AttributeWrappingKeyID = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "wrapping_key_id"}
+	// AttributePGPUserID is `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.
+	AttributePGPUserID = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "pgp-user-id"}
+	// AttributeCovercryptAccessStructure is `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.
+	AttributeCovercryptAccessStructure = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "cover_crypt_access_structure"}
+	// AttributeCovercryptAccessPolicy is `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.
+	AttributeCovercryptAccessPolicy = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "cover_crypt_access_policy"}
+	// AttributeCovercryptAttributes is `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.
+	AttributeCovercryptAttributes = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "cover_crypt_attributes"}
+	// AttributeCovercryptRekeyAction is `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.
+	AttributeCovercryptRekeyAction = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "cover_crypt_rekey_action"}
+	// AttributeCryptoOfficerCeremony is `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.
+	AttributeCryptoOfficerCeremony = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "x-cosmian-crypto-officer-ceremony"}
+	// AttributeSplitKeySource is `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+	AttributeSplitKeySource = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "x-cosmian-split-key-source"}
+	// AttributeShareWrappingKey is `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+	AttributeShareWrappingKey = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "x-cosmian-share-wrapping-key"}
+	// AttributeHSMLabel is `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.
+	AttributeHSMLabel = kmipkit.VendorAttributeName{
+		VendorIdentification: VendorIdentification, AttributeName: "hsm-label"}
+)

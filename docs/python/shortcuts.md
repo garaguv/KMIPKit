@@ -205,9 +205,10 @@ What is particular to Python:
   library knows; without it, such an item is a `ValueError`.
 - **A tag where an *Attribute Reference* goes** (`delete_attribute`,
   `attribute_references` of `get_attributes`) is the reference to the
-  attribute of that tag, a standard one or one with a tag of a vendor; an
-  item is sent as it is: the reference that names a vendor's attribute by
-  its vendor and name ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+  attribute of that tag, a standard one or one with a tag of a vendor; a
+  pair of texts is the name of a vendor attribute, its vendor and its name
+  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)); an item is
+  sent as it is.
 
 ## With batches, asyncio, Call and previews
 

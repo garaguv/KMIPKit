@@ -1201,6 +1201,7 @@ fn operations_header(
          */\n\n\
          #ifndef KMIPKIT_OPERATIONS_H\n#define KMIPKIT_OPERATIONS_H\n\n\
          #ifndef KMIPKIT_H\n#error \"include kmipkit.h, not this file\"\n#endif\n\n\
+         #include <string.h>\n\n\
          /* <windows.h> defines `interface`, the name of a field here. To use that field\n\
          \x20* after it, undefine the macro too. */\n\
          #pragma push_macro(\"interface\")\n#undef interface\n\n\
@@ -1473,6 +1474,8 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
             product,
             tags,
             values,
+            vendor_identification,
+            attributes,
         } = vendor;
         let vendor = screaming(&module);
         let _ = writeln!(
@@ -1493,6 +1496,26 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
         for (enumeration, name, value) in values {
             let name = format!("{}_{}", screaming(&enumeration), screaming(&name));
             define(format!("KMIP_{vendor}_{name}"), value, 8)?;
+        }
+        if !attributes.is_empty() {
+            let _ = writeln!(
+                out,
+                "\n/* The vendor attributes of {product}, by name: the Vendor Identification\n \
+                 * (its server can be given another) and the Attribute Name of each, for\n \
+                 * kmip_attributes_add_vendor_attribute and the functions beside it. */\n\
+                 #define KMIP_{vendor}_VENDOR_IDENTIFICATION \"{vendor_identification}\""
+            );
+        }
+        for one in attributes {
+            let name = format!("KMIP_{vendor}_ATTRIBUTE_{}", screaming(&one.name));
+            if !names.insert(name.clone()) {
+                return Err(format!("the C constant {name} is defined twice"));
+            }
+            let _ = writeln!(
+                out,
+                "/* {} */\n#define {name} \"{}\"",
+                one.doc, one.attribute_name
+            );
         }
         out.push('\n');
     }

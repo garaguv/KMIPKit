@@ -1,8 +1,8 @@
 # Vendor tables
 
 What each vendor's product adds to KMIP: tags in the range the specification
-reserves for extensions (`540000`-`54FFFF`) and values it adds to KMIP's
-enumerations (`8XXXXXXX`). One directory per vendor; `cargo xtask codegen`
+reserves for extensions (`540000`-`54FFFF`), values it adds to KMIP's
+enumerations (`8XXXXXXX`), and the names of its vendor attributes. One directory per vendor; `cargo xtask codegen`
 turns each into the module `kmipkit::vendors::<directory>`. See
 [`docs/vendors.md`](../docs/vendors.md) for how they are used and how to add
 a vendor.
@@ -32,6 +32,14 @@ enumerations:
         wire_name: AcmeCurve
         until: "3.0.0"
         note: received from a 2.1.0 server
+attributes:
+  vendor_identification: acme
+  source: Administration guide, 2026-03, page 20
+  rows:
+    - attribute_name: rack-room
+      name: Rack Room
+      type: Text String
+      client: sets
 ```
 
 | Key | Where | What it is |
@@ -41,7 +49,10 @@ enumerations:
 | `value` | A row | The number: six hexadecimal digits of a tag, eight of a value. Required. |
 | `name` | A row | For people; the name of the constant is made from it. When the vendor only gives an identifier, the name here is ours. Required. |
 | `wire_name` | A row | How **the product** writes the item in JSON and XML, exactly. Left out when that name is one KMIP gives to something else: the item is then always written in hexadecimal. |
-| `type` | A tag | An item type: `Structure`, `Text String`... Required. |
+| `type` | A tag or a vendor attribute | An item type: `Structure`, `Text String`... Required. |
+| `vendor_identification` | `attributes` | The *Vendor Identification* of the vendor attributes: the default of the product, if it can be changed. Required. |
+| `attribute_name` | A vendor attribute | Its *Attribute Name*, exactly. Required. |
+| `client` | A vendor attribute | `sets`: a client may send it. `reads`: only the server writes it. Required. |
 | `since` | The file, a table or a row | A version of the product (`5.30.0`). Every row has one. |
 | `since_is` | The file, a table or a row | What `since` means. `introduced`: the item first appeared in that version. `verified`: the item was seen in that version, the oldest one checked, and nothing is claimed about earlier ones. |
 | `until` | A row | The last version that has the item; left out while it is still there. |

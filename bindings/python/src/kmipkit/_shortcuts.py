@@ -20,7 +20,7 @@ from . import _library
 from ._core import Bytes, DataSource, Id
 from .attributes import Attributes
 from .constants import Tag
-from .item import Item, _tag
+from .item import Item, _tag, _vendor_name
 
 
 def _lib() -> Any:
@@ -114,19 +114,29 @@ def object_type(given: int, object: Item | None) -> int:
     return found
 
 
-def reference(attribute: Item | int | None) -> Item | None:
+def reference(attribute: Item | int | tuple[str, str] | None) -> Item | None:
     """An *Attribute Reference*: `attribute` itself if it is an item, or, if
     it is a tag (`Tag.STATE`), the reference to the attribute of that tag, a
-    standard one or one with a tag of a vendor."""
+    standard one or one with a tag of a vendor. The name of a vendor
+    attribute, `("example", "tier")`, is the reference to that one."""
     if attribute is None or isinstance(attribute, Item):
         return attribute
+    if isinstance(attribute, tuple):
+        vendor, name = _vendor_name(attribute)
+        return Item.structure(
+            Tag.ATTRIBUTE_REFERENCE,
+            Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+            Item.text(Tag.ATTRIBUTE_NAME, name),
+        )
     made = _lib().kmip_item_attribute_reference(_tag(attribute))
     if not made:
         raise ValueError(f"{attribute:#08x} is not a tag")
     return Item._own(made, "Attribute Reference")
 
 
-def references(attributes: Sequence[Item | int] | None) -> list[Item] | None:
+def references(
+    attributes: Sequence[Item | int | tuple[str, str]] | None,
+) -> list[Item] | None:
     """The *Attribute Reference* of each of `attributes`, as `reference`."""
     if attributes is None:
         return None
@@ -134,6 +144,6 @@ def references(attributes: Sequence[Item | int] | None) -> list[Item] | None:
     for attribute in attributes:
         made = reference(attribute)
         if made is None:
-            raise TypeError("an attribute reference is an Item or a tag, not None")
+            raise TypeError("an attribute reference is an Item, a tag or a pair, not None")
         found.append(made)
     return found

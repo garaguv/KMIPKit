@@ -98,6 +98,46 @@ test('common_structure_missing_or_unexpected', () => {
   }
 });
 
+test('common_vendor_attribute_by_its_name', async () => {
+  const name = ['example', 'tier'] as const;
+  const make: Record<string, (value: string) => k.VendorAttributeValue> = {
+    text: (value) => unhex(value).toString(),
+    integer: Number,
+    boolean: (value) => value === 'true',
+    date: (value) => new Date(Number(value) * 1000),
+    bytes: unhex,
+    long: (value) => Item.longInteger(Tag.ATTRIBUTE_VALUE, BigInt(value)),
+  };
+  const written: Record<string, string> = {};
+  const hex = (item: k.Item) => item.encode().toString('hex');
+  for (const [kind, value, digits] of rows('vendor_attribute_by_its_name')) {
+    written[kind!] = digits!;
+    if (kind === 'reference') continue;
+    const given = make[kind!]!(value!);
+    const list = new k.Attributes()
+      .addVendorAttribute(['other', 'tier'], 'x')
+      .addVendorAttribute(name, given);
+    assert.equal(hex(list.at(1)!), digits);
+    assert.equal(hex(Item.vendorAttribute(name, given)), digits);
+    assert.ok(digits!.endsWith(hex(list.vendorAttribute(name)!)), digits);
+    assert.equal(list.vendorAttribute(['example', 'other']), null);
+  }
+  const { client, sent } = await inMemory();
+  await assert.rejects(
+    client.createSymmetricKey(k.CryptographicAlgorithm.AES, 256, {
+      attributes: new k.Attributes().addVendorAttribute(name, 365),
+    }),
+  );
+  await assert.rejects(client.getAttributes('key', { attributeReferences: [name] }));
+  await assert.rejects(client.deleteAttribute('key', name));
+  assert.equal(sent.length, 3);
+  assert.ok(hex(sent[0]!).includes(written['integer']!));
+  assert.ok(hex(sent[1]!).includes(written['reference']!));
+  assert.ok(hex(sent[2]!).includes(written['reference']!));
+  assert.throws(() => Item.vendorAttribute(name, Item.integer(Tag.COMMENT, 1)), RangeError);
+  await client.close();
+});
+
 test('common_request_with_an_empty_identifier', async () => {
   const { client, sent } = await inMemory();
   const batch = new Batch();

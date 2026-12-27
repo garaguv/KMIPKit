@@ -794,6 +794,28 @@ fn product_packages(
             }
             out.push_str(")\n");
         }
+        if !vendor.attributes.is_empty() {
+            define("VendorIdentification")?;
+            let _ = writeln!(
+                out,
+                "\n// VendorIdentification is the *Vendor Identification* of the attributes of\n\
+                 // {product}, unless its server was given another.\n\
+                 const VendorIdentification = {:?}\n\n\
+                 // The names of the *Vendor Attributes* of {product}, each with its vendor.\nvar (",
+                vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let variable = format!("Attribute{}", go_camel(&one.name)?);
+                define(&variable)?;
+                let _ = writeln!(
+                    out,
+                    "\t// {variable} is {}\n\t{variable} = kmipkit.VendorAttributeName{{\n\t\t\
+                     VendorIdentification: VendorIdentification, AttributeName: {:?}}}",
+                    one.doc, one.attribute_name
+                );
+            }
+            out.push_str(")\n");
+        }
         packages.push((vendor.module, out));
     }
     Ok(packages)

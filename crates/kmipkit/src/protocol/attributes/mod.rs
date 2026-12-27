@@ -39,7 +39,8 @@
 //! # Attributes this library does not know
 //!
 //! A vendor attribute in the standard *Attribute* structure is
-//! [`Attribute::Vendor`]. Any other item this library has no variant for (an
+//! [`Attribute::Vendor`]: [`WithAttributes::vendor_attribute`] adds one and
+//! [`VendorAttribute::find`] reads the value of one. Any other item this library has no variant for (an
 //! attribute of a newer KMIP version, or a vendor's own tag) is kept whole as
 //! [`Attribute::Other`], so that one unknown attribute does not prevent
 //! reading the rest.
@@ -50,6 +51,7 @@ pub use structures::{
     AlternativeName, ApplicationSpecificInformation, CryptographicDomainParameters,
     CryptographicParameters, DeactivationReason, Digest, KeyValueLocation, Link, Name,
     RevocationReason, RngParameters, RotateName, UsageLimits, VendorAttribute,
+    VendorAttributeName,
     X509CertificateIdentifier, X509CertificateIssuer, X509CertificateSubject,
 };
 
@@ -110,6 +112,18 @@ macro_rules! attributes {
             /// [`cosmian::CertificateAttributes`](crate::vendors::cosmian::CertificateAttributes)),
             /// which is [`Attribute::Other`] and is sent as it is.
             fn attribute(self, attribute: impl Into<Attribute>) -> Self;
+
+            /// Adds a vendor attribute, by its vendor, its name and its
+            /// value: `vendor_attribute(("example", "tier"), "gold")`, or
+            /// `vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)`
+            /// with the names of a product ([`VendorAttribute::new`]).
+            fn vendor_attribute(
+                self,
+                name: impl Into<VendorAttributeName>,
+                value: impl Into<crate::ttlv::Value>,
+            ) -> Self {
+                self.attribute(VendorAttribute::new(name, value))
+            }
 
             $(
                 $(#[$doc])*

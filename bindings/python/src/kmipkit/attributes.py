@@ -26,13 +26,22 @@ import threading
 import weakref
 from collections.abc import Callable, Iterator
 from ctypes import c_int32, c_int64, c_uint32
+from datetime import datetime
 from typing import Any, NoReturn
 
 from . import _library
 from ._attributes import StandardAttributes
 from ._values import flag, number
 from .constants import Tag
-from .item import Item, _call_with_bytes, _shown, _tag, _take_string, _text
+from .item import (
+    Item,
+    _call_with_bytes,
+    _shown,
+    _tag,
+    _take_string,
+    _text,
+    _vendor_name,
+)
 
 
 def _lib() -> Any:
@@ -203,6 +212,33 @@ class Attributes(StandardAttributes):
             lambda attributes: _lib().kmip_attributes_add_item(attributes, item._copied()),
             "is nested too deep",
         )
+
+    def add_vendor_attribute(
+        self,
+        name: tuple[str, str],
+        value: str | int | bool | datetime | bytes | bytearray | memoryview | Item,
+    ) -> Attributes:
+        """A vendor attribute, by its name and its value:
+
+            Attributes().add_vendor_attribute(("example", "tier"), "gold")
+            Attributes().add_vendor_attribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365)
+
+        What the value may be: `Item.vendor_attribute`."""
+        return self.add_item(Item.vendor_attribute(name, value))
+
+    def vendor_attribute(self, name: tuple[str, str]) -> Item | None:
+        """The value of the first vendor attribute with this name, or None if
+        it is not there: `attributes.vendor_attribute(("example", "tier"))`,
+        an item (`Item.value`, `Item.get_text`...). Both parts of the name are
+        compared exactly."""
+        vendor, attribute = _vendor_name(name)
+        for item in self.get_all(Tag.ATTRIBUTE):
+            parts = [item.child(Tag.VENDOR_IDENTIFICATION), item.child(Tag.ATTRIBUTE_NAME)]
+            if [part and part.get_text() for part in parts] == [vendor, attribute]:
+                value = item.child(Tag.ATTRIBUTE_VALUE)
+                if value is not None:
+                    return value
+        return None
 
     def add_raw(self, item: Item) -> Attributes:
         """An attribute sent as it is (a copy of it): the library does not check

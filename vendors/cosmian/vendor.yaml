@@ -121,3 +121,88 @@ enumerations:
       - value: "80000003"
         name: AA Compromise
         wire_name: AaCompromise
+
+attributes:
+  # The server's default; it can be given another (KMS_VENDOR_IDENTIFICATION).
+  vendor_identification: cosmian
+  rows:
+    - attribute_name: tag
+      name: Tag
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/tagging.rs at tag 5.30.0
+      note: "A JSON array of texts; Get Attributes gives it only when it is asked for"
+    - attribute_name: x509-extension
+      name: X509 Extension
+      type: Byte String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and certificates.rs at tag 5.30.0
+      note: "For Certify: a configuration file of OpenSSL with a section v3_ca"
+    - attribute_name: requested_validity_days
+      name: Requested Validity Days
+      type: Integer
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/certificates.rs at tag 5.30.0
+      note: "For Certify"
+    - attribute_name: wrapping_key_id
+      name: Wrapping Key ID
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/wrap_on_create.rs at tag 5.30.0
+      note: "The key that wraps the new object"
+    - attribute_name: pgp-user-id
+      name: PGP User ID
+      type: Text String
+      client: sets
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and requests/create.rs at tag 5.30.0
+      note: "For Create Key Pair; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_access_structure
+      name: Covercrypt Access Structure
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Create Key Pair: JSON; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_access_policy
+      name: Covercrypt Access Policy
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Create: the policy as UTF-8 text; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_attributes
+      name: Covercrypt Attributes
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Locate: a JSON array of texts; not in the FIPS builds of the server"
+    - attribute_name: cover_crypt_rekey_action
+      name: Covercrypt Rekey Action
+      type: Byte String
+      client: sets
+      source: crate/crypto/src/crypto/mod.rs and cover_crypt/attributes.rs at tag 5.30.0
+      note: "For Re-key Key Pair: JSON; not in the FIPS builds of the server"
+    - attribute_name: x-cosmian-crypto-officer-ceremony
+      name: Crypto Officer Ceremony
+      type: Text String
+      client: sets
+      source: crate/server/src/core/operations/create_split_key.rs at tag 5.30.0
+      note: "For Create Split Key: the text true; its vendor is always cosmian"
+    - attribute_name: x-cosmian-split-key-source
+      name: Split Key Source
+      type: Text String
+      client: reads
+      source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0
+      note: "On each share; its vendor is always cosmian"
+    - attribute_name: x-cosmian-share-wrapping-key
+      name: Share Wrapping Key
+      type: Text String
+      client: reads
+      source: crate/server/src/core/operations/create_split_key.rs and attributes/policy.rs at tag 5.30.0
+      note: "On each share; its vendor is always cosmian"
+    - attribute_name: hsm-label
+      name: HSM Label
+      type: Text String
+      client: reads
+      since: "5.31.0"
+      since_is: introduced
+      source: crate/kmip/src/kmip_2_1/extra/mod.rs and crate/interfaces/src/hsm/hsm_store.rs at tag 5.31.0
+      note: "On a key of an HSM"

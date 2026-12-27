@@ -73,6 +73,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `Structures::vendor_attribute`,
+  `Attributes::vendor_attribute` and that of a call set one,
+  `{"example", "tier"}` in
+  `get_attributes(id).attribute(..)` and `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes::vendor_attribute` reads its value. The value is a C++
+  value of any type of KMIP
+  ([docs/cpp/vendors.md](../../docs/cpp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/cpp/batches.md)).
@@ -158,6 +168,11 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- Breaking: `Attributes::custom(vendor, name, text)` is
+  `Attributes::vendor_attribute({vendor, name}, value)`,
+  `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and
+  `Structures::custom_attribute_reference(vendor, name)` is
+  `Structures::attribute_reference({vendor, name})`.
 - Breaking: the names of a product are in its namespace by kind:
   `vendors::cosmian::Tag::CertificateAttributes` and
   `vendors::cosmian::CryptographicAlgorithm::Covercrypt`, where they were

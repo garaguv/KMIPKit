@@ -238,6 +238,11 @@ public:
         return *this;
     }
 
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`).
+    CreateCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
+    }
+
     CreateCall& attribute(Item item) {
         this->request_.attributes.add_item(std::move(item));
         return *this;
@@ -280,6 +285,11 @@ public:
         return *this;
     }
 
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`): of both keys.
+    CreateKeyPairCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
+    }
+
     /// An attribute of both keys: `common_attribute`.
     CreateKeyPairCall& attribute(Item item) { return common_attribute(std::move(item)); }
 
@@ -320,6 +330,11 @@ public:
     RegisterCall& usage(spec::CryptographicUsageMask mask) {
         this->request_.attributes.usage(mask);
         return *this;
+    }
+
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`).
+    RegisterCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
     }
 
     RegisterCall& attribute(Item item) {
@@ -381,6 +396,11 @@ public:
         return *this;
     }
 
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`).
+    LocateCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
+    }
+
     LocateCall& attribute(Item item) {
         this->request_.attributes.add_item(std::move(item));
         return *this;
@@ -433,9 +453,9 @@ public:
         return *this;
     }
 
-    GetAttributesCall& custom_attribute(std::string_view vendor, std::string_view name) {
-        this->request_.attribute_references.push_back(
-            Structures::custom_attribute_reference(vendor, name));
+    /// A vendor attribute, by its name: `attribute({"example", "tier"})`.
+    GetAttributesCall& attribute(VendorAttributeName name) {
+        this->request_.attribute_references.push_back(Structures::attribute_reference(name));
         return *this;
     }
 };
@@ -491,6 +511,11 @@ public:
         return *this;
     }
 
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`).
+    ReKeyCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
+    }
+
     ReKeyCall& attribute(Item item) {
         this->present(this->request_.attributes).add_item(std::move(item));
         return *this;
@@ -519,6 +544,11 @@ public:
                       spec::NameType type = spec::NameType::UninterpretedTextString) {
         this->present(this->request_.attributes).name(value, type);
         return *this;
+    }
+
+    /// A vendor attribute, by its name and its value (`Attributes::vendor_attribute`).
+    CertifyCall& vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+        return attribute(Structures::vendor_attribute(name, std::move(value)));
     }
 
     CertifyCall& attribute(Item item) {

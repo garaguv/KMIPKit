@@ -96,13 +96,25 @@ Attributes& Attributes::link(
     return add_item(Structures::link(type, linked_object_identifier, version));
 }
 
-Attributes& Attributes::custom(
-    std::string_view vendor, std::string_view name_value, std::string_view value) {
-    Item attr = Item::structure(Tag::Attribute);
-    attr.add(Item::text(Tag::VendorIdentification, std::string(vendor)));
-    attr.add(Item::text(Tag::AttributeName, std::string(name_value)));
-    attr.add(Item::text(Tag::AttributeValue, std::string(value)));
-    return add_item(std::move(attr));
+Attributes& Attributes::vendor_attribute(VendorAttributeName name, VendorAttributeValue value) {
+    return add_item(Structures::vendor_attribute(name, std::move(value)));
+}
+
+const Item* Attributes::vendor_attribute(VendorAttributeName name) const noexcept {
+    for (const Item& item : items_) {
+        if (item.tag() != Tag::Attribute) {
+            continue;
+        }
+        const Item* vendor = item.child(Tag::VendorIdentification);
+        const Item* attribute = item.child(Tag::AttributeName);
+        const Item* value = item.child(Tag::AttributeValue);
+        if (vendor != nullptr && attribute != nullptr && value != nullptr &&
+            vendor->as_text() == name.vendor_identification &&
+            attribute->as_text() == name.attribute_name) {
+            return value;
+        }
+    }
+    return nullptr;
 }
 
 Attributes& Attributes::add_integer(Tag tag, std::int32_t value) {

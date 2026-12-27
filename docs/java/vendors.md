@@ -47,34 +47,48 @@ whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
-tag, as a standard attribute is, `client.getAttributes(key).attribute(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, given to the shortcuts as an
-`Item` and sent as it is
-([shortcuts](shortcuts.md#starting-calls)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Its name
+is a `VendorAttributeName`:
 
 ```java
-// The attribute: its vendor, its name and its value.
-Item tier = Item.structure(Tag.ATTRIBUTE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"),
-    Item.text(Tag.ATTRIBUTE_VALUE, "gold"));
-client.addAttribute(key, tier).send();
+VendorAttributeName tier = VendorAttributeName.of("example", "tier");
+client.addAttribute(key, Item.vendorAttribute(tier, "gold")).send();
 
-// Its Attribute Reference: the vendor and the name.
-Item tierReference = Item.structure(Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"));
-Attributes read = client.getAttributes(key).attribute(tierReference).send().attributes();
-client.deleteAttribute(key, tierReference).send();
+Attributes read = client.getAttributes(key).attribute(tier).send().attributes();
+Item value = read.vendorAttribute(tier);
+System.out.println(value == null ? "no tier" : value.textValue());
+
+client.deleteAttribute(key, tier).send();
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
-The request form takes the same item (`new GetAttributesRequest().attributeReferences(...)`,
-`new DeleteAttributeRequest().attributeReference(...)`).
+A request with a list of attributes takes one with
+`.vendorAttribute(name, value)`, and `Attributes` with
+`addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid
+for a year:
+
+```java
+client.certify(publicKey)
+    .vendorAttribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365)
+    .send();
+```
+
+The value is one of these; anything else is refused:
+
+| Value | Type of KMIP |
+|---|---|
+| `String` | Text String |
+| `Integer` | Integer |
+| `Long` | Long Integer |
+| `Boolean` | Boolean |
+| `Instant` | Date Time, to the second |
+| `byte[]` | Byte String |
+| `Item` with the tag `Tag.ATTRIBUTE_VALUE` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`VendorAttributeName.of("other", Cosmian.Attribute.TAG.attributeName())`.
 
 ## Cosmian KMS: Certificate Attributes
 

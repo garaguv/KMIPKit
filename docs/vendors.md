@@ -61,18 +61,51 @@ KMIP has two ways for a vendor's attribute. One has a tag of the vendor
 (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an
 *Attribute Reference* goes, as a standard attribute is. The other is a
 *Vendor Attribute*: an *Attribute* structure that names itself by its
-*Vendor Identification* and *Attribute Name*. Its *Attribute Reference* is
-a structure with those two, which *Get Attributes* and *Delete Attribute*
-take as they take a tag.
+*Vendor Identification* and its *Attribute Name*, with a value of any type.
+Any program can make up one: many servers store what they do not know.
 
-Every language takes both forms
-([shortcuts](shortcuts.md#a-tag-or-an-attribute-reference)): the
-reference is an item in the bindings, a structure of `AttributeReference` with a text
-of `VendorIdentification` and one of `AttributeName`
+Every language does the same four things with one, of any vendor, by the
+pair of its vendor and its name:
+
+| | In Rust |
+|---|---|
+| Set it | `VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes |
+| Ask for it | `client.get_attributes(id).attribute(name)` |
+| Read its value | `VendorAttribute::find(&attributes, name)`: nothing if it is not there |
+| Delete it | `client.delete_attribute(id, name)` |
+
+The code is in the page of each language
 ([Rust](rust/vendors.md#vendor-attributes-by-vendor-and-name), [C](c/vendors.md#vendor-attributes-by-vendor-and-name), [Java](java/vendors.md#vendor-attributes-by-vendor-and-name), [C#](csharp/vendors.md#vendor-attributes-by-vendor-and-name), [C++](cpp/vendors.md#vendor-attributes-by-vendor-and-name),
 [Python](python/vendors.md#vendor-attributes-by-vendor-and-name),
 [Go](go/vendors.md#vendor-attributes-by-vendor-and-name),
-[Node.js](node/vendors.md#vendor-attributes-by-vendor-and-name)).
+[Node.js](node/vendors.md#vendor-attributes-by-vendor-and-name)). The
+names of a product are constants, each with its vendor
+(`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the
+program gives it.
+
+#### The vendor attributes of Cosmian KMS
+
+Their *Vendor Identification* is `cosmian`, the server's default. A server
+started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead,
+and the program then writes the pair itself. Read from the sources of the
+version in the table; the names are those of the constants, written as each
+language writes them.
+
+| Name | *Attribute Name* | Type | The client | Since | What it is |
+|---|---|---|---|---|---|
+| Tag | `tag` | Text String | sets it | 5.30.0 | A JSON array of texts; Get Attributes gives it only when it is asked for |
+| X509 Extension | `x509-extension` | Byte String | sets it | 5.30.0 | For Certify: a configuration file of OpenSSL with a section v3_ca |
+| Requested Validity Days | `requested_validity_days` | Integer | sets it | 5.30.0 | For Certify |
+| Wrapping Key ID | `wrapping_key_id` | Text String | sets it | 5.30.0 | The key that wraps the new object |
+| PGP User ID | `pgp-user-id` | Text String | sets it | 5.30.0 | For Create Key Pair; not in the FIPS builds of the server |
+| Covercrypt Access Structure | `cover_crypt_access_structure` | Byte String | sets it | 5.30.0 | For Create Key Pair: JSON; not in the FIPS builds of the server |
+| Covercrypt Access Policy | `cover_crypt_access_policy` | Byte String | sets it | 5.30.0 | For Create: the policy as UTF-8 text; not in the FIPS builds of the server |
+| Covercrypt Attributes | `cover_crypt_attributes` | Byte String | sets it | 5.30.0 | For Locate: a JSON array of texts; not in the FIPS builds of the server |
+| Covercrypt Rekey Action | `cover_crypt_rekey_action` | Byte String | sets it | 5.30.0 | For Re-key Key Pair: JSON; not in the FIPS builds of the server |
+| Crypto Officer Ceremony | `x-cosmian-crypto-officer-ceremony` | Text String | sets it | 5.30.0 | For Create Split Key: the text true; its vendor is always cosmian |
+| Split Key Source | `x-cosmian-split-key-source` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
+| Share Wrapping Key | `x-cosmian-share-wrapping-key` | Text String | reads it | 5.30.0 | On each share; its vendor is always cosmian |
+| HSM Label | `hsm-label` | Text String | reads it | 5.31.0 (introduced) | On a key of an HSM |
 
 ### Vendor structures by name
 
@@ -165,6 +198,7 @@ generated module has:
 | `version(major, minor, patch)` | The product at a version (`Product`). |
 | `Tag` | One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`. |
 | One enum per extended enumeration | `value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`. |
+| `Attribute` | One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`. |
 | `Extensions` | The trait with one reading method per tag, named `<vendor>_<tag>`. |
 
 Generation fails, instead of guessing, if a row:
@@ -200,12 +234,13 @@ own code, with the same types the generated modules use
 
 ## What is included
 
-| Vendor | Module | Tags | Enumeration values | Verified with |
-|---|---|---|---|---|
-| Cosmian KMS | `vendors::cosmian` | 1 | 26, in 7 enumerations | 5.30.0 (see [interop.md](interop.md)) |
+| Vendor | Module | Tags | Enumeration values | Vendor attributes | Verified with |
+|---|---|---|---|---|---|
+| Cosmian KMS | `vendors::cosmian` | 1 | 26, in 7 enumerations | 13 | 5.30.0 (see [interop.md](interop.md)) |
 
-Cosmian's rows are all `verified` in 5.30.0: they were read from its sources
-at that tag and no older version was checked.
+Cosmian's rows are `verified` in 5.30.0: they were read from its sources
+at that tag and no older version was checked. One vendor attribute, `hsm-label`,
+was `introduced` in 5.31.0.
 
 ## Limits
 
@@ -220,4 +255,5 @@ at that tag and no older version was checked.
   (1.4.0). It can be neither checked nor previewed without sending it.
 - The standard *Vendor Attribute* structure (`Attribute::Vendor`) and
   *Message Extension* are part of KMIP, not of this: they work without any
-  table.
+  table. The version of the product declared for a connection does not
+  refuse a vendor attribute that the version does not have.

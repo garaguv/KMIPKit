@@ -587,7 +587,8 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         "{NOTICE}\n\n\
          #pragma once\n\n\
          #include <cstdint>\n\
-         #include <string>\n\n\
+         #include <string>\n\
+         #include <string_view>\n\n\
          namespace kmipkit::spec {{\n\n"
     );
 
@@ -719,7 +720,13 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
         );
     }
 
-    out.push_str("\n} // namespace kmipkit::spec\n\nnamespace kmipkit {\n\nusing spec::Tag;\n\n} // namespace kmipkit\n");
+    out.push_str("\n} // namespace kmipkit::spec\n\nnamespace kmipkit {\n\nusing spec::Tag;\n\n\
+         /// The name of a vendor attribute: its *Vendor Identification* and its *Attribute Name*,\n\
+         /// `{\"example\", \"tier\"}`. The constants of a product are of this type\n\
+         /// (`vendors::cosmian::Attribute::Tag`). It views the texts it is made from.\n\
+         struct VendorAttributeName {\n    \
+         std::string_view vendor_identification;\n    std::string_view attribute_name;\n};\n\n\
+         } // namespace kmipkit\n");
 
     // Vendors
     for vendor in crate::vendors::constants(root, spec)? {
@@ -762,6 +769,29 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
                 );
             }
             let _ = writeln!(out, "}} // namespace {space}");
+        }
+        if !vendor.attributes.is_empty() {
+            let _ = writeln!(
+                out,
+                "\n/// The names of the *Vendor Attributes* of {product}, each with its vendor.\n\
+                 namespace Attribute {{\n\
+                 /// The *Vendor Identification* of these attributes. For a server that was given\n\
+                 /// another: `{{\"other\", Attribute::{}.attribute_name}}`.\n\
+                 inline constexpr std::string_view VendorIdentification = {:?};",
+                cpp_pascal(&vendor.attributes[0].name)?,
+                vendor.vendor_identification
+            );
+            for one in &vendor.attributes {
+                let _ = writeln!(
+                    out,
+                    "/// {}\n\
+                     inline constexpr VendorAttributeName {}{{VendorIdentification, {:?}}};",
+                    one.doc,
+                    cpp_pascal(&one.name)?,
+                    one.attribute_name
+                );
+            }
+            out.push_str("} // namespace Attribute\n");
         }
         let _ = writeln!(out, "\n}} // namespace kmipkit::vendors::{module}");
     }

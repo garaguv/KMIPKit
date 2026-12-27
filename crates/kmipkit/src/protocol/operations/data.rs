@@ -6,7 +6,7 @@ use crate::Secret;
 use std::fmt;
 
 use crate::Version;
-use crate::protocol::attributes::{Attribute, CryptographicParameters};
+use crate::protocol::attributes::{Attribute, CryptographicParameters, VendorAttributeName};
 use crate::protocol::fields::{self, Item, Reader, Result, Writer};
 use crate::protocol::layout::{
     Attributes, ByteString, Enumerate, Integer, Optional, Repeated, Required, SecretByteString,
@@ -35,6 +35,23 @@ pub enum AttributeReference {
 impl From<Tag> for AttributeReference {
     fn from(tag: Tag) -> AttributeReference {
         AttributeReference::Standard(tag.into())
+    }
+}
+
+/// The attribute of a vendor by its name: a pair, `("example", "tier")`, or a
+/// constant of a product ([`cosmian::Attribute`](crate::vendors::cosmian::Attribute)).
+impl<V: Into<String>, N: Into<String>> From<(V, N)> for AttributeReference {
+    fn from(name: (V, N)) -> AttributeReference {
+        VendorAttributeName::from(name).into()
+    }
+}
+
+impl From<VendorAttributeName> for AttributeReference {
+    fn from(name: VendorAttributeName) -> AttributeReference {
+        AttributeReference::Vendor {
+            vendor_identification: name.vendor_identification,
+            attribute_name: name.attribute_name,
+        }
     }
 }
 

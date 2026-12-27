@@ -12,6 +12,72 @@ public final class Cosmian {
     public static final String PRODUCT = "Cosmian KMS";
 
     /**
+     * The names of the <em>Vendor Attributes</em> of Cosmian KMS, each with its
+     * <em>Vendor Identification</em>.
+     */
+    public static final class Attribute {
+        private Attribute() {}
+
+        /**
+         * The <em>Vendor Identification</em> of these attributes. For a server that
+         * was given another: {@code new VendorAttributeName("other", name.attributeName())}.
+         */
+        public static final String VENDOR_IDENTIFICATION = "cosmian";
+
+        /** {@code tag}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for. */
+        public static final io.github.kmipkit.VendorAttributeName TAG =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "tag");
+
+        /** {@code x509-extension}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca. */
+        public static final io.github.kmipkit.VendorAttributeName X509_EXTENSION =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x509-extension");
+
+        /** {@code requested_validity_days}, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify. */
+        public static final io.github.kmipkit.VendorAttributeName REQUESTED_VALIDITY_DAYS =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "requested_validity_days");
+
+        /** {@code wrapping_key_id}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object. */
+        public static final io.github.kmipkit.VendorAttributeName WRAPPING_KEY_ID =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "wrapping_key_id");
+
+        /** {@code pgp-user-id}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName PGP_USER_ID =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "pgp-user-id");
+
+        /** {@code cover_crypt_access_structure}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ACCESS_STRUCTURE =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_access_structure");
+
+        /** {@code cover_crypt_access_policy}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ACCESS_POLICY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_access_policy");
+
+        /** {@code cover_crypt_attributes}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_ATTRIBUTES =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_attributes");
+
+        /** {@code cover_crypt_rekey_action}, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server. */
+        public static final io.github.kmipkit.VendorAttributeName COVERCRYPT_REKEY_ACTION =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "cover_crypt_rekey_action");
+
+        /** {@code x-cosmian-crypto-officer-ceremony}, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName CRYPTO_OFFICER_CEREMONY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-crypto-officer-ceremony");
+
+        /** {@code x-cosmian-split-key-source}, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName SPLIT_KEY_SOURCE =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-split-key-source");
+
+        /** {@code x-cosmian-share-wrapping-key}, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian. */
+        public static final io.github.kmipkit.VendorAttributeName SHARE_WRAPPING_KEY =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "x-cosmian-share-wrapping-key");
+
+        /** {@code hsm-label}, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM. */
+        public static final io.github.kmipkit.VendorAttributeName HSM_LABEL =
+            new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, "hsm-label");
+    }
+
+    /**
      * Cosmian KMS's <em>Certificate Attributes</em> ({@link
      * Tag#CERTIFICATE_ATTRIBUTES}): the subject and the issuer of the
      * certificate <em>Certify</em> makes, as that server reads them. Every field is

@@ -336,10 +336,31 @@ public sealed interface AsyncShortcuts permits AsyncPool {
     }
 
     /**
+     * <em>Delete Attribute</em> of a vendor attribute, by its name. Rust:
+     * {@code client.delete_attribute(id, ("example", "tier"))}.
+     *
+     * @param id the identifier of the object, as the server gave it
+     * @param name the name ({@code VendorAttributeName.of("example", "tier")}, or a constant of a product)
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<DeleteAttributeRequest, CompletableFuture<DeleteAttributeResponse>> deleteAttribute(String id, VendorAttributeName name) {
+        return deleteAttribute(Id.of(id), name);
+    }
+
+    /**
+     * {@link #deleteAttribute(String, VendorAttributeName)} with an {@link Id}.
+     *
+     * @param id the identifier, in any of its forms ({@link Id#placeholder(int)} in a batch...)
+     * @param name the name
+     * @return the shortcut, to refine and {@code send()}
+     */
+    default OperationCall<DeleteAttributeRequest, CompletableFuture<DeleteAttributeResponse>> deleteAttribute(Id id, VendorAttributeName name) {
+        return deleteAttribute(id, Starts.attributeReference(name));
+    }
+
+    /**
      * <em>Delete Attribute</em> of the attribute an <em>Attribute
-     * Reference</em> item names, sent as it is: a vendor's attribute by its
-     * vendor and name,
-     * {@code Item.structure(Tag.ATTRIBUTE_REFERENCE, Item.text(Tag.VENDOR_IDENTIFICATION, "example"), Item.text(Tag.ATTRIBUTE_NAME, "tier"))}.
+     * Reference</em> item names, sent as it is.
      * Rust: {@code client.delete_attribute(id, AttributeReference::Vendor {..})}.
      *
      * @param id the identifier of the object, as the server gave it

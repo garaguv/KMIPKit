@@ -359,9 +359,9 @@ type getAttributesOption func(*GetAttributesRequest)
 func (f getAttributesOption) applyGetAttributes(r *GetAttributesRequest) { f(r) }
 
 // WithAttributeReference asks for one more attribute: by its tag
-// (TagState, TagName..., or a tag of a vendor), or by an Attribute
-// Reference item, sent as it is (see AttributeReference). Without any, Get
-// Attributes returns them all. A nil reference is refused when the request
+// (TagState, TagName..., or a tag of a vendor), by the name of a vendor
+// attribute, or by an Attribute Reference item, sent as it is (see
+// AttributeReference). Without any, Get Attributes returns them all. A nil reference is refused when the request
 // is sent.
 //
 // Rust: `.attribute(tag)` of `get_attributes`.
@@ -586,8 +586,8 @@ func NewModifyAttributeRequest(id ID, attribute *Item, options ...ModifyAttribut
 
 // NewDeleteAttributeRequest is a Delete Attribute of attribute from the
 // object id: an attribute by its tag (TagContactInformation..., or a tag of
-// a vendor), or by an Attribute Reference item, sent as it is (see
-// AttributeReference).
+// a vendor), by the name of a vendor attribute, or by an Attribute Reference
+// item, sent as it is (see AttributeReference).
 //
 // Rust: `client.delete_attribute(id, tag)`.
 func NewDeleteAttributeRequest(id ID, attribute AttributeReference) *DeleteAttributeRequest {
@@ -760,12 +760,10 @@ func ptrTo[T any](value T) *T { return &value }
 // NewDeleteAttributeRequest). It is a Tag, the attribute of that tag (a
 // standard one, TagState, or one with a tag of a vendor,
 // cosmian.TagCertificateAttributes), or an *Item, the Attribute Reference
-// itself, sent as it is. A vendor's attribute named by its vendor and name,
-// as KMIP writes a Vendor Attribute, is this structure:
+// itself, sent as it is, or a VendorAttributeName, the vendor attribute with
+// that name:
 //
-//	kmipkit.Structure(kmipkit.TagAttributeReference,
-//		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-//		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
+//	kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
 //
 // No other type is one. A number written without a type is not a Tag
 // here: write kmipkit.Tag(0x540001).

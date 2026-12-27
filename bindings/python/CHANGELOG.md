@@ -103,6 +103,16 @@ of the package (docs/releases.md).
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendor_attribute`
+  and `Attributes.add_vendor_attribute` set one,
+  `("example", "tier")` in the
+  `attribute_references` of `get_attributes` and in `delete_attribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendor_attribute` reads its value. The value is a Python
+  value
+  ([docs/python/vendors.md](../../docs/python/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/python/batches.md#each-request-has-its-own-outcome)).

@@ -39,14 +39,14 @@ in the rustdoc of `kmipkit::Client`.
 | `register(object)` | *Register* of the object, its type read from it | all |
 | `locate()` | *Locate*, with no condition yet | all |
 | `get(id)` | *Get* | all |
-| `get_attributes(id)` | *Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag or an *Attribute Reference*) | all |
+| `get_attributes(id)` | *Get Attributes*: all of them, or those asked with `.attribute(tag)` (a tag, the name of a vendor attribute, or an *Attribute Reference*) | all |
 | `activate(id)` | *Activate* | all |
 | `revoke(id, reason)` | *Revoke*, with a *Revocation Reason* | all |
 | `destroy(id)` | *Destroy* | all |
 | `add_attribute(id, attribute)` | *Add Attribute* | all |
 | `set_attribute(id, attribute)` | *Set Attribute* | all |
 | `modify_attribute(id, attribute)` | *Modify Attribute* | all |
-| `delete_attribute(id, tag)` | *Delete Attribute* of an attribute, by its tag or its *Attribute Reference* | all |
+| `delete_attribute(id, tag)` | *Delete Attribute* of an attribute, by its tag, by the name of a vendor attribute, or by its *Attribute Reference* | all |
 | `re_key(id)` | *Re-key* | all |
 | `re_key_key_pair(private_key_id)` | *Re-key Key Pair* | all |
 | `certify(id)` | *Certify* of a public key | all |

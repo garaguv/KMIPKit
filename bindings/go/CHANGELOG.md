@@ -107,6 +107,16 @@ its shared library: the notes of each release say which release of
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttributeItem`,
+  `Attributes.AddVendorAttribute` and the option `WithVendorAttribute` set one,
+  a `VendorAttributeName`
+  in `WithAttributeReference` and `NewDeleteAttributeRequest` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a Go
+  value
+  ([docs/go/vendors.md](../../docs/go/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `cosmian.AttributeRequestedValidityDays`.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/go/batches.md)).

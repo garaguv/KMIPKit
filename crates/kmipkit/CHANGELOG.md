@@ -16,6 +16,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `VendorAttribute::new` and
+  `WithAttributes::vendor_attribute` set one,
+  `("example", "tier")` in `get_attributes(..).attribute(..)` and `delete_attribute`
+  ask for it and delete it, and
+  `VendorAttribute::find` reads its value. A text, a
+  number, a `bool`, a `SystemTime` and bytes convert into a `ttlv::Value`
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `vendors::cosmian::Attribute::RequestedValidityDays`.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no

@@ -214,6 +214,50 @@ func TestCommonStructureMissingOrUnexpected(t *testing.T) {
 	}
 }
 
+func TestCommonVendorAttributeByItsName(t *testing.T) {
+	name := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
+	written := map[string][]byte{}
+	encoded := func(item *kmipkit.Item) []byte { return must(kmipkit.Encode(item, kmipkit.EncodingTTLV)) }
+	for _, row := range commonRows(t, "vendor_attribute_by_its_name") {
+		expected := commonHex(row[2])
+		written[row[0]] = expected
+		var value any
+		switch row[0] {
+		case "text":
+			value = string(commonHex(row[1]))
+		case "integer":
+			value = int(commonNumber(row[1]))
+		case "boolean":
+			value = row[1] == "true"
+		case "date":
+			value = time.Unix(commonNumber(row[1]), 0)
+		case "bytes":
+			value = commonHex(row[1])
+		case "long":
+			value = kmipkit.LongInteger(kmipkit.TagAttributeValue, commonNumber(row[1]))
+		default:
+			continue
+		}
+		list := kmipkit.NewAttributes().
+			AddVendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "other", AttributeName: "tier"}, "x").
+			AddVendorAttribute(name, value)
+		expect(t, bytes.Equal(encoded(list.At(1)), expected), fmt.Sprint("in the list: ", row))
+		expect(t, bytes.Equal(encoded(must(kmipkit.VendorAttributeItem(name, value))), expected), fmt.Sprint("item: ", row))
+		read := list.VendorAttribute(name)
+		expect(t, read != nil && bytes.HasSuffix(expected, encoded(read)), fmt.Sprint("read: ", row))
+		expect(t, list.VendorAttribute(kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "other"}) == nil, "another name")
+	}
+	client, transport := commonInMemory(t)
+	_, err := client.Create(t.Context(), kmipkit.NewSymmetricKeyRequest(kmipkit.CryptographicAlgorithmAES, 256, kmipkit.WithVendorAttribute(name, 365)))
+	expect(t, err != nil && bytes.Contains(transport.last, written["integer"]), fmt.Sprint("create: ", err))
+	_, err = client.GetAttributes(t.Context(), kmipkit.NewGetAttributesRequest(kmipkit.TextID("key"), kmipkit.WithAttributeReference(name)))
+	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]), fmt.Sprint("get attributes: ", err))
+	_, err = client.DeleteAttribute(t.Context(), kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("key"), name))
+	expect(t, err != nil && bytes.Contains(transport.last, written["reference"]) && transport.exchanges == 3, fmt.Sprint("delete attribute: ", err))
+	_, err = kmipkit.VendorAttributeItem(name, kmipkit.Integer(kmipkit.TagComment, 1))
+	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint("another tag: ", err))
+}
+
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
 	batch := kmipkit.NewBatch()

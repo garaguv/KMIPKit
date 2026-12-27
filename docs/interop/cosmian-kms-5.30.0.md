@@ -28,6 +28,8 @@ What this says about the library, and what it does not:
   server's [profile](#its-profile) sets that and the rest it needs.
 - XML has not met a real server. KMIP 3.0 has:
   [Utimaco ESKM](utimaco-eskm-8.54.9.md).
+- The names of its vendor attributes, read in its sources, are in
+  [vendors.md](../vendors.md#the-vendor-attributes-of-cosmian-kms).
 - It is one server, one version, one configuration. Another server is
   another report.
 

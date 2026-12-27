@@ -3380,7 +3380,7 @@ class Operations:
     def delete_attribute(
         self,
         unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
         call: Call | None = None,
@@ -3389,7 +3389,8 @@ class Operations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
@@ -3499,14 +3500,15 @@ class Operations:
         self,
         unique_identifier: str | Id | None,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
         call: Call | None = None,
     ) -> GetAttributesResponse:
         """Sends *Get Attributes* and waits for the answer: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
@@ -4263,7 +4265,7 @@ class AsyncOperations:
     async def delete_attribute(
         self,
         unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
         call: Call | None = None,
@@ -4272,7 +4274,8 @@ class AsyncOperations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return await self.send(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)), call)
 
@@ -4382,14 +4385,15 @@ class AsyncOperations:
         self,
         unique_identifier: str | Id | None,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
         call: Call | None = None,
     ) -> GetAttributesResponse:
         """Sends *Get Attributes* without blocking: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return await self.send(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)), call)
 
@@ -5126,7 +5130,7 @@ class BatchOperations:
     def delete_attribute(
         self,
         unique_identifier: str | Id | None,
-        attribute_reference: Item | int | None,
+        attribute_reference: Item | int | tuple[str, str] | None,
         *,
         current_attribute: Item | None = None,
     ) -> Receipt[DeleteAttributeResponse]:
@@ -5134,7 +5138,8 @@ class BatchOperations:
 
         Rust: `client.delete_attribute(id, tag)`.
         `attribute_reference` is an *Attribute Reference*, or the tag of an
-        attribute, standard (`Tag.STATE`) or a vendor's.
+        attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name.
         """
         return self.add(DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference)))
 
@@ -5235,13 +5240,14 @@ class BatchOperations:
         self,
         unique_identifier: str | Id | None,
         *,
-        attribute_references: Sequence[Item | int] | None = None,
+        attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
     ) -> Receipt[GetAttributesResponse]:
         """Adds *Get Attributes* to the batch: `GetAttributesRequest` has its fields.
 
         Rust: `client.get_attributes(id)`.
         Each of `attribute_references` is an *Attribute Reference*, or the tag of
-        an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+        an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+        attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
         """
         return self.add(GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references)))
 
@@ -5852,7 +5858,7 @@ def decrypt_request(
 
 def delete_attribute_request(
     unique_identifier: str | Id | None,
-    attribute_reference: Item | int | None,
+    attribute_reference: Item | int | tuple[str, str] | None,
     *,
     current_attribute: Item | None = None,
 ) -> DeleteAttributeRequest:
@@ -5864,7 +5870,8 @@ def delete_attribute_request(
     or add it to a batch with `batch.add`.
 
     `attribute_reference` is an *Attribute Reference*, or the tag of an
-    attribute, standard (`Tag.STATE`) or a vendor's.
+    attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+    attribute, a pair of its vendor and its name.
     """
     return DeleteAttributeRequest(unique_identifier=_shortcuts.given(unique_identifier), current_attribute=current_attribute, attribute_reference=_shortcuts.reference(attribute_reference))
 
@@ -5924,7 +5931,7 @@ def get_request(
 def get_attributes_request(
     unique_identifier: str | Id | None,
     *,
-    attribute_references: Sequence[Item | int] | None = None,
+    attribute_references: Sequence[Item | int | tuple[str, str]] | None = None,
 ) -> GetAttributesRequest:
     """The *Get Attributes* request of `client.get_attributes`, without sending it.
 
@@ -5934,7 +5941,8 @@ def get_attributes_request(
     or add it to a batch with `batch.add`.
 
     Each of `attribute_references` is an *Attribute Reference*, or the tag of
-    an attribute, standard (`Tag.STATE`) or a vendor's: Rust's `.attribute(tag)`.
+    an attribute, standard (`Tag.STATE`) or a vendor's, or the name of a vendor
+    attribute, a pair of its vendor and its name: Rust's `.attribute(...)`.
     """
     return GetAttributesRequest(unique_identifier=_shortcuts.given(unique_identifier), attribute_references=_shortcuts.references(attribute_references))
 

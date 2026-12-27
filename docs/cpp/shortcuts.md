@@ -74,7 +74,7 @@ Each builder has methods for the fields of its own request:
 | *Register* | `object_type`, `name`, `usage`, `attribute(item)`, `attributes(list)` |
 | *Locate* | `name`, `object_type`, `state`, `cryptographic_algorithm`, `object_group`, `attribute(item)`, `maximum_items`, `offset_items`, `storage_status_mask` |
 | *Get* | `key_format_type`, `key_wrap_type`, `key_compression_type`, `key_wrapping_specification` |
-| *Get Attributes* | `attribute(tag)`, `attribute(reference)`, `custom_attribute(vendor, name)`: the attributes asked for; none asks for all |
+| *Get Attributes* | `attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all |
 | *Revoke* | `compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point |
 | *Modify Attribute* | `current_attribute(item)`: the value to change, of an attribute that has several |
 | *Re-key* | `offset(seconds)`, `name`, `attribute(item)` |

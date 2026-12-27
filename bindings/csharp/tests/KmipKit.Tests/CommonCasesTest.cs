@@ -159,6 +159,51 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonVendorAttributeByItsName()
+    {
+        VendorAttributeName name = ("example", "tier");
+        var written = new Dictionary<string, string>();
+        foreach (string[] row in Rows("vendor_attribute_by_its_name"))
+        {
+            written[row[0]] = row[2];
+            if (row[0] == "reference")
+            {
+                continue;
+            }
+            CultureInfo culture = CultureInfo.InvariantCulture;
+            VendorAttributeValue value = row[0] switch
+            {
+                "text" => Utf8(row[1]),
+                "integer" => int.Parse(row[1], culture),
+                "boolean" => bool.Parse(row[1]),
+                "date" => DateTimeOffset.FromUnixTimeSeconds(long.Parse(row[1], culture)),
+                "bytes" => Unhex(row[1]),
+                _ => Item.LongInteger(Tag.AttributeValue, long.Parse(row[1], culture)),
+            };
+            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x").AddVendorAttribute(name, value);
+            Assert.Equal(row[2], Hex(list.At(1)));
+            Assert.Equal(row[2], Hex(Item.VendorAttribute(name, value)));
+            Assert.EndsWith(Hex(list.VendorAttribute(name)!), row[2], StringComparison.Ordinal);
+            Assert.Null(list.VendorAttribute(("example", "other")));
+        }
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            Assert.ThrowsAny<KmipException>(() =>
+                client.CreateSymmetricKey(CryptographicAlgorithm.Aes, 256).WithVendorAttribute(name, 365).Send());
+            Assert.ThrowsAny<KmipException>(() => client.GetAttributes("key").WithAttribute(("example", "tier")).Send());
+            Assert.ThrowsAny<KmipException>(() => client.DeleteAttribute("key", name).Send());
+        }
+        Assert.Equal(3, sent.Count);
+        Assert.Contains(written["integer"], Hex(sent[0]), StringComparison.Ordinal);
+        Assert.Contains(written["reference"], Hex(sent[1]), StringComparison.Ordinal);
+        Assert.Contains(written["reference"], Hex(sent[2]), StringComparison.Ordinal);
+        Fails(ErrorKind.InvalidArgument, () => Item.VendorAttribute(name, Item.Integer(Tag.Comment, 1)));
+    }
+
+    private static string Hex(Item item) => Convert.ToHexString(item.Encode(Encoding.Ttlv)).ToLowerInvariant();
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();

@@ -50,34 +50,47 @@ a vendor attribute when `KMIP_PROFILE="Cosmian KMS 5.30.0"`.
 
 ## Vendor attributes by vendor and name
 
-KMIP supports two styles of vendor attribute:
-
-1. **Vendor-tagged attributes** (such as `Cosmian.Tag.CertificateAttributes`),
-   referenced by tag just like standard attributes:
-   `client.GetAttributes(key).WithAttribute(Cosmian.Tag.CertificateAttributes)`.
-2. **Named *Vendor Attributes***, encoded as an *Attribute* structure carrying
-   *Vendor Identification*, *Attribute Name*, and *Attribute Value*, and
-   referenced via an *Attribute Reference* `Item`:
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). A pair of
+texts is its name wherever one is taken:
 
 ```csharp
-// Add the vendor attribute.
-Item tier = Item.Structure(Tag.Attribute,
-    Item.Text(Tag.VendorIdentification, "example"),
-    Item.Text(Tag.AttributeName, "tier"),
-    Item.Text(Tag.AttributeValue, "gold"));
-client.AddAttribute(key, tier).Send();
+VendorAttributeName tier = ("example", "tier");
+client.AddAttribute(key, Item.VendorAttribute(tier, "gold")).Send();
 
-// Read and delete it by its Attribute Reference.
-Item tierReference = Item.Structure(Tag.AttributeReference,
-    Item.Text(Tag.VendorIdentification, "example"),
-    Item.Text(Tag.AttributeName, "tier"));
-Attributes read = client.GetAttributes(key).WithAttribute(tierReference).Send().Attributes!;
-client.DeleteAttribute(key, tierReference).Send();
+Attributes read = client.GetAttributes(key).WithAttribute(tier).Send().Attributes!;
+Console.WriteLine(read.VendorAttribute(tier)?.TextValue ?? "no tier");
+
+client.DeleteAttribute(key, tier).Send();
 ```
 
-The request form accepts the same `Item` in
-`GetAttributesRequest.WithAttributeReferences(...)` and
-`DeleteAttributeRequest.WithAttributeReference(...)`.
+A request with a list of attributes takes one with
+`.WithVendorAttribute(name, value)`, and `Attributes` with
+`AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid
+for a year:
+
+```csharp
+client.Certify(publicKey)
+    .WithVendorAttribute(Cosmian.Attribute.RequestedValidityDays, 365)
+    .Send();
+```
+
+These convert into the value:
+
+| Value | Type of KMIP |
+|---|---|
+| `string` | Text String |
+| `int` | Integer |
+| `long` | Long Integer |
+| `bool` | Boolean |
+| `DateTimeOffset` | Date Time, to the second |
+| `byte[]` | Byte String |
+| `Item` with the tag `Tag.AttributeValue` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`("other", Cosmian.Attribute.Tag.AttributeName)`.
 
 ## Cosmian KMS: Certificate Attributes
 

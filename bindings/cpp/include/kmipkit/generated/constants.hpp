@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 namespace kmipkit::spec {
 
@@ -3521,6 +3522,14 @@ namespace kmipkit {
 
 using spec::Tag;
 
+/// The name of a vendor attribute: its *Vendor Identification* and its *Attribute Name*,
+/// `{"example", "tier"}`. The constants of a product are of this type
+/// (`vendors::cosmian::Attribute::Tag`). It views the texts it is made from.
+struct VendorAttributeName {
+    std::string_view vendor_identification;
+    std::string_view attribute_name;
+};
+
 } // namespace kmipkit
 
 /// What Cosmian KMS adds to KMIP (`vendors/cosmian`).
@@ -3614,5 +3623,38 @@ inline constexpr spec::RevocationReasonCode RemoveFromCRL = static_cast<spec::Re
 /// *AA Compromise*.
 inline constexpr spec::RevocationReasonCode AACompromise = static_cast<spec::RevocationReasonCode>(0x80000003u);
 } // namespace RevocationReasonCode
+
+/// The names of the *Vendor Attributes* of Cosmian KMS, each with its vendor.
+namespace Attribute {
+/// The *Vendor Identification* of these attributes. For a server that was given
+/// another: `{"other", Attribute::Tag.attribute_name}`.
+inline constexpr std::string_view VendorIdentification = "cosmian";
+/// `tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.
+inline constexpr VendorAttributeName Tag{VendorIdentification, "tag"};
+/// `x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.
+inline constexpr VendorAttributeName X509Extension{VendorIdentification, "x509-extension"};
+/// `requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.
+inline constexpr VendorAttributeName RequestedValidityDays{VendorIdentification, "requested_validity_days"};
+/// `wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.
+inline constexpr VendorAttributeName WrappingKeyID{VendorIdentification, "wrapping_key_id"};
+/// `pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.
+inline constexpr VendorAttributeName PGPUserID{VendorIdentification, "pgp-user-id"};
+/// `cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.
+inline constexpr VendorAttributeName CovercryptAccessStructure{VendorIdentification, "cover_crypt_access_structure"};
+/// `cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.
+inline constexpr VendorAttributeName CovercryptAccessPolicy{VendorIdentification, "cover_crypt_access_policy"};
+/// `cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.
+inline constexpr VendorAttributeName CovercryptAttributes{VendorIdentification, "cover_crypt_attributes"};
+/// `cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.
+inline constexpr VendorAttributeName CovercryptRekeyAction{VendorIdentification, "cover_crypt_rekey_action"};
+/// `x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.
+inline constexpr VendorAttributeName CryptoOfficerCeremony{VendorIdentification, "x-cosmian-crypto-officer-ceremony"};
+/// `x-cosmian-split-key-source`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+inline constexpr VendorAttributeName SplitKeySource{VendorIdentification, "x-cosmian-split-key-source"};
+/// `x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.
+inline constexpr VendorAttributeName ShareWrappingKey{VendorIdentification, "x-cosmian-share-wrapping-key"};
+/// `hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.
+inline constexpr VendorAttributeName HSMLabel{VendorIdentification, "hsm-label"};
+} // namespace Attribute
 
 } // namespace kmipkit::vendors::cosmian

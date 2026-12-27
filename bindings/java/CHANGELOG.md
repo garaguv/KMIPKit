@@ -81,6 +81,16 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.vendorAttribute`,
+  `Attributes.addVendorAttribute` and `.vendorAttribute(name, value)` of a call set one,
+  a
+  `VendorAttributeName` in `getAttributes(id).attribute(..)` and `deleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.vendorAttribute` reads its value. The value is a Java
+  value
+  ([docs/java/vendors.md](../../docs/java/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/java/batches.md#each-request-has-its-own-outcome)).

@@ -10,18 +10,18 @@ use fake::Shared;
 use kmipkit::client::{Batch, BatchResults, CallOptions};
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::Name;
+use kmipkit::protocol::attributes::{Attribute, Name, VendorAttribute, WithAttributes};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item, message::RequestMessage};
-use kmipkit::spec::{CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
+use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
 use kmipkit::{Client, Error, ErrorKind, Version};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 /// The fields of each `data` line of the case `name`.
 fn rows(name: &str) -> Vec<Vec<&'static str>> {
@@ -131,6 +131,45 @@ fn common_structure_missing_or_unexpected() {
         };
         assert_eq!(said, (tag, row[2]), "{row:?}");
     }
+}
+
+#[test]
+fn common_vendor_attribute_by_its_name() {
+    let name = ("example", "tier");
+    let rows = rows("vendor_attribute_by_its_name");
+    let written = |kind: &str| hex(rows.iter().find(|row| row[0] == kind).unwrap()[2]);
+    for row in &rows {
+        let value = match row[0] {
+            "text" => Value::from(String::from_utf8(hex(row[1])).unwrap()),
+            "integer" => row[1].parse::<i32>().unwrap().into(),
+            "boolean" => (row[1] == "true").into(),
+            "date" => (SystemTime::UNIX_EPOCH + Duration::from_secs(row[1].parse().unwrap())).into(),
+            "bytes" => hex(row[1]).into(),
+            "long" => Value::LongInteger(row[1].parse().unwrap()),
+            _ => continue,
+        };
+        let list: Vec<Attribute> = vec![
+            VendorAttribute::new(("other", "tier"), "x").into(),
+            VendorAttribute::new(name, value.clone()).into(),
+        ];
+        let item = list[1].encode(Version::V2_1).unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[2]), "{row:?}");
+        assert_eq!(VendorAttribute::find(&list, name), Some(&value), "{row:?}");
+        assert_eq!(VendorAttribute::find(&list, ("example", "other")), None);
+    }
+    let (mut client, shared) = in_memory();
+    let _ = client
+        .create_symmetric_key(CryptographicAlgorithm::Aes, 256)
+        .vendor_attribute(name, 365)
+        .send();
+    let _ = client.get_attributes("key").attribute(name).send();
+    let _ = client.delete_attribute("key", name).send();
+    for (sent, kind) in received(&shared).iter().zip(["integer", "reference", "reference"]) {
+        let bytes = ttlv::encode(&sent.encode().unwrap()).unwrap();
+        let expected = written(kind);
+        assert!(bytes.windows(expected.len()).any(|part| part == expected), "{kind}");
+    }
+    assert_eq!(received(&shared).len(), 3);
 }
 
 #[test]

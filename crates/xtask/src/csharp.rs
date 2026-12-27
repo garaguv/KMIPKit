@@ -2012,6 +2012,34 @@ impl ConstantClass {
     }
 }
 
+/// The class `Attribute` of a product: the names of its *Vendor Attributes*.
+fn attribute_names(vendor: &crate::vendors::Constants) -> Result<String, String> {
+    if vendor.attributes.is_empty() {
+        return Ok(String::new());
+    }
+    let identification = &vendor.vendor_identification;
+    let mut out = format!(
+        "\n    /// <summary>The names of the vendor attributes of {}, each with its vendor.</summary>\n    \
+         public static class Attribute\n    {{\n        \
+         /// <summary>\n        /// The Vendor Identification of these attributes. For a server that was given another:\n        \
+         /// <c>(\"other\", name.AttributeName)</c>.\n        /// </summary>\n        \
+         public const string VendorIdentification = \"{identification}\";\n",
+        vendor.product
+    );
+    for one in &vendor.attributes {
+        let _ = writeln!(
+            out,
+            "\n        /// <summary>{}</summary>\n        \
+             public static readonly VendorAttributeName {} = new(VendorIdentification, \"{}\");",
+            xml_doc_text(&one.doc),
+            ident::camel("Attribute", &one.name)?,
+            one.attribute_name
+        );
+    }
+    out.push_str("    }\n");
+    Ok(out)
+}
+
 fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String> {
     let mut classes = Vec::new();
     let mut add_table =
@@ -2138,8 +2166,9 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
             )],
             extra: format!(
                 "    /// <summary>The product name as ClientOptions.Vendor takes it.</summary>\n    \
-                 public const string Product = \"{}\";\n",
-                vendor.product
+                 public const string Product = \"{}\";\n{}",
+                vendor.product,
+                attribute_names(&vendor)?
             ),
             class,
             entries: Vec::new(),

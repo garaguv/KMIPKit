@@ -14,7 +14,7 @@ use kmipkit::protocol::credential::{Credential, Ticket};
 use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
 use kmipkit::protocol::objects::{KeyBlock, ManagedObject, PasswordCredential};
 use kmipkit::protocol::operations::{
-    AdjustmentValue, AttributeReference, CreateResponse, DerivationParameters,
+    AdjustmentValue, CreateResponse, DerivationParameters,
     GetAttributesRequest, LeaseTime, Payload, Response, Rights,
 };
 use kmipkit::protocol::{self, Identifier};
@@ -900,37 +900,26 @@ fn the_test_server_carries_out_the_shortcuts_the_bindings_test() {
                 .is_err()
         );
 
-        // A vendor's attribute, asked for and deleted by its vendor and name.
-        let tier = Attribute::Vendor(VendorAttribute {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-            attribute_value: Some(Value::TextString("gold".into())),
-        });
-        let tier_reference = AttributeReference::Vendor {
-            vendor_identification: "example".into(),
-            attribute_name: "tier".into(),
-        };
-        let tiers = |client: &mut Client| {
+        // A vendor's attribute, set, asked for, read and deleted by its name.
+        let name = ("example", "tier");
+        let tier = |client: &mut Client| {
             let read = client
                 .get_attributes(created.clone())
-                .attribute(tier_reference.clone())
+                .attribute(name)
                 .send()
                 .unwrap();
-            read.attributes
-                .into_iter()
-                .filter(|a| matches!(a, Attribute::Vendor(_)))
-                .collect::<Vec<_>>()
+            VendorAttribute::find(&read.attributes, name).cloned()
         };
         client
-            .add_attribute(created.clone(), tier.clone())
+            .add_attribute(created.clone(), VendorAttribute::new(name, "gold"))
             .send()
             .unwrap();
-        assert_eq!(tiers(&mut client), vec![tier]);
+        assert_eq!(tier(&mut client), Some("gold".into()));
         client
-            .delete_attribute(created.clone(), tier_reference.clone())
+            .delete_attribute(created.clone(), name)
             .send()
             .unwrap();
-        assert!(tiers(&mut client).is_empty());
+        assert_eq!(tier(&mut client), None);
 
         let reason = RevocationReason {
             code: RevocationReasonCode::CessationOfOperation.into(),

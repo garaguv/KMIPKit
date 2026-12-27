@@ -9,7 +9,8 @@
 
 import { Attributes } from './attributes.ts';
 import { Tag } from './constants.ts';
-import { Item, tagOf } from './item.ts';
+import { Item, tagOf, vendorNameOf } from './item.ts';
+import type { VendorAttributeName } from './item.ts';
 import { lib } from './native.ts';
 import { kindOf, list } from './values.ts';
 
@@ -104,9 +105,20 @@ export function objectType(
 }
 
 /** An *Attribute Reference*: `attribute` itself if it is an item, or, if it is a tag (`Tag.STATE`),
- * the reference to the attribute of that tag, a standard one or a vendor's. */
-export function reference(attribute: Item | number | null | undefined): Item | null | undefined {
+ * the reference to the attribute of that tag, a standard one or a vendor's. The name of a vendor
+ * attribute, `['example', 'tier']`, is the reference to that one. */
+export function reference(
+  attribute: Item | number | VendorAttributeName | null | undefined,
+): Item | null | undefined {
   if (attribute == null || attribute instanceof Item) return attribute;
+  if (typeof attribute === 'object') {
+    const [vendor, name] = vendorNameOf(attribute);
+    return Item.structure(
+      Tag.ATTRIBUTE_REFERENCE,
+      Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+      Item.text(Tag.ATTRIBUTE_NAME, name),
+    );
+  }
   const tag = tagOf(attribute);
   const made = lib().kmip_item_attribute_reference(tag);
   if (made === null) throw new RangeError(`0x${tag.toString(16)} is not a tag`);
@@ -115,12 +127,14 @@ export function reference(attribute: Item | number | null | undefined): Item | n
 
 /** The *Attribute Reference* of each of `given`, as `reference`. */
 export function references(
-  given: readonly (Item | number)[] | null | undefined,
+  given: readonly (Item | number | VendorAttributeName)[] | null | undefined,
 ): readonly Item[] | null | undefined {
   if (given == null) return given;
   return list(given, 'attributeReferences').map((each) => {
-    const made = reference(each as Item | number);
-    if (made == null) throw new TypeError('an attribute reference is an Item or a tag, not null');
+    const made = reference(each as Item | number | VendorAttributeName);
+    if (made == null) {
+      throw new TypeError('an attribute reference is an Item, a tag or a pair, not null');
+    }
     return made;
   });
 }

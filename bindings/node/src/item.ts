@@ -132,6 +132,49 @@ export function namingToC(naming: Naming, arena: Arena): Pointer {
 export type ItemValue = number | bigint | boolean | string | Buffer | Item[] | null;
 
 /**
+ * The name of a vendor attribute: its *Vendor Identification* and its *Attribute Name*,
+ * `['example', 'tier']`. The names of a product are constants of it
+ * (`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`).
+ */
+export type VendorAttributeName = readonly [vendorIdentification: string, attributeName: string];
+
+/**
+ * The value of a vendor attribute: a text, a number (an Integer: a whole one of 32 bits), a
+ * boolean, a `Date` (a Date Time, of whole seconds), bytes, or, for any other type, an item with
+ * the tag `Tag.ATTRIBUTE_VALUE`: `Item.longInteger(Tag.ATTRIBUTE_VALUE, 2n ** 40n)`.
+ */
+export type VendorAttributeValue = string | number | boolean | Date | Uint8Array | Item;
+
+/** The two texts of the name of a vendor attribute. @internal */
+export function vendorNameOf(name: VendorAttributeName): [string, string] {
+  if (!Array.isArray(name) || name.length !== 2) {
+    throw new TypeError(
+      'the name of a vendor attribute is a pair, the Vendor Identification and the Attribute Name',
+    );
+  }
+  return [text(name[0], 'a Vendor Identification'), text(name[1], 'an Attribute Name')];
+}
+
+function vendorValueOf(value: VendorAttributeValue): Item {
+  const tag = Tag.ATTRIBUTE_VALUE;
+  if (value instanceof Item) {
+    if (value.tag === tag) return value;
+    throw new RangeError(
+      'an item that is the value of a vendor attribute has the tag Tag.ATTRIBUTE_VALUE',
+    );
+  }
+  if (typeof value === 'string') return Item.text(tag, value);
+  if (typeof value === 'boolean') return Item.boolean(tag, value);
+  if (typeof value === 'number') return Item.integer(tag, value);
+  if (value instanceof Date) return Item.dateTime(tag, Math.floor(value.getTime() / 1000));
+  if (value instanceof Uint8Array) return Item.bytes(tag, value);
+  throw new TypeError(
+    'the value of a vendor attribute is a string, a number, a boolean, a Date, a Uint8Array or ' +
+      `an Item, not ${kindOf(value)}`,
+  );
+}
+
+/**
  * An item of a KMIP message: a value with its tag, or a structure of items.
  * Built with the static methods (`Item.structure`, `Item.integer`...) and read
  * with the properties and the `get` methods.
@@ -322,6 +365,22 @@ export class Item {
       Tag.PROTOCOL_VERSION,
       Item.integer(Tag.PROTOCOL_VERSION_MAJOR, given >> 8),
       Item.integer(Tag.PROTOCOL_VERSION_MINOR, given & 0xff),
+    );
+  }
+
+  /** A vendor attribute, by its name and its value: the item that *Add Attribute*, *Set Attribute*
+   * and *Modify Attribute* take.
+   *
+   *     Item.vendorAttribute(['example', 'tier'], 'gold')
+   *
+   * What the value may be: `VendorAttributeValue`. */
+  static vendorAttribute(name: VendorAttributeName, value: VendorAttributeValue): Item {
+    const [vendor, attribute] = vendorNameOf(name);
+    return Item.structure(
+      Tag.ATTRIBUTE,
+      Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
+      Item.text(Tag.ATTRIBUTE_NAME, attribute),
+      vendorValueOf(value),
     );
   }
 

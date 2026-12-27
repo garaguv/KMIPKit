@@ -71,6 +71,14 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `kmip_item_vendor_attribute`
+  and `kmip_attributes_add_vendor_attribute` set one,
+  `kmip_item_vendor_attribute_reference` serves to
+  ask for it and delete it, and
+  `kmip_attributes_get_vendor_attribute` reads its value. They are functions of the header
+  ([docs/c/vendors.md](../../docs/c/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `KMIP_COSMIAN_ATTRIBUTE_REQUESTED_VALIDITY_DAYS` and `KMIP_COSMIAN_VENDOR_IDENTIFICATION`.
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
   `KMIP_ENVELOPE_MAX_REUSE_BYTES` and four more), and `kmip_envelope_key`, the
   identifier of the KMS key it seals with.

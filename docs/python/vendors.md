@@ -82,19 +82,49 @@ print(hex(vendor_value("Cosmian KMS", Tag.BLOCK_CIPHER_MODE, "GCMSIV")))
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
-tag, as a standard attribute is,
-`client.get_attributes(key, attribute_references=[Cosmian.Tag.CERTIFICATE_ATTRIBUTES])`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, which `get_attributes` and
-`delete_attribute` take as an `Item` and send as it is
-([shortcuts](shortcuts.md#what-a-shortcut-fills)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). A pair of
+texts is its name wherever one is taken:
 
 ```python
 from kmipkit import Item
-from kmipkit.constants import Tag
+
+tier = ("example", "tier")
+client.add_attribute(key, Item.vendor_attribute(tier, "gold"))
+
+read = client.get_attributes(key, attribute_references=[tier]).attributes
+value = read.vendor_attribute(tier)
+print("tier:", value.value if value is not None else "not given")
+
+client.delete_attribute(key, tier)
+```
+
+A list of attributes takes one with `add_vendor_attribute(name, value)`.
+The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
+
+```python
+from kmipkit import Attributes
+from kmipkit.vendors import Cosmian
+
+days = Attributes().add_vendor_attribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365)
+client.certify(public_key, attributes=days)
+```
+
+The value is one of these; anything else is refused:
+
+| Value | Type of KMIP |
+|---|---|
+| `str` | Text String |
+| `int` | Integer: 32 bits |
+| `bool` | Boolean |
+| `datetime` with its time zone | Date Time, to the second |
+| `bytes`, `bytearray`, `memoryview` | Byte String |
+| `Item` with the tag `Tag.ATTRIBUTE_VALUE` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`("other", Cosmian.Attribute.TAG.attribute_name)`.
 
 # The attribute: its vendor, its name and its value.
 tier = Item.structure(

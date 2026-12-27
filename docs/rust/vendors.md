@@ -51,31 +51,54 @@ client
 
 ## Vendor attributes by vendor and name
 
-A *Vendor Attribute* names itself by its *Vendor Identification* and
-*Attribute Name* ([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)).
-In Rust it is `Attribute::Vendor`, and its *Attribute Reference* is
-`AttributeReference::Vendor`, which `get_attributes(..).attribute(..)` and
-`delete_attribute` take as they take a tag:
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). The pair
+is the name wherever one is taken:
 
 ```rust
-use kmipkit::protocol::attributes::{Attribute, VendorAttribute};
-use kmipkit::protocol::operations::AttributeReference;
-use kmipkit::ttlv::Value;
+use kmipkit::protocol::attributes::VendorAttribute;
 
-let tier = VendorAttribute {
-    vendor_identification: "example".into(),
-    attribute_name: "tier".into(),
-    attribute_value: Some(Value::TextString("gold".into())),
-};
-client.add_attribute(&key, Attribute::Vendor(tier)).send()?;
+let tier = ("example", "tier");
+client.add_attribute(&key, VendorAttribute::new(tier, "gold")).send()?;
 
-let reference = AttributeReference::Vendor {
-    vendor_identification: "example".into(),
-    attribute_name: "tier".into(),
-};
-let read = client.get_attributes(&key).attribute(reference.clone()).send()?;
-client.delete_attribute(&key, reference).send()?;
+let read = client.get_attributes(&key).attribute(tier).send()?;
+println!("{:?}", VendorAttribute::find(&read.attributes, tier));
+
+client.delete_attribute(&key, tier).send()?;
 ```
+
+`VendorAttribute::find` gives the *Attribute Value*, or `None` if the
+attribute is not there. A request with a list of attributes takes one with
+`.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is
+valid for a year:
+
+```rust
+use kmipkit::protocol::attributes::WithAttributes;
+use kmipkit::vendors::cosmian;
+
+client
+    .certify(&public_key)
+    .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+    .send()?;
+```
+
+The value is a `ttlv::Value`, which these convert into:
+
+| Value | Type of KMIP |
+|---|---|
+| `&str`, `String` | Text String |
+| `i32` | Integer |
+| `i64` | Long Integer |
+| `bool` | Boolean |
+| `SystemTime` | Date Time, to the second |
+| `&[u8]`, `Vec<u8>` | Byte String |
+
+A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribute
+Name*, and `cosmian::Attribute::VENDOR_IDENTIFICATION` the vendor. For a
+server that was given another vendor, write the pair:
+`("other", cosmian::Attribute::Tag.name())`.
 
 ## Cosmian KMS: the subject of a certificate
 

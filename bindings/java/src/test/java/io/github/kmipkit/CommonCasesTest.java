@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
@@ -21,12 +23,15 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.Test;
 
@@ -151,6 +156,48 @@ class CommonCasesTest {
             assertEquals(row[2].equals("missing"), values.missing(), row[0]);
             assertEquals(row[2].equals("unexpected"), values.unexpected(), row[0]);
         }
+    }
+
+    @Test
+    void commonVendorAttributeByItsName() {
+        VendorAttributeName name = VendorAttributeName.of("example", "tier");
+        Map<String, String> written = new HashMap<>();
+        for (String[] row : rows("vendor_attribute_by_its_name")) {
+            written.put(row[0], row[2]);
+            Object value = switch (row[0]) {
+                case "text" -> utf8(row[1]);
+                case "integer" -> Integer.valueOf(row[1]);
+                case "boolean" -> Boolean.valueOf(row[1]);
+                case "date" -> Instant.ofEpochSecond(Long.parseLong(row[1]));
+                case "bytes" -> unhex(row[1]);
+                case "long" -> Item.longInteger(Tag.ATTRIBUTE_VALUE, Long.parseLong(row[1]));
+                default -> null;
+            };
+            if (value == null) {
+                continue;
+            }
+            Attributes list = new Attributes().addVendorAttribute(VendorAttributeName.of("other", "tier"), "x")
+                .addVendorAttribute(name, value);
+            assertEquals(row[2], hex(list.at(1)));
+            assertEquals(row[2], hex(Item.vendorAttribute(name, value)));
+            assertTrue(row[2].endsWith(hex(list.vendorAttribute(name))), row[2]);
+            assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));
+        }
+        try (InMemory on = new InMemory()) {
+            assertThrows(KmipException.class, () -> on.client.createSymmetricKey(CryptographicAlgorithm.AES, 256)
+                .vendorAttribute(name, 365).send());
+            assertThrows(KmipException.class, () -> on.client.getAttributes("key").attribute(name).send());
+            assertThrows(KmipException.class, () -> on.client.deleteAttribute("key", name).send());
+            assertEquals(3, on.sent.size());
+            assertTrue(hex(on.sent.get(0)).contains(written.get("integer")));
+            assertTrue(hex(on.sent.get(1)).contains(written.get("reference")));
+            assertTrue(hex(on.sent.get(2)).contains(written.get("reference")));
+        }
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Item.vendorAttribute(name, Item.integer(Tag.COMMENT, 1)));
+    }
+
+    private static String hex(Item item) {
+        return HexFormat.of().formatHex(item.encode(Encoding.TTLV));
     }
 
     @Test

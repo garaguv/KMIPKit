@@ -64,7 +64,7 @@ them.
 | `revoke(id, reason)` | `revoke(key, revocationReason(code))` | *Revoke* |
 | `add_attribute(id, attribute)` | `addAttribute(key, name('alias'))` | *Add Attribute* |
 | `set_attribute`, `modify_attribute` | `setAttribute`, `modifyAttribute` | *Set Attribute*, *Modify Attribute* |
-| `delete_attribute(id, tag)` | `deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, or an *Attribute Reference* item | *Delete Attribute* |
+| `delete_attribute(id, tag)` | `deleteAttribute(key, Tag.CONTACT_INFORMATION)`: a tag, the name of a vendor attribute (`[vendor, name]`), or an *Attribute Reference* item | *Delete Attribute* |
 | `re_key(id)`, `re_key_key_pair(id)` | `reKey(key)`, `reKeyKeyPair(privateKey)` | *Re-key*, *Re-key Key Pair* |
 | `certify(id)` | `certify(publicKey)` | *Certify* |
 | `encrypt(id, data)`, `decrypt(id, data)` | `encrypt(key, data)`, `decrypt(key, data)` | *Encrypt*, *Decrypt* |

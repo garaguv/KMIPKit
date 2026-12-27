@@ -174,6 +174,45 @@ int main() {
                 KMIP_CHECK_EQ(values->unexpected, row[2] == "unexpected");
             }
         }},
+        {"common_vendor_attribute_by_its_name", [] {
+            const VendorAttributeName name{"example", "tier"};
+            std::map<std::string, std::string> written;
+            const auto bytes_of = [](const Item& item) { return hex(item.encode(Encoding::Ttlv)); };
+            const auto value_in = [](const std::string& type, const std::string& text) -> VendorAttributeValue {
+                if (type == "text") return unhex(text);
+                if (type == "integer") return std::stoi(text);
+                if (type == "boolean") return text == "true";
+                if (type == "date") return std::chrono::system_clock::from_time_t(std::stoll(text));
+                if (type == "bytes") return unhex_bytes(text);
+                return Item::long_integer(Tag::AttributeValue, std::stoll(text));
+            };
+            for (const auto& row : rows("vendor_attribute_by_its_name")) {
+                written[row[0]] = row[2];
+                if (row[0] == "reference") {
+                    continue;
+                }
+                const VendorAttributeValue value = value_in(row[0], row[1]);
+                Attributes list;
+                list.vendor_attribute({"other", "tier"}, "x").vendor_attribute(name, value);
+                KMIP_CHECK_EQ(bytes_of(list.at(1)), row[2]);
+                KMIP_CHECK_EQ(bytes_of(Structures::vendor_attribute(name, value)), row[2]);
+                const Item* read = std::as_const(list).vendor_attribute(name);
+                KMIP_CHECK(read != nullptr && row[2].ends_with(bytes_of(*read)));
+                KMIP_CHECK(std::as_const(list).vendor_attribute({"example", "other"}) == nullptr);
+            }
+            Connected on;
+            fails([&] {
+                (void)on.client.create_symmetric_key(spec::CryptographicAlgorithm::AES, 256)
+                    .vendor_attribute(name, 365).send();
+            });
+            fails([&] { (void)on.client.get_attributes("key").attribute({"example", "tier"}).send(); });
+            fails([&] { (void)on.client.delete_attribute("key", name).send(); });
+            KMIP_CHECK_EQ(on.sent->size(), std::size_t{3});
+            KMIP_CHECK(bytes_of(on.sent->at(0)).find(written["integer"]) != std::string::npos);
+            KMIP_CHECK(bytes_of(on.sent->at(1)).find(written["reference"]) != std::string::npos);
+            KMIP_CHECK(bytes_of(on.sent->at(2)).find(written["reference"]) != std::string::npos);
+            fails([&] { (void)Structures::vendor_attribute(name, Item::integer(Tag::Comment, 1)); });
+        }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;
             Batch batch = on.client.batch();

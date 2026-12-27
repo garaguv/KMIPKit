@@ -35,19 +35,51 @@ returned by `send_raw`.
 
 ### Vendor attributes by vendor and name
 
-The other form of a vendor's attribute is the standard *Vendor Attribute*,
-which names itself by its *Vendor Identification* and *Attribute Name*.
-`Attributes::custom` builds one, and `Structures::custom_attribute_reference`
-the reference that *Get Attributes* and *Delete Attribute* take:
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Its name
+is a `VendorAttributeName`, which the two texts in braces make:
 
 ```cpp
-const auto tier = kmipkit::Attributes{}.custom("example", "tier", "gold");
-client.add_attribute(key, tier.at(0)).send();
+const kmipkit::VendorAttributeName tier{"example", "tier"};
+client.add_attribute(key, kmipkit::Structures::vendor_attribute(tier, "gold")).send();
 
-auto read = client.get_attributes(key).custom_attribute("example", "tier").send();
-client.delete_attribute(
-    key, kmipkit::Structures::custom_attribute_reference("example", "tier")).send();
+const auto read = client.get_attributes(key).attribute(tier).send();
+if (const kmipkit::Item* value = read.attributes.vendor_attribute(tier)) {
+    std::cout << value->as_text().value_or("not a text") << '\n';
+}
+
+client.delete_attribute(key, tier).send();
 ```
+
+A request with a list of attributes takes one with
+`.vendor_attribute(name, value)`, and so does `Attributes`. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A
+certificate that is valid for a year:
+
+```cpp
+namespace cosmian = kmipkit::vendors::cosmian;
+
+client.certify(public_key)
+    .vendor_attribute(cosmian::Attribute::RequestedValidityDays, 365)
+    .send();
+```
+
+These convert into the value:
+
+| Value | Type of KMIP |
+|---|---|
+| a text (`const char*`, `std::string`, `std::string_view`) | Text String |
+| a signed integer of up to 32 bits | Integer |
+| one of 64 bits | Long Integer |
+| `bool` | Boolean |
+| `std::chrono::system_clock::time_point` | Date Time, to the second |
+| bytes (`std::span`, `std::vector`) | Byte String |
+| `Item` with the tag `Tag::AttributeValue` | that of the item |
+
+A `VendorAttributeName` views its texts: they have to live as long as it
+does. For a server that was given another vendor, write the pair:
+`{"other", cosmian::Attribute::Tag.attribute_name}`.
 
 ## Operations of a vendor
 

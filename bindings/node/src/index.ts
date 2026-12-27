@@ -88,7 +88,15 @@ export {
   vendorValue,
   versionName,
 } from './item.ts';
-export type { DecodeLimits, FipsState, ItemValue, Naming, VendorEntry } from './item.ts';
+export type {
+  DecodeLimits,
+  FipsState,
+  ItemValue,
+  Naming,
+  VendorAttributeName,
+  VendorAttributeValue,
+  VendorEntry,
+} from './item.ts';
 export { JwsKey, jwkSet } from './jws.ts';
 export { loadLibrary } from './native.ts';
 export * from './operations.ts';

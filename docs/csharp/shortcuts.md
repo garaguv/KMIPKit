@@ -95,14 +95,13 @@ either form:
 
 - **a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like
   `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;
-- **an *Attribute Reference* `Item`**, sent as given — used for vendor
-  attributes named by vendor identification and attribute name
-  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+- **the name of a vendor attribute**, a `VendorAttributeName`: the pair of its
+  vendor and its name
+  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name));
+- **an *Attribute Reference* `Item`**, sent as given.
 
 ```csharp
-Item tier = Item.Structure(Tag.AttributeReference,
-    Item.Text(Tag.VendorIdentification, "example"),
-    Item.Text(Tag.AttributeName, "tier"));
+VendorAttributeName tier = ("example", "tier");
 GetAttributesResponse read = client.GetAttributes(key)
     .WithAttribute(Tag.State)
     .WithAttribute(tier)

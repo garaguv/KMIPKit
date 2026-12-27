@@ -27,6 +27,8 @@
 #error "include kmipkit.h, not this file"
 #endif
 
+#include <string.h>
+
 /* <windows.h> defines `interface`, the name of a field here. To use that field
  * after it, undefine the macro too. */
 #pragma push_macro("interface")
@@ -7150,6 +7152,103 @@ static inline kmip_status kmip_attributes_get_x509_certificate_subject(
     kmip_status status = item == NULL ? KMIP_STATUS_OK : kmip_x509_certificate_subject_from_item(item, value, error);
     *found = item != NULL && status == KMIP_STATUS_OK;
     return status;
+}
+
+
+/*
+ * The Attribute Reference of a vendor attribute, by its Vendor Identification
+ * and its Attribute Name: what kmip_get_attributes and kmip_delete_attribute
+ * take to ask for one or to delete it. For the caller to free with
+ * kmip_item_free. Null if either is null or not UTF-8.
+ */
+static inline kmip_item *kmip_item_vendor_attribute_reference(
+    const char *vendor_identification,
+    const char *attribute_name)
+{
+    kmip_item *reference = kmip_item_structure(KMIP_TAG_ATTRIBUTE_REFERENCE);
+    bool ok = kmip_item_add(
+        reference, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor_identification));
+    ok &= kmip_item_add(reference, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, attribute_name));
+    if (!ok) {
+        kmip_item_free(reference);
+        return NULL;
+    }
+    return reference;
+}
+
+/*
+ * A vendor attribute, by its Vendor Identification, its Attribute Name and
+ * its value, for kmip_add_attribute, kmip_set_attribute and the like:
+ *
+ *   kmip_item_vendor_attribute("example", "tier",
+ *                              kmip_item_text(KMIP_TAG_ATTRIBUTE_VALUE, "gold"))
+ *
+ * `value` is an item with the tag KMIP_TAG_ATTRIBUTE_VALUE, of any type. The
+ * attribute becomes its owner, whatever the result. For the caller to free with
+ * kmip_item_free. Null if something is null or not UTF-8, or the tag of `value`
+ * is another.
+ */
+static inline kmip_item *kmip_item_vendor_attribute(
+    const char *vendor_identification,
+    const char *attribute_name,
+    kmip_item *value)
+{
+    kmip_item *attribute = kmip_item_structure(KMIP_TAG_ATTRIBUTE);
+    bool ok = value != NULL && kmip_item_tag(value) == KMIP_TAG_ATTRIBUTE_VALUE;
+    ok &= kmip_item_add(
+        attribute, kmip_item_text(KMIP_TAG_VENDOR_IDENTIFICATION, vendor_identification));
+    ok &= kmip_item_add(attribute, kmip_item_text(KMIP_TAG_ATTRIBUTE_NAME, attribute_name));
+    ok &= kmip_item_add(attribute, value);
+    if (!ok) {
+        kmip_item_free(attribute);
+        return NULL;
+    }
+    return attribute;
+}
+
+/*
+ * Adds a vendor attribute (kmip_item_vendor_attribute). The list becomes the
+ * owner of `value`, whatever the result.
+ */
+static inline bool kmip_attributes_add_vendor_attribute(
+    kmip_attributes *attributes,
+    const char *vendor_identification,
+    const char *attribute_name,
+    kmip_item *value)
+{
+    return kmip_attributes_add_item(
+        attributes, kmip_item_vendor_attribute(vendor_identification, attribute_name, value));
+}
+
+/*
+ * The value of the first vendor attribute with this Vendor Identification and
+ * this Attribute Name, both compared exactly: an item that belongs to the list,
+ * read with the kmip_item_get_* functions. Null if it is not there.
+ */
+static inline const kmip_item *kmip_attributes_get_vendor_attribute(
+    const kmip_attributes *attributes,
+    const char *vendor_identification,
+    const char *attribute_name)
+{
+    size_t index;
+    if (vendor_identification == NULL || attribute_name == NULL) {
+        return NULL;
+    }
+    for (index = 0; index < kmip_attributes_count(attributes); index++) {
+        const kmip_item *item = kmip_attributes_at(attributes, index);
+        const kmip_item *value = kmip_item_child(item, KMIP_TAG_ATTRIBUTE_VALUE);
+        const kmip_bytes vendor =
+            kmip_item_get_text(kmip_item_child(item, KMIP_TAG_VENDOR_IDENTIFICATION));
+        const kmip_bytes name = kmip_item_get_text(kmip_item_child(item, KMIP_TAG_ATTRIBUTE_NAME));
+        if (kmip_item_tag(item) == KMIP_TAG_ATTRIBUTE && value != NULL && vendor.data != NULL
+            && name.data != NULL && vendor.len == strlen(vendor_identification)
+            && name.len == strlen(attribute_name)
+            && memcmp(vendor.data, vendor_identification, vendor.len) == 0
+            && memcmp(name.data, attribute_name, name.len) == 0) {
+            return value;
+        }
+    }
+    return NULL;
 }
 
 /* ---- Activate -------------------------------------------------------------- */

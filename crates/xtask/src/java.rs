@@ -2727,6 +2727,36 @@ impl ConstantClass {
     }
 }
 
+/// The class `Attribute` of a product: the names of its *Vendor Attributes*.
+fn attribute_names(vendor: &crate::vendors::Constants) -> String {
+    if vendor.attributes.is_empty() {
+        return String::new();
+    }
+    let identification = &vendor.vendor_identification;
+    let mut out = format!(
+        "\n    /**\n     * The names of the <em>Vendor Attributes</em> of {}, each with its\n     \
+         * <em>Vendor Identification</em>.\n     */\n    \
+         public static final class Attribute {{\n        private Attribute() {{}}\n\n        \
+         /**\n         * The <em>Vendor Identification</em> of these attributes. For a server that\n         \
+         * was given another: {{@code new VendorAttributeName(\"other\", name.attributeName())}}.\n         \
+         */\n        public static final String VENDOR_IDENTIFICATION = \"{identification}\";\n",
+        vendor.product
+    );
+    for one in &vendor.attributes {
+        let _ = writeln!(
+            out,
+            "\n        /** {} */\n        \
+             public static final io.github.kmipkit.VendorAttributeName {} =\n            \
+             new io.github.kmipkit.VendorAttributeName(VENDOR_IDENTIFICATION, \"{}\");",
+            javadoc_text(&one.doc),
+            screaming(&one.name),
+            one.attribute_name
+        );
+    }
+    out.push_str("    }\n");
+    out
+}
+
 /// The structures of a product written by hand (`STRUCTURES/Cosmian.java`):
 /// classes that go inside the generated one, as they are after the first
 /// blank line of the file.
@@ -2860,8 +2890,9 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
             )],
             extra: format!(
                 "    /** The name of the product, as {{@code ClientOptions.vendor}} takes it. */\n    \
-                 public static final String PRODUCT = \"{}\";\n{}",
+                 public static final String PRODUCT = \"{}\";\n{}{}",
                 vendor.product,
+                attribute_names(&vendor),
                 structures(root, &class)?
             ),
             class,

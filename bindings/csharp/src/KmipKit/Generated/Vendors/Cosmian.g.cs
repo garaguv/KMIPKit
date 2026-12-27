@@ -12,6 +12,55 @@ public static partial class Cosmian
     /// <summary>The product name as ClientOptions.Vendor takes it.</summary>
     public const string Product = "Cosmian KMS";
 
+    /// <summary>The names of the vendor attributes of Cosmian KMS, each with its vendor.</summary>
+    public static class Attribute
+    {
+        /// <summary>
+        /// The Vendor Identification of these attributes. For a server that was given another:
+        /// <c>("other", name.AttributeName)</c>.
+        /// </summary>
+        public const string VendorIdentification = "cosmian";
+
+        /// <summary><c>tag</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). A JSON array of texts; Get Attributes gives it only when it is asked for.</summary>
+        public static readonly VendorAttributeName Tag = new(VendorIdentification, "tag");
+
+        /// <summary><c>x509-extension</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca.</summary>
+        public static readonly VendorAttributeName X509Extension = new(VendorIdentification, "x509-extension");
+
+        /// <summary><c>requested_validity_days</c>, an Integer that a client sets; verified in 5.30.0 (earlier versions not checked). For Certify.</summary>
+        public static readonly VendorAttributeName RequestedValidityDays = new(VendorIdentification, "requested_validity_days");
+
+        /// <summary><c>wrapping_key_id</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). The key that wraps the new object.</summary>
+        public static readonly VendorAttributeName WrappingKeyId = new(VendorIdentification, "wrapping_key_id");
+
+        /// <summary><c>pgp-user-id</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName PgpUserId = new(VendorIdentification, "pgp-user-id");
+
+        /// <summary><c>cover_crypt_access_structure</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAccessStructure = new(VendorIdentification, "cover_crypt_access_structure");
+
+        /// <summary><c>cover_crypt_access_policy</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAccessPolicy = new(VendorIdentification, "cover_crypt_access_policy");
+
+        /// <summary><c>cover_crypt_attributes</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptAttributes = new(VendorIdentification, "cover_crypt_attributes");
+
+        /// <summary><c>cover_crypt_rekey_action</c>, a Byte String that a client sets; verified in 5.30.0 (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the server.</summary>
+        public static readonly VendorAttributeName CovercryptRekeyAction = new(VendorIdentification, "cover_crypt_rekey_action");
+
+        /// <summary><c>x-cosmian-crypto-officer-ceremony</c>, a Text String that a client sets; verified in 5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName CryptoOfficerCeremony = new(VendorIdentification, "x-cosmian-crypto-officer-ceremony");
+
+        /// <summary><c>x-cosmian-split-key-source</c>, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName SplitKeySource = new(VendorIdentification, "x-cosmian-split-key-source");
+
+        /// <summary><c>x-cosmian-share-wrapping-key</c>, a Text String that a client only reads; verified in 5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian.</summary>
+        public static readonly VendorAttributeName ShareWrappingKey = new(VendorIdentification, "x-cosmian-share-wrapping-key");
+
+        /// <summary><c>hsm-label</c>, a Text String that a client only reads; introduced in 5.31.0. On a key of an HSM.</summary>
+        public static readonly VendorAttributeName HsmLabel = new(VendorIdentification, "hsm-label");
+    }
+
     /// <summary>The tags Cosmian KMS adds.</summary>
     public static class Tag
     {

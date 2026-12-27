@@ -261,6 +261,10 @@ public:
     delete_attribute(std::string_view id, Item attribute_reference);
     [[nodiscard]] OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
     delete_attribute(Id id, Item attribute_reference);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
+    delete_attribute(std::string_view id, VendorAttributeName name);
+    [[nodiscard]] OperationCall<DeleteAttributeRequest, std::future<DeleteAttributeResponse>>
+    delete_attribute(Id id, VendorAttributeName name);
     [[nodiscard]] ReKeyCall<std::future<ReKeyResponse>> re_key(std::string_view id);
     [[nodiscard]] ReKeyCall<std::future<ReKeyResponse>> re_key(Id id);
     [[nodiscard]] OperationCall<ReKeyKeyPairRequest, std::future<ReKeyKeyPairResponse>>

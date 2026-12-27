@@ -7,7 +7,8 @@ One class per product (`vendors/` in the repository), with its name as
 enumerations of the standard, in a class named after that enumeration:
 `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`, `Cosmian.BlockCipherMode.GCM_SIV`.
 And the structures it adds, built from named fields:
-`Cosmian.CertificateAttributes(subject_cn="payments").to_item()`.
+`Cosmian.CertificateAttributes(subject_cn="payments").to_item()`, and the
+names of its vendor attributes: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`.
 """
 
 # ruff: noqa
@@ -15,7 +16,9 @@ And the structures it adds, built from named fields:
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import Final
 
+from .item import VendorAttributeName
 from ._vendor_cosmian import CertificateAttributes as _vendor_cosmian_CertificateAttributes
 
 __all__ = ["Cosmian"]
@@ -86,3 +89,81 @@ class Cosmian:
         CERTIFICATE_HOLD = 0x80000001
         REMOVE_FROM_CRL = 0x80000002
         AA_COMPROMISE = 0x80000003
+
+    class Attribute:
+        """The names of the *Vendor Attributes* of Cosmian KMS, each with its vendor."""
+
+        VENDOR_IDENTIFICATION: Final = "cosmian"
+        """The *Vendor Identification* of these attributes. For a server that was given
+        another: `("other", name.attribute_name)`."""
+
+        TAG: Final = VendorAttributeName(
+            "cosmian", "tag"
+        )
+        """`tag`, a Text String that a client sets; verified in 5.30.0 (earlier versions not
+        checked). A JSON array of texts; Get Attributes gives it only when it is asked for."""
+        X509_EXTENSION: Final = VendorAttributeName(
+            "cosmian", "x509-extension"
+        )
+        """`x509-extension`, a Byte String that a client sets; verified in 5.30.0 (earlier
+        versions not checked). For Certify: a configuration file of OpenSSL with a section v3_ca."""
+        REQUESTED_VALIDITY_DAYS: Final = VendorAttributeName(
+            "cosmian", "requested_validity_days"
+        )
+        """`requested_validity_days`, an Integer that a client sets; verified in 5.30.0 (earlier
+        versions not checked). For Certify."""
+        WRAPPING_KEY_ID: Final = VendorAttributeName(
+            "cosmian", "wrapping_key_id"
+        )
+        """`wrapping_key_id`, a Text String that a client sets; verified in 5.30.0 (earlier
+        versions not checked). The key that wraps the new object."""
+        PGP_USER_ID: Final = VendorAttributeName(
+            "cosmian", "pgp-user-id"
+        )
+        """`pgp-user-id`, a Text String that a client sets; verified in 5.30.0 (earlier versions
+        not checked). For Create Key Pair; not in the FIPS builds of the server."""
+        COVERCRYPT_ACCESS_STRUCTURE: Final = VendorAttributeName(
+            "cosmian", "cover_crypt_access_structure"
+        )
+        """`cover_crypt_access_structure`, a Byte String that a client sets; verified in 5.30.0
+        (earlier versions not checked). For Create Key Pair: JSON; not in the FIPS builds of the
+        server."""
+        COVERCRYPT_ACCESS_POLICY: Final = VendorAttributeName(
+            "cosmian", "cover_crypt_access_policy"
+        )
+        """`cover_crypt_access_policy`, a Byte String that a client sets; verified in 5.30.0
+        (earlier versions not checked). For Create: the policy as UTF-8 text; not in the FIPS
+        builds of the server."""
+        COVERCRYPT_ATTRIBUTES: Final = VendorAttributeName(
+            "cosmian", "cover_crypt_attributes"
+        )
+        """`cover_crypt_attributes`, a Byte String that a client sets; verified in 5.30.0
+        (earlier versions not checked). For Locate: a JSON array of texts; not in the FIPS builds
+        of the server."""
+        COVERCRYPT_REKEY_ACTION: Final = VendorAttributeName(
+            "cosmian", "cover_crypt_rekey_action"
+        )
+        """`cover_crypt_rekey_action`, a Byte String that a client sets; verified in 5.30.0
+        (earlier versions not checked). For Re-key Key Pair: JSON; not in the FIPS builds of the
+        server."""
+        CRYPTO_OFFICER_CEREMONY: Final = VendorAttributeName(
+            "cosmian", "x-cosmian-crypto-officer-ceremony"
+        )
+        """`x-cosmian-crypto-officer-ceremony`, a Text String that a client sets; verified in
+        5.30.0 (earlier versions not checked). For Create Split Key: the text true; its vendor is
+        always cosmian."""
+        SPLIT_KEY_SOURCE: Final = VendorAttributeName(
+            "cosmian", "x-cosmian-split-key-source"
+        )
+        """`x-cosmian-split-key-source`, a Text String that a client only reads; verified in
+        5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian."""
+        SHARE_WRAPPING_KEY: Final = VendorAttributeName(
+            "cosmian", "x-cosmian-share-wrapping-key"
+        )
+        """`x-cosmian-share-wrapping-key`, a Text String that a client only reads; verified in
+        5.30.0 (earlier versions not checked). On each share; its vendor is always cosmian."""
+        HSM_LABEL: Final = VendorAttributeName(
+            "cosmian", "hsm-label"
+        )
+        """`hsm-label`, a Text String that a client only reads; introduced in 5.31.0. On a key of
+        an HSM."""

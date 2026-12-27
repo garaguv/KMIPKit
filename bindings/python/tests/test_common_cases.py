@@ -8,6 +8,7 @@ import asyncio
 import base64
 import traceback
 from collections.abc import Callable
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
@@ -15,6 +16,7 @@ import pytest
 import kmipkit
 from kmipkit import (
     AsyncPool,
+    Attributes,
     Batch,
     Client,
     ConnectionFailure,
@@ -31,6 +33,7 @@ from kmipkit import (
     SecretData,
 )
 from kmipkit.constants import (
+    CryptographicAlgorithm,
     Encoding,
     KeyFormatType,
     ObjectType,
@@ -139,6 +142,47 @@ def test_common_structure_missing_or_unexpected() -> None:
         assert values is not None
         assert values.tag == int(tag, 16)
         assert (values.missing, values.unexpected) == (what == "missing", what == "unexpected")
+
+
+def test_common_vendor_attribute_by_its_name() -> None:
+    name = ("example", "tier")
+    make: dict[str, Callable[[str], Any]] = {
+        "text": lambda value: unhex(value).decode(),
+        "integer": int,
+        "boolean": lambda value: value == "true",
+        "date": lambda value: datetime.fromtimestamp(int(value), timezone.utc),
+        "bytes": unhex,
+        "long": lambda value: Item.long_integer(Tag.ATTRIBUTE_VALUE, int(value)),
+    }
+    written = {}
+    for kind, value, digits in rows("vendor_attribute_by_its_name"):
+        written[kind] = unhex(digits)
+        if kind == "reference":
+            continue
+        given = make[kind](value)
+        attributes = Attributes().add_vendor_attribute(("other", "tier"), "x")
+        attributes.add_vendor_attribute(name, given)
+        assert attributes[1].encode() == unhex(digits)
+        assert Item.vendor_attribute(name, given).encode() == unhex(digits)
+        read = attributes.vendor_attribute(name)
+        assert read is not None and unhex(digits).endswith(read.encode())
+        assert attributes.vendor_attribute(("example", "other")) is None
+    client, sent = in_memory()
+    with client:
+        with pytest.raises(KmipError):
+            client.create_symmetric_key(
+                CryptographicAlgorithm.AES,
+                256,
+                attributes=Attributes().add_vendor_attribute(name, 365),
+            )
+        with pytest.raises(KmipError):
+            client.get_attributes("key", attribute_references=[name])
+        with pytest.raises(KmipError):
+            client.delete_attribute("key", name)
+    for message, kind in zip(sent, ("integer", "reference", "reference"), strict=True):
+        assert written[kind] in message.encode()
+    with pytest.raises(ValueError):
+        Item.vendor_attribute(name, Item.integer(Tag.COMMENT, 1))
 
 
 def test_common_request_with_an_empty_identifier() -> None:

@@ -80,6 +80,16 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
+- A vendor attribute by its name, the pair of its vendor and its name: `Item.VendorAttribute`,
+  `Attributes.AddVendorAttribute` and `WithVendorAttribute` of a call set one,
+  `("example", "tier")` in
+  `GetAttributes(id).WithAttribute(..)` and `DeleteAttribute` serves to
+  ask for it and delete it, and
+  `Attributes.VendorAttribute` reads its value. The value is a C#
+  value
+  ([docs/csharp/vendors.md](../../docs/csharp/vendors.md#vendor-attributes-by-vendor-and-name)).
+- The names of the vendor attributes of Cosmian KMS, each with its vendor:
+  `Cosmian.Attribute.RequestedValidityDays`.
 - `BatchResults.Payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/csharp/batches.md#each-request-has-its-own-outcome)).

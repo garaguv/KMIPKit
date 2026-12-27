@@ -111,20 +111,17 @@ what an earlier request produced
 `register` reads the *Object Type* from the object, and refuses an item
 that is not a managed object (`INVALID_ARGUMENT`) before anything is sent.
 `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the
-attribute in either of two forms, as Rust's take a `Tag` or an
-`AttributeReference`:
+attribute in any of three forms:
 
 - **its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor,
   `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the
   *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;
-- **the *Attribute Reference* itself**, an `Item`, sent as it is: what
-  names a vendor's attribute by its vendor and name
-  ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
+- **the name of a vendor attribute**, a `VendorAttributeName`: its vendor and
+  its name ([vendors](vendors.md#vendor-attributes-by-vendor-and-name));
+- **the *Attribute Reference* itself**, an `Item`, sent as it is.
 
 ```java
-Item tier = Item.structure(Tag.ATTRIBUTE_REFERENCE,
-    Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
-    Item.text(Tag.ATTRIBUTE_NAME, "tier"));
+VendorAttributeName tier = VendorAttributeName.of("example", "tier");
 GetAttributesResponse read = client.getAttributes(key).attribute(Tag.STATE).attribute(tier).send();
 client.deleteAttribute(key, tier).send();
 ```

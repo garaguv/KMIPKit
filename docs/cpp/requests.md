@@ -82,7 +82,7 @@ Typed fluent builders (`name`, `object_group`, `object_type`, `state`,
 `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`,
 `sensitive`, `always_sensitive`, `extractable`, `never_extractable`,
 `activation_date`, `deactivation_date`, `process_start_date`,
-`protect_stop_date`, `lease_time`, `link`, `custom`) and low-level TTLV helpers
+`protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) and low-level TTLV helpers
 (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`,
 `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`,
 `add_item`) cover every KMIP attribute.
@@ -141,7 +141,7 @@ auto item = kmipkit::Item::structure(
 Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`,
 `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`,
 `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`,
-`custom_attribute_reference`, `unique_identifier`, `username_password_credential`,
+`vendor_attribute`, `unique_identifier`, `username_password_credential`,
 `key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for
 cipher/hash/padding parameters. Those with an identifier inside (`link`,
 `unique_identifier`, `key_wrapping_specification`) take the KMIP version to

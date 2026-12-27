@@ -17,7 +17,9 @@
 //!     `kmipkit-kubernetes` has the same OpenSSL (`supply_chain.rs`);
 //!   - the tests and the OASIS cases that `docs/client-profiles.md` names
 //!     exist (`client_profiles.rs`);
-//!   - the texts of the library and of the bindings are ASCII (`ascii.rs`).
+//!   - the texts of the library and of the bindings are ASCII (`ascii.rs`);
+//!   - every language has the names of every product of `vendors/`
+//!     (`vendor_names.rs`).
 //! - `extract-spec <docs-dir>`: copies the specification tables into `spec/`.
 //! - `operation-pages [--check]`: writes the pages of the operations but for
 //!   their examples, their indexes and their part of the sidebar.
@@ -107,6 +109,7 @@ mod server_pages;
 mod site;
 mod supply_chain;
 mod unsafe_code;
+mod vendor_names;
 mod vendors;
 mod verifications;
 mod verify;
@@ -344,6 +347,7 @@ fn check() -> ExitCode {
         client_profiles::problems(&root),
     );
     rule("texts that are not ASCII", ascii::problems(&root));
+    rule("the names of the products in every language", vendor_names::problems(&root));
     rule(
         "`unsafe` outside its file of the library",
         unsafe_code::problems(&root),

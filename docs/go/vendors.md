@@ -88,44 +88,61 @@ A vendor's field of a request (not an attribute) goes in
 
 ## Vendor attributes by vendor and name
 
-KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`cosmian.TagCertificateAttributes`): it is asked for and deleted by
-that tag, as a standard attribute is,
-`kmipkit.WithAttributeReference(cosmian.TagCertificateAttributes)`.
-The other is a *Vendor Attribute*, an *Attribute* structure that names
-itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
-Reference* is a structure with those two, which `WithAttributeReference`
-and `NewDeleteAttributeRequest` take as an `*Item` and send as it is
-([shortcuts](shortcuts.md#what-they-fill)):
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). Its name
+is a `VendorAttributeName`:
 
 ```go
 func tierByVendorAndName(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) error {
-	// The attribute: its vendor, its name and its value.
-	tier := kmipkit.Structure(kmipkit.TagAttribute,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"),
-		kmipkit.Text(kmipkit.TagAttributeValue, "gold"))
-	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, tier)); err != nil {
-		return err
-	}
-	// Its Attribute Reference: the vendor and the name.
-	reference := kmipkit.Structure(kmipkit.TagAttributeReference,
-		kmipkit.Text(kmipkit.TagVendorIdentification, "example"),
-		kmipkit.Text(kmipkit.TagAttributeName, "tier"))
-	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id, kmipkit.WithAttributeReference(reference)))
+	tier := kmipkit.VendorAttributeName{VendorIdentification: "example", AttributeName: "tier"}
+	gold, err := kmipkit.VendorAttributeItem(tier, "gold")
 	if err != nil {
 		return err
 	}
-	value, _ := read.Attributes.Get(kmipkit.TagAttribute).Child(kmipkit.TagAttributeValue).AsText()
-	fmt.Println("tier:", value)
-	_, err = client.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(id, reference))
+	if _, err := client.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, gold)); err != nil {
+		return err
+	}
+	read, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id, kmipkit.WithAttributeReference(tier)))
+	if err != nil {
+		return err
+	}
+	value, there := read.Attributes.VendorAttribute(tier).AsText()
+	fmt.Println("tier:", value, there)
+	_, err = client.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(id, tier))
 	return err
 }
 ```
 
-It is Rust's `AttributeReference::Vendor { vendor_identification, attribute_name }`.
-The request form takes the same item (`GetAttributesRequest.AttributeReferences`,
-`DeleteAttributeRequest.AttributeReference`).
+A request with a list of attributes takes one with the option
+`WithVendorAttribute(name, value)`, and `Attributes` with
+`AddVendorAttribute(name, value)`: what is wrong with the value is then the
+error of the request. The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
+
+```go
+func certifyForAYear(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID) error {
+	_, err := client.Certify(ctx, kmipkit.NewCertifyRequest(publicKey,
+		kmipkit.WithVendorAttribute(cosmian.AttributeRequestedValidityDays, 365)))
+	return err
+}
+```
+
+The value is one of these; anything else is an error of kind
+`StatusInvalidArgument`:
+
+| Value | Type of KMIP |
+|---|---|
+| `string` | Text String |
+| `int` of 32 bits, `int32` | Integer |
+| `int64` | Long Integer |
+| `bool` | Boolean |
+| `time.Time` | Date Time, to the second |
+| `[]byte` | Byte String |
+| `*Item` with the tag `TagAttributeValue` | that of the item |
+
+For a server that was given another vendor, write the pair, with
+`cosmian.AttributeTag.AttributeName` as its name.
 
 ## Declaring the server's product
 

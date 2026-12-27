@@ -103,6 +103,19 @@ data 420053010000001042005405000000040000000100000000 420055 missing
 data 420053010000001042005507000000016100000000000000 420054 missing
 data 420053010000003042005507000000016100000000000000420054050000000400000001000000004200fd07000000016200000000000000 4200fd unexpected
 
+case vendor_attribute_by_its_name
+row A vendor attribute, by its name
+server none
+do For each line, adds to a list of attributes one of the vendor `other` whose name is `tier` and whose value is the text `x`; and then, with the call that takes the name and the value, one of the vendor `example` whose name is `tier` and whose value is that of the line, given as the type of the language (that of `long`, as an item). Makes the same attribute as an item. Reads `example`, `tier` from the list, and `example`, `other`. Then sends, over a transport of the program, a Create with the attribute of the line `integer`, and a Get Attributes and a Delete Attribute of `example`, `tier`. Gives, as a value, an item whose tag is Comment.
+then The second attribute of the list, and the item, have the bytes of the line. The value that is read is the end of those bytes, and `example`, `other` is not there. The Create has the bytes of `integer`; the other two, those of `reference`. The last value is refused.
+data text 676f6c64 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0700000004676f6c6400000000
+data integer 365 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b02000000040000016d00000000
+data boolean true 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b06000000080000000000000001
+data date 1767225600 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b0900000008000000006955b900
+data bytes 0102 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b08000000020102000000000000
+data long 1099511627776 420008010000003042009d07000000076578616d706c650042000a0700000004746965720000000042000b03000000080000010000000000
+data reference - 42013b010000002042009d07000000076578616d706c650042000a07000000047469657200000000
+
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
 server none

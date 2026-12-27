@@ -55,25 +55,48 @@ console.log(vendorValue('Cosmian KMS', Tag.BLOCK_CIPHER_MODE, 'GCMSIV').toString
 
 ## Vendor attributes by vendor and name
 
-The other way of KMIP for an attribute of a vendor is an *Attribute* that
-names itself. Its reference is a structure with the vendor and the name:
+A *Vendor Attribute* has no tag of its own: it is named by its *Vendor
+Identification* and its *Attribute Name*, both compared exactly
+([vendors.md](../vendors.md#vendor-attributes-by-vendor-and-name)). A pair of
+texts is its name wherever one is taken:
 
 ```ts
-import { Item, Tag } from 'kmipkit';
+import { Item } from 'kmipkit';
 
-const names = [
-  Item.text(Tag.VENDOR_IDENTIFICATION, 'example'),
-  Item.text(Tag.ATTRIBUTE_NAME, 'tier'),
-];
-await client.addAttribute(
-  key,
-  Item.structure(Tag.ATTRIBUTE, ...names, Item.text(Tag.ATTRIBUTE_VALUE, 'gold')),
-);
+const tier = ['example', 'tier'] as const;
+await client.addAttribute(key, Item.vendorAttribute(tier, 'gold'));
 
-const reference = Item.structure(Tag.ATTRIBUTE_REFERENCE, ...names);
-const read = await client.getAttributes(key, { attributeReferences: [reference] });
-await client.deleteAttribute(key, reference);
+const read = await client.getAttributes(key, { attributeReferences: [tier] });
+console.log('tier:', read.attributes.vendorAttribute(tier)?.value ?? 'not given');
+
+await client.deleteAttribute(key, tier);
 ```
+
+A list of attributes takes one with `addVendorAttribute(name, value)`.
+The names of Cosmian KMS are constants, each with its vendor
+([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is valid for a year:
+
+```ts
+import { Attributes, Cosmian } from 'kmipkit';
+
+await client.certify(publicKey, {
+  attributes: new Attributes().addVendorAttribute(Cosmian.Attribute.REQUESTED_VALIDITY_DAYS, 365),
+});
+```
+
+The value is one of these; anything else is refused:
+
+| Value | Type of KMIP |
+|---|---|
+| `string` | Text String |
+| `number` | Integer: a whole one of 32 bits |
+| `boolean` | Boolean |
+| `Date` | Date Time, to the second |
+| `Uint8Array` | Byte String |
+| `Item` with the tag `Tag.ATTRIBUTE_VALUE` | that of the item |
+
+For a server that was given another vendor, write the pair:
+`['other', Cosmian.Attribute.TAG[1]]`.
 
 ## Cosmian KMS: the subject of a certificate
 

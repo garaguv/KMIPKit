@@ -3,8 +3,8 @@
 //! `vendors/<vendor>/vendor.yaml` holds what a vendor's product adds to KMIP
 //! (see `docs/vendors.md`; the format is in `vendors/README.md`): its name,
 //! where its tables come from, its tags, in the range KMIP reserves for
-//! extensions, and the values it adds to enumerations of KMIP. It is read
-//! with the YAML reader of the server profiles
+//! extensions, the values it adds to enumerations of KMIP, and the names of
+//! its *Vendor Attributes*. It is read with the YAML reader of the server profiles
 //! (`crates/kmipkit/src/profiles/format.rs`).
 //!
 //! Every row has the version of the product it exists since, its own or the
@@ -118,6 +118,20 @@ pub struct Constants {
     pub tags: Vec<(String, u32)>,
     /// Its enumeration values: enumeration, name and value.
     pub values: Vec<(String, String, u32)>,
+    /// The *Vendor Identification* of its attributes; empty without any.
+    pub vendor_identification: String,
+    /// Its *Vendor Attributes*, by name.
+    pub attributes: Vec<AttributeConstant>,
+}
+
+/// The name of a vendor attribute, for a constant.
+pub struct AttributeConstant {
+    /// What the constant is named after.
+    pub name: String,
+    /// The *Attribute Name*, as it travels.
+    pub attribute_name: String,
+    /// What it is, in one sentence.
+    pub doc: String,
 }
 
 impl Constants {
@@ -149,6 +163,8 @@ pub fn constants(root: &Path, spec: &Spec) -> Result<Vec<Constants>, String> {
                     values.map(move |value| (name.clone(), value.name.clone(), value.value))
                 })
                 .collect(),
+            attributes: vendor.attributes.iter().map(Attribute::constant).collect(),
+            vendor_identification: vendor.vendor_identification,
             product: vendor.product,
             module,
         });
@@ -181,6 +197,48 @@ struct Value {
     source: String,
 }
 
+/// A *Vendor Attribute*: KMIP has the structure, the vendor gives the name.
+struct Attribute {
+    attribute_name: String,
+    name: String,
+    /// Index in [`ITEM_TYPES`].
+    item_type: usize,
+    /// Whether a client may set it, or only read it.
+    client_sets: bool,
+    life: Life,
+    source: String,
+    note: String,
+}
+
+impl Attribute {
+    fn constant(&self) -> AttributeConstant {
+        AttributeConstant {
+            name: self.name.clone(),
+            attribute_name: self.attribute_name.clone(),
+            doc: format!("{}.", self.text()),
+        }
+    }
+
+    /// `` `tag`, a Text String that a client sets, verified in...: note ``.
+    fn text(&self) -> String {
+        let item_type = ITEM_TYPES[self.item_type].0;
+        let article = match item_type.starts_with(['I', 'E']) {
+            true => "an",
+            false => "a",
+        };
+        let mut text = format!(
+            "`{}`, {article} {item_type} that a client {}; {}",
+            self.attribute_name,
+            if self.client_sets { "sets" } else { "only reads" },
+            self.life.text()
+        );
+        if !self.note.is_empty() {
+            let _ = write!(text, ". {}", self.note);
+        }
+        text
+    }
+}
+
 /// The values a vendor adds to one enumeration.
 struct Enumeration {
     /// Whether the specification has a table for it; if not (it only gives
@@ -197,6 +255,9 @@ struct Vendor {
     source: String,
     tags: Vec<Tag>,
     enumerations: BTreeMap<String, Enumeration>,
+    /// The *Vendor Identification* of the attributes; empty without any.
+    vendor_identification: String,
+    attributes: Vec<Attribute>,
 }
 
 impl Vendor {
@@ -224,6 +285,12 @@ impl Vendor {
         let tables = tables(&mut about, &defaults).map_err(refused)?;
         finish(about).map_err(refused)?;
 
+        let item_type = |at: &str, written: &str| {
+            ITEM_TYPES
+                .iter()
+                .position(|(name, _, _)| *name == written)
+                .ok_or(format!("{at}: unknown item type {written:?}"))
+        };
         let mut tags = Vec::new();
         for row in tables.tags {
             let at = format!("{VENDORS_DIR}/{module}/{VENDOR_FILE} tags {}", row.value);
@@ -235,10 +302,7 @@ impl Vendor {
                     "{at}: not in the range of extension tags ({first:06X}-{last:06X})"
                 ));
             }
-            let item_type = ITEM_TYPES
-                .iter()
-                .position(|(name, _, _)| *name == row.item_type)
-                .ok_or(format!("{at}: unknown item type {:?}", row.item_type))?;
+            let item_type = item_type(&at, &row.item_type)?;
             check_wire_name(&at, &row.wire_name)?;
             if spec
                 .tags
@@ -314,12 +378,57 @@ impl Vendor {
             enumeration.values.sort_by_key(|value| value.value);
         }
 
+        let mut attributes = Vec::new();
+        for row in tables.attributes {
+            let at = format!(
+                "{VENDORS_DIR}/{module}/{VENDOR_FILE} attributes {:?}",
+                row.attribute_name
+            );
+            // It is written between quotes in eight languages.
+            if !(row.attribute_name.chars())
+                .all(|c| c.is_ascii_graphic() && !"\"'\\".contains(c))
+            {
+                return Err(format!(
+                    "{at}: `attribute_name` must be visible ASCII, without quotes or `\\`"
+                ));
+            }
+            attributes.push(Attribute {
+                item_type: item_type(&at, &row.item_type)?,
+                client_sets: match row.client.as_str() {
+                    "sets" => true,
+                    "reads" => false,
+                    other => {
+                        return Err(format!(
+                            "{at}: `client` is `sets` or `reads`, not {other:?}"
+                        ));
+                    }
+                },
+                attribute_name: row.attribute_name,
+                name: row.name,
+                life: row.life,
+                source: row.source,
+                note: row.note,
+            });
+        }
+        // KMIP 2.1 §4.62: letters, digits, underscores and periods.
+        let identification = &tables.vendor_identification;
+        if !(identification.chars())
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.')
+        {
+            return Err(format!(
+                "{VENDORS_DIR}/{module}/{VENDOR_FILE}: `vendor_identification` must be letters, \
+                 digits, `_` and `.`, not {identification:?}"
+            ));
+        }
+
         Ok(Vendor {
             module: module.to_string(),
             product,
             source: origin,
             tags,
             enumerations,
+            vendor_identification: tables.vendor_identification,
+            attributes,
         })
     }
 
@@ -355,6 +464,7 @@ impl Vendor {
         );
         self.write_tags(&mut out)?;
         self.write_values(&mut out)?;
+        self.write_attributes(&mut out)?;
         self.write_reading(&mut out)?;
         if by_hand {
             let _ = writeln!(
@@ -568,6 +678,76 @@ impl Vendor {
         Ok(())
     }
 
+    /// The names of its *Vendor Attributes*, with their vendor.
+    fn write_attributes(&self, out: &mut String) -> Result<(), String> {
+        let (product, vendor) = (&self.product, &self.vendor_identification);
+        if self.attributes.is_empty() {
+            return Ok(());
+        }
+        let names = self.attributes.iter().map(|one| one.name.as_str());
+        let variants = self.unique_idents("Attribute", names)?;
+        unique(
+            self.attributes.iter().map(|one| &one.attribute_name),
+            "attribute",
+            &self.module,
+        )?;
+        let _ = writeln!(
+            out,
+            "/// The names of the *Vendor Attributes* of {product}, for\n\
+             /// [`VendorAttribute::new`](crate::protocol::attributes::VendorAttribute::new) and\n\
+             /// wherever an attribute is asked for, read or deleted. Each carries its\n\
+             /// *Vendor Identification*, [`VENDOR_IDENTIFICATION`](Self::VENDOR_IDENTIFICATION).\n\
+             #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\n\
+             pub enum Attribute {{"
+        );
+        for (one, variant) in self.attributes.iter().zip(&variants) {
+            let _ = writeln!(
+                out,
+                "    /// {}.\n    ///\n    /// Source: {}.\n    {variant},",
+                one.text(),
+                one.source
+            );
+        }
+        let all: Vec<String> = variants.iter().map(|v| format!("Self::{v}")).collect();
+        let _ = writeln!(
+            out,
+            "}}\n\n\
+             impl Attribute {{\n\
+             \x20   /// The *Vendor Identification* of these attributes. For a server that was\n\
+             \x20   /// given another, write the pair: `(\"other\", attribute.name())`.\n\
+             \x20   pub const VENDOR_IDENTIFICATION: &'static str = {vendor:?};\n\n\
+             \x20   /// Every one of them.\n\
+             \x20   pub const ALL: [Attribute; {}] = [{}];\n\n\
+             \x20   /// The *Attribute Name*, as it travels.\n\
+             \x20   pub const fn name(self) -> &'static str {{\n\
+             \x20       match self {{",
+            all.len(),
+            all.join(", ")
+        );
+        for (one, variant) in self.attributes.iter().zip(&variants) {
+            let _ = writeln!(
+                out,
+                "            Self::{variant} => {:?},",
+                one.attribute_name
+            );
+        }
+        let _ = writeln!(
+            out,
+            "        }}\n    }}\n}}\n\n\
+             impl From<Attribute> for protocol::attributes::VendorAttributeName {{\n\
+             \x20   fn from(attribute: Attribute) -> Self {{\n\
+             \x20       (Attribute::VENDOR_IDENTIFICATION, attribute.name()).into()\n\
+             \x20   }}\n\
+             }}\n\n\
+             impl From<Attribute> for protocol::operations::AttributeReference {{\n\
+             \x20   fn from(attribute: Attribute) -> Self {{\n\
+             \x20       (Attribute::VENDOR_IDENTIFICATION, attribute.name()).into()\n\
+             \x20   }}\n\
+             }}\n"
+        );
+        Ok(())
+    }
+
     /// The trait with one method per tag, to read it from a response or a
     /// list of attributes.
     fn write_reading(&self, out: &mut String) -> Result<(), String> {
@@ -723,6 +903,18 @@ struct Tables {
     tags: Vec<Row>,
     /// Each with its enumeration.
     enumerations: Vec<(String, Row)>,
+    vendor_identification: String,
+    attributes: Vec<AttributeRow>,
+}
+
+struct AttributeRow {
+    attribute_name: String,
+    name: String,
+    item_type: String,
+    client: String,
+    life: Life,
+    source: String,
+    note: String,
 }
 
 struct Row {
@@ -757,12 +949,12 @@ impl Defaults {
         })
     }
 
-    /// The life and the source of one row, with its `note` after the source.
-    fn of_row(&self, row: &mut Fields) -> Result<(Life, String), Problem> {
+    /// The life, the source and the note of one row.
+    fn of_row(&self, row: &mut Fields) -> Result<(Life, String, String), Problem> {
         let Defaults {
             since,
             since_is,
-            mut source,
+            source,
         } = self.under(row)?;
         let until = optional(row, "until")?;
         let life = Life::parse("the row", &since, &until, &since_is)
@@ -774,11 +966,7 @@ impl Defaults {
                 "every row says where it comes from (`source`)",
             ));
         }
-        let note = optional(row, "note")?;
-        if !note.is_empty() {
-            source = format!("{source}; {note}");
-        }
-        Ok((life, source))
+        Ok((life, source, optional(row, "note")?))
     }
 }
 
@@ -836,7 +1024,10 @@ fn tables(file: &mut Fields, defaults: &Defaults) -> Result<Tables, Problem> {
             true => required(&mut row, "type")?,
             false => String::new(),
         };
-        let (life, source) = defaults.of_row(&mut row)?;
+        let (life, mut source, note) = defaults.of_row(&mut row)?;
+        if !note.is_empty() {
+            source = format!("{source}; {note}");
+        }
         finish(row)?;
         Ok(Row {
             value,
@@ -868,7 +1059,37 @@ fn tables(file: &mut Fields, defaults: &Defaults) -> Result<Tables, Problem> {
             finish(table)?;
         }
     }
-    Ok(Tables { tags, enumerations })
+    let mut vendor_identification = String::new();
+    let mut attributes = Vec::new();
+    if let Some((_, node)) = file.take("attributes") {
+        let mut table = mapping("attributes", node)?;
+        vendor_identification = required(&mut table, "vendor_identification")?;
+        let defaults = defaults.under(&mut table)?;
+        for mut row in rows("attributes", &mut table)? {
+            let attribute_name = required(&mut row, "attribute_name")?;
+            let name = required(&mut row, "name")?;
+            let item_type = required(&mut row, "type")?;
+            let client = required(&mut row, "client")?;
+            let (life, source, note) = defaults.of_row(&mut row)?;
+            finish(row)?;
+            attributes.push(AttributeRow {
+                attribute_name,
+                name,
+                item_type,
+                client,
+                life,
+                source,
+                note,
+            });
+        }
+        finish(table)?;
+    }
+    Ok(Tables {
+        tags,
+        enumerations,
+        vendor_identification,
+        attributes,
+    })
 }
 
 /// Whether a reader takes one name for the other: unless reading is strict,
@@ -1063,5 +1284,52 @@ mod tests {
             assert!(error.contains(why), "{error}");
         }
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_attributes_of_a_vendor_are_names() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = Spec::load(&root.join("spec")).unwrap();
+        let dir = std::env::temp_dir().join(format!("xtask-attributes-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        let load = |vendor: &str, rows: &[&str]| {
+            let rows: String = rows.iter().map(|row| format!("    - {{ {row} }}\n")).collect();
+            fs::write(
+                dir.join(VENDOR_FILE),
+                format!(
+                    "product: Acme\nsource: here\nsince: \"1.0.0\"\nsince_is: verified\n\
+                     attributes:\n  vendor_identification: {vendor}\n  source: there\n  rows:\n{rows}"
+                ),
+            )
+            .unwrap();
+            let vendor = Vendor::load(&dir, "acme", &spec)?;
+            vendor.source(false)?;
+            let docs = vendor.attributes.iter().map(|one| one.constant().doc);
+            Ok::<_, String>(docs.collect::<Vec<_>>())
+        };
+        let tier = "attribute_name: tier, name: Tier, type: Text String, client: sets";
+        assert_eq!(
+            load("acme.kms_1", &[&format!("{tier}, note: gold or silver")]).unwrap(),
+            [
+                "`tier`, a Text String that a client sets; verified in 1.0.0 (earlier versions \
+                 not checked). gold or silver."
+            ]
+        );
+        assert!(load("ac-me", &[tier]).unwrap_err().contains("must be letters"));
+        assert!(load("\"\"", &[tier]).is_err());
+        let other = "attribute_name: other, name: Tier, type: Integer, client: reads";
+        for (rows, why) in [
+            (vec!["attribute_name: \"a b\", name: T, type: Integer, client: sets"], "visible ASCII"),
+            (vec!["attribute_name: tier, name: T, type: Text, client: sets"], "unknown item type"),
+            (vec!["attribute_name: tier, name: T, type: Integer, client: both"], "`client` is"),
+            (vec!["attribute_name: tier, type: Integer, client: sets"], "name"),
+            (vec![tier, tier], "twice"),
+            (vec![tier, other], "twice"),
+        ] {
+            let error = load("acme", &rows).unwrap_err();
+            assert!(error.contains(why), "{error}");
+        }
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

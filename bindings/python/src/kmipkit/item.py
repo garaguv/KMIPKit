@@ -27,6 +27,7 @@ the item, and changing the item does not change the copy.
 from __future__ import annotations
 
 import builtins
+import math
 import threading
 import weakref
 from collections.abc import Callable, Iterator, Sequence
@@ -46,7 +47,8 @@ from ctypes import (
     string_at,
 )
 from dataclasses import dataclass, field
-from typing import Any, NoReturn
+from datetime import datetime
+from typing import Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
@@ -200,6 +202,25 @@ def _sizeof(structure: Any) -> int:
     from ctypes import sizeof
 
     return sizeof(structure)
+
+
+class VendorAttributeName(NamedTuple):
+    """The name of a vendor attribute: its *Vendor Identification* and its
+    *Attribute Name*. A pair of texts is one too, `("example", "tier")`; the
+    names of a product are constants of it
+    (`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`)."""
+
+    vendor_identification: str
+    attribute_name: str
+
+
+def _vendor_name(name: tuple[str, str]) -> tuple[str, str]:
+    if not isinstance(name, tuple) or len(name) != 2:
+        raise TypeError(
+            "the name of a vendor attribute is a pair, the Vendor Identification and the "
+            f"Attribute Name, not {type(name).__name__}"
+        )
+    return text(name[0], "a Vendor Identification"), text(name[1], "an Attribute Name")
 
 
 class Item:
@@ -377,6 +398,53 @@ class Item:
             Tag.PROTOCOL_VERSION,
             cls.integer(Tag.PROTOCOL_VERSION_MAJOR, version >> 8),
             cls.integer(Tag.PROTOCOL_VERSION_MINOR, version & 0xFF),
+        )
+
+    @classmethod
+    def vendor_attribute(
+        cls,
+        name: tuple[str, str],
+        value: str | int | bool | datetime | builtins.bytes | bytearray | memoryview | Item,
+    ) -> Item:
+        """A vendor attribute, by its name and its value: the item that
+        *Add Attribute*, *Set Attribute* and *Modify Attribute* take.
+
+            Item.vendor_attribute(("example", "tier"), "gold")
+
+        The value is a text, an `int` (an Integer: 32 bits), a `bool`, a
+        `datetime` with its time zone (a Date Time, of whole seconds), bytes,
+        or, for any other type, an item with the tag `Tag.ATTRIBUTE_VALUE`:
+        `Item.long_integer(Tag.ATTRIBUTE_VALUE, 2**40)`."""
+        tag = Tag.ATTRIBUTE_VALUE
+        vendor, attribute = _vendor_name(name)
+        if isinstance(value, Item):
+            if value.tag != tag:
+                raise ValueError(
+                    "an item that is the value of a vendor attribute has the tag "
+                    "Tag.ATTRIBUTE_VALUE"
+                )
+        elif isinstance(value, str):
+            value = cls.text(tag, value)
+        elif isinstance(value, bool):
+            value = cls.boolean(tag, value)
+        elif isinstance(value, int):
+            value = cls.integer(tag, value)
+        elif isinstance(value, datetime):
+            if value.tzinfo is None:
+                raise ValueError("a datetime needs a time zone: datetime.now(timezone.utc)")
+            value = cls.date_time(tag, math.floor(value.timestamp()))
+        elif isinstance(value, (builtins.bytes, bytearray, memoryview)):
+            value = cls.bytes(tag, value)
+        else:
+            raise TypeError(
+                "the value of a vendor attribute is a str, an int, a bool, a datetime, bytes "
+                f"or an Item, not {type(value).__name__}"
+            )
+        return cls.structure(
+            Tag.ATTRIBUTE,
+            cls.text(Tag.VENDOR_IDENTIFICATION, vendor),
+            cls.text(Tag.ATTRIBUTE_NAME, attribute),
+            value,
         )
 
     @classmethod
@@ -1026,6 +1094,7 @@ def vendor_value(product: str, tag: int, name: str) -> int:
 __all__ = [
     "Item",
     "Naming",
+    "VendorAttributeName",
     "VendorEntry",
     "abi_version",
     "library_version",
