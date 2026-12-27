@@ -90,10 +90,12 @@ every object it creates, and names those it could not), or the constraints or th
 defaults of the server are not those of before.
 
 `--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
-standard defines, is the default. Each suite has its own result, and a check that needs an
-option or an operation that is not there is *not run*, which is no failure. The suites
-`oasis`, `security`, `load` and `tools` are only in the program of Rust
-([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+standard defines, is the default, and with `--vendor` also `vendor`, what the product adds to
+it. Each suite has its own result, and a check that needs an option or an operation that is
+not there is *not run*, which is no failure. The suites `oasis`, `security`, `load` and
+`tools`, and the cases in files of `--vendor-cases`, are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md), and
+[what else differs](../README.md#the-suites)).
 
 ```sh
 verifications/go/kmipkit-verify-go --host kms.example.com \
@@ -140,6 +142,7 @@ verifications/go/kmipkit-verify-go \
 | `checks_client.go` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
 | `checks_signing.go` | A key of the server as a `crypto.Signer` and a `crypto.Decrypter`: signatures, RSA-OAEP, a certificate request and a TLS server; and the keys of tokens over a change | `checks/signing.rs` |
 | `checks_transfer.go` | Keys that go to another place: wrapped for a cloud, and moved to a second server | `checks/transfer.rs` |
+| `checks_vendor.go` | What a product adds to KMIP and no other check is near to; the rest of the suite `vendor` is beside the checks of KMIP | `checks/vendor.rs` |
 
 A check is a function `func(s *session) bool` given to `s.check`. A step
 that fails records why and returns false, and the check returns false in

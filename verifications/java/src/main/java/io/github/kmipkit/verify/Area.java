@@ -44,5 +44,7 @@ public enum Area {
     ERRORS,
     CALLS,
     LISTENER,
-    PROFILE
+    PROFILE,
+    VENDOR_COSMIAN,
+    VENDOR_CASES
 }

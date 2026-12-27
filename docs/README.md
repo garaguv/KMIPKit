@@ -90,7 +90,7 @@ guide says how its language spells it.
 | [envelope.md](envelope.md) | Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](envelope/format.md). |
 | [blind-index.md](blind-index.md) | Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping. |
 | [field-encryption.md](field-encryption.md) | Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key. |
-| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
+| [config-secrets.md](config-secrets.md) | A password, a token or a certificate of the KMS in a program's configuration: Spring Boot and ASP.NET Core, a function to copy in every language, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives. |
 | [post-quantum.md](post-quantum.md) | Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x. |
 | [jwt.md](jwt.md) | Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs. |
 | [platform-keys.md](platform-keys.md) | A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then. |
@@ -130,7 +130,7 @@ keeps it. The guides above say how to use them; these list everything.
 | Read | For |
 |---|---|
 | [adding-a-server.md](adding-a-server.md) | The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say. |
-| [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. |
+| [`verifications/`](../verifications/README.md) | The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each. |
 | [vendor-cases.md](vendor-cases.md) | How to write a case of your own for a KMS, a file with requests and right answers, without code. |
 | [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
 | [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.30.0](interop/cosmian-kms-5.30.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |

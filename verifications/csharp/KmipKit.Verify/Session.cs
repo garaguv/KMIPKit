@@ -71,15 +71,8 @@ public sealed class Session : IDisposable
     public ClientOptions ConnectOptions(Reach? reach = null) =>
         _config.Transport.ConnectOptions(_config.Version, _way, reach ?? Reach.Run);
 
-    /// <summary>
-    /// Whether --vendor says the server is this product ("cosmian"): the
-    /// checks of what a product adds to KMIP run only against it.
-    /// </summary>
-    public bool ServerIs(string product)
-    {
-        string? vendor = Options.Option("vendor");
-        return vendor is not null && vendor.Equals(product, StringComparison.OrdinalIgnoreCase);
-    }
+    /// <summary>Whether --vendor says the server is this product ("cosmian").</summary>
+    public bool ServerIs(string product) => Options.VendorIs(product);
 
     /// <summary>The client, connecting first if there is no connection.</summary>
     public Client Client()

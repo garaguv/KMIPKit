@@ -23,9 +23,6 @@ encodings, and where it departs from the standard. A report looks like
 > - If at the end they are not those of before, the program says which there were, and ends
 >   with 1. It does not show a value that may say something of somebody: write yours down
 >   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
-> - The program of a language that does not know `--list-suites` yet **leaves the server
->   with none**, also if it had its own, and may lose its credential with *Re-Provision*. Its
->   README says so.
 
 | | |
 |---|---|
@@ -243,6 +240,27 @@ cargo run -p kmipkit-verify -- --suite kmip:algorithms,data --host kms.example.c
 `--vendor`. Each suite has its own result, and they are not added. Why it is so:
 [decision 0082](../docs/decisions/0082-the-verification-in-suites.md). Which one to choose, for the
 maker of a KMS: [Trying your KMS](../docs/verifying-your-server.md).
+
+[`suites.txt`](suites.txt) has the parts of each one and what it needs of the server; it
+is what `--list-suites` prints. A check that needs an option or an operation that is not there is
+*not run*, which is no failure.
+
+| Program | Suites |
+|---|---|
+| Rust | All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](suites-rust.txt)) |
+| C, C++, C#, Go, Java, Node.js, Python | `kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so |
+
+They have the same rows, and say the same of a server. These are the exceptions; a language that
+is not named does as Rust:
+
+| Row | In Rust | In the others |
+|---|---|---|
+| *Those of the product* and *Those of --vendor-cases* (`vendor:cases`) | Run | **The seven**: not run, only the program in Rust plays files |
+| *Error: what was closed* | Not run: using what is closed does not compile | **C**: not run, what was freed is not to be used. **The other six**: run |
+| *Envelope: a writer that takes a part each time* | The rest is written | **C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so |
+| *Platform key: a TLS server* | Run | **C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8 |
+| *Platform key: a certificate request* | The request is read, and its signature verified | **Node.js**: only its signature is verified, since `node:crypto` reads no request |
+| The columns of a database (`data:field-encryption`) | The envelope, with the column as its context | **Go**: the package `sqlfield`; a moved value is written again under the new key. **Java**: the function of [the guide](../docs/java/envelope.md), to copy |
 
 ### The eight at once
 

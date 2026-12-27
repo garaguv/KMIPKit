@@ -28,6 +28,7 @@ import {
   ItemType,
   KeyFormatType,
   KeyValueLocationType,
+  KmipError,
   LinkType,
   LocateRequest,
   ModifyAttributeRequest,
@@ -1619,8 +1620,112 @@ async function specialCases(s: Session): Promise<void> {
   );
 }
 
+// ---- The Digest of the Key Material -------------------------------------------
+
+interface Made {
+  readonly algorithm: CryptographicAlgorithm;
+  readonly private_: boolean;
+}
+
+/** The Digest of a key the server makes: it is calculated on the Key Material (2.1 section 4.21, 3.0
+ * section 4.24), and says that two copies are one key. */
+async function digestOfTheMaterial(s: Session, { algorithm, private_ }: Made): Promise<boolean> {
+  let identifier: string | undefined | null;
+  if (algorithm === CryptographicAlgorithm.AES) {
+    identifier = await kit.createAes(s, 256, CIPHER_USAGE);
+  } else {
+    const [bits, curve] =
+      algorithm === CryptographicAlgorithm.RSA ? [2048, 0] : [256, RecommendedCurve.P_256];
+    const { SIGN, VERIFY } = CryptographicUsageMask;
+    const pair = await kit.createKeyPair(s, algorithm, bits, curve, SIGN, VERIFY);
+    identifier = pair?.[private_ ? 0 : 1];
+  }
+  if (!identifier) return false;
+  const found = await kit.attributes(s, identifier, [Tag.DIGEST]);
+  if (found === null) return false;
+  const formatName = (format: number) =>
+    format === 0 ? 'no format' : s.enumName(Tag.KEY_FORMAT_TYPE, format);
+  let compared = 0;
+  for (const digest of found) {
+    const value = kit.childBytes(digest, Tag.DIGEST_VALUE);
+    if (digest.tag !== Tag.DIGEST || value === null) continue;
+    const said = kit.childEnumeration(digest, Tag.KEY_FORMAT_TYPE);
+    const material = await materialOf(s, identifier, said);
+    if (material === null) return false;
+    const hashing = kit.childEnumeration(digest, Tag.HASHING_ALGORITHM);
+    const right = local.hashed(hashing, material.bytes);
+    if (right === null) continue;
+    if (
+      !s.ensure(
+        value.equals(right),
+        `the Digest is not the ${s.enumName(Tag.HASHING_ALGORITHM, hashing)} of the Key Material ` +
+          `in ${formatName(material.format)}, and says that it is of ${formatName(said)}`,
+      )
+    ) {
+      return false;
+    }
+    compared += 1;
+  }
+  return compared > 0 || s.failNotRun('the server gives no Digest that can be compared');
+}
+
+/** Get in this format, as the server sends it: the Key Format Type, and what a Digest is made of: the bytes
+ * of the Key Material, or its TTLV if it is a structure. */
+async function materialOf(
+  s: Session,
+  uniqueIdentifier: string,
+  keyFormatType: number,
+): Promise<{ format: number; bytes: Buffer } | null> {
+  const client = await s.client();
+  if (client === null) return null;
+  let payload: Item;
+  try {
+    payload = await client.sendRaw(new GetRequest({ uniqueIdentifier, keyFormatType }));
+  } catch (error) {
+    if (!(error instanceof KmipError)) throw error;
+    if (error.isConnectionFailure) await s.reconnect();
+    s.failStep('Get', error);
+    return null;
+  }
+  const block = [...payload].map((item) => item.child(Tag.KEY_BLOCK)).find((one) => one !== null);
+  const material = block?.child(Tag.KEY_VALUE)?.child(Tag.KEY_MATERIAL);
+  if (!block || !material) {
+    s.failWrong('Get returned no Key Material');
+    return null;
+  }
+  return {
+    format: kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE),
+    bytes:
+      material.type === ItemType.BYTE_STRING
+        ? (material.getBytes() ?? Buffer.alloc(0))
+        : material.encode(),
+  };
+}
+
+async function digests(s: Session): Promise<void> {
+  const { AES, RSA, EC } = CryptographicAlgorithm;
+  for (const [variant, algorithm, private_] of [
+    ['AES-256', AES, false],
+    ['RSA-2048, the private key', RSA, true],
+    ['RSA-2048, the public key', RSA, false],
+    ['EC P-256, the private key', EC, true],
+    ['EC P-256, the public key', EC, false],
+  ] as const) {
+    await s.check(
+      AREA,
+      'Digest: of the Key Material',
+      variant,
+      `${algorithm === AES ? 'Create' : 'Create Key Pair'}; Get Attributes (Digest); Get in the ` +
+        'format the Digest says; the hash of its Key Material with OpenSSL',
+      digestOfTheMaterial,
+      { algorithm, private_ },
+    );
+  }
+}
+
 export async function run(s: Session): Promise<void> {
   await setByTheClient(s);
   await setByTheServer(s);
   await specialCases(s);
+  await digests(s);
 }

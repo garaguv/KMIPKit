@@ -352,10 +352,10 @@ public static class Objects
 
     private const uint VendorOpaqueDataType = 0x80000001u;
 
-    private static void OpaqueRegisterAndGet(Session s)
+    internal static void OpaqueRegisterAndGet(Session s, uint opaqueDataType)
     {
         byte[] value = Kit.Bytes(21, 100);
-        Item obj = Item.Structure(Tag.OpaqueObject, Item.Enumeration(Tag.OpaqueDataType, VendorOpaqueDataType),
+        Item obj = Item.Structure(Tag.OpaqueObject, Item.Enumeration(Tag.OpaqueDataType, opaqueDataType),
             Item.Bytes(Tag.OpaqueDataValue, value));
         string id = Kit.Register(s, obj, null);
         Item? got = Kit.Get(s, id);
@@ -363,7 +363,7 @@ public static class Objects
         byte[]? gotBytes = Kit.ChildBytes(got, Tag.OpaqueDataValue);
         Session.Ensure(gotBytes is not null && gotBytes.AsSpan().SequenceEqual(value), "Get returned other data");
         uint type = Kit.ChildEnumeration(got, Tag.OpaqueDataType);
-        Session.Ensure(type == VendorOpaqueDataType,
+        Session.Ensure(type == opaqueDataType,
             () => string.Format(CultureInfo.InvariantCulture, "the Opaque Data Type is 0x{0:X8}", type));
     }
 
@@ -462,7 +462,7 @@ public static class Objects
         s.Also(Area.KeyFormat, "Certificate Request: PKCS#10");
 
         s.Check(area, "Opaque Object", "Register and Get", "Register (Opaque Object, a vendor Opaque Data Type); Get",
-            OpaqueRegisterAndGet);
+            x => OpaqueRegisterAndGet(x, VendorOpaqueDataType));
 
         s.Check(area, "Split Key", "Register and Get",
             "Register (Split Key: part 1 of 3, threshold 3, XOR, Raw key block); Get", SplitRegisterAndGet);
@@ -1363,13 +1363,10 @@ public static class Objects
                 + " to the secret); Get; Get Attributes (Link); Get of the certificate it links to, which must be the"
                 + " one of the archive",
             Pkcs12Import);
-        if (s.ServerIs("cosmian"))
-        {
-            s.Check(area, "Private Key: PKCS#12", "Import with the password in the link, as Cosmian documents",
-                "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
-                    + " the password itself); Get",
-                Pkcs12ImportCosmian);
-        }
+        s.Check(Area.VendorCosmian, "Import: a PKCS#12 with its password in the link", "an EC P-256 key",
+            "Import (Private Key, PKCS#12 key block, Link PKCS#12 Password Link whose Linked Object Identifier is"
+                + " the password itself); Get",
+            Pkcs12ImportCosmian);
 
         s.Check(area, "Certificate: X.509", "Signature Verify with a registered certificate",
             "Register (Certificate, X.509, RSA, Cryptographic Usage Mask Verify); Activate; Signature Verify (PKCS#1 "

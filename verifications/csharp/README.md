@@ -64,7 +64,8 @@ or the defaults of the server are not those of before.
 ### The suites
 
 `--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
-standard defines, is the default. Each suite has its own result, and a check that needs an
+standard defines, is the default, and `vendor`, what a product adds, runs too with
+`--vendor`. Each suite has its own result, and a check that needs an
 option or an operation that is not there is *not run*, which is no failure. The suites
 `oasis`, `security`, `load` and `tools` are only in the program of Rust
 ([why](../../docs/decisions/0082-the-verification-in-suites.md)).
@@ -124,6 +125,7 @@ In `KmipKit.Verify/`:
 | `Checks/Signing.cs` | A key of the KMS as the `RSA` and the `ECDsa` of .NET, and the keys of tokens. The row of the TLS server is not run: `SslStream` takes no such key in .NET 8, and the TLS of Bouncy Castle is a package that this program does not have | `checks/signing.rs` |
 | `Checks/Transfers.cs` | A key wrapped for a cloud, and keys moved to a second server | `checks/transfer.rs` |
 | `Checks/ClientChecks.cs` | What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile | `checks/client.rs` |
+| `Checks/VendorChecks.cs` | What Cosmian KMS adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust | `checks/vendor.rs` |
 | `Relay.cs` | The relay of this program that loses connections for `Checks/ClientChecks.cs` | `checks/client.rs` |
 
 A check is a `Session.Body` given to `session.Check(area, row, variant, sent,

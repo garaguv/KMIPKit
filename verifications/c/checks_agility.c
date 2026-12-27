@@ -19,7 +19,7 @@
 
 #include "checks.h"
 
-#define AREA AREA_AGILITY
+#define AREA AREA_ROTATION
 
 /* The plaintext the checks encrypt. */
 static const char PLAINTEXT[] = "kmipkit crypto-agility";
@@ -789,6 +789,30 @@ static bool create_sized(session *s, const char *step, int32_t bits, const char 
     return true;
 }
 
+/* What the two Creates of the check gave under the constraints. */
+typedef struct two_creates {
+    const kmip_item *constraints;
+    outcome outside; /* of kind OUTCOME_PASS: it was made */
+    outcome inside;
+} two_creates;
+
+static bool create_two(session *s, const void *argument)
+{
+    two_creates *const *of = argument;
+    if (!set_constraints(s, (*of)->constraints)) {
+        return false;
+    }
+    /* 2.1 §6.1.52 says what the constraints are, not how a server applies
+     * them: this row measures whether it refuses a Create that does not meet
+     * them. */
+    const char *made = NULL;
+    create_sized(s, "Create (AES-128)", 128, &made);
+    (*of)->outside = set_aside(s);
+    create_sized(s, "Create (AES-256)", 256, &made);
+    (*of)->inside = set_aside(s);
+    return true;
+}
+
 static bool create_outside_constraints(session *s, const void *argument)
 {
     (void)argument;
@@ -808,31 +832,21 @@ static bool create_outside_constraints(session *s, const void *argument)
     kmip_item *constraints = keep_item(s, kmip_item_structure(KMIP_TAG_CONSTRAINTS));
     kmip_item_add(constraints, constraint);
 
-    if (!set_constraints(s, "Set Constraints", constraints)) {
+    two_creates creates = {constraints, {0}, {0}};
+    two_creates *const filled = &creates;
+    if (!keeping(s, SETTING_CONSTRAINTS, create_two, &filled)) {
+        drop_aside(creates.outside);
+        drop_aside(creates.inside);
         return false;
     }
-    /* 2.1 §6.1.52 says what the constraints are, not how a server applies
-     * them: this row measures whether it refuses a Create that does not meet
-     * them. */
-    const char *outside = NULL, *inside = NULL;
-    bool created_outside = create_sized(s, "Create (AES-128)", 128, &outside);
-    outcome refused = set_aside(s);
-    bool created_inside = create_sized(s, "Create (AES-256)", 256, &inside);
-    outcome failed = set_aside(s);
-    /* Whatever happened, the server must not keep the constraints. If that
-     * goes wrong, it is the failure that counts, then that of the AES-256
-     * key. */
-    bool cleared = clear_constraints(s);
-    if (!cleared || !created_inside) {
-        drop_aside(refused);
-        return fail_again(s, failed);
+    if (creates.inside.kind != OUTCOME_PASS) {
+        drop_aside(creates.outside);
+        return fail_again(s, creates.inside);
     }
-    drop_aside(failed);
-    if (created_outside) {
-        drop_aside(refused);
+    if (creates.outside.kind == OUTCOME_PASS) {
         return fail_wrong(s, "the server created an AES-128 key under a constraint of 256 bits");
     }
-    fail_again(s, refused);
+    fail_again(s, creates.outside);
     if (!was_refused(s)) {
         return false;
     }
@@ -847,12 +861,12 @@ static void enforcing(session *s)
           "5 seconds after Create, 7 seconds later",
           "Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
           protect_stop_date, NULL);
-    check(s, AREA, "Set Constraints: a Create outside them is refused",
-          "symmetric keys of 256 bits only",
-          "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; "
-          "Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set "
-          "Constraints (none, or else empty)",
-          create_outside_constraints, NULL);
+    check_if(s, AREA, "Set Constraints: a Create outside them is refused",
+             "symmetric keys of 256 bits only",
+             "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: "
+             "Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create "
+             "(AES-256); Set Constraints (those of before, none or else empty); Get Constraints",
+             OF_THE_SERVER, create_outside_constraints, NULL);
 }
 
 /* ---- Marks ------------------------------------------------------------------------------ */
@@ -1063,7 +1077,4 @@ void checks_agility(session *s)
     policy_objects(s);
     enforcing(s);
     marks(s);
-    /* From here and not from main.c, which the C++ program compiles too. */
-    checks_policies(s);
-    checks_envelope(s);
 }

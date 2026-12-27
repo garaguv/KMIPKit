@@ -1899,16 +1899,28 @@ func (s *session) certify(step, publicID string, requestType kmipkit.Certificate
 	return certified.UniqueIdentifier.Text, true
 }
 
-// selfSigned certifies a new RSA public key, self-signed, with the subject
-// in the form Cosmian KMS reads when --vendor cosmian.
+// selfSigned certifies a new RSA public key, self-signed. The subject is given
+// as the attributes KMIP defines, or, the flexible way against Cosmian KMS, in
+// the structure it reads.
 func (s *session) selfSigned(commonName string) (certificate, privateID, publicID string, ok bool) {
+	ofVendor := s.way == wayFlexible && vendorIs("cosmian")
+	if ofVendor {
+		s.note("the subject is in the structure of the vendor")
+	}
+	return s.selfSignedWith(commonName, ofVendor)
+}
+
+// selfSignedWith is selfSigned with the subject in the structure of Cosmian
+// KMS, or as attributes.
+func (s *session) selfSignedWith(commonName string, ofCosmian bool) (certificate, privateID, publicID string,
+	ok bool) {
 	privateID, publicID, ok = s.certifyingPair()
 	if !ok {
 		return "", privateID, publicID, false
 	}
 	attributes := kmipkit.NewAttributes().
 		AddEnumeration(kmipkit.TagCertificateType, uint32(kmipkit.CertificateTypeX509))
-	if s.serverIs("cosmian") {
+	if ofCosmian {
 		subject := cosmianSubject(commonName)
 		if subject == nil {
 			return "", privateID, publicID,
@@ -2017,7 +2029,7 @@ func certifyKMIPSubject(s *session) bool {
 
 func certifyCosmianSubject(s *session) bool {
 	commonName := s.newName()
-	certificate, _, publicID, ok := s.selfSigned(commonName)
+	certificate, _, publicID, ok := s.selfSignedWith(commonName, true)
 	if !ok {
 		return false
 	}
@@ -2268,15 +2280,11 @@ func certificates(s *session) {
 			"Subject CN, O, C); Get of the certificate and of the public key; compare the subject "+
 			"and the key",
 		certifyKMIPSubject)
-	// What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-	if s.serverIs("cosmian") {
-		s.check(areaOperation, "Certify",
-			"a public key, subject in Cosmian's Certificate Attributes structure",
-			"Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "+
-				"Cosmian's extension tag); Get of the certificate and of the public key; compare "+
-				"the subject and the key",
-			certifyCosmianSubject)
-	}
+	s.check(areaVendorCosmian, "Certify: the subject in its Certificate Attributes", "a public key",
+		"Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "+
+			"Cosmian's extension tag); Get of the certificate and of the public key; compare "+
+			"the subject and the key",
+		certifyCosmianSubject)
 	s.check(areaOperation, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
 		"Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate "+
 			"Request Value; Link to the issuer's private key); Get; the subject and the public key "+
