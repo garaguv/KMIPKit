@@ -15,7 +15,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 - What TLS offers and accepts can be set: `minimum_tls_version`, `maximum_tls_version`,
   `cipher_list`, `cipher_suites`, `groups`, `signature_algorithms`, and `crl_file`, the revocation
-  lists of the server's certificate; with their `KMIP_` variables too.
+  lists of the server's certificate; with their `KMIP_` variables too. A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
 - The connection can have a PKCS#12 archive (`pkcs12`, `pkcs12_password`), the path of HTTPS (`https_path`),
   more time limits (`connect_timeout`, `exchange_timeout`), `connection = "per-request"` and the *Device*
   credential (`device_serial_number`, `device_password`, `device_identifier`, `network_identifier`,

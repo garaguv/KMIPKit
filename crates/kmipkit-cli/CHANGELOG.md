@@ -16,7 +16,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
   `--cipher-list`, `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the
   revocation lists of the server's certificate; with their `KMIP_` variables and in the
-  configuration file (docs/cli.md).
+  configuration file (docs/cli.md). A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
 - `kmipkit config check` says the version, the cipher suite and the group TLS agreed on; `tls`
   with `--json`.
 - The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
