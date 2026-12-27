@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"regexp"
@@ -106,17 +107,25 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	}
 	options.MinimumTLSVersion = tls("minimum_tls_version", text(s.MinimumTLS, "KMIP_MINIMUM_TLS_VERSION"))
 	options.MaximumTLSVersion = tls("maximum_tls_version", text(s.MaximumTLS, "KMIP_MAXIMUM_TLS_VERSION"))
-	if options.CRLFile != "" {
-		if _, err := os.Stat(options.CRLFile); err != nil {
-			wrong("crl_file", err.Error())
-		}
-	}
-
 	isPEM := func(text string) bool { return strings.Contains(text, "-----BEGIN ") }
 	if ca := text(s.CA, "KMIP_CA"); isPEM(ca) {
 		options.CAPEM = []byte(ca)
 	} else {
 		options.CAFile = ca
+	}
+	// Before the key is given: one in a device would be logged in to twice.
+	// Connecting says what is wrong with it.
+	if err := options.CheckTLS(); err != nil {
+		var failure *kmipkit.Error
+		if errors.As(err, &failure) && failure.Values.Setting != "" {
+			name := failure.Values.Setting
+			if name == "ca_file" || name == "ca_pem" {
+				name = "ca"
+			}
+			wrong(name, err.Error())
+		} else {
+			diagnostics.AddError("The settings of TLS cannot be checked", err.Error())
+		}
 	}
 	cert, key := text(s.Cert, "KMIP_CERT"), text(s.Key, "KMIP_KEY")
 	if (cert == "") != (key == "") {
