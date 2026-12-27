@@ -102,7 +102,7 @@ public final class Envelopes {
             "Create; Activate; Encrypt (one data key); Decrypt (5 times)", NEEDS, Envelopes::dataKeyUsedAgain);
         s.checkIf(AREA, "Envelope: streams read in pieces", "the 11 sizes of the common test",
             "Create; Activate; Encrypt; Decrypt (for each size)", NEEDS, Envelopes::streamsInPieces);
-        // An OutputStream takes all it is given, or fails (docs/languages.md, note 44).
+        // An OutputStream takes all it is given, or fails (docs/languages.md, note 24).
         s.notRun(AREA, "Envelope: a writer that takes a part each time", "100000 bytes, 1000 at most each time",
             "Create; Activate; Encrypt; Decrypt", "Java has no such thing");
         s.checkIf(AREA, "Envelope: a writer that fails", "after 1000 bytes of 100000",

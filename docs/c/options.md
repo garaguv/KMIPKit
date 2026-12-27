@@ -11,8 +11,9 @@ Four rules hold for every structure on this page:
 - **Zero or null is the default.** A program sets only what it wants
   different.
 - Times are in milliseconds. In the fields that are an `int64_t`, 0 is
-  the default and a negative number means "forever". The exception is
-  `keep_unread_answer`, a number of bytes, where a negative number keeps
+  the default and a negative number means "forever", but for one:
+  `KMIP_NO_WAIT` (from 1.5.0 on) is not to wait at all, in the fields whose
+  row says so. The other exception is `keep_unread_answer`, a number of bytes, where a negative number keeps
   nothing ([below](#keeping-an-answer-that-cannot-be-read)).
 - The library copies what it needs during the call
   ([memory](memory.md#what-you-give)). The exceptions are `trace` and
@@ -62,7 +63,7 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 |---|---|---|
 | `host` | none: required | `Client::builder(host)`: a name, an IPv4 address or an IPv6 address without brackets, never with a port (`KMIP_STATUS_CONFIGURATION` otherwise) |
 | `port` | 5696 | `.port` |
-| `ca_file`, `ca_pem` | The system's authorities | `TlsConfig::ca_file`, `ca_pem` |
+| `ca_file`, `ca_files` (a list of more files), `ca_pem` | The system's authorities | `TlsConfig::ca_file`, `ca_pem` |
 | `certificate_file` and `key_file` | No client certificate | `TlsConfig::identity_files` |
 | `certificate_pem` and `key_pem` | | `TlsConfig::identity_pem` |
 | `pkcs12` and `pkcs12_password` | | `TlsConfig::identity_pkcs12` |
@@ -81,7 +82,7 @@ Guide: [connecting](connecting.md).
 | `timeout_ms` | 30 seconds | `.timeout` |
 | `connect_timeout_ms` | As `timeout_ms` | `.connect_timeout` |
 | `exchange_timeout_ms` | 0: 120 seconds; negative: no bound beyond `timeout_ms` | `.exchange_timeout` |
-| `pool_wait_ms` | For as long as it takes (0 and negative are the same) | `.pool_wait` |
+| `pool_wait_ms` | For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait | `.pool_wait` |
 
 `timeout_ms` bounds each read and each write (writing a request, each part of
 reading its response), the TLS handshake as a whole and, unless
@@ -101,7 +102,7 @@ can have a limit of its own: `exchange_timeout_ms` of its `kmip_call`
 | Field | Default | In [configuration.md](../configuration.md#retries) |
 |---|---|---|
 | `retry` of `kmip_options` | Null: once, for the operations that only read | `.retry`. A pointer to a `kmip_retry`, read during the call. |
-| `attempts` | 0: never. The other fields then do nothing, and the [log](diagnostics.md) warns if one is given (from 1.4.0 on) | `Retry::times` |
+| `attempts` | 0: never. With another field given, connecting refuses the retry, `KMIP_STATUS_INVALID_ARGUMENT` | `Retry::times` |
 | `delay_ms` | 0: no wait | `Retry::delay` |
 | `backoff` | 0: the default, 2 | `Retry::backoff` |
 | `max_delay_ms` | 0: the default, 30 seconds | `Retry::max_delay` |
@@ -130,7 +131,7 @@ What is sent again and what is not:
 |---|---|---|
 | `connection` | `KMIP_CONNECTION_PERSISTENT` | `.connection`. The other is `KMIP_CONNECTION_PER_REQUEST`. |
 | `https` | `false`: straight over TLS | `.https` |
-| `https_path` | `/kmip` | `.https_path`. Ignored without `https`. |
+| `https_path` | `/kmip` | `.https_path`. It turns `https` on by itself. |
 | `encoding` | `KMIP_ENCODING_TTLV` | `.encoding`. The others are `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML`. |
 | The size of a pool | No pool | The second argument of `kmip_pool_new` and `kmip_async_pool_new` ([pools](pools.md)). |
 
@@ -138,7 +139,8 @@ What is sent again and what is not:
 
 | Field | Default | In [configuration.md](../configuration.md#what-is-accepted) |
 |---|---|---|
-| `versions` | 2.0, 2.1 and 3.0 | `.versions`; with one version, `.version`: that one, without asking the server. A list of `KMIP_VERSION_*`. |
+| `versions` | 2.0, 2.1 and 3.0 | `.versions`: the server is asked which of them it has, also if there is one. A list of `KMIP_VERSION_*`. |
+| `version` | 0: one of `versions` is agreed on | `.version`: this one is spoken, without asking the server; `versions` does nothing then. |
 | `max_message_size` | 16 MiB | `.limits`: the largest response read, in bytes |
 | `max_depth` | 64 levels | `.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads) |
 | `minimum_tls_version` | `KMIP_TLS_1_2` | `TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`. |
@@ -408,10 +410,10 @@ A batch has its settings as functions:
 `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and
 `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a
 `kmip_call` (and its `exchange_timeout_ms` and
-`client_correlation_value`) for the message of the batch (its `extensions` and
-`values_as_given` must be empty: they belong to each request, and
-`kmip_batch_set_extensions` gives the first to one)
-([batches](batches.md)).
+`client_correlation_value`) for the message of the batch, and its
+`values_as_given`, from 1.5.0 on, for every request in it. Its `extensions` must
+be empty: they belong to each request, and `kmip_batch_set_extensions` gives them
+to one ([batches](batches.md)).
 
 ## The fields of the request header
 
@@ -465,16 +467,17 @@ Given to `kmip_listener_bind`
 | `address` | none: required |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | none: one of the three is required |
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` |
-| `ca_file`, `ca_pem` | none: required, unless `insecure_accept_anyone` |
+| `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required, unless `insecure_accept_anyone` |
 | `insecure_accept_anyone` | `false` |
 | `encoding` | `KMIP_ENCODING_TTLV` |
-| `https`, `https_path` | `false`; `/kmip` |
+| `https`, `https_path` | `false`; `/kmip`. A path turns `https` on by itself |
 | `timeout_ms` | 30 seconds |
-| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
+| `accept_timeout_ms` | 0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way |
 | `handshake_timeout_ms` | 0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write |
 | `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
 | `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
+| `hand_over_unreadable` | false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |
 | `naming` | null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read |
 
@@ -490,7 +493,7 @@ its `size` set.
 |---|---|---|
 | `kmip_transport` | `size`, `user`, `exchange`, `close` | [Custom transports](connecting.md#custom-transports) |
 | `kmip_async_transport` | `size`, `user`, `exchange`, `close` | [A transport of your own](pools.md#a-transport-of-your-own) |
-| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message` | [The handler](server-requests.md#the-handler) |
+| `kmip_handler` | `size`, `user`, `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` | [The handler](server-requests.md#the-handler) |
 | `kmip_event` | `size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](telemetry.md) need): filled by the library, read by a trace function | [Tracing every exchange](diagnostics.md#tracing-every-exchange) |
 
 ## Envelopes and transfers

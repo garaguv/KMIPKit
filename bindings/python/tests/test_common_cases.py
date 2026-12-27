@@ -18,11 +18,11 @@ import kmipkit
 from kmipkit import (
     AsyncPool,
     Attributes,
-    Batch,
     Client,
     ConnectionFailure,
     Envelope,
     InvalidArgument,
+    InvalidRequest,
     InvalidResponse,
     Item,
     KeyBlock,
@@ -220,7 +220,7 @@ def test_common_message_extensions() -> None:
             else:
                 with pytest.raises(KmipError):
                     client.send(request, call=call)
-            batch = Batch()
+            batch = client.batch()
             batch.add(request)
             batch.message_extensions(batch.add(request), [gold, seven])
             # The answer has one item: only what was sent matters.
@@ -250,7 +250,7 @@ def test_common_vendor_of_the_program() -> None:
 
 def test_common_request_with_an_empty_identifier() -> None:
     client, sent = in_memory()
-    batch = Batch()
+    batch = client.batch()
     batch.add(DestroyRequest(unique_identifier=""))
     batch.add(DestroyRequest())
     with client:
@@ -348,10 +348,10 @@ def test_common_batch_answer_that_cannot_be_read() -> None:
             # Each Operation of the answer of Query comes after the two of the batch items.
             return super().exchange(request).replace(operation(5), operation(2), 1)
 
-    batch = Batch()
-    asked = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
-    versions = batch.discover_versions()
     with Client.over(Changed(), Version.V2_1) as client:
+        batch = client.batch()
+        asked = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+        versions = batch.discover_versions()
         results = client.send_batch(batch)
     with pytest.raises(InvalidResponse):
         results.get(asked)
@@ -362,7 +362,7 @@ def test_common_batch_answer_that_cannot_be_read() -> None:
 
 def test_common_batch_with_the_request_as_it_was_added() -> None:
     client, sent = in_memory()
-    batch = Batch()
+    batch = client.batch()
     request = DestroyRequest(unique_identifier="first")
     batch.add(request)
     request.unique_identifier = "second"
@@ -374,23 +374,23 @@ def test_common_batch_with_the_request_as_it_was_added() -> None:
 
 def test_common_batch_with_the_receipt_of_another() -> None:
     client, _ = in_memory()
-    one, other = Batch(), Batch()
+    one, other = client.batch(), client.batch()
     receipt = one.discover_versions()
     other.discover_versions()
     with client:
         client.send_batch(one)
         results = client.send_batch(other)
-    with pytest.raises(ValueError):
+    with pytest.raises((InvalidArgument, ValueError)):
         results.get(receipt)
 
 
 def test_common_batch_is_sent_once() -> None:
     client, sent = in_memory()
-    batch = Batch(once=True)
+    batch = client.batch()
     batch.discover_versions()
     with client:
         client.send_batch(batch)
-        with pytest.raises(InvalidArgument):
+        with pytest.raises(InvalidRequest):
             client.send_batch(batch)
     assert len(sent) == 1
 
@@ -398,7 +398,7 @@ def test_common_batch_is_sent_once() -> None:
 def test_common_batch_that_is_empty() -> None:
     client, sent = in_memory()
     with client, pytest.raises((KmipError, ValueError)):
-        client.send_batch(Batch())
+        client.send_batch(client.batch())
     assert not sent
 
 
@@ -406,7 +406,7 @@ def test_common_batch_that_is_empty() -> None:
 
 
 def nobody() -> Options:
-    return Options(host="127.0.0.1", port=1, versions=(Version.V2_1,))
+    return Options(host="127.0.0.1", port=1, version=Version.V2_1)
 
 
 def test_common_pool_of_size_zero() -> None:

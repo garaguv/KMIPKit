@@ -135,12 +135,15 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         }
     }
 
+    private final KmipVersion version;
+
     private AsyncPool(MemorySegment pointer, Functions given, Executor executor) {
         this.executor = executor;
         this.functions = given;
         this.handle = new Handle(this, pointer, Native::kmip_async_pool_free, null);
         this.pointer = pointer;
         this.requests = pointer;
+        this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -150,6 +153,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.handle = new Handle(this, client, Native::kmip_async_client_free, pool);
         this.pointer = Native.kmip_async_client_pool(client);
         this.requests = pool.pointer;
+        this.version = pool.version;
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -286,7 +290,10 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
                 Library.encodingOfTransport(transport.encoding()));
-            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_ASYNC_TRANSPORT);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "tls_details"),
+                Upcalls.Carrier.TLS_DETAILS);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),
+                Upcalls.Carrier.LIMIT);
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             int status = Native.kmip_async_pool_over(structure, version == null ? 0 : version.number(), out, error);
@@ -607,11 +614,9 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * Sends {@code batch}, whose requests' receipts are {@code receipts};
-     * {@code taken} runs once the library has taken the requests out of it.
+     * Sends {@code batch}, whose requests' receipts are {@code receipts}.
      */
-    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, boolean keepPayloads,
-            Runnable taken) {
+    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, boolean keepPayloads) {
         InFlight<BatchResults> future = new InFlight<>();
         MemorySegment user = pending(future, (status, results, error) -> {
             BatchResults value = null;
@@ -627,14 +632,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) -> {
-            int status = Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error);
-            if (status == 0) {
-                // The library took the requests and left the batch empty.
-                taken.run();
-            }
-            return status;
-        });
+        start(future, user, (pool, marshal, error) ->
+            Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error));
         return future;
     }
 
@@ -938,12 +937,12 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * The version of KMIP the pool speaks.
+     * The version of KMIP the pool speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return shared(pool -> KmipVersion.of(Native.kmip_async_pool_version(pool)));
+        return version;
     }
 
     /**

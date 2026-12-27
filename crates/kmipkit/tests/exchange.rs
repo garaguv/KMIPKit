@@ -85,6 +85,9 @@ fn what_would_change_the_message_is_refused() {
         assert!(matches!(refused, Err(Error::InvalidRequest(_))));
     }
     let zero = CallOptions::new().timeout(Some(Duration::ZERO));
+    let query = kmipkit::protocol::operations::QueryRequest::default();
+    let refused = client.validate_request(&query, &zero).unwrap_err();
+    assert_eq!(refused.kind(), kmipkit::ErrorKind::Configuration);
     let refused = client.exchange_message(&ping, &zero).unwrap_err();
     assert_eq!(refused.kind(), ErrorKind::Configuration);
     assert!(server.0.lock().unwrap().received.is_empty());
@@ -207,7 +210,9 @@ async fn the_asynchronous_client_sends_it_too() {
         .port(server.port)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool_async(1);
+        .pool_async(1)
+        .await
+        .unwrap();
     let options = CallOptions::new();
     let query = message(Operation::Query, vec![]);
     let mut client = pool.get().await.unwrap();

@@ -27,16 +27,16 @@ answer as soon as it comes, use an [`AsyncPool`](concurrency.md).
 
 ## Several requests in one message
 
-`Batch` is a list of requests. Every operation is a method of it, which adds
-its request and gives a `Receipt`:
+`client.batch()` makes one; an `AsyncPool` has it too. Every operation is a method
+of it, which adds its request and gives a `Receipt`:
 
 ```ts
-import { Batch, Id } from 'kmipkit';
+import { Id } from 'kmipkit';
 
-const batch = new Batch({ once: true });
+const batch = client.batch();
 const created = batch.createAesKey(256, { name: 'backups' });
 const activated = batch.activate(Id.placeholder()); // the key just made
-const results = await client.sendBatch(batch); // or asyncPool.sendBatch(batch)
+const results = await client.sendBatch(batch);
 const { uniqueIdentifier } = results.get(created); // each `get` throws if that request was refused
 results.get(activated);
 console.log(uniqueIdentifier, 'is Active');
@@ -44,38 +44,35 @@ console.log(uniqueIdentifier, 'is Active');
 
 | | |
 |---|---|
-| `new Batch(options?)` | [Its settings](settings.md#batch), and `errorContinuation`: what the server does after a failure |
-| `new Batch({ keepPayloads: true })` | Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on. |
-| the operations, `batch.add(request)` | Add one request; give its `Receipt`, whose `request` is the copy the batch has |
+| `client.batch(options?)`, `asyncPool.batch(options?)` | [Its settings](settings.md#batch), and `errorContinuation`: what the server does after a failure |
+| `client.batch({ keepPayloads: true })` | Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on. |
+| the operations, `batch.add(request)` | Add one request; give its `Receipt` |
 | `batch.extensions(receipt, [item])` | Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. It needs kmipkit_c 1.4.0 ([vendors](vendors.md)). |
 | `batch.requests`, `batch.length` | What it has |
-| `client.sendBatch(batch)` | Sends it and gives its `BatchResults`. A request the library cannot write fails it before anything is sent. Without `once`, the batch can be sent again, and then does everything again. |
+| `client.sendBatch(batch)` | Sends it, once, and gives its `BatchResults`. The batch is of that client |
 | `results.get(receipt)` | The response of that request, with its type, or throws its error |
 | `results.payload(receipt)` | The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](requests.md#a-payload-you-write-yourself)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`. It needs kmipkit_c 1.4.0. |
 | `results.error(receipt)` | Its error, or `null` |
 | `results.rawTtlv`, `rawJson`, `rawXml` | The response message as it arrived |
 
-A receipt of another batch, or of a request added after the batch was sent, is
-a `RangeError`.
+A receipt of another batch is a `RangeError`.
 
-Sending a batch again would repeat every request it has, also those that worked
-(a second key, a second destruction). With `once: true` (from 1.5.0 on) it is
-sent once: the second time `sendBatch` rejects with an `InvalidArgument` and
-nothing is sent, whether the first time worked or not. For more requests, make
-another batch. One that was refused before it reached a connection, as with a
-request the library cannot write, can still be sent. Without `once`, a batch can
-be sent again.
+A batch is sent once: after that, adding to it and sending it again are an
+`InvalidRequest`, and another has to be made. If the error of `sendBatch` says that
+nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook
+that refused, a server that cannot be reached), the batch stays as it was, and can be
+sent again.
 
-The batch has a copy of each request as it was when it was added, so an object
-can be changed and added again. (Before 1.4.0 the request was read when the
-batch was sent, and each `add` needed one of its own.) Only a `Buffer` is not
-copied, for the program to erase it: do not change it before the batch is sent.
+A request is read when it is added. One that the KMIP version of the connection does
+not have, or that cannot be written, is refused there, and the batch keeps the
+others. An object can be changed and added again, and a `Buffer` of it can be erased
+at once.
 
 ```ts
-import { Batch, DestroyRequest } from 'kmipkit';
+import { DestroyRequest } from 'kmipkit';
 
 const old = ['key-1', 'key-2', 'key-3'];
-const all = new Batch({ once: true });
+const all = client.batch();
 const request = new DestroyRequest();
 for (const id of old) {
   request.uniqueIdentifier = id;
@@ -120,12 +117,12 @@ moves to a new key without the plaintext ever reaching the program
 ([`reencrypt.ts`](../../bindings/node/examples/reencrypt.ts)):
 
 ```ts
-import { Batch, Data, DataSource } from 'kmipkit';
+import { Data, DataSource } from 'kmipkit';
 
 const newKey = wrappingKey;
 const stored = await client.encrypt(key, data);
 
-const batch = new Batch({ once: true });
+const batch = client.batch();
 const decrypted = batch.decrypt(key, stored.data, {
   ivCounterNonce: stored.ivCounterNonce,
   authenticatedEncryptionTag: stored.authenticatedEncryptionTag,
@@ -182,7 +179,7 @@ try {
     try {
       const polled = await client.poll({ asynchronousCorrelationValue });
       // The answer is that of Re-key; `polled.fields` has it as items.
-      console.log(ReKeyResponse.fromPoll(polled).uniqueIdentifier);
+      console.log(ReKeyResponse.fromPoll(polled, client.version).uniqueIdentifier);
       break;
     } catch (still) {
       if (!(still instanceof Pending)) throw still;
@@ -193,5 +190,5 @@ try {
 }
 ```
 
-Every response has `fromPoll` (from 1.4.0 on).
+Every response has `fromPoll`.
 `client.cancel({ asynchronousCorrelationValue })` gives up on it.

@@ -1,5 +1,5 @@
 // The smallest application of KmipKit.AspNetCore. The settings come from appsettings.json, the environment
-// (KmipKit__Host) or the command line (--KmipKit:Host=...). It asks the server its versions through the health check
+// (KmipKit__Host) or the command line (--KmipKit:Host=...). It asks the server a Query through the health check
 // and, when KmipKit:Envelope:Key is set, keeps the key ring of Data Protection in a folder, sealed with that KMS key,
 // and protects and unprotects a word.
 using System;
@@ -25,7 +25,7 @@ using IHost host = builder.Build();
 await host.StartAsync();
 HealthReport health = await host.Services.GetRequiredService<HealthCheckService>().CheckHealthAsync();
 HealthReportEntry kmip = health.Entries["kmip"];
-Console.WriteLine($"kmip: {kmip.Status} {kmip.Description}{string.Join("", kmip.Data.Values)}");
+Console.WriteLine($"kmip: {kmip.Status} {kmip.Description}{string.Join(", ", kmip.Data.Values)}");
 if (sealing)
 {
     IDataProtector protector = host.Services.GetRequiredService<IDataProtectionProvider>().CreateProtector("example");

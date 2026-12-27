@@ -280,6 +280,9 @@ class NamesAndItemsTest {
         ErrorValues values = assertThrows(KmipException.class, () -> Item.decode(Encoding.TTLV, ttlv))
             .values().orElseThrow();
         assertEquals(TtlvProblem.INVALID_LENGTH, values.ttlvProblem());
+        // One of a newer library is not taken for none.
+        assertEquals(TtlvProblem.UNKNOWN, TtlvProblem.of(99));
+        assertEquals(null, TtlvProblem.of(0));
         assertEquals(3, values.ttlvValue());
         assertEquals(io.github.kmipkit.spec.ItemType.INTEGER, values.foundType());
         assertTrue(values.ttlvOffset() >= 0, values.toString());

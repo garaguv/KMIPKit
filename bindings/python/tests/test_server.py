@@ -220,7 +220,7 @@ def test_kmip_3_0_over_https_in_json(servers: Servers) -> None:
 
 def test_batch(servers: Servers, client: Client) -> None:
     key = create_key(client, "python-batch-key")
-    batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
     first = batch.get(unique_identifier=key)
     second = batch.get(unique_identifier="no-such-object")
     third = batch.add(operations.DestroyRequest(unique_identifier=key))
@@ -235,7 +235,7 @@ def test_batch(servers: Servers, client: Client) -> None:
     assert results.get(third).unique_identifier == key
 
     # A placeholder: the object of the previous operation of the batch.
-    batch = Batch()
+    batch = client.batch()
     created = batch.create(object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("p"))
     destroyed = batch.destroy(unique_identifier=Id.placeholder())
     results = client.send_batch(batch)
@@ -253,7 +253,7 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
     ciphertext = client.encrypt(old, b"secret").data
     assert ciphertext is not None
 
-    batch = Batch()
+    batch = client.batch()
     decrypted = batch.decrypt(old, ciphertext)
     encrypted = batch.encrypt(new, kmipkit.DataSource.output_of(kmipkit.constants.Data.DECRYPT))
     batch.ephemeral(decrypted)
@@ -265,7 +265,7 @@ def test_an_ephemeral_request_keeps_its_data_on_the_server(
     assert client.decrypt(new, rewrapped).data == b"secret"
 
     # A receipt is of the batch that gave it.
-    other = Batch()
+    other = client.batch()
     other.decrypt(old, ciphertext)
     with pytest.raises(ValueError):
         other.ephemeral(encrypted)
@@ -310,6 +310,11 @@ def test_connection_errors(servers: Servers) -> None:
     with pytest.raises(kmipkit.TlsError) as untrusted:
         Client(options(servers, ca_file=None))
     assert untrusted.value.nothing_was_sent and untrusted.value.hint
+    # It may be in any of several files.
+    client = Client(options(servers, ca_file=None, ca_files=[servers.certificate, servers.ca]))
+    client.close()
+    with pytest.raises(TypeError, match="ca_files"):
+        Client(options(servers, ca_files=servers.ca))
     with pytest.raises(kmipkit.ConnectionFailure) as closed:
         Client(options(servers, port=1))
     assert closed.value.is_connection_failure
@@ -541,6 +546,79 @@ class Whole(Written):
         self.replies.append(self.to_ttlv(response))
 
 
+class Tunnel(LoopBack):
+    """One that sends nothing while it is down, and says so."""
+
+    tls_details: kmipkit.TlsDetails | None = None
+    down = True
+
+    def exchange(self, request: bytes) -> bytes:
+        if self.down:
+            raise kmipkit.ConfigurationError("the tunnel is not up yet")
+        return super().exchange(request)
+
+
+class AsyncTunnel:
+    def __init__(self) -> None:
+        self.tunnel = Tunnel(Handler())
+        self.limits: list[int] = []
+
+    @property
+    def tls_details(self) -> kmipkit.TlsDetails | None:
+        return self.tunnel.tls_details
+
+    async def exchange(self, request: bytes) -> bytes:
+        return self.tunnel.exchange(request)
+
+    def limit_next_exchange(self, timeout_ms: int) -> None:
+        self.limits.append(timeout_ms)
+
+    def close(self) -> None:
+        self.tunnel.close()
+
+
+def test_a_transport_that_sent_nothing_is_kept() -> None:
+    query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
+    tunnel = Tunnel(Handler())
+    with Client.over(tunnel, Version.V2_1) as client:
+        with pytest.raises(kmipkit.ConfigurationError, match="the tunnel is not up yet") as unsent:
+            client.send(query)
+        assert unsent.value.nothing_was_sent and not tunnel.closed
+        tunnel.down = False
+        client.send(query)
+        # Asked each time what TLS agreed on.
+        assert client.tls_details is None
+        tunnel.tls_details = Written.tls_details
+        assert client.tls_details == Written.tls_details
+
+    async def ask() -> None:
+        carried = AsyncTunnel()
+        async with await kmipkit.AsyncPool.over(carried, Version.V2_1) as pool:
+            with pytest.raises(kmipkit.ConfigurationError, match="not up yet") as unsent:
+                await pool.send(query)
+            assert unsent.value.nothing_was_sent and not carried.tunnel.closed
+            carried.tunnel.down = False
+            await pool.send(query)
+            assert pool.tls_details is None
+            carried.tunnel.tls_details = Written.tls_details
+            assert pool.tls_details == Written.tls_details
+            assert not carried.limits
+            await pool.send(query, Call(exchange_timeout_ms=1500))
+            assert carried.limits == [1500]
+
+    asyncio.run(ask())
+
+
+def test_a_transport_says_the_largest_message_it_receives() -> None:
+    small = Whole(Encoding.TTLV, 1)
+    small.max_message_size = 40  # type: ignore[attr-defined]
+    with Client.over(small, Version.V2_1) as client:
+        client.send(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
+        with pytest.raises(kmipkit.KmipError):
+            client.serve(Handler())
+        assert not small.replies
+
+
 @pytest.mark.parametrize(
     ("encoding", "first"),
     [(Encoding.TTLV, b"B"), (Encoding.JSON, b"{"), (Encoding.XML, b"<")],
@@ -632,7 +710,7 @@ def test_listener(servers: Servers) -> None:
         address="127.0.0.1:0",
         certificate_file=servers.server_certificate,
         key_file=servers.server_key,
-        ca_file=servers.ca,
+        ca_files=(servers.ca,),
         timeout_ms=10_000,
     )
     ended: list[ServeEnd] = []
@@ -647,7 +725,7 @@ def test_listener(servers: Servers) -> None:
 
         thread = threading.Thread(target=accept)
         thread.start()
-        settings = options(servers, port=listener.port, versions=[Version.V2_1])
+        settings = options(servers, port=listener.port, version=Version.V2_1)
         with Client(settings) as server:
             send_as_server(server, received)
         thread.join()
@@ -665,6 +743,14 @@ def listening(servers: Servers, **changes: object) -> ListenerOptions:
     return dataclasses.replace(base, **changes)  # type: ignore[arg-type]
 
 
+def test_a_closed_listener_says_where_it_was(servers: Servers) -> None:
+    with Listener(listening(servers)) as listener:
+        port, address = listener.port, listener.address
+    assert port != 0 and (listener.port, listener.address) == (port, address)
+    with pytest.raises(ValueError, match=r"ListenerOptions\.timeout_ms"):
+        Listener(dataclasses.replace(listening(servers), timeout_ms=0))
+
+
 def test_a_silent_server_holds_no_other(servers: Servers) -> None:
     """The handshakes are apart: the first to connect says nothing."""
     connected: list[Client] = []
@@ -673,7 +759,7 @@ def test_a_silent_server_holds_no_other(servers: Servers) -> None:
         with socket.create_connection(("127.0.0.1", listener.port)) as silent:
             first = listener.incoming()
             assert first.peer == "{}:{}".format(*silent.getsockname())
-            settings = options(servers, port=listener.port, versions=[Version.V2_1])
+            settings = options(servers, port=listener.port, version=Version.V2_1)
             thread = threading.Thread(target=lambda: connected.append(Client(settings)))
             thread.start()
             with listener.incoming() as second, second.handshake() as connection:
@@ -707,7 +793,7 @@ def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bo
         server = None
         # One version of KMIP: connecting is the TLS handshake and no more.
         with contextlib.suppress(kmipkit.TlsError):
-            server = Client(options(servers, port=listener.port, versions=[Version.V2_1], **client))
+            server = Client(options(servers, port=listener.port, version=Version.V2_1, **client))
         # The client stays until the listener has accepted. In TLS 1.3 its
         # handshake ends first, and a listener whose peer hangs up before it
         # has written its session tickets says, on Windows, that the
@@ -744,8 +830,10 @@ def test_a_listener_chooses_its_minimum_tls_version_and_its_ciphers(servers: Ser
         Listener(listening(servers, cipher_list="NO-SUCH-CIPHER"))
 
 
-@pytest.mark.parametrize("accept_timeout_ms", [0, -1])
-def test_closing_interrupts_an_accept_that_waits(servers: Servers, accept_timeout_ms: int) -> None:
+@pytest.mark.parametrize("accept_timeout_ms", [None, -1])
+def test_closing_interrupts_an_accept_that_waits(
+    servers: Servers, accept_timeout_ms: int | None
+) -> None:
     """With the default accept timeout (5 minutes) and with none."""
     listener = Listener(listening(servers, accept_timeout_ms=accept_timeout_ms))
     raised: list[BaseException] = []
@@ -788,7 +876,7 @@ def connected(
     accepted: list[kmipkit.Connection] = []
     thread = threading.Thread(target=lambda: accepted.append(listener.accept()))
     thread.start()
-    client = options(servers, port=port, versions=[Version.V2_1], retry=kmipkit.Retry())
+    client = options(servers, port=port, version=Version.V2_1, retry=kmipkit.Retry())
     with Client(client) as server:
         thread.join(30)
         with accepted[0] as connection:
@@ -869,6 +957,7 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
         assert len(raised) == 1 and isinstance(raised[0], kmipkit.ConnectionFailure)
         assert "closed by this program" in str(raised[0])
         assert "Connection.close" in (raised[0].hint or "")
+        assert raised[0].closed_here
         connection.close()
         # Who asks is known in the handler, and once it is closed.
         ((peer, certificate),) = inside
@@ -876,6 +965,133 @@ def test_closing_a_connection_ends_a_serve_that_waits(servers: Servers) -> None:
         assert len(certificate or b"") > 100
         assert connection.closed
         assert (connection.peer, connection.peer_certificate) == (peer, certificate)
+
+
+def test_an_accept_that_does_not_wait(servers: Servers) -> None:
+    with Listener(listening(servers, accept_timeout_ms=0)) as listener:
+        started = time.monotonic()
+        with pytest.raises(kmipkit.TimeoutFailure):
+            listener.accept()
+        assert time.monotonic() - started < 5
+
+
+def test_receive_and_reply_one_by_one(servers: Servers) -> None:
+    answered: list[int] = []
+    with (
+        Listener(listening(servers)) as listener,
+        connected(servers, listener, listener.port) as (client, connection),
+    ):
+
+        def serve() -> None:
+            while (request := connection.receive()) is not None:
+                connection.reply(kmipkit.respond(Handler(), request)[0])
+                answered.append(len(request))
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        for _ in range(2):
+            client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        client.close()
+        thread.join(30)
+        assert not thread.is_alive() and len(answered) == 2
+
+
+@pytest.mark.parametrize(
+    ("what", "answers", "hand_over"),
+    [
+        (
+            "unreadable",
+            "200:application/json 200:text/xml 200:application/octet-stream",
+            True,
+        ),
+        ("unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", False),
+        ("head", "400:text/plain", False),
+        ("large", "413:text/plain", False),
+    ],
+)
+def test_what_cannot_be_read_over_https(
+    servers: Servers, what: str, answers: str, hand_over: bool
+) -> None:
+    """What a listener over HTTPS answers, and what the program is told."""
+    options = listening(servers, https=True, hand_over_unreadable=hand_over)
+    said: list[str] = []
+    with Listener(options) as listener:
+        port = listener.port
+        posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
+        posting.start()
+        connection = listener.accept()
+
+        def encoding() -> Encoding:
+            return connection.encoding
+
+        assert encoding() is Encoding.TTLV
+        inside: list[Encoding] = []
+
+        class Asks(Handler):
+            def on_message(self, version: Version) -> None:
+                inside.append(connection.encoding)
+
+        if hand_over:
+            # What cannot be read is answered as what is not KMIP.
+            failure = kmipkit.respond(Handler(), b"\0")[0]
+            with pytest.raises(kmipkit.InvalidResponse) as json:
+                connection.serve(Asks())
+            assert '"secret"' not in str(json.value)
+            assert encoding() is Encoding.JSON
+            connection.reply(failure)
+            with pytest.raises(kmipkit.InvalidResponse):
+                connection.receive()
+            assert encoding() is Encoding.XML
+            connection.reply(failure)
+        if what == "unreadable":
+            assert connection.serve(Asks()) == ServeEnd.CLOSED
+            assert inside == [Encoding.TTLV]
+        else:
+            with pytest.raises(kmipkit.HttpError):
+                connection.receive()
+            assert connection.receive() is None
+        posting.join(30)
+        assert said == [answers]
+        connection.close()
+        with pytest.raises(kmipkit.ClosedError):
+            _ = connection.encoding
+
+
+def test_a_handler_closes_its_connection(servers: Servers) -> None:
+    raised: list[BaseException] = []
+    with (
+        Listener(listening(servers)) as listener,
+        connected(servers, listener, listener.port) as (client, connection),
+    ):
+
+        class Closes(Handler):
+            closed = False
+
+            def on_message(self, version: Version) -> None:
+                with pytest.raises(RuntimeError):
+                    connection.receive()
+                connection.close()
+                self.closed = connection.closed
+
+        handler = Closes()
+
+        def serve() -> None:
+            try:
+                connection.serve(handler)
+            except BaseException as error:  # noqa: BLE001
+                raised.append(error)
+
+        thread = threading.Thread(target=serve)
+        thread.start()
+        with pytest.raises(kmipkit.KmipError):
+            client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        thread.join(30)
+        assert not thread.is_alive() and handler.closed
+        assert len(raised) == 1 and isinstance(raised[0], kmipkit.ConnectionFailure)
+        assert raised[0].closed_here and connection._life.freed
+        with pytest.raises(kmipkit.ClosedError):
+            connection.receive()
+        connection.close()
 
 
 def test_the_client_correlation_value_arrives() -> None:
@@ -890,7 +1106,7 @@ def test_the_client_correlation_value_arrives() -> None:
     with Client.over(Keeping(Handler()), Version.V2_1) as client:
         client.send(query)
         client.send(query, call=Call(client_correlation_value="order-1234"))
-        batch = Batch(client_correlation_value="order-5678")
+        batch = Batch(client, client_correlation_value="order-5678")
         batch.add(query)
         client.send_batch(batch)
     assert b"order-" not in sent[0]
@@ -901,6 +1117,31 @@ def test_the_client_correlation_value_arrives() -> None:
 def value_of(structure: Item, tag: int) -> object:
     child = structure.child(tag)
     return None if child is None else child.value
+
+
+def test_a_batch_sends_the_values_of_a_later_version_as_given_when_asked() -> None:
+    sent: list[bytes] = []
+
+    class Keeping(LoopBack):
+        def exchange(self, request: bytes) -> bytes:
+            sent.append(request)
+            return super().exchange(request)
+
+    # ML-KEM is of KMIP 3.0.
+    later = operations.LocateRequest(
+        attributes=Attributes().add_enumeration(
+            Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_KEM_768
+        )
+    )
+    with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        batch = client.batch()
+        with pytest.raises(kmipkit.InvalidRequest) as refused:
+            batch.add(later)
+        assert refused.value.is_not_in_version and not sent
+        batch.values_as_given = True
+        batch.add(later)
+        client.send_batch(batch)
+    assert len(sent) == 1
 
 
 def test_the_fields_of_the_header_a_program_says_arrive() -> None:
@@ -922,9 +1163,9 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
         time_stamp=TimeStamp.AT,
         time_stamp_at=7,
     )
-    batch = Batch(header_fields=fields, any_order=True)
-    batch.add(query)
     with Client.over(Keeping(Handler()), Version.V2_1) as client:
+        batch = Batch(client, header_fields=fields, any_order=True)
+        batch.add(query)
         client.send(query)
         client.send(query, call=Call(header_fields=fields))
         client.send_batch(batch)
@@ -944,6 +1185,8 @@ def test_the_fields_of_the_header_a_program_says_arrive() -> None:
 
     with Client.over(LoopBack(Handler()), Version.V3_0) as client:
         with pytest.raises(kmipkit.InvalidRequest):
+            batch = Batch(client, any_order=True)
+            batch.add(query)
             client.send_batch(batch)  # 3.0 has no Batch Order Option
         for size in (0, -1):
             with pytest.raises(ValueError, match="maximum_response_size must be above 0"):
@@ -975,21 +1218,21 @@ def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
             return dataclasses.replace(response, extensions=(field(9),))
 
     query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
-    batch = Batch()
-    first = batch.add(query)
-    second = batch.add(query)
-    asked = batch.add_operation(VENDOR_OPERATION, [Item.text(Tag.COMMENT, "hello")])
-    batch.extensions(second, [field(1), field(2)])
-    batch.extensions(second, [field(3)])  # Added after those of before.
-    batch.extensions(asked, [field(4)])
-    batch.ephemeral(asked)
-    with pytest.raises(ValueError, match="receipt"):
-        batch.extensions(Batch().add(query), [field(5)])
-    with pytest.raises(TypeError, match="extensions"):
-        batch.extensions(first, cast(Any, None))
-    with pytest.raises(TypeError, match="extensions"):
-        batch.extensions(first, cast(Any, [None]))
     with Client.over(Keeping(Extended()), Version.V2_1) as client:
+        batch = client.batch()
+        first = batch.add(query)
+        second = batch.add(query)
+        asked = batch.add_operation(VENDOR_OPERATION, [Item.text(Tag.COMMENT, "hello")])
+        batch.extensions(second, [field(1), field(2)])
+        batch.extensions(second, [field(3)])  # Added after those of before.
+        batch.extensions(asked, [field(4)])
+        batch.ephemeral(asked)
+        with pytest.raises(ValueError, match="receipt"):
+            batch.extensions(client.batch().add(query), [field(5)])
+        with pytest.raises(TypeError, match="extensions"):
+            batch.extensions(first, cast(Any, None))
+        with pytest.raises(TypeError, match="extensions"):
+            batch.extensions(first, cast(Any, [None]))
         results = client.send_batch(batch)
     # Those of a response are read there too.
     assert [each.value for each in results.get(first).extensions] == [9]
@@ -1003,7 +1246,7 @@ def test_the_fields_of_a_vendor_go_in_one_request_of_a_batch() -> None:
     assert items[2].child(Tag.EPHEMERAL) is not None
 
 
-def test_a_batch_has_a_copy_of_what_is_added() -> None:
+def test_a_batch_has_what_was_in_the_request_when_it_was_added() -> None:
     """What is changed after `add` is not sent."""
     sent: list[Item] = []
 
@@ -1015,7 +1258,8 @@ def test_a_batch_has_a_copy_of_what_is_added() -> None:
     attributes = Attributes().add_name("first")
     secret = bytearray(b"secret")
     field = Item.structure(0x54FFFF, Item.integer(0x54FFFE, 1))
-    batch = Batch()
+    client = Client.over(Recorder(Handler()), Version.V2_1)
+    batch = client.batch()
     destroy = DestroyRequest(unique_identifier="k1")
     create = CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=attributes)
     query = QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS])
@@ -1027,7 +1271,8 @@ def test_a_batch_has_a_copy_of_what_is_added() -> None:
     attributes.add_contact_information("later")
     cast(list[int], query.query_functions).append(QueryFunction.QUERY_OBJECTS)
     field.add(Item.integer(0x54FFFE, 2))
-    with Client.over(Recorder(Handler()), Version.V2_1) as client:
+    secret[:] = bytes(len(secret))  # A buffer can be erased at once.
+    with client:
         client.send_batch(batch)
     payloads: list[Any] = [
         each.child(Tag.REQUEST_PAYLOAD) for each in sent[0].children(Tag.BATCH_ITEM)
@@ -1037,8 +1282,7 @@ def test_a_batch_has_a_copy_of_what_is_added() -> None:
     assert len(payloads[1].child(Tag.ATTRIBUTES)) == 1
     assert len(payloads[2]) == 1
     assert len(payloads[4].child(0x54FFFF)) == 1
-    # But for a buffer, which is the program's to erase.
-    assert cast(Any, receipts[3].request).data is secret
+    assert value_of(payloads[3], Tag.DATA) == b"secret"
 
 
 def test_the_payload_of_a_response_that_cannot_be_read() -> None:
@@ -1049,10 +1293,10 @@ def test_the_payload_of_a_response_that_cannot_be_read() -> None:
             operation = b"\x42\x00\x5c%c\x00\x00\x00\x04\x00\x00\x00\x1e"
             return super().exchange(request).replace(operation % 5, operation % 2, 1)
 
-    batch = Batch()
-    query = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
-    read = batch.discover_versions()
     with Client.over(Wrong(Handler()), Version.V2_1) as client:
+        batch = client.batch()
+        query = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+        read = batch.discover_versions()
         results = client.send_batch(batch)
     with pytest.raises(kmipkit.InvalidResponse):
         results.get(query)
@@ -1082,7 +1326,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             client.send_operation(VENDOR_OPERATION, [hello], Call(header_fields=small))
         assert refused.value.result_reason == ResultReason.RESPONSE_TOO_LARGE
 
-        batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
+        batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
         first = batch.add_operation(VENDOR_OPERATION, [hello])
         unknown = batch.add_operation(0x8000_0002)
         found = batch.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
@@ -1097,7 +1341,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
         with pytest.raises(kmipkit.ServerError):
             results.payload(unknown)
         with pytest.raises(ValueError, match="not of a request of this batch"):
-            results.payload(Batch().add_operation(VENDOR_OPERATION))
+            results.payload(client.batch().add_operation(VENDOR_OPERATION))
         for number in (0x7FFF_FFFF, 0x9000_0000):
             with pytest.raises(kmipkit.InvalidRequest, match="nor of a vendor") as wrong:
                 batch.add_operation(number)
@@ -1117,7 +1361,7 @@ def test_an_operation_of_a_vendor(servers: Servers) -> None:
             assert value_of(answer, Tag.COMMENT) == "hello"
             with pytest.raises(kmipkit.InvalidRequest):
                 await pool.send_operation(0x7FFF_FFFF)
-            batch = Batch()
+            batch = pool.batch()
             asked = batch.add_operation(VENDOR_OPERATION, [hello])
             assert value_of((await pool.send_batch(batch)).get(asked), Tag.COMMENT) == "hello"
 
@@ -1151,7 +1395,7 @@ def test_a_serving_loop_survives_timeouts_and_ends_when_closed(servers: Servers)
         while len(timeouts) < 3 and time.monotonic() < deadline:
             time.sleep(0.01)
         assert len(timeouts) >= 3
-        with Client(options(servers, port=listener.port, versions=[Version.V2_1])) as server:
+        with Client(options(servers, port=listener.port, version=Version.V2_1)) as server:
             send_as_server(server, received)
         before = len(timeouts)
         while len(timeouts) <= before and time.monotonic() < deadline:
@@ -1239,7 +1483,7 @@ def test_async_pool(servers: Servers) -> None:
                     operations.GetRequest(unique_identifier=Id(77, None, 0))  # type: ignore[arg-type]
                 )
 
-            batch = Batch()
+            batch = pool.batch()
             created = batch.create(
                 object_type=ObjectType.SYMMETRIC_KEY, attributes=aes_attributes("python-batch")
             )
@@ -1318,9 +1562,9 @@ def test_async_loop_closed_with_requests_in_flight(servers: Servers) -> None:
     }, reported
 
 
-def test_https_path_alone_keeps_tls(servers: Servers) -> None:
-    """The path of HTTPS requests does not turn HTTPS on: TTLV over TLS it stays."""
-    with Client(options(servers, https=False, https_path="/elsewhere")) as client:
+def test_https_path_alone_turns_https_on(servers: Servers) -> None:
+    """The path of HTTPS requests turns HTTPS on, as in Rust."""
+    with Client(options(servers, port=servers.https_port, https_path="/kmip")) as client:
         assert client.discover_versions().protocol_versions
 
 
@@ -1346,7 +1590,7 @@ def test_trace_events_name_what_python_has(servers: Servers) -> None:
     wrong = options(
         servers,
         port=servers.https_port,
-        versions=(Version.V2_1,),
+        version=Version.V2_1,
         trace=events.append,
         timeout_ms=500,
         retry=kmipkit.Retry(),
@@ -1480,20 +1724,33 @@ def extended(vendor: str, critical: bool) -> bytes:
     ).encode()
 
 
+def test_respond_with_a_time_and_limits() -> None:
+    request = extended("acme", False)
+    answer = Item.decode(kmipkit.respond(Handler(), request, time_stamp=1_700_000_000)[0])
+    stamp = answer.find(Tag.TIME_STAMP)
+    assert stamp is not None and stamp.get_date_time() == 1_700_000_000
+    for limits in ({"max_message_size": 40}, {"max_depth": 1}):
+        reason = Item.decode(kmipkit.respond(Handler(), request, **limits)[0]).find(
+            Tag.RESULT_REASON
+        )
+        assert reason is not None and reason.get_enumeration() == ResultReason.INVALID_MESSAGE
+
+
 def test_message_extensions_of_the_server() -> None:
     class Acme(Handler):
         def __init__(self) -> None:
             self.asked: list[tuple[int, Version]] = []
 
-        def on_message_extension(
-            self, operation: int, extension: MessageExtension, version: Version
-        ) -> MessageExtension | None:
+        def on_message_extensions(
+            self, operation: int, extensions: list[MessageExtension], version: Version
+        ) -> list[MessageExtension]:
             self.asked.append((operation, version))
-            if extension.vendor_identification == "broken":
+            acme, other = extensions
+            if other.vendor_identification == "broken":
                 raise RuntimeError("a secret of the program")
-            if extension.vendor_identification != "acme":
+            if other.criticality_indicator:
                 raise Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
-            return extension
+            return [acme]
 
     def answered(handler: Handler, vendor: str, critical: bool) -> tuple[int | None, list[Item]]:
         response, _role = kmipkit.respond(handler, extended(vendor, critical))
@@ -1506,7 +1763,8 @@ def test_message_extensions_of_the_server() -> None:
     acme = Acme()
     reason, extensions = answered(acme, "other", False)
     assert reason is None
-    assert acme.asked == [(Operation.DISCOVER_VERSIONS, Version.V2_1)] * 2
+    # Once for the request, with both.
+    assert acme.asked == [(Operation.DISCOVER_VERSIONS, Version.V2_1)]
     assert [text and text.get_text() for text in (e.find(Tag.COMMENT) for e in extensions)] == [
         "ticket"
     ]

@@ -28,6 +28,7 @@ import contextlib
 import contextvars
 import functools
 import itertools
+import logging
 import threading
 import weakref
 from collections.abc import Sequence
@@ -38,7 +39,7 @@ from . import _convert, _ffi, _library
 from ._core import Call, Request, Response
 from ._life import Life, received, taken
 from ._logs import in_a_line
-from ._values import buffer, number, wipe
+from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
@@ -46,9 +47,10 @@ from .client import (
     _request_hook_function,
     _tls_details,
     _trace_function,
+    fail_reply,
     options_to_c,
-    reason_of,
     say_carried,
+    say_tls,
 )
 from .constants import Version
 from .errors import ClosedError, KmipError, check, error_from
@@ -62,6 +64,8 @@ if TYPE_CHECKING:
     from .client import DetectedProfile, Event, Options, RequestHook, Trace, Verdict
 
 _R = TypeVar("_R", bound=Response)
+
+_log = logging.getLogger("kmipkit")
 
 
 def _lib() -> Any:
@@ -399,7 +403,9 @@ class AsyncTransport(Protocol):
     the pool is closed, or as soon as an exchange fails (`exchange` raised,
     ran out of time, or what it returned is not bytes), since a late answer
     must not be read as the answer to the next request. Bytes that come back
-    keep the transport, even bytes that cannot be read as a response.
+    keep the transport, even bytes that cannot be read as a response. So does
+    a `ConfigurationError` that `exchange` raises, which says that nothing was
+    sent, as for `Transport`.
 
     It may also have these, from 1.4.0 on:
 
@@ -408,7 +414,14 @@ class AsyncTransport(Protocol):
       it returns is read as it: the library translates. With an older
       kmipkit_c, another than TTLV is a `NotImplementedError`.
     - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
-      the messages travel on, for `AsyncPool.tls_details`.
+      the messages travel on, for `AsyncPool.tls_details`: read each time
+      that is, on its thread. None: not TLS, or not said. A kmipkit_c older
+      than 1.5.0 does not ask it.
+    - `limit_next_exchange(timeout_ms)`, not a coroutine, from 1.5.0 on:
+      called before `exchange` for a call with an `exchange_timeout_ms` of its
+      own, with what that exchange may take (negative: no limit). For a
+      transport that passes it on: the pool ends the exchange by itself. It
+      runs on a thread of the pool and must not block.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -443,10 +456,10 @@ class _Reply:
         finally:
             wipe(array)
 
-    def fail(self, reason: bytes) -> None:
+    def fail(self, error: BaseException) -> None:
         handle, self._handle = self._handle, None
         # Null, if it was given already, does nothing.
-        _lib().kmip_async_reply_fail(handle, reason)
+        fail_reply(handle, error, "kmip_async_reply_fail", "kmip_async_reply_fail_unsent")
 
     @property
     def given(self) -> bool:
@@ -454,7 +467,7 @@ class _Reply:
 
     def __del__(self) -> None:
         if self._handle is not None:
-            self.fail(b"the exchange ended without an answer")
+            self.fail(RuntimeError("the exchange ended without an answer"))
 
 
 # In what an exchange runs, the tasks and threads it starts too: its transport,
@@ -487,9 +500,9 @@ class _Carrier:
         try:
             reply.give(await self.transport.exchange(request))
         except Exception as error:  # noqa: BLE001
-            reply.fail(reason_of(error))
+            reply.fail(error)
         except BaseException as error:
-            reply.fail(reason_of(error))
+            reply.fail(error)
             raise
 
     def close(self) -> None:
@@ -534,7 +547,8 @@ def _carrier_functions(carrier: _Carrier) -> Any:
     refers to its pool must not keep the pool for ever. The pool, and so each
     of its requests, holds the carrier."""
     reference = weakref.ref(carrier)
-    transport = carrier.transport
+    say_carried(c := _ffi.kmip_async_transport(), carrier.transport)
+    limited = callable(getattr(carrier.transport, "limit_next_exchange", None))
     del carrier
     fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_async_transport._fields_}
 
@@ -549,7 +563,7 @@ def _carrier_functions(carrier: _Carrier) -> Any:
                 request = string_at(data, length)
                 carrier.loop.call_soon_threadsafe(carrier.start, request, reply)
         except BaseException as error:  # noqa: BLE001
-            reply.fail(reason_of(error))
+            reply.fail(error)
 
     def close(user: int | None) -> None:
         del user
@@ -557,11 +571,33 @@ def _carrier_functions(carrier: _Carrier) -> Any:
         if carrier is not None:
             carrier.close()
 
-    c = _ffi.kmip_async_transport()
+    def tls_details(user: int | None, out: int) -> None:
+        del user
+        carrier = reference()
+        if carrier is not None:
+            say_tls(carrier.transport, out)
+
+    def limit(user: int | None, timeout_ms: int) -> None:
+        del user
+        carrier = reference()
+        if carrier is None:
+            return
+        previous = _on_a_pool_thread()
+        _on_pool_thread.active = True
+        try:
+            transport: Any = carrier.transport
+            transport.limit_next_exchange(timeout_ms)
+        except BaseException as error:  # noqa: BLE001 - it is only told
+            _log.error("limit_next_exchange of a transport failed", exc_info=error)
+        finally:
+            _on_pool_thread.active = previous
+
     c.size = sizeof(_ffi.kmip_async_transport)
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
-    say_carried(c, transport)
+    c.tls_details = fields["tls_details"](tls_details)
+    if limited:
+        c.limit_next_exchange = fields["limit_next_exchange"](limit)
     return c
 
 
@@ -649,6 +685,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         # only weakly, so the finalizer can hold it.
         self._held: list[Any] = [traced.function, hooked.function]
         self._life = life
+        with life.call() as handle:
+            self._version = Version(_lib().kmip_async_pool_version(handle))
         self._finalizer = weakref.finalize(self, finalizer, life, self._held)
 
     @classmethod
@@ -658,10 +696,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         return await asyncio.to_thread(cls, options, size)
 
     @classmethod
-    async def over(cls, transport: AsyncTransport, version: int = 0) -> AsyncPool:
+    async def over(cls, transport: AsyncTransport, version: int | None = None) -> AsyncPool:
         """A pool that carries its messages through `transport` instead of
-        TLS. `version` is the KMIP version to speak (`Version`), or 0 to ask
-        the server which. `transport` runs on the event loop that awaits
+        TLS. `version` is the KMIP version to speak (`Version`), or None to
+        ask the server which. `transport` runs on the event loop that awaits
         this; the pool is used from any.
 
         It has one connection: its requests go one after the other. The pool
@@ -671,10 +709,10 @@ class AsyncPool(_Changeable, AsyncOperations):
         sending anything. Make a new pool over a new transport then."""
         if not _library.has_async():
             raise RuntimeError("the KMIPKit library was built without its asynchronous pool")
-        version = number(version, c_uint32, "version")
+        spoken_version = spoken(version, "version")
         carrier = _Carrier(transport, asyncio.get_running_loop())
         # On another thread: the answer about the version needs this one.
-        return await asyncio.to_thread(cls._over, carrier, version)
+        return await asyncio.to_thread(cls._over, carrier, spoken_version)
 
     @classmethod
     def _over(cls, carrier: _Carrier, version: int) -> AsyncPool:
@@ -755,10 +793,9 @@ class AsyncPool(_Changeable, AsyncOperations):
     @property
     def version(self) -> Version:
         """The KMIP version the pool speaks: `str()` writes it as people do
-        (`"2.1"`), and it is the number `Version.V2_1` too."""
-        with self._life.call() as handle:
-            version: int = _lib().kmip_async_pool_version(handle)
-        return Version(version)
+        (`"2.1"`), and it is the number `Version.V2_1` too. Also after the
+        pool is closed."""
+        return self._version
 
     @property
     def tls_details(self) -> TlsDetails | None:
@@ -1068,32 +1105,37 @@ class AsyncPool(_Changeable, AsyncOperations):
         response: DestroyResponse = await _waited(future)
         return response
 
+    def batch(self) -> Batch:
+        """An empty batch, to send with `send_batch`: several requests in one
+        message. `Batch(pool, ...)` makes one with its options."""
+        from .batch import Batch
+
+        return Batch(self)
+
+    def _new_batch(self) -> int:
+        with self._life.call() as handle:
+            batch: int = _lib().kmip_async_batch_new(handle)
+            return batch
+
     async def send_batch(self, batch: Batch) -> BatchResults:
         """Sends a batch without blocking and waits for its results."""
         results: BatchResults = await _waited(self._answer_batch(batch))
         return results
 
     def _answer_batch(self, batch: Batch) -> _Answer:
-        from .batch import Batch, _fill
+        from .batch import Batch, _write_options
 
         if not isinstance(batch, Batch):
             raise TypeError(f"expected a Batch, not {type(batch).__name__}")
         c = _lib()
-        with self._life.call() as pool:
-            # It has nothing of the pool but how messages are written.
-            handle = c.kmip_async_batch_new(pool)
-        if not handle:
-            raise ValueError("no batch could be made for the pool")
-        try:
-            future = self._submit(
-                _fill(batch, handle),
+        with batch._life.call() as handle:
+            _write_options(batch, handle)
+            return self._submit(
+                batch._to_send(),
                 lambda pool, ticket, error: c.kmip_async_batch_send(
                     pool, handle, _BATCH_COMPLETION, ticket, error
                 ),
             )
-        finally:
-            c.kmip_batch_free(handle)
-        return future
 
     async def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is and which profile there is for it, as

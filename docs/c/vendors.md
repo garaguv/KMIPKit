@@ -351,7 +351,7 @@ for:
 
 | | What it does | For |
 |---|---|---|
-| `kmip_call.values_as_given` | Sends enumeration values as the numbers given, without checking that the KMIP version of the connection defines them. Everything else is checked as always. | A value of KMIP 3.0 on a 2.1 connection to a server that accepts it. Never needed for a vendor's value. |
+| `kmip_call.values_as_given` | Sends enumeration values as the numbers given, without checking that the KMIP version of the connection defines them. Everything else is checked as always. | A value of KMIP 3.0 on a 2.1 connection to a server that accepts it. Never needed for a vendor's value. In a batch, from 1.5.0 on, with `kmip_batch_set_call`. |
 | `kmip_attributes_add_raw` | Adds an attribute that is sent as it is: its type, and whether the version has it, are not checked. The list takes the item. | An attribute written as another version writes it; testing a server. |
 | `kmip_send_raw`, `kmip_async_send_raw` | Sends a request and gives the payload of the response as the server wrote it, unread (the second through an asynchronous pool, to its completion). | Seeing what a server that does not follow KMIP answered ([diagnostics](diagnostics.md#the-payload-as-the-server-wrote-it)). |
 

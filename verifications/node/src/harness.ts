@@ -188,7 +188,7 @@ export function transportOptions(
   if (option('timeout') !== null) {
     settings.timeoutMs = 1000 * numberOption('timeout', 30, 86400, 'a number of seconds');
   }
-  if (version !== 0) settings.versions = [version];
+  if (version !== 0) settings.version = version;
   settings.port = reach.port ?? portOf(transport);
   if (transport !== TTLV_TLS) {
     settings.https = true;

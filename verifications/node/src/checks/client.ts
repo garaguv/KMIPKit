@@ -14,7 +14,6 @@ import type { Event, Handler, Identifier, LogLine, Options, Profile } from 'kmip
 import {
   AsyncPool,
   Attributes,
-  Batch,
   BatchErrorContinuationOption,
   CancelledError,
   Client,
@@ -269,7 +268,9 @@ async function cancelled(s: Session, pool: AsyncPool): Promise<void> {
 // ---- Batches -------------------------------------------------------------------------
 
 const eachItsAnswer = checked(async (s) => {
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
+  const client = await s.client();
+  if (client === null) return;
+  const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
   const first = batch.add(createAesKeyRequest(256));
   const none = batch.add(new GetRequest({ uniqueIdentifier: NO_SUCH }));
   const last = batch.add(createAesKeyRequest(128));

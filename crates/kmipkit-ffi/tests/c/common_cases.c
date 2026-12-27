@@ -638,11 +638,10 @@ static void common_transport_that_throws(void)
 
 static kmip_options nobody(void)
 {
-    static const uint32_t versions[] = {KMIP_VERSION_2_1};
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = "127.0.0.1";
     options.port = 1;
-    options.versions = (kmip_u32_list){versions, 1};
+    options.version = KMIP_VERSION_2_1;
     return options;
 }
 
@@ -710,8 +709,6 @@ static void common_batch_with_the_receipt_of_another(void)
     struct in_memory on = {0};
     open_in_memory(&on);
     kmip_batch *one = kmip_batch_new(on.client), *other = kmip_batch_new(on.client);
-    OK(kmip_batch_set_own_receipts(one, true, &error));
-    OK(kmip_batch_set_own_receipts(other, true, &error));
     const size_t receipt = add_discover_versions(one);
     const size_t own = add_discover_versions(other);
     kmip_batch_results *first = NULL, *second = NULL;

@@ -155,9 +155,10 @@ def exists(s: Session, identifier: str) -> bool:
 def several_operations(s: Session, argument: object) -> bool:
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch()
+    batch = client.batch()
     first_receipt = add_create(batch, 256, first_name, kit.CIPHER_USAGE)
     second_receipt = add_create(batch, 128, second_name, kit.CIPHER_USAGE)
     query_receipt = batch.add(QueryRequest(query_functions=[QueryFunction.QUERY_OPERATIONS]))
@@ -210,10 +211,11 @@ def id_placeholder(s: Session, argument: object) -> bool:
     if omitted and s.version >= Version.V3_0:
         return s.fail_not_in_version("KMIP 3.0 requires the Unique Identifier")
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
     placeholder: Id | None = None if omitted else Id.placeholder()
-    batch = Batch()
+    batch = client.batch()
     created_receipt = add_create(batch, 256, name, kit.CIPHER_USAGE)
     activated_receipt = batch.add(ActivateRequest(unique_identifier=placeholder))
     got_receipt = batch.add(GetRequest(unique_identifier=placeholder))
@@ -261,9 +263,10 @@ def send_with_a_failure(s: Session, option: int) -> WithAFailure | None:
     """Sends them, with `option` (0: none) in the header."""
     first_name = s.new_name()
     second_name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return None
-    batch = Batch(error_continuation=option)
+    batch = Batch(client, error_continuation=option)
     first_receipt = add_create(batch, 256, first_name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     last_receipt = add_create(batch, 256, second_name, 0)
@@ -344,9 +347,10 @@ def continue_after_a_failure(s: Session, argument: object) -> bool:
 
 def undo(s: Session, argument: object) -> bool:
     name = s.new_name()
-    if s.client() is None:
+    client = s.client()
+    if client is None:
         return False
-    batch = Batch(error_continuation=BatchErrorContinuationOption.UNDO)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.UNDO)
     created_receipt = add_create(batch, 256, name, 0)
     missing_receipt = batch.add(GetRequest(unique_identifier=NO_SUCH_OBJECT))
     results = send_batch(s, "Batch", batch)

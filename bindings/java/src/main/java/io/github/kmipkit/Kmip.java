@@ -230,7 +230,6 @@ public final class Kmip {
      *     or once the program has loaded 256
      */
     public static String loadVendor(Path path) {
-        Library.needs150("not know the file");
         try (Marshal marshal = new Marshal()) {
             MemorySegment product = marshal.pointer();
             MemorySegment error = marshal.pointer();
@@ -251,7 +250,6 @@ public final class Kmip {
      *     text is refused
      */
     public static String loadVendorText(String text) {
-        Library.needs150("not know the text");
         try (Marshal marshal = new Marshal()) {
             MemorySegment product = marshal.pointer();
             MemorySegment error = marshal.pointer();
@@ -426,6 +424,49 @@ public final class Kmip {
      * @throws KmipException if it cannot answer
      */
     public static Reply respond(Handler handler, byte[] request) {
+        return respond(handler, request, (message, structure, reply, role, error) ->
+            Native.kmip_respond(structure, message, reply, role, error));
+    }
+
+    /**
+     * The same, with a time and limits of the caller's own. A request over the
+     * limits is answered with an <em>Invalid Message</em> failure. From 1.5.0
+     * on: with an older kmipkit_c it is an
+     * {@link UnsupportedOperationException}.
+     *
+     * @param handler what to answer
+     * @param request the message, in TTLV
+     * @param timeStamp the <em>Time Stamp</em> of the response, to the second;
+     *     null is now
+     * @param maxMessageSize the largest request read, in bytes; 0: 16 MiB
+     * @param maxDepth the deepest nesting read; 0: 64 levels
+     * @return the response and the role after it
+     * @throws KmipException if it cannot answer
+     * @throws IllegalArgumentException if a limit is negative
+     */
+    public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
+                                long maxMessageSize, long maxDepth) {
+        long size = Marshal.size(maxMessageSize, "maxMessageSize");
+        long depth = Marshal.size(maxDepth, "maxDepth");
+        return respond(handler, request, (message, structure, reply, role, error) -> {
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment time = MemorySegment.NULL;
+                if (timeStamp != null) {
+                    time = marshal.allocate(JAVA_LONG);
+                    time.set(JAVA_LONG, 0, timeStamp.getEpochSecond());
+                }
+                return Native.kmip_respond_with(structure, message, time, size, depth, reply, role, error);
+            }
+        });
+    }
+
+    /** One of the two functions that answer a message. */
+    private interface Responding {
+        int call(MemorySegment message, MemorySegment handler, MemorySegment reply, MemorySegment role,
+                 MemorySegment error);
+    }
+
+    private static Reply respond(Handler handler, byte[] request, Responding responding) {
         Objects.requireNonNull(request, "request");
         return handler.with((marshal, structure) -> {
             MemorySegment message = marshal.allocate(Structs.KMIP_BYTES);
@@ -433,7 +474,7 @@ public final class Kmip {
             MemorySegment reply = marshal.sized(Structs.KMIP_BUFFER);
             MemorySegment role = marshal.allocate(JAVA_INT);
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_respond(structure, message, reply, role, error);
+            int status = responding.call(message, structure, reply, role, error);
             try {
                 KmipException.check(status, error);
                 return new Reply(Read.buffer(reply), role.get(JAVA_INT, 0));

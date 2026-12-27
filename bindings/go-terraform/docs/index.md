@@ -109,17 +109,36 @@ by the same configuration needs an apply of its own first.
 
 - `ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its.
 - `cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`.
+- `cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's.
+- `cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's.
+- `connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`.
+- `connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`.
+- `crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked.
+- `device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`.
+- `device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`.
+- `device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`.
+- `exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes.
+- `groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's.
 - `host` (text) The server. Required, here or in `KMIP_HOST`.
+- `https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`.
 - `insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`.
 - `key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`.
 - `key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`.
 - `kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server.
+- `machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`.
+- `maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`.
+- `media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`.
+- `minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`.
+- `network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`.
 - `password` (text, sensitive) Its password. `KMIP_PASSWORD`.
+- `pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`.
+- `pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`.
 - `port` (number) Its port. `KMIP_PORT`. Default: 5696, or 9998 over HTTPS.
 - `profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP.
 - `profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`.
 - `server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`.
-- `timeout` (text) How long to wait for the server each time, as `10s` or `2m`. Default: 30 seconds.
+- `signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's.
+- `timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds.
 - `transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`.
 - `username` (text) A user name sent with every request. `KMIP_USERNAME`.
 - `vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own.

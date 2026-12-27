@@ -39,7 +39,6 @@ activate.unique_identifier.kind = KMIP_ID_PLACEHOLDER;   /* the object Create ma
 activate.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
 
 kmip_batch *batch = kmip_batch_new(client);
-kmip_batch_set_own_receipts(batch, true, &error); /* another batch's are refused */
 kmip_batch_results *results = NULL;
 size_t created = 0, activated = 0;
 kmip_create_response key_made = KMIP_CREATE_RESPONSE_INIT;
@@ -62,32 +61,30 @@ kmip_attributes_free(attributes);
 
 - **`kmip_batch_add_<operation>`** takes the request structure of the
   operation, copies it, and gives a receipt: a number to ask for that
-  request's result with. It fails only for what it cannot read (a
+  request's result with. It fails for what it cannot read (a
   structure without its `_INIT`, a required field that is missing:
-  `KMIP_STATUS_INVALID_ARGUMENT`).
-- **`kmip_batch_send`** checks every request against the KMIP version of
-  the connection before sending anything: one that cannot be written fails
-  the whole send with `KMIP_STATUS_INVALID_REQUEST`, and nothing was sent.
-  A batch with no request fails the same way. Whether it worked or not,
-  the batch is left empty.
+  `KMIP_STATUS_INVALID_ARGUMENT`), and for a request that the KMIP version of
+  the connection does not have or that cannot be written
+  (`KMIP_STATUS_INVALID_REQUEST`). The batch then keeps the others.
+- **`kmip_batch_send`** sends the batch, once: after that it takes no more
+  requests and is not sent again
+  (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says
+  that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request,
+  a request hook that refused, a server that cannot be reached), the batch stays
+  as it was, and can be sent again.
 - **`kmip_batch_get_<operation>`** fills the response structure of the
   operation from the results. The receipt must be one of that operation:
   another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure.
-- **`kmip_batch_set_own_receipts`** (from 1.5.0 on), before the first request
-  is added, makes the receipts say which batch they are of. Then one of another
-  batch is `KMIP_STATUS_INVALID_ARGUMENT` too, and also one of a batch without
-  this, in either direction. Without it a receipt is the place of the request in
-  its batch, 0, 1, 2...: one of another batch is not detected, and gives the
-  answer of the request in the same place. With it a receipt is a number to
-  give back, and nothing else: not the index of an array.
+- **A receipt is of its batch.** Another batch and its results refuse it, with
+  `KMIP_STATUS_INVALID_ARGUMENT`. It is a number to give back, and nothing else:
+  not the index of an array.
 - **`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is
   the *ID Placeholder*: the object of the last request of the batch that
   had one ([identifiers](messages.md#identifiers-kmip_id)). The server
   keeps it; the client never sees the identifier in between.
 - **The batch borrows its client.** The client must outlive the batch,
   and is not used for anything else until the batch is sent or freed.
-  An emptied batch can be filled again; it is freed with
-  `kmip_batch_free` either way
+  It is freed with `kmip_batch_free`, sent or not
   ([memory](memory.md#batches)).
 
 `kmip_batch_add` and `kmip_batch_get` are the two functions behind the
@@ -143,10 +140,9 @@ it, with *Continue*, and prints the two outcomes shown at the top.
 - **Settings.** A batch is one message, written and read in one form.
   `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a
   `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its
-  `asynchronous`, before those of the connection and its profile; the
-  call's `extensions` and `values_as_given` must be empty: send a request
-  that needs `values_as_given` on its own, with `kmip_send_with`
-  ([options](options.md#one-request-kmip_call)).
+  `asynchronous`, before those of the connection and its profile
+  ([options](options.md#one-request-kmip_call)). Its `values_as_given`, from
+  1.5.0 on, is for the requests added after. Its `extensions` must be empty.
 - **How many.** `kmip_batch_results_count` says how many requests the
   batch had.
 - **The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)`
@@ -327,7 +323,7 @@ if (status == KMIP_STATUS_PENDING) {
     }
     if (status == KMIP_STATUS_OK) {
         /* The answer to Poll is that of the operation polled. */
-        status = kmip_create_from_poll(&polled, &created, &error);
+        status = kmip_create_from_poll(&polled, kmip_client_version(client), &created, &error);
     }
     if (status == KMIP_STATUS_OK) {
         printf("created %s\n", created.unique_identifier.text);
@@ -358,9 +354,9 @@ start without waiting and `kmip_query_asynchronous_requests` lists what is
 pending.
 
 `kmip_poll_response` has the fields of the answer as items (`fields`).
-`kmip_<operation>_from_poll` (from 1.4.0 on) reads them as the response
-structure of the operation polled, which is freed as always, with
-`kmip_response_free`. For an operation known only when the program runs,
+`kmip_<operation>_from_poll` reads them, in the version of the connection
+(`kmip_client_version`), as the response structure of the operation polled, which is
+freed as always, with `kmip_response_free`. For an operation known only when the program runs,
 `kmip_from_poll` takes its number.
 
 For a whole batch the indicator is said on the batch, with

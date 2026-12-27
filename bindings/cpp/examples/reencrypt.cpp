@@ -75,7 +75,7 @@ int main() {
     const std::string old_key = new_key(client);
     const std::string fresh_key = new_key(client);
     reencrypt(client, old_key, fresh_key);
-    client.retire(old_key);
-    client.retire(fresh_key);
+    client.retire(old_key, examples::revocation_reason());
+    client.retire(fresh_key, examples::revocation_reason());
     return 0;
 }

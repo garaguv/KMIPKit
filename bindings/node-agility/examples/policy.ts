@@ -16,7 +16,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt
   //    and decrypt. The program names no algorithm.
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the recipe payments-dek says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));

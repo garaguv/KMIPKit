@@ -14,7 +14,7 @@ from kmipkit.constants import IdKind
 from kmipkit.operations import EncryptResponse
 
 from . import _ffi
-from ._owned import c_bytes, c_text, flag, identifier_text, named, read_item, wipe
+from ._owned import bare, c_bytes, c_text, flag, named, read_item, wipe
 
 THROUGH_THE_CLIENT, ONE_IS_ENOUGH, ACCEPT_DENIED, WITHOUT_PRIVATE_KEY = 1, 2, 4, 8
 
@@ -44,9 +44,13 @@ class Encrypted:
         cryptographic_parameters: Item | None = None,
     ) -> Encrypted:
         """What *Encrypt* answered, with what an answer does not have.
-        `ValueError` if it has no data or does not name the key."""
-        key = identifier_text(answer.unique_identifier)
-        if answer.data is None or key is None:
+        `ValueError` if it has no data, or does not name the key with the
+        identifier the server assigned or a *Reference* of KMIP 3.0 to it: a
+        *Name* will lead to another key."""
+        named_by = answer.unique_identifier
+        key = bare(named_by)
+        reference = isinstance(named_by, Id) and named_by.kind == IdKind.REFERENCE
+        if answer.data is None or not key or not (reference or isinstance(named_by, str)):
             raise ValueError("the answer of Encrypt has no data, or does not name the key")
         return cls(
             key,
@@ -55,6 +59,7 @@ class Encrypted:
             answer.authenticated_encryption_tag,
             authenticated_encryption_additional_data,
             cryptographic_parameters,
+            reference,
         )
 
 

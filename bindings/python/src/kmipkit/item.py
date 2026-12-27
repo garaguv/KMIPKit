@@ -1016,7 +1016,7 @@ def load_vendor_text(text: str) -> str:
 def _loaded_vendor(function: str, given: bytes) -> str:
     product = c_void_p()
     error = c_void_p()
-    load = getattr(_library.lib_since("1.5.0"), function)
+    load = getattr(_lib(), function)
     check(load(given, byref(product), byref(error)), error)
     assert product.value is not None
     return string_at(product.value).decode("utf-8")

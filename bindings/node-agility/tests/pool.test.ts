@@ -27,6 +27,7 @@ import {
   Policy,
   renewCertificate,
   SignatureState,
+  Mode,
 } from '../src/index.ts';
 import { closing, connected, failed, make, Operation, options, Server } from './helpers.ts';
 
@@ -120,7 +121,7 @@ test('a migration, an encryption and two signatures', async () => {
   ] as const) {
     const pair = await guard.createKey(pool, recipe, name);
     await pool.activate(pair.uniqueIdentifier);
-    await pool.activate(pair.publicKey);
+    await pool.activate(pair.publicKey!);
   }
   const signed = await guard.signDual(
     pool,
@@ -313,7 +314,7 @@ for (const over of ['client', 'pool'] as const) {
 
 test('a signal does not wait for the answer of what only reads', async () => {
   const policy = Policy.fromYaml(POLICY);
-  const guard = new Guard(policy);
+  const guard = new Guard(policy, Mode.ENFORCE);
   const why = new Error('the program stops');
   for (const task of [
     (pool: AsyncPool, signal: AbortSignal) => guard.key(pool, 'node-pool', { signal }),

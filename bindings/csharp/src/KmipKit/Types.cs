@@ -82,6 +82,12 @@ public sealed class Id : IEquatable<Id>
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(Kind, Text, Number);
 
+    /// <summary>Whether they are the same identifier, as <see cref="Equals(Id)"/>. From 1.5.0 on.</summary>
+    public static bool operator ==(Id? left, Id? right) => left?.Equals(right) ?? right is null;
+
+    /// <summary>Whether they are not the same identifier. From 1.5.0 on.</summary>
+    public static bool operator !=(Id? left, Id? right) => !(left == right);
+
     /// <inheritdoc />
     public override string ToString() => Kind switch
     {
@@ -257,11 +263,11 @@ public sealed class Retry
     /// <summary>Initial delay before the first retry, in milliseconds.</summary>
     public ulong DelayMs { get; private set; }
 
-    /// <summary>Exponential backoff multiplier (0 uses library default).</summary>
-    public uint Backoff { get; private set; }
+    /// <summary>By how much the wait is multiplied each time: 2 by default, and 1 waits the same every time.</summary>
+    public uint Backoff { get; private set; } = 2;
 
-    /// <summary>Maximum delay between retries, in milliseconds (0 uses library default).</summary>
-    public ulong MaxDelayMs { get; private set; }
+    /// <summary>Maximum delay between retries, in milliseconds. Null uses the default, 30 seconds; zero is no wait.</summary>
+    public ulong? MaxDelayMs { get; private set; }
 
     /// <summary>Additional operations allowed to be retried beyond read-only operations.</summary>
     public IReadOnlyList<uint>? Also => _also.Count == 0 ? null : _also;
@@ -269,7 +275,9 @@ public sealed class Retry
     /// <summary>Never retry.</summary>
     public static Retry Never() => new(0);
 
-    /// <summary>Retry up to <paramref name="attempts"/> times.</summary>
+    /// <summary>
+    /// Retry up to <paramref name="attempts"/> times. Zero is never; if anything else is said then, connecting refuses it.
+    /// </summary>
     public static Retry Times(uint attempts) => new(attempts);
 
     /// <summary>Retry up to <paramref name="attempts"/> times starting with <paramref name="delay"/>.</summary>
@@ -285,18 +293,20 @@ public sealed class Retry
     }
 
     /// <summary>Sets the backoff multiplier.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">It is 0.</exception>
     public Retry WithBackoff(uint multiplier)
     {
+        ArgumentOutOfRangeException.ThrowIfZero(multiplier);
         Backoff = multiplier;
         return this;
     }
 
-    /// <summary>Caps the wait between retries. Less than a millisecond, zero too, is one, not the default.</summary>
+    /// <summary>Caps the wait between retries. Zero is no wait; less than a millisecond is one.</summary>
     /// <exception cref="ArgumentOutOfRangeException">It is negative.</exception>
     public Retry MaxDelay(TimeSpan maxDelay)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxDelay, TimeSpan.Zero);
-        MaxDelayMs = Math.Max(1, (ulong)maxDelay.TotalMilliseconds);
+        MaxDelayMs = maxDelay == TimeSpan.Zero ? 0 : Math.Max(1, (ulong)maxDelay.TotalMilliseconds);
         return this;
     }
 
@@ -651,12 +661,14 @@ public abstract class Response
     private protected readonly byte[]? _rawJson;
     private protected readonly byte[]? _rawXml;
 
-    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>.</summary>
-    private protected static unsafe T FromPoll<T>(PollResponse polled, uint operation, nuint size, Func<nint, T> read)
+    /// <summary>Reads the answer of a <em>Poll</em> as the response of <paramref name="operation"/>, in
+    /// <paramref name="version"/>.</summary>
+    private protected static unsafe T FromPoll<T>(
+        PollResponse polled, uint operation, KmipVersion version, nuint size, Func<nint, T> read)
         where T : Response
     {
         ArgumentNullException.ThrowIfNull(polled);
-        Library.Require("kmip_from_poll", "kmipkit_c 1.4.0");
+        Library.Require("kmip_from_poll", "kmipkit_c 1.5.0");
         using var arena = new MarshalArena();
         nuint given = (nuint)sizeof(PollResponse.NativeStruct);
         var c = (PollResponse.NativeStruct*)arena.Alloc(given);
@@ -670,7 +682,7 @@ public abstract class Response
         nint response = arena.Alloc(size);
         *(nuint*)response = size;
         nint error = arena.AllocPointer();
-        uint status = Native.kmip_from_poll((nint)c, operation, response, error);
+        uint status = Native.kmip_from_poll((nint)c, operation, (uint)version, response, error);
         try
         {
             KmipException.Check(status, error);
@@ -739,6 +751,12 @@ public interface ITransport : IDisposable
     /// Sends one request message, in TTLV or in <see cref="Encoding"/>, and returns the complete response message, in
     /// the same.
     /// </summary>
+    /// <remarks>
+    /// An exception, or a null, fails the call and closes the transport. Only one says that nothing was sent: a
+    /// <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, for what the transport finds before it
+    /// writes anything. The call fails with that kind, <see cref="KmipException.NothingWasSent"/> is true, and the
+    /// transport is kept for the next call. From 1.5.0 on; an older kmipkit_c takes it as any other.
+    /// </remarks>
     byte[] Exchange(byte[] request);
 
     /// <summary>
@@ -750,8 +768,8 @@ public interface ITransport : IDisposable
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="Client.TlsDetails"/>, if this
-    /// transport opened one. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. Null by default: not TLS, or not said. From
-    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// transport opened one. Asked each time that is, on its thread. Null by default: not TLS, or not said. A
+    /// kmipkit_c older than 1.5.0 does not ask it.
     /// </summary>
     TlsDetails? TlsDetails => null;
 
@@ -786,6 +804,18 @@ public interface IResponder
     /// Sends the response to the request just received. The array is filled with zeros as soon as this returns.
     /// </summary>
     void Reply(byte[] response);
+
+    /// <summary>
+    /// The largest message <see cref="Receive"/> may give, in bytes: a larger one ends <see cref="Client.Serve"/>. 0,
+    /// the default: 16 MiB. Asked once, by <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.5.0 on.
+    /// </summary>
+    nuint MaxMessageSize => 0;
+
+    /// <summary>
+    /// The deepest nesting of such a message, in levels. 0, the default: 64; more than 128 is 128. Asked once, by
+    /// <see cref="Client.Over(ITransport, KmipVersion?)"/>. From 1.5.0 on.
+    /// </summary>
+    nuint MaxDepth => 0;
 }
 
 /// <summary>
@@ -809,7 +839,10 @@ public interface IAsyncTransport : IDisposable
     /// An exception, a task that fails or is cancelled, or a null fails the request with
     /// <see cref="ErrorKind.Connection"/>. An exchange not answered in 120 seconds, or in the
     /// <see cref="Call.WithExchangeTimeout"/> of its request, fails with <see cref="ErrorKind.Timeout"/>; what the task
-    /// gives later is dropped.
+    /// gives later is dropped. A <see cref="KmipException"/> with <see cref="ErrorKind.Configuration"/>, thrown or from
+    /// the task, says that nothing was sent: the request fails with that kind,
+    /// <see cref="KmipException.NothingWasSent"/> is true, and the transport is kept for the next one. From 1.5.0 on;
+    /// an older kmipkit_c takes it as any other.
     /// </remarks>
     /// <param name="request">
     /// The message, key material included. It is filled with zeros as soon as the task ends, this throws, or the
@@ -826,10 +859,19 @@ public interface IAsyncTransport : IDisposable
 
     /// <summary>
     /// What TLS agreed on for the connection the messages travel on, for <see cref="AsyncPool.TlsDetails"/>, if this
-    /// transport opened one. Asked once, by <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. From
-    /// 1.4.0 on; an older kmipkit_c does not keep it.
+    /// transport opened one. Asked each time that is while no request is under way, on its thread, and once by
+    /// <see cref="AsyncPool.Over"/>. Null by default: not TLS, or not said. A kmipkit_c older than 1.5.0 does
+    /// not ask it.
     /// </summary>
     TlsDetails? TlsDetails => null;
+
+    /// <summary>
+    /// Told, before <see cref="ExchangeAsync"/> of a call with a time limit of its own
+    /// (<see cref="Call.WithExchangeTimeout"/>), what that exchange may take; negative is no limit. For a transport that
+    /// passes it on: the pool ends the exchange by itself when the time is over. It runs on the pool's thread and must
+    /// not block. By default nothing. From 1.5.0 on: an older kmipkit_c does not call it.
+    /// </summary>
+    void LimitNextExchange(TimeSpan timeout) { }
 
     /// <summary>Closes the transport. Default implementation does nothing.</summary>
     void IDisposable.Dispose() { }
@@ -1041,9 +1083,17 @@ public sealed record TlsDetails(string Version, string? CipherSuite, string? Gro
         return agreed is null ? null : new TlsDetails(agreed, suite, name);
     }
 
-    /// <summary>The texts of what a transport of the program says; null pointers without <paramref name="details"/>.</summary>
-    internal static (nint Version, nint CipherSuite, nint Group) Write(TlsDetails? details, MarshalArena arena) => (
-        arena.WriteText(details?.Version, "TlsDetails.Version"),
-        arena.WriteText(details?.CipherSuite, "TlsDetails.CipherSuite"),
-        arena.WriteText(details?.Group, "TlsDetails.Group"));
+    /// <summary>What a transport of the program says when it is asked.</summary>
+    internal static void Give(TlsDetails? details, nint to)
+    {
+        if (details is not null)
+        {
+            using var arena = new MarshalArena();
+            Native.kmip_tls_details_set(
+                to,
+                arena.WriteText(details.Version, "TlsDetails.Version"),
+                arena.WriteText(details.CipherSuite, "TlsDetails.CipherSuite"),
+                arena.WriteText(details.Group, "TlsDetails.Group"));
+        }
+    }
 }

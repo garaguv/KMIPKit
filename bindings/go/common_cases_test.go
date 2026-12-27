@@ -289,9 +289,9 @@ func TestCommonMessageExtensions(t *testing.T) {
 		} else {
 			expect(t, err != nil, "a critical one was let through")
 		}
-		batch := kmipkit.NewBatch()
-		batch.Add(destroy, nil)
-		if err := batch.MessageExtensions(batch.Add(destroy, nil), extensions); err != nil {
+		batch := client.NewBatch()
+		must(batch.Add(destroy, nil))
+		if err := batch.MessageExtensions(must(batch.Add(destroy, nil)), extensions); err != nil {
 			t.Fatal(err)
 		}
 		// The answer has one item: only what was sent matters.
@@ -324,9 +324,9 @@ func TestCommonVendorOfTheProgram(t *testing.T) {
 
 func TestCommonRequestWithAnEmptyIdentifier(t *testing.T) {
 	client, transport := commonInMemory(t)
-	batch := kmipkit.NewBatch()
-	batch.Add(kmipkit.NewDestroyRequest(kmipkit.TextID("")), nil)
-	batch.Add(&kmipkit.DestroyRequest{}, nil)
+	batch := client.NewBatch()
+	must(batch.Add(kmipkit.NewDestroyRequest(kmipkit.TextID("")), nil))
+	must(batch.Add(&kmipkit.DestroyRequest{}, nil))
 	must(client.SendBatch(t.Context(), batch))
 	sent := commonIdentifiers(transport.last)
 	expect(t, len(sent) == 2 && sent[0] != nil && sent[0].Text == "" && sent[1] == nil, fmt.Sprint(sent))
@@ -340,7 +340,7 @@ func TestCommonRequestWithAZeroInAText(t *testing.T) {
 
 func TestCommonSecretsAreNotShown(t *testing.T) {
 	secret, password := []byte("hunter2"), kmipkit.SecretText("hunter2")
-	options := &kmipkit.Options{Host: "localhost", Username: "ana", Password: "hunter2", Versions: []kmipkit.Version{kmipkit.Version21}}
+	options := &kmipkit.Options{Host: "localhost", Username: "ana", Password: "hunter2", Version: kmipkit.Version21}
 	credential := kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}
 	request := kmipkit.NewRegisterRequest(kmipkit.SecretData{SecretDataType: kmipkit.SecretDataTypePassword,
 		KeyBlock: kmipkit.KeyBlock{KeyFormatType: kmipkit.KeyFormatTypeOpaque, KeyMaterial: secret}}.Item())
@@ -410,9 +410,9 @@ func TestCommonNobodyListens(t *testing.T) {
 func TestCommonBatchAnswerThatCannotBeRead(t *testing.T) {
 	client := must(kmipkit.ClientOver(&integerOperations{loopBack{handler: &kmipkit.Handler{}}}, kmipkit.Version21))
 	defer client.Close()
-	batch := kmipkit.NewBatch()
-	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil)
-	versions := batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	batch := client.NewBatch()
+	query := must(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil))
+	versions := must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	results := must(client.SendBatch(t.Context(), batch))
 	expect(t, kindOf(results.Err(query)) == kmipkit.StatusInvalidResponse, fmt.Sprint(results.Err(query)))
 	expect(t, must(results.Payload(query)).Child(kmipkit.TagOperation) != nil, "the payload")
@@ -421,11 +421,11 @@ func TestCommonBatchAnswerThatCannotBeRead(t *testing.T) {
 
 func TestCommonBatchWithTheRequestAsItWasAdded(t *testing.T) {
 	client, transport := commonInMemory(t)
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	request := &kmipkit.DestroyRequest{UniqueIdentifier: kmipkit.TextID("first")}
-	batch.Add(request, nil)
+	must(batch.Add(request, nil))
 	request.UniqueIdentifier = kmipkit.TextID("second")
-	batch.Add(request, nil)
+	must(batch.Add(request, nil))
 	must(client.SendBatch(t.Context(), batch))
 	ids := commonIdentifiers(transport.last)
 	expect(t, len(ids) == 2 && ids[0].Text == "first" && ids[1].Text == "second", fmt.Sprint(ids))
@@ -433,9 +433,9 @@ func TestCommonBatchWithTheRequestAsItWasAdded(t *testing.T) {
 
 func TestCommonBatchWithTheReceiptOfAnother(t *testing.T) {
 	client, _ := commonInMemory(t)
-	one, other := kmipkit.NewBatchOnce(), kmipkit.NewBatchOnce()
-	receipt := one.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
-	other.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	one, other := client.NewBatch(), client.NewBatch()
+	receipt := must(one.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
+	must(other.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	must(client.SendBatch(t.Context(), one))
 	err := must(client.SendBatch(t.Context(), other)).Err(receipt)
 	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
@@ -443,27 +443,27 @@ func TestCommonBatchWithTheReceiptOfAnother(t *testing.T) {
 
 func TestCommonBatchIsSentOnce(t *testing.T) {
 	client, transport := commonInMemory(t)
-	batch := kmipkit.NewBatchOnce()
-	batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	batch := client.NewBatch()
+	must(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	must(client.SendBatch(t.Context(), batch))
 	_, err := client.SendBatch(t.Context(), batch)
 	expect(t, err != nil && transport.exchanges == 1, fmt.Sprint(err))
 }
 
 func TestCommonPoolChecksWithoutAConnection(t *testing.T) {
-	pool := must(kmipkit.NewPool(&kmipkit.Options{Host: "127.0.0.1", Port: 1, Versions: []kmipkit.Version{kmipkit.Version21}}, 1))
+	pool := must(kmipkit.NewPool(&kmipkit.Options{Host: "127.0.0.1", Port: 1, Version: kmipkit.Version21}, 1))
 	defer pool.Close()
 	request := &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("a-key")}
-	if err := pool.ValidateRequestOffline(request, nil); err != nil {
+	if err := pool.ValidateRequest(request, nil); err != nil {
 		t.Fatal(err)
 	}
-	text := must(pool.PreviewRequestOffline(request, nil))
+	text := must(pool.PreviewRequest(request, nil))
 	expect(t, strings.Contains(text, "a-key") && pool.InUse() == 0 && pool.Idle() == 0, text)
 }
 
 func TestCommonBatchThatIsEmpty(t *testing.T) {
 	client, transport := commonInMemory(t)
-	_, err := client.SendBatch(t.Context(), kmipkit.NewBatch())
+	_, err := client.SendBatch(t.Context(), client.NewBatch())
 	expect(t, err != nil && transport.exchanges == 0, fmt.Sprint(err))
 }
 

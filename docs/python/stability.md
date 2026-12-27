@@ -11,11 +11,11 @@ interface the package is built on has its own page,
 
 | | Today |
 |---|---|
-| Version | `1.3.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.3.0` today) and its ABI (`kmipkit.abi_version()`, `1`). |
+| Version | `1.3.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.3.0` today) and its ABI (`kmipkit.abi_version()`, `2`). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0 and 1.3.0, tagged `python-v1.3.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](../releases.md#what-a-release-contains)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](install.md#from-pypi)). |
 | Classifier | `Development Status :: 5 - Production/Stable`. |
 | Changelog | [`bindings/python/CHANGELOG.md`](../../bindings/python/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next. |
 | Maintainers | One. |
 
 ## The package and the library
@@ -23,7 +23,7 @@ interface the package is built on has its own page,
 The package describes every function and structure of the native library
 to `ctypes` from a table generated from the C headers
 ([internals](internals.md#how-it-is-made)), for one binary interface of
-the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `1`). When it loads
+the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads
 a library, it checks that its ABI (`kmip_abi_version()`) is the package's
 and that every function of 1.0.0 is there, and refuses a library of
 another ABI or that lacks one (`load_library(check_abi=False)` takes a
@@ -137,7 +137,7 @@ argument was removed or renamed. What some programs have to change:
 | A receipt of another batch is a `ValueError` | Ask each `BatchResults` with the receipts of its own batch |
 
 ```diff
- batch = Batch()
+ batch = client.batch()
 -batch.requests.append(GetRequest(unique_identifier=key))
 +receipt = batch.add(GetRequest(unique_identifier=key))
 ```

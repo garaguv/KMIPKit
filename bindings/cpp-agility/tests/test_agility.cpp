@@ -92,9 +92,9 @@ std::uint64_t serial(const Guard& guard) {
 }
 
 /// Whether the object `id` has the mark of the policies.
-bool marked(Client& client, const std::string& id) {
+bool marked(Client& client, const Id& id) {
     GetAttributesRequest get{};
-    get.unique_identifier = Id::of(id);
+    get.unique_identifier = id;
     get.attribute_references = {
         Item::enumeration(Tag::AttributeReference, Tag::ApplicationSpecificInformation)};
     // The fake server writes one attribute against KMIP: kept apart.
@@ -229,7 +229,7 @@ void the_guard() {
     KMIP_CHECK(guard.tag() == PolicyTag::ApplicationSpecificInformation);
 
     // Allowed, and marked.
-    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(marked(client, client.send(aes(256)).unique_identifier));
     // Refused by the rule: nothing is sent, and the error says which.
     const auto refused = kmipkit::test::error_of<RefusedError>(
         [&] { (void)client.send(aes(128)); }, ErrorKind::Refused);
@@ -271,7 +271,7 @@ void the_guard() {
 
     // The mark elsewhere, or nowhere.
     guard.set_tag(PolicyTag::Off);
-    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier.text));
+    KMIP_CHECK(!marked(client, client.send(aes(256)).unique_identifier));
     KMIP_CHECK(guard.tag() == PolicyTag::Off);
 }
 
@@ -576,7 +576,7 @@ void a_central_server_takes_its_certificate_from_memory() {
     pem.key_pem = {};
     KMIP_CHECK(refused(pem));
     KMIP_CHECK(refused(defaults));
-    archive.ca_pem.clear();
+    archive.ca_pem.reset();
     KMIP_CHECK(refused(archive));
     archive.ca_pem = defaults.ca_pem;
     archive.pkcs12_password = Secret("wrong");
@@ -762,9 +762,9 @@ void an_answer_that_cannot_be_read_is_an_error() {
         }
         throw kmipkit::test::AssertionFailed("a key was made");
     };
-    auto client = Client::over(std::make_unique<Answering>(payload));
+    auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key(client, "payments-dek", "cpp-untyped"); });
-    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+    auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
     unread([&] { (void)guard.create_key_async(pool, "payments-dek", "cpp-untyped").get(); });
 }
 
@@ -776,23 +776,25 @@ void a_key_without_an_identifier_is_an_error() {
           Item::text(Tag::UniqueIdentifier, "")}) {
         const std::vector<Item> payload{
             Item::enumeration(Tag::ObjectType, spec::ObjectType::SymmetricKey), id};
-        auto client = Client::over(std::make_unique<Answering>(payload));
+        auto client = Client::over(std::make_unique<Answering>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key(client, "payments-dek", "cpp-unnamed");
         });
-        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload));
+        auto pool = AsyncPool::over(std::make_unique<AnsweringAsync>(payload), Version::V2_1);
         (void)fails(Status::Internal, [&] {
             (void)guard.create_key_async(pool, "payments-dek", "cpp-unnamed").get();
         });
     }
     EncryptResponse answer{};
     answer.data.emplace();
-    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference("k"), Id::at_index(1)}) {
+    for (const Id& id : {Id{}, Id::by_name("k"), Id::reference(""), Id::at_index(1)}) {
         answer.unique_identifier = id;
         fails(Status::InvalidArgument, [&] { (void)Encrypted::of(answer); });
     }
-    answer.unique_identifier = Id::of("k");
-    KMIP_CHECK_EQ(Encrypted::of(answer).unique_identifier, "k");
+    for (const Id& id : {Id::of("k"), Id::reference("k")}) {
+        answer.unique_identifier = id;
+        KMIP_CHECK(Encrypted::of(answer).id() == id);
+    }
 }
 
 void what_a_newer_library_says_is_not_lost() {
@@ -1296,7 +1298,7 @@ void a_policy_kept_in_a_kms() {
     https.key_pem = Secret(pem("client.key"));
     https.username = "alice";
     https.password = Secret("secret");
-    https.versions = {Version::V2_1};
+    https.version = Version::V2_1;
     https.credentials = {Item::structure(
         Tag::Credential,
         {Item::enumeration(

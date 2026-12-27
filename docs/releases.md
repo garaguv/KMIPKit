@@ -17,7 +17,7 @@ library handles the versions *of KMIP* is another page:
 | Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0 and 1.3.0, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0 and 1.1.0; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0 and 1.2.0, its C library and Go module 1.0.1, 1.1.0 and 1.2.0, the others 1.1.0, 1.2.0 and 1.3.0); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0 and 1.3.0, the command line 1.2.0 and 1.3.0, the plugins 1.2.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0. The first release of a package is started by hand; the later ones start by themselves from their release commit. |
 | Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`c-v1.3.0`](https://github.com/garaguv/KMIPKit/releases/tag/c-v1.3.0)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
 | Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
-| ABI of the C libraries | `1` (`KMIP_ABI_VERSION`), the same since 0.1.0; that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
+| ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); that of crypto-agility, `1` (`KMIP_AGILITY_ABI_VERSION`). |
 | On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
 
 ## Each package has its own version
@@ -115,8 +115,12 @@ program that writes a request with all its fields must add the new one to
 compile, so there it is a **MAJOR** of the crate, and only of the crate.
 
 **1.0.0 is when the interface is settled**: from it on, only a MAJOR breaks a
-program, and what is deprecated is said one MINOR before it is removed. Before
-it, while the packages were 0.x, a MINOR could break. What the interface of
+program, and what is deprecated is said one MINOR before it is removed. **1.5.0 is
+the one exception**: it makes the eight languages do the same, and a program of 1.4.0
+may have to change ([why](decisions/0084-one-way-in-the-eight-languages.md)). The
+changelog of each package says what, under *Changed*, first word *Breaking*. From
+1.5.0 on the promise holds again. Before 1.0.0, while the packages were 0.x, a MINOR
+could break. What the interface of
 each language is, and what a MINOR may add to it, is in its stability page:
 [Rust](rust/stability.md), [C](c/stability.md), [Java](java/stability.md),
 [C#](csharp/stability.md), [C++](cpp/stability.md),
@@ -128,37 +132,6 @@ Which KMIP versions a release speaks is not in its number. It is here:
 | Release | KMIP |
 |---|---|
 | Every package, every release up to 1.3.0 | 2.0, 2.1, 3.0 (as in the OASIS draft) |
-
-### What waits for a major version
-
-What the interface has that is a trap, and that cannot be changed while a
-documented program may rely on it. The last column is what to write from today:
-it is right before and after the change.
-
-| Today | In the next MAJOR | Languages | Write |
-|---|---|---|---|
-| `TransferOptions.Only` of `nil` moves everything the client can see | `nil` and an empty list are the same: nothing | Go | `OnlyThese: true` whenever there is a list |
-| An empty `ca_pem`, `certificate_pem`, `key_pem` or `pkcs12` is one not set | An empty one is an error | C++ | The path of the file, or a check that what was read is not empty |
-| An empty byte string of `CryptographicParameters` (`p_source`, `context_string`, `input_key_material`, `random`) is one not set, also in what `from_item` reads | An empty one is sent, and one not set is `std::nullopt` | C++ | The item itself, by tag, where an empty one matters |
-| A receipt of another batch gives the result in the same place | It is an error | C, Go | `kmip_batch_set_own_receipts` in C and `NewBatchOnce` in Go, where it is one already |
-| `retire` without a reason says *Cessation of Operation* | The reason is required | C++ | The reason, always |
-| `CancelledError` is also a `TimeoutError` | It is not | C++ | A `catch` of each, that of `CancelledError` first |
-| A batch can be sent again, and repeats everything | It is sent once, as in Rust, C, C++, Java and C# | Python, Go, Node.js | `Batch(once=True)`, `NewBatchOnce()`, `new Batch({ once: true })`, where a second sending is an error |
-| A request is read when the batch is sent | It is read when it is added | Go | `NewBatchOnce()`, which reads it then |
-| A client that a pool lent goes on working after `Pool.Close` | It is closed with the pool | Go | `Pool.CloseAll` |
-| `ValidateRequest` and `PreviewRequest` of a `Pool` take one of its connections | They need none | Go | `ValidateRequestOffline`, `PreviewRequestOffline` |
-| The error of a call whose context ended is that of the context, which does not say whether the request had been sent | It is an `*Error` that says it | Go | `Options.CancelledError: true`, and `errors.Is` rather than `==` |
-| A length of 0 in a *Key Block* or a *Qlength* of 0 is one not set | It is sent, and one not set is `None` or `nil` | Python, Go | The `..._is_zero` or `...IsZero` field beside it |
-| A pool of size zero has one connection | It is an error, as in the others | Rust | A size of 1 or more |
-| A longest wait of zero for a retry is the default, or 1 ms in C# | It is no wait | C, C++, C#, Python, Go, Node.js | No `delay`, to not wait |
-| `clientCorrelationValue` is ignored by a `kmipkit_c` older than 1.2.0 | It is an error | Java, C#, C++, Python, Go | Use the library that comes with the package, or look at its version |
-| `Guard.SignDual` and `Guard.VerifyDual` of crypto-agility take nil data, and a nil signature, as no bytes | It is an error | Go | `[]byte{}` for no bytes, and a look at the error of what gave the data |
-| An empty `RenewOptions.PublicKey` of crypto-agility is none: the certificate is renewed with the same key | An empty one is an error | Go | A check that it is not empty where a new key is wanted |
-| `Mode` and `Tag` of a closed `Guard` give what it had | They give `ErrClosed` | Go | A look at them before `Close` |
-| No identifier (`None`, `null`, `ID{}`) in a shortcut, or no data in Python and Node.js, leaves the field out, with a warning: in a batch the server takes the object of the request before | It is an error, as in the others | Python, Node.js, Go | The placeholder (`Id.placeholder()`, `PlaceholderID`), and empty bytes for no data |
-| A list or a structure that refused something (`kmip_attributes_add_*` or `kmip_item_add` gave `false`) is sent without it; the logs warn | The call that uses it is an error | C | A look at the answer of each, and another list or structure where one was `false` |
-| Zero in `every`, `ping_every`, `handshakes`, `handshakes_per_address`, `max_connections` and `page_size` of crypto-agility is the smallest value | It is the default, as in the others (of a store, `every` is then never) | Rust | Nothing, for the default: the method is not called |
-| A negative time turns the reuse of data keys, or their cache, off | It is an error, as in the others | Go | Zero |
 
 ## The ABI of the C library
 

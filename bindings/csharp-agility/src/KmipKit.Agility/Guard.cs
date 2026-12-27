@@ -104,9 +104,12 @@ public sealed record Finding(string Policy, string Rule, FindingKind Kind, uint 
 }
 
 /// <summary>The key <see cref="Guard.CreateKey"/>, <see cref="Guard.Rotate"/> or <see cref="Guard.Migrate"/> made.</summary>
-/// <param name="UniqueIdentifier">The <i>Unique Identifier</i> of the object made; of a pair, of the private key.</param>
+/// <param name="UniqueIdentifier">
+/// The <i>Unique Identifier</i> of the object made, as the server wrote it (<see cref="Id.Reference"/> if as a <i>Reference</i>
+/// of KMIP 3.0); of a pair, of the private key.
+/// </param>
 /// <param name="PublicKey">Of a pair, the public key's; null otherwise.</param>
-public sealed record Created(string UniqueIdentifier, string? PublicKey);
+public sealed record Created(Id UniqueIdentifier, Id? PublicKey);
 
 /// <summary>
 /// The request that makes a key by recipe (<see cref="Guard.KeyRequest"/>), with the mark of the policies: to send
@@ -403,33 +406,34 @@ public sealed unsafe class Guard : NativeObject
         };
     }
 
-    /// <summary>The text <paramref name="id"/> is, if a server assigned it; null for any other, a name or a reference too.</summary>
-    internal static string? Assigned(Id? id) => id is { Kind: IdKind.Text, Text.Length: > 0 } ? id.Text : null;
+    /// <summary><paramref name="id"/>, or null if it has no text, or an empty one.</summary>
+    internal static Id? Named(Id? id) => string.IsNullOrEmpty(id?.Text) ? null : id;
 
-    /// <summary>The text of the identifier of a key made; what a server does not assign is refused.</summary>
-    private static string Made(Id? id) => Assigned(id) ?? throw new AgilityException(
+    /// <summary>The identifier of a key made, as the server wrote it; one that has no text is refused.</summary>
+    private static Id Made(Id? id) => Named(id) ?? throw new AgilityException(
         AgilityStatus.Internal, $"kmipkit-agility: the server named the key it made with {id}, which is no identifier");
 
     /// <summary>
     /// The <i>Unique Identifier</i> of the <i>Active</i> key named <paramref name="name"/>; of a pair, the private key's,
     /// and <paramref name="name"/> + <see cref="PublicSuffix"/> leads to the public one. It asks the server each time, so
-    /// it follows a rotation. <paramref name="client"/> sends each request, which its hook sees, as in the methods that
+    /// it follows a rotation. It is as the server wrote it: <see cref="Id.Reference"/> if as a <i>Reference</i> of KMIP 3.0.
+    /// <paramref name="client"/> sends each request, which its hook sees, as in the methods that
     /// follow.
     /// </summary>
     /// <exception cref="AgilityException">
     /// <see cref="AgilityStatus.NotFound"/> or <see cref="AgilityStatus.Several"/> if it is not one key;
     /// <see cref="AgilityStatus.NotKnown"/> if the server did not look at the name.
     /// </exception>
-    public string Key(Client client, string name) => Steps.Now(KeyWith(Steps.Sender.Of(client), name));
+    public Id Key(Client client, string name) => Steps.Now(KeyWith(Steps.Sender.Of(client), name));
 
     /// <summary>
     /// <see cref="Key"/> over the connections of <paramref name="pool"/>, without blocking a thread.
     /// </summary>
-    public Task<string> KeyAsync(
+    public Task<Id> KeyAsync(
         AsyncPool pool, string name, CancellationToken cancellationToken = default) =>
         KeyWith(Steps.Sender.Of(pool, cancellationToken), name);
 
-    private Task<string> KeyWith(Steps.Sender sender, string name) =>
+    private Task<Id> KeyWith(Steps.Sender sender, string name) =>
         Steps.Start(this, sender, Steps.Key, null, name).Then(done => done.Key!);
 
     /// <summary>
@@ -686,7 +690,7 @@ public sealed unsafe class Guard : NativeObject
     /// <exception cref="InvalidOperationException">Its listener called it.</exception>
     public override void Dispose()
     {
-        _listening.ThrowIfInside("guard");
+        _listening.ThrowIfInside();
         base.Dispose();
     }
 }

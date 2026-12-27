@@ -23,10 +23,12 @@ public sealed class TelemetryTest
         var measured = new ConcurrentBag<string>();
         var gauges = new ConcurrentBag<string>();
         using var meters = new MeterListener();
+        var versions = new ConcurrentBag<string?>();
         meters.InstrumentPublished = (instrument, listener) =>
         {
             if (instrument.Meter.Name == Telemetry.Name)
             {
+                versions.Add(instrument.Meter.Version);
                 listener.EnableMeasurementEvents(instrument);
             }
         };
@@ -55,6 +57,7 @@ public sealed class TelemetryTest
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = activity =>
             {
+                versions.Add(activity.Source.Version);
                 if (activity.DisplayName != "KMIP Destroy")
                 {
                     activities.Add($"{activity.DisplayName} {activity.Status}");
@@ -97,6 +100,7 @@ public sealed class TelemetryTest
         Assert.Equal(new[] { "KMIP Discover Versions Unset", "KMIP Get Error" }, activities.OrderBy(s => s));
         var events = calls.ToArray();
         Assert.Equal("Discover Versions", events[0].Operation);
+        Assert.Equal([Kmip.LibraryVersion], versions.Distinct());
         Assert.Null(events[0].ErrorKind);
         Assert.Equal(ErrorKind.Server, events[1].ErrorKind);
         Assert.NotNull(events[1].ResultReason);

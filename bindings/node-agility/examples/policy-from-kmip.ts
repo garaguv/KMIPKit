@@ -71,7 +71,7 @@ async function example(admin: Client, name: string, first: string, kept: string[
     client = await Client.connect(options(guard.hook));
     console.log(`the store read the policy from the object ${kept[0]!}`);
     const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-    console.log(`made ${key.uniqueIdentifier} as the recipe payments-dek says`);
+    console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
     await retire(client, key.uniqueIdentifier);
 
     // [replace]

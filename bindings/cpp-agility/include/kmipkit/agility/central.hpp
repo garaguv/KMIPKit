@@ -74,18 +74,18 @@ struct CentralOptions {
     std::chrono::milliseconds message_timeout{0};
     /// The certificate, and the chain after it, in memory (PEM), with `key_pem`. From 1.4.0 on,
     /// with kmipkit_agility_c 1.3.0 or later, as every field after it.
-    std::vector<std::uint8_t> certificate_pem{};
+    std::optional<std::vector<std::uint8_t>> certificate_pem{};
     /// Its key, in memory (PEM).
-    Secret key_pem{};
+    std::optional<Secret> key_pem{};
     /// The certificate, its chain and its key as a PKCS#12 archive.
-    Secret pkcs12{};
+    std::optional<Secret> pkcs12{};
     /// The password of the archive; none is an empty one.
     std::optional<Secret> pkcs12_password{};
     /// The passphrase of the key, if it is encrypted. An encrypted key without it is an error of
     /// `CentralServer::start`: nothing asks for it on the terminal.
     std::optional<Secret> key_passphrase{};
     /// The authorities of the clients' certificates, in memory (PEM).
-    std::vector<std::uint8_t> ca_pem{};
+    std::optional<std::vector<std::uint8_t>> ca_pem{};
     /// How long to wait for each read and write on a connection, and so for the next request of a
     /// program; 30 seconds by default. Negative: for ever.
     std::chrono::milliseconds timeout{0};

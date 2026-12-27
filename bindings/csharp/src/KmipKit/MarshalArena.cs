@@ -357,9 +357,11 @@ internal sealed unsafe class MarshalArena : IDisposable
         var ptr = (KmipRetry*)Alloc((nuint)sizeof(KmipRetry));
         ptr->Size = (nuint)sizeof(KmipRetry);
         ptr->Attempts = retry.Attempts;
-        ptr->DelayMs = retry.DelayMs;
-        ptr->Backoff = retry.Backoff;
-        ptr->MaxDelayMs = retry.MaxDelayMs;
+        // 0 is the default for the longest wait there: with a zero, no first wait, and so none.
+        ptr->DelayMs = retry.MaxDelayMs is 0 ? 0 : retry.DelayMs;
+        // Without attempts it says nothing, unless the program did: that is refused.
+        ptr->Backoff = retry.Attempts == 0 && retry.Backoff == 2 ? 0 : retry.Backoff;
+        ptr->MaxDelayMs = retry.MaxDelayMs is { } longest ? Math.Max(1, longest) : 0;
         ptr->Also = WriteUIntList(retry.Also);
         return (nint)ptr;
     }
@@ -439,11 +441,14 @@ internal sealed unsafe class MarshalArena : IDisposable
         ptr->KeepUnreadAnswer = call.KeepUnreadAnswerValue;
         ptr->IdentifierCheck = (uint)(call.IdentifierCheck ?? 0);
         ptr->ExchangeTimeoutMs = call.ExchangeTimeoutMs;
+        if (call.ClientCorrelationValue is not null)
+        {
+            Library.RequireClientCorrelationValue();
+        }
         ptr->ClientCorrelationValue = WriteText(call.ClientCorrelationValue, "Call.ClientCorrelationValue");
         ptr->HeaderFields = WriteHeaderFields(call.HeaderFields);
         if (call.MessageExtensions is not null)
         {
-            Library.Require("kmip_batch_set_message_extensions", "kmipkit_c 1.5.0");
             ptr->MessageExtensions = WriteMessageExtensions(call.MessageExtensions);
         }
         return (nint)ptr;

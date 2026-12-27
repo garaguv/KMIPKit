@@ -37,9 +37,19 @@ final class TestServer {
         this.out = out;
     }
 
+    /** A file the server wrote: a certificate, a key or a revocation list. */
+    Path file(String name) {
+        return directory.resolve(name);
+    }
+
     /** The port of the server whose key pairs and signatures are real. */
     int signingPort() throws IOException {
         return Integer.parseInt(say("signing").split(" ")[1]);
+    }
+
+    /** The port of a new server that asks for that user, and refuses those operations if any. */
+    int asking(String userAndPassword, String refused) throws IOException {
+        return Integer.parseInt(say(("asks " + userAndPassword + " " + refused).trim()).split(" ")[1]);
     }
 
     /** Has it write those attributes with a value of another type; none for as they were. */

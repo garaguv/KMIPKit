@@ -38,7 +38,7 @@ class Listening:
         self._kept: list[Called] = []
 
     def refuse_inside(self) -> None:
-        if getattr(self._inside, "depth", 0):
+        if self.is_inside():
             raise AgilityError(
                 INVALID_ARGUMENT,
                 "kmipkit-agility: a listener cannot close what holds it",
@@ -59,14 +59,13 @@ class Listening:
             give(given.number)
             del self._kept[:-1]
 
+    def is_inside(self) -> bool:
+        """Whether this thread is in the listener."""
+        return bool(getattr(self._inside, "depth", 0))
+
     def forget(self) -> None:
         """The library calls it no more."""
         self._kept.clear()
-
-    def adopt(self, function: Called) -> None:
-        """Another function of the same store: inside it, what is refused
-        inside the listener is refused too."""
-        function.inside = self._inside
 
 
 class Called:
@@ -130,6 +129,8 @@ class _Held:
         self._users: list[int] = []
         # The thread that is taking the pointer, or freeing it.
         self._taker: int | None = None
+        # What `leave` left to the last of the calls.
+        self._left: int | None = None
         self._changed = threading.Condition(threading.Lock())
 
     @contextmanager
@@ -143,9 +144,27 @@ class _Held:
         try:
             yield pointer
         finally:
+            left = None
             with self._changed:
                 self._users.remove(me)
+                if not self._users:
+                    left, self._left = self._left, None
                 self._changed.notify_all()
+            if left:
+                getattr(lib(), self._free)(left)
+
+    def leave(self) -> None:
+        """Frees it without waiting for its calls, which may be waiting for this
+        one: the last of them does it. A new one finds it closed."""
+        with self._changed:
+            # Another thread that is freeing it goes on.
+            if self._taker is not None:
+                return
+            pointer, self._pointer = self._pointer, None
+            if self._users:
+                self._left, pointer = pointer or self._left, None
+        if pointer:
+            getattr(lib(), self._free)(pointer)
 
     @contextmanager
     def take(self, what: str) -> Iterator[int | None]:
@@ -252,10 +271,9 @@ def flag(value: object, what: str) -> bool:
     return value
 
 
-def identifier_text(identifier: str | Id | None) -> str | None:
-    """The identifier a server gave an object, or None: a reference, a name, a
-    placeholder or an index is not one, nor is an empty text."""
-    return identifier if isinstance(identifier, str) and identifier else None
+def bare(identifier: str | Id | None) -> str | None:
+    """The text of `identifier`, whichever its kind."""
+    return identifier.text if isinstance(identifier, Id) else identifier
 
 
 def named(identifier: str | Id | None, what: str) -> tuple[bytes | None, int]:

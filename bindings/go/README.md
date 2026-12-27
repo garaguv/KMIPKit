@@ -83,7 +83,7 @@ reference of every type and function.
 ## Installing
 
 Two parts: the Go package, which `go get` fetches, and the native library
-`kmipkit_c`, of ABI 1: the archive of a release of the C library
+`kmipkit_c`, of ABI 2: the archive of a release of the C library
 (`c-v1.3.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and
 Windows x86-64), or built from a clone of the repository (Rust 1.94 and
 OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`),
@@ -141,7 +141,7 @@ The module has its own version, `ModuleVersion` in
 (the form Go requires of a module in a subdirectory of the repository) by
 CI ([releases](../../docs/releases.md)); what changes is in the
 [changelog](CHANGELOG.md). The first release was 0.1.0, the latest is
-1.3.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 1): a program
+1.3.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program
 run with a library of another ABI stops when it starts
 ([stability](../../docs/go/stability.md)). Apache-2.0, by the KMIPKit
 contributors ([`LICENSE`](LICENSE)).

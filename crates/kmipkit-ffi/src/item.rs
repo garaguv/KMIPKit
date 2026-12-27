@@ -41,8 +41,24 @@ pub(crate) fn borrowed<'a>(item: *const kmip_item) -> Option<&'a kmip_item> {
 /// The item behind a pointer of the caller to do something with all of it.
 /// Fails if it is nested deeper than anything this library reads or writes
 /// (`kmip_item_add` in an item inside another cannot see how deep that one
-/// is): what goes through an item recurses once per level.
+/// is): what goes through an item recurses once per level. Fails too if a
+/// structure in it refused something.
 pub(crate) fn given<'a>(item: *const kmip_item) -> Result<Option<&'a kmip_item>, Failure> {
+    let item = to_look_at(item)?;
+    item.map_or(Ok(()), whole)?;
+    Ok(item)
+}
+
+/// Fails with what a structure in `item` refused, if one did.
+pub(crate) fn whole(item: &Ttlv) -> Result<(), Failure> {
+    match item.find(TagId::REFUSED).map(|refused| &refused.value) {
+        Some(Value::TextString(why)) => Err(Failure::argument(why.as_str())),
+        _ => Ok(()),
+    }
+}
+
+/// `given`, to look at it and not to send it: whatever it refused.
+fn to_look_at<'a>(item: *const kmip_item) -> Result<Option<&'a kmip_item>, Failure> {
     let item = borrowed(item);
     if item.is_some_and(|item| !within(item, Limits::DEEPEST)) {
         return Err(codec_failure(ttlv::EncodeError::TooDeep {
@@ -73,12 +89,18 @@ pub(crate) fn unfit(child: &Ttlv) -> Option<&'static str> {
 pub(crate) const NULL: &str = "it is null, as when it could not be made: a text that is not \
                                UTF-8, a tag that is not one, a field that is missing";
 
-/// Says in the logs what was not added, and why: a program that does not
-/// look at the answer sends the request without it. False, for the function
-/// to return.
-pub(crate) fn not_added(what: impl Display, to: impl Display, why: &str) -> bool {
-    log::warn!(target: logging::FFI, "conn=- call=- {what} was not added to {to}: {why}");
-    false
+/// Says in the logs what was not added, and why, and gives it: the call that
+/// uses what refused it fails with that.
+pub(crate) fn not_added(what: impl Display, to: impl Display, why: &str) -> String {
+    let said = format!("{what} was not added to {to}: {why}");
+    log::warn!(target: logging::FFI, "conn=- call=- {said}");
+    said
+}
+
+/// What `item` has directly inside, without the mark of what it refused.
+fn inside(item: &kmip_item) -> impl Iterator<Item = &kmip_item> {
+    let children = item.children().iter();
+    children.filter(|child| child.tag != TagId::REFUSED)
 }
 
 /// An empty structure. Null if `tag` is not a tag.
@@ -302,6 +324,11 @@ pub unsafe extern "C" fn kmip_item_text_of(
     })
 }
 
+/// The mark of what a structure refused (`given` looks for it).
+fn refused(why: String) -> Ttlv {
+    Ttlv::new(TagId::REFUSED, Value::TextString(why))
+}
+
 /// Adds `child` at the end of the structure `parent`, which becomes its
 /// owner: `child` is not to be used or freed afterwards, whatever the
 /// result. Returns whether it was added, so that calls can be nested and
@@ -311,8 +338,9 @@ pub unsafe extern "C" fn kmip_item_text_of(
 /// `child` would then be nested deeper than 128 levels, the most an item is
 /// read with. (A message is sent with 64 at most: a request with more fails
 /// before anything is sent.)
-/// `parent` stays as it was, and is sent without `child`: look at the answer.
-/// The logs say, as a warning, what was not added and why.
+/// `parent` stays as it was, but the call that uses it fails with
+/// `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added and why, as
+/// the logs do.
 ///
 /// # Safety
 /// `parent` is null or an item the caller owns; `child` is null or an item
@@ -326,7 +354,8 @@ pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_
         let what = what.map_or_else(|| "an item".to_string(), |tag| tag.to_string());
         // SAFETY: null or an item the caller owns.
         let Some(parent) = (unsafe { parent.as_mut() }) else {
-            return not_added(what, "a structure", "the structure is null");
+            not_added(what, "a structure", "the structure is null");
+            return false;
         };
         let tag = parent.tag;
         let (Value::Structure(children), Some(child)) = (&mut parent.value, child) else {
@@ -334,10 +363,15 @@ pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_
                 Value::Structure(_) => NULL,
                 _ => "that is not a structure",
             };
-            return not_added(what, tag, why);
+            let why = not_added(what, tag, why);
+            if let Value::Structure(children) = &mut parent.value {
+                children.push(refused(why));
+            }
+            return false;
         };
         if let Some(why) = unfit(&child) {
-            return not_added(what, tag, why);
+            children.push(refused(not_added(what, tag, why)));
+            return false;
         }
         children.push(*child);
         true
@@ -348,7 +382,7 @@ pub unsafe extern "C" fn kmip_item_add(parent: *mut kmip_item, child: *mut kmip_
 /// nested deeper than 128 levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_clone(item: *const kmip_item) -> *mut kmip_item {
-    guard_pointer(|| Some(Box::into_raw(Box::new(given(item).ok()??.clone()))))
+    guard_pointer(|| Some(Box::into_raw(Box::new(to_look_at(item).ok()??.clone()))))
 }
 
 /// Frees an item the caller owns, with everything in it. Null is accepted.
@@ -383,7 +417,7 @@ pub unsafe extern "C" fn kmip_item_type(item: *const kmip_item) -> u32 {
 /// How many items a structure has; 0 if it is not one.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_count(item: *const kmip_item) -> usize {
-    guard_value(0, || borrowed(item).map_or(0, |item| item.children().len()))
+    guard_value(0, || borrowed(item).map_or(0, |item| inside(item).count()))
 }
 
 fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
@@ -395,7 +429,7 @@ fn or_null(item: Option<&kmip_item>) -> *const kmip_item {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_at(item: *const kmip_item, index: usize) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(borrowed(item).and_then(|item| item.children().get(index)))
+        or_null(borrowed(item).and_then(|item| inside(item).nth(index)))
     })
 }
 
@@ -410,20 +444,15 @@ pub unsafe extern "C" fn kmip_item_child(item: *const kmip_item, tag: u32) -> *c
     })
 }
 
-fn find(item: &kmip_item, tag: u32) -> Option<&kmip_item> {
-    if item.tag.raw() == tag {
-        return Some(item);
-    }
-    item.children().iter().find_map(|child| find(child, tag))
-}
-
 /// The first item with tag `tag` anywhere inside `item` (or `item`
 /// itself), looking in depth and in order; null if there is none, or if
 /// `item` is nested deeper than 128 levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_find(item: *const kmip_item, tag: u32) -> *const kmip_item {
     guard_value(std::ptr::null(), || {
-        or_null(given(item).ok().flatten().and_then(|item| find(item, tag)))
+        let tag = TagId::new(tag).ok();
+        let item = to_look_at(item).ok().flatten();
+        or_null(item.and_then(|item| item.find(tag?)))
     })
 }
 
@@ -453,7 +482,9 @@ pub unsafe extern "C" fn kmip_item_at_mut(item: *mut kmip_item, index: usize) ->
                 value: Value::Structure(children),
                 ..
             }) => children
-                .get_mut(index)
+                .iter_mut()
+                .filter(|child| child.tag != TagId::REFUSED)
+                .nth(index)
                 .map_or(ptr::null_mut(), |child| child),
             _ => ptr::null_mut(),
         }
@@ -629,7 +660,11 @@ pub unsafe extern "C" fn kmip_item_get_bytes(item: *const kmip_item) -> kmip_byt
 /// levels.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_describe(item: *const kmip_item) -> *mut c_char {
-    guard_pointer(|| Some(memory::owned_text(&codec::describe(given(item).ok()??))))
+    guard_pointer(|| {
+        Some(memory::owned_text(&codec::describe(
+            to_look_at(item).ok()??,
+        )))
+    })
 }
 
 /// TTLV, the binary encoding of the specification.
@@ -648,6 +683,15 @@ pub(crate) fn encoding(number: u32) -> Result<Encoding, Failure> {
         _ => Err(Failure::argument(
             "the encoding is not one of KMIP_ENCODING_*",
         )),
+    }
+}
+
+/// The number of the header for an encoding.
+pub(crate) fn encoding_number(encoding: Encoding) -> u32 {
+    match encoding {
+        Encoding::Json => KMIP_ENCODING_JSON,
+        Encoding::Xml => KMIP_ENCODING_XML,
+        _ => KMIP_ENCODING_TTLV,
     }
 }
 
@@ -1037,7 +1081,7 @@ pub unsafe extern "C" fn kmip_tag_in_version(tag: u32, version: u32) -> bool {
 /// program compares it with `kmip_abi_version()` before anything else;
 /// the bindings refuse a library of another ABI. The rule is
 /// docs/decisions/0021-versions-and-releases.md.
-pub const KMIP_ABI_VERSION: u32 = 1;
+pub const KMIP_ABI_VERSION: u32 = 2;
 
 /// The version of the binary interface of the library that is running:
 /// what `KMIP_ABI_VERSION` was when it was built. A program compiled

@@ -303,7 +303,8 @@ fn a_pool_waits_for_ever_unless_told_for_how_long() {
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server)
         .pool_wait(Some(Duration::from_millis(150)))
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let held = pool.get().unwrap();
     let started = Instant::now();
     let timed_out = pool.get().map(drop).unwrap_err();
@@ -320,7 +321,8 @@ fn a_pool_waits_for_ever_unless_told_for_how_long() {
     // It gets the client if one comes back in time.
     let pool = builder(&certificates, &server)
         .pool_wait(Some(Duration::from_secs(10)))
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let held_too = pool.get().unwrap();
     let waiter = {
         let pool = pool.clone();
@@ -397,7 +399,9 @@ mod asynchronous {
         let server = serve(&certificates, 0);
         let pool = builder(&certificates, &server)
             .pool_wait(Some(Duration::from_millis(150)))
-            .pool_async(1);
+            .pool_async(1)
+            .await
+            .unwrap();
         let held = pool.get().await.unwrap();
         let timed_out = pool.get().await.map(drop).unwrap_err();
         assert!(

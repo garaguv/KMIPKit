@@ -157,11 +157,11 @@ std::string loaded_vendor(std::string_view given, Load load) {
 } // namespace
 
 std::string load_vendor(std::string_view path) {
-    return loaded_vendor(path, KMIPKIT_C(kmip_vendor_load_file));
+    return loaded_vendor(path, kmip_vendor_load_file);
 }
 
 std::string load_vendor_text(std::string_view yaml) {
-    return loaded_vendor(yaml, KMIPKIT_C(kmip_vendor_load_text));
+    return loaded_vendor(yaml, kmip_vendor_load_text);
 }
 
 std::vector<std::string> vendor_products() {

@@ -48,6 +48,12 @@ client
   not to the request structure: a request put in a `Batch` with
   `into_request()` does not carry it. There, `Batch::extensions(&receipt,
   fields)` gives it to one request.
+- `.values_as_given()` of a call, of `CallOptions` or of a `Batch` (from 1.5.0
+  on) sends the values of enumerations as the numbers given, without checking
+  that the KMIP version of the connection defines them: a value of KMIP 3.0 on
+  a 2.1 connection, to a server that accepts it. Everything else is checked as
+  always. A vendor's value never needs it. In a batch, say it before adding the
+  requests.
 
 ## Vendor attributes by vendor and name
 

@@ -27,4 +27,24 @@ public interface Responder {
      *     {@link ErrorKind#CONNECTION} and its message
      */
     void reply(byte[] response) throws Exception;
+
+    /**
+     * The largest message {@link #receive} may give, in bytes: a larger one
+     * ends {@code serve}. Asked once, by {@link Client#over}. From 1.5.0 on.
+     *
+     * @return the size; 0, the default, is 16 MiB
+     */
+    default long maxMessageSize() {
+        return 0;
+    }
+
+    /**
+     * The deepest nesting of such a message, in levels. Asked once, by
+     * {@link Client#over}. From 1.5.0 on.
+     *
+     * @return the levels; 0, the default, is 64. More than 128 is 128
+     */
+    default long maxDepth() {
+        return 0;
+    }
 }

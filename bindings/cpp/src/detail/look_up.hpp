@@ -50,6 +50,15 @@ inline bool older_than_1_4() noexcept {
     return find("kmip_abi_version") != nullptr && find("kmip_error_get_values") == nullptr;
 }
 
+/// Fails if the library is older than 1.5.0, which `would` do something else without a word.
+inline void needs_1_5(const char* would) {
+    if (find("kmip_abi_version") != nullptr && find("kmip_connection_receive") == nullptr) {
+        throw LibraryError(ErrorKind::Internal,
+            std::string("the kmipkit_c library is older than 1.5.0 and would ") + would +
+                ": use kmipkit_c 1.5.0 or later");
+    }
+}
+
 /// A function of the C library, looked up, not linked: a kmipkit_c older than the release that
 /// added it lacks it, and the binding still builds and runs with that library (as
 /// `openssl_version` does).

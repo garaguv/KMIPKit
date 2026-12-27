@@ -230,6 +230,14 @@ class ProbeTest {
         assertEquals(registered, Upcalls.registered(), "nothing stays registered");
     }
 
+    /** The largest message and the deepest nesting of the connection count. */
+    @Test
+    void theLimitsOfTheConnectionAreKept() {
+        ProbeOptions options = nobody();
+        options.connection(new ClientOptions().host("127.0.0.1").maxMessageSize(40).maxDepth(8));
+        assertEquals(ProbeExit.FAILED, Probe.run(options).exit());
+    }
+
     /** Options for a server that is not there. */
     private static ProbeOptions nobody() {
         return new ProbeOptions().connection(new ClientOptions().host("127.0.0.1")).tlsPort(1).httpsPort(1);

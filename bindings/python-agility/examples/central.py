@@ -16,7 +16,6 @@ certificate (KMIP_CERT).
 
 from __future__ import annotations
 
-import json
 import sys
 import tempfile
 from pathlib import Path
@@ -103,7 +102,7 @@ def run(folder: Path) -> int:
         # 4. What the server knows: each program, and the state of each policy
         #    there (status.json in its state folder says the same).
         print("what the server knows:")
-        print(json.dumps(central.status(), indent=2))
+        print(central.status(), end="")
         return 0
 
 

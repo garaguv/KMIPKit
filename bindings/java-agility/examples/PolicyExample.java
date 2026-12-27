@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.Created;
 import io.github.kmipkit.agility.Guard;
@@ -26,8 +27,8 @@ public final class PolicyExample {
         System.out.println("made " + key.uniqueIdentifier() + " as the recipe payments-dek says");
         try {
             // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
-            String made = client.send(Common.symmetricKey(CryptographicAlgorithm.DES, 64))
-                .uniqueIdentifier().text();
+            Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.DES, 64))
+                .uniqueIdentifier();
             System.err.println("the policy did not refuse a DES key");
             Common.retire(client, made);
             return 1;

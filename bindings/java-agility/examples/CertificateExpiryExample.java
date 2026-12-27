@@ -22,7 +22,7 @@ public final class CertificateExpiryExample {
             System.out.println("the server did not give every certificate it says it has");
         }
         for (InventoryCertificate one : found.certificates()) {
-            String id = Common.escaped(one.uniqueIdentifier());
+            String id = Common.escaped(one.uniqueIdentifier().toString());
             if (one.expiring() == null) {
                 // Not a no: somebody has to look at it.
                 System.out.println("not known: " + id + ": " + Common.escaped(String.valueOf(one.error())));
@@ -38,7 +38,7 @@ public final class CertificateExpiryExample {
     private static void renew(Client client, String id) {
         // Of a new key: new RenewOptions().publicKey(...), or .certificateRequest(...).
         Renewed renewed = Certificates.renew(client, id);
-        System.out.println("renewed: " + Common.escaped(renewed.created().uniqueIdentifier()) + " replaces " + id);
+        System.out.println("renewed: " + Common.escaped(renewed.created().uniqueIdentifier().toString()) + " replaces " + id);
         for (RotationProblem problem : renewed.problems()) {
             System.out.println("look at it before you install it: " + problem.kind() + ": "
                 + Common.escaped(problem.message()));

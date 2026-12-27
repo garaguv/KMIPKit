@@ -866,7 +866,7 @@ export function vendorProduct(name: string): string | null {
  * whose message says the line and the key, if it is not in the format, if it uses a number or a name
  * KMIP does not leave to vendors, if it says something else than the table the library has of that
  * product, or once the process has loaded 256. Its `attributes` are checked and not kept: a vendor
- * attribute is asked for with its two texts. It needs kmipkit_c 1.5.0. */
+ * attribute is asked for with its two texts. From 1.5.0 on. */
 export function loadVendor(path: string): string {
   const given = text(path, 'path');
   return loadedVendor((arena, out, error) =>
@@ -875,7 +875,7 @@ export function loadVendor(path: string): string {
 }
 
 /** Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `loadVendor` does
- * from a file. It needs kmipkit_c 1.5.0. */
+ * from a file. From 1.5.0 on. */
 export function loadVendorText(source: string): string {
   const given = text(source, 'text');
   return loadedVendor((arena, out, error) =>

@@ -81,7 +81,7 @@ void scenario(TestServer& server, const std::filesystem::path& file) {
 
     ProbeOptions opts{};
     opts.connection = server.tls_options();
-    opts.connection.port = 0;
+    opts.connection.port.reset();
     opts.run_id = "ab12cd34";
     opts.date = "2026-12-10";
     const ProbeStop stop;
@@ -210,10 +210,10 @@ int main() {
             Profile::load(path);
             Profile::load_text(yaml);
             Profile::check("Example KMS", "1.2.0");
-            KMIP_CHECK_EQ(ProbeOptions{}.connection.port, 0);
+            KMIP_CHECK(!ProbeOptions{}.connection.port);
 
             auto opts = server.tls_options(server.echo_port);
-            opts.versions = {Version::V2_1};
+            opts.version = Version::V2_1;
             opts.encoding = Encoding::Json;
             opts.mask_names = MaskNames::Number;
             auto client = Client::connect(opts);
@@ -236,7 +236,7 @@ int main() {
             ProbeOptions opts{};
             opts.connection = server.tls_options();
             opts.tls_port = server.port;
-            opts.connection.port = 0;
+            opts.connection.port.reset();
             opts.transports = {ProbeTransport::TtlvTls};
             opts.read_only = true;
             opts.product = "test-kms";
@@ -245,6 +245,12 @@ int main() {
             auto report = Probe::run(opts);
             KMIP_CHECK(!report.report_markdown.empty());
             KMIP_CHECK(!report.run_id.empty());
+
+            // The largest message and the deepest nesting of the connection count: no answer fits.
+            auto small = opts;
+            small.connection.max_message_size = 40;
+            small.connection.max_depth = 8;
+            KMIP_CHECK(Probe::run(small).exit == ProbeExit::Failed);
 
             // A progress that lets go of itself is called to the end all the same.
             auto steps = std::make_shared<int>(0);

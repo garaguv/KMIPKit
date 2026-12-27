@@ -86,7 +86,7 @@ What each kind of field of KMIP is in Go:
 
 | In the specification | In Go | Absent |
 |---|---|---|
-| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, deprecated](#identifiers)) |
+| Unique Identifier | `kmipkit.ID`: `TextID("...")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)` | the zero `ID` ([in a shortcut, an error](#identifiers)) |
 | Data of a cryptographic operation | `kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)` | the zero value |
 | Byte String | `[]byte`; `kmipkit.Secret` if it may be secret | `nil` |
 | Text String | `string`; `*string` if optional | `""` / `nil` |
@@ -159,9 +159,8 @@ all.
 
 A request left without its identifier is about the ID Placeholder: in a batch,
 the object an earlier request made, and a *Destroy* destroys it. A
-[shortcut](shortcuts.md) that is given none, `ID{}`, is sent so, and the log (`slog.Default()`) has a warning each
-time the request is written, to send it, validate it or preview it. The next
-MAJOR version refuses it: write
+[shortcut](shortcuts.md) that is given none, `ID{}`, is a `StatusInvalidArgument` when the
+request is sent, validated, previewed or added to a batch: write
 `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is what you mean.
 An empty text, `TextID("")`, is an identifier: it is sent as it is, and the
 server says that there is no such object (from 1.4.0 on; before, it was none,
@@ -708,4 +707,4 @@ At run time, `ValueName(tag, value)` names a value of the enumeration (or a
 bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit,
 both from a number. `LibraryVersion()` is the version of the native library
 (`1.3.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary
-interface (`1`, which must be `ABI`), and `ModuleVersion` the version of this module.
+interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module.

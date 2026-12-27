@@ -69,10 +69,10 @@ func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
 		}()
 	}
 	senders.Wait()
-	batch := kmipkit.NewBatch()
-	batch.Add(serverQuery, nil)
+	batch := pool.NewBatch()
+	receipt := added(batch.Add(serverQuery, nil))
 	results, err := client.SendBatch(ctx, batch)
-	expect(t, err == nil && results.Err(0) == nil && traced.Load() > 0, fmt.Sprint(err))
+	expect(t, err == nil && results.Err(receipt) == nil && traced.Load() > 0, fmt.Sprint(err))
 
 	// The only connection is taken, for the pool and for the client.
 	_, err = pool.Acquire(ctx)
@@ -148,4 +148,17 @@ func TestAMessageAlreadyEncodedThroughAnAsyncPool(t *testing.T) {
 	expectResponse(t, pending.Answer)
 	payload, err := pool.SendOperation(ctx, kmipkit.OperationDiscoverVersions, nil, nil)
 	expect(t, err == nil && payload.Child(kmipkit.TagProtocolVersion) != nil, fmt.Sprint("an operation of KMIP: ", err))
+}
+
+func TestAnAsyncTransportThatSentNothingIsKept(t *testing.T) {
+	down := &tunnel{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+	pool, err := kmipkit.AsyncPoolOver(down, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	keepsATunnel(t, down, pool)
+	// It is told the limit of the call.
+	err = pool.SendWith(ctx, serverQuery, nil, &kmipkit.CallOptions{ExchangeTimeout: 1500 * time.Millisecond})
+	expect(t, err == nil && time.Duration(down.limit.Load()) == 1500*time.Millisecond, fmt.Sprint(err, down.limit.Load()))
 }

@@ -12,7 +12,7 @@ import sys
 from dataclasses import replace
 
 from _common import options, retire, unique_name
-from kmipkit import Client, CryptographicParameters
+from kmipkit import Client, CryptographicParameters, Id
 from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm
 
 from kmipkit_agility import (
@@ -21,6 +21,7 @@ from kmipkit_agility import (
     AgilityError,
     Encrypted,
     Guard,
+    Mode,
     Policy,
     SignatureCheck,
     SignWith,
@@ -49,7 +50,7 @@ recipes:
 """
 
 
-def make(client: Client, guard: Guard, recipe: str, name: str, mine: list[str]) -> str:
+def make(client: Client, guard: Guard, recipe: str, name: str, mine: list[str | Id]) -> str | Id:
     """An Active key, or a pair, by recipe. `mine` receives each key made, for
     `main` to destroy."""
     made = guard.create_key(client, recipe, name)
@@ -60,7 +61,7 @@ def make(client: Client, guard: Guard, recipe: str, name: str, mine: list[str]) 
     return made.unique_identifier
 
 
-def data(client: Client, guard: Guard, name: str, mine: list[str]) -> None:
+def data(client: Client, guard: Guard, name: str, mine: list[str | Id]) -> None:
     old = make(client, guard, "archive-dek", name, mine)
     letter, shelf = b"letter 1: dear all", b"shelf 7"
     gcm = CryptographicParameters(
@@ -162,10 +163,10 @@ def signatures(client: Client, guard: Guard, rsa: str, ed25519: str) -> None:
 
 
 def main() -> int:
-    mine: list[str] = []
+    mine: list[str | Id] = []
     with (
         Policy.from_yaml(ARCHIVE) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(guard.hook)) as client,
     ):
         try:

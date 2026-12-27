@@ -26,8 +26,8 @@ func TestAnswerAndEndOfContextTogether(t *testing.T) {
 	}
 	// And an abandoned Pending is not written.
 	pending := &Pending{Done: make(chan *Pending, 1)}
-	if err := new(AsyncPool).wait(ended, pending); err != context.Canceled {
-		t.Fatalf("abandoned: %v", err)
+	if pending.abandon() {
+		t.Fatal("it had no answer")
 	}
 	written := false
 	pending.complete(func() { written = true })
@@ -94,7 +94,7 @@ func TestACopyOfAPendingIsTheOriginal(t *testing.T) {
 	}
 }
 
-// With Options.CancelledError, a call whose context ends says whether its
+// A call whose context ends says whether its
 // request had been sent.
 func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
 	transport := answersLater{make(chan struct{}, 1), make(chan struct{})}
@@ -104,7 +104,6 @@ func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
 	}
 	defer pool.Close()
 	defer close(transport.answer)
-	pool.cancelledError = true
 	message, err := Encode(Structure(TagRequestMessage, Structure(TagRequestHeader)), EncodingTTLV)
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +155,6 @@ func TestACancelledCallSaysWhetherItWasSent(t *testing.T) {
 	}
 	defer other.Close()
 	defer close(again.answer)
-	other.cancelledError = true
 	client, err := other.Acquire(context.Background())
 	if err != nil {
 		t.Fatal(err)

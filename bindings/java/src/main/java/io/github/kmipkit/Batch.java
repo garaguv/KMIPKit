@@ -31,8 +31,10 @@ import java.util.concurrent.CompletableFuture;
  *
  * <p>Each result fails as the operation alone would have; one that the server
  * did not do because an earlier one failed is {@link ErrorKind#NOT_PERFORMED}.
- * A batch is for one thread at a time; after it is sent it is empty and can
- * be filled again.
+ * A batch is for one thread at a time. It is sent once: after that, adding to
+ * it, changing it and sending it again throw. If the exception says that nothing
+ * was sent ({@link KmipException#nothingWasSent()}), it stays as it was, and can
+ * be sent again.
  */
 public final class Batch implements AutoCloseable {
     private final Handle handle;
@@ -309,6 +311,17 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
+     * Sends the values of enumerations as the numbers given, without
+     * checking that the version of KMIP in use defines them, in the requests
+     * added after ({@link Call#valuesAsGiven}). From 1.5.0 on.
+     *
+     * @return this batch
+     */
+    public synchronized Batch valuesAsGiven() {
+        return with(new Call().valuesAsGiven(true));
+    }
+
+    /**
      * Whether {@link BatchResults#payload} gives the payload of every answer of
      * the batch, those {@link BatchResults#get} reads too. Off by default, as
      * each is then kept twice: without it, only that of an operation given by
@@ -336,12 +349,15 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
-     * Adds a request.
+     * Adds a request. One that the version of KMIP of the connection does not
+     * have, or that cannot be written, is refused, and the batch keeps the
+     * others.
      *
      * @param <R> the response of its operation
      * @param request the request; it is copied, and can be changed afterwards
      * @return what to ask its result with
-     * @throws KmipException if the library cannot read it
+     * @throws KmipException if the library cannot read or write it, or the
+     *     batch was sent already
      */
     public synchronized <R extends Response> Receipt<R> add(Request<R> request) {
         refuseReentry();
@@ -352,7 +368,7 @@ public final class Batch implements AutoCloseable {
             MemorySegment written = request.write(marshal);
             KmipException.check(Native.kmip_batch_add(
                 pointer(), request.operation(), written, receipt, error), error);
-            Receipt<R> added = new Receipt<>(this, receipt.get(JAVA_LONG, 0), request);
+            Receipt<R> added = new Receipt<>(this, waiting.size(), receipt.get(JAVA_LONG, 0), request);
             waiting.add(added);
             return added;
         }
@@ -362,8 +378,7 @@ public final class Batch implements AutoCloseable {
      * Adds a request of an operation by its number, with a payload the program
      * writes, as {@link Client#sendOperation(int, List, Call)} takes it. Its
      * answer is read with {@link BatchResults#payload}. An operation the version
-     * of the connection does not have fails when the batch is sent, before
-     * anything is. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0
+     * of the connection does not have is refused, as {@link #add} does. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0
      * on.
      *
      * @param operation its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of KMIP
@@ -378,7 +393,8 @@ public final class Batch implements AutoCloseable {
             MemorySegment written = VendorRequest.payload(marshal, payload);
             KmipException.check(
                 Native.kmip_batch_add_operation(pointer(), operation, written, receipt, error), error);
-            Receipt<?> added = new Receipt<>(this, receipt.get(JAVA_LONG, 0), new VendorRequest(operation));
+            Receipt<?> added = new Receipt<>(
+                this, waiting.size(), receipt.get(JAVA_LONG, 0), new VendorRequest(operation));
             waiting.add(added);
             return added;
         }
@@ -400,15 +416,15 @@ public final class Batch implements AutoCloseable {
      * @param receipt what {@link #add(Request)} gave for that request
      * @return this batch
      * @throws IllegalArgumentException if the receipt is not of a request
-     *     waiting in this batch
+     *     of this batch
      */
     public synchronized Batch ephemeral(Receipt<?> receipt) {
         refuseReentry();
-        requireWaiting(receipt);
+        requireOwn(receipt);
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
             KmipException.check(
-                Native.kmip_batch_set_ephemeral(pointer(), receipt.number(), error), error);
+                Native.kmip_batch_set_ephemeral(pointer(), receipt.given(), error), error);
         }
         return this;
     }
@@ -424,16 +440,16 @@ public final class Batch implements AutoCloseable {
      * @param fields the fields; they are copied
      * @return this batch
      * @throws IllegalArgumentException if the receipt is not of a request
-     *     waiting in this batch
+     *     of this batch
      */
     public synchronized Batch extensions(Receipt<?> receipt, List<Item> fields) {
         refuseReentry();
         // Before the receipt: a list of the program's, read here, could send the batch.
         List<Item> given = List.copyOf(fields);
-        requireWaiting(receipt);
+        requireOwn(receipt);
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_batch_set_extensions(pointer(), receipt.number(),
+            KmipException.check(Native.kmip_batch_set_extensions(pointer(), receipt.given(),
                 marshal.items(given, given.size()), given.size(), error), error);
         }
         return this;
@@ -449,32 +465,33 @@ public final class Batch implements AutoCloseable {
      * @param extensions the extensions; they are copied
      * @return this batch
      * @throws IllegalArgumentException if the receipt is not of a request
-     *     waiting in this batch
+     *     of this batch
      */
     public synchronized Batch messageExtensions(Receipt<?> receipt, List<MessageExtension> extensions) {
         refuseReentry();
         // Before the receipt: a list of the program's, read here, could send the batch.
         List<Item> given = Sending.items(extensions);
-        requireWaiting(receipt);
+        requireOwn(receipt);
         try (Marshal marshal = new Marshal()) {
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_batch_set_message_extensions(pointer(), receipt.number(),
+            KmipException.check(Native.kmip_batch_set_message_extensions(pointer(), receipt.given(),
                 marshal.items(given, given.size()), given.size(), error), error);
         }
         return this;
     }
 
-    private void requireWaiting(Receipt<?> receipt) {
-        if (receipt.batch() != this || !waiting.contains(receipt)) {
+    private void requireOwn(Receipt<?> receipt) {
+        if (receipt.batch() != this) {
             throw new IllegalArgumentException("the receipt is not of a request of this batch");
         }
     }
 
     /**
-     * Sends the batch and waits for the answer. The batch is left empty.
+     * Sends the batch and waits for the answer.
      *
      * @return the results
-     * @throws KmipException if the message could not be exchanged
+     * @throws KmipException if the message could not be exchanged, or the batch
+     *     was sent already
      * @throws IllegalStateException if the batch is of an asynchronous pool
      */
     public BatchResults send() {
@@ -489,12 +506,10 @@ public final class Batch implements AutoCloseable {
                     MemorySegment out = marshal.pointer();
                     MemorySegment error = marshal.pointer();
                     int status = Native.kmip_batch_send(pointer(), out, error);
-                    List<Receipt<?>> sent = new ArrayList<>(waiting);
-                    waiting.clear();
                     KmipException.check(status, error);
                     MemorySegment results = out.get(ADDRESS, 0);
                     try {
-                        return BatchResults.read(results, sent, keepPayloads);
+                        return BatchResults.read(results, waiting, keepPayloads);
                     } finally {
                         Native.kmip_batch_results_free(results);
                     }
@@ -506,9 +521,8 @@ public final class Batch implements AutoCloseable {
     }
 
     /**
-     * Sends a batch of an asynchronous pool without waiting. The batch is left
-     * empty and can be closed or filled again at once. If the pool is closed,
-     * the future fails at once and the batch keeps its requests.
+     * Sends a batch of an asynchronous pool without waiting. The batch can be
+     * closed at once; until the future is complete, it cannot be changed.
      *
      * @return the results, when they arrive
      * @throws IllegalStateException if the batch is of a client
@@ -523,9 +537,7 @@ public final class Batch implements AutoCloseable {
         // (TraceContext), and that must not free what is being sent.
         sender = Thread.currentThread();
         try {
-            // Emptied when the library empties its batch: not when the pool is
-            // closed and the requests stay in the batch.
-            return pool.sendBatch(pointer(), sent, keepPayloads, waiting::clear);
+            return pool.sendBatch(pointer(), sent, keepPayloads);
         } finally {
             sender = null;
         }

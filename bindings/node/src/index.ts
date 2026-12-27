@@ -110,7 +110,13 @@ export * as probe from './probe.ts';
 export { DetectedProfile, Profile } from './profiles.ts';
 export type { ProfileEntry, ProfileIdentity, ProfileNote } from './profiles.ts';
 export { Listener, messageLength, Refusal, respond, verifiesClients } from './serve.ts';
-export type { AcceptedConnection, Handler, Incoming, ListenerOptions } from './serve.ts';
+export type {
+  AcceptedConnection,
+  Handler,
+  Incoming,
+  ListenerOptions,
+  RespondOptions,
+} from './serve.ts';
 export { KmipKey } from './signing.ts';
 export type { OaepOptions, SignOptions } from './signing.ts';
 export * from './structures.ts';

@@ -258,7 +258,10 @@ fn items(source: &str) -> Result<Vec<Documented>, String> {
             let (name, value) = rest
                 .split_once(": u32 = ")
                 .or_else(|| rest.split_once(": u64 = "))
-                .ok_or_else(|| format!("`{line}`: a constant of the ABI is a u32 or a u64"))?;
+                .or_else(|| rest.split_once(": i64 = "))
+                .ok_or_else(|| {
+                    format!("`{line}`: a constant of the ABI is a u32, a u64 or an i64")
+                })?;
             Some(Item::Constant {
                 name: format!("KMIP_{name}"),
                 value: value.trim_end_matches(';').to_string(),
@@ -602,7 +605,10 @@ fn write(out: &mut String, documented: &Documented) -> Result<(), String> {
         Item::Opaque(_) => {}
         Item::Constant { name, value } => {
             comment(out, "", &documented.docs);
-            let _ = writeln!(out, "#define {name} {value}u\n");
+            let _ = match value.as_str() {
+                "i64::MIN" => writeln!(out, "#define {name} INT64_MIN\n"),
+                _ => writeln!(out, "#define {name} {value}u\n"),
+            };
         }
         Item::Alias { name, target } => {
             comment(out, "", &documented.docs);

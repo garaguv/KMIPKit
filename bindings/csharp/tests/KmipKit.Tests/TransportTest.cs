@@ -51,6 +51,8 @@ public class TransportTest
 
         internal string? Broken { get; init; }
 
+        public nuint MaxMessageSize { get; init; }
+
         public bool LimitNextExchange(TimeSpan timeout)
         {
             Limit = timeout;
@@ -114,11 +116,85 @@ public class TransportTest
             Assert.Equal(ServeEnd.Closed, client.Serve(new Handler()));
             Assert.Equal(2, whole.Replies);
         }
+        var small = new Whole(encoding) { MaxMessageSize = 40, ToCome = 1 };
+        using (var client = Client.Over(small, KmipVersion.V2_1))
+        {
+            client.Send(Query);
+            Assert.ThrowsAny<KmipException>(() => client.Serve(new Handler()));
+            Assert.Equal(0, small.Replies);
+        }
         var broken = new Whole(encoding) { Broken = "the tunnel is down", ToCome = 1 };
         using var over = Client.Over(broken, KmipVersion.V2_1);
         var down = Assert.ThrowsAny<KmipException>(() => over.Serve(new Handler()));
         Assert.Equal(ErrorKind.Connection, down.Kind);
         Assert.Contains("the tunnel is down", down.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>One that sends nothing while it is down, and says so.</summary>
+    private sealed class Tunnel : Carried, ITransport, IAsyncTransport
+    {
+        internal Tunnel()
+            : base(Encoding.Ttlv)
+        {
+        }
+
+        internal bool Down { get; set; } = true;
+
+        internal bool Closed { get; private set; }
+
+        internal TlsDetails? Agreed { get; set; }
+
+        internal TimeSpan? Limit { get; private set; }
+
+        TlsDetails? ITransport.TlsDetails => Agreed;
+
+        TlsDetails? IAsyncTransport.TlsDetails => Agreed;
+
+        byte[] ITransport.Exchange(byte[] request) => Down
+            ? throw new KmipException(ErrorKind.Configuration, "the tunnel is not up yet")
+            : Exchange(request);
+
+        async Task<byte[]> IAsyncTransport.ExchangeAsync(byte[] request)
+        {
+            await Task.Yield();
+            return ((ITransport)this).Exchange(request);
+        }
+
+        void IAsyncTransport.LimitNextExchange(TimeSpan timeout) => Limit = timeout;
+
+        void IDisposable.Dispose() => Closed = true;
+    }
+
+    /// <summary>What a transport throws before it has sent anything keeps it.</summary>
+    [Fact]
+    public async Task ATransportThatSentNothingIsKept()
+    {
+        var tunnel = new Tunnel();
+        using (var client = Client.Over(tunnel, KmipVersion.V2_1))
+        {
+            var failure = Assert.ThrowsAny<KmipException>(() => client.Send(Query));
+            Assert.Equal((ErrorKind.Configuration, true), (failure.Kind, failure.NothingWasSent));
+            Assert.Contains("the tunnel is not up yet", failure.Message, StringComparison.Ordinal);
+            Assert.False(tunnel.Closed);
+            tunnel.Down = false;
+            client.Send(Query);
+            // Asked each time what TLS agreed on.
+            Assert.Null(client.TlsDetails());
+            tunnel.Agreed = Tls;
+            Assert.Equal(Tls, client.TlsDetails());
+        }
+        tunnel = new Tunnel();
+        using var pool = AsyncPool.Over(tunnel, KmipVersion.V2_1);
+        var unsent = await Assert.ThrowsAnyAsync<KmipException>(() => pool.SendAsync(Query));
+        Assert.Equal((ErrorKind.Configuration, true), (unsent.Kind, unsent.NothingWasSent));
+        tunnel.Down = false;
+        await pool.SendAsync(Query);
+        Assert.Null(pool.TlsDetails());
+        tunnel.Agreed = Tls;
+        Assert.Equal(Tls, pool.TlsDetails());
+        Assert.Null(tunnel.Limit);
+        await pool.SendAsync(Query, new Call().WithExchangeTimeout(TimeSpan.FromMilliseconds(1500)));
+        Assert.Equal(TimeSpan.FromMilliseconds(1500), tunnel.Limit);
     }
 
     [Fact]

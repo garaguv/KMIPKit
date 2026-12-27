@@ -23,15 +23,19 @@ class PollTest {
                 Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY)),
             message, null, null,
             List.of(Item.integer(vendor, 7)), List.of(Item.integer(Tag.STATE, 1)), List.of());
-        CreateResponse created = CreateResponse.fromPoll(polled);
+        CreateResponse created = CreateResponse.fromPoll(polled, KmipVersion.V2_1);
         assertEquals("made-1", created.uniqueIdentifier().text());
         assertEquals(vendor, created.extensions().get(0).tag());
         assertEquals(Tag.STATE, created.unreadAttributes().get(0).tag());
         assertArrayEquals(message, created.rawTtlv());
         assertNull(created.rawJson());
 
-        KmipException other = assertThrows(KmipException.class, () -> DestroyResponse.fromPoll(polled));
+        KmipException other = assertThrows(KmipException.class, () -> DestroyResponse.fromPoll(polled, KmipVersion.V2_1));
         assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
         assertTrue(other.getMessage().contains("Object Type"), other.getMessage());
+
+        // KMIP 3.0 writes an identifier in another way.
+        other = assertThrows(KmipException.class, () -> CreateResponse.fromPoll(polled, KmipVersion.V3_0));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, other.kind());
     }
 }

@@ -44,20 +44,21 @@ func extended(t *testing.T, handler *kmipkit.Handler, vendor string, critical bo
 
 func TestMessageExtensionsOfTheServer(t *testing.T) {
 	asked := 0
-	acme := &kmipkit.Handler{OnMessageExtension: func(operation kmipkit.Operation, extension *kmipkit.MessageExtension,
-		version kmipkit.Version) (*kmipkit.MessageExtension, *kmipkit.Refusal) {
+	acme := &kmipkit.Handler{OnMessageExtensions: func(operation kmipkit.Operation, extensions []*kmipkit.MessageExtension,
+		version kmipkit.Version) ([]*kmipkit.MessageExtension, *kmipkit.Refusal) {
 		expect(t, operation == kmipkit.OperationDiscoverVersions && version == kmipkit.Version21, "what it is told")
 		asked++
-		switch extension.VendorIdentification {
-		case "acme":
-			return extension, nil
-		case "broken":
+		expect(t, len(extensions) == 2, "both at once")
+		if extensions[1].VendorIdentification == "broken" {
 			panic("a secret of the program")
 		}
-		return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
+		if critical := extensions[1].CriticalityIndicator; critical {
+			return nil, &kmipkit.Refusal{Reason: kmipkit.ResultReasonUnknownMessageExtension}
+		}
+		return extensions[:1], nil
 	}}
 	answer := extended(t, acme, "other", false)
-	expect(t, asked == 2, "it is asked for each one")
+	expect(t, asked == 1, "it is asked once for the request")
 	expect(t, answer.Child(kmipkit.TagResultReason) == nil, answer.String())
 	given := answer.Children(kmipkit.TagMessageExtension)
 	expect(t, len(given) == 1 && given[0].String() == extension("acme", true).String(), answer.String())

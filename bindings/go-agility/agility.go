@@ -274,7 +274,9 @@ type owned[P any] struct {
 	// Closed by the last call, for the close that waits for it.
 	idle chan struct{}
 	// Closed by the close that frees it, for another at the same time.
-	freed   chan struct{}
+	freed chan struct{}
+	// Whether leave closed it while a call used it: the last one frees it.
+	left    bool
 	cleanup runtime.Cleanup
 	free    func(P)
 }
@@ -309,11 +311,36 @@ func (o *owned[P]) get() (P, error) {
 func (o *owned[P]) done() {
 	o = o.original()
 	o.mu.Lock()
-	defer o.mu.Unlock()
 	o.calls--
 	if o.calls == 0 && o.idle != nil {
 		close(o.idle)
 	}
+	left, pointer := o.calls == 0 && o.left, o.pointer
+	if left {
+		var none P
+		o.pointer, o.left = none, false
+	}
+	o.mu.Unlock()
+	if left {
+		o.free(pointer)
+	}
+}
+
+// leave closes o without waiting for the calls that use it, which may be
+// waiting for this one: the last of them frees it.
+func (o *owned[P]) leave() {
+	o = o.original()
+	o.mu.Lock()
+	if !o.held {
+		o.mu.Unlock()
+		return
+	}
+	o.held, o.left = false, true
+	o.cleanup.Stop()
+	// done, of no call but this one.
+	o.calls++
+	o.mu.Unlock()
+	o.done()
 }
 
 // take is the pointer, which the caller now owns, once no call uses it;

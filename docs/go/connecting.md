@@ -777,12 +777,12 @@ Versions*) and uses the first of its list that the client has too. The program c
 
 ```go
 func versions() []*kmipkit.Options {
-	// One of these two only, the one the server lists first.
+	// One of these two only, the one the server lists first; one alone is asked for too.
 	narrowed := &kmipkit.Options{Host: "kms.example.com",
 		Versions: []kmipkit.Version{kmipkit.Version20, kmipkit.Version21}}
 	// This one, without asking.
 	fixed := &kmipkit.Options{Host: "kms.example.com",
-		Versions: []kmipkit.Version{kmipkit.Version21}}
+		Version: kmipkit.Version21}
 	return []*kmipkit.Options{narrowed, fixed}
 }
 ```
@@ -901,6 +901,13 @@ read (the call fails with `StatusInvalidResponse`). If the transport is also an
 `io.Closer`, its `Close` is called once: then, or when the client is
 closed. It may use the client, which no longer has the transport.
 
+A transport that finds, before it writes anything, that it cannot send (a
+message too large for the tunnel, a tunnel that is not up yet) says so with
+`&kmipkit.Error{Kind: kmipkit.StatusConfiguration, Message: why}`, alone or
+wrapped in another error. The call fails with that kind and its
+`NothingWasSent` is true. The transport is not closed: the next call uses it.
+From 1.5.0 on.
+
 `Exchange` runs on the goroutine that called the client, inside the call:
 [what such a function may do](safety.md#functions-the-library-calls).
 
@@ -909,15 +916,17 @@ A transport may have more methods. From 1.4.0 on.
 | Method | What it says | Without it |
 |---|---|---|
 | `Encoding() Encoding` | `EncodingJSON` or `EncodingXML`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c `ClientOver` fails. | TTLV |
-| `TLSDetails() (TLSDetails, bool)` | What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked once, by `ClientOver`. | None |
+| `TLSDetails() (TLSDetails, bool)` | What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is. | None |
 | `LimitNextExchange(timeout time.Duration) bool` | Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `StatusConfiguration`, nothing sent |
 | `Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder` | The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md). | `Serve` fails with `StatusConfiguration`, nothing sent |
+| `MaxMessageSize() int` and `MaxDepth() int`, beside `Receive` | The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)`
 how long the whole message is, and reads the rest. It fails if what arrived is
 not the start of a KMIP message, or if the message is larger than the limit it is
 given (16 MiB without one). From 1.4.0 on.
 
-The same `Transport` serves an `AsyncPool`, which keeps the time of each call
-itself, with `kmipkit.AsyncPoolOver`:
+The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The
+pool keeps the time of each call itself, and tells it to `LimitNextExchange`,
+whose result does not matter there:
 [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

@@ -66,6 +66,9 @@ mod settings;
 mod trace;
 
 pub use batch::{Batch, BatchResults, Receipt};
+// For the C library, whose batches are filled before there is a `Batch`.
+#[doc(hidden)]
+pub use batch::Requests;
 pub use calls::{Call, Retire};
 // For the C library, whose batches are filled before there is a `Batch`.
 #[doc(hidden)]
@@ -874,6 +877,10 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "the host is a name or an address alone: the port is a setting of its own \
              (`ClientBuilder::port`), and an IPv6 address is written without brackets."
         }
+        transport::Error::Configuration(reason) if reason.starts_with(transport::NOTHING_SENT) => {
+            "nothing reached the server and the transport is still good: put right what it says, \
+             and send the request again."
+        }
         transport::Error::Configuration(_) => {
             "check the files given to `TlsConfig`: PEM certificates and keys, or a PKCS#12 \
              archive with its password."
@@ -1202,6 +1209,19 @@ pub struct Retry {
 }
 
 impl Retry {
+    /// Why this can mean nothing, if it cannot.
+    fn means_nothing(&self) -> Option<&'static str> {
+        if self.backoff == 0 {
+            return Some("the backoff is 0: 1 waits the same every time, and 2 is the default");
+        }
+        let unused = Retry {
+            also: Vec::new(),
+            ..Retry::never()
+        };
+        (self.attempts == 0 && *self != unused)
+            .then_some("it says how to try again, and no attempts: say how many")
+    }
+
     /// How often, for a log.
     pub(crate) fn described(&self) -> String {
         match (self.attempts, self.delay) {
@@ -2718,8 +2738,9 @@ impl ClientBuilder {
 
     /// A pool of at most `size` connections made as this builder says, for
     /// a program that talks to the server from several threads ([`Pool`]).
-    /// Nothing is opened until a client is asked for.
-    pub fn pool(self, size: usize) -> Pool {
+    /// Nothing is opened until a client is asked for: this fails only if
+    /// `size` is zero, or a setting cannot be used.
+    pub fn pool(self, size: usize) -> Result<Pool, Error> {
         Pool::new(self, size)
     }
 
@@ -2873,6 +2894,33 @@ impl ClientBuilder {
     }
 
     /// The KMIP versions a client of this builder may agree on.
+    /// Fails if something the program gave can mean nothing: said before a
+    /// connection is opened.
+    fn usable(&self) -> Result<(), Error> {
+        let refused = |why: String| Err(transport::Error::Configuration(why).into());
+        if self.port == 0 {
+            return refused("the port is 0: say the port of the server".into());
+        }
+        for (name, retry) in [
+            ("retry", &self.retry),
+            ("connect_retry", &self.connect_retry),
+        ] {
+            if let Some(why) = retry.means_nothing() {
+                return refused(format!("{name}: {why}"));
+            }
+        }
+        Ok(())
+    }
+
+    /// The number of connections of a pool, which has at least one.
+    fn pool_size(size: usize) -> Result<usize, Error> {
+        if size == 0 {
+            let why = "a pool has at least one connection: its size is 0";
+            return Err(transport::Error::Configuration(why.into()).into());
+        }
+        Ok(size)
+    }
+
     pub(crate) fn allowed_versions(&self) -> Vec<Version> {
         if self.versions.is_empty() {
             Version::ALL.to_vec()
@@ -2906,6 +2954,7 @@ impl ClientBuilder {
     /// [`connect_retry`](ClientBuilder::connect_retry) says: by default,
     /// not at all.
     pub fn connect(self) -> Result<Client, Error> {
+        self.usable()?;
         let mut failures = 0;
         loop {
             match self.clone().connect_once() {

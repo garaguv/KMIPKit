@@ -86,7 +86,7 @@ func (s *session) storeOf(source *agility.Source, options *agility.StoreOptions)
 // keyOf makes a key of the recipe dek, which must have length bits.
 func (s *session) keyOf(guard *agility.Guard, length int32) bool {
 	made, ok := s.makeByRecipe(guard, "dek", s.newName())
-	return ok && s.expectLength(made.UniqueIdentifier, length)
+	return ok && s.expectLength(made.UniqueIdentifier.Text, length)
 }
 
 // refreshed reads the store again: the one policy that changed ends so.

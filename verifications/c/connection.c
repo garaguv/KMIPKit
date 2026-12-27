@@ -70,8 +70,7 @@ void how_to_connect(connecting *how, transport t, uint32_t version, way w, const
     options.timeout_ms = timeout_option();
     options.connection = connection_option();
     if (version != 0) {
-        options.versions.items = &how->version;
-        options.versions.count = 1;
+        options.version = how->version;
     }
     options.port = r->port != 0 ? r->port : transport_port(t);
     if (t != TRANSPORT_TTLV_TLS) {

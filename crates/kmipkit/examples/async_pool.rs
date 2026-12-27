@@ -41,7 +41,8 @@ async fn example() -> Result<(), Error> {
     // `connect` for a single client. Nothing is opened yet.
     let pool: Pool = common::builder()
         .retry(Retry::times(3).delay(Duration::from_millis(100)))
-        .pool_async(CONNECTIONS);
+        .pool_async(CONNECTIONS)
+        .await?;
 
     let key = {
         // Waiting for a connection does not block the thread either.

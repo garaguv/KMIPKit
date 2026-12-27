@@ -28,7 +28,9 @@ client.activate(rotated).send();
 client.retire(
     key.text,
     Structures::revocation_reason(spec::RevocationReasonCode::Superseded));
-client.retire(rotated.text);
+client.retire(
+    rotated.text,
+    Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation));
 ```
 
 ## Attributes

@@ -36,7 +36,7 @@ namespace KmipKit;
 /// The type KMIP gives the item, which has another (<see cref="ItemType"/>); 0 if the failure is not that.
 /// </param>
 /// <param name="FoundType">The type the item has, or the number that is none; 0 if the failure does not say.</param>
-/// <param name="TtlvProblem">What is wrong with the TTLV. Null for any other failure.</param>
+/// <param name="TtlvProblem">What is wrong with the TTLV: a number without a name is one of a newer kmipkit_c. Null for any other failure.</param>
 /// <param name="TtlvValue">
 /// The number <paramref name="TtlvProblem"/> is about: the length, the boolean, or the levels a message to send can
 /// have. 0 for the others.
@@ -112,8 +112,7 @@ public sealed record ErrorValues(
             v.ExpectedTag,
             v.ExpectedType,
             v.FoundType,
-            // One a newer library knows is none here, as in the other languages.
-            Enum.IsDefined((TtlvProblem)v.TtlvProblem) ? (TtlvProblem)v.TtlvProblem : null,
+            v.TtlvProblem == 0 ? null : (TtlvProblem)v.TtlvProblem,
             v.TtlvValue,
             v.TtlvOffset,
             NativeRead.Text(v.ItemPath),

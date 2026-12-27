@@ -18,6 +18,7 @@ import {
   AgilityError,
   CentralServer,
   ChangeKind,
+  Mode,
   Policy,
   SigningKey,
   Source,
@@ -60,7 +61,7 @@ async function under(s: Session, guard: Guard, body: () => Promise<void>): Promi
 
 /** A key of the recipe `dek`, which must have `length` bits. */
 async function keyOf(s: Session, guard: Guard, length: number): Promise<void> {
-  const key = (await make(s, guard, 'dek', s.newName())).uniqueIdentifier;
+  const key = String((await make(s, guard, 'dek', s.newName())).uniqueIdentifier);
   const read = await kit.attribute(s, key, Tag.CRYPTOGRAPHIC_LENGTH);
   if (read instanceof kit.Failed) throw new Stop();
   ensure(
@@ -88,7 +89,7 @@ async function withAStore<T>(
 ): Promise<T> {
   const store = await ofTheStore(s, name, open);
   try {
-    return await body(store, await ofTheStore(s, name, () => store.guard()));
+    return await body(store, await ofTheStore(s, name, () => store.guard(Mode.ENFORCE)));
   } finally {
     await store.close();
   }

@@ -52,7 +52,7 @@ func (s *session) newPool(size int) (*kmipkit.Pool, bool) {
 	if !s.settle("Make a pool", err) {
 		return nil, false
 	}
-	s.keep(func() { pool.CloseAll() })
+	s.keep(func() { pool.Close() })
 	return pool, true
 }
 

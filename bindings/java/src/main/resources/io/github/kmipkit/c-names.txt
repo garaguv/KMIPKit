@@ -1407,6 +1407,7 @@ attribute_reference	attributeReference
 authenticated_encryption_additional_data	authenticatedEncryptionAdditionalData
 block_cipher_mode	CryptographicParameters.blockCipherMode
 ca_file	ClientOptions.caFile
+ca_files	ClientOptions.caFiles
 ca_pem	ClientOptions.caPem
 cancellation_result	CancelResponse.cancellationResult()
 capability_information	QueryResponse.capabilityInformation()
@@ -1583,6 +1584,8 @@ kmip_async_signature_verify	AsyncPool.signatureVerify
 kmip_async_transport	AsyncTransport
 kmip_async_transport.close	AsyncTransport.close()
 kmip_async_transport.encoding	AsyncTransport.encoding()
+kmip_async_transport.limit_next_exchange	AsyncTransport.limitNextExchange
+kmip_async_transport.tls_details	AsyncTransport.tlsDetails()
 kmip_async_validate	AsyncPool.validate
 kmip_asynchronous_correlation_values	AsynchronousCorrelationValues
 kmip_asynchronous_request	AsynchronousRequest
@@ -1784,8 +1787,11 @@ kmip_client_settings	Client.settings()
 kmip_client_version	Client.version()
 kmip_connect	Client.connect
 kmip_connection_close	Connection.close()
+kmip_connection_encoding	Connection.encoding()
 kmip_connection_peer	Connection.peer()
 kmip_connection_peer_certificate	Connection.peerCertificate()
+kmip_connection_receive	Connection.receive()
+kmip_connection_reply	Connection.reply
 kmip_connection_serve	Connection.serve
 kmip_constraint	Constraint
 kmip_constraints	Constraints
@@ -1893,6 +1899,7 @@ kmip_envelope_rewrap_files	Envelope.rewrapFiles
 kmip_envelope_seal	Envelope.seal
 kmip_envelope_seal_file	Envelope.sealFile
 kmip_envelope_seal_stream	Envelope.sealStream
+kmip_error_closed_here	KmipException.closedHere()
 kmip_error_correlation_value	KmipException.correlationValue()
 kmip_error_detail	KmipException.detail()
 kmip_error_hint	KmipException.hint()
@@ -1967,7 +1974,7 @@ kmip_get_usage_allocation_request	GetUsageAllocationRequest
 kmip_get_usage_allocation_response	GetUsageAllocationResponse
 kmip_handler	Handler
 kmip_handler.on_message	Handler.onMessage
-kmip_handler.on_message_extension	Handler.onMessageExtension
+kmip_handler.on_message_extensions	Handler.onMessageExtensions
 kmip_handler.on_notify	Handler.onNotify
 kmip_handler.on_put	Handler.onPut
 kmip_handler.on_query	Handler.onQuery
@@ -2043,12 +2050,14 @@ kmip_listener_is_closed	Listener.isClosed()
 kmip_listener_options	ListenerOptions
 kmip_listener_options.accept_timeout_ms	ListenerOptions.acceptTimeout
 kmip_listener_options.ca_file	ListenerOptions.caFile
+kmip_listener_options.ca_files	ListenerOptions.caFiles
 kmip_listener_options.ca_pem	ListenerOptions.caPem
 kmip_listener_options.certificate_file	ListenerOptions.certificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
 kmip_listener_options.cipher_list	ListenerOptions.cipherList
 kmip_listener_options.cipher_suites	ListenerOptions.cipherSuites
 kmip_listener_options.encoding	ListenerOptions.encoding
+kmip_listener_options.hand_over_unreadable	ListenerOptions.handOverUnreadable
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.handshakeTimeout
 kmip_listener_options.https	ListenerOptions.https
 kmip_listener_options.insecure_accept_anyone	ListenerOptions.insecureAcceptAnyone
@@ -2118,6 +2127,7 @@ kmip_opaque_object	OpaqueObject
 kmip_operations	Operations
 kmip_options	ClientOptions
 kmip_options.ca_file	ClientOptions.caFile
+kmip_options.ca_files	ClientOptions.caFiles
 kmip_options.ca_pem	ClientOptions.caPem
 kmip_options.certificate_file	ClientOptions.certificateFile
 kmip_options.certificate_pem	ClientOptions.certificatePem
@@ -2165,6 +2175,7 @@ kmip_options.timeout_ms	ClientOptions.timeout
 kmip_options.trace	ClientOptions.trace
 kmip_options.unreadable_attributes	ClientOptions.unreadableAttributes
 kmip_options.vendors	ClientOptions.vendor
+kmip_options.version	ClientOptions.version
 kmip_options.versions	ClientOptions.versions
 kmip_options.xml_namespace	ClientOptions.xmlNamespace
 kmip_otp_credential	OtpCredential
@@ -2267,6 +2278,7 @@ kmip_register_response	RegisterResponse
 kmip_request_preview	Client.previewRequest
 kmip_request_validate	Client.validateRequest
 kmip_respond	Kmip.respond
+kmip_respond_with	Kmip.respond
 kmip_retire	Client.retire
 kmip_retry	Retry
 kmip_retry.also	Retry.also()
@@ -2358,6 +2370,7 @@ kmip_transport	Transport
 kmip_transport.close	Transport.close()
 kmip_transport.encoding	Transport.encoding()
 kmip_transport.limit_next_exchange	Transport.limitNextExchange
+kmip_transport.tls_details	Transport.tlsDetails()
 kmip_usage_limits	UsageLimits
 kmip_validate	Client.validate
 kmip_validate_request	ValidateRequest

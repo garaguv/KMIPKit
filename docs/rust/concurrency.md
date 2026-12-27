@@ -32,7 +32,7 @@ when first needed and lent to whichever thread asks. Clones of a pool share
 its connections, and it is `Send + Sync`.
 
 ```rust
-let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
 // In each thread, or for each request a service handles:
 let mut client = pool.get()?;      // waits if the eight are in use
@@ -139,6 +139,13 @@ server for the version. The tasks take turns. The pool cannot open the
 transport again: after a failure that leaves it in an unknown state, or a
 cancelled call, every later call fails with a connection error, as with
 `aio::Client::over` ([custom transports](connecting.md#custom-transports)).
+
+The client, or the pool, ends an exchange that is not answered in the time its
+call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says:
+120 seconds unless the transport changes it, and `None` for no limit. The call
+fails with kind `Timeout` and the transport is dropped. A transport that passes
+the limit of a call on implements `AsyncTransport::limit_next_exchange`, which
+is told it before the exchange.
 
 ### Cancelling a call
 

@@ -1501,11 +1501,12 @@ fn response(operation: &Operation, classes: &BTreeSet<String>) -> Result<String,
              \x20   /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.\n\
              \x20   /// </summary>\n\
              \x20   /// <param name=\"polled\">The answer, from <c>Client.Poll</c>.</param>\n\
+             \x20   /// <param name=\"version\">That of the connection, <c>Client.Version</c>.</param>\n\
              \x20   /// <returns>The response the server would have given at once.</returns>\n\
-             \x20   /// <exception cref=\"KmipException\">It is the answer of another operation.</exception>\n\
-             \x20   public static unsafe {class} FromPoll(PollResponse polled) =>\n\
-             \x20       FromPoll(polled, Spec.Operation.{}, (nuint)sizeof(NativeStruct), Read);\n",
-            upper_camel(&operation.snake),
+             \x20   /// <exception cref=\"KmipException\">It is of another operation, or not as that version writes it.</exception>\n\
+             \x20   public static unsafe {class} FromPoll(PollResponse polled, KmipVersion version) =>\n\
+             \x20       FromPoll(polled, Spec.Operation.{of}, version, (nuint)sizeof(NativeStruct), Read);\n",
+            of = upper_camel(&operation.snake),
         );
     }
 

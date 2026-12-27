@@ -114,8 +114,16 @@ func fits(size, offset, length uintptr) bool { return offset+length <= size }
 //export goAgilityChange
 func goAgilityChange(user C.uintptr_t, changed *C.kmip_agility_change) {
 	defer logPanic("a listener of changes failed; the store goes on")
-	listener := cgo.Handle(user).Value().(func(Change))
-	listener(changeOf(changed))
+	if listener, is := valueOf(user).(func(Change)); is {
+		listener(changeOf(changed))
+	}
+}
+
+// valueOf is what the handle user has, or nil if it was deleted: a store that
+// its own listener closes does not wait for a call on another thread.
+func valueOf(user C.uintptr_t) any {
+	defer func() { _ = recover() }()
+	return cgo.Handle(user).Value()
 }
 
 // slots are those of the functions that give the connections of the checks of a
@@ -168,7 +176,10 @@ func before150() error {
 //export goAgilityConnect
 func goAgilityConnect(user C.uintptr_t, connecting *C.kmip_agility_connecting) {
 	defer logPanic("a function that gives a connection failed, and so did saying why")
-	why := connectWith(cgo.Handle(user).Value().(func() (Connection, error)), connecting)
+	why := "failed: the store is closed"
+	if connect, is := valueOf(user).(func() (Connection, error)); is {
+		why = connectWith(connect, connecting)
+	}
 	if why == "" {
 		return
 	}

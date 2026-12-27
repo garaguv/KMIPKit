@@ -49,7 +49,7 @@ func (on *connected) policy(text string) {
 func (on *connected) now() { on.policy(fmt.Sprintf(changing, 256, "Ed25519")) }
 
 // old makes a key before the policy changed, which it does then.
-func (on *connected) old(recipe, name string) string {
+func (on *connected) old(recipe, name string) kmipkit.ID {
 	on.t.Helper()
 	on.policy(fmt.Sprintf(changing, 128, "ECDSA"))
 	id := on.make(recipe, name)
@@ -61,7 +61,7 @@ func (on *connected) migrate(recipe, name string) (*agility.Rotated, error) {
 	return on.guard.Migrate(on.ctx, on.client, recipe, name)
 }
 
-func (on *connected) key(name string) string {
+func (on *connected) key(name string) kmipkit.ID {
 	on.t.Helper()
 	return must(on.guard.Key(on.ctx, on.client, name))
 }
@@ -73,7 +73,7 @@ func TestAKeyIsReplacedAndFoundByItsName(t *testing.T) {
 		old := on.old(recipe, name)
 		migrated := must(on.migrate(recipe, name))
 		if migrated == nil || len(migrated.Problems) != 0 || migrated.Replaced.UniqueIdentifier != old ||
-			!active(migrated.Created.State, migrated.Replaced.State) || (migrated.Created.PublicKey == "") != (recipe == "dek") {
+			!active(migrated.Created.State, migrated.Replaced.State) || migrated.Created.PublicKey.IsZero() != (recipe == "dek") {
 			t.Fatalf("migrated %+v", migrated)
 		}
 		if id := on.key(name); id != migrated.Created.UniqueIdentifier {
@@ -137,7 +137,7 @@ func stopAtEach(t *testing.T, recipe string, withCtx bool) {
 			before++
 			continue
 		}
-		if on.times(makes) != 1 || migrated.Created.UniqueIdentifier == "" {
+		if on.times(makes) != 1 || migrated.Created.UniqueIdentifier.IsZero() {
 			t.Fatalf("migrated %+v, sent %v", migrated, on.sent)
 		}
 		id := migrated.Created.UniqueIdentifier
@@ -157,8 +157,8 @@ func stopAtEach(t *testing.T, recipe string, withCtx bool) {
 		if err != nil {
 			var why *agility.Error
 			if !errors.As(err, &why) || why.Kind != agility.StatusUnfinished || why.Checks != nil ||
-				!reflect.DeepEqual(why.Unfinished, &agility.Unfinished{Named: old, Replaced: []string{old}, Waiting: []string{id}}) ||
-				!strings.Contains(why.Message, old) {
+				!reflect.DeepEqual(why.Unfinished, &agility.Unfinished{Named: old, Replaced: []kmipkit.ID{old}, Waiting: []kmipkit.ID{id}}) ||
+				!strings.Contains(why.Message, old.Text) {
 				t.Fatalf("%v: %+v", err, why)
 			}
 			unfinished++
@@ -176,9 +176,9 @@ func stopAtEach(t *testing.T, recipe string, withCtx bool) {
 
 var order = []byte("order 1: 3 pens, and more than sixteen bytes")
 
-func (on *connected) encrypt(id string) agility.Encrypted {
+func (on *connected) encrypt(id kmipkit.ID) agility.Encrypted {
 	on.t.Helper()
-	request := kmipkit.NewEncryptRequest(kmipkit.TextID(id), order)
+	request := kmipkit.NewEncryptRequest(id, order)
 	request.AuthenticatedEncryptionAdditionalData = []byte("shelf 7")
 	answer := must(on.client.Encrypt(on.ctx, request))
 	kept := must(agility.EncryptedOf(answer))
@@ -228,7 +228,7 @@ func TestDataIsEncryptedAgainInsideTheServer(t *testing.T) {
 	if !reflect.DeepEqual(sorted[len(sorted)-3:], []int{2, 2, 4}) {
 		t.Fatalf("messages of %v requests", items)
 	}
-	if moved.UniqueIdentifier != on.key("go-inside") || bytes.Equal(moved.Data, kept.Data) ||
+	if moved.ID() != on.key("go-inside") || bytes.Equal(moved.Data, kept.Data) ||
 		string(moved.AuthenticatedEncryptionAdditionalData) != "shelf 7" || !reflect.DeepEqual(moved.CryptographicParameters, gcm) {
 		t.Fatalf("moved %+v", moved)
 	}
@@ -282,8 +282,17 @@ func TestTwoSignatures(t *testing.T) {
 	if _, err := on.guard.SignDual(on.ctx, on.client, [2]agility.SignWith{keys[0], keys[0]}, text); kindOf(err) != agility.StatusRefused {
 		t.Fatalf("one key twice: %v", err)
 	}
+	if _, err := on.guard.SignDual(on.ctx, on.client, keys, nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Fatal(err)
+	}
 	signed := must(on.guard.SignDual(on.ctx, on.client, keys, text))
-	if signed[0].PublicKey != on.key("go-one"+agility.PublicSuffix) || signed[0].CryptographicParameters != nil ||
+	_, noData := on.guard.VerifyDual(on.ctx, on.client, nil, signed, nil)
+	_, noSignature := on.guard.VerifyDual(on.ctx, on.client, text, [2]agility.KeySignature{signed[0], {PublicKey: "one"}}, nil)
+	if kindOf(noData) != agility.StatusInvalidArgument || kindOf(noSignature) != agility.StatusInvalidArgument {
+		t.Fatal(noData, noSignature)
+	}
+
+	if signed[0].ID() != on.key("go-one"+agility.PublicSuffix) || signed[0].CryptographicParameters != nil ||
 		!reflect.DeepEqual(signed[1].CryptographicParameters, sha256) {
 		t.Fatalf("signed %+v", signed)
 	}
@@ -324,23 +333,23 @@ func TestTwoSignatures(t *testing.T) {
 	accepted(signed, &agility.VerifyOptions{AcceptDenied: true}, valid, valid)
 	on.now()
 
-	// More than a TTLV message has by default, and nothing: nil is empty.
-	for _, data := range [][]byte{make([]byte, 16<<20+1), nil} {
+	// More than a TTLV message has by default, and nothing.
+	for _, data := range [][]byte{make([]byte, 16<<20+1), {}} {
 		pair := must(on.guard.SignDual(on.ctx, on.client, keys, data))
 		must(on.guard.VerifyDual(on.ctx, on.client, append([]byte{}, data...), pair, nil))
 	}
 	unsigned := signed
-	unsigned[1].Signature = nil
+	unsigned[1].Signature = []byte{}
 	if checks := refused(unsigned, nil); checks[1].State != invalid {
 		t.Fatalf("not signed: %v", checks)
 	}
-	if _, err := on.reencrypt("go-one", agility.Encrypted{UniqueIdentifier: private}, nil); kindOf(err) != agility.StatusInvalidArgument {
+	if _, err := on.reencrypt("go-one", agility.Encrypted{UniqueIdentifier: private.Text}, nil); kindOf(err) != agility.StatusInvalidArgument {
 		t.Fatalf("no data: %v", err)
 	}
 
 	// The private key alone, whatever is accepted.
 	revoke := &kmipkit.RevokeRequest{
-		UniqueIdentifier: kmipkit.TextID(private),
+		UniqueIdentifier: private,
 		RevocationReason: kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeKeyCompromise}.Item(),
 	}
 	must(on.client.Revoke(on.ctx, revoke))

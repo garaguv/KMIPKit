@@ -49,7 +49,7 @@ auto of_the_store(const std::string& step, const Call& call) {
 
 /// A key of the recipe `dek`, which must have `length` bits.
 void key_of(Session& s, const agility::Guard& guard, std::int32_t length) {
-    expect_length(s, make(s, guard, "dek", s.name()).unique_identifier, length);
+    expect_length(s, make(s, guard, "dek", s.name()).unique_identifier.text, length);
 }
 
 /// What the store did with the one policy that changed.

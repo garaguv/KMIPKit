@@ -276,7 +276,7 @@ KMIP in HTTPS requests too (its port may be another), and in JSON or XML:
 | Option | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send each message in an HTTPS POST request. |
-| `https_path` | `/kmip` | The path of those requests. Only used when `https` is `True`. |
+| `https_path` | `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `Encoding.TTLV` | `Encoding.JSON` or `Encoding.XML`. |
 
 <!-- python-example: bindings/python/tests/guide.py#https-json -->
@@ -750,15 +750,21 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   new transport then. Bytes that come back keep the transport, even bytes
   that cannot be read as a response (the call raises `InvalidResponse`).
 - `exchange` cannot use the client that called it (`RuntimeError`).
+- A transport that finds, before it writes anything, that it cannot send (a
+  message too large for the tunnel, a tunnel that is not up yet) says so with
+  `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose
+  `nothing_was_sent` is true. The transport is not closed: the next call uses
+  it. From 1.5.0 on.
 
 A transport may have more than `exchange` and `close`. From 1.4.0 on.
 
 | Attribute or method | What it says | Without it |
 |---|---|---|
 | `encoding` | `Encoding.JSON` or `Encoding.XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is a `NotImplementedError`. | TTLV |
-| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details()`. Read once, by `over`. | None |
+| `tls_details` | A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is. | None |
 | `limit_next_exchange(timeout_ms)` | Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True. | Such a call raises `ConfigurationError`, nothing sent |
 | `receive()` and `reply(response)` | The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](server-requests.md). | `serve` raises `ConfigurationError`, nothing sent |
+| `max_message_size` and `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is
@@ -766,5 +772,6 @@ not the start of a KMIP message, or if the message is larger than the limit it i
 given (16 MiB without one). From 1.4.0 on.
 
 For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a
-coroutine, with the same `encoding` and `tls_details`; the pool keeps the time
-of each call itself: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).
+coroutine, with the same `encoding` and `tls_details`. The pool keeps the time
+of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which
+returns nothing here: [over a transport of your own](concurrency.md#the-asynchronous-pool-over-a-transport-of-your-own).

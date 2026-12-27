@@ -30,6 +30,7 @@ from kmipkit_agility import (
     CheckState,
     DeliveryAnswer,
     Guard,
+    Mode,
     Policy,
     SigningKey,
     Source,
@@ -73,7 +74,7 @@ def _under(s: Session, guard: Guard, body: Callable[[], None]) -> None:
 
 def _key_of(s: Session, guard: Guard, length: int) -> None:
     """A key of the recipe `dek`, which must have `length` bits."""
-    key = make(s, guard, "dek", s.new_name()).unique_identifier
+    key = str(make(s, guard, "dek", s.new_name()).unique_identifier)
     read = kit.attribute(s, key, Tag.CRYPTOGRAPHIC_LENGTH)
     if isinstance(read, kit.Failed):
         raise Stop
@@ -103,7 +104,7 @@ def _in_the_kms(s: Session) -> None:
     with (
         _of_the_store(s, "the store"),
         Store(Source.kmip(s.options(), [name])) as store,
-        store.guard() as guard,
+        store.guard(Mode.ENFORCE) as guard,
     ):
         _under(s, guard, lambda: _key_of(s, guard, 128))
         # A name is of one object: the old one goes before.
@@ -149,7 +150,10 @@ def _signed(s: Session) -> None:
 
         first = key.sign(_version("interop", 1, 128))
         write(first)
-        with Store(Source.folder(folder), signed_by=[trusted]) as store, store.guard() as guard:
+        with (
+            Store(Source.folder(folder), signed_by=[trusted]) as store,
+            store.guard(Mode.ENFORCE) as guard,
+        ):
 
             def body() -> None:
                 _key_of(s, guard, 128)
@@ -183,7 +187,7 @@ def _signed_by_the_user(s: Session) -> None:
         with (
             _of_the_store(s, "the policies"),
             Store(Source.folder(path), signed_by=signers) as store,
-            store.guard(),
+            store.guard(Mode.ENFORCE),
         ):
             policies = store.policies()
             for one in policies:
@@ -233,7 +237,7 @@ def _central(
             key_pem=key,
         )
         # Before the listener is set: the first version is no change.
-        with Store(Source.central(connection)) as store, store.guard() as guard:
+        with Store(Source.central(connection)) as store, store.guard(Mode.ENFORCE) as guard:
             store.on_change(changes.put)
             _wait_for(
                 s,

@@ -25,19 +25,6 @@ fn type_fields<'a>(each: &'a Type, names: &Names) -> Result<Vec<TypeField<'a>>, 
             Kind::Item => whole("Item", field.is_required()),
             Kind::Items => crossing("Vec<Ttlv>", None, names)?,
             Kind::Text if field.is_secret() => secret_text(field.is_required()),
-            // As that class has them: empty is absent.
-            Kind::Bytes if owner == BY_HAND && field.is_secret() => plain(
-                "Secret",
-                "arena.secret({v})",
-                "detail::get_secret({c})",
-                WIPED,
-            ),
-            Kind::Bytes if owner == BY_HAND => plain(
-                "std::vector<std::uint8_t>",
-                "arena.bytes({v})",
-                "detail::get_bytes({c})",
-                None,
-            ),
             _ => crossing(&field.rust_type, field.tag.as_deref(), names)?,
         };
         Ok(TypeField { field, crossing })

@@ -1019,8 +1019,9 @@ fn write_payload_struct(
         let _ = writeln!(
             out,
             "\n    /// The answer of a *Poll*, read as this response: that of the operation polled.\n\
-             \x20   /// Throws `InvalidArgumentError` if it is of another operation.\n\
-             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled);"
+             \x20   /// `version` is that of the connection. Throws `InvalidArgumentError` if it is of another\n\
+             \x20   /// operation, or not as that version writes it.\n\
+             \x20   [[nodiscard]] static {name} from_poll(const PollResponse& polled, Version version);"
         );
     }
     let _ = writeln!(
@@ -1171,7 +1172,8 @@ fn generate_operations_cpp(
     out.push_str(
         "\n/// The answer of a *Poll*, read as the response `C` of `operation`.\n\
          template <typename C>\n\
-         auto from_poll(const PollResponse& polled, std::uint32_t operation) {\n\
+         auto from_poll(\n\
+         \x20   const PollResponse& polled, std::uint32_t operation, Version version) {\n\
          \x20   Arena arena;\n\
          \x20   kmip_poll_response given{};\n\
          \x20   given.size = sizeof(given);\n\
@@ -1183,7 +1185,8 @@ fn generate_operations_cpp(
          \x20   response.size = sizeof(response);\n\
          \x20   const ResponseGuard guard(&response);\n\
          \x20   kmip_error* error = nullptr;\n\
-         \x20   const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);\n\
+         \x20   const kmip_status status = KMIPKIT_C(kmip_from_poll)(\n\
+         \x20       &given, operation, static_cast<std::uint32_t>(version), &response, &error);\n\
          \x20   if (status != KMIP_STATUS_OK) {\n\
          \x20       throw_error(status, error);\n\
          \x20   }\n\
@@ -1217,9 +1220,9 @@ fn generate_operations_cpp(
         if snake != "poll" {
             let _ = writeln!(
                 out,
-                "\n{res_name} {res_name}::from_poll(const PollResponse& polled) {{\n\
+                "\n{res_name} {res_name}::from_poll(const PollResponse& polled, Version version) {{\n\
                  \x20   return detail::from_poll<kmip_{snake}_response>(\n\
-                 \x20       polled, spec::to_raw(spec::Operation::{pascal}));\n\
+                 \x20       polled, spec::to_raw(spec::Operation::{pascal}), version);\n\
                  }}"
             );
         }
@@ -1380,7 +1383,7 @@ fn generate_operations_cpp(
              \x20           }}\n\
              \x20           return std::any(detail::from_c(c_res));\n\
              \x20       }});\n\
-             \x20   return Receipt<{res_name}>{{index, number_}};\n\
+             \x20   return Receipt<{res_name}>{{index, number()}};\n\
              }}\n\n\
              template <>\n\
              Receipt<{res_name}> Batch::add(const {req_name}& request) {{\n\
@@ -1639,9 +1642,13 @@ fn generate_c_names_cpp(
         ("kmip_incoming_free", "~Incoming"),
         ("kmip_listener_free", "~Listener"),
         ("kmip_connection_serve", "Connection::serve"),
+        ("kmip_connection_encoding", "Connection::encoding"),
+        ("kmip_connection_receive", "Connection::receive"),
+        ("kmip_connection_reply", "Connection::reply"),
         ("kmip_connection_close", "Connection::close"),
         ("kmip_connection_free", "~Connection"),
         ("kmip_respond", "respond"),
+        ("kmip_respond_with", "respond"),
         ("kmip_message_length", "message_length"),
         ("kmip_profile_find", "Profile::find"),
         ("kmip_profile_detect", "Client::detect_profile"),

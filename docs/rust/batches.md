@@ -45,7 +45,12 @@ results.get(&activated)?;
   last request of the batch that had one. The server keeps it; the client
   never sees the identifier in between.
 - **`add` fails at once** if the request cannot be written in the KMIP
-  version of the connection: nothing was sent.
+  version of the connection: nothing was sent, and the batch keeps the others.
+- **A batch is sent once.** After that, adding to it and sending it again are an
+  `Error::InvalidRequest`: make another. If the error of sending it says that
+  nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request
+  hook that refused, a server that cannot be reached), the batch stays as it was,
+  and can be sent again.
 
 ### Each request has its own outcome
 
@@ -205,7 +210,7 @@ let created: CreateResponse = match asked {
         match client.poll(correlation_value.clone()).send() {
             Err(Error::Pending(_)) => continue,
             // The answer to Poll is that of the operation polled.
-            polled => break polled?.payload(client.version())?,
+            polled => break polled?.response(client.version())?,
         }
     },
     answered => answered?,

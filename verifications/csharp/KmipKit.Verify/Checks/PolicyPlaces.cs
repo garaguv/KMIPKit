@@ -71,7 +71,7 @@ internal static class PolicyPlaces
 
     /// <summary>A key of the recipe <c>dek</c>, which must have <paramref name="length"/> bits.</summary>
     private static void KeyOf(Session s, Guard guard, int length) =>
-        Policies.ExpectLength(s, Policies.Make(s, guard, "dek", s.Name()).UniqueIdentifier, length);
+        Policies.ExpectLength(s, Policies.Make(s, guard, "dek", s.Name()).UniqueIdentifier.Text!, length);
 
     /// <summary>What the store did with the one policy that changed.</summary>
     private static void ExpectChange(IReadOnlyList<Change> changes, ChangeKind expected) =>

@@ -115,4 +115,4 @@ the module path, what to ship, the systems tested.
 Licence: Apache-2.0. Version 1.3.0 (the first stable release was 1.0.0)
 ([stability](../../docs/java/stability.md), [changelog](CHANGELOG.md)). The
 jar needs a native library of the ABI it was generated for
-(`Abi.ABI_VERSION`, 1), and refuses one of another when it loads it.
+(`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it.

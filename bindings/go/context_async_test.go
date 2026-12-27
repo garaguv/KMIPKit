@@ -19,9 +19,9 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 	options.Trace = events.trace
 	pool := openAsync(t, options, 2)
 	view := pool.WithContext(task("view"))
-	batch := func() *kmipkit.Batch {
-		b := &kmipkit.Batch{}
-		b.Add(serverQuery, nil)
+	batch := func(pool *kmipkit.AsyncPool) *kmipkit.Batch {
+		b := pool.NewBatch()
+		added(b.Add(serverQuery, nil))
 		return b
 	}
 	for name, call := range map[string]func(*kmipkit.AsyncPool, context.Context) error{
@@ -31,7 +31,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 			return err
 		},
 		"batch": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
-			_, err := pool.SendBatch(ctx, batch())
+			_, err := pool.SendBatch(ctx, batch(pool))
 			return err
 		},
 		"operation": func(pool *kmipkit.AsyncPool, ctx context.Context) error {
@@ -72,7 +72,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		second, err := of.GoBatch(batch(), nil)
+		second, err := of.GoBatch(batch(pool), nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -93,7 +93,7 @@ func TestTheRequestsOfAnAsyncPoolHaveTheirContext(t *testing.T) {
 	expect(t, errors.Is(err, context.Canceled), "ended: Go")
 	_, err = of.GoRaw(serverQuery, nil, nil)
 	expect(t, errors.Is(err, context.Canceled), "ended: GoRaw")
-	_, err = of.GoBatch(batch(), nil)
+	_, err = of.GoBatch(batch(pool), nil)
 	expect(t, errors.Is(err, context.Canceled), "ended: GoBatch")
 	expect(t, errors.Is(of.Send(nil, serverQuery, nil), context.Canceled), "ended: Send")
 	expect(t, len(events.taken()) == 0, "nothing sent")

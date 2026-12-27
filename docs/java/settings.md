@@ -39,6 +39,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 | `host(String)` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `CONFIGURATION`). |
 | `port(int)` | 5696 | The server's port. |
 | `caFile(Path)` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. |
+| `caFiles(Path...)` | none | More such files: the authorities of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
 | `caPem(byte[])` | | The same, in memory. |
 | `certificateFile(Path)`, `keyFile(Path)` | none | The certificate the client presents (with its chain) and its private key, PEM files. |
 | `certificatePem(byte[])`, `keyPem(byte[])` | none | The same, in memory. |
@@ -94,7 +95,7 @@ A `Duration` here means:
 |---|---|---|
 | null | The default. | The default. |
 | Negative (`Duration.ofSeconds(-1)`) | Waits forever (`exchangeTimeout`: no bound beyond `timeout`). | Waits forever. |
-| Zero | Refused with `IllegalArgumentException`: every read would fail at once. | Does not wait (it is sent as one millisecond). |
+| Zero | Refused with `IllegalArgumentException`: every read would fail at once. | Does not wait (one millisecond at most). |
 | Less than a millisecond | One millisecond. | One millisecond. |
 
 ## Retries
@@ -111,9 +112,9 @@ or `Retry.of(attempts, delay)` for the usual case.
 
 | Component | Default | What it decides |
 |---|---|---|
-| `attempts` | | How many more times, at most. 0 is never, whatever the others say: the [log](diagnostics.md) warns if one is given. |
+| `attempts` | | How many more times, at most. 0 is never, and then saying anything else is refused. |
 | `delay` | | The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused. |
-| `backoff` | 0, which means 2 | By how much the wait is multiplied each time. 1 waits the same every time. |
+| `backoff` | 2 with `Retry.of` | By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused. |
 | `maxDelay` | null, which means 30 seconds | The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one. |
 | `also` | an empty list | Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read. |
 
@@ -127,7 +128,7 @@ What is sent again by default, and why nothing else is, is in
 |---|---|---|
 | `connection(ConnectionMode)` | `PERSISTENT` | Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`). |
 | `https(boolean)` | false: straight over TLS | Whether messages travel as HTTPS `POST` requests. |
-| `httpsPath(String)` | `/kmip` | The path of those requests. It does not turn HTTPS on. |
+| `httpsPath(String)` | `/kmip` | The path of those requests. It turns HTTPS on by itself. |
 | `encoding(Encoding)` | `TTLV` | `TTLV`, `JSON` or `XML`. |
 
 The size of a pool is the second argument of `Pool.open(options, size)` and
@@ -139,7 +140,8 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 
 | `ClientOptions` | Default | What it decides |
 |---|---|---|
-| `versions(KmipVersion...)` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. One version alone: that one, without asking the server. |
+| `versions(KmipVersion...)` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. |
+| `version(KmipVersion)` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest response read, in bytes. 0 is the default. |
 | `maxDepth(long)` | 64 levels | The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
 | `minimumTlsVersion(TlsVersion)` | `TLS_1_2` | The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`. |
@@ -386,8 +388,8 @@ same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`,
 `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`,
 `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)`
 for the twelve of `Settings` at once, which return the
-batch ([batches](batches.md#the-settings-of-a-batch)). It has
-no `valuesAsGiven`: a request that needs it is sent alone.
+batch ([batches](batches.md#the-settings-of-a-batch)). `valuesAsGiven()`, from
+1.5.0 on, is for every request in it.
 `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Two setters are
 the batch's alone: `onError(int)`, what the server does with the rest when a
 request fails, and `keepPayloads(boolean)`, off by default, whether
@@ -436,15 +438,17 @@ the system choose one, which `listener.port()` then says.
 | `pkcs12(byte[], String)` | | The same as a PKCS#12 archive and its password. |
 | `keyPassphrase(String)` | none: an encrypted key is `CONFIGURATION` from `bind` | The passphrase of the PEM private key, if it is encrypted. |
 | `caFile(Path)` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `caFiles(Path...)` | none | More such files. It needs `kmipkit_c` 1.5.0. |
 | `caPem(byte[])` | | The same, in memory. |
 | `encoding(Encoding)` | `TTLV` | The encoding of the messages, straight over TLS. |
 | `https(String)` | straight over TLS | Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says. |
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused. |
-| `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative waits forever; zero is refused. `listener.close()` interrupts the wait either way. |
+| `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way. |
 | `handshakeTimeout(Duration)` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused. |
 | `messageTimeout(Duration)` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
 | `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if it is set. |
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. With an older native library, `Listener.bind` throws `UnsupportedOperationException` if either is set. |
+| `handOverUnreadable(boolean)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest request read. |
 | `maxDepth(long)` | 64 levels | The most deeply nested request read. At most 128. |
 | `insecureAcceptAnyone(boolean)` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |

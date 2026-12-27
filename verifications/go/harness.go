@@ -209,7 +209,7 @@ func connectOptions(t transport, version kmipkit.Version, w way, r reach) *kmipk
 	}
 	options.Connection = connectionOption()
 	if version != 0 {
-		options.Versions = []kmipkit.Version{version}
+		options.Version = version
 	}
 	options.Port = t.port()
 	if r.port != 0 {

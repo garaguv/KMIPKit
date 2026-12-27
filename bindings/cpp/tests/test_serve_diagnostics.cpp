@@ -51,6 +51,16 @@ std::string base64(const std::string& bytes) {
     return out;
 }
 
+ListenerOptions listening(const TestServer& server) {
+    ListenerOptions opts{};
+    opts.address = "127.0.0.1:0";
+    opts.certificate_file = (server.dir / "server.pem").string();
+    opts.key_file = (server.dir / "server.key").string();
+    opts.ca_file = (server.dir / "ca.pem").string();
+    opts.accept_timeout = std::chrono::seconds(30);
+    return opts;
+}
+
 } // namespace
 
 int main() {
@@ -59,7 +69,7 @@ int main() {
     return run_suite("ServeAndDiagnostics", {
         {"unread_answer_captures_bytes_and_erases", [&] {
             auto opts = server.tls_options(server.unreadable_port);
-            opts.versions = {Version::V2_1};
+            opts.version = Version::V2_1;
             opts.encoding = Encoding::Json;
             opts.keep_unread_answer = 4096;
             auto client = Client::connect(opts);
@@ -252,11 +262,12 @@ int main() {
             accepts.join();
             (void)error_of<ListenerClosedError>(
                 [&] { (void)waited.accept(); }, ErrorKind::ListenerClosed);
-            KMIP_CHECK_EQ(waited.port(), std::uint16_t{0});
+            KMIP_CHECK(waited.port() != 0);
             waited.close();
         }},
         {"the_handshake_timeout_bounds_a_silent_server", [&] {
             ListenerOptions opts{};
+            opts.address = "127.0.0.1:0";
             opts.certificate_file = (server.dir / "server.pem").string();
             opts.key_file = (server.dir / "server.key").string();
             opts.ca_file = (server.dir / "ca.pem").string();
@@ -288,9 +299,10 @@ int main() {
         {"a_listener_chooses_its_minimum_tls_version_and_its_ciphers", [&] {
             const auto listening = [&] {
                 ListenerOptions opts{};
+                opts.address = "127.0.0.1:0";
                 opts.certificate_file = (server.dir / "server.pem").string();
                 opts.key_file = (server.dir / "server.key").string();
-                opts.ca_file = (server.dir / "ca.pem").string();
+                opts.ca_files = {(server.dir / "ca.pem").string()};
                 opts.timeout = std::chrono::seconds(10);
                 return opts;
             };
@@ -308,7 +320,7 @@ int main() {
                 });
                 // One version of KMIP: connecting is the TLS handshake and no more.
                 client.port = listener.port();
-                client.versions = {Version::V2_1};
+                client.version = Version::V2_1;
                 // The client stays until the listener has accepted. In TLS 1.3 its handshake
                 // ends first, and a listener whose peer hangs up before it has written its
                 // session tickets says, on Windows, that the handshake failed.
@@ -358,6 +370,7 @@ int main() {
             // timeout; one that is only slow is served.
             for (const bool honest : {false, true}) {
                 ListenerOptions opts{};
+                opts.address = "127.0.0.1:0";
                 opts.certificate_file = (server.dir / "server.pem").string();
                 opts.key_file = (server.dir / "server.key").string();
                 opts.ca_file = (server.dir / "ca.pem").string();
@@ -371,7 +384,7 @@ int main() {
                 handler.on_query = [&](const QueryRequest&, Version, QueryResponse&) { ++asked; };
                 auto accepting = std::async(std::launch::async, [&] { return listener.accept(); });
                 auto options = server.tls_options(between.port);
-                options.versions = {Version::V2_1};
+                options.version = Version::V2_1;
                 options.retry = RetryPolicy{.attempts = 0};
                 {
                     auto peer = Client::connect(options);
@@ -406,6 +419,7 @@ int main() {
 #endif
         {"closing_a_connection_ends_a_serve_that_waits", [&] {
             ListenerOptions opts{};
+            opts.address = "127.0.0.1:0";
             opts.certificate_file = (server.dir / "server.pem").string();
             opts.key_file = (server.dir / "server.key").string();
             opts.ca_file = (server.dir / "ca.pem").string();
@@ -414,7 +428,7 @@ int main() {
             auto listener = Listener::bind(opts);
             auto accepting = std::async(std::launch::async, [&] { return listener.accept(); });
             auto options = server.tls_options(listener.port());
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             auto peer = Client::connect(options);
             auto connection = accepting.get();
             auto serving = std::async(std::launch::async, [&] {
@@ -423,6 +437,7 @@ int main() {
                 KMIP_CHECK(std::string(closed.what()).find("closed by this program")
                            != std::string::npos);
                 KMIP_CHECK(closed.hint().find("Connection::close") != std::string::npos);
+                KMIP_CHECK(closed.closed_here());
             });
             // Answered: it serves, and waits for the next one.
             (void)peer.query(query_operations());
@@ -436,6 +451,114 @@ int main() {
             listener.close();
             KMIP_CHECK(!listener.is_open());
         }},
+        {"an_accept_that_does_not_wait", [&] {
+            auto opts = listening(server);
+            opts.accept_timeout = std::chrono::milliseconds(0);
+            auto listener = Listener::bind(opts);
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<TimeoutError>([&] { (void)listener.accept(); }, ErrorKind::Timeout);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(5));
+        }},
+        {"receive_and_reply_one_by_one", [&] {
+            auto listener = Listener::bind(listening(server));
+            auto answering = std::async(std::launch::async, [&] {
+                auto connection = listener.accept();
+                int answered = 0;
+                for (; const auto request = connection.receive(); ++answered) {
+                    connection.reply(respond(Handler{}, *request).response);
+                }
+                return answered;
+            });
+            auto options = server.tls_options(listener.port());
+            options.version = Version::V2_1;
+            {
+                auto peer = Client::connect(options);
+                (void)peer.query(query_operations());
+                (void)peer.query(query_operations());
+            }
+            KMIP_CHECK_EQ(answering.get(), 2);
+        }},
+        // What a listener over HTTPS answers to requests that cannot be read, and what the program
+        // is told.
+        {"what_cannot_be_read_over_https", [&] {
+            struct Case {
+                const char* what;
+                const char* answers;
+                bool hand_over;
+            };
+            for (const Case& each : {
+                     Case{"unreadable",
+                          "200:application/json 200:text/xml 200:application/octet-stream", true},
+                     Case{"unreadable",
+                          "400:text/plain 400:text/plain 200:application/octet-stream", false},
+                     Case{"head", "400:text/plain", false},
+                     Case{"large", "413:text/plain", false},
+                 }) {
+                auto options = listening(server);
+                options.https = true;
+                options.hand_over_unreadable = each.hand_over;
+                auto listener = Listener::bind(options);
+                auto posting = std::async(std::launch::async, [&] {
+                    return server.ask_server(
+                        "posts " + std::to_string(listener.port()) + " " + each.what);
+                });
+                auto connection = listener.accept();
+                KMIP_CHECK(connection.encoding() == Encoding::Ttlv);
+                std::optional<Encoding> inside;
+                Handler handler{};
+                handler.on_message = [&](Version) { inside = connection.encoding(); };
+                if (each.hand_over) {
+                    // What cannot be read is answered as what is not KMIP.
+                    const std::vector<std::uint8_t> nothing(1);
+                    const auto failure = respond(handler, nothing).response;
+                    const auto json = error_of<InvalidResponseError>(
+                        [&] { (void)connection.serve(handler); }, ErrorKind::InvalidResponse);
+                    KMIP_CHECK(std::string(json.what()).find("\"secret\"") == std::string::npos);
+                    KMIP_CHECK(connection.encoding() == Encoding::Json);
+                    connection.reply(failure);
+                    (void)error_of<InvalidResponseError>(
+                        [&] { (void)connection.receive(); }, ErrorKind::InvalidResponse);
+                    KMIP_CHECK(connection.encoding() == Encoding::Xml);
+                    connection.reply(failure);
+                }
+                if (each.what == std::string("unreadable")) {
+                    KMIP_CHECK(connection.serve(handler) == ServeEnd::Closed);
+                    KMIP_CHECK(inside == Encoding::Ttlv);
+                } else {
+                    (void)error_of<Error>([&] { (void)connection.receive(); }, ErrorKind::Http);
+                    KMIP_CHECK(!connection.receive());
+                }
+                KMIP_CHECK_EQ(posting.get(), std::string("posts ") + each.answers);
+                connection.close();
+                (void)error_of<ClosedError>([&] { (void)connection.encoding(); });
+            }
+        }},
+        {"a_handler_closes_its_connection", [&] {
+            auto listener = Listener::bind(listening(server));
+            auto serving = std::async(std::launch::async, [&] {
+                auto connection = listener.accept();
+                listener.close(); // the client cannot connect again
+                bool closed_inside = false;
+                Handler handler{};
+                handler.on_message = [&](Version) {
+                    (void)error_of([&] { (void)connection.receive(); });
+                    connection.close();
+                    closed_inside = !connection.is_open();
+                };
+                const auto ended = error_of<ConnectionError>(
+                    [&] { (void)connection.serve(handler); }, ErrorKind::Connection);
+                KMIP_CHECK(ended.closed_here());
+                KMIP_CHECK(closed_inside);
+                (void)error_of<ClosedError>([&] { (void)connection.receive(); });
+                connection.close();
+            });
+            auto options = server.tls_options(listener.port());
+            options.version = Version::V2_1;
+            auto peer = Client::connect(options);
+            (void)error_of<ConnectionError>(
+                [&] { (void)peer.query(query_operations()); }, ErrorKind::Connection);
+            serving.get();
+        }},
         // The first to connect says nothing: it holds no other, because the handshakes are apart.
         {"a_handshake_holds_no_other_connection", [&] {
             ListenerOptions opts{};
@@ -446,7 +569,7 @@ int main() {
             auto listener = Listener::bind(opts);
             KMIP_CHECK(listener.address() == "127.0.0.1:" + std::to_string(listener.port()));
             auto options = server.tls_options(listener.port());
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             options.retry = RetryPolicy{.attempts = 0};
             auto silent = std::async(std::launch::async, [&] { return Client::connect(options); });
             auto first = std::make_unique<Incoming>(listener.incoming());
@@ -470,8 +593,11 @@ int main() {
                 refused = true;
             }
             KMIP_CHECK(refused);
+            const auto address = listener.address();
+            const auto port = listener.port();
             listener.close();
-            KMIP_CHECK(listener.address().empty());
+            KMIP_CHECK(port != 0 && listener.port() == port && listener.address() == address);
+            (void)error_of<Error>([] { (void)Listener::bind(ListenerOptions{}); }, ErrorKind::Configuration);
             (void)error_of<ListenerClosedError>(
                 [&] { (void)listener.incoming(); }, ErrorKind::ListenerClosed);
         }},
@@ -553,6 +679,33 @@ int main() {
             (void)error_of<InvalidArgumentError>(
                 [&] { (void)newer.send(query_operations(), call); });
             KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+
+            // A time limit of zero would be over before anything is sent.
+            CallOptions at_once{};
+            at_once.exchange_timeout = std::chrono::milliseconds(0);
+            (void)error_of<InvalidArgumentError>(
+                [&] { newer.validate_request(query_operations(), at_once); });
+            KMIP_CHECK_EQ(sent.size(), std::size_t{3});
+
+            // ML-KEM is of KMIP 3.0: in 2.1, only in a batch that sends the values as given.
+            auto older = Client::over(std::make_unique<Keeping>(sent), Version::V2_1);
+            LocateRequest later{};
+            later.attributes.add_enumeration(
+                Tag::CryptographicAlgorithm, spec::to_raw(spec::CryptographicAlgorithm::MLKEM768));
+            for (const bool as_given : {false, true}) {
+                auto batch = older.batch();
+                CallOptions values{};
+                values.values_as_given = as_given;
+                batch.call_options(values);
+                if (as_given) {
+                    (void)batch.add(later);
+                    (void)batch.send();
+                } else {
+                    (void)error_of<InvalidRequestError>(
+                        [&] { (void)batch.add(later); }, ErrorKind::InvalidRequest);
+                }
+            }
+            KMIP_CHECK_EQ(sent.size(), std::size_t{4});
         }},
         {"the_fields_of_a_vendor_go_in_one_request_of_a_batch", [&] {
             constexpr auto tag = static_cast<Tag>(0x54FFFF);
@@ -586,7 +739,7 @@ int main() {
             const auto results = batch.send();
             // Those of a response are read there too.
             KMIP_CHECK(results.get(first).info.extensions == std::vector{field(9)});
-            (void)error_of<ClosedError>([&] { batch.extensions(first, {field(6)}); });
+            (void)error_of<InvalidRequestError>([&] { batch.extensions(first, {field(6)}); }, ErrorKind::InvalidRequest);
 
             const auto items = sent.at(0).children_with(Tag::BatchItem);
             KMIP_CHECK_EQ(items.size(), std::size_t{3});
@@ -600,8 +753,9 @@ int main() {
                        std::vector({Item::text(Tag::Comment, "hello"), field(4)}));
             KMIP_CHECK(items[2]->child(Tag::Ephemeral) != nullptr);
         }},
-        {"a_handler_knows_who_asks_and_cannot_use_or_close_its_connection", [&] {
+        {"a_handler_knows_who_asks_and_cannot_use_its_connection", [&] {
             ListenerOptions opts{};
+            opts.address = "127.0.0.1:0";
             opts.certificate_file = (server.dir / "server.pem").string();
             opts.key_file = (server.dir / "server.key").string();
             opts.ca_file = (server.dir / "ca.pem").string();
@@ -611,7 +765,6 @@ int main() {
                 auto connection = listener.accept();
                 Handler handler{};
                 handler.on_query = [&](const QueryRequest&, Version, QueryResponse&) {
-                    (void)error_of([&] { connection.close(); });
                     (void)error_of([&] { (void)connection.serve(Handler{}); });
                     KMIP_CHECK(connection.is_open());
                     KMIP_CHECK(connection.peer().starts_with("127.0.0.1:"));
@@ -623,7 +776,7 @@ int main() {
                 KMIP_CHECK(!connection.peer_certificate().empty());
             });
             auto options = server.tls_options(listener.port());
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             {
                 auto peer = Client::connect(options);
                 (void)peer.query(query_operations());
@@ -641,7 +794,7 @@ int main() {
                 answer.vendor_identification = "mine";
                 answer.info.extensions = {Item::text(static_cast<Tag>(0x540001), "ours")};
             };
-            auto client = Client::over(std::make_unique<LoopBack>(handler));
+            auto client = Client::over(std::make_unique<LoopBack>(handler), Version::V2_1);
             auto answer = client.query(query_operations());
             KMIP_CHECK(answer.vendor_identification == std::optional<std::string>("mine"));
             KMIP_CHECK_EQ(answer.info.extensions.size(), 1u);
@@ -701,18 +854,24 @@ int main() {
             };
             int asked = 0;
             Handler acme{};
-            acme.on_message_extension = [&](spec::Operation operation, const types::MessageExtension& given,
-                                            Version version) -> std::optional<types::MessageExtension> {
+            acme.on_message_extensions = [&](spec::Operation operation,
+                                             const std::vector<types::MessageExtension>& given,
+                                             Version version) -> std::vector<types::MessageExtension> {
                 KMIP_CHECK(operation == spec::Operation::DiscoverVersions);
                 KMIP_CHECK(version == Version::V2_1);
                 ++asked;
-                const auto& vendor = given.vendor_identification;
-                if (vendor == "broken") throw std::runtime_error("a secret of the program");
-                if (vendor != "acme") throw Refusal(spec::ResultReason::UnknownMessageExtension);
-                return given;
+                KMIP_CHECK_EQ(given.size(), std::size_t{2});
+                if (given[1].vendor_identification == "broken") {
+                    throw std::runtime_error("a secret of the program");
+                }
+                if (given[1].criticality_indicator == true) {
+                    throw Refusal(spec::ResultReason::UnknownMessageExtension);
+                }
+                return {given[0]};
             };
             const Item answer = answered(acme, "other", false);
-            KMIP_CHECK_EQ(asked, 2);
+            // Once for the request, with both.
+            KMIP_CHECK_EQ(asked, 1);
             KMIP_CHECK(answer.child(Tag::ResultReason) == nullptr);
             const auto extensions = answer.children_with(Tag::MessageExtension);
             KMIP_CHECK(extensions.size() == 1 && *extensions[0] == extension("acme", true));
@@ -739,7 +898,7 @@ int main() {
                 }
             });
             std::thread logs([&] {
-                (void)Client::over(std::make_unique<LoopBack>()).query(query_operations());
+                (void)Client::over(std::make_unique<LoopBack>(), Version::V2_1).query(query_operations());
             });
             while (!inside) {
                 std::this_thread::yield();
@@ -771,9 +930,9 @@ int main() {
             int lines = 0;
             const ScopedLogger logger(LogLevel::Error, [&](const LogRecord&) {
                 ++lines;
-                (void)Client::over(std::make_unique<LoopBack>(failing)).query(query_operations());
+                (void)Client::over(std::make_unique<LoopBack>(failing), Version::V2_1).query(query_operations());
             });
-            (void)Client::over(std::make_unique<LoopBack>(failing)).query(query_operations());
+            (void)Client::over(std::make_unique<LoopBack>(failing), Version::V2_1).query(query_operations());
             KMIP_CHECK_EQ(lines, 1);
         }},
         {"a_logger_that_is_refused_changes_nothing", [&] {
@@ -781,7 +940,7 @@ int main() {
             const ScopedLogger logger(LogLevel::Trace, [&](const LogRecord&) { ++lines; });
             (void)error_of<Error>(
                 [] { set_logger(static_cast<LogLevel>(99), [](const LogRecord&) {}); });
-            (void)Client::over(std::make_unique<LoopBack>()).query(query_operations());
+            (void)Client::over(std::make_unique<LoopBack>(), Version::V2_1).query(query_operations());
             KMIP_CHECK(lines > 0);
         }},
         {"the_last_logger_is_the_one_the_library_calls", [&] {
@@ -796,7 +955,7 @@ int main() {
                     }
                 });
                 std::thread logs([&] {
-                    (void)Client::over(std::make_unique<LoopBack>()).query(query_operations());
+                    (void)Client::over(std::make_unique<LoopBack>(), Version::V2_1).query(query_operations());
                 });
                 while (!inside) {
                     std::this_thread::yield();
@@ -804,7 +963,7 @@ int main() {
                 set_logger(LogLevel::Trace, [&](const LogRecord&) { ++second; });
                 logs.join();
                 first = second = 0;
-                (void)Client::over(std::make_unique<LoopBack>()).query(query_operations());
+                (void)Client::over(std::make_unique<LoopBack>(), Version::V2_1).query(query_operations());
                 // Level and callback are of the same change.
                 const bool traces = log_level() == LogLevel::Trace;
                 const bool right = traces ? second > 0 && first == 0 : second == 0;
@@ -823,7 +982,7 @@ int main() {
                 ended = true;
             });
             const auto serves = std::async(std::launch::async, [&] {
-                (void)Client::over(std::make_unique<LoopBack>(failing)).query(query_operations());
+                (void)Client::over(std::make_unique<LoopBack>(failing), Version::V2_1).query(query_operations());
             });
             KMIP_CHECK(inside.get_future().wait_for(std::chrono::seconds(10)) ==
                        std::future_status::ready);
@@ -837,7 +996,7 @@ int main() {
                 ++lines;
                 set_logger(LogLevel::Off);
             });
-            (void)Client::over(std::make_unique<LoopBack>(failing)).query(query_operations());
+            (void)Client::over(std::make_unique<LoopBack>(failing), Version::V2_1).query(query_operations());
             KMIP_CHECK_EQ(lines, 1);
             KMIP_CHECK_EQ(log_level(), LogLevel::Off);
         }},
@@ -846,7 +1005,7 @@ int main() {
             handler.on_put = [](const PutRequest&) {
                 throw Refusal(spec::ResultReason::PermissionDenied, "kmip_connect KMIP_TLS_1_2");
             };
-            auto client = Client::over(std::make_unique<LoopBack>(handler));
+            auto client = Client::over(std::make_unique<LoopBack>(handler), Version::V2_1);
             std::string traced;
             client.set_trace([&](const TraceEvent& event) {
                 traced += event.error;
@@ -906,6 +1065,20 @@ int main() {
             KMIP_CHECK(
                 respond(ok_handler, msg.encode(Encoding::Ttlv)).role ==
                 spec::EndpointRole::Client);
+
+            // The time and the limits.
+            const auto stamped = Item::decode(
+                Encoding::Ttlv,
+                respond(ok_handler, raw_req,
+                    {.time_stamp = std::chrono::system_clock::time_point(
+                         std::chrono::seconds(1'700'000'000))})
+                    .response);
+            KMIP_CHECK(stamped.find(Tag::TimeStamp)->as_date_time() == 1'700'000'000);
+            const auto too_large = Item::decode(
+                Encoding::Ttlv, respond(ok_handler, raw_req, {.max_message_size = 40}).response);
+            KMIP_CHECK(
+                too_large.find(Tag::ResultReason)->as_enumeration() ==
+                spec::to_raw(spec::ResultReason::InvalidMessage));
 
             // 2. Unexpected exception must be redacted (never leak secret message)
             Handler fail_handler{};

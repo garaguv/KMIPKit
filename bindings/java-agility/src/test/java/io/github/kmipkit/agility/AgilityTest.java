@@ -235,15 +235,16 @@ class AgilityTest {
         }
     }
 
-    /** A name or a reference, as KMIP 3.0 has, is not an identifier the server gave, though it is a text. */
+    /** A name, as KMIP 3.0 has, will lead to another key: data is not kept with it. */
     @Test
-    void aNameOrAReferenceIsNotAnIdentifier() {
-        assertEquals("k", Guard.assigned(Id.of("k")));
-        for (Id id : new Id[] {null, Id.of(""), Id.name("k"), Id.reference("k"), Id.placeholder(1), Id.index(0)}) {
-            assertNull(Guard.assigned(id));
-            EncryptResponse answer = new EncryptResponse(id, new byte[1], null, null, null, null, null, null,
-                List.of(), List.of(), List.of());
-            assertThrows(NullPointerException.class, () -> Encrypted.of(answer, null, null));
+    void dataIsKeptWithAnIdentifierOrAReference() {
+        Function<Id, Encrypted> of = id -> Encrypted.of(new EncryptResponse(id, new byte[1], null, null, null, null,
+            null, null, List.of(), List.of(), List.of()), null, null);
+        for (Id id : List.of(Id.of("k"), Id.reference("k"))) {
+            assertEquals(id, of.apply(id).id());
+        }
+        for (Id id : new Id[] {null, Id.of(""), Id.reference(""), Id.name("k"), Id.placeholder(1), Id.index(0)}) {
+            assertThrows(IllegalArgumentException.class, () -> of.apply(id));
         }
     }
 
@@ -342,7 +343,7 @@ class AgilityTest {
             assertEquals(PolicyTag.APPLICATION_SPECIFIC_INFORMATION, guard.tag());
 
             // Allowed, and marked.
-            String allowed = client.send(aes(256)).uniqueIdentifier().text();
+            Id allowed = client.send(aes(256)).uniqueIdentifier();
             assertTrue(marked(client, allowed));
 
             // Refused by the rule: nothing is sent.
@@ -394,13 +395,13 @@ class AgilityTest {
 
             // The mark elsewhere, or nowhere.
             guard.setTag(PolicyTag.OFF);
-            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier().text()));
+            assertFalse(marked(client, client.send(aes(256)).uniqueIdentifier()));
             assertEquals(PolicyTag.OFF, guard.tag());
         }
     }
 
     /** Whether the object {@code id} has the mark of the policies. */
-    static boolean marked(Client client, String id) {
+    static boolean marked(Client client, Id id) {
         // The fake server writes one attribute against KMIP: kept apart.
         Attributes attributes = client.send(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(
@@ -865,7 +866,7 @@ class AgilityTest {
                      .messageTimeout(honest ? null : Duration.ofSeconds(1)).start();
                  TricklingRelay relay = new TricklingRelay(central.port());
                  Client client = Client.connect(server.options().port(relay.port())
-                     .retry(Retry.of(0, Duration.ofMillis(1))))) {
+                     .retry(Retry.of(0, Duration.ZERO)))) {
                 relay.trickle(honest ? 1 : 200);
                 if (honest) {
                     assertNotNull(client.discoverVersions(new DiscoverVersionsRequest()));
@@ -1048,7 +1049,8 @@ class AgilityTest {
     }
 
     @Test
-    void aListenerUsesItsOwnGuardOrStoreButDoesNotChangeNorCloseItself(@TempDir Path folder) throws Exception {
+    @SuppressWarnings("try") // The store is closed inside its own block on purpose.
+    void aListenerUsesItsOwnGuardOrStoreAndOnlyTheStoreIsClosedByIt(@TempDir Path folder) throws Exception {
         TestServer server = TestServer.get();
         List<Object> said = Collections.synchronizedList(new ArrayList<>());
         try (Policy policy = Policy.fromYaml(POLICY);
@@ -1072,12 +1074,29 @@ class AgilityTest {
             store.onChange(change -> {
                 said.add(store.refresh().size());
                 said.add(assertThrows(AgilityException.class, () -> store.onChange(null)).status());
-                said.add(assertThrows(IllegalStateException.class, store::close).getMessage());
+                store.close();
+                said.add(assertThrows(IllegalStateException.class, store::refresh).getMessage());
             });
             store.guard(Mode.ENFORCE).close();
         }
-        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT,
-            "the store cannot be closed by its own listener"), said);
+        assertEquals(List.of(0, AgilityException.INVALID_ARGUMENT, "Store is closed"), said);
+    }
+
+    /** On the thread of the store too, where no call of the program is under way. */
+    @Test
+    void aStoreIsClosedByItsOwnListener(@TempDir Path folder) throws Exception {
+        Files.writeString(folder.resolve("payments.yaml"), POLICY);
+        CompletableFuture<Boolean> closed = new CompletableFuture<>();
+        Store store = Store.builder(Source.folder(folder)).every(Duration.ofMillis(20)).build();
+        try (Guard guard = store.guard(Mode.ENFORCE)) {
+            store.onChange(change -> {
+                store.close();
+                closed.complete(true);
+            });
+            Files.writeString(folder.resolve("payments.yaml"), POLICY + "# changed\n");
+            assertTrue(closed.get(10, TimeUnit.SECONDS));
+            assertEquals(1, guard.policies().size());
+        }
     }
 
     /** Closed by another thread while a call with it runs, it is freed when that one ends, and takes no new one. */
@@ -1286,7 +1305,7 @@ class AgilityTest {
         byte[] text = version(5, "DES").replace("payments", name).getBytes(StandardCharsets.UTF_8);
         // Any other connection: here JSON over HTTPS, with the certificate from memory.
         Supplier<ClientOptions> https = () -> new ClientOptions().host("localhost").port(server.https).https(true)
-            .encoding(Encoding.JSON).versions(KmipVersion.V2_1).caFile(server.file("ca.pem"))
+            .encoding(Encoding.JSON).version(KmipVersion.V2_1).caFile(server.file("ca.pem"))
             .certificatePem(read(server.file("client.pem"))).keyPem(read(server.file("client.key")))
             .credential("alice", "secret").credential(Item.structure(Tag.CREDENTIAL,
                 Item.enumeration(Tag.CREDENTIAL_TYPE, CredentialType.DEVICE),

@@ -138,7 +138,7 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     };
 
     // A pool: made, its connection opened, lent again, waited for in vain.
-    let pool = builder().pool(1);
+    let pool = builder().pool(1).unwrap();
     watched(|watched| watched.pools.push(pool.clone()));
     drop(pool.get().unwrap());
     let lent = pool.get().unwrap();
@@ -150,7 +150,8 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     let closed = Client::builder("127.0.0.1")
         .port(1)
         .trace(|event| no_lock_is_held(&event.to_string()))
-        .pool(1);
+        .pool(1)
+        .unwrap();
     watched(|watched| watched.pools.push(closed.clone()));
     assert!(closed.get().is_err());
 
@@ -160,7 +161,7 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
         .build()
         .unwrap()
         .block_on(async {
-            let pool = builder().pool_async(1);
+            let pool = builder().pool_async(1).await.unwrap();
             watched(|watched| watched.asynchronous.push(pool.clone()));
             drop(pool.get().await.unwrap());
             let lent = pool.get().await.unwrap();

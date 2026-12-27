@@ -457,7 +457,7 @@ public sealed class CommonCasesTest
     // Pools.
 
     private static ClientOptions Nobody() =>
-        new ClientOptions("127.0.0.1").WithPort(1).WithVersions(KmipVersion.V2_1);
+        new ClientOptions("127.0.0.1").WithPort(1).WithVersion(KmipVersion.V2_1);
 
     [Fact]
     public void CommonPoolOfSizeZero()

@@ -329,8 +329,6 @@ class ClientTest {
                 assertNull(results.get(decrypted).data());
                 byte[] again = results.get(encrypted).data();
                 assertArrayEquals(secret, client.decrypt(fresh, again).send().data());
-                // Sent, the batch is empty: its old receipts are not of it any more.
-                assertThrows(IllegalArgumentException.class, () -> batch.ephemeral(decrypted));
             }
             destroy(client, old);
             destroy(client, fresh);
@@ -373,7 +371,7 @@ class ClientTest {
         }
         // A client the pool lent is closed with the pool.
         assertTrue(kept.isClosed());
-        assertThrows(IllegalStateException.class, kept::version);
+        assertEquals(KmipVersion.V2_1, kept.version());
     }
 
     @Test
@@ -389,6 +387,8 @@ class ClientTest {
         assertEquals(ErrorKind.TLS, tls.kind());
         assertTrue(tls.nothingWasSent());
         assertNotNull(tls.hint());
+        // It may be in any of several files.
+        Client.connect(untrusting.caFiles(server.file("client.pem"), server.file("ca.pem"))).close();
 
         // Nobody listens on port 1: the request never left.
         KmipException closed = assertThrows(KmipException.class, () -> Client.connect(server.options().port(1)));
@@ -422,12 +422,12 @@ class ClientTest {
         assertThrows(IllegalStateException.class, () -> client.get(new GetRequest().uniqueIdentifier("x")));
     }
 
-    /** A path for HTTPS does not turn HTTPS on: without https(true) it is TTLV over TLS. */
+    /** A path for HTTPS turns HTTPS on. */
     @Test
     void httpsPathWithoutHttps() {
         TestServer server = TestServer.get();
-        try (Client client = Client.connect(server.options().https(false).httpsPath("/kmip"))) {
-            assertEquals(KmipVersion.V2_1, client.version());
+        try (Client client = Client.connect(server.options().port(server.httpsPort).https(false).httpsPath("/kmip"))) {
+            assertEquals(KmipVersion.V3_0, client.version());
             String id = createKey(client, "java-https-path-key");
             assertNotNull(client.get(new GetRequest().uniqueIdentifier(id)).rawTtlv());
             destroy(client, id);

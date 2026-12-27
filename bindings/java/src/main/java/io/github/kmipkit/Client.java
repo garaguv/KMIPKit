@@ -2,6 +2,7 @@ package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
+import static java.lang.foreign.ValueLayout.JAVA_LONG;
 
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
@@ -42,10 +43,13 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     private Upcalls.Given hook;
     private final Pool pool;
 
+    private final KmipVersion version;
+
     private Client(MemorySegment pointer, Upcalls.Given trace, Upcalls.Given hook, Pool pool) {
         this.trace = trace;
         this.hook = hook;
         this.pool = pool;
+        this.version = KmipVersion.of(Native.kmip_client_version(pointer));
         // What the cleaner runs must not refer to this client; it keeps the
         // pool, which must outlive the clients it lent.
         Holder holder = new Holder(trace.user(), hook.user());
@@ -127,10 +131,18 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "close"), Upcalls.Transports.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_TRANSPORT, "encoding"),
                 Library.encodingOfTransport(transport.encoding()));
-            TlsDetails.write(transport.tlsDetails(), marshal, structure, Structs.KMIP_TRANSPORT);
+            structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "tls_details"),
+                Upcalls.Transports.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "limit_next_exchange"),
                 Upcalls.Transports.LIMIT);
-            if (transport instanceof Responder) {
+            if (transport instanceof Responder responder) {
+                long size = Marshal.size(responder.maxMessageSize(), "maxMessageSize");
+                long depth = Marshal.size(responder.maxDepth(), "maxDepth");
+                if (size != 0 || depth != 0) {
+                    Library.needs150("ignore the limits of a Responder");
+                }
+                structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_message_size"), size);
+                structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_depth"), depth);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
                     Upcalls.Transports.RECEIVE);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "reply"),
@@ -409,12 +421,12 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     /**
-     * The version of KMIP the client speaks.
+     * The version of KMIP the client speaks, also after it is closed.
      *
      * @return the version
      */
     public KmipVersion version() {
-        return with(() -> KmipVersion.of(Native.kmip_client_version(pointer())));
+        return version;
     }
 
     /**
@@ -774,10 +786,6 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
         if (handle.isClosed()) {
             return "Client[closed]";
         }
-        try {
-            return inCall() ? "Client[in a call]" : "Client[" + version() + "]";
-        } catch (IllegalStateException closedMeanwhile) {
-            return "Client[closed]";
-        }
+        return inCall() ? "Client[in a call]" : "Client[" + version + "]";
     }
 }

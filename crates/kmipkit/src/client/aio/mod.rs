@@ -5,9 +5,10 @@ mod pool;
 pub use pool::{Pool, PooledClient};
 
 use std::fmt;
+use std::io;
 use std::mem::take;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 use zeroize::Zeroizing;
@@ -15,10 +16,11 @@ use zeroize::Zeroizing;
 #[cfg(doc)]
 use super::Retry;
 use super::Verdict;
+use super::batch::Sealed;
 use super::core::{self, Core};
 use super::hook::Hook;
 use super::trace::Tracer;
-use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event};
+use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
 use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
@@ -47,6 +49,8 @@ pub struct Client {
     connector: Option<Box<ClientBuilder>>,
     /// Set when a message is given to the transport.
     sent: Arc<AtomicBool>,
+    /// The pool that lent it, if one did.
+    lent: Option<Arc<Lender>>,
     /// Everything that is not the connection: the same as the synchronous
     /// client's.
     pub(crate) core: Core,
@@ -99,6 +103,10 @@ impl Client {
     /// unknown state, or a call whose future was dropped during its exchange,
     /// the client drops the transport and every later call fails: see
     /// [`Client::over`](crate::Client::over).
+    ///
+    /// An exchange that is not answered in the time its call says
+    /// ([`Call::timeout`](crate::client::Call::timeout)), or in 120 seconds
+    /// ([`AsyncTransport::exchange_timeout`]), is ended.
     pub fn over(transport: impl AsyncTransport + 'static, version: Version) -> Client {
         Client::over_with(transport, version, Calls::new())
     }
@@ -118,6 +126,7 @@ impl Client {
             closed_tls: None,
             connector: None,
             sent: Arc::default(),
+            lent: None,
             core,
         }
     }
@@ -395,6 +404,7 @@ impl Client {
     ) -> Result<Secret<Vec<u8>>, Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        let _running = Running::of(self.lent.as_ref())?;
         let asked = self.core.outgoing_encoded(message, options);
         // As in `round_trip`: a hook may cancel its request.
         if self.core.hook.is_some() {
@@ -475,6 +485,7 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
+        let _running = Running::of(self.lent.as_ref())?;
         core::check_limit(limit)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
@@ -572,21 +583,25 @@ impl Client {
                     .map_err(|error| (error, false))?
             }
         };
-        if let Some(limit) = limit
-            && !transport.limit_next_exchange(limit)
-        {
-            self.transport = Some(transport);
-            return Err((
-                transport::Error::Configuration(
-                    "this transport cannot limit the time of one exchange (Call::timeout)".into(),
-                ),
-                false,
-            ));
+        if let Some(limit) = limit {
+            transport.limit_next_exchange(limit);
         }
+        // The connections the client opens limit themselves; a transport of
+        // the program may not.
+        let limit = match self.connector {
+            Some(_) => None,
+            None => limit.unwrap_or_else(|| transport.exchange_timeout()),
+        };
         self.sent.store(true, Ordering::Relaxed);
-        let exchanged = match naming {
-            Some(naming) => transport.exchange_naming(request, naming).await,
-            None => transport.exchange_keeping_text(request).await,
+        let exchange = match naming {
+            Some(naming) => transport.exchange_naming(request, naming),
+            None => transport.exchange_keeping_text(request),
+        };
+        let exchanged = match limit {
+            Some(limit) => tokio::time::timeout(limit, exchange)
+                .await
+                .unwrap_or_else(|_| Err(transport::Error::Io(io::ErrorKind::TimedOut.into()))),
+            None => exchange.await,
         };
         match exchanged {
             Ok(received) => {
@@ -603,6 +618,38 @@ impl Client {
                 Err((error, sent))
             }
         }
+    }
+}
+
+/// What a client knows of the pool that lent it.
+#[derive(Default)]
+struct Lender {
+    closed: AtomicBool,
+    /// The requests not finished: those running, and the tasks waiting for a
+    /// connection.
+    running: AtomicUsize,
+}
+
+/// A request of a pool, counted while it is not finished.
+struct Running(Arc<Lender>);
+
+impl Running {
+    /// One more, unless the pool was closed. `None` for a client of no pool.
+    fn of(lender: Option<&Arc<Lender>>) -> Result<Option<Running>, Error> {
+        let Some(lender) = lender else {
+            return Ok(None);
+        };
+        if lender.closed.load(Ordering::SeqCst) {
+            return Err(Error::PoolClosed);
+        }
+        lender.running.fetch_add(1, Ordering::SeqCst);
+        Ok(Some(Running(Arc::clone(lender))))
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.0.running.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -644,25 +691,57 @@ impl Batch<'_, Client> {
     /// Sends the batch, with the client's credentials, and returns the
     /// answer to each request: what [`Batch::send`](Batch#method.send) of
     /// the synchronous client does.
-    pub async fn send(self) -> Result<BatchResults, Error> {
-        let (client, mut sealed) = self.seal();
-        let begun = client.core.begun(&"Batch");
-        let written = client
-            .core
-            .write_header(&mut sealed.message, &sealed.header_fields);
-        let answer = match written {
-            Ok(()) => {
-                client
-                    .round_trip(&mut sealed.message, &sealed.settings, sealed.timeout)
-                    .await
-            }
+    /// Its future dropped before anything was sent leaves the batch as it was
+    /// too.
+    pub async fn send(&mut self) -> Result<BatchResults, Error> {
+        self.client.send_requests(&mut self.requests).await
+    }
+}
+
+impl Client {
+    /// [`Batch::send`](Batch#method.send-1).
+    #[doc(hidden)]
+    pub async fn send_requests(&mut self, requests: &mut Requests) -> Result<BatchResults, Error> {
+        let begun = self.core.begun(&"Batch");
+        let settings = requests.settings;
+        let results = match requests.seal(self.core.hook.is_some()) {
+            Ok(sealed) => self.send_sealed(sealed, &settings).await,
             Err(error) => Err(error),
         };
-        let reading = client.core.reading(&sealed.settings);
-        let results = answer.and_then(|(response, raw)| sealed.results(response, raw, reading));
-        client
-            .core
-            .traced(results, &sealed.settings, &"Batch", begun.ended())
+        self.core
+            .traced(results, &settings, &"Batch", begun.ended())
+    }
+
+    async fn send_sealed(
+        &mut self,
+        mut sealed: Sealed<'_>,
+        settings: &Settings,
+    ) -> Result<BatchResults, Error> {
+        self.core
+            .write_header(&mut sealed.message, &sealed.header_fields)?;
+        self.sent.store(false, Ordering::Relaxed);
+        // Looked at if this future is dropped too.
+        let mut sending = Sending(sealed, Arc::clone(&self.sent));
+        let sealed = &mut sending.0;
+        let answer = self
+            .round_trip(&mut sealed.message, settings, sealed.timeout)
+            .await;
+        if matches!(&answer, Err(error) if error.nothing_was_sent()) {
+            self.sent.store(false, Ordering::Relaxed);
+        }
+        let (response, raw) = answer?;
+        sealed.results(response, raw, self.core.reading(settings))
+    }
+}
+
+/// A batch on its way, and whether it left.
+struct Sending<'r>(Sealed<'r>, Arc<AtomicBool>);
+
+impl Drop for Sending<'_> {
+    fn drop(&mut self) {
+        if self.1.load(Ordering::Relaxed) {
+            self.0.gone();
+        }
     }
 }
 
@@ -699,6 +778,7 @@ impl ClientBuilder {
     /// It tries again as [`connect_retry`](ClientBuilder::connect_retry)
     /// says, waiting without blocking the runtime.
     pub async fn connect_async(self) -> Result<Client, Error> {
+        self.usable()?;
         let mut failures = 0;
         loop {
             match self.clone().connect_async_once().await {
@@ -748,9 +828,8 @@ impl ClientBuilder {
 
     /// A pool of at most `size` asynchronous connections made as this
     /// builder says, for a program that talks to the server from several
-    /// tasks ([`aio::Pool`](Pool)). Nothing is opened until a client is
-    /// asked for.
-    pub fn pool_async(self, size: usize) -> Pool {
-        Pool::new(self, size)
+    /// tasks ([`aio::Pool`](Pool)). The first connection is opened now.
+    pub async fn pool_async(self, size: usize) -> Result<Pool, Error> {
+        Pool::new(self, size).await
     }
 }

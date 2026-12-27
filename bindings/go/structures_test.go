@@ -140,11 +140,12 @@ func TestCryptographicDomainParameters(t *testing.T) {
 
 func TestObjectsForRegister(t *testing.T) {
 	material := kmipkit.Secret(bytes.Repeat([]byte{7}, 32))
+	bits := int32(256)
 	block := kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}
 	key := kmipkit.SymmetricKey{KeyBlock: block}.Item()
 	expect(t, key != nil && key.Tag == kmipkit.TagSymmetricKey, "a Symmetric Key")

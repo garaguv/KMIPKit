@@ -1375,7 +1375,7 @@ void checks_client(session *s)
     check_if(s, AREA_ERRORS, "Error: what the server refuses", "an object that is not there", "Get",
              get, refused_by_the_server, NULL);
     /* The common case closed_says_so. What is closed is freed
-     * (docs/languages.md, note 43). A pool that is closed is in the pools. */
+     * (docs/languages.md, note 19). A pool that is closed is in the pools. */
     not_run(s, AREA_ERRORS, "Error: what was closed",
             "a client, a pool, an asynchronous pool and an envelope, closed twice", "nothing",
             "C has no such thing");

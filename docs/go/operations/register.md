@@ -27,11 +27,12 @@ An AES key of 32 bytes that the program already has.
 
 ```go
 func registerKey(ctx context.Context, client *kmipkit.Client, material kmipkit.Secret) (kmipkit.ID, error) {
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            material,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	defer key.Wipe() // the item has a copy of the key
 	registered, err := client.Register(ctx, kmipkit.NewRegisterRequest(key,

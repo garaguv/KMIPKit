@@ -8,6 +8,7 @@
 #include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
+#include "detail/steps.hpp"
 
 namespace kmipkit::agility {
 
@@ -44,12 +45,6 @@ std::shared_ptr<kmip_agility_central> central_pointer(const std::shared_ptr<Cent
 }
 
 namespace {
-
-/// The bytes of a field, which lives through the call; none is absent.
-kmip_bytes lent(const std::vector<std::uint8_t>& bytes) noexcept {
-    return {bytes.empty() ? nullptr : bytes.data(), bytes.size()};
-}
-
 /// A secret text for C, wiped when it goes; empty is absent.
 Secret c_secret(const std::optional<Secret>& text) {
     if (!text) {
@@ -102,8 +97,8 @@ CentralServer CentralServer::start(const CentralOptions& options) {
             "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later");
     }
     // It would start without the authorities, or the passphrase, it was given.
-    if ((!options.certificate_pem.empty() || !options.key_pem.empty() || !options.pkcs12.empty() ||
-            options.pkcs12_password || options.key_passphrase || !options.ca_pem.empty()) &&
+    if ((options.certificate_pem || options.key_pem || options.pkcs12 ||
+            options.pkcs12_password || options.key_passphrase || options.ca_pem) &&
         detail::older_than_1_2()) {
         detail::fail(Status::Configuration,
             "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
@@ -134,12 +129,12 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.certificate_file = certificate.empty() ? nullptr : certificate.c_str();
     given.key_file = key.empty() ? nullptr : key.c_str();
     given.ca_file = ca.empty() ? nullptr : ca.c_str();
-    given.certificate_pem = detail::lent(options.certificate_pem);
-    given.key_pem = detail::lent(options.key_pem.bytes());
-    given.pkcs12 = detail::lent(options.pkcs12.bytes());
+    given.certificate_pem = detail::c_bytes(options.certificate_pem);
+    given.key_pem = detail::c_bytes(options.key_pem);
+    given.pkcs12 = detail::c_bytes(options.pkcs12);
     given.pkcs12_password = detail::secret_str(password);
     given.key_passphrase = detail::secret_str(passphrase);
-    given.ca_pem = detail::lent(options.ca_pem);
+    given.ca_pem = detail::c_bytes(options.ca_pem);
     given.address = detail::c_str(address);
     given.every_ms = detail::c_millis(options.every, "every");
     given.ping_ms = detail::c_millis(options.ping_every, "ping every");

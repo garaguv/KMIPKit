@@ -247,7 +247,8 @@ one:
 
 - `kmip_object_key_bytes`
 - `kmip_item_encode`, `kmip_item_encode_naming`
-- `kmip_respond`, `kmip_connection_peer_certificate`
+- `kmip_respond`, `kmip_respond_with`, `kmip_connection_receive`,
+  `kmip_connection_peer_certificate`
 - `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`,
   `kmip_blind_index_new_key`
 - `kmip_jws_key_sign`, `kmip_signing_key_sign`,
@@ -382,9 +383,9 @@ Every function that frees accepts null.
 | Object | Made by | Freed with |
 |---|---|---|
 | `kmip_client` | `kmip_connect`, `kmip_client_over`, `kmip_pool_get`, `kmip_pool_try_get` | `kmip_client_free` (a client of a pool goes back to it) |
-| `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, after every client it lent |
+| `kmip_pool` | `kmip_pool_new` | `kmip_pool_free`, which closes the clients it lent; each is still to be freed |
 | `kmip_async_pool` | `kmip_async_pool_new`, `kmip_async_pool_over` | `kmip_async_pool_free`, which waits for what is in flight |
-| `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set` or `kmip_async_reply_fail`, also when the pool is gone |
+| `kmip_async_reply` | The library, for each `exchange` of a `kmip_async_transport` | `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, also when the pool is gone |
 | `kmip_attributes` | `kmip_attributes_new` | `kmip_attributes_free` |
 | `kmip_item` | `kmip_item_structure` and the other makers, `kmip_item_clone`, `kmip_item_decode`, `kmip_item_decode_naming`, `kmip_item_decode_with`, `kmip_send_raw` | `kmip_item_free`, unless it was added to a structure or a list |
 | A response (`kmip_*_response`) | Any `kmip_<operation>`, `kmip_send`, `kmip_send_with`, `kmip_batch_get` | `kmip_response_free` |

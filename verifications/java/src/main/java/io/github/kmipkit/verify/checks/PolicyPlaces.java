@@ -93,7 +93,7 @@ final class PolicyPlaces {
     /** Makes a key of the recipe dek, which must have {@code length} bits. */
     static void keyOf(Session s, Guard guard, int length) throws Fail {
         Policies.guarded(s, guard, (session, g) ->
-            Policies.expectLength(s, Policies.make(s, g, "dek", s.name()).uniqueIdentifier(), length));
+            Policies.expectLength(s, Policies.make(s, g, "dek", s.name()).uniqueIdentifier().text(), length));
     }
 
     /** Reads the store again: the one policy that changed ends so. */

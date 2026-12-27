@@ -61,7 +61,7 @@ def echo(servers: Servers, **changes: Any) -> Options:
         certificate_file=servers.certificate,
         key_file=servers.key,
         encoding=Encoding.JSON,
-        versions=[Version.V2_1],
+        version=Version.V2_1,
         **changes,
     )
 
@@ -415,13 +415,13 @@ class Held(InMemory):
 
 
 @pytest.mark.parametrize("kind", [InMemory, Later])
-@pytest.mark.parametrize("version", [0, Version.V2_1])
-def test_a_pool_over_a_transport(kind: type[InMemory], version: int) -> None:
+@pytest.mark.parametrize("version", [None, Version.V2_1])
+def test_a_pool_over_a_transport(kind: type[InMemory], version: int | None) -> None:
     async def main() -> None:
         transport = kind()
         # From inside the loop the transport runs on, the version asked too.
         pool = await asyncio.wait_for(AsyncPool.over(transport, version), 30)
-        assert transport.requests == (1 if version == 0 else 0)
+        assert transport.requests == (1 if version is None else 0)
         assert (pool.size, pool.idle) == (1, 1)
         if version:
             assert pool.version == version
@@ -557,6 +557,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     real = aio._lib
     monkeypatch.setattr(aio, "_lib", Library)
+    monkeypatch.setattr(kmipkit.client, "_lib", Library)
 
     def lost(steps: int) -> None:
         loop = asyncio.new_event_loop()
@@ -585,7 +586,7 @@ def test_every_reply_is_given_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     reply = aio._Reply(8)
     reply.give(b"answer")
-    reply.fail(b"too late")
+    reply.fail(RuntimeError("too late"))
     del reply
     assert given == [8]
 

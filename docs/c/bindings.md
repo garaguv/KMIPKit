@@ -27,8 +27,8 @@ do is added to the ABI, for every language.
 
 | | |
 |---|---|
-| File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.1` (macOS: `libkmipkit_c.1.dylib`): the number is the ABI ([building](building.md)). |
-| ABI | `kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `1`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
+| File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](building.md)). |
+| ABI | `kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `2`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
 | Symbols | Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](../../crates/kmipkit-ffi/abi.txt) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header. |
 | Optional parts | The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](probe.md). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does. |
 | Initialisation | None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`). |
@@ -200,7 +200,7 @@ which is how a binding finds its own object again. It is called `user`, or
 | `kmip_async_client_completion` | The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`. | It has been called. |
 | `exchange` and `close` of a `kmip_transport` | The thread that uses the client. | `close` has been called. |
 | `exchange` and `close` of a `kmip_async_transport` | The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`. | `close` has been called (2). |
-| `on_put`, `on_notify`, `on_query`, `on_message` of a `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve` or `kmip_respond`. | That call returns. |
+| `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler` | The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`. | That call returns. |
 | `kmip_log_function` | Any thread, perhaps several at once. | A later `kmip_log_set`, called from outside the function, returns ([the library's logs](diagnostics.md#the-librarys-logs)). |
 | `kmip_probe_progress` | The thread that called `kmip_probe_run`. | `kmip_probe_run` returns. |
 | `kmip_read_function`, `kmip_write_function` | The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`. | That call returns. |

@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -33,34 +34,10 @@ import java.util.Map;
  *     ({@code RSA}, {@code EC}, {@code ML-DSA-65}), or null
  * @param keyLength the bits of an RSA, a DSA or an EC key, or null
  */
-public record InventoryCertificate(String uniqueIdentifier, List<String> names, Integer state, String subject,
+public record InventoryCertificate(Id uniqueIdentifier, List<String> names, Integer state, String subject,
         List<String> alternativeNames, String issuer, String serialNumber, Instant notBefore, Instant notAfter,
-        String publicKey, String replacedBy, Boolean expiring, String error, String signatureAlgorithm,
+        Id publicKey, Id replacedBy, Boolean expiring, String error, String signatureAlgorithm,
         String keyAlgorithm, Integer keyLength) {
-
-    /**
-     * A certificate without its algorithms, as before 1.4.0.
-     *
-     * @param uniqueIdentifier its <em>Unique Identifier</em>
-     * @param names its names
-     * @param state its state, or null
-     * @param subject its subject, or null
-     * @param alternativeNames its <em>Subject Alternative Names</em>
-     * @param issuer the subject of who signed it, or null
-     * @param serialNumber its serial number, or null
-     * @param notBefore from when it is valid, or null
-     * @param notAfter until when it is valid, or null
-     * @param publicKey the identifier of its public key, or null
-     * @param replacedBy the identifier of the certificate that replaces it, or null
-     * @param expiring whether it ends within the time asked, or null
-     * @param error why it could not be read, or null
-     */
-    public InventoryCertificate(String uniqueIdentifier, List<String> names, Integer state, String subject,
-            List<String> alternativeNames, String issuer, String serialNumber, Instant notBefore, Instant notAfter,
-            String publicKey, String replacedBy, Boolean expiring, String error) {
-        this(uniqueIdentifier, names, state, subject, alternativeNames, issuer, serialNumber, notBefore, notAfter,
-            publicKey, replacedBy, expiring, error, null, null, null);
-    }
 
     /**
      * Whether the other is the same certificate, as before 1.4.0: its algorithms follow from it, and are not
@@ -84,10 +61,10 @@ public record InventoryCertificate(String uniqueIdentifier, List<String> names, 
             notBefore, notAfter, publicKey, replacedBy, expiring, error);
     }
 
-    /** What {@link #of} reads. */
+    /** What {@link #of} reads, but the kind of each identifier, which no export says. */
     Map<String, Object> json() {
         Map<String, Object> json = new HashMap<>();
-        json.put("unique_identifier", uniqueIdentifier);
+        json.put("unique_identifier", uniqueIdentifier.text());
         json.put("names", names);
         json.put("state", Json.number(state));
         json.put("subject", subject);
@@ -96,8 +73,8 @@ public record InventoryCertificate(String uniqueIdentifier, List<String> names, 
         json.put("serial_number", serialNumber);
         json.put("not_before", notBefore == null ? null : notBefore.getEpochSecond());
         json.put("not_after", notAfter == null ? null : notAfter.getEpochSecond());
-        json.put("public_key", publicKey);
-        json.put("replaced_by", replacedBy);
+        json.put("public_key", publicKey == null ? null : publicKey.text());
+        json.put("replaced_by", replacedBy == null ? null : replacedBy.text());
         json.put("expiring", expiring);
         json.put("error", error);
         json.put("signature_algorithm", signatureAlgorithm);
@@ -107,10 +84,10 @@ public record InventoryCertificate(String uniqueIdentifier, List<String> names, 
     }
 
     static InventoryCertificate of(Map<?, ?> json) {
-        return new InventoryCertificate((String) json.get("unique_identifier"), texts(json.get("names")),
+        return new InventoryCertificate(Json.id(json, "unique_identifier"), texts(json.get("names")),
             Json.integer(json.get("state")), (String) json.get("subject"), texts(json.get("alternative_names")),
             (String) json.get("issuer"), (String) json.get("serial_number"), date(json.get("not_before")),
-            date(json.get("not_after")), (String) json.get("public_key"), (String) json.get("replaced_by"),
+            date(json.get("not_after")), Json.id(json, "public_key"), Json.id(json, "replaced_by"),
             (Boolean) json.get("expiring"), (String) json.get("error"),
             (String) json.get("signature_algorithm"), (String) json.get("key_algorithm"),
             Json.integer(json.get("key_length")));

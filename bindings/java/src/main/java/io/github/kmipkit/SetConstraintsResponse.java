@@ -64,11 +64,14 @@ public record SetConstraintsResponse(
      * The answer of a <em>Poll</em>, read as this response: that of the operation polled.
      *
      * @param polled the answer, from {@link Client#poll}
+     * @param version that of the connection, {@link Client#version}
      * @return the response the server would have given at once
-     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation
+     * @throws KmipException ({@link ErrorKind#INVALID_ARGUMENT}) if it is of another operation, or
+     *     not as that version writes it
      */
-    public static SetConstraintsResponse fromPoll(PollResponse polled) {
-        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.SET_CONSTRAINTS, LAYOUT, SetConstraintsResponse::read);
+    public static SetConstraintsResponse fromPoll(PollResponse polled, KmipVersion version) {
+        java.util.Objects.requireNonNull(version, "version");
+        return Sending.fromPoll(polled, io.github.kmipkit.spec.Operation.SET_CONSTRAINTS, version, LAYOUT, SetConstraintsResponse::read);
     }
 
     /** Reads the C structure the library filled. */

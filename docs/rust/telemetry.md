@@ -132,7 +132,7 @@ fn example(meters: &SdkMeterProvider) -> Result<(), Error> {
     let recorder = Arc::clone(&telemetry);
     let pool = common::builder()
         .trace(move |event| recorder.record(event))
-        .pool(2);
+        .pool(2)?;
     telemetry.observe_pool("kms", &pool);
 
     let mut client = pool.get()?;

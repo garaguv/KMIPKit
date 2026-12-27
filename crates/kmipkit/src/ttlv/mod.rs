@@ -94,6 +94,20 @@ impl Ttlv {
         let tag = tag.into();
         self.children().iter().filter(move |c| c.tag == tag)
     }
+
+    /// The first item with the given tag: this one, or one inside it at any
+    /// depth, in the order they are written.
+    pub fn find(&self, tag: impl Into<TagId>) -> Option<&Ttlv> {
+        let tag = tag.into();
+        let mut left = vec![self];
+        while let Some(item) = left.pop() {
+            if item.tag == tag {
+                return Some(item);
+            }
+            left.extend(item.children().iter().rev());
+        }
+        None
+    }
 }
 
 /// The value of a TTLV item. Each variant is one KMIP item type.
@@ -258,6 +272,11 @@ pub struct TagId(u32);
 impl TagId {
     /// The largest value that fits in the 3-byte tag field.
     const MAX: u32 = 0x00FF_FFFF;
+
+    /// No tag of any message: marks, in an item of `kmipkit_c`, what its
+    /// structure refused.
+    #[doc(hidden)]
+    pub const REFUSED: TagId = TagId(0);
 
     /// A tag from its numeric value. Fails if the value does not fit in three
     /// bytes or is in a range the specification marks as unused.

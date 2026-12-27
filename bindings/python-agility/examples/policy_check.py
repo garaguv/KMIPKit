@@ -24,6 +24,7 @@ from kmipkit_agility import (
     CheckState,
     Connection,
     KmsReport,
+    Mode,
     Policy,
     Source,
     Store,
@@ -70,7 +71,7 @@ def ask(central: CentralServer, store: Store, kms: Connection) -> int:
     # for one KMS.
     for name in ("main", "backup"):
         store.check_with(name, kms)
-    with store.guard():
+    with store.guard(Mode.ENFORCE):
         # The server asks every program, for 30 seconds at most. Just
         # started, the program may not listen yet: asked again, for 10
         # seconds.
@@ -101,7 +102,7 @@ def main() -> int:
         show("", policy.check(client))
     # [/alone]
 
-    kms = connection(core.host, core.port)
+    kms = connection(core.host, core.port or 5696)
     with (
         tempfile.TemporaryDirectory(prefix="kmipkit-example-check") as made,
         CentralServer(

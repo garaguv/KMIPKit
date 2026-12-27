@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 	agility "github.com/garaguv/KMIPKit/bindings/go-agility"
@@ -36,7 +37,7 @@ func TestKeysOverAPool(t *testing.T) {
 	on := connect(t, port)
 	pool := on.pool(port, nil)
 	made := must(on.guard.CreateKeyAsync(on.ctx, pool, "dek", "go-async"))
-	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}))
+	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
 	if key := must(on.guard.KeyAsync(on.ctx, pool, "go-async")); key != made.UniqueIdentifier {
 		t.Fatalf("the key is %s, not %s", key, made.UniqueIdentifier)
 	}
@@ -80,7 +81,7 @@ func TestMigrationOverAPool(t *testing.T) {
 	pool := on.pool(port, nil)
 
 	pair := must(on.guard.CreateKeyAsync(on.ctx, pool, "signing", "go-async-pair"))
-	if pair.UniqueIdentifier == "" || pair.PublicKey == "" {
+	if pair.UniqueIdentifier.IsZero() || pair.PublicKey.IsZero() {
 		t.Fatalf("the pair is %+v", pair)
 	}
 	migrated := must(on.guard.MigrateAsync(on.ctx, pool, "dek", "go-async-old"))
@@ -92,7 +93,7 @@ func TestMigrationOverAPool(t *testing.T) {
 	}
 	// Several requests in one message.
 	moved := must(on.guard.ReencryptAsync(on.ctx, pool, "dek", "go-async-data", kept, nil))
-	if moved == nil || moved.UniqueIdentifier != on.key("go-async-data") {
+	if moved == nil || moved.ID() != on.key("go-async-data") {
 		t.Fatalf("moved %+v", moved)
 	}
 	on.reads(moved)
@@ -169,12 +170,61 @@ func keepsTheNewKey(t *testing.T, on *connected, port uint16, name string, view 
 	defer cancel()
 	during = kmipkit.OperationCreate
 	given, over = with(ctx)
-	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier == "" {
+	if made := must(on.guard.CreateKeyAsync(given, over, "dek", name+"-made")); made.UniqueIdentifier.IsZero() {
 		t.Fatal("a key without an identifier")
 	}
 	// Before the Re-key the error is that of the context.
 	if _, err := on.guard.RotateAsync(given, over, "dek", name, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("with ctx done: %v", err)
+	}
+}
+
+// silentTransport has a server that does not answer until ended is closed.
+type silentTransport struct {
+	asked func()
+	ended chan struct{}
+	late  bool
+}
+
+func (s *silentTransport) Exchange([]byte) ([]byte, error) {
+	s.asked()
+	select {
+	case <-s.ended:
+	case <-time.After(20 * time.Second):
+		s.late = true
+	}
+	return nil, errors.New("no answer")
+}
+
+// What makes no key does not wait for the request under way.
+func TestAContextThatEndsOverAPoolCutsWhatOnlyReads(t *testing.T) {
+	port := needServer(t).port
+	on := connect(t, port)
+	on.make("dek", "go-async-read")
+	for what, read := range map[string]func(context.Context, *kmipkit.AsyncPool) error{
+		"Key": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := on.guard.KeyAsync(ctx, pool, "go-async-read")
+			return err
+		},
+		"Inventory": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := on.guard.InventoryAsync(ctx, pool, nil)
+			return err
+		},
+		"Certificates": func(ctx context.Context, pool *kmipkit.AsyncPool) error {
+			_, err := agility.CertificatesAsync(ctx, pool, month, nil)
+			return err
+		},
+	} {
+		ctx, cancel := context.WithCancel(on.ctx)
+		silent := &silentTransport{asked: cancel, ended: make(chan struct{})}
+		pool := must(kmipkit.AsyncPoolOver(silent, kmipkit.Version21))
+		err := read(ctx, pool)
+		close(silent.ended)
+		pool.Close()
+		var failure *kmipkit.Error
+		if !errors.Is(err, context.Canceled) || !errors.As(err, &failure) || failure.NothingWasSent || silent.late {
+			t.Errorf("%s: %v, waited for: %v", what, err, silent.late)
+		}
 	}
 }
 
@@ -215,7 +265,7 @@ func TestTheRequestsOfATaskHaveItsContext(t *testing.T) {
 	}
 	// It is Active, for the rotation to have all its steps.
 	made := must(on.guard.CreateKey(on.ctx, on.client, "dek", "go-traced"))
-	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}))
+	must(on.client.Activate(on.ctx, &kmipkit.ActivateRequest{UniqueIdentifier: made.UniqueIdentifier}))
 	told = map[any]int{}
 	must(on.guard.RotateAsync(named("asynchronous"), pool, "dek", "go-traced", nil))
 	of("a pool", "asynchronous")

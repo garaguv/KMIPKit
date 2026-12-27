@@ -1275,10 +1275,10 @@ fn operations_header(
         let _ = write!(
             from_poll,
             "\n/** The answer of a *Poll*, read as the response of the *{v}* polled\n \
-             * (`kmip_from_poll`). */\n\
+             * (`kmip_from_poll`); `version` is that of the connection. */\n\
              static inline kmip_status kmip_{snake}_from_poll(const kmip_poll_response *polled,\n    \
-             kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
-             return kmip_from_poll(polled, {constant}, response, error);\n}}\n",
+             uint32_t version, kmip_{snake}_response *response, kmip_error **error)\n{{\n    \
+             return kmip_from_poll(polled, {constant}, version, response, error);\n}}\n",
             v = operation.variant,
         );
     }

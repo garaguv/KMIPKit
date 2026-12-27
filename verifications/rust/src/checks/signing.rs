@@ -272,7 +272,10 @@ fn tls(s: &mut Session) {
             let key = Arc::new(signer(s, CryptographicAlgorithm::Ec, 256)?);
             let public = local::ok(PKey::public_key_from_der(key.public_key_der()))?;
             let certificate = local::ok(local::certificate_for(&public, "localhost"))?;
-            let pool = s.builder().pool(1);
+            let pool = s
+                .builder()
+                .pool(1)
+                .map_err(|error| Session::fail("make the pool", error))?;
             let answer = handshake(certificate, KmsKey { pool, key })?;
             ensure(answer == HELLO, || {
                 format!("the TLS server says {answer:?}")

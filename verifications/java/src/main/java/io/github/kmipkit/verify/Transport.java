@@ -195,7 +195,7 @@ public enum Transport {
         }
         options.connection(connection());
         if (version != null) {
-            options.versions(version);
+            options.version(version);
         }
         options.port(reach.port() != null ? reach.port() : port());
         if (this != TTLV_TLS) {

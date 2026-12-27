@@ -415,7 +415,7 @@ class CommonCasesTest {
     // Pools.
 
     private static ClientOptions nobody() {
-        return new ClientOptions().host("127.0.0.1").port(1).versions(KmipVersion.V2_1);
+        return new ClientOptions().host("127.0.0.1").port(1).version(KmipVersion.V2_1);
     }
 
     @Test

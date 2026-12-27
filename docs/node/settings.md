@@ -12,7 +12,7 @@ change it, is in [configuration.md](../configuration.md).
 | [`Vendor`](#vendor) | A product the server is | `vendors`, `client.addVendor` |
 | [`Profile`](#profile) | What a server product needs, at a version | `profile` |
 | [`Call`](#call) | What one request is sent with, and its own settings | `call`, in any operation |
-| [`BatchOptions`](#batch) | The same for a batch | `new Batch(options)` |
+| [`BatchOptions`](#batch) | The same for a batch | `client.batch(options)` |
 | [`Settings`](#settings-as-one-value) | The settings of server compatibility, as one value | `client.setSettings`, `withSettings` |
 | [`ListenerOptions`](server-requests.md#what-the-listener-accepts) | Where servers connect to | `Listener.bind` |
 | [`Naming`](#naming) | How names and numbers are written in JSON and XML | `item.encode`, `Item.decode` |
@@ -30,8 +30,9 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | Field | Default | Meaning |
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
-| `port` | 5696 | Its port |
+| `port` | 5696 | Its port. 0 is refused. |
 | `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory |
+| `caFiles` | none | A list of more files of authorities: those of all of them are trusted. It needs `kmipkit_c` 1.5.0 |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |
 | `pkcs12`, `pkcs12Password` | none | The same, as the bytes of a PKCS #12 archive, and its password |
@@ -50,9 +51,10 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `false` | Send the messages in HTTPS POST requests, not straight over TLS |
-| `httpsPath` | `/kmip` | The path of those requests |
+| `httpsPath` | `/kmip` | The path of those requests. It turns `https` on by itself |
 | `encoding` | `Encoding.TTLV` | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML` |
-| `versions` | the one the server prefers | The KMIP versions to accept. One: that one, without asking. |
+| `versions` | the one the server prefers | The KMIP versions to accept. The server is asked also if there is one. |
+| `version` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `username`, `password` | none | A credential sent with every request |
 | `credentials` | none | More credentials, of any type: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 | `connection` | `Connection.PERSISTENT` | One connection kept open, or one per request (`Connection.PER_REQUEST`) |
@@ -63,10 +65,10 @@ In milliseconds; a fraction of one is rounded up. A negative number is no limit.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. |
+| `timeoutMs` | 30 seconds | How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below. |
 | `connectTimeoutMs` | `timeoutMs` | How long to wait for the connection to open, for each address the host has |
 | `exchangeTimeoutMs` | 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer |
-| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout` |
+| `poolWaitMs` | no limit | How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait. |
 | `retry` | once more, at once, what only reads | When to send again after the connection failed ([`Retry`](#retry)) |
 | `connectRetry` | one attempt | How to try again to open the first connection; its `also` means nothing |
 | `headerFields` | none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -112,7 +114,7 @@ options before the profile. Every point, and its name in the other languages:
 An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose
 message says why and where. `keepUnreadAnswer` keeps the start of the answer
 in the error, as `error.unreadAnswer`: a positive number is how many bytes at
-most (never more than `UnreadAnswer.MAX`, 1 MiB); a negative one, in a call,
+most (never more than `UnreadAnswer.MAX`, 1 MiB); a 0, in a call,
 turns off what the connection keeps. It is off by default because the answer
 may hold a key or a password. The bytes are in no message, hint, trace or
 log. Use it to diagnose a server, not in production
@@ -153,10 +155,10 @@ version) belong to a connection that is open already.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | 0: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given |
+| `attempts` | 0: never | How many times more, at most. At 0 the other fields mean nothing: one that is given is refused |
 | `delayMs` | at once | How long to wait before the first |
-| `backoff` | 2 | By how much the wait is multiplied each time |
-| `maxDelayMs` | 30 seconds | The longest wait |
+| `backoff` | 2 | By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused. |
+| `maxDelayMs` | 30 seconds | The longest wait. 0: no wait. |
 | `also` | none | Operations sent again besides those that only read |
 
 What is sent again, and why the rest is not:
@@ -225,13 +227,12 @@ await client.createAesKey(256, {
 
 ## Batch
 
-`new Batch({ ... })` takes the fields of a `Call` but `extensions` and
-`valuesAsGiven`, for its whole message, and `errorContinuation`: what the
+`client.batch({ ... })` takes the fields of a `Call` but `extensions`, for its whole
+message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
 items)` gives fields of a vendor to one request. `keepPayloads` (`false`) makes
-`BatchResults.payload` give the payload of every answer, and `once: true`
-refuses to send the batch a second time (both from 1.5.0 on).
+`BatchResults.payload` give the payload of every answer (from 1.5.0 on).
 [Batches](batches.md).
 
 ## The fields of the request header

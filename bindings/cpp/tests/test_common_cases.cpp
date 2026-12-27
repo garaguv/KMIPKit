@@ -113,7 +113,7 @@ ClientOptions nobody() {
     ClientOptions options{};
     options.host = "127.0.0.1";
     options.port = 1;
-    options.versions = {Version::V2_1};
+    options.version = Version::V2_1;
     return options;
 }
 

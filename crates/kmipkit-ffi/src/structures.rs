@@ -216,7 +216,8 @@ pub unsafe extern "C" fn kmip_item_object_type(object: *const kmip_item) -> u32 
 
 /// *Cryptographic Domain Parameters*, what *Create Key Pair* takes for an
 /// elliptic curve or a DSA or DH key: a curve (`KMIP_RECOMMENDED_CURVE_*`)
-/// and the bit length of Q. 0 leaves either out.
+/// and the bit length of Q. 0 leaves either out: a length that is really 0 is
+/// added with `kmip_item_add` to a structure of the program's own.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_item_cryptographic_domain_parameters(
     recommended_curve: u32,
@@ -329,8 +330,9 @@ pub unsafe extern "C" fn kmip_item_cryptographic_parameters(
 /// format `key_format_type` (`KMIP_KEY_FORMAT_TYPE_RAW`, `_OPAQUE`,
 /// `_PKCS_8`, `_PKCS_1`, `_X_509`...), with its algorithm
 /// (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and its length in bits, each left out
-/// with 0. What `kmip_item_symmetric_key` and the others below hold. Null
-/// if `key_format_type` is 0 or `key_material` is null.
+/// with 0. A length that is really 0 is added with `kmip_item_add`. What
+/// `kmip_item_symmetric_key` and the others below hold. Null if
+/// `key_format_type` is 0 or `key_material` is null.
 ///
 /// # Safety
 /// `key_material` points to `len` bytes.

@@ -140,7 +140,8 @@ fn a_connection_closed_while_idle_costs_no_request() {
     let server = serve(&certificates, 1);
     let pool = builder(&certificates, &server)
         .retry(Retry::never())
-        .pool(1);
+        .pool(1)
+        .unwrap();
     for calls in 1..=3 {
         pool.get().unwrap().create_aes_key(256).send().unwrap();
         assert_eq!(server.connections.load(Ordering::SeqCst), calls);
@@ -225,12 +226,11 @@ fn nothing_is_repeated_when_the_server_is_gone() {
 #[test]
 fn connecting_is_tried_again_only_when_told() {
     let certificates = Certificates::new();
-    // A port nothing listens on yet.
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
+    // A port nothing listens on yet. Not one the system gives, which another
+    // test may get meanwhile: it gives none this low.
+    let port = (20_000 + (std::process::id() % 10_000) as u16..)
+        .find(|port| TcpListener::bind(("127.0.0.1", *port)).is_ok())
+        .unwrap();
     let retries = Arc::new(Mutex::new(0));
     let counted = Arc::clone(&retries);
     let builder = Client::builder("localhost")
@@ -333,7 +333,7 @@ fn a_connection_can_be_opened_and_closed_for_each_request() {
 fn a_pool_shares_its_connections_between_threads() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool(2);
+    let pool = builder(&certificates, &server).pool(2).unwrap();
     assert_eq!((pool.size(), pool.idle()), (2, 0));
 
     let workers: Vec<_> = (0..8)
@@ -369,16 +369,12 @@ fn a_pool_shares_its_connections_between_threads() {
 #[test]
 fn a_pool_that_cannot_connect_says_so_and_recovers() {
     let certificates = Certificates::new();
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
     let pool = Client::builder("localhost")
-        .port(port)
+        .port(CLOSED_PORT)
         .tls(certificates.config())
         .version(Version::V2_1)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     // Each failure gives its place back: the pool never fills with nothing.
     for _ in 0..3 {
         assert!(matches!(pool.get(), Err(Error::Transport(_))));
@@ -391,7 +387,7 @@ fn a_pool_that_cannot_connect_says_so_and_recovers() {
 fn a_client_put_in_the_place_of_the_one_lent_does_not_enter_the_pool() {
     let certificates = Certificates::new();
     let (server, another) = (serve(&certificates, 0), serve(&certificates, 0));
-    let pool = builder(&certificates, &server).pool(1);
+    let pool = builder(&certificates, &server).pool(1).unwrap();
     let mut foreign = builder(&certificates, &another).connect().unwrap();
     std::mem::swap(&mut *pool.get().unwrap(), &mut foreign);
     assert_eq!(pool.idle(), 0);
@@ -409,7 +405,8 @@ fn what_a_borrower_changes_on_a_pooled_client_does_not_reach_the_next() {
     let counted = Arc::clone(&of_the_pool);
     let pool = builder(&certificates, &server)
         .trace(move |_| *counted.lock().unwrap() += 1)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     {
         let mut client = pool.get().unwrap();
         let counted = Arc::clone(&of_the_borrower);
@@ -551,7 +548,8 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
             .pool_wait(Some(Duration::from_millis(20)))
             .trace(move |event| log.lock().unwrap().push(event.clone())),
         1,
-    );
+    )
+    .unwrap();
     assert_eq!(pool.in_use(), 0);
     let lent = pool.get().unwrap();
     assert_eq!(pool.in_use(), 1);
@@ -577,7 +575,7 @@ fn a_wait_for_a_connection_of_the_pool_is_traced() {
 fn a_closed_pool_closes_the_clients_it_lent() {
     let certificates = Certificates::new();
     let server = serve(&certificates, 0);
-    let pool = builder(&certificates, &server).pool(2);
+    let pool = builder(&certificates, &server).pool(2).unwrap();
     let mut lent = pool.get().unwrap();
     drop(pool.get().unwrap());
     assert_eq!((pool.in_use(), pool.idle()), (1, 1));
@@ -633,7 +631,8 @@ fn a_trace_that_panics_while_the_pool_connects_does_not_lose_the_slot() {
                 panic!("the trace panics while the pool connects");
             }
         })
-        .pool(1);
+        .pool(1)
+        .unwrap();
 
     armed.store(true, Ordering::SeqCst);
     let failed = pool.get().map(drop).unwrap_err();
@@ -661,7 +660,8 @@ fn a_trace_that_panics_on_a_wait_does_not_lose_the_connection() {
         .version(Version::V2_1)
         .pool_wait(Some(Duration::from_secs(5)))
         .trace(|event| assert!(!matches!(event, Event::PoolWaited { .. }), "a wait"))
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let lent = pool.get().unwrap();
     std::thread::scope(|scope| {
         let waits = scope.spawn(|| pool.get().map(drop));
@@ -791,7 +791,7 @@ fn a_client_reads_its_certificate_files_once_and_a_new_builder_again() {
     // client, and of a pool of the same builder, still uses what it read.
     std::fs::write(&authority, "not a certificate").unwrap();
     client.get(&created.unique_identifier).send().unwrap();
-    let pool = builder.pool(1);
+    let pool = builder.pool(1).unwrap();
     pool.get()
         .unwrap()
         .get(&created.unique_identifier)
@@ -849,4 +849,38 @@ fn a_timeout_of_zero_is_refused_when_connecting() {
             "{error}"
         );
     }
+}
+
+/// What can mean nothing is said before anything is opened: nothing listens
+/// where these point to.
+#[test]
+fn a_setting_that_means_nothing_is_refused_when_connecting() {
+    let builder = || Client::builder("localhost").port(1);
+    let millisecond = Duration::from_millis(1);
+    let refused = [
+        ("port is 0", builder().port(0)),
+        ("backoff is 0", builder().retry(Retry::times(1).backoff(0))),
+        (
+            "retry: it says how to try again, and no attempts",
+            builder().retry(Retry::never().delay(millisecond)),
+        ),
+        (
+            "connect_retry: it says how",
+            builder().connect_retry(Retry::times(0).max_delay(millisecond)),
+        ),
+    ];
+    for (why, builder) in refused {
+        let pool = builder.clone().pool(1).unwrap_err();
+        for error in [pool, builder.connect().unwrap_err()] {
+            assert_eq!(error.kind(), ErrorKind::Configuration, "{error:?}");
+            assert!(error.to_string().contains(why), "{error}");
+            assert!(error.nothing_was_sent());
+        }
+    }
+    let error = builder().pool(0).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Configuration);
+    assert!(error.to_string().contains("size is 0"), "{error}");
+    // Never, and nothing else said, is what it says.
+    let error = builder().retry(Retry::never()).connect().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Connection, "{error}");
 }

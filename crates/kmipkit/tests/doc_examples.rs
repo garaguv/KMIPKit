@@ -485,7 +485,7 @@ mod docs_rust_batches_4 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer to Poll is that of the operation polled.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,
@@ -554,7 +554,7 @@ mod docs_rust_concurrency_1 {
         let pool: kmipkit::client::Pool = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        let pool = Client::builder("kms.example.com").tls(tls).pool(8);
+        let pool = Client::builder("kms.example.com").tls(tls).pool(8)?;
 
         // In each thread, or for each request a service handles:
         let mut client = pool.get()?;      // waits if the eight are in use
@@ -4727,7 +4727,7 @@ mod docs_rust_operations_poll_1 {
                 match client.poll(correlation_value.clone()).send() {
                     Err(Error::Pending(_)) => continue,
                     // The answer is that of the operation that was asked for.
-                    polled => break polled?.payload(client.version())?,
+                    polled => break polled?.response(client.version())?,
                 }
             },
             answered => answered?,    // the server did it at once
@@ -4773,7 +4773,7 @@ mod docs_rust_operations_poll_2 {
                     return Err(format!("too slow; cancel: {}", answer.cancellation_result).into());
                 }
                 Err(Error::Pending(_)) => pause = (pause * 2).min(Duration::from_secs(5)),
-                polled => break polled?.payload(client.version())?,
+                polled => break polled?.response(client.version())?,
             }
         };
         println!("private key {}", pair.private_key_unique_identifier);
@@ -6707,6 +6707,8 @@ mod docs_rust_requests_2 {
 
         // Reading: the first child with a tag, or every one.
         let found = attributes.child(Tag::Description);
+        // The first with a tag at any depth, itself or inside what is inside it.
+        let found = attributes.find(Tag::Description);
         for item in attributes.children() {
             println!("{}", item.tag);
         }
@@ -7058,7 +7060,7 @@ mod docs_rust_settings_1 {
             )
             .connection(Connection::Persistent)
             .pool_wait(Some(Duration::from_secs(5)))
-            .pool(8);
+            .pool(8)?;
         Ok(())
     }
 }

@@ -12,7 +12,6 @@ the example's own.
 
 from __future__ import annotations
 
-import json
 import sys
 import tempfile
 import time
@@ -29,7 +28,7 @@ from _common import (
     unique_name,
     wait_listening,
 )
-from kmipkit import Client
+from kmipkit import Client, Id
 
 from kmipkit_agility import (
     REFUSED,
@@ -44,7 +43,7 @@ from kmipkit_agility import (
 )
 
 
-def make(client: Client, guard: Guard) -> str:
+def make(client: Client, guard: Guard) -> str | Id:
     """A key as the recipe says, removed at once."""
     key = guard.create_key(client, "payments-dek", unique_name("dek")).unique_identifier
     retire(client, key)
@@ -83,7 +82,7 @@ def run(folder: Path) -> int:
         # Where the program stands, once its answer is there.
         time.sleep(0.5)
         print("what the server knows:")
-        print(json.dumps(central.status(), indent=2))
+        print(central.status(), end="")
 
         # Restored: the next version, as it was.
         restore(folder, "payments")

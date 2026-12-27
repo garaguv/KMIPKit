@@ -42,7 +42,7 @@ async function example(folder: string, signing: SigningKey, trusted: TrustedKey)
     const guard = await store.guard(Mode.ENFORCE);
     client = await Client.connect(options(guard.hook));
     const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-    console.log(`made ${key.uniqueIdentifier} as the signed recipe says`);
+    console.log(`made ${String(key.uniqueIdentifier)} as the signed recipe says`);
     await retire(client, key.uniqueIdentifier);
 
     // 3. Someone changes the file without the private key, to let 128-bit AES
