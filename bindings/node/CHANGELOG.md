@@ -106,7 +106,7 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   `asyncPool.batch(options)`, and sent once. Sending it again, or adding to it then, is
   an `InvalidRequest`; it was sent again, and repeated every request. If nothing was
   sent, it stays as it was. A program writes `client.batch()` where it wrote `new
-  Batch()`, and makes another for more requests.
+  Batch()`, which is a `TypeError` now, and makes another for more requests.
 - Breaking: `batch.add`, its methods and `batch.addOperation` read the request at once:
   what the version of the connection does not have, or cannot be written, is thrown
   there, and no longer by `sendBatch`. A `Buffer` of the request is read too, and can be

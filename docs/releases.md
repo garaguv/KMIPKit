@@ -117,7 +117,7 @@ compile, so there it is a **MAJOR** of the crate, and only of the crate.
 **1.0.0 is when the interface is settled**: from it on, only a MAJOR breaks a
 program, and what is deprecated is said one MINOR before it is removed. **1.5.0 is
 the one exception**: it makes the eight languages do the same, and a program of 1.4.0
-may have to change ([why](decisions/0084-one-way-in-the-eight-languages.md)). The
+may have to change ([why](decisions/0084-one-way-in-the-eight-languages.md), [what to change](upgrading-to-1.5.0.md)). The
 changelog of each package says what, under *Changed*, first word *Breaking*. From
 1.5.0 on the promise holds again. Before 1.0.0, while the packages were 0.x, a MINOR
 could break. What the interface of

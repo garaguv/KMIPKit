@@ -19,7 +19,7 @@ program can rely on ([what a version number says](../releases.md#what-a-version-
   program uses. What is deprecated is said one MINOR before.
 
 1.5.0 is the one MINOR that breaks a program
-([why](../decisions/0084-one-way-in-the-eight-languages.md)).
+([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)).
 
 The promise is about the source: the binding is compiled into the program, so
 build the program again with each release. The text of an error, a hint, a line

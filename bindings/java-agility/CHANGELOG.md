@@ -34,8 +34,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
   *Reference* made `createKey` fail with the key made, and the other results did not say
   that it was one. Write `Id key = guard.key(client, name)`, and `key.text()` where a text
   is needed. The requests, `Certificates.renew` and `RenewOptions.publicKey` take the `Id`.
-  Look for comparisons with a text: `id.equals("...")` still compiles, and is always false.
-  Compare `id.text()`.
+  Look for comparisons with a text: `id.equals("...")` still compiles, and is always false,
+  as is `contains` of a collection of texts, and `get` of a map by text is always null. Use
+  `id.text()`.
 - Breaking: `InventoryKey` and `InventoryCertificate` have only their constructor with every
   field: those with fewer, of older versions, are gone.
 - `Encrypted.of` takes the answer of an *Encrypt* whose key is a *Reference*, and says so

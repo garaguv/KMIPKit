@@ -150,6 +150,9 @@ test('a batch: its receipts, and an error of one request', async () => {
   assert.throws(() => other.ephemeral(got), RangeError);
   await assert.rejects(client.sendBatch(other.requests as never), TypeError);
   assert.throws(() => new Batch({} as never, null), TypeError);
+  // As 1.4.0 made one: TypeScript refuses it too.
+  // @ts-expect-error a batch is of its client
+  assert.throws(() => new Batch(), /client\.batch\(options\)/);
   // A setting that is null says nothing, as in the options.
   const set = client.batch({ tagNames: k.TagNames.HEXADECIMAL });
   set.setSettings({ tagNames: null } as never);

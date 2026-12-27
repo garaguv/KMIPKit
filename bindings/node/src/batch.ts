@@ -109,9 +109,15 @@ export class Batch extends Operations<'batch'> {
   readonly #sent: Added[] = [];
   readonly #ephemeral = new Set<number>();
 
-  /** @internal */
+  /** Not for a program: `Client.batch` and `AsyncPool.batch` make one. It is declared so that
+   * TypeScript refuses the `new Batch()` of 1.4.0. */
   constructor(handle: Pointer, client: object | null, options: BatchOptions = {}) {
     super();
+    if (typeof handle !== 'bigint') {
+      throw new TypeError(
+        'a batch is not made with new: client.batch(options) or asyncPool.batch(options) makes one',
+      );
+    }
     this.#c = new Owned(this, handle, (freed) => lib().kmip_batch_free(freed), 'batch');
     this.#client = client;
     this.options = { ...fields(options, OWN, 'the options of a batch') };

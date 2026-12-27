@@ -16,7 +16,7 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 > ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
 > 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
 > is settled: only a MAJOR version breaks a program, but for 1.5.0, the one
-> exception ([why](docs/decisions/0084-one-way-in-the-eight-languages.md)).
+> exception ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written
 > down for those who have to approve it.
 

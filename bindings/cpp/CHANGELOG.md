@@ -129,13 +129,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Breaking: `CancelledError` is not a `TimeoutError`: catch it, or `LibraryError`, where
   a stop is expected.
 - Breaking: `ClientOptions::port` is a `std::optional`, and a port 0 is refused. A
-  program that reads it writes `options.port.value_or(5696)`. With `/W4`, Visual C++ warns
-  of `options.port = 5696`: write `std::uint16_t{5696}`.
+  program that reads it writes `options.port.value_or(5696)`, and one that gave the probe
+  its connection with a port 0 writes `connection.port.reset()`. With `/W4`, Visual C++
+  warns of `options.port = 5696`: write `std::uint16_t{5696}`.
 - Breaking: `ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` of `ClientOptions` and
   `ListenerOptions` are `std::optional`, and empty bytes are an error: they were one not
   set, and a file that could not be read left the client with the authorities of the
   system. Giving them is written as before; `options.ca_pem.empty()` is now
-  `!options.ca_pem`.
+  `!options.ca_pem`. The new `ca_files` is between `ca_file` and `ca_pem`: a program that
+  gives the fields by their place, without `.ca_pem =`, names them.
 - Breaking: `p_source`, `context_string`, `input_key_material` and `random` of
   `CryptographicParameters` are `std::optional`: an empty one is sent, and read, as KMIP
   has it, and `std::nullopt` is absent.

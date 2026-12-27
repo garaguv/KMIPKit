@@ -134,7 +134,8 @@ of the package (docs/releases.md).
   those of `Call`, `Batch`, `Settings` and `ListenerOptions`. A 0 was one not given; now
   it is refused in a port and in the time limits (`ValueError`), `pool_wait_ms=0` does
   not wait and `keep_unread_answer=0` keeps nothing. Write `None`, or nothing, for the
-  default.
+  default. A program that reads the port writes `options.port or 5696`, and one that gave
+  the probe its connection with `port=0` writes `port=None`.
 - Breaking: a negative `keep_unread_answer` is refused: write 0 to keep nothing.
 - Breaking: `Retry.backoff` is 2 by default and `max_delay_ms` 30,000. A `backoff` of 0
   is refused, `max_delay_ms=0` is no wait, and a `Retry` without `attempts` that says
