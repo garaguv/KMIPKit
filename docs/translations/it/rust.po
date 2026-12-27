@@ -1059,7 +1059,7 @@ msgstr ""
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`Client::exchange_message` invia un intero messaggio di richiesta codificato dal programma, in TTLV, attraverso la connessione del client, e restituisce la risposta in TTLV: per inviare di nuovo un messaggio conservato, o per vedere cosa fa un server con uno non valido. Dalla 1.5.0."
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
@@ -1279,7 +1279,7 @@ msgstr ""
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**In KMIP 3.0, *Revoke* rende sempre l'oggetto Compromised**, qualunque sia il motivo (§6.1.51). Per porre fine all'uso di una chiave che non è compromessa c'è *Deactivate* (`client.deactivate(id)`), che la 2.0 e la 2.1 non hanno. `client.retire(id, reason)` invia quello giusto per la versione della connessione."
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."

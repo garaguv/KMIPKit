@@ -971,7 +971,7 @@ msgstr ""
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on, `kmipkit.NewEnvelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "Dalla 1.1.0, `kmipkit.NewEnvelope` sigilla i dati nel programma con una chiave propria che una chiave del KMS protegge, e ruota la chiave del KMS senza cifrare di nuovo i dati ([cifratura envelope](1))."
 
 #: bindings/go/README.md
 msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are in [`examples`](2); `go doc` has the reference of every type and function."
@@ -1071,7 +1071,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`CRLFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Un client legge una sola volta i file delle autorità e quelli del suo certificato e della sua chiave, quando apre la prima connessione, e ne ricava il contesto di OpenSSL; le connessioni che apre dopo (di nuovo quando una si perde, una per ogni richiesta, le altre di un pool) usano quel contesto, senza rileggere i file né le autorità del sistema ([prestazioni](1)). Un certificato rinnovato su disco lo usano i client e i pool connessi dopo. Con [`CRLFile`](2) si leggono a ogni connessione."
 
 #: docs/go/connecting.md
 msgid "Both lists are in OpenSSL's format, not `crypto/tls`'s constants. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -1083,7 +1083,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "Anche un `AsyncPool` li ha (`pool.TLSDetails()`, dalla 1.4.0): ciò che è stato negoziato per la sua ultima connessione usata, noto dal momento in cui si crea il pool."
 
 #: docs/go/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `StatusConfiguration` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on."
-msgstr ""
+msgstr "La richiesta più grande che `Receive` può dare, e il suo annidamento più profondo. Una più grande termina `Serve`. Si chiede una volta sola, da `ClientOver`. Dalla 1.5.0."
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -1759,7 +1759,7 @@ msgstr ""
 
 #: docs/go/requests.md
 msgid "**Two of them have a `Tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `TagMACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RNGParameters` is *RNG Parameters* or, with `TagRandomNumberGenerator`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Due di esse hanno un `Tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `TagMACSignatureKeyInformation`, una *MAC/Signature Key Information*; `RNGParameters` è *RNG Parameters* o, con `TagRandomNumberGenerator`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
@@ -2111,7 +2111,7 @@ msgstr ""
 
 #: docs/go/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate`), which 2.0 and 2.1 do not have. `client.Retire` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**In KMIP 3.0, *Revoke* rende sempre l'oggetto Compromised**, qualunque sia il motivo (§6.1.51). Per porre fine all'uso di una chiave che non è compromessa c'è *Deactivate* (`client.Deactivate`), che la 2.0 e la 2.1 non hanno. `client.Retire` invia quello giusto per la versione della connessione."
 
 #: docs/go/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
@@ -3679,7 +3679,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
-msgstr ""
+msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerlo occupato. Negativo: nessun limite oltre a `Timeout` per ogni lettura e scrittura."
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -4575,7 +4575,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
-msgstr ""
+msgstr "Una trascrizione da riprodurre invece di parlare con un server, con il `Run` e la `Date` della sua esecuzione."
 
 #: docs/go/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The goroutine that called `Probe` calls it; a panic of it is dropped."
@@ -4607,7 +4607,7 @@ msgstr "Il profilo, come testo; `\"\"` se non è stato possibile scriverlo."
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."
-msgstr ""
+msgstr "Gli scambi, se `Record` li ha chiesti."
 
 #: docs/go/probe.md
 msgid "`ProbeFinding` has the `Setting` by its name in a profile, the `Outcome`, `Text` (the outcome in words), `Evidence` (the numbers of the requests that show it in the report) and `Details` (what happened on each transport and version):"
@@ -4615,15 +4615,15 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The server needs `Value`."
-msgstr ""
+msgstr "Il server ha bisogno di `Value`."
 
 #: docs/go/probe.md
 msgid "Not measured: `Why`."
-msgstr ""
+msgstr "Non misurata: `Why`."
 
 #: docs/go/probe.md
 msgid "One transport or version needs what another refuses: `Why`."
-msgstr ""
+msgstr "Un trasporto o una versione ha bisogno di ciò che un altro rifiuta: `Why`."
 
 #: docs/go/probe.md
 msgid "`ProbeObservation` is [something else it looked at](1): the `Subject` by its name in KMIP (`Query Extension Map`), the `Transport` and the `Version` it was seen in, what was seen in `Text`, the requests that show it in `Evidence`, and the `Verdict`, a `ProbeVerdict`:"

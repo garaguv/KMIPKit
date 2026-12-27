@@ -663,7 +663,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "Anche un `AsyncPool` li ha (`pool.tls_details()`, dalla 1.4.0): ciò che è stato negoziato per la sua ultima connessione usata, noto dal momento in cui si crea il pool."
 
 #: docs/cpp/connecting.md
 msgid "`ClientOptions::check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr ""
+msgstr "Una trascrizione da riprodurre invece di parlare con un server, con il `run_id` e la `date` della sua esecuzione."
 
 #: docs/cpp/probe.md
 msgid "A function told the number and the text of each request before it is sent."

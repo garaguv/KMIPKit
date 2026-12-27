@@ -903,7 +903,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Un client legge una sola volta i file delle autorità e quelli del suo certificato e della sua chiave, quando apre la prima connessione, e ne ricava il contesto di OpenSSL; le connessioni che apre dopo (di nuovo quando una si perde, una per ogni richiesta, le altre di un pool) usano quel contesto, senza rileggere i file né le autorità del sistema ([prestazioni](1)). Un certificato rinnovato su disco lo usano i client e i pool connessi dopo. Con [`crlFile`](2) si leggono a ogni connessione."
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -5431,7 +5431,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
-msgstr ""
+msgstr "`AsyncTransport.exchange` e `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."

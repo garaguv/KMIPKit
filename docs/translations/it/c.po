@@ -2303,7 +2303,7 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `kmip_key_information` is an *Encryption Key Information* or, with `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `kmip_rng_parameters` is *RNG Parameters* or, with `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Due di esse hanno un `tag`**, perché il loro item può averne uno di due. `kmip_key_information` è una *Encryption Key Information* o, con `KMIP_TAG_MAC_SIGNATURE_KEY_INFORMATION`, una *MAC/Signature Key Information*; `kmip_rng_parameters` è *RNG Parameters* o, con `KMIP_TAG_RANDOM_NUMBER_GENERATOR`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/c/messages.md
 msgid "**A credential for a request's header** is `kmip_credential_device`, `kmip_credential_attestation`, `kmip_credential_one_time_password`, `kmip_credential_hashed_password`, `kmip_credential_ticket`, `kmip_credential_username_and_password` or, in KMIP 3.0 only, `kmip_credential_password` and `kmip_credential_certificate`: its item goes in `credentials` of `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0 stores as objects are `kmip_password_credential`, `kmip_device_credential`, `kmip_otp_credential` and `kmip_hashed_password_credential`."
@@ -2367,7 +2367,7 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "`kmip_client_exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_client_exchange` invia un intero messaggio di richiesta codificato dal programma, in TTLV, attraverso la connessione del client, e restituisce la risposta in TTLV: per inviare di nuovo un messaggio conservato, o per vedere cosa fa un server con uno non valido. Dalla 1.5.0."
 
 #: docs/c/messages.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
@@ -3295,7 +3295,7 @@ msgstr ""
 
 #: docs/c/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`kmip_deactivate`), which 2.0 and 2.1 do not have. `kmip_retire` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**In KMIP 3.0, *Revoke* rende sempre l'oggetto Compromised**, qualunque sia il motivo (§6.1.51). Per porre fine all'uso di una chiave che non è compromessa c'è *Deactivate* (`kmip_deactivate`), che la 2.0 e la 2.1 non hanno. `kmip_retire` invia quello giusto per la versione della connessione."
 
 #: docs/c/keys.md
 msgid "`kmip_retire` does the right thing for each state: it reads the object's *State* (*Get Attributes*), revokes the object only if it is Active, and then destroys it. It is a convenience of this library over those standard operations, not an operation of KMIP: three requests, each in a message of its own (two if `state` gives the state the program knows, `KMIP_STATE_*`; 0 reads it). The first that fails ends the call with its error. Rust's `client.retire(id, reason)`."
@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`username` and `password`"
-msgstr ""
+msgstr "`username` e `password`"
 
 #: docs/c/options.md
 msgid "No credential"
@@ -4743,7 +4743,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
-msgstr ""
+msgstr "`profile_product` e `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"

@@ -1735,7 +1735,7 @@ msgstr "Windows"
 
 #: docs/platforms.md
 msgid "The same"
-msgstr "Lo stesso"
+msgstr "Idem"
 
 #: docs/platforms.md
 msgid "Where it is tested"
@@ -2627,7 +2627,7 @@ msgstr "*Name*"
 
 #: docs/rust/shortcuts.md
 msgid "the same"
-msgstr "lo stesso"
+msgstr "idem"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Parameters*"
@@ -3739,719 +3739,719 @@ msgstr "Solo questi oggetti, per il loro identificatore nell'origine. Un elenco 
 
 #: docs/rust/transfer.md
 msgid "None"
-msgstr ""
+msgstr "Nessuno"
 
 #: docs/rust/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way"
-msgstr ""
+msgstr "La chiave AES, presente in entrambi i server, che fa il wrapping delle altre lungo il percorso"
 
 #: docs/rust/transfer.md
 msgid "*Register* also where the target has *Import*"
-msgstr ""
+msgstr "*Register* anche dove la destinazione ha *Import*"
 
 #: docs/rust/transfer.md
 msgid "Uses each key: the target encrypts or signs, the key of the source decrypts or verifies"
-msgstr ""
+msgstr "Usa ogni chiave: la destinazione cifra o firma, la chiave dell'origine decifra o verifica"
 
 #: docs/rust/request-hook.md
 msgid "Checking requests before they leave"
-msgstr ""
+msgstr "Controllare le richieste prima dell'invio"
 
 #: docs/rust/request-hook.md
 msgid "The function"
-msgstr ""
+msgstr "La funzione"
 
 #: docs/rust/request-hook.md
 msgid "What happens"
-msgstr ""
+msgstr "Cosa succede"
 
 #: docs/rust/request-hook.md
 msgid "The message is sent as it is."
-msgstr ""
+msgstr "Il messaggio si invia così com'è."
 
 #: docs/rust/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))."
-msgstr ""
+msgstr "Si invia invece questo messaggio: lo stesso con dei campi aggiunti ([le regole](1))."
 
 #: docs/rust/request-hook.md
 msgid "Giving it to a client"
-msgstr ""
+msgstr "Darla a un client"
 
 #: docs/rust/request-hook.md
 msgid "The error"
-msgstr ""
+msgstr "L'errore"
 
 #: docs/rust/request-hook.md
 msgid "A whole program"
-msgstr ""
+msgstr "Un programma completo"
 
 #: docs/rust/request-hook.md
 msgid "A rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. It runs against any server, and against the [test server](1):"
-msgstr ""
+msgstr "Una regola per le chiavi che il programma chiede al server di creare: *Create* solo con AES, e in un gruppo; *Create Key Pair* mai. **Non è una regola per ogni chiave**: anche *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* e *Join Split Key* creano chiavi, e questo hook le lascia passare. Una regola che deve essere completa controlla anche quelle. Funziona con qualsiasi server, e con il [server di test](1):"
 
 #: docs/rust/agility.md
 msgid "Item"
-msgstr ""
+msgstr "Elemento"
 
 #: docs/rust/agility.md
 msgid "The default"
-msgstr ""
+msgstr "Il valore predefinito"
 
 #: docs/rust/envelope.md
 msgid "Sealing and opening bytes"
-msgstr ""
+msgstr "Sigillare e aprire byte"
 
 #: docs/rust/envelope.md
 msgid "A column of a database"
-msgstr ""
+msgstr "Una colonna di un database"
 
 #: docs/rust/envelope.md
 msgid "Finding a row by its value"
-msgstr ""
+msgstr "Trovare una riga in base al suo valore"
 
 #: docs/rust/envelope.md
 msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "Dalla 1.3.0. Una seconda colonna contiene un'impronta del valore, che le query confrontano. **Mostra quali righe hanno valori uguali**: leggi [cosa rivela](1) e per quali colonne non va usata, prima di ogni altra cosa."
 
 #: docs/rust/envelope.md
 msgid "Error"
-msgstr ""
+msgstr "Errore"
 
 #: docs/rust/envelope.md
 msgid "Any other"
-msgstr ""
+msgstr "Qualsiasi altro"
 
 #: docs/rust/envelope.md
 msgid "Only the envelope's key."
-msgstr ""
+msgstr "Solo la chiave dell'envelope."
 
 #: docs/rust/envelope.md
 msgid "Opens data sealed with any key the client may use."
-msgstr ""
+msgstr "Apre i dati sigillati con qualsiasi chiave che il client può usare."
 
 #: docs/rust/envelope.md
 msgid "Off."
-msgstr ""
+msgstr "Disattivato."
 
 #: docs/rust/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on."
-msgstr ""
+msgstr "Come cifra ciò che sigilla, 1 o 2 ([le due suite](1)). Le legge entrambe. Dalla 1.5.0."
 
 #: docs/rust/envelope.md
 msgid "Rotating the KMS key: rewrap"
-msgstr ""
+msgstr "Ruotare la chiave del KMS: rifare il wrapping"
 
 #: docs/rust/envelope.md
 msgid "Many files, and a run that can stop"
-msgstr ""
+msgstr "Molti file, e un'esecuzione che si può fermare"
 
 #: docs/rust/envelope.md
 msgid "What sealed data says of itself"
-msgstr ""
+msgstr "Cosa dicono di sé i dati sigillati"
 
 #: docs/rust/safety.md
 msgid "Threads"
-msgstr ""
+msgstr "Thread"
 
 #: docs/rust/safety.md
 msgid "Use from threads"
-msgstr ""
+msgstr "Uso da più thread"
 
 #: docs/rust/safety.md
 msgid "Blocking and timeouts"
-msgstr ""
+msgstr "Blocco e timeout"
 
 #: docs/rust/safety.md
 msgid "What a faulty or malicious server can do"
-msgstr ""
+msgstr "Cosa può fare un server difettoso o malevolo"
 
 #: docs/rust/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off."
-msgstr ""
+msgstr "Il certificato del server viene verificato, e anche il suo nome, a meno che il programma lo disattivi."
 
 #: docs/rust/safety.md
 msgid "**In logs.**"
-msgstr ""
+msgstr "**Nei log.**"
 
 #: docs/rust/safety.md
 msgid "Printing"
-msgstr ""
+msgstr "Stampa"
 
 #: docs/rust/safety.md
 msgid "Shows"
-msgstr ""
+msgstr "Mostra"
 
 #: docs/rust/safety.md
 msgid "**Everything**: the message as it arrived."
-msgstr ""
+msgstr "**Tutto**: il messaggio così com'è arrivato."
 
 #: docs/rust/stability.md
 msgid "Current status"
-msgstr ""
+msgstr "Stato attuale"
 
 #: docs/rust/stability.md
 msgid "Today"
-msgstr ""
+msgstr "Oggi"
 
 #: docs/rust/stability.md
 msgid "Releases"
-msgstr ""
+msgstr "Release"
 
 #: docs/rust/stability.md
 msgid "Changelog"
-msgstr ""
+msgstr "Changelog"
 
 #: docs/rust/stability.md
 msgid "Compatibility promise"
-msgstr ""
+msgstr "Promessa di compatibilità"
 
 #: docs/rust/stability.md
 msgid "What does not change"
-msgstr ""
+msgstr "Cosa non cambia"
 
 #: docs/rust/stability.md
 msgid "These are fixed, and a test or a generator holds each:"
-msgstr ""
+msgstr "Queste cose sono fisse, e ognuna è garantita da un test o da un generatore:"
 
 #: docs/rust/stability.md
 msgid "Why it can be relied on"
-msgstr ""
+msgstr "Perché ci si può contare"
 
 #: docs/rust/stability.md
 msgid "What is sent by default"
-msgstr ""
+msgstr "Cosa si invia di default"
 
 #: docs/rust/stability.md
 msgid "What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](1))."
-msgstr ""
+msgstr "Ciò che dice KMIP. Ciò di cui ha bisogno un particolare server è un'impostazione disattivata di default, mai un nuovo valore predefinito ([decisione 0013](1))."
 
 #: docs/rust/stability.md
 msgid "The oldest Rust that builds it"
-msgstr ""
+msgstr "Il Rust più vecchio che la compila"
 
 #: docs/rust/stability.md
 msgid "What can change"
-msgstr ""
+msgstr "Cosa può cambiare"
 
 #: docs/rust/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes."
-msgstr ""
+msgstr "KMIP 3.0 è ancora una bozza in OASIS. Ciò che la libreria ne ha segue la bozza, e seguirà lo standard se cambia."
 
 #: docs/rust/stability.md
 msgid "The format of a server profile file is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "Il formato di un file di profilo del server è definitivo: un file con `format: 1` sarà letto allo stesso modo da ogni versione successiva ([formato](1))."
 
 #: docs/rust/stability.md
 msgid "How the interface grows without breaking"
-msgstr ""
+msgstr "Come cresce l'interfaccia senza incompatibilità"
 
 #: docs/rust/stability.md
 msgid "What may be added"
-msgstr ""
+msgstr "Cosa si può aggiungere"
 
 #: docs/rust/stability.md
 msgid "What it adds"
-msgstr ""
+msgstr "Cosa aggiunge"
 
 #: docs/rust/stability.md
 msgid "Upgrading from one version to another"
-msgstr ""
+msgstr "Aggiornare da una versione a un'altra"
 
 #: docs/rust/stability.md
 msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
-msgstr ""
+msgstr "Esegui il programma con il tuo server prima di farci affidamento. La libreria è testata con tre server reali ([cosa è stato testato](1)); il tuo può essere un altro."
 
 #: docs/rust/stability.md
 msgid "Known gaps"
-msgstr ""
+msgstr "Lacune note"
 
 #: docs/rust/stability.md
 msgid "A long-term-support branch or backports."
-msgstr ""
+msgstr "Un branch con supporto a lungo termine, o backport."
 
 #: docs/c-abi.md
 msgid "From source"
-msgstr ""
+msgstr "Dai sorgenti"
 
 #: docs/c-abi.md
 msgid "It writes a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, prints `ready` and two ports (the first is KMIP over TLS, the second HTTPS), and serves until its standard input is closed. In another terminal, with the first port:"
-msgstr ""
+msgstr "Scrive un'autorità di certificazione, un certificato del server e un certificato client in `/tmp/kmipkit-certs`, stampa `ready` e due porte (la prima è KMIP su TLS, la seconda HTTPS), e resta in servizio finché il suo standard input non viene chiuso. In un altro terminale, con la prima porta:"
 
 #: docs/c-abi.md
 msgid "There is one pattern, and the sixty-six operations follow it:"
-msgstr ""
+msgstr "C'è un solo schema, e le sessantasei operazioni lo seguono:"
 
 #: docs/c-abi.md
 msgid "A list of attributes."
-msgstr ""
+msgstr "Un elenco di attributi."
 
 #: docs/c-abi.md
 msgid "An item of a message: a value with its tag, or a structure of items."
-msgstr ""
+msgstr "Un item di un messaggio: un valore con il suo tag, o una struttura di item."
 
 #: docs/c-abi.md
 msgid "Create a key, find it, activate it, rotate it, retire it; attributes and *Locate*"
-msgstr ""
+msgstr "Creare una chiave, trovarla, attivarla, ruotarla, ritirarla; attributi e *Locate*"
 
 #: docs/c-abi.md
 msgid "Find out why something fails"
-msgstr ""
+msgstr "Scoprire perché qualcosa non riesce"
 
 #: docs/c-abi.md
 msgid "Measure what a server needs beyond the standard, and write its profile"
-msgstr ""
+msgstr "Misurare di cosa ha bisogno un server oltre allo standard, e scriverne il profilo"
 
 #: docs/c-abi.md
 msgid "Give a TLS library a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Dare a una libreria TLS una chiave privata che resta nel KMS (dalla 1.3.0)"
 
 #: docs/c-abi.md
 msgid "Every operation and its function"
-msgstr ""
+msgstr "Tutte le operazioni e la loro funzione"
 
 #: docs/c-abi.md
 msgid "How it is made"
-msgstr ""
+msgstr "Com'è fatta"
 
 #: docs/c-abi.md
 msgid "File"
-msgstr ""
+msgstr "File"
 
 #: docs/c-abi.md
 msgid "What it has"
-msgstr ""
+msgstr "Cosa contiene"
 
 #: docs/c-abi.md
 msgid "How it is tested"
-msgstr ""
+msgstr "Come si testa"
 
 #: docs/c-abi.md
 msgid "Test"
-msgstr ""
+msgstr "Test"
 
 #: docs/c/building.md
 msgid "pkg-config"
-msgstr ""
+msgstr "pkg-config"
 
 #: docs/c/building.md
 msgid "Optional"
-msgstr ""
+msgstr "Facoltativo"
 
 #: docs/c/building.md
 msgid "empty"
-msgstr ""
+msgstr "vuoto"
 
 #: docs/c/building.md
 msgid "From a release archive"
-msgstr ""
+msgstr "Dall'archivio di una release"
 
 #: docs/c/building.md
 msgid "Platform"
-msgstr ""
+msgstr "Piattaforma"
 
 #: docs/c/building.md
 msgid "Static linking"
-msgstr ""
+msgstr "Collegamento statico"
 
 #: docs/c/building.md
 msgid "Yes"
-msgstr ""
+msgstr "Sì"
 
 #: docs/c/building.md
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "JSON Web Token firmati con una chiave che non lascia mai il KMS, e il JWK Set che li verifica, anche durante il cambio della chiave: i token sono dell'esempio; qualsiasi libreria JOSE li verifica ([la guida](1)). Dalla 1.3.0"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on"
-msgstr ""
+msgstr "Una chiave trasferita a un altro server KMIP, con wrapping lungo il percorso: una simulazione, il trasferimento, il suo rapporto e la sua tabella ([la guida](1)). Servono un secondo server, `KMIP_TARGET_HOST`, e la chiave di wrapping di entrambi. Dalla 1.3.0"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Building them"
-msgstr ""
+msgstr "Compilarli"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "What they share"
-msgstr ""
+msgstr "Cosa condividono"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Address and port to listen on."
-msgstr ""
+msgstr "Indirizzo e porta su cui ascoltare."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "PEM file with the authority that signed the certificates of the servers to accept."
-msgstr ""
+msgstr "File PEM con l'autorità che ha firmato i certificati dei server da accettare."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "Ogni esempio rimuove ciò che crea. Quando uno non riesce, stampa il tipo di errore e cosa è successo, il motivo dato dal server se è stato il server a rifiutare e, quando la libreria può capirlo, un suggerimento su cosa controllare."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "How the examples are written"
-msgstr ""
+msgstr "Come sono scritti gli esempi"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Installing"
-msgstr ""
+msgstr "Installazione"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Building"
-msgstr ""
+msgstr "Compilazione"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Developing"
-msgstr ""
+msgstr "Sviluppo"
 
 #: docs/c/connecting.md
 msgid "Fields"
-msgstr ""
+msgstr "Campi"
 
 #: docs/c/connecting.md
 msgid "Form"
-msgstr ""
+msgstr "Forma"
 
 #: docs/c/connecting.md
 msgid "`certificate_file` and `key_file`"
-msgstr ""
+msgstr "`certificate_file` e `key_file`"
 
 #: docs/c/connecting.md
 msgid "`certificate_pem` and `key_pem`"
-msgstr ""
+msgstr "`certificate_pem` e `key_pem`"
 
 #: docs/c/connecting.md
 msgid "The same two, in memory."
-msgstr ""
+msgstr "Gli stessi due, in memoria."
 
 #: docs/c/connecting.md
 msgid "`pkcs12` and `pkcs12_password`"
-msgstr ""
+msgstr "`pkcs12` e `pkcs12_password`"
 
 #: docs/c/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crl_file`](2) they are read for each connection."
-msgstr ""
+msgstr "Un client legge una sola volta i file delle autorità e quelli del suo certificato e della sua chiave, quando apre la prima connessione, e ne ricava il contesto di OpenSSL; le connessioni che apre dopo (di nuovo quando una si perde, una per ogni richiesta, le altre di un pool) usano quel contesto, senza rileggere i file né le autorità del sistema ([prestazioni](1)). Un certificato rinnovato su disco lo usano i client e i pool connessi dopo. Con [`crl_file`](2) si leggono a ogni connessione."
 
 #: docs/c/connecting.md
 msgid "the newest"
-msgstr ""
+msgstr "la più recente"
 
 #: docs/c/connecting.md
 msgid "OpenSSL's"
-msgstr ""
+msgstr "quelle di OpenSSL"
 
 #: docs/c/connecting.md
 msgid "The wait for the connection to open."
-msgstr ""
+msgstr "L'attesa per l'apertura della connessione."
 
 #: docs/c/connecting.md
 msgid "Function"
-msgstr ""
+msgstr "Funzione"
 
 #: docs/c/messages.md
 msgid "Nothing."
-msgstr ""
+msgstr "Nulla."
 
 #: docs/c/messages.md
 msgid "In the specification"
-msgstr ""
+msgstr "Nella specifica"
 
 #: docs/c/messages.md
 msgid "In C"
-msgstr ""
+msgstr "In C"
 
 #: docs/c/messages.md
 msgid "*Unique Identifier*"
-msgstr ""
+msgstr "*Unique Identifier*"
 
 #: docs/c/messages.md
 msgid "null"
-msgstr ""
+msgstr "null"
 
 #: docs/c/messages.md
 msgid "Enumeration"
-msgstr ""
+msgstr "Enumerazione"
 
 #: docs/c/messages.md
 msgid "List"
-msgstr ""
+msgstr "Elenco"
 
 #: docs/c/messages.md
 msgid "The nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "L'n-esimo identificatore del batch, contando da 0; un numero negativo conta all'indietro."
 
 #: docs/c/messages.md
 msgid "Constants"
-msgstr ""
+msgstr "Costanti"
 
 #: docs/c/messages.md
 msgid "Name"
-msgstr ""
+msgstr "Nome"
 
 #: docs/c/messages.md
 msgid "Tag"
-msgstr ""
+msgstr "Tag"
 
 #: docs/c/messages.md
 msgid "Every attribute by its name"
-msgstr ""
+msgstr "Ogni attributo per nome"
 
 #: docs/c/messages.md
 msgid "Structures from named fields"
-msgstr ""
+msgstr "Strutture da campi con nome"
 
 #: docs/c/messages.md
 msgid "Date Time"
-msgstr ""
+msgstr "Date Time"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
-msgstr ""
+msgstr "Cosa bisogna saperne ([decisione 0065](1)):"
 
 #: docs/c/messages.md
 msgid "**The version is not asked for.** An item is written as KMIP 2.1 writes it, or as 3.0 if it has something only 3.0 has, and a request sends it as its connection's version does, or fails if that version cannot say it. One of a response is read whatever its version."
-msgstr ""
+msgstr "**La versione non si chiede.** Un item si scrive come lo scrive KMIP 2.1, o come la 3.0 se contiene qualcosa che solo la 3.0 ha; una richiesta lo invia nella forma della versione della sua connessione, o non riesce se quella versione non può esprimerlo. Quello di una risposta si legge qualunque sia la sua versione."
 
 #: docs/c/memory.md
 msgid "What you give"
-msgstr ""
+msgstr "Ciò che dai tu"
 
 #: docs/c/memory.md
 msgid "Rule"
-msgstr ""
+msgstr "Regola"
 
 #: docs/c/memory.md
 msgid "Returned by"
-msgstr ""
+msgstr "Restituito da"
 
 #: docs/c/memory.md
 msgid "The list"
-msgstr ""
+msgstr "L'elenco"
 
 #: docs/c/memory.md
 msgid "Batches"
-msgstr ""
+msgstr "Batch"
 
 #: docs/c/memory.md
 msgid "Object"
-msgstr ""
+msgstr "Oggetto"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_request_validate`, `kmip_request_preview` ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_request_validate`, `kmip_request_preview` ([diagnostica](1))"
 
 #: docs/c/shortcuts.md
 msgid "the attribute *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "l'attributo *Cryptographic Usage Mask*"
 
 #: docs/c/shortcuts.md
 msgid "Where they are tested"
-msgstr ""
+msgstr "Dove si testano"
 
 #: docs/c/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this file:"
-msgstr ""
+msgstr "Una password o un token che sta nel KMS, letto all'avvio del programma: la configurazione contiene il suo nome (`name=database-password`) o il suo Unique Identifier. Le regole che segue, e come si cambia un segreto, sono in [segreti nella configurazione di un programma](1). Accetta un *Secret Data*, e nessun altro oggetto di quella pagina, e ne accetta uno di cui il KMS non dà lo *State*. Copia questo file:"
 
 #: docs/c/cryptography.md
 msgid "Chaining operations in a batch"
-msgstr ""
+msgstr "Concatenare operazioni in un batch"
 
 #: docs/c/errors.md
 msgid "Number"
-msgstr ""
+msgstr "Numero"
 
 #: docs/c/errors.md
 msgid "What happened"
-msgstr ""
+msgstr "Cosa è successo"
 
 #: docs/c/errors.md
 msgid "Perhaps."
-msgstr ""
+msgstr "Forse."
 
 #: docs/c/errors.md
 msgid "The TLS handshake failed."
-msgstr ""
+msgstr "L'handshake TLS non è riuscito."
 
 #: docs/c/errors.md
 msgid "No."
-msgstr ""
+msgstr "No."
 
 #: docs/c/errors.md
 msgid "The request is not one KMIP allows in the connection's version, is too large, cannot be written in the connection's XML (a control character in a text), or uses what the declared product lacks."
-msgstr ""
+msgstr "La richiesta non è una che KMIP permette nella versione della connessione, è troppo grande, non si può scrivere nell'XML della connessione (un carattere di controllo in un testo), o usa ciò che manca al prodotto dichiarato."
 
 #: docs/c/errors.md
 msgid "Yes: the server may have done it."
-msgstr ""
+msgstr "Sì: il server può averla eseguita."
 
 #: docs/c/errors.md
 msgid "Yes."
-msgstr ""
+msgstr "Sì."
 
 #: docs/c/errors.md
 msgid "A request of a batch the server skipped because an earlier one failed."
-msgstr ""
+msgstr "Una richiesta di un batch che il server ha saltato perché una precedente non è riuscita."
 
 #: docs/c/errors.md
 msgid "Yes, and not done."
-msgstr ""
+msgstr "Sì, e non eseguita."
 
 #: docs/c/errors.md
 msgid "The server speaks none of the client's KMIP versions."
-msgstr ""
+msgstr "Il server non parla nessuna delle versioni di KMIP del client."
 
 #: docs/c/errors.md
 msgid "Only *Discover Versions*."
-msgstr ""
+msgstr "Solo *Discover Versions*."
 
 #: docs/c/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on."
-msgstr ""
+msgstr "I dati sigillati della [cifratura envelope](1) non si aprono: sono stati modificati, o il contesto o la chiave del KMS non sono quelli con cui sono stati sigillati, con un solo messaggio per tutti i casi, che non dice quale; oppure non sono dati sigillati, e il messaggio dice cosa non va. Dalla 1.1.0."
 
 #: docs/c/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing."
-msgstr ""
+msgstr "Il *Decrypt* della chiave dati, forse, che non cambia nulla."
 
 #: docs/c/errors.md
 msgid "Where an error comes from"
-msgstr ""
+msgstr "Da dove viene un errore"
 
 #: docs/c/errors.md
 msgid "The message and the detail"
-msgstr ""
+msgstr "Il messaggio e il dettaglio"
 
 #: docs/c/errors.md
 msgid "What is wrong with the TTLV"
-msgstr ""
+msgstr "Cosa non va nel TTLV"
 
 #: docs/c/errors.md
 msgid "The bytes end in the middle of an item."
-msgstr ""
+msgstr "I byte finiscono a metà di un item."
 
 #: docs/c/errors.md
 msgid "Bytes remain after the message."
-msgstr ""
+msgstr "Restano byte dopo il messaggio."
 
 #: docs/c/errors.md
 msgid "The tag is in a range KMIP leaves unused."
-msgstr ""
+msgstr "Il tag è in un intervallo che KMIP lascia inutilizzato."
 
 #: docs/c/errors.md
 msgid "The type is not one of KMIP."
-msgstr ""
+msgstr "Il tipo non è uno di quelli di KMIP."
 
 #: docs/c/errors.md
 msgid "The type of the item cannot have that length."
-msgstr ""
+msgstr "Il tipo dell'item non può avere quella lunghezza."
 
 #: docs/c/errors.md
 msgid "A boolean is neither 0 nor 1."
-msgstr ""
+msgstr "Un booleano non è né 0 né 1."
 
 #: docs/c/errors.md
 msgid "A text is not UTF-8."
-msgstr ""
+msgstr "Un testo non è UTF-8."
 
 #: docs/c/errors.md
 msgid "What a structure contains does not end where it does."
-msgstr ""
+msgstr "Ciò che una struttura contiene non finisce dove finisce la struttura."
 
 #: docs/c/errors.md
 msgid "The message does not start with a structure."
-msgstr ""
+msgstr "Il messaggio non inizia con una struttura."
 
 #: docs/c/errors.md
 msgid "In a log"
-msgstr ""
+msgstr "In un log"
 
 #: docs/c/troubleshooting.md
 msgid "[A library without the asynchronous pool or the probe](1)"
-msgstr ""
+msgstr "[Una libreria senza il pool asincrono o la sonda](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The program does not find the library when it starts](1)"
-msgstr ""
+msgstr "[Il programma non trova la libreria all'avvio](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[A thread waits forever](1)"
-msgstr ""
+msgstr "[Un thread aspetta per sempre](1)"
 
 #: docs/c/troubleshooting.md
 msgid "Building and linking"
-msgstr ""
+msgstr "Compilare e collegare"
 
 #: docs/c/troubleshooting.md
 msgid "A library without the asynchronous pool or the probe"
-msgstr ""
+msgstr "Una libreria senza il pool asincrono o la sonda"
 
 #: docs/c/troubleshooting.md
 msgid "The program does not find the library when it starts"
-msgstr ""
+msgstr "Il programma non trova la libreria all'avvio"
 
 #: docs/c/troubleshooting.md
 msgid "Check"
-msgstr ""
+msgstr "Controlla"
 
 #: docs/c/troubleshooting.md
 msgid "Message"
-msgstr ""
+msgstr "Messaggio"
 
 #: docs/c/troubleshooting.md
 msgid "The two files are not a pair."
-msgstr ""
+msgstr "I due file non sono una coppia."
 
 #: docs/c/troubleshooting.md
 msgid "TTLV over TLS"
-msgstr ""
+msgstr "TTLV su TLS"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS"
-msgstr ""
+msgstr "HTTPS"
 
 #: docs/c/troubleshooting.md
 msgid "JSON or XML"
-msgstr ""
+msgstr "JSON o XML"
 
 #: docs/c/troubleshooting.md
 msgid "A thread waits forever"
-msgstr ""
+msgstr "Un thread aspetta per sempre"
 
 #: docs/c/operations.md
 msgid "Names"
-msgstr ""
+msgstr "Nomi"
 
 #: docs/c/operations.md
 msgid "[What the server supports](1)"
-msgstr ""
+msgstr "[Cosa supporta il server](1)"
 
 #: docs/c/operations.md
 msgid "[Asynchronous operations](1)"
-msgstr ""
+msgstr "[Operazioni asincrone](1)"
 
 #: docs/c/options.md
 msgid "Server address and client identity"
-msgstr ""
+msgstr "Indirizzo del server e identità del client"
 
 #: docs/c/options.md
 msgid "Timeouts"
-msgstr ""
+msgstr "Timeout"
 
 #: docs/c/options.md
 msgid "0: no wait"
-msgstr ""
+msgstr "0: nessuna attesa"
 
 #: docs/c/options.md
 msgid "The size of a pool"
-msgstr ""
+msgstr "La dimensione di un pool"
 
 #: docs/c/options.md
 msgid "What is accepted"
-msgstr ""
+msgstr "Cosa si accetta"
 
 #: docs/c/options.md
 msgid "2.0, 2.1 and 3.0"
-msgstr ""
+msgstr "2.0, 2.1 e 3.0"
 
 #: docs/c/options.md
 msgid "16 MiB"
@@ -4459,723 +4459,723 @@ msgstr "16 MiB"
 
 #: docs/c/options.md
 msgid "64 levels"
-msgstr ""
+msgstr "64 livelli"
 
 #: docs/c/options.md
 msgid "nothing is checked"
-msgstr ""
+msgstr "non si controlla nulla"
 
 #: docs/c/options.md
 msgid "Server compatibility"
-msgstr ""
+msgstr "Compatibilità con il server"
 
 #: docs/c/options.md
 msgid "0: nothing is kept"
-msgstr ""
+msgstr "0: non si conserva nulla"
 
 #: docs/c/options.md
 msgid "Keeping an answer that cannot be read"
-msgstr ""
+msgstr "Conservare una risposta che non si può leggere"
 
 #: docs/c/options.md
 msgid "positive"
-msgstr ""
+msgstr "positivo"
 
 #: docs/c/options.md
 msgid "A response about another object"
-msgstr ""
+msgstr "Una risposta che riguarda un altro oggetto"
 
 #: docs/c/options.md
 msgid "Does"
-msgstr ""
+msgstr "Fa"
 
 #: docs/c/options.md
 msgid "Checks the text as loading would, without loading it, and without comparing it with the profiles the library has."
-msgstr ""
+msgstr "Controlla il testo come farebbe il caricamento, senza caricarlo e senza confrontarlo con i profili che la libreria ha."
 
 #: docs/c/options.md
 msgid "All of it in one sentence, for people."
-msgstr ""
+msgstr "Tutto in una frase, per le persone."
 
 #: docs/c/options.md
 msgid "Tracing and diagnostics"
-msgstr ""
+msgstr "Tracce e diagnostica"
 
 #: docs/c/options.md
 msgid "Null"
-msgstr ""
+msgstr "Null"
 
 #: docs/c/options.md
 msgid "Whether the version below is given."
-msgstr ""
+msgstr "Se la versione qui sotto è indicata."
 
 #: docs/c/options.md
 msgid "null: none is sent"
-msgstr ""
+msgstr "null: non se ne invia nessuno"
 
 #: docs/c/options.md
 msgid "The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
-msgstr ""
+msgstr "Il *Client Correlation Value* dell'header della richiesta: un testo del programma, che un server può scrivere nei suoi log, per ritrovarci cosa ha fatto questa richiesta. Non è il correlation value di un'operazione asincrona. Dalla 1.2.0."
 
 #: docs/c/options.md
 msgid "null: the connection's"
-msgstr ""
+msgstr "null: quello della connessione"
 
 #: docs/c/options.md
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Altri campi dell'header della richiesta, come il *Maximum Response Size* ([più avanti](1)). Dalla 1.4.0."
 
 #: docs/c/options.md
 msgid "`certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password`"
-msgstr ""
+msgstr "`certificate_file` e `key_file`, o `certificate_pem` e `key_pem`, o `pkcs12` e `pkcs12_password`"
 
 #: docs/c/options.md
 msgid "none: one of the three is required"
-msgstr ""
+msgstr "nessuno: uno dei tre è obbligatorio"
 
 #: docs/c/options.md
 msgid "none: required, unless `insecure_accept_anyone`"
-msgstr ""
+msgstr "nessuno: obbligatorio, salvo con `insecure_accept_anyone`"
 
 #: docs/c/options.md
 msgid "Structure"
-msgstr ""
+msgstr "Struttura"
 
 #: docs/c/options.md
 msgid "[Custom transports](1)"
-msgstr ""
+msgstr "[Trasporti personalizzati](1)"
 
 #: docs/c/options.md
 msgid "The probe"
-msgstr ""
+msgstr "La sonda"
 
 #: docs/c/options.md
 msgid "What is not a setting"
-msgstr ""
+msgstr "Cosa non è un'impostazione"
 
 #: docs/c/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
-msgstr ""
+msgstr "Il *Decrypt* riceve l'IV e il tag che il primo *Encrypt* ha restituito (AES-GCM ha entrambi), e il nuovo testo cifrato si conserva con i propri: senza di essi non si apre né l'uno né l'altro. `gcm` sono i *Cryptographic Parameters* di tutti e tre: la modalità, il suo *Tag Length*, di cui GCM ha bisogno, e *Random IV*, perché sia il server a creare l'IV."
 
 #: docs/c/pools.md
 msgid "A request"
-msgstr ""
+msgstr "Una richiesta"
 
 #: docs/c/pools.md
 msgid "Needs"
-msgstr ""
+msgstr "Requisiti"
 
 #: docs/c/pools.md
 msgid "The first connection agrees the KMIP version with the server; the others speak it without asking."
-msgstr ""
+msgstr "La prima connessione negozia la versione di KMIP con il server; le altre la parlano senza chiedere."
 
 #: docs/c/pools.md
 msgid "Hold a client for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "Tieni un client per una sola unità di lavoro, non per tutta la vita di un thread, altrimenti gli altri thread aspettano."
 
 #: docs/c/pools.md
 msgid "Argument"
-msgstr ""
+msgstr "Argomento"
 
 #: docs/c/pools.md
 msgid "Cancelling a request"
-msgstr ""
+msgstr "Annullare una richiesta"
 
 #: docs/c/pools.md
 msgid "Keeping one connection"
-msgstr ""
+msgstr "Tenere una sola connessione"
 
 #: docs/c/pools.md
 msgid "Nothing was sent"
-msgstr ""
+msgstr "Non è stato inviato nulla"
 
 #: docs/c/pools.md
 msgid "The version"
-msgstr ""
+msgstr "La versione"
 
 #: docs/c/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*."
-msgstr ""
+msgstr "Qualsiasi altra operazione inviata dal server viene rifiutata con *Operation Not Supported*."
 
 #: docs/c/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. Unless the program reads them, the library ignores them, or, if one is marked critical, refuses the whole message with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed."
-msgstr ""
+msgstr "Un server può mettere in una richiesta una *Message Extension*, ciò che un produttore aggiunge a KMIP. Se il programma non le legge, la libreria le ignora oppure, se una è marcata come critica, rifiuta l'intero messaggio con *Unknown Message Extension*, come chiede KMIP, e non ne esegue nulla."
 
 #: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
-msgstr ""
+msgstr "direttamente su TLS; `/kmip`"
 
 #: docs/c/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "I messaggi arrivano come richieste HTTPS `POST` a quel percorso. Un percorso attiva `https` da solo."
 
 #: docs/c/server-requests.md
 msgid "0: 5 minutes"
-msgstr ""
+msgstr "0: 5 minuti"
 
 #: docs/c/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
-msgstr ""
+msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerlo occupato. Negativo: nessun limite oltre a `timeout_ms` per ogni lettura e scrittura."
 
 #: docs/c/server-requests.md
 msgid "0: TLS 1.2"
-msgstr ""
+msgstr "0: TLS 1.2"
 
 #: docs/c/server-requests.md
 msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "null: l'elenco \"intermediate\" di Mozilla per i server (ECDHE e DHE con AES-GCM o ChaCha20-Poly1305); le tre suite di TLS 1.3"
 
 #: docs/c/server-requests.md
 msgid "false"
-msgstr ""
+msgstr "false"
 
 #: docs/c/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests."
-msgstr ""
+msgstr "Accetta chiunque si connetta, con o senza certificato. Chi raggiunge la porta può allora inviare chiavi al programma. Solo per i test."
 
 #: docs/c/server-requests.md
 msgid "Carrying the messages yourself"
-msgstr ""
+msgstr "Trasportare i messaggi da te"
 
 #: docs/c/probe.md
 msgid "There are two ways:"
-msgstr ""
+msgstr "Ci sono due modi:"
 
 #: docs/c/probe.md
 msgid "The options"
-msgstr ""
+msgstr "Le opzioni"
 
 #: docs/c/probe.md
 msgid "If not set"
-msgstr ""
+msgstr "Se non si imposta"
 
 #: docs/c/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS."
-msgstr ""
+msgstr "Le porte di KMIP su TLS e su HTTPS."
 
 #: docs/c/probe.md
 msgid "5696 both"
-msgstr ""
+msgstr "5696 entrambe"
 
 #: docs/c/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run` and the `date` of its run."
-msgstr ""
+msgstr "Una trascrizione da riprodurre invece di parlare con un server, con il `run` e la `date` della sua esecuzione."
 
 #: docs/c/probe.md
 msgid "What the server said of itself."
-msgstr ""
+msgstr "Cosa ha detto di sé il server."
 
 #: docs/c/probe.md
 msgid "The exchanges, if `record` asked for them."
-msgstr ""
+msgstr "Gli scambi, se `record` li ha chiesti."
 
 #: docs/c/probe.md
 msgid "The server needs `value`."
-msgstr ""
+msgstr "Il server ha bisogno di `value`."
 
 #: docs/c/probe.md
 msgid "Not measured: `why`."
-msgstr ""
+msgstr "Non misurata: `why`."
 
 #: docs/c/probe.md
 msgid "One transport or version needs what another refuses: `why`."
-msgstr ""
+msgstr "Un trasporto o una versione ha bisogno di ciò che un altro rifiuta: `why`."
 
 #: docs/c/probe.md
 msgid "It is as KMIP says."
-msgstr ""
+msgstr "È come dice KMIP."
 
 #: docs/c/probe.md
 msgid "It departs from KMIP, and no setting changes it."
-msgstr ""
+msgstr "Si discosta da KMIP, e nessuna impostazione lo cambia."
 
 #: docs/c/probe.md
 msgid "The server does not have it and says so, as KMIP allows."
-msgstr ""
+msgstr "Il server non ce l'ha e lo dice, come KMIP permette."
 
 #: docs/c/probe.md
 msgid "The answer does not tell."
-msgstr ""
+msgstr "La risposta non lo dice."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
-msgstr ""
+msgstr "Per scoprire"
 
 #: docs/c/diagnostics.md
 msgid "Use"
-msgstr ""
+msgstr "Usa"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it"
-msgstr ""
+msgstr "Cosa può risolverlo"
 
 #: docs/c/diagnostics.md
 msgid "What was sent and what came back"
-msgstr ""
+msgstr "Cosa è stato inviato e cosa è tornato"
 
 #: docs/c/diagnostics.md
 msgid "[A trace](1)"
-msgstr ""
+msgstr "[Una traccia](1)"
 
 #: docs/c/diagnostics.md
 msgid "The exact bytes the server sent"
-msgstr ""
+msgstr "I byte esatti inviati dal server"
 
 #: docs/c/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden."
-msgstr ""
+msgstr "Il messaggio inviato o ricevuto, come testo, con i segreti nascosti."
 
 #: docs/c/diagnostics.md
 msgid "Where the client connects again."
-msgstr ""
+msgstr "Dove il client si connette di nuovo."
 
 #: docs/c/diagnostics.md
 msgid "Which attempt this is, and how many there may be."
-msgstr ""
+msgstr "Quale tentativo è questo, e quanti possono essercene."
 
 #: docs/c/diagnostics.md
 msgid "The error, as text."
-msgstr ""
+msgstr "L'errore, come testo."
 
 #: docs/c/diagnostics.md
 msgid "What may fix it, or null."
-msgstr ""
+msgstr "Cosa può risolverlo, o null."
 
 #: docs/c/diagnostics.md
 msgid "The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on."
-msgstr ""
+msgstr "L'operazione della chiamata, con il nome che le dà KMIP; `Batch` per un batch. Dalla 1.2.0."
 
 #: docs/c/diagnostics.md
 msgid "A request failed."
-msgstr ""
+msgstr "Una richiesta non è riuscita."
 
 #: docs/c/diagnostics.md
 msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
-msgstr ""
+msgstr "Una chiamata ha aspettato una connessione di un pool che le aveva tutte in uso. Dalla 1.2.0."
 
 #: docs/c/diagnostics.md
 msgid "What a trace never shows"
-msgstr ""
+msgstr "Cosa una traccia non mostra mai"
 
 #: docs/c/diagnostics.md
 msgid "The [shared page](1) says what is kept, what is not, and why it is off by default."
-msgstr ""
+msgstr "La [pagina comune](1) dice cosa si conserva, cosa no, e perché è disattivato di default."
 
 #: docs/c/diagnostics.md
 msgid "Each call that failed: its message, where it comes from, its kind and its hint."
-msgstr ""
+msgstr "Ogni chiamata non riuscita: il suo messaggio, da dove viene, il suo tipo e il suo suggerimento."
 
 #: docs/c/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
-msgstr ""
+msgstr "Ciò che la libreria ha tollerato o corretto: una richiesta inviata di nuovo, una connessione riaperta, una risposta letta comunque."
 
 #: docs/c/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners."
-msgstr ""
+msgstr "Connessioni aperte e chiuse, pool, profili, listener."
 
 #: docs/c/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure."
-msgstr ""
+msgstr "Ogni richiesta e ogni risposta in breve, le impostazioni in vigore, il dettaglio tecnico di ogni errore."
 
 #: docs/c/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS and of the transport."
-msgstr ""
+msgstr "Ogni messaggio come testo senza i suoi segreti, e i passi di TLS e del trasporto."
 
 #: docs/c/telemetry.md
 msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "Cosa si misura, e i nomi che un backend di metriche dovrebbe usare, sono nella [pagina per tutti i linguaggi](1). Dalla 1.2.0."
 
 #: docs/c/telemetry.md
 msgid "The connections of a pool"
-msgstr ""
+msgstr "Le connessioni di un pool"
 
 #: docs/c/telemetry.md
 msgid "The parent of a span"
-msgstr ""
+msgstr "Il padre di uno span"
 
 #: docs/c/post-quantum.md
 msgid "Then activate both keys. For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "Poi attiva entrambe le chiavi. Per ML-KEM, indica l'algoritmo ML-KEM-768 e l'uso *Key Agreement* per entrambe le chiavi."
 
 #: docs/c/jwt.md
 msgid "Another"
-msgstr ""
+msgstr "Un altro"
 
 #: docs/c/platform-keys.md
 msgid "With a library that signs with a callback"
-msgstr ""
+msgstr "Con una libreria che firma con una callback"
 
 #: docs/c/platform-keys.md
 msgid "The example"
-msgstr ""
+msgstr "L'esempio"
 
 #: docs/c/byok.md
 msgid "The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS"
-msgstr ""
+msgstr "Il cloud non importa quella chiave, o la chiave di wrapping non è una delle sue. Nel KMS non è stato creato nulla"
 
 #: docs/c/byok.md
 msgid "The KMS did not wrap the key as it was asked. It is not given"
-msgstr ""
+msgstr "Il KMS non ha fatto il wrapping della chiave come gli era stato chiesto. Non viene restituita"
 
 #: docs/c/transfer.md
 msgid "Secret material may pass through the memory of this process in clear"
-msgstr ""
+msgstr "Il materiale segreto può passare in chiaro nella memoria di questo processo"
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
-msgstr ""
+msgstr "Se è arrivato alla fine, ogni oggetto è nella destinazione e i server non dicono nulla di diverso su nessuno. Ciò che non si è potuto confrontare è in ogni oggetto"
 
 #: docs/c/transfer.md
 msgid "What there is to say of the run as a whole"
-msgstr ""
+msgstr "Ciò che c'è da dire dell'esecuzione nel suo insieme"
 
 #: docs/c/transfer.md
 msgid "The report for people and for a program, and the table of identifiers"
-msgstr ""
+msgstr "Il rapporto per le persone e per un programma, e la tabella degli identificatori"
 
 #: docs/c/transfer.md
 msgid "Of the last two, why"
-msgstr ""
+msgstr "Degli ultimi due, il perché"
 
 #: docs/c/transfer.md
 msgid "Lists of texts: what the target does not have, what both say the same of, and what could not be compared"
-msgstr ""
+msgstr "Elenchi di testi: cosa manca alla destinazione, su cosa entrambi dicono lo stesso, e cosa non si è potuto confrontare"
 
 #: docs/c/transfer.md
 msgid "The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made"
-msgstr ""
+msgstr "Il nome, il journal o la chiave di wrapping non si possono usare, o la destinazione non crea oggetti. Non è stato creato nulla"
 
 #: docs/c/transfer.md
 msgid "The source could not be listed, or a connection was lost before the first object"
-msgstr ""
+msgstr "Non è stato possibile elencare l'origine, o una connessione si è persa prima del primo oggetto"
 
 #: docs/c/request-hook.md
 msgid "Refusing"
-msgstr ""
+msgstr "Rifiutare"
 
 #: docs/c/request-hook.md
 msgid "Filling"
-msgstr ""
+msgstr "Compilare"
 
 #: docs/c/request-hook.md
 msgid "Those of [every hook](1), and:"
-msgstr ""
+msgstr "Quelle di [ogni hook](1), e:"
 
 #: docs/c/agility.md
 msgid "From the root of the repository:"
-msgstr ""
+msgstr "Dalla radice del repository:"
 
 #: docs/c/agility.md
 msgid "Key"
-msgstr ""
+msgstr "Chiave"
 
 #: docs/c/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "Apre anche i dati sigillati con un'altra chiave del KMS: una più vecchia, dopo una rotazione."
 
 #: docs/c/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB."
-msgstr ""
+msgstr "La dimensione dei segmenti che sigilla, da 16 byte a 16 MiB."
 
 #: docs/c/envelope.md
 msgid "64 KiB."
-msgstr ""
+msgstr "64 KiB."
 
 #: docs/c/envelope.md
 msgid "How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "Quanti byte sigilla una chiave dati riutilizzata, fino a 1 TiB (dalla 1.3.0). Zero disattiva il riutilizzo."
 
 #: docs/c/envelope.md
 msgid "1 GiB."
-msgstr ""
+msgstr "1 GiB."
 
 #: docs/c/envelope.md
 msgid "Streams"
-msgstr ""
+msgstr "Stream"
 
 #: docs/c/envelope.md
 msgid "Files"
-msgstr ""
+msgstr "Files"
 
 #: docs/c/safety.md
 msgid "One thread at a time, which need not be the one that accepted it."
-msgstr ""
+msgstr "Un thread alla volta, che non deve essere per forza quello che l'ha accettata."
 
 #: docs/c/stability.md
 msgid "Said here so that nobody looks for it:"
-msgstr ""
+msgstr "Lo diciamo qui perché nessuno lo cerchi:"
 
 #: docs/c/bindings.md
 msgid "Source"
-msgstr ""
+msgstr "Fonte"
 
 #: docs/c/bindings.md
 msgid "The Foreign Function & Memory API"
-msgstr ""
+msgstr "La Foreign Function & Memory API"
 
 #: docs/c/bindings.md
 msgid "cgo"
-msgstr ""
+msgstr "cgo"
 
 #: docs/c/bindings.md
 msgid "An addon in C, through Node-API"
-msgstr ""
+msgstr "Un addon in C, tramite Node-API"
 
 #: docs/c/bindings.md
 msgid "The library"
-msgstr ""
+msgstr "La libreria"
 
 #: docs/c/bindings.md
 msgid "Functions the library calls"
-msgstr ""
+msgstr "Funzioni che la libreria chiama"
 
 #: docs/c/bindings.md
 msgid "Binding"
-msgstr ""
+msgstr "Binding"
 
 #: docs/java.md
 msgid "**How it is made**"
-msgstr ""
+msgstr "**Com'è fatto**"
 
 #: docs/java.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr ""
+msgstr "**Non hai un server KMIP a portata di mano?** Il repository ha quello che usano i suoi test. Risponde a *Discover Versions*, *Create*, *Get* e *Destroy*, cioè ciò che serve a questo programma, e al ciclo di vita di una chiave, ai suoi attributi, a *Locate*, e a un *Encrypt* e un *Decrypt* che sono uno XOR, tenendo i suoi oggetti in memoria ([quali](1)); non è un KMS. Nel clone:"
 
 #: docs/java.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
-msgstr ""
+msgstr "Ha scritto un'autorità di certificazione, un certificato del server e un certificato client in `/tmp/kmipkit-certs`, e ascolta sulla prima porta (KMIP su TLS; la seconda è HTTPS) finché il suo standard input non viene chiuso. In un altro terminale, con quella prima porta:"
 
 #: docs/java.md
 msgid "**Against your server**, the same command with its address and your certificates:"
-msgstr ""
+msgstr "**Con il tuo server**, lo stesso comando con il suo indirizzo e i tuoi certificati:"
 
 #: docs/java.md
 msgid "A request is started with a shortcut, refined, and sent:"
-msgstr ""
+msgstr "Una richiesta si inizia con una scorciatoia, si affina e si invia:"
 
 #: docs/java.md
 msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr ""
+msgstr "La forma con la richiesta è per un'operazione senza scorciatoia (*Query*, *Export*, *Derive Key*...), un campo che nessuna scorciatoia copre, e il codice che gestisce richieste di qualsiasi operazione ([richieste](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
-msgstr ""
+msgstr "[Installazione ed esecuzione](1)"
 
 #: docs/java.md
 msgid "Write the requests programs write most in one line, as in Rust"
-msgstr ""
+msgstr "Scrivere in una riga le richieste che i programmi scrivono di più, come in Rust"
 
 #: docs/java.md
 msgid "Build any request, read a response; attributes; any structure of KMIP"
-msgstr ""
+msgstr "Costruire qualsiasi richiesta, leggere una risposta; attributi; qualsiasi struttura di KMIP"
 
 #: docs/java.md
 msgid "Take a password of the program's settings from the KMS"
-msgstr ""
+msgstr "Prendere dal KMS una password delle impostazioni del programma"
 
 #: docs/java.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; stop listening"
-msgstr ""
+msgstr "Ricevere ciò che un server invia: *Put*, *Notify*, *Query*; smettere di ascoltare"
 
 #: docs/java.md
 msgid "[Answering the server](1), [stopping](2)"
-msgstr ""
+msgstr "[Rispondere al server](1), [arresto](2)"
 
 #: docs/java.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
-msgstr ""
+msgstr "Parlare con un server che legge solo alcune forme: il suo profilo, le impostazioni di una connessione, di una chiamata o di un batch"
 
 #: docs/java.md
 msgid "[Connecting: a server's profile](1), [every setting](2), [profiles.md](3)"
-msgstr ""
+msgstr "[Connessione: il profilo di un server](1), [tutte le impostazioni](2), [profiles.md](3)"
 
 #: docs/java.md
 msgid "Ask a server which profile it needs; load a profile from a file"
-msgstr ""
+msgstr "Chiedere a un server di quale profilo ha bisogno; caricare un profilo da un file"
 
 #: docs/java.md
 msgid "[Detecting a server's profile](1), [loading one](2)"
-msgstr ""
+msgstr "[Rilevare il profilo di un server](1), [caricarne uno](2)"
 
 #: docs/java.md
 msgid "[Encrypted columns](1)"
-msgstr ""
+msgstr "[Colonne cifrate](1)"
 
 #: docs/java.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on)"
-msgstr ""
+msgstr "Sapere quali certificati del KMS scadono presto, e farli emettere di nuovo (dalla 1.3.0)"
 
 #: docs/java.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on)"
-msgstr ""
+msgstr "Sapere quali chiavi e certificati ci sono nel KMS, senza nessuna policy, e scriverne un CBOM CycloneDX (dalla 1.4.0)"
 
 #: docs/java.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "Cambiare gli algoritmi senza cambiare il programma: un file di policy dice come si crea ogni chiave e cosa si rifiuta; ruotare e migrare le chiavi; seguire le policy di una cartella, di un KMS o di un server centrale (un pacchetto a sé)"
 
 #: docs/java.md
 msgid "What happens when a connection is lost; what is sent again; pools"
-msgstr ""
+msgstr "Cosa succede quando si perde una connessione; cosa si invia di nuovo; pool"
 
 #: docs/java.md
 msgid "Every operation and its method"
-msgstr ""
+msgstr "Tutte le operazioni e il loro metodo"
 
 #: docs/java.md
 msgid "Every shortcut, with its Rust name"
-msgstr ""
+msgstr "Tutte le scorciatoie, con il loro nome in Rust"
 
 #: docs/java.md
 msgid "Every exception, its cause and what to do"
-msgstr ""
+msgstr "Tutte le eccezioni, la loro causa e cosa fare"
 
 #: docs/java.md
 msgid "How the binding is made, generated and tested"
-msgstr ""
+msgstr "Come si crea, si genera e si testa il binding"
 
 #: docs/java.md
 msgid "Every class, method and constant"
-msgstr ""
+msgstr "Tutte le classi, i metodi e le costanti"
 
 #: docs/java/install.md
 msgid "Installing and running"
-msgstr ""
+msgstr "Installazione ed esecuzione"
 
 #: docs/java/install.md
 msgid "Where the program runs:"
-msgstr ""
+msgstr "Dove si esegue il programma:"
 
 #: docs/java/install.md
 msgid "3.0 or later, or none"
-msgstr ""
+msgstr "3.0 o successiva, o nessuna"
 
 #: docs/java/install.md
 msgid "Building the native library ([platforms.md](1))."
-msgstr ""
+msgstr "Compilare la libreria nativa ([platforms.md](1))."
 
 #: docs/java/install.md
 msgid "OpenSSL's headers"
-msgstr ""
+msgstr "Gli header di OpenSSL"
 
 #: docs/java/install.md
 msgid "3.0 or later"
-msgstr ""
+msgstr "3.0 o successiva"
 
 #: docs/java/install.md
 msgid "Building the native library."
-msgstr ""
+msgstr "Compilare la libreria nativa."
 
 #: docs/java/install.md
 msgid "The file, in the unpacked archive"
-msgstr ""
+msgstr "Il file, nell'archivio estratto"
 
 #: docs/java/install.md
 msgid "Links to the system's OpenSSL 3."
-msgstr ""
+msgstr "Si collega all'OpenSSL 3 del sistema."
 
 #: docs/java/install.md
 msgid "OpenSSL inside."
-msgstr ""
+msgstr "Con OpenSSL all'interno."
 
 #: docs/java/install.md
 msgid "Building from source"
-msgstr ""
+msgstr "Compilare dai sorgenti"
 
 #: docs/java/install.md
 msgid "Flag"
-msgstr ""
+msgstr "Flag"
 
 #: docs/java/install.md
 msgid "Finding the native library"
-msgstr ""
+msgstr "Trovare la libreria nativa"
 
 #: docs/java/install.md
 msgid "Meant for"
-msgstr ""
+msgstr "Pensato per"
 
 #: docs/java/install.md
 msgid "The file named by the environment variable `KMIPKIT_LIBRARY`"
-msgstr ""
+msgstr "Il file indicato dalla variabile d'ambiente `KMIPKIT_LIBRARY`"
 
 #: docs/java/install.md
 msgid "Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](1)."
-msgstr ""
+msgstr "Si prova per primo: valgono gli aggiornamenti di OpenSSL della distribuzione, e la sua configurazione; [con un provider FIPS](1)."
 
 #: docs/java/install.md
 msgid "Used when the first does not load (no `libssl.so.3`)."
-msgstr ""
+msgstr "Si usa quando il primo non si carica (manca `libssl.so.3`)."
 
 #: docs/java/install.md
 msgid "macOS, Windows"
-msgstr ""
+msgstr "macOS, Windows"
 
 #: docs/java/install.md
 msgid "None: the system has no OpenSSL to link to."
-msgstr ""
+msgstr "Nessuno: il sistema non ha un OpenSSL a cui collegarsi."
 
 #: docs/java/install.md
 msgid "Used."
-msgstr ""
+msgstr "Si usa."
 
 #: docs/java/install.md
 msgid "A library of your own"
-msgstr ""
+msgstr "Una libreria tua"
 
 #: docs/java/install.md
 msgid "What to ship"
-msgstr ""
+msgstr "Cosa distribuire"
 
 #: docs/java/install.md
 msgid "Linux x86-64 (`ubuntu-latest`)"
-msgstr ""
+msgstr "Linux x86-64 (`ubuntu-latest`)"
 
 #: docs/java/install.md
 msgid "macOS arm64 (`macos-latest`)"
-msgstr ""
+msgstr "macOS arm64 (`macos-latest`)"
 
 #: docs/java/install.md
 msgid "Windows x86-64 (`windows-latest`)"
-msgstr ""
+msgstr "Windows x86-64 (`windows-latest`)"
 
 #: bindings/java/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
-msgstr ""
+msgstr "Chiavi post-quantum: firma e verifica con ML-DSA, e condivide un segreto con ML-KEM, fino a un messaggio che una parte cifra e l'altra decifra ([la guida](1)). Serve un server KMIP 3.0. Dalla 1.2.0."
 
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
-msgstr ""
+msgstr "Una chiave del KMS con il wrapping fatto dal KMS per AWS, Azure o Google, nel file che questi importano ([la guida](1)). Serve `WRAPPING_KEY`, il file con la chiave pubblica data dal cloud. Dalla 1.3.0."
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
-msgstr ""
+msgstr "Il server si indica con variabili d'ambiente, le stesse degli esempi in Rust e in C:"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on, `Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "Dalla 1.1.0, `Envelope` sigilla i dati nel programma con una chiave propria che una chiave del KMS protegge, e ruota la chiave del KMS senza cifrare di nuovo i dati ([cifratura envelope](1))."
 
 #: bindings/java/README.md
 msgid "Running"
-msgstr ""
+msgstr "Esecuzione"
 
 #: bindings/java/README.md
 msgid "What is in it"
-msgstr ""
+msgstr "Cosa contiene"
 
 #: docs/java/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. A server that does not follow KMIP in everything also needs its profile, one line more ([a server's profile](1)):"
-msgstr ""
+msgstr "È TTLV su TLS sulla porta 5696, che ogni server KMIP offre. Un server che non segue KMIP in tutto ha bisogno anche del suo profilo, una riga in più ([il profilo di un server](1)):"
 
 #: docs/java/connecting.md
 msgid "TLS is done by OpenSSL inside the native library. So:"
-msgstr ""
+msgstr "A TLS ci pensa OpenSSL, dentro la libreria nativa. Quindi:"
 
 #: docs/java/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase:"
-msgstr ""
+msgstr "Una chiave privata PEM cifrata (`BEGIN ENCRYPTED PRIVATE KEY`) richiede la sua passphrase:"
 
 #: docs/java/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "Anche un `AsyncPool` li ha (`pool.tlsDetails()`, dalla 1.4.0): ciò che è stato negoziato per la sua ultima connessione usata, noto dal momento in cui si crea il pool."
 
 #: docs/java/connecting.md
 msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
@@ -5191,463 +5191,463 @@ msgstr "`crlPem` prende le stesse liste dalla memoria, per un programma che non 
 
 #: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "Un server può accettare i messaggi come richieste HTTPS, e in JSON o XML invece che in TTLV. Per ognuna di queste scelte basta una riga, e nient'altro cambia nel programma. La porta è 5696 se non si indica, come su TLS; Cosmian KMS ha HTTPS sulla 9998, come qui:"
 
 #: docs/java/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr ""
+msgstr "È ciò che dice il server di test (`kmipkit-test-server`), che non dichiara quale prodotto è. Cosmian KMS 5.30.0 lo dichiara, e la riga è `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([rilevare il profilo di un server](1))."
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
-msgstr ""
+msgstr "Rilevare il profilo di un server"
 
 #: docs/java/connecting.md
 msgid "Loading a profile from a file"
-msgstr ""
+msgstr "Caricare un profilo da un file"
 
 #: docs/java/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded at run time:"
-msgstr ""
+msgstr "Un server di cui la libreria non ha il profilo, o una versione che non ha misurato, riceve un profilo come file, nel formato di quelli integrati ([profiles/format.md](1)), caricato a runtime:"
 
 #: docs/java/connecting.md
 msgid "Load it, every version, without giving one: `Profile.find` names it after."
-msgstr ""
+msgstr "Caricarlo, con tutte le versioni, senza indicarne una: dopo, `Profile.find` lo trova per nome."
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr ""
+msgstr "**Caricare due volte lo stesso profilo restituisce il primo**, un `Profile` uguale. Un profilo di un prodotto e di una versione che la libreria ha già viene rifiutato, a meno che dica esattamente lo stesso: un profilo caricato non ne sostituisce mai uno. In un programma si caricano al massimo 256 file di profilo."
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
-msgstr ""
+msgstr "Oltre al certificato, un server può chiedere una credenziale in ogni richiesta. Se si indica nelle opzioni, si invia con ognuna:"
 
 #: docs/java/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure."
-msgstr ""
+msgstr "La inviano tutte le connessioni create con quelle opzioni: quelle di un `Pool` o di un `AsyncPool`, e quelle riaperte dopo un errore."
 
 #: docs/java/connecting.md
 msgid "What it says"
-msgstr ""
+msgstr "Cosa dice"
 
 #: docs/java/connecting.md
 msgid "Without it"
-msgstr ""
+msgstr "Senza"
 
 #: docs/java/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "La richiesta più grande che `receive` può dare, e il suo annidamento più profondo. Una più grande termina `serve`. Si chiede una volta sola, da `over`. Dalla 1.5.0."
 
 #: docs/java/connecting.md
 msgid "16 MiB and 64 levels"
-msgstr ""
+msgstr "16 MiB e 64 livelli"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
-msgstr ""
+msgstr "Invia un'operazione con un payload scritto da te ([più avanti](1))."
 
 #: docs/java/requests.md
 msgid "Sends a message you encoded ([below](1))."
-msgstr ""
+msgstr "Invia un messaggio codificato da te ([più avanti](1))."
 
 #: docs/java/requests.md
 msgid "The fields of an operation"
-msgstr ""
+msgstr "I campi di un'operazione"
 
 #: docs/java/requests.md
 msgid "Field of KMIP"
-msgstr ""
+msgstr "Campo di KMIP"
 
 #: docs/java/requests.md
 msgid "A number, an enumeration, a mask"
-msgstr ""
+msgstr "Un numero, un'enumerazione, una maschera"
 
 #: docs/java/requests.md
 msgid "Text"
-msgstr ""
+msgstr "Testo"
 
 #: docs/java/requests.md
 msgid "Bytes (*IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "Byte (*IV/Counter/Nonce*...)"
 
 #: docs/java/requests.md
 msgid "*Data*"
-msgstr ""
+msgstr "*Data*"
 
 #: docs/java/requests.md
 msgid "*Attributes*"
-msgstr ""
+msgstr "*Attributes*"
 
 #: docs/java/requests.md
 msgid "Several of one"
-msgstr ""
+msgstr "Più di uno"
 
 #: docs/java/requests.md
 msgid "The object with that identifier."
-msgstr ""
+msgstr "L'oggetto con quell'identificatore."
 
 #: docs/java/requests.md
 msgid "The object of the previous request of the batch ([batches](1)). Other values of `UniqueIdentifier` name other objects the server remembers."
-msgstr ""
+msgstr "L'oggetto della richiesta precedente del batch ([batch](1)). Altri valori di `UniqueIdentifier` indicano altri oggetti che il server ricorda."
 
 #: docs/java/requests.md
 msgid "An object by its *Name*."
-msgstr ""
+msgstr "Un oggetto per il suo *Name*."
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "Dalla 1.4.0, ogni attributo di KMIP ha anche un metodo che lo aggiunge, con il tipo del suo valore, e uno con lo stesso nome che lo legge, così non serve nessun tag:"
 
 #: docs/java/requests.md
 msgid "Build"
-msgstr ""
+msgstr "Costruire"
 
 #: docs/java/requests.md
 msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
-msgstr ""
+msgstr "Il testo di un item può contenere un carattere zero (`\"\\0\"`), quindi un item letto si riscrive com'era, tranne in XML, che non ha quel carattere. Un campo di testo di una richiesta o di una struttura continua a rifiutarlo prima di inviare qualsiasi cosa. Dalla 1.4.0."
 
 #: docs/java/requests.md
 msgid "The structures every program builds"
-msgstr ""
+msgstr "Le strutture che ogni programma costruisce"
 
 #: docs/java/requests.md
 msgid "*Revocation Reason*"
-msgstr ""
+msgstr "*Revocation Reason*"
 
 #: docs/java/requests.md
 msgid "*Cryptographic Domain Parameters*"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*"
 
 #: docs/java/requests.md
 msgid "*Protocol Version*"
-msgstr ""
+msgstr "*Protocol Version*"
 
 #: docs/java/requests.md
 msgid "Every structure as a class"
-msgstr ""
+msgstr "Ogni struttura come classe"
 
 #: docs/java/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**Due di esse hanno un `tag`**, perché il loro item può averne uno di due. `KeyInformation` è una *Encryption Key Information* o, con `Tag.MAC_SIGNATURE_KEY_INFORMATION`, una *MAC/Signature Key Information*; `RngParameters` è *RNG Parameters* o, con `Tag.RANDOM_NUMBER_GENERATOR`, un *Random Number Generator*. 0 è il primo. La lettura di un item lo compila, quindi ciò che si legge si scrive con lo stesso tag; dentro un'altra struttura lo decide il campo."
 
 #: docs/java/requests.md
 msgid "More than the fields: a `Call`"
-msgstr ""
+msgstr "Più dei campi: una `Call`"
 
 #: docs/java/requests.md
 msgid "How this request is written"
-msgstr ""
+msgstr "Come si scrive questa richiesta"
 
 #: docs/java/requests.md
 msgid "Payloads the library does not read"
-msgstr ""
+msgstr "Payload che la libreria non legge"
 
 #: docs/java/requests.md
 msgid "`client.exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.exchange` invia un intero messaggio di richiesta codificato dal programma, in TTLV, attraverso la connessione del client, e restituisce la risposta in TTLV: per inviare di nuovo un messaggio conservato, o per vedere cosa fa un server con uno non valido. Dalla 1.5.0."
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
-msgstr ""
+msgstr "L'operazione *Re-key Key Pair*"
 
 #: docs/java/requests.md
 msgid "The field *Unique Identifier*"
-msgstr ""
+msgstr "Il campo *Unique Identifier*"
 
 #: docs/java/requests.md
 msgid "The tag *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "Il tag *Cryptographic Usage Mask*"
 
 #: docs/java/requests.md
 msgid "The value *Symmetric Key* of *Object Type*"
-msgstr ""
+msgstr "Il valore *Symmetric Key* di *Object Type*"
 
 #: docs/java/requests.md
 msgid "The bit *Encrypt* of *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "Il bit *Encrypt* di *Cryptographic Usage Mask*"
 
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
-msgstr ""
+msgstr "Che forma ha una scorciatoia"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
-msgstr ""
+msgstr "Gli affinamenti"
 
 #: docs/java/shortcuts.md
 msgid "the six cryptographic calls"
-msgstr ""
+msgstr "le sei chiamate crittografiche"
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has"
-msgstr ""
+msgstr "Cosa ha ogni scorciatoia"
 
 #: docs/java/shortcuts.md
 msgid "Without waiting: an AsyncPool"
-msgstr ""
+msgstr "Senza aspettare: un AsyncPool"
 
 #: docs/java/shortcuts.md
 msgid "In a batch"
-msgstr ""
+msgstr "In un batch"
 
 #: docs/java/shortcuts.md
 msgid "Checking and previewing"
-msgstr ""
+msgstr "Controllo e anteprima"
 
 #: docs/java/shortcuts.md
 msgid "What a request is sent with"
-msgstr ""
+msgstr "Con cosa si invia una richiesta"
 
 #: docs/java/shortcuts.md
 msgid "A field no shortcut covers"
-msgstr ""
+msgstr "Un campo che nessuna scorciatoia copre"
 
 #: docs/java/shortcuts.md
 msgid "The classes"
-msgstr ""
+msgstr "Le classi"
 
 #: docs/java/shortcuts.md
 msgid "Class"
-msgstr ""
+msgstr "Classe"
 
 #: docs/java/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**In KMIP 3.0, *Revoke* rende sempre l'oggetto Compromised**, qualunque sia il motivo (§6.1.51). Per porre fine all'uso di una chiave che non è compromessa c'è *Deactivate* (`client.deactivate(...)`), che la 2.0 e la 2.1 non hanno. `client.retire(...)` invia quello giusto per la versione della connessione."
 
 #: docs/java/errors.md
 msgid "Exceptions"
-msgstr ""
+msgstr "Eccezioni"
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing."
-msgstr ""
+msgstr "Se è certo che il server non ha ricevuto nulla."
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Se la `Connection` di un listener è terminata perché questo programma l'ha chiusa, e non perché si è persa ([arresto](1)). Dalla 1.5.0."
 
 #: docs/java/errors.md
 msgid "Whether the connection is what failed."
-msgstr ""
+msgstr "Se è la connessione ciò che non ha funzionato."
 
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
-msgstr ""
+msgstr "Se la richiesta usa ciò che manca alla versione di KMIP della connessione."
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
-msgstr ""
+msgstr "La risposta che non è stato possibile leggere"
 
 #: docs/java/errors.md
 msgid "The `Encoding` the answer arrived in."
-msgstr ""
+msgstr "L'`Encoding` in cui è arrivata la risposta."
 
 #: docs/java/errors.md
 msgid "The length of the whole answer, in bytes."
-msgstr ""
+msgstr "La lunghezza dell'intera risposta, in byte."
 
 #: docs/java/errors.md
 msgid "Every kind"
-msgstr ""
+msgstr "Tutti i tipi"
 
 #: docs/java/errors.md
 msgid "Sent?"
-msgstr ""
+msgstr "Inviata?"
 
 #: docs/java/errors.md
 msgid "The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks."
-msgstr ""
+msgstr "La richiesta non si può scrivere nella versione di KMIP della connessione o nel suo XML (un carattere di controllo in un testo), è troppo grande, o usa ciò che manca al prodotto dichiarato."
 
 #: docs/java/errors.md
 msgid "The server refused or failed."
-msgstr ""
+msgstr "Il server ha rifiutato o non è riuscito a eseguirla."
 
 #: docs/java/errors.md
 msgid "The server offers none of the KMIP versions the client may speak."
-msgstr ""
+msgstr "Il server non offre nessuna delle versioni di KMIP che il client può parlare."
 
 #: docs/java/errors.md
 msgid "Exceptions that are not `KmipException`"
-msgstr ""
+msgstr "Eccezioni che non sono `KmipException`"
 
 #: docs/java/errors.md
 msgid "Exception"
-msgstr ""
+msgstr "Eccezione"
 
 #: docs/java/errors.md
 msgid "Hints, and the names in them"
-msgstr ""
+msgstr "I suggerimenti, e i nomi che contengono"
 
 #: docs/java/errors.md
 msgid "What is not an exception"
-msgstr ""
+msgstr "Cosa non è un'eccezione"
 
 #: docs/java/errors.md
 msgid "What the library does, each failure included, is in its own logs when they are turned on ([the library's logs](1))."
-msgstr ""
+msgstr "Ciò che fa la libreria, compreso ogni errore, è nei suoi log quando sono attivati ([i log della libreria](1))."
 
 #: docs/java/troubleshooting.md
 msgid "[The library is found but cannot be loaded](1)"
-msgstr ""
+msgstr "[La libreria si trova ma non si può caricare](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library has another ABI](1)"
-msgstr ""
+msgstr "[La libreria ha un'altra ABI](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [the name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[Il certificato del server non è attendibile](1), [il nome nel certificato non è l'host](2)"
 
 #: docs/java/troubleshooting.md
 msgid "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting"
-msgstr ""
+msgstr "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` alla connessione"
 
 #: docs/java/troubleshooting.md
 msgid "The first request waits and then fails, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "La prima richiesta aspetta e poi non riesce, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
 
 #: docs/java/troubleshooting.md
 msgid "[The first request fails or hangs](1)"
-msgstr ""
+msgstr "[La prima richiesta non riesce o resta bloccata](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The KMIP version](1)"
-msgstr ""
+msgstr "[La versione di KMIP](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server does not read a form KMIP allows](1)"
-msgstr ""
+msgstr "[Il server non legge una forma che KMIP permette](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server has no profile for that version](1)"
-msgstr ""
+msgstr "[Il server non ha un profilo per quella versione](1)"
 
 #: docs/java/troubleshooting.md
 msgid "The library is found but cannot be loaded"
-msgstr ""
+msgstr "La libreria si trova ma non si può caricare"
 
 #: docs/java/troubleshooting.md
 msgid "The library has another ABI"
-msgstr ""
+msgstr "La libreria ha un'altra ABI"
 
 #: docs/java/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one connected to, as happens when connecting by address or through a tunnel. Say which name it has:"
-msgstr ""
+msgstr "`IP address mismatch` o `hostname mismatch`: il certificato è attendibile ma è stato emesso per un nome diverso da quello a cui ci si è connessi, come succede quando ci si connette per indirizzo o attraverso un tunnel. Indica quale nome ha:"
 
 #: docs/java/troubleshooting.md
 msgid "Against the test server of the repository, a client without a certificate sees:"
-msgstr ""
+msgstr "Con il server di test del repository, un client senza certificato vede:"
 
 #: docs/java/troubleshooting.md
 msgid "With TLS 1.3 the refusal arrives after the handshake, with the first message, so the kind is `CONNECTION` and not `TLS`. If the certificate is right and the server still refuses, the server's log says why: the client sees only the alert."
-msgstr ""
+msgstr "Con TLS 1.3 il rifiuto arriva dopo l'handshake, con il primo messaggio, quindi il tipo è `CONNECTION` e non `TLS`. Se il certificato è giusto e il server rifiuta comunque, il log del server dice perché: il client vede solo l'alert."
 
 #: docs/java/troubleshooting.md
 msgid "They are read when connecting, and the kind is `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "Si leggono alla connessione, e il tipo è `CONFIGURATION`: non è stato inviato nulla."
 
 #: docs/java/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate given twice, or a key in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
-msgstr ""
+msgstr "Il file non è una chiave privata PEM: è stato indicato due volte il certificato, o la chiave è in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
 
 #: docs/java/troubleshooting.md
 msgid "The first request fails or hangs"
-msgstr ""
+msgstr "La prima richiesta non riesce o resta bloccata"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing until the timeout, then `the server did not answer in time`, kind `TIMEOUT`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "Nulla fino al timeout, poi `the server did not answer in time`, tipo `TIMEOUT`. Il server sta aspettando una richiesta HTTP."
 
 #: docs/java/troubleshooting.md
 msgid "`the other end closed the connection`, kind `CONNECTION`."
-msgstr ""
+msgstr "`the other end closed the connection`, tipo `CONNECTION`."
 
 #: docs/java/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `HTTP`."
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`, tipo `HTTP`."
 
 #: docs/java/troubleshooting.md
 msgid "What each prints, with its hint:"
-msgstr ""
+msgstr "Cosa stampa ognuno, con il suo suggerimento:"
 
 #: docs/java/troubleshooting.md
 msgid "The server does not read a form KMIP allows"
-msgstr ""
+msgstr "Il server non legge una forma che KMIP permette"
 
 #: docs/java/troubleshooting.md
 msgid "What to do, the first that applies:"
-msgstr ""
+msgstr "Cosa fare, la prima che si applica:"
 
 #: docs/java/troubleshooting.md
 msgid "The server has no profile for that version"
-msgstr ""
+msgstr "Il server non ha un profilo per quella versione"
 
 #: docs/java/troubleshooting.md
 msgid "The server sent nothing for as long as the timeout."
-msgstr ""
+msgstr "Il server non ha inviato nulla per tutta la durata del timeout."
 
 #: docs/java/troubleshooting.md
 msgid "What to send in a report"
-msgstr ""
+msgstr "Cosa inviare in una segnalazione"
 
 #: docs/java/troubleshooting.md
 msgid "The issue tracker of the repository is where to report. Say:"
-msgstr ""
+msgstr "Le segnalazioni si fanno nell'issue tracker del repository. Indica:"
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr ""
+msgstr "Una traccia dello scambio ([diagnostica](1)). Una traccia non mostra mai il materiale della chiave, ma contiene identificatori, nomi e i messaggi del server: leggila prima di pubblicarla."
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
-msgstr ""
+msgstr "I problemi di sicurezza non si segnalano in pubblico: [SECURITY.md](1) dice come."
 
 #: docs/java/operations.md
 msgid "Attributes of an object"
-msgstr ""
+msgstr "Attributi di un oggetto"
 
 #: docs/java/settings.md
 msgid "Every setting"
-msgstr ""
+msgstr "Tutte le impostazioni"
 
 #: docs/java/settings.md
 msgid "A program that sets nothing but the host and the certificates gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
-msgstr ""
+msgstr "Un programma che imposta solo l'host e i certificati ottiene: porta 5696, TTLV direttamente su TLS 1.2 o successiva, la versione di KMIP che il server preferisce fra quelle che entrambi parlano, una connessione che resta aperta e si riapre quando si perde, un timeout di 30 secondi, e un nuovo tentativo per le richieste che leggono soltanto."
 
 #: docs/java/settings.md
 msgid "none: it is required"
-msgstr ""
+msgstr "nessuno: è obbligatorio"
 
 #: docs/java/settings.md
 msgid "The server's port."
-msgstr ""
+msgstr "La porta del server."
 
 #: docs/java/settings.md
 msgid "the authorities OpenSSL finds on the system"
-msgstr ""
+msgstr "le autorità che OpenSSL trova nel sistema"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr ""
+msgstr "Un file PEM con chi può aver firmato il certificato del server. Solo quelle sono allora attendibili. Più autorità vanno in un solo PEM, una dopo l'altra."
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "Altri file come questo: le autorità di tutti sono attendibili. Dalla 1.5.0."
 
 #: docs/java/settings.md
 msgid "The same, in memory."
-msgstr ""
+msgstr "Lo stesso, in memoria."
 
 #: docs/java/settings.md
 msgid "the host, an IPv6 address without its zone"
-msgstr ""
+msgstr "l'host, un indirizzo IPv6 senza la sua zona"
 
 #: docs/java/settings.md
 msgid "The name the server's certificate must have."
-msgstr ""
+msgstr "Il nome che il certificato del server deve avere."
 
 #: docs/java/settings.md
 msgid "false: verify"
-msgstr ""
+msgstr "false: si verifica"
 
 #: docs/java/settings.md
 msgid "Whether the server's certificate is checked at all. Only for tests."
@@ -6599,7 +6599,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.Exchange` invia un intero messaggio di richiesta codificato dal programma, in TTLV, attraverso la connessione del client, e restituisce la risposta in TTLV: per inviare di nuovo un messaggio conservato, o per vedere cosa fa un server con uno non valido. Dalla 1.5.0."
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
@@ -7019,7 +7019,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`receive()` and `reply(response)`"
-msgstr ""
+msgstr "`receive()` e `reply(response)`"
 
 #: docs/python/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."
