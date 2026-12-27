@@ -101,7 +101,7 @@ int main() {
 
             CallOptions off{};
             off.identifier_check = IdentifierCheck::Off;
-            auto res = client.activate(id).call(off).send();
+            auto res = client.get(id).call(off).send();
             KMIP_CHECK_EQ(res.unique_identifier.text, id + "-other");
         }},
         {"error_origins_and_native_logging", [&] {
