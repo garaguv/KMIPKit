@@ -52,6 +52,10 @@ internal sealed class TestServer
     /// <summary>The port of the server whose key pairs and signatures are real.</summary>
     internal string SigningPort() => Say("signing").Split(' ')[1];
 
+    /// <summary>The port of a new server that asks for that user, and refuses those operations if any.</summary>
+    internal string Asking(string userAndPassword, string refused) =>
+        Say($"asks {userAndPassword} {refused}".Trim()).Split(' ')[1];
+
     /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
     internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));
 

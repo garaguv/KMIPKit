@@ -26,6 +26,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`,
   `kmipkit.machine-identifier`, `kmipkit.media-identifier`).
 
+### Changed
+
+- Breaking: the health `kmipkit` asks a *Query* with the credential of this client, and no longer a *Discover
+  Versions*, which some servers answer to anybody: Up means that the KMS took this client. One that was
+  Up with a credential that the server refuses is Down now: write the right one in the settings. A server
+  that denies the *Query*, or does not have it, is Up, and `query` says which.
+- Breaking: its details have `version`, the KMIP version this client speaks, and no longer `versions`: read
+  `version`. For all those of the server, ask it a *Discover Versions* yourself.
+
 ### Fixed
 
 - A time limit of zero, which the library refuses, is said by the name of its setting.

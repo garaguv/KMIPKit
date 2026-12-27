@@ -194,11 +194,20 @@ have: that was not tried. Do not print `GetDebugView()` in one.
 ## Health
 
 `AddHealthChecks().AddKmip(name: "kmip", timeout: ..., failureStatus: ..., tags: ...)`
-takes a connection of the pool and asks the server a Discover Versions:
-healthy, with the versions, the OpenSSL of the library and `fips`, whether
-[its FIPS module is in use](../fips.md#asking-the-library) (both from 1.5.0 on), in its data, when the answer comes within the
-timeout (5 seconds by default); the failure status otherwise, with the error
-as its description. It never shows the password or a key. A check still
+takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that
+the KMS answered this client within the timeout (5 seconds by default):
+
+| What the server answers | Status | What it says |
+|---|---|---|
+| The *Query* | Healthy | In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
+| *Permission Denied* or *Operation Not Supported* | Healthy: it took the client | The same, and `query`, which of the two |
+| *Authentication Not Successful* | The failure status | Its description, without the words of the server |
+| Anything else, or nothing in time | The failure status | The error, as its description |
+
+Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag
+(`tags: ["ready"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`).
+
+It never shows the password or a key. A check still
 waiting for the server when the next one comes is not doubled: the next one
 waits for it.
 
@@ -289,5 +298,6 @@ key ring on disk
 | `KmipKit:Secrets: ... could not connect to ...` | The KMS does not answer, and the secrets are not `optional`. |
 | `KmipKit:Envelope:Key: not set` | The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key. |
 | Data Protection cannot read a key after a change of the KMS key | The former key is not in `KmipKit:Envelope:Accept`. |
+| Unhealthy: `the server refused who the client is` | The server does not take the certificate, the user name, the password or the device of the settings. |
 | Unhealthy: a timeout | The server is slow or does not answer; the pool may also be busy (`PoolSize`). |
 | `DllNotFoundException` | No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](install.md)). |

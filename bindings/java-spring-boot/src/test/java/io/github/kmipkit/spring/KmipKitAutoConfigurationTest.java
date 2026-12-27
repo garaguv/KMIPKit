@@ -37,6 +37,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.cert.CertificateFactory;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -102,7 +103,7 @@ class KmipKitAutoConfigurationTest {
             Health health = context.getBean(KmipKitHealthIndicator.class).health();
             assertThat(health.getStatus()).isEqualTo(Status.UP);
             assertThat(health.getDetails()).containsEntry("fips", Kmip.fipsState().inUse())
-                .containsEntry("openssl", Kmip.openSslVersion());
+                .containsEntry("openssl", Kmip.openSslVersion()).containsKey("version").doesNotContainKey("query");
         });
         // Down: nothing listens there; and the password is nowhere.
         runner().withPropertyValues("kmipkit.port=1", "kmipkit.password=very-secret", "kmipkit.username=someone")
@@ -114,6 +115,27 @@ class KmipKitAutoConfigurationTest {
             });
         runner().withPropertyValues("management.health.kmipkit.enabled=false").run(context ->
             assertThat(context).doesNotHaveBean(KmipKitHealthIndicator.class));
+    }
+
+    @Test
+    void upIsThatTheServerTakesTheClient() throws Exception {
+        for (String refused : List.of("", "Query")) {
+            ApplicationContextRunner asked = runner().withPropertyValues("kmipkit.username=someone",
+                "kmipkit.port=" + TestServer.get().asking("someone hunter2", refused));
+            asked.withPropertyValues("kmipkit.password=hunter2").run(context -> {
+                Health health = context.getBean(KmipKitHealthIndicator.class).health();
+                assertThat(health.getStatus()).isEqualTo(Status.UP);
+                assertThat(health.getDetails()).containsEntry("version", "2.1");
+                assertThat(health.getDetails().get("query")).isEqualTo(refused.isEmpty() ? null : "Permission Denied");
+            });
+            asked.withPropertyValues("kmipkit.password=not-this-one").run(context -> {
+                Health health = context.getBean(KmipKitHealthIndicator.class).health();
+                assertThat(health.getStatus()).isEqualTo(Status.DOWN);
+                // Neither the password nor the words of the server.
+                assertThat(health.getDetails().get("error").toString()).startsWith("the server refused who the client is")
+                    .doesNotContain("not-this-one", "who are you?");
+            });
+        }
     }
 
     @Test

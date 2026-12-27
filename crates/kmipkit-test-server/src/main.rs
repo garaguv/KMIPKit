@@ -83,6 +83,12 @@
 //! XML (`Deactivate`), until the next such line, and is answered with
 //! `refuses <port>`: what the tests of the Terraform provider ask.
 //!
+//! The line `asks <user> <password> <operation>...` starts, each time, a server like
+//! the first that asks for that user and password (*Authentication Not Successful*
+//! otherwise, but to *Discover Versions*, which it answers to anybody) and refuses
+//! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
+//! what the tests of the health checks ask.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -336,6 +342,22 @@ fn main() {
                     signing.get_or_insert_with(|| servers::serve_signing_tokens(&certificates));
                 server.state.lock().unwrap().refuses = refused.collect();
                 format!("refuses {}", server.port)
+            }
+            Some(("asks", words)) => {
+                let mut words = words.split_whitespace();
+                let mut word = || words.next().expect("a user and a password").to_string();
+                let password = Some((word(), word()));
+                let refused = words.map(|name| {
+                    Operation::from_wire_name(name)
+                        .unwrap_or_else(|| panic!("not an operation: {name}"))
+                });
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                (state.password, state.refuses) = (password, refused.collect());
+                drop(state);
+                let answer = format!("asks {}", server.port);
+                authorities.push(server);
+                answer
             }
             Some(("replay", directory)) => {
                 replay(Path::new(directory));

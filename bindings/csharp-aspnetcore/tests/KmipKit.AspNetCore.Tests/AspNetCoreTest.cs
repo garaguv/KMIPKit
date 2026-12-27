@@ -125,7 +125,8 @@ public sealed class AspNetCoreTest
         {
             HealthReportEntry entry = await Check(host);
             Assert.Equal(HealthStatus.Healthy, entry.Status);
-            Assert.Matches(@"^\d\.\d(, \d\.\d)*$", (string)entry.Data["versions"]);
+            Assert.Matches(@"^\d\.\d$", (string)entry.Data["version"]);
+            Assert.False(entry.Data.ContainsKey("query"));
             Assert.Equal(Kmip.FipsState().InUse, entry.Data["fips"]);
             Assert.Equal(Kmip.FipsState().OpenSslVersion, entry.Data["openssl"]);
         }
@@ -136,6 +137,36 @@ public sealed class AspNetCoreTest
             Assert.Equal(HealthStatus.Unhealthy, entry.Status);
             Assert.DoesNotContain("very-secret", entry.Description ?? "");
             Assert.DoesNotContain("very-secret", host.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<KmipKitOptions>>().Value.ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("Query")]
+    public async Task HealthyIsThatTheServerTakesTheClient(string refused)
+    {
+        var settings = new Dictionary<string, string?>
+        {
+            ["KmipKit:Port"] = TestServer.Get().Asking("someone hunter2", refused),
+            ["KmipKit:Username"] = "someone",
+            ["KmipKit:Password"] = "hunter2",
+        };
+        using (IHost host = Host(settings))
+        {
+            HealthReportEntry entry = await Check(host);
+            Assert.Equal(HealthStatus.Healthy, entry.Status);
+            Assert.Equal("2.1", entry.Data["version"]);
+            Assert.Equal(refused.Length == 0 ? null : "Permission Denied", entry.Data.GetValueOrDefault("query"));
+        }
+        settings["KmipKit:Password"] = "not-this-one";
+        using (IHost host = Host(settings))
+        {
+            HealthReportEntry entry = await Check(host);
+            Assert.Equal(HealthStatus.Unhealthy, entry.Status);
+            // Neither the password nor the words of the server.
+            Assert.StartsWith("the server refused who the client is", entry.Description);
+            Assert.DoesNotContain("not-this-one", entry.Description);
+            Assert.DoesNotContain("who are you?", entry.Description);
         }
     }
 

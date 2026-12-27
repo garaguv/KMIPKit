@@ -47,6 +47,11 @@ final class TestServer {
         return Integer.parseInt(say("signing").split(" ")[1]);
     }
 
+    /** The port of a new server that asks for that user, and refuses those operations if any. */
+    int asking(String userAndPassword, String refused) throws IOException {
+        return Integer.parseInt(say(("asks " + userAndPassword + " " + refused).trim()).split(" ")[1]);
+    }
+
     /** Has it write those attributes with a value of another type; none for as they were. */
     void garbles(String tags) throws IOException {
         if (!"garbles".equals(say("garbles " + tags))) {

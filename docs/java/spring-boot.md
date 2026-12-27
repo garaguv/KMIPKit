@@ -221,9 +221,21 @@ value of the KMS is `******`, also with `show-values: always`.
 ## Health
 
 With Actuator, the indicator `kmipkit` takes a connection of the pool and
-asks the server a Discover Versions. Up, when the answer comes within `kmipkit.health.timeout`; down otherwise, with
-the error as its detail. The details of up are the versions, `openssl`, that of the library, and `fips`, whether
-[its FIPS module is in use](../fips.md#asking-the-library) (these two from 1.5.0 on). It never shows the password or a key. Off with
+asks the server a *Query* with the credential of this client. Up means that the KMS answered this client within
+`kmipkit.health.timeout`:
+
+| What the server answers | Health | Details |
+|---|---|---|
+| The *Query* | Up | `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
+| *Permission Denied* or *Operation Not Supported* | Up: it took the client | The same, and `query`, which of the two |
+| *Authentication Not Successful* | Down | `error`, without the words of the server |
+| Anything else, or nothing in time | Down | `error` |
+
+Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in
+`/actuator/health`, and in the group `readiness` only if you include it
+(`management.endpoint.health.group.readiness.include=readinessState,kmipkit`).
+
+It never shows the password or a key. Off with
 `management.health.kmipkit.enabled=false`. A check still waiting for the
 server when the next one comes is not doubled: the next one waits for it.
 
@@ -310,4 +322,5 @@ tests use `ApplicationContextRunner` against the repository's test server
 | No `Envelope` bean | `kmipkit.envelope.key` is not set. |
 | No `Guard` bean | `kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set. |
 | `kmipkit.telemetry: true` measures nothing | `io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it. |
+| Health down: `the server refused who the client is` | The server does not take the certificate, the user name, the password or the device of the settings. |
 | Health down: `no answer in PT5S` | The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`). |
