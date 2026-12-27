@@ -440,7 +440,8 @@ public static class Algorithms
     // ---- Encrypt and Decrypt
 
     private sealed record Symmetric(string Row, string Variant, uint KeyAlgorithm, int KeyBytes, uint Algorithm,
-        uint Mode, uint Padding, int IvBytes, int PlaintextBytes, Local.Ciphers? LocalCipher, bool Pads, bool Aead)
+        uint Mode, uint Padding, int IvBytes, int PlaintextBytes, Local.Ciphers? LocalCipher, bool Pads, bool Aead,
+        Area Area = Area.Encryption)
     {
         public Item Parameters() => new Kit.Parameters().Mode(Mode).Padding(Padding).Algorithm(Algorithm).ToItem();
     }
@@ -479,8 +480,9 @@ public static class Algorithms
             Local.Ciphers.Aes256Xts, false, false),
         new Symmetric("AES-XTS", "a 256-bit key", AesAlg, 32, AesAlg, BlockCipherMode.Xts, 0, 16, 48,
             Local.Ciphers.Aes128Xts, false, false),
+        // KMIP has no Block Cipher Mode for GCM-SIV.
         new Symmetric("AES-GCM-SIV", "AES-256, Cosmian's Block Cipher Mode 0x80000002", AesAlg, 32, AesAlg,
-            Cosmian.BlockCipherModeGcmSiv, 0, 12, 45, null, false, true),
+            Cosmian.BlockCipherModeGcmSiv, 0, 12, 45, null, false, true, Area.VendorCosmian),
         new Symmetric("AES Key Wrap (RFC 3394) as a mode of Encrypt", "AES-256", AesAlg, 32, AesAlg,
             BlockCipherMode.NISTKeyWrap, 0, 0, 32, null, false, false),
         new Symmetric("AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt", "AES-256", AesAlg, 32, AesAlg,
@@ -599,10 +601,6 @@ public static class Algorithms
     {
         foreach (Symmetric cipher in SymmetricCases)
         {
-            if (cipher.Row == "AES-GCM-SIV" && !s.ServerIs("cosmian"))
-            {
-                continue;
-            }
             Symmetric c = cipher;
             var sent = new StringBuilder();
             sent.Append("Register (").Append(Value(Tag.CryptographicAlgorithm, c.KeyAlgorithm))
@@ -619,7 +617,7 @@ public static class Algorithms
             sent.Append(", IV/Counter/Nonce of ").Append(c.IvBytes).Append(" bytes, ")
                 .Append(c.PlaintextBytes)
                 .Append(" bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext");
-            s.Check(Area.Encryption, c.Row, c.Variant, sent.ToString(), x => SymmetricCipher(x, c));
+            s.Check(c.Area, c.Row, c.Variant, sent.ToString(), x => SymmetricCipher(x, c));
         }
         // What a server does then says something of it, and is no failure.
         s.Check(Area.Encryption, "AES-GCM", "AES-256, without Tag Length",
@@ -799,25 +797,20 @@ public static class Algorithms
             x => WithEitherMask(x, mask => RsaEncryptBothWays(x,
                 new RsaEncryption("", "", Maskless(PaddingMethod.Oaep), HashingAlgorithm.Sha256), mask)));
 
-        // KMIP has no hybrid encryption with an RSA key: the scheme is one
-        // Cosmian KMS adds, tried only against it (--vendor cosmian).
-        if (s.ServerIs("cosmian"))
-        {
-            s.Check(Area.Encryption, "RSA-OAEP with AES-128-GCM (hybrid)", "an RSA key, Cryptographic Algorithm AES",
-                "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); "
-                    + "Decrypt with the private key",
-                RsaHybrid);
-        }
-
+        // KMIP does not say how data is encrypted with these keys: each product has its own way.
+        s.Check(Area.VendorCosmian, "RSA-OAEP with AES-128-GCM (hybrid)", "an RSA key, Cryptographic Algorithm AES",
+            "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); "
+                + "Decrypt with the private key",
+            RsaHybrid);
         foreach (EncryptionPair pair in EciesPairs)
         {
             EncryptionPair p = pair;
-            s.Check(Area.Encryption, "ECIES (NIST curves)", p.Variant,
+            s.Check(Area.VendorCosmian, "ECIES (NIST curves)", p.Variant,
                 "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the public key, no "
                     + "Cryptographic Parameters; Decrypt with the private key",
                 x => PairRoundTrip(x, p));
         }
-        s.Check(Area.Encryption, "Salsa sealed box (X25519)", X25519Pair.Variant,
+        s.Check(Area.VendorCosmian, "Salsa sealed box (X25519)", X25519Pair.Variant,
             "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the public key, no "
                 + "Cryptographic Parameters; Decrypt with the private key",
             x => PairRoundTrip(x, X25519Pair));
@@ -1316,7 +1309,8 @@ public static class Algorithms
                 x => CmacBothWays(x, b));
         }
 
-        s.Check(Area.Mac, "AES-GMAC", "AES-256",
+        // The answer of MAC has no place for an IV: where it goes is its own.
+        s.Check(Area.VendorCosmian, "AES-GMAC, the IV before the tag", "AES-256",
             "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher Mode GCM); check IV "
                 + "|| tag with OpenSSL; MAC Verify (valid, then other data)",
             Gmac);
@@ -1646,7 +1640,15 @@ public static class Algorithms
     {
         KeyWrap,
         KeyWrapPadded,
+
+        /// <summary>
+        /// The IV in Key Wrapping Data, "if required by the wrapping method" (KMIP 2.1, 3.3),
+        /// and the tag after the ciphertext.
+        /// </summary>
         Gcm,
+
+        /// <summary>The IV before the ciphertext, and nothing in Key Wrapping Data.</summary>
+        GcmIvInside,
     }
 
     private static Item SchemeParameters(WrapScheme scheme)
@@ -1656,7 +1658,7 @@ public static class Algorithms
         return Kit.Mode(CryptographicAlgorithm.Aes, mode, 0);
     }
 
-    private static byte[] SchemeUnwrap(Session s, WrapScheme scheme, byte[] kek, byte[] wrapped, Item data)
+    private static byte[] SchemeUnwrap(WrapScheme scheme, byte[] kek, byte[] wrapped, Item data)
     {
         if (scheme == WrapScheme.KeyWrap)
         {
@@ -1680,10 +1682,10 @@ public static class Algorithms
                 throw Fail.Wrong("OpenSSL cannot unwrap the key with AES Key Wrap with Padding (RFC 5649)");
             }
         }
-        byte[]? iv = Kit.ChildBytes(data, Tag.IvCounterNonce);
-        if (iv is not null)
+        if (scheme == WrapScheme.Gcm)
         {
-            s.Note("the IV is in Key Wrapping Data");
+            byte[] iv = Kit.ChildBytes(data, Tag.IvCounterNonce)
+                ?? throw Fail.Wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
             int body = wrapped.Length > 16 ? wrapped.Length - 16 : 0;
             try
             {
@@ -1696,7 +1698,6 @@ public static class Algorithms
             }
         }
         Session.Ensure(wrapped.Length > 28, "the wrapped key is too short");
-        s.Note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || tag");
         try
         {
             return Local.Open(Local.Ciphers.Aes256Gcm, kek, Slice(wrapped, 0, 12), NoBytes,
@@ -1708,19 +1709,17 @@ public static class Algorithms
         }
     }
 
-    private static byte[] SchemeWrap(WrapScheme scheme, byte[] kek, byte[] key)
+    /// <summary>The wrapped bytes, and the IV of Key Wrapping Data if the scheme has it there.</summary>
+    private static (byte[] Wrapped, byte[]? Iv) SchemeWrap(WrapScheme scheme, byte[] kek, byte[] key)
     {
-        if (scheme != WrapScheme.Gcm)
+        if (scheme is WrapScheme.KeyWrap or WrapScheme.KeyWrapPadded)
         {
-            return Local.AesWrap(kek, key, scheme == WrapScheme.KeyWrapPadded);
+            return (Local.AesWrap(kek, key, scheme == WrapScheme.KeyWrapPadded), null);
         }
         byte[] iv = Kit.Bytes(80, 12);
-        Local.Sealed sealedData = Local.Seal(Local.Ciphers.Aes256Gcm, kek, iv, NoBytes, key);
-        byte[] all = new byte[iv.Length + sealedData.Ciphertext.Length + sealedData.Tag.Length];
-        Buffer.BlockCopy(iv, 0, all, 0, iv.Length);
-        Buffer.BlockCopy(sealedData.Ciphertext, 0, all, iv.Length, sealedData.Ciphertext.Length);
-        Buffer.BlockCopy(sealedData.Tag, 0, all, iv.Length + sealedData.Ciphertext.Length, sealedData.Tag.Length);
-        return all;
+        Local.Sealed made = Local.Seal(Local.Ciphers.Aes256Gcm, kek, iv, NoBytes, key);
+        return scheme == WrapScheme.Gcm ? ([.. made.Ciphertext, .. made.Tag], iv)
+            : ([.. iv, .. made.Ciphertext, .. made.Tag], null);
     }
 
     private sealed record WrappingPair(string Kek, byte[] KekMaterial, string Key, byte[] KeyMaterial);
@@ -1734,11 +1733,16 @@ public static class Algorithms
         return new WrappingPair(kek, kekMaterial, key, keyMaterial);
     }
 
-    private static Item WrappedKey(Session s, string kek, Item parameters, byte[] wrapped)
+    private static Item WrappedKey(Session s, string kek, Item parameters, byte[] wrapped, byte[]? iv = null)
     {
-        Item data = Item.Structure(Tag.KeyWrappingData, Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
-            KeyInformation(s, Tag.EncryptionKeyInformation, kek, parameters),
-            Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+        List<Item> fields = [Item.Enumeration(Tag.WrappingMethod, WrappingMethod.Encrypt),
+            KeyInformation(s, Tag.EncryptionKeyInformation, kek, parameters)];
+        if (iv is not null)
+        {
+            fields.Add(Item.Bytes(Tag.IvCounterNonce, iv));
+        }
+        fields.Add(Item.Enumeration(Tag.EncodingOption, EncodingOption.NoEncoding));
+        Item data = Item.Structure(Tag.KeyWrappingData, fields);
         Item block = Item.Structure(Tag.KeyBlock, Item.Enumeration(Tag.KeyFormatType, KeyFormatType.Raw),
             Item.Bytes(Tag.KeyValue, wrapped),
             Item.Enumeration(Tag.CryptographicAlgorithm, CryptographicAlgorithm.Aes),
@@ -1770,7 +1774,7 @@ public static class Algorithms
         Session.Ensure(method == WrappingMethod.Encrypt,
             () => $"the Wrapping Method is {Kit.EnumName(Tag.WrappingMethod, method)}");
         ExpectEncoding(wrapped.Data, EncodingOption.NoEncoding);
-        byte[] unwrapped = SchemeUnwrap(s, scheme, pair.KekMaterial, wrapped.Bytes, wrapped.Data);
+        byte[] unwrapped = SchemeUnwrap(scheme, pair.KekMaterial, wrapped.Bytes, wrapped.Data);
         Session.Ensure(Same(unwrapped, pair.KeyMaterial),
             () => $"what OpenSSL unwraps ({unwrapped.Length} bytes) is not the key");
     }
@@ -1783,7 +1787,7 @@ public static class Algorithms
         Kit.Exported exported = Kit.Export(s, request);
         Wrapped wrapped = WrappedBytes(exported.Object);
         ExpectEncoding(wrapped.Data, EncodingOption.NoEncoding);
-        byte[] unwrapped = SchemeUnwrap(s, scheme, pair.KekMaterial, wrapped.Bytes, wrapped.Data);
+        byte[] unwrapped = SchemeUnwrap(scheme, pair.KekMaterial, wrapped.Bytes, wrapped.Data);
         Session.Ensure(Same(unwrapped, pair.KeyMaterial), "what OpenSSL unwraps is not the key");
     }
 
@@ -1792,8 +1796,8 @@ public static class Algorithms
         byte[] kekMaterial = Kit.Bytes(83, 32);
         string kek = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, kekMaterial, Kit.WrapUsage);
         byte[] keyMaterial = Kit.Bytes(84, 32);
-        byte[] wrapped = SchemeWrap(scheme, kekMaterial, keyMaterial);
-        Item obj = WrappedKey(s, kek, SchemeParameters(scheme), wrapped);
+        (byte[] wrapped, byte[]? iv) = SchemeWrap(scheme, kekMaterial, keyMaterial);
+        Item obj = WrappedKey(s, kek, SchemeParameters(scheme), wrapped, iv);
         string id = Kit.Register(s, obj, Kit.KeyAttributes(CryptographicAlgorithm.Aes, 256, Kit.CipherUsage));
         Item? plain = GetAs(s, "Get (Not Wrapped)", id, KeyWrapType.NotWrapped);
         byte[]? bytes = Kit.KeyBytes(s, plain);
@@ -1809,8 +1813,8 @@ public static class Algorithms
         byte[] kekMaterial = Kit.Bytes(85, 32);
         string kek = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, kekMaterial, Kit.WrapUsage);
         byte[] keyMaterial = Kit.Bytes(86, 32);
-        byte[] wrapped = SchemeWrap(scheme, kekMaterial, keyMaterial);
-        ImportUnwrapping(s, WrappedKey(s, kek, SchemeParameters(scheme), wrapped), keyMaterial);
+        (byte[] wrapped, byte[]? iv) = SchemeWrap(scheme, kekMaterial, keyMaterial);
+        ImportUnwrapping(s, WrappedKey(s, kek, SchemeParameters(scheme), wrapped, iv), keyMaterial);
     }
 
     private static string EncodingText(Item data)
@@ -1865,7 +1869,7 @@ public static class Algorithms
         {
             s.Note("Encoding Option in the response: " + EncodingText(wrapped.Data));
         }
-        byte[] unwrapped = SchemeUnwrap(s, WrapScheme.KeyWrapPadded, pair.KekMaterial, wrapped.Bytes,
+        byte[] unwrapped = SchemeUnwrap(WrapScheme.KeyWrapPadded, pair.KekMaterial, wrapped.Bytes,
             wrapped.Data);
         return new Encoded(pair.KeyMaterial, wrapped.Data, unwrapped);
     }
@@ -1890,19 +1894,17 @@ public static class Algorithms
         ExpectTtlvKeyValue(s, encoded.Unwrapped, encoded.KeyMaterial);
     }
 
-    private sealed record RsaWrapping(string Row, string Variant, uint Padding, uint Hash, Item Parameters);
-
-    private static RsaWrapping MakeRsaWrapping(string row, string variant, uint padding, uint hash)
+    private sealed record RsaWrapping(string Row, string Variant, uint Padding, uint Hash, Area Area = Area.Wrapping)
     {
-        return new RsaWrapping(row, variant, padding, hash, RsaPadded(padding, hash));
+        public Item Parameters { get; } = RsaPadded(Padding, Hash);
     }
 
     private static readonly RsaWrapping[] RsaWrappingCases = [
-        MakeRsaWrapping("RSA-OAEP", "SHA-256", PaddingMethod.Oaep, HashingAlgorithm.Sha256),
-        MakeRsaWrapping("RSA-OAEP", "SHA-1", PaddingMethod.Oaep, HashingAlgorithm.Sha1),
-        MakeRsaWrapping("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", PaddingMethod.Pkcs1V1_5, 0),
-        MakeRsaWrapping("RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256", PaddingMethod.None,
-            HashingAlgorithm.Sha256),
+        new RsaWrapping("RSA-OAEP", "SHA-256", PaddingMethod.Oaep, HashingAlgorithm.Sha256),
+        new RsaWrapping("RSA-OAEP", "SHA-1", PaddingMethod.Oaep, HashingAlgorithm.Sha1),
+        new RsaWrapping("RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", PaddingMethod.Pkcs1V1_5, 0),
+        new RsaWrapping("Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256", PaddingMethod.None,
+            HashingAlgorithm.Sha256, Area.VendorCosmian),
     ];
 
     private static void RsaGetWrapped(Session s, RsaWrapping wanted)
@@ -2077,15 +2079,16 @@ public static class Algorithms
 
     private static void Wrapping(Session s)
     {
-        (string Row, WrapScheme Scheme)[] symmetricWrapping = [
-            ("AES Key Wrap (RFC 3394)", WrapScheme.KeyWrap),
-            ("AES Key Wrap with Padding (RFC 5649)", WrapScheme.KeyWrapPadded),
-            ("AES-GCM", WrapScheme.Gcm),
+        (Area Area, string Row, WrapScheme Scheme)[] symmetricWrapping = [
+            (Area.Wrapping, "AES Key Wrap (RFC 3394)", WrapScheme.KeyWrap),
+            (Area.Wrapping, "AES Key Wrap with Padding (RFC 5649)", WrapScheme.KeyWrapPadded),
+            (Area.Wrapping, "AES-GCM", WrapScheme.Gcm),
+            (Area.VendorCosmian, "Key wrapping: AES-GCM, the IV inside the wrapped key", WrapScheme.GcmIvInside),
         ];
-        foreach (var (row, scheme) in symmetricWrapping)
+        foreach (var (area, row, scheme) in symmetricWrapping)
         {
             WrapScheme sc = scheme;
-            s.Check(Area.Wrapping, row, "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
+            s.Check(area, row, "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
                 "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the "
                     + "wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x => GetWrappedAndUnwrap(x, sc));
@@ -2094,17 +2097,17 @@ public static class Algorithms
                 s.Also(Area.BaseObject, "Key Wrapping Data");
                 s.Also(Area.BaseObject, "Key Wrapping Specification");
             }
-            s.Check(Area.Wrapping, row, "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
+            s.Check(area, row, "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
                 "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, "
                     + "the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
                 x => ExportWrappedAndUnwrap(x, sc));
-            s.Check(Area.Wrapping, row,
+            s.Check(area, row,
                 "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
                 "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the wrapped bytes; Key "
                     + "Wrapping Data: Encrypt, the wrapping key, the mode, No Encoding); Get (Key Wrap Type Not "
                     + "Wrapped); Get (Key Wrap Type As Registered)",
                 x => RegisterWrapped(x, sc));
-            s.Check(Area.Wrapping, row,
+            s.Check(area, row,
                 "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
                 "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not Wrapped; the wrapped key "
                     + "block); Get",
@@ -2124,7 +2127,7 @@ public static class Algorithms
         foreach (RsaWrapping wanted in RsaWrappingCases)
         {
             RsaWrapping w = wanted;
-            s.Check(Area.Wrapping, w.Row, $"Get wrapped ({w.Variant}); unwrap with OpenSSL",
+            s.Check(w.Area, w.Row, $"Get wrapped ({w.Variant}); unwrap with OpenSSL",
                 "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping "
                     + "Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
                 x => RsaGetWrapped(x, w));
@@ -2147,7 +2150,7 @@ public static class Algorithms
         foreach (WrappingPairRow wanted in pairs)
         {
             WrappingPairRow w = wanted;
-            s.Check(Area.Wrapping, w.Row,
+            s.Check(Area.VendorCosmian, w.Row,
                 $"Get wrapped with a {w.Variant} public key; Import it back with the private key",
                 "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping Specification: Encrypt, the "
                     + "public key, No Encoding); Import (Key Wrap Type Not Wrapped; the wrapped block naming the "

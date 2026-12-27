@@ -49,6 +49,7 @@ import "C"
 import (
 	"bytes"
 	"fmt"
+	"slices"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -431,8 +432,8 @@ func plain(algorithm kmipkit.CryptographicAlgorithm) cryptoParameters {
 }
 
 // INTEROP (2026-12-08, Cosmian KMS 5.30.0)
-// Change: a Block Cipher Mode value outside the standard, tried only against
-// that product (--vendor cosmian).
+// Change: a Block Cipher Mode value outside the standard, a row of the suite
+// vendor (--vendor cosmian).
 // It is kmipkit.CosmianBlockCipherModeGCMSIV in the table below.
 // Reason: KMIP has no Block Cipher Mode for AES-GCM-SIV; this is the value
 // Cosmian KMS adds for it.
@@ -612,11 +613,6 @@ func symmetricCipher(cipher symmetric) checkBody {
 
 func symmetricEncryption(s *session) {
 	for _, cipher := range symmetricCiphers {
-		// KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
-		// KMS adds, tried only against it (`--vendor cosmian`).
-		if cipher.row == "AES-GCM-SIV" && !s.serverIs("cosmian") {
-			continue
-		}
 		sent := fmt.Sprintf("Register (%s key of %d bits); Activate; Encrypt (",
 			enumName(kmipkit.TagCryptographicAlgorithm, uint32(cipher.keyAlgorithm)),
 			keyBits(cipher.keyAlgorithm, cipher.keyBytes))
@@ -632,7 +628,7 @@ func symmetricEncryption(s *session) {
 		}
 		sent += fmt.Sprintf(", IV/Counter/Nonce of %d bytes, %d bytes of data) compared with OpenSSL; "+
 			"Decrypt of OpenSSL's ciphertext", cipher.ivBytes, cipher.plaintextBytes)
-		s.check(areaEncryption, cipher.row, cipher.variant, sent, symmetricCipher(cipher))
+		s.check(areaOf(cipher.row, areaEncryption), cipher.row, cipher.variant, sent, symmetricCipher(cipher))
 	}
 	// What a server does then says something of it, and is no failure.
 	s.check(areaEncryption, "AES-GCM", "AES-256, without Tag Length",
@@ -863,23 +859,20 @@ func asymmetricEncryption(s *session) {
 				hash: kmipkit.HashingAlgorithmSHA256}, mask)(s)
 		}))
 
-	// KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
-	// KMS adds, tried only against it (`--vendor cosmian`).
-	if s.serverIs("cosmian") {
-		s.check(areaEncryption, "RSA-OAEP with AES-128-GCM (hybrid)",
-			"an RSA key, Cryptographic Algorithm AES",
-			"Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "+
-				"Algorithm AES); Decrypt with the private key",
-			rsaHybrid)
-	}
-
+	// KMIP does not say how data is encrypted with these keys: each product
+	// has its own way.
+	s.check(areaVendorCosmian, "RSA-OAEP with AES-128-GCM (hybrid)",
+		"an RSA key, Cryptographic Algorithm AES",
+		"Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "+
+			"Algorithm AES); Decrypt with the private key",
+		rsaHybrid)
 	for _, pair := range eciesPairs {
-		s.check(areaEncryption, "ECIES (NIST curves)", pair.variant,
+		s.check(areaVendorCosmian, "ECIES (NIST curves)", pair.variant,
 			"Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the "+
 				"public key, no Cryptographic Parameters; Decrypt with the private key",
 			pairRoundTrip(pair))
 	}
-	s.check(areaEncryption, "Salsa sealed box (X25519)", x25519Pair.variant,
+	s.check(areaVendorCosmian, "Salsa sealed box (X25519)", x25519Pair.variant,
 		"Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the "+
 			"public key, no Cryptographic Parameters; Decrypt with the private key",
 		pairRoundTrip(x25519Pair))
@@ -1518,7 +1511,8 @@ func macs(s *session) {
 			cmacBothWays(keyBytes))
 	}
 
-	s.check(areaMac, "AES-GMAC", "AES-256",
+	// The answer of MAC has no place for an IV: where it goes is its own.
+	s.check(areaVendorCosmian, "AES-GMAC, the IV before the tag", "AES-256",
 		"Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "+
 			"Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
 		gmac)
@@ -1946,7 +1940,12 @@ type wrapScheme int
 const (
 	schemeKeyWrap wrapScheme = iota
 	schemeKeyWrapPadded
+	// schemeGCM has the IV in Key Wrapping Data, "if required by the wrapping
+	// method" (KMIP 2.1, 3.3), and the tag after the ciphertext.
 	schemeGCM
+	// schemeGCMIVInside has the IV before the ciphertext, and nothing in Key
+	// Wrapping Data.
+	schemeGCMIVInside
 )
 
 func schemeParameters(scheme wrapScheme) cryptoParameters {
@@ -1973,11 +1972,11 @@ func schemeUnwrap(s *session, scheme wrapScheme, kek, wrapped []byte, data *kmip
 		clearOpenSSLErrors()
 		return out, could || s.failWrong("OpenSSL cannot unwrap the key with AES Key Wrap with "+
 			"Padding (RFC 5649)")
-	}
-	// KMIP has the IV in Key Wrapping Data; without it, the layout is the
-	// server's own.
-	if iv := childBytes(data, kmipkit.TagIVCounterNonce); iv != nil {
-		s.note("the IV is in Key Wrapping Data")
+	case schemeGCM:
+		iv := childBytes(data, kmipkit.TagIVCounterNonce)
+		if !s.ensure(iv != nil, "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it") {
+			return nil, false
+		}
 		body := 0
 		if len(wrapped) > 16 {
 			body = len(wrapped) - 16
@@ -1990,27 +1989,28 @@ func schemeUnwrap(s *session, scheme wrapScheme, kek, wrapped []byte, data *kmip
 	if !s.ensure(len(wrapped) > 28, "the wrapped key is too short") {
 		return nil, false
 	}
-	s.note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || " +
-		"tag")
 	out, could := localOpen(localCipher("AES-256-GCM"), kek, wrapped[:12], nil, wrapped[12:len(wrapped)-16],
 		wrapped[len(wrapped)-16:])
 	clearOpenSSLErrors()
 	return out, could || s.failWrong("OpenSSL cannot open the wrapped key as IV || ciphertext || tag")
 }
 
-// schemeWrap wraps with OpenSSL, the way the server is expected to unwrap.
-func schemeWrap(s *session, scheme wrapScheme, kek, key []byte) ([]byte, bool) {
-	if scheme != schemeGCM {
-		wrapped, done := localAESWrap(kek, key, scheme == schemeKeyWrapPadded)
-		return wrapped, s.localOK(done)
+// schemeWrap wraps with OpenSSL, the way the server is expected to unwrap: the
+// wrapped key, and the IV for Key Wrapping Data if it goes there.
+func schemeWrap(s *session, scheme wrapScheme, kek, key []byte) (wrapped, ofData []byte, ok bool) {
+	if scheme == schemeKeyWrap || scheme == schemeKeyWrapPadded {
+		wrapped, ok = localAESWrap(kek, key, scheme == schemeKeyWrapPadded)
+		return wrapped, nil, s.localOK(ok)
 	}
 	iv := kitBytes(80, 12)
 	ciphertext, tag, done := localSeal(localCipher("AES-256-GCM"), kek, iv, nil, key)
 	if !s.localOK(done) {
-		return nil, false
+		return nil, nil, false
 	}
-	all := append(append(append([]byte{}, iv...), ciphertext...), tag...)
-	return all, true
+	if scheme == schemeGCM {
+		return slices.Concat(ciphertext, tag), iv, true
+	}
+	return slices.Concat(iv, ciphertext, tag), nil, true
 }
 
 // wrappingPair registers the key encryption key and the key to wrap, both
@@ -2143,12 +2143,12 @@ func registerWrapped(wanted symmetricWrapping) checkBody {
 			return false
 		}
 		keyMaterial := kitBytes(84, 32)
-		wrapped, ok := schemeWrap(s, wanted.scheme, kekMaterial, keyMaterial)
+		wrapped, iv, ok := schemeWrap(s, wanted.scheme, kekMaterial, keyMaterial)
 		if !ok {
 			return false
 		}
 		parameters := schemeParameters(wanted.scheme)
-		object := wrappedKey(s, kek, &parameters, wrapped, nil)
+		object := wrappedKey(s, kek, &parameters, wrapped, iv)
 		id, ok := s.register(object, kitKeyAttributes(kmipkit.CryptographicAlgorithmAES, 256, cipherUsage))
 		if !ok {
 			return false
@@ -2182,12 +2182,12 @@ func importWrapped(wanted symmetricWrapping) checkBody {
 			return false
 		}
 		keyMaterial := kitBytes(86, 32)
-		wrapped, ok := schemeWrap(s, wanted.scheme, kekMaterial, keyMaterial)
+		wrapped, iv, ok := schemeWrap(s, wanted.scheme, kekMaterial, keyMaterial)
 		if !ok {
 			return false
 		}
 		parameters := schemeParameters(wanted.scheme)
-		return importUnwrapping(s, wrappedKey(s, kek, &parameters, wrapped, nil), keyMaterial)
+		return importUnwrapping(s, wrappedKey(s, kek, &parameters, wrapped, iv), keyMaterial)
 	}
 }
 
@@ -2285,7 +2285,7 @@ var rsaWrappings = []rsaWrapping{
 	{"RSA-OAEP", "SHA-256", oaep(kmipkit.HashingAlgorithmSHA256)},
 	{"RSA-OAEP", "SHA-1", oaep(kmipkit.HashingAlgorithmSHA1)},
 	{"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsaPadded(kmipkit.PaddingMethodPKCS1V1_5, 0)},
-	{"RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256",
+	{"Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256",
 		rsaPadded(kmipkit.PaddingMethodNone, kmipkit.HashingAlgorithmSHA256)},
 }
 
@@ -2499,9 +2499,10 @@ func wrapping(s *session) {
 		{"AES Key Wrap (RFC 3394)", schemeKeyWrap},
 		{"AES Key Wrap with Padding (RFC 5649)", schemeKeyWrapPadded},
 		{"AES-GCM", schemeGCM},
+		{"Key wrapping: AES-GCM, the IV inside the wrapped key", schemeGCMIVInside},
 	}
 	for _, wanted := range symmetricWrappings {
-		s.check(areaWrapping, wanted.row,
+		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
 			"Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "+
 				"Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "+
@@ -2511,19 +2512,19 @@ func wrapping(s *session) {
 			s.also(areaBaseObject, "Key Wrapping Data")
 			s.also(areaBaseObject, "Key Wrapping Specification")
 		}
-		s.check(areaWrapping, wanted.row,
+		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
 			"Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "+
 				"Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "+
 				"OpenSSL",
 			exportWrappedAndUnwrap(wanted))
-		s.check(areaWrapping, wanted.row,
+		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
 			"Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the "+
 				"wrapped bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No "+
 				"Encoding); Get (Key Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
 			registerWrapped(wanted))
-		s.check(areaWrapping, wanted.row,
+		s.check(areaOf(wanted.row, areaWrapping), wanted.row,
 			"Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
 			"Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not "+
 				"Wrapped; the wrapped key block); Get",
@@ -2544,7 +2545,7 @@ func wrapping(s *session) {
 		ttlvEncodingByDefault)
 
 	for _, wanted := range rsaWrappings {
-		s.check(areaWrapping, wanted.row, fmt.Sprintf("Get wrapped (%s); unwrap with OpenSSL", wanted.variant),
+		s.check(areaOf(wanted.row, areaWrapping), wanted.row, fmt.Sprintf("Get wrapped (%s); unwrap with OpenSSL", wanted.variant),
 			"Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "+
 				"Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "+
 				"unwrap with OpenSSL",
@@ -2569,7 +2570,7 @@ func wrapping(s *session) {
 			kmipkit.RecommendedCurveCURVE25519},
 	}
 	for _, wanted := range pairs {
-		s.check(areaWrapping, wanted.row,
+		s.check(areaVendorCosmian, wanted.row,
 			fmt.Sprintf("Get wrapped with a %s public key; Import it back with the private key", wanted.variant),
 			"Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping "+
 				"Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not "+

@@ -5,8 +5,7 @@ signatures). `agility.py` measures what the server does by itself; here the
 package does the work, and a check that does not pass says what a program
 with policies cannot do on this server.
 
-The central server is not here: it needs a certificate of a server, which a
-verification is not given (verifications/cosmian/agility-examples.sh runs it).
+Where policies are kept, and the central server, are in `policy_places.py`.
 
 The counterpart of verifications/rust/src/checks/policies.rs: the same
 checks, in the same order, with the same rows, variants and texts.
@@ -14,6 +13,7 @@ checks, in the same order, with the same rows, variants and texts.
 
 from __future__ import annotations
 
+import asyncio
 import tempfile
 from collections.abc import Callable
 from dataclasses import replace
@@ -21,15 +21,23 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, TypeVar
 
-from kmipkit import Attributes, Client, Item, KmipError, Refused
+from kmipkit import AsyncPool, Attributes, Client, Item, KmipError, Refused
 from kmipkit.constants import (
+    CertificateRequestType,
     CryptographicAlgorithm,
     HashingAlgorithm,
+    LinkType,
     ObjectType,
     PaddingMethod,
     Tag,
+    Version,
 )
-from kmipkit.operations import CreateRequest, DecryptRequest, EncryptRequest
+from kmipkit.operations import (
+    CreateKeyPairRequest,
+    CreateRequest,
+    DecryptRequest,
+    EncryptRequest,
+)
 from kmipkit_agility import (
     NOT_VERIFIED,
     PUBLIC_SUFFIX,
@@ -46,6 +54,7 @@ from kmipkit_agility import (
     MadeUnder,
     Mode,
     Policy,
+    Recipe,
     Renewed,
     Rotated,
     RotationProblemKind,
@@ -55,25 +64,30 @@ from kmipkit_agility import (
     Source,
     Store,
     certificates,
+    inventory,
     renew_certificate,
 )
 
 from .. import kit, local
 from ..catalogue import Area
-from ..harness import Session, is_transport_failure
+from ..harness import Body, Session, is_transport_failure
 from ..kit import CIPHER_USAGE
+from ..options import option
+from .envelope import Stop, ensure, need
 from .operations import (
+    certify,
     create_aes,
     gcm_random_iv,
+    get_certificate,
     ids_line,
     issued,
     locate,
     named,
     only_id,
+    signed_by,
     x509_object,
 )
-
-AREA = Area.AGILITY
+from .versions import since
 
 # The plaintext the checks encrypt and sign.
 PLAINTEXT = b"kmipkit crypto-agility"
@@ -83,7 +97,7 @@ CONTACT = "kmipkit-interop@example.com"
 _T = TypeVar("_T")
 
 
-def _policy_text(length: int) -> str:
+def policy_text(length: int) -> str:
     """The policy of the checks, with the length of its data keys. Its rules
     are of *Create* only, so that what a check cleans up is never refused."""
     return f"""format: 1
@@ -119,48 +133,32 @@ rules:
 """
 
 
-class _Stop(Exception):
-    """The check ends here: its failure is recorded in the session."""
-
-
-def _need(value: _T | None) -> _T:
-    """What a step of `kit` gave; the check ends if it failed."""
-    if value is None:
-        raise _Stop
-    return value
-
-
-def _ensure(s: Session, condition: bool, what: str) -> None:
-    if not s.ensure(condition, what):
-        raise _Stop
-
-
-def _wrong(s: Session, what: str) -> _Stop:
+def wrong(s: Session, what: str) -> Stop:
     s.fail_wrong(what)
-    return _Stop()
+    return Stop()
 
 
-def _step(s: Session, step: str, call: Callable[[Client], _T]) -> _T:
+def step(s: Session, step: str, call: Callable[[Client], _T]) -> _T:
     """What a step of the package gave. What it says by itself, and is no
     failure of a request, is a wrong result."""
     try:
-        return call(_need(s.client()))
+        return call(need(s.client()))
     except KmipError as error:
         if is_transport_failure(error.kind):
             s.reconnect()
         s.fail_step(step, error)
     except AgilityError as error:
         s.fail_wrong(f"{step}: {error}")
-    raise _Stop
+    raise Stop
 
 
-def _guarded(s: Session, guard: Guard, body: Callable[[], None]) -> bool:
+def guarded(s: Session, guard: Guard, body: Callable[[], None]) -> bool:
     """Runs `body` with every request of the connection under `guard`. The
     connection is dropped afterwards, so that no other check has the guard."""
     try:
-        _need(s.client()).set_request_hook(guard.hook)
+        need(s.client()).set_request_hook(guard.hook)
         body()
-    except _Stop:
+    except Stop:
         return False
     except AgilityError as error:
         return s.fail_wrong(str(error))
@@ -174,15 +172,15 @@ def _under_policy(
 ) -> bool:
     """The same, under a guard of its own with the policy."""
     try:
-        with Policy.from_yaml(_policy_text(length)) as policy, Guard(policy, mode) as guard:
-            return _guarded(s, guard, lambda: body(s, guard))
+        with Policy.from_yaml(policy_text(length)) as policy, Guard(policy, mode) as guard:
+            return guarded(s, guard, lambda: body(s, guard))
     except AgilityError as error:
         return s.fail_wrong(f"the policy cannot be read: {error}")
 
 
-def _make(s: Session, guard: Guard, recipe: str, name: str) -> Created:
+def make(s: Session, guard: Guard, recipe: str, name: str) -> Created:
     """A key made by a recipe."""
-    made = _step(s, "Create by recipe", lambda c: guard.create_key(c, recipe, name))
+    made = step(s, "Create by recipe", lambda c: guard.create_key(c, recipe, name))
     s.track(made.unique_identifier)
     s.track(made.public_key)
     return made
@@ -190,16 +188,16 @@ def _make(s: Session, guard: Guard, recipe: str, name: str) -> Created:
 
 def _make_active(s: Session, guard: Guard, recipe: str, name: str) -> Created:
     """The same, *Active*."""
-    made = _make(s, guard, recipe, name)
+    made = make(s, guard, recipe, name)
     for key in (made.unique_identifier, made.public_key):
         if key is not None and not kit.activate(s, key):
-            raise _Stop
+            raise Stop
     return made
 
 
 def _expect_name(s: Session, guard: Guard, name: str, key: str) -> None:
-    found = _step(s, "the key by its name", lambda c: guard.key(c, name))
-    _ensure(s, found == key, f"{name} leads to {found}, not {key}")
+    found = step(s, "the key by its name", lambda c: guard.key(c, name))
+    ensure(s, found == key, f"{name} leads to {found}, not {key}")
 
 
 def _replaced(s: Session, guard: Guard, name: str, done: Rotated) -> str:
@@ -210,7 +208,7 @@ def _replaced(s: Session, guard: Guard, name: str, done: Rotated) -> str:
     for problem in done.problems:
         s.note(f"{problem.kind.value}: {problem.message}")
     kinds = ", ".join(problem.kind.value for problem in done.problems)
-    _ensure(s, not done.problems, f"the new key was made, with problems: {kinds}")
+    ensure(s, not done.problems, f"the new key was made, with problems: {kinds}")
     _expect_name(s, guard, name, new)
     return new
 
@@ -218,8 +216,8 @@ def _replaced(s: Session, guard: Guard, name: str, done: Rotated) -> str:
 def _expect_length(s: Session, key: str, length: int) -> None:
     read = kit.attribute(s, key, Tag.CRYPTOGRAPHIC_LENGTH)
     if isinstance(read, kit.Failed):
-        raise _Stop
-    _ensure(
+        raise Stop
+    ensure(
         s,
         read is not None and read.get_integer() == length,
         f"the key has {kit.item_line(read)}, not {length}",
@@ -230,11 +228,11 @@ def _encrypt(s: Session, key: str) -> Encrypted:
     request = EncryptRequest(
         unique_identifier=key, data=PLAINTEXT, cryptographic_parameters=gcm_random_iv()
     )
-    answer = _need(s.go("Encrypt", request))
+    answer = need(s.go("Encrypt", request))
     try:
         return Encrypted.of(answer, cryptographic_parameters=gcm_random_iv())
     except ValueError as error:
-        raise _wrong(s, f"Encrypt: {error}") from None
+        raise wrong(s, f"Encrypt: {error}") from None
 
 
 def _expect_decrypts(s: Session, encrypted: Encrypted) -> None:
@@ -245,8 +243,8 @@ def _expect_decrypts(s: Session, encrypted: Encrypted) -> None:
         iv_counter_nonce=encrypted.iv_counter_nonce,
         authenticated_encryption_tag=encrypted.authenticated_encryption_tag,
     )
-    answer = _need(s.go("Decrypt", request))
-    _ensure(s, answer.data == PLAINTEXT, "Decrypt gave something else than what was encrypted")
+    answer = need(s.go("Decrypt", request))
+    ensure(s, answer.data == PLAINTEXT, "Decrypt gave something else than what was encrypted")
 
 
 # ---- Recipes ------------------------------------------------------------------
@@ -254,17 +252,17 @@ def _expect_decrypts(s: Session, encrypted: Encrypted) -> None:
 
 def _key_by_recipe(s: Session, guard: Guard) -> None:
     name = s.new_name()
-    key = _make(s, guard, "dek", name).unique_identifier
-    read = _need(kit.attributes(s, key, [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]))
+    key = make(s, guard, "dek", name).unique_identifier
+    read = need(kit.attributes(s, key, [Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH]))
     for expected in (
         Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
         Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256),
     ):
-        _ensure(
+        ensure(
             s, kit.items_contain(read, expected), f"the key does not have {kit.item_line(expected)}"
         )
-    found = _need(locate(s, named(name)))
-    _ensure(
+    found = need(locate(s, named(name)))
+    ensure(
         s, only_id(found.unique_identifiers, key), "Locate by its Name does not give the key alone"
     )
 
@@ -273,25 +271,31 @@ def _pair_by_recipe(s: Session, guard: Guard) -> None:
     name = s.new_name()
     made = _make_active(s, guard, "signing", name)
     if made.public_key is None:
-        raise _wrong(s, "no public key was given")
+        raise wrong(s, "no public key was given")
     _expect_name(s, guard, name, made.unique_identifier)
     _expect_name(s, guard, name + PUBLIC_SUFFIX, made.public_key)
 
 
 def _whether_it_can(s: Session, guard: Guard) -> None:
-    with guard.policies()[0] as policy:
-        report = _step(s, "Query", policy.check)
+    for policy in guard.policies():
+        with policy:
+            _foreseen(s, guard, policy)
+
+
+def _foreseen(s: Session, guard: Guard, policy: Policy) -> None:
+    """Whether the server makes the keys of `policy` that its check says."""
+    report = step(s, "Query", policy.check)
     for recipe in report.recipes:
         s.note(f"{recipe.recipe}: {recipe.can.value} ({recipe.why})")
         try:
-            _make(s, guard, recipe.recipe, s.new_name())
+            make(s, guard, recipe.recipe, s.new_name())
             made = True
-        except _Stop:
-            if not s.was_refused():
+        except Stop:
+            if not s.was_refused() and not s.was_not_in_version():
                 raise
             s.forgive()
             made = False
-        _ensure(
+        ensure(
             s,
             recipe.can is Capability.UNKNOWN or (recipe.can is Capability.YES) == made,
             f"the check says {recipe.can.value} of {recipe.recipe}, and the server "
@@ -319,35 +323,35 @@ def _refused_before_sent(s: Session, guard: Guard) -> None:
         s.track(made.unique_identifier)
         return None
 
-    reason = _step(s, "Create", create)
+    reason = step(s, "Create", create)
     if reason is None:
-        raise _wrong(s, "the AES-128 key was made")
-    _ensure(s, "length" in reason, f"the refusal does not name the rule: {reason}")
-    found = _need(locate(s, named(name)))
-    _ensure(s, not found.unique_identifiers, "the server has the refused key")
+        raise wrong(s, "the AES-128 key was made")
+    ensure(s, "length" in reason, f"the refusal does not name the rule: {reason}")
+    found = need(locate(s, named(name)))
+    ensure(s, not found.unique_identifiers, "the server has the refused key")
 
 
 def _contact(s: Session) -> Item | None:
     """The *Contact Information* of a new AES-256 key."""
-    key = _need(kit.create_aes(s, 256, CIPHER_USAGE))
+    key = need(kit.create_aes(s, 256, CIPHER_USAGE))
     read = kit.attribute(s, key, Tag.CONTACT_INFORMATION)
     if isinstance(read, kit.Failed):
-        raise _Stop
+        raise Stop
     return read
 
 
 def _filled_in(s: Session, guard: Guard) -> None:
     del guard
     read = _contact(s)
-    _ensure(s, kit.item_text(read) == CONTACT, f"the key has {kit.item_line(read)}")
+    ensure(s, kit.item_text(read) == CONTACT, f"the key has {kit.item_line(read)}")
 
 
 def _warned(s: Session, guard: Guard) -> None:
     seen: list[Finding] = []
     guard.on_finding(seen.append)
     read = _contact(s)
-    _ensure(s, read is None, f"the key has {kit.item_line(read)}")
-    _ensure(
+    ensure(s, read is None, f"the key has {kit.item_line(read)}")
+    ensure(
         s,
         any(found.kind == FindingKind.FILLED and not found.enforced for found in seen),
         f"the rule was not reported: {seen}",
@@ -358,8 +362,8 @@ def _warned(s: Session, guard: Guard) -> None:
 
 
 def _mark(s: Session, guard: Guard) -> None:
-    key = _make(s, guard, "dek", s.new_name()).unique_identifier
-    read = _need(kit.attributes(s, key, [Tag.APPLICATION_SPECIFIC_INFORMATION]))
+    key = make(s, guard, "dek", s.new_name()).unique_identifier
+    read = need(kit.attributes(s, key, [Tag.APPLICATION_SPECIFIC_INFORMATION]))
     marks = (
         kit.child_text(item, Tag.APPLICATION_DATA)
         for item in read
@@ -367,15 +371,15 @@ def _mark(s: Session, guard: Guard) -> None:
     )
     mark = next(marks, None)
     if mark is None:
-        raise _wrong(s, "the key has no mark")
-    _ensure(s, '"recipe":"dek"' in mark, f"the mark does not name the recipe: {mark}")
+        raise wrong(s, "the key has no mark")
+    ensure(s, '"recipe":"dek"' in mark, f"the mark does not name the recipe: {mark}")
     information = Item.structure(
         Tag.APPLICATION_SPECIFIC_INFORMATION,
         Item.text(Tag.APPLICATION_NAMESPACE, TAG_NAMESPACE),
         Item.text(Tag.APPLICATION_DATA, mark),
     )
-    found = _need(locate(s, Attributes().add_item(information)))
-    _ensure(
+    found = need(locate(s, Attributes().add_item(information)))
+    ensure(
         s,
         key in map(str, found.unique_identifiers or ()),
         f"Locate by the mark does not find the key: {ids_line(found.unique_identifiers)}",
@@ -388,41 +392,41 @@ def _inventory(s: Session, argument: Any) -> bool:
         return False
 
     def body(s: Session, guard: Guard) -> None:
-        new = _make(s, guard, "dek", s.new_name()).unique_identifier
-        inventory = _step(s, "the inventory", guard.inventory)
-        _ensure(s, inventory.complete, "the inventory is not complete")
+        new = make(s, guard, "dek", s.new_name()).unique_identifier
+        inventory = step(s, "the inventory", guard.inventory)
+        ensure(s, inventory.complete, "the inventory is not complete")
 
         def of(identifier: str) -> InventoryKey:
             for key in inventory.keys:
                 if key.unique_identifier == identifier:
                     return key
-            raise _wrong(s, f"{identifier} is not in the inventory")
+            raise wrong(s, f"{identifier} is not in the inventory")
 
         made, unmarked = of(new), of(old)
-        _ensure(
+        ensure(
             s,
             made.made_under is MadeUnder.IN_FORCE and made.today.rules is Rules.ALLOWED,
             f"the new key: {made.made_under.value}, {made.today}",
         )
-        _ensure(
+        ensure(
             s,
             unmarked.made_under is MadeUnder.UNMARKED
             and unmarked.today.rules is Rules.REFUSED
             and unmarked.today.rule == "length",
             f"the AES-128 key: {unmarked.made_under.value}, {unmarked.today}",
         )
-        _ensure(
+        ensure(
             s,
             made.quantum_safe is True and unmarked.quantum_safe is True,
             f"quantum safe: AES-256 {made.quantum_safe}, AES-128 {unmarked.quantum_safe}",
         )
         csv, cbom = inventory.csv(), inventory.cbom()
-        _ensure(
+        ensure(
             s,
             len(csv.split("\r\n")) == len(inventory.keys) + 2 and f"{new},Symmetric Key," in csv,
             "the CSV has not a row for each key",
         )
-        _ensure(
+        ensure(
             s,
             '"specVersion": "1.6"' in cbom and f'"bom-ref": "key:{new}"' in cbom,
             "the CBOM has not the key",
@@ -437,7 +441,7 @@ def _inventory(s: Session, argument: Any) -> bool:
 def _from_folder(s: Session, argument: Any) -> bool:
     with tempfile.TemporaryDirectory() as folder:
         file = Path(folder, "interop.yaml")
-        file.write_text(_policy_text(128), encoding="utf-8")
+        file.write_text(policy_text(128), encoding="utf-8")
         try:
             # Without `every` it is read again when the check says.
             with Store(Source.folder(folder)) as store, store.guard() as guard:
@@ -445,17 +449,17 @@ def _from_folder(s: Session, argument: Any) -> bool:
                 def body() -> None:
                     for length in (128, 256):
                         if length == 256:
-                            file.write_text(_policy_text(256), encoding="utf-8")
+                            file.write_text(policy_text(256), encoding="utf-8")
                             changes = store.refresh()
-                            _ensure(
+                            ensure(
                                 s,
                                 any(change.kind == ChangeKind.APPLIED for change in changes),
                                 f"the new version was not applied: {changes}",
                             )
-                        key = _make(s, guard, "dek", s.new_name()).unique_identifier
+                        key = make(s, guard, "dek", s.new_name()).unique_identifier
                         _expect_length(s, key, length)
 
-                return _guarded(s, guard, body)
+                return guarded(s, guard, body)
         except AgilityError as error:
             return s.fail_wrong(f"the store: {error}")
 
@@ -467,7 +471,7 @@ def _rotated(s: Session, guard: Guard) -> None:
     name = s.new_name()
     old = _make_active(s, guard, "dek", name).unique_identifier
     before = _encrypt(s, old)
-    rotated = _step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
+    rotated = step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
     new = _replaced(s, guard, name, rotated)
     _expect_decrypts(s, before)
     _expect_decrypts(s, _encrypt(s, new))
@@ -476,35 +480,47 @@ def _rotated(s: Session, guard: Guard) -> None:
 def _pair_rotated(s: Session, guard: Guard) -> None:
     name = s.new_name()
     _make_active(s, guard, "signing", name)
-    rotated = _step(s, "Re-key Key Pair by policy", lambda c: guard.rotate(c, "signing", name))
+    rotated = step(s, "Re-key Key Pair by policy", lambda c: guard.rotate(c, "signing", name))
     _replaced(s, guard, name, rotated)
 
 
 def _not_due(s: Session, guard: Guard) -> None:
     name = s.new_name()
     _make_active(s, guard, "dek", name)
-    due = _step(s, "Re-key if due", lambda c: guard.rotate_if_due(c, "dek", name))
+    due = step(s, "Re-key if due", lambda c: guard.rotate_if_due(c, "dek", name))
     if due is not None:
         s.track(due.created.unique_identifier)
-        raise _wrong(s, "a key just made was rotated")
+        raise wrong(s, "a key just made was rotated")
+
+
+def _rotated_over_the_pool(s: Session, guard: Guard) -> None:
+    name = s.new_name()
+    _make_active(s, guard, "dek", name)
+
+    async def rotate() -> Rotated:
+        options = replace(s.options(), request_hook=guard.hook)
+        async with await AsyncPool.connect(options, 2) as pool:
+            return await guard.rotate_async(pool, "dek", name)
+
+    _replaced(s, guard, name, step(s, "Re-key by policy", lambda _: asyncio.run(rotate())))
 
 
 def _migrated(s: Session, guard: Guard) -> None:
     name = s.new_name()
     old = _make_active(s, guard, "dek", name).unique_identifier
     before = _encrypt(s, old)
-    with Policy.from_yaml(_policy_text(256)) as policy:
+    with Policy.from_yaml(policy_text(256)) as policy:
         guard.set_policy(policy)
-    migrated = _step(s, "the migration", lambda c: guard.migrate(c, "dek", name))
+    migrated = step(s, "the migration", lambda c: guard.migrate(c, "dek", name))
     if migrated is None:
-        raise _wrong(s, "the AES-128 key was not migrated")
+        raise wrong(s, "the AES-128 key was not migrated")
     new = _replaced(s, guard, name, migrated)
     _expect_length(s, new, 256)
     _expect_decrypts(s, before)
-    again = _step(s, "the migration, again", lambda c: guard.migrate(c, "dek", name))
+    again = step(s, "the migration, again", lambda c: guard.migrate(c, "dek", name))
     if again is not None:
         s.track(again.created.unique_identifier)
-        raise _wrong(s, "it was migrated twice")
+        raise wrong(s, "it was migrated twice")
 
 
 def _encrypted_again(through_the_client: bool) -> Callable[[Session, Guard], None]:
@@ -512,10 +528,10 @@ def _encrypted_again(through_the_client: bool) -> Callable[[Session, Guard], Non
         name = s.new_name()
         old = _make_active(s, guard, "dek", name).unique_identifier
         before = _encrypt(s, old)
-        rotated = _step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
+        rotated = step(s, "Re-key by policy", lambda c: guard.rotate(c, "dek", name))
         new = rotated.created.unique_identifier
         s.track(new)
-        moved = _step(
+        moved = step(
             s,
             "encrypting again",
             lambda c: guard.reencrypt(
@@ -528,8 +544,8 @@ def _encrypted_again(through_the_client: bool) -> Callable[[Session, Guard], Non
             ),
         )
         if moved is None:
-            raise _wrong(s, "the data was taken for encrypted already")
-        _ensure(
+            raise wrong(s, "the data was taken for encrypted already")
+        ensure(
             s, moved.unique_identifier == new, f"it is under {moved.unique_identifier}, not {new}"
         )
         _expect_decrypts(s, moved)
@@ -546,8 +562,8 @@ def _two_signatures(s: Session, guard: Guard) -> None:
     _make_active(s, guard, "signing", short)
     _make_active(s, guard, "signing-long", long)
     keys = (SignWith("signing", short, parameters), SignWith("signing-long", long, parameters))
-    signed = _step(s, "two signatures", lambda c: guard.sign_dual(c, keys, PLAINTEXT))
-    _step(s, "verifying the two", lambda c: guard.verify_dual(c, PLAINTEXT, signed))
+    signed = step(s, "two signatures", lambda c: guard.sign_dual(c, keys, PLAINTEXT))
+    step(s, "verifying the two", lambda c: guard.verify_dual(c, PLAINTEXT, signed))
 
     first = signed[0].signature
     altered = (replace(signed[0], signature=bytes([first[0] ^ 1]) + first[1:]), signed[1])
@@ -561,18 +577,54 @@ def _two_signatures(s: Session, guard: Guard) -> None:
             return False
         return True
 
-    if _step(s, "verifying one altered", verify_altered):
-        raise _wrong(s, "an altered signature was taken for valid")
-    checks = _step(
+    if step(s, "verifying one altered", verify_altered):
+        raise wrong(s, "an altered signature was taken for valid")
+    checks = step(
         s,
         "verifying one altered, if one is enough",
         lambda c: guard.verify_dual(c, PLAINTEXT, altered, one_is_enough=True),
     )
-    _ensure(
+    ensure(
         s,
         checks[0].state is not SignatureState.VALID and checks[1].state is SignatureState.VALID,
         f"the checks are {checks}",
     )
+
+
+# The recipe of a post-quantum key pair, which only KMIP 3.0 has.
+POST_QUANTUM = """  signing-pq:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: ML-DSA-65}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+    public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+"""
+
+
+def _hybrid_signatures(s: Session, argument: Any) -> bool:
+    """The same with a signature that a quantum computer does not forge."""
+
+    def body(s: Session, guard: Guard) -> None:
+        text = policy_text(256).replace("rules:", f"{POST_QUANTUM}rules:", 1)
+        with Policy.from_yaml(text) as policy:
+            guard.set_policy(policy)
+        today, tomorrow = s.new_name(), s.new_name()
+        _make_active(s, guard, "signing", today)
+        _make_active(s, guard, "signing-pq", tomorrow)
+        rsa, ml_dsa = CryptographicAlgorithm.RSA, CryptographicAlgorithm.ML_DSA_65
+        keys = (
+            SignWith(
+                "signing", today, kit.padded(rsa, PaddingMethod.PSS, HashingAlgorithm.SHA_256)
+            ),
+            SignWith(
+                "signing-pq",
+                tomorrow,
+                kit.make_parameters(kit.CryptoParameters(cryptographic_algorithm=ml_dsa)),
+            ),
+        )
+        signed = step(s, "two signatures", lambda c: guard.sign_dual(c, keys, PLAINTEXT))
+        step(s, "verifying the two", lambda c: guard.verify_dual(c, PLAINTEXT, signed))
+
+    return since(s, Version.V3_0, "ML-DSA-65") and _under_policy(s, 256, body)
 
 
 def _certificate_ends_soon(s: Session, argument: Any) -> bool:
@@ -584,8 +636,8 @@ def _certificate_ends_soon(s: Session, argument: Any) -> bool:
     if identifier is None:
         return False
     try:
-        listed = _step(s, "the certificates", lambda c: certificates(c, timedelta(days=60)))
-    except _Stop:
+        listed = step(s, "the certificates", lambda c: certificates(c, timedelta(days=60)))
+    except Stop:
         return False
     if not s.ensure(listed.complete, "the list is not complete"):
         return False
@@ -601,19 +653,19 @@ def _certificate_ends_soon(s: Session, argument: Any) -> bool:
 def _renew(s: Session, old: str, common_name: str) -> Renewed:
     """The renewal, and if the server refuses it, again with a PKCS#10 request made here."""
     try:
-        return _step(s, "the renewal", lambda c: renew_certificate(c, old))
-    except _Stop:
+        return step(s, "the renewal", lambda c: renew_certificate(c, old))
+    except Stop:
         if not s.was_refused():
             raise
     refusal = s.set_aside()
-    request = _need(local.ok(s, local.certificate_request(local.rsa_key(), common_name)))
+    request = need(local.ok(s, local.certificate_request(local.rsa_key(), common_name)))
     try:
-        renewed = _step(
+        renewed = step(
             s,
             "the renewal with a certificate request",
             lambda c: renew_certificate(c, old, certificate_request=request),
         )
-    except _Stop:
+    except Stop:
         s.forgive()
         s.put_back(refusal)
         raise
@@ -631,7 +683,7 @@ def _certificate_issued_again(s: Session, argument: Any) -> bool:
         s.forgive()
     try:
         renewed = _renew(s, old, common_name)
-    except _Stop:
+    except Stop:
         return False
     new = renewed.created.unique_identifier
     s.track(new)
@@ -645,8 +697,185 @@ def _certificate_issued_again(s: Session, argument: Any) -> bool:
     ) and s.ensure(new != old and by == new, f"{old} is replaced by {by}, and the new one is {new}")
 
 
+def _without_policies(s: Session, argument: Any) -> bool:
+    """What is in the server, for a program without policies."""
+    key = kit.create_aes(s, 256, CIPHER_USAGE)
+    der = local.ok(s, local.certificate(local.rsa_key(), s.new_name())) if key else None
+    certificate = kit.register(s, x509_object(der)) if der else None
+    if key is None or certificate is None:
+        return False
+    try:
+        keys = step(s, "the inventory", inventory)
+        others = step(s, "the certificates", lambda c: certificates(c, timedelta(days=60)))
+    except Stop:
+        return False
+    if not s.ensure(keys.complete and others.complete, "the inventory is not complete"):
+        return False
+    one = next((one for one in keys.keys if one.unique_identifier == key), None)
+    if one is None:
+        return s.fail_wrong(f"{key} is not in the inventory")
+    cbom = keys.cbom(others)
+    return s.ensure(
+        one.quantum_safe is True and one.length == 256, f"the key is {one}"
+    ) and s.ensure(
+        f'"bom-ref": "key:{key}"' in cbom and f'"bom-ref": "certificate:{certificate}"' in cbom,
+        "the CBOM has not the key and the certificate",
+    )
+
+
+def _of_the_issuer(s: Session, argument: Any) -> bool:
+    """A certificate of the authority the user says. KMIP has no field to choose
+    one: it is asked for as the parent of the new certificate, a *Certificate
+    Link* (KMIP 2.1, *Link*)."""
+    issuer = option("issuer") or ""
+    request = local.ok(s, local.certificate_request(local.rsa_key(), s.new_name()))
+    if request is None:
+        return False
+    parent = kit.make_link_attribute(s, LinkType.CERTIFICATE_LINK, issuer)
+    made = certify(
+        s, "Certify", None, CertificateRequestType.PKCS_10, request, Attributes().add_item(parent)
+    )
+    # Read, and nothing else: it is the user's.
+    authority = get_certificate(s, issuer) if made is not None else None
+    certificate = get_certificate(s, made) if made is not None and authority else None
+    if authority is None or certificate is None:
+        return False
+    signed = local.ok(s, signed_by(certificate, authority))
+    return signed is not None and s.ensure(
+        signed, "the certificate is not signed by the authority of --issuer"
+    )
+
+
+# ---- The policies of --policy ----------------------------------------------------
+
+_CAN = "Policy: whether the server can make its keys"
+# The rows that --policy runs with its own recipes (`_theirs`).
+_OF_THEIR_RECIPES = {
+    "Policy: a key by recipe": Area.POLICIES,
+    "Policy: a key pair by recipe": Area.POLICIES,
+    _CAN: Area.POLICIES,
+    "Policy: a key rotated by its name": Area.ROTATE,
+    "Policy: a key pair rotated by its name": Area.ROTATE,
+}
+
+
+def ours(s: Session, area: Area, row: str, variant: str, sent: str, body: Body) -> None:
+    """A check that needs the rules of this program: with policies of the user
+    it is not run, since theirs may say anything else."""
+    if option("policy") is None:
+        s.check(area, row, variant, sent, body)
+    elif row not in _OF_THEIR_RECIPES:
+        why = "needs the policy of this program, and --policy gives another"
+        s.not_run(area, row, variant, sent, why)
+
+
+def _theirs(s: Session, path: Path) -> None:
+    """Keys as the recipes of the user say, under the user's rules."""
+    try:
+        if not path.is_dir():
+            with Policy.from_file(path) as policy, Guard(policy) as guard:
+                _their_recipes(s, guard)
+            return
+        # Read when the guard is made, and not by itself.
+        with Store(Source.folder(path)) as store, store.guard() as guard:
+            _their_recipes(s, guard)
+    except AgilityError as error:
+        why = f"the policies of --policy: {error}"
+        s.check(Area.POLICIES, _CAN, "of --policy", "nothing", lambda s, _: s.fail_wrong(why))
+        for row, area in _OF_THEIR_RECIPES.items():
+            if row != _CAN:
+                s.not_run(
+                    area, row, "of --policy", "nothing", "the policies of --policy cannot be read"
+                )
+
+
+def _their_recipes(s: Session, guard: Guard) -> None:
+    s.check(
+        Area.POLICIES,
+        _CAN,
+        "of --policy: what the check says, and what the server does",
+        "Query; Create and Create Key Pair (as each recipe says)",
+        lambda s, _: guarded(s, guard, lambda: _whether_it_can(s, guard)),
+    )
+    recipes = []
+    for policy in guard.policies():
+        with policy:
+            recipes += [policy.recipe(name) for name in policy.recipes]
+    for pairs, made, rotated, what in (
+        (False, "Policy: a key by recipe", "Policy: a key rotated by its name", "a key"),
+        (
+            True,
+            "Policy: a key pair by recipe",
+            "Policy: a key pair rotated by its name",
+            "a key pair",
+        ),
+    ):
+        some = [
+            recipe
+            for recipe in recipes
+            if recipe is not None and isinstance(recipe.makes, CreateKeyPairRequest) is pairs
+        ]
+        if not some:
+            why = f"no recipe of --policy makes {what}"
+            s.not_run(Area.POLICIES, made, "of --policy", "nothing", why)
+            s.not_run(Area.ROTATE, rotated, "of --policy", "nothing", why)
+        for recipe in some:
+            variant = f"the recipe {recipe.name} of --policy"
+            s.check(
+                Area.POLICIES,
+                made,
+                variant,
+                "Create or Create Key Pair (as the recipe says); Get Attributes",
+                lambda s, its: guarded(s, guard, lambda: _as_the_recipe_says(s, guard, its)),
+                recipe,
+            )
+            s.check(
+                Area.ROTATE,
+                rotated,
+                variant,
+                "Create or Create Key Pair (as the recipe says); Activate; Re-key or Re-key Key "
+                "Pair; the key by its name",
+                lambda s, its: guarded(s, guard, lambda: _their_key_rotated(s, guard, its)),
+                recipe,
+            )
+
+
+def _as_the_recipe_says(s: Session, guard: Guard, recipe: Recipe) -> None:
+    """The key has the algorithm and the length its recipe says."""
+    key = make(s, guard, recipe.name, s.new_name()).unique_identifier
+    makes = recipe.makes
+    said = makes.common_attributes if isinstance(makes, CreateKeyPairRequest) else makes.attributes
+    for item in said or ():
+        if item.tag not in (Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH):
+            continue
+        has = kit.attribute(s, key, item.tag)
+        if isinstance(has, kit.Failed):
+            raise Stop
+        ensure(
+            s,
+            kit.item_equal(has, item),
+            f"the key has {kit.item_line(has)}, and the recipe says {kit.item_line(item)}",
+        )
+
+
+def _their_key_rotated(s: Session, guard: Guard, recipe: Recipe) -> None:
+    name = s.new_name()
+    made = make(s, guard, recipe.name, name)
+    for key in (made.unique_identifier, made.public_key):
+        # The recipe may activate it.
+        if key is not None and not kit.activate(s, key):
+            s.forgive()
+    done = step(s, "Re-key by policy", lambda c: guard.rotate(c, recipe.name, name))
+    _replaced(s, guard, name, done)
+
+
 def run(s: Session) -> None:
+    path = option("policy")
+    if path is not None:
+        _theirs(s, Path(path))
+
     def check(
+        area: Area,
         row: str,
         variant: str,
         sent: str,
@@ -654,9 +883,10 @@ def run(s: Session) -> None:
         length: int = 256,
         mode: Mode = Mode.ENFORCE,
     ) -> None:
-        s.check(AREA, row, variant, sent, lambda s, _: _under_policy(s, length, body, mode))
+        ours(s, area, row, variant, sent, lambda s, _: _under_policy(s, length, body, mode))
 
     check(
+        Area.POLICIES,
         "Policy: a key by recipe",
         "AES-256, named by the program",
         "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic "
@@ -664,30 +894,35 @@ def run(s: Session) -> None:
         _key_by_recipe,
     )
     check(
+        Area.POLICIES,
         "Policy: a key pair by recipe",
         "RSA-2048, each key with its Name",
         "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
         _pair_by_recipe,
     )
     check(
+        Area.POLICIES,
         "Policy: whether the server can make its keys",
         "what the check says, and what the server does",
         "Query; Create and Create Key Pair (as each recipe says)",
         _whether_it_can,
     )
     check(
+        Area.POLICIES,
         "Policy: what a rule refuses is not sent",
         "an AES-128 key, where the policy asks for 256 bits",
         "Create (AES-128, refused before it is sent); Locate (Name)",
         _refused_before_sent,
     )
     check(
+        Area.POLICIES,
         "Policy: a field a rule fills in",
         "Contact Information",
         "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
         _filled_in,
     )
     check(
+        Area.POLICIES,
         "Policy: warn mode sends and reports",
         "a field it would fill in",
         "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
@@ -695,14 +930,16 @@ def run(s: Session) -> None:
         mode=Mode.WARN,
     )
     check(
+        Area.POLICIES,
         "Policy: the mark of the policies in a key",
         "Application Specific Information",
         "Create (as the recipe says, marked); Get Attributes (Application Specific "
         "Information); Locate (by it)",
         _mark,
     )
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area.INVENTORY,
         "Policy: the inventory",
         "a key made under the policy, and one the policy would refuse today; whether each "
         "resists a quantum computer; the inventory as CSV and as a CBOM",
@@ -710,8 +947,9 @@ def run(s: Session) -> None:
         "Attributes of every key",
         _inventory,
     )
-    s.check(
-        AREA,
+    ours(
+        s,
+        Area.STORE,
         "Policy: a new version while the program runs",
         "from a folder",
         "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: "
@@ -719,6 +957,7 @@ def run(s: Session) -> None:
         _from_folder,
     )
     check(
+        Area.ROTATE,
         "Policy: a key rotated by its name",
         "AES-256, with what the old key encrypted",
         "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt "
@@ -726,18 +965,29 @@ def run(s: Session) -> None:
         _rotated,
     )
     check(
+        Area.ROTATE,
         "Policy: a key pair rotated by its name",
         "RSA-2048",
         "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
         _pair_rotated,
     )
     check(
+        Area.ROTATE,
         "Policy: a key that is not due is not rotated",
         "just made, with rotate_every 90 days",
         "Create (as the recipe says); Activate; Get Attributes (its dates)",
         _not_due,
     )
     check(
+        Area.ROTATE,
+        "Policy: a key rotated over the asynchronous pool",
+        "AES-256",
+        "Create (as the recipe says); Activate; Re-key, by a client of the asynchronous pool; the "
+        "key by its name",
+        _rotated_over_the_pool,
+    )
+    check(
+        Area.MIGRATE,
         "Policy: a key migrated to what the recipe says now",
         "AES-128 to AES-256, with what the old key encrypted",
         "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create "
@@ -759,6 +1009,7 @@ def run(s: Session) -> None:
         ),
     ):
         check(
+            Area.MIGRATE,
             row,
             variant,
             "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key "
@@ -766,14 +1017,23 @@ def run(s: Session) -> None:
             _encrypted_again(through_the_client),
         )
     check(
+        Area.MIGRATE,
         "Policy: two signatures of a document",
         "RSA-2048 and RSA-3072, PSS with SHA-256",
         "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of "
         "both; the same with one altered",
         _two_signatures,
     )
+    ours(
+        s,
+        Area.MIGRATE,
+        "Policy: two signatures, one of them post-quantum",
+        "RSA-2048 (PSS with SHA-256) and ML-DSA-65",
+        "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both",
+        _hybrid_signatures,
+    )
     s.check(
-        AREA,
+        Area.CERTIFICATES,
         "Certificates: the one that ends soon",
         "of 30 days, asked for those that end within 60",
         "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of "
@@ -781,10 +1041,28 @@ def run(s: Session) -> None:
         _certificate_ends_soon,
     )
     s.check(
-        AREA,
+        Area.CERTIFICATES,
         "Certificates: one issued again",
         "a certificate the server issued",
         "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the "
         "server refuses without one; Get and Get Attributes of both; their links",
         _certificate_issued_again,
+    )
+    s.check(
+        Area.INVENTORY,
+        "Inventory: without policies, with the certificates",
+        "a key and a certificate, in one CBOM",
+        "Create (AES-256); Register (a self-signed certificate made here); Locate, Get "
+        "Attributes and Get of every key and certificate",
+        _without_policies,
+        needs=("Create", "Register", "Locate", "Get Attributes", "Get"),
+    )
+    s.check(
+        Area.CERTIFICATES,
+        "Certificates: one of the authority of --issuer",
+        "of a PKCS#10 request made here",
+        "Get (the certificate of --issuer); Certify, with a Certificate Link to it; Get (the new "
+        "certificate)",
+        _of_the_issuer,
+        needs=("--issuer", "Certify", "Get"),
     )

@@ -111,6 +111,7 @@ import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Reach;
 import io.github.kmipkit.verify.Session;
 import io.github.kmipkit.verify.Settings;
+import io.github.kmipkit.verify.Way;
 import java.io.ByteArrayInputStream;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
@@ -1494,14 +1495,23 @@ public final class Operations {
 
     /**
      * Certify a new RSA public key, self-signed. The subject is given as the
-     * attributes KMIP defines, or, against Cosmian KMS (--vendor cosmian),
-     * the way it reads it. Gives the certificate, the private and the public
+     * attributes KMIP defines, or, the flexible way against Cosmian KMS, in the
+     * structure it reads. Gives the certificate, the private and the public
      * key.
      */
     public static Certified selfSigned(Session s, String commonName) throws Fail {
+        boolean ofVendor = s.way() == Way.FLEXIBLE && s.serverIs("cosmian");
+        if (ofVendor) {
+            s.note("the subject is in the structure of the vendor");
+        }
+        return selfSigned(s, commonName, ofVendor);
+    }
+
+    /** The same with the subject in the structure of Cosmian KMS, or as attributes. */
+    private static Certified selfSigned(Session s, String commonName, boolean ofCosmian) throws Fail {
         Kit.Pair pair = certifyingPair(s);
         Attributes attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
-        if (s.serverIs("cosmian")) {
+        if (ofCosmian) {
             Item subject = cosmianSubject(commonName);
             if (subject == null) {
                 throw Fail.wrong("the library has no tag for Cosmian's Certificate Attributes");
@@ -1598,7 +1608,7 @@ public final class Operations {
 
     private static void certifyCosmianSubject(Session s) throws Fail {
         String commonName = s.name();
-        Certified made = selfSigned(s, commonName);
+        Certified made = selfSigned(s, commonName, true);
         expectCertificateOf(s, made.certificate(), commonName, made.publicId());
         expectLink(s, made.certificate(), LinkType.PUBLIC_KEY_LINK, made.publicId());
         expectLink(s, made.publicId(), LinkType.CERTIFICATE_LINK, made.certificate());
@@ -1775,13 +1785,10 @@ public final class Operations {
             "Create Key Pair (RSA 2048); Certify (public key; Certificate Type X.509; Certificate Subject CN, O, C); "
                 + "Get of the certificate and of the public key; compare the subject and the key",
             Operations::certifyKmipSubject);
-        // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-        if (s.serverIs("cosmian")) {
-            s.check(OP, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-                "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
-                    + "tag); Get of the certificate and of the public key; compare the subject and the key",
-                Operations::certifyCosmianSubject);
-        }
+        s.check(Area.VENDOR_COSMIAN, "Certify: the subject in its Certificate Attributes", "a public key",
+            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
+                + "tag); Get of the certificate and of the public key; compare the subject and the key",
+            Operations::certifyCosmianSubject);
         s.check(OP, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
             "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate Request Value; Link "
                 + "to the issuer's private key); Get; the subject and the public key are those of the request; verify "
