@@ -143,7 +143,7 @@ to continue; one that asks to undo is refused whole.
 | `address` | required | Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on) |
 | `certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password` | required | The certificate the listener presents |
 | `keyPassphrase` | none | The passphrase of the private key |
-| `caFile` or `caPem` | required | The authorities whose servers are accepted |
+| `caFile`, `caFiles` (a list) or `caPem` | required | The authorities whose servers are accepted |
 | `insecureAcceptAnyone` | `false` | Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on). |
 | `encoding`, `https`, `httpsPath` | TTLV over TLS | What the servers speak |
 | `timeoutMs` | 30 seconds | How long to wait for a server to speak |
@@ -155,7 +155,8 @@ to continue; one that asks to undo is refused whole.
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
 
-A negative time is no limit. A time of 0 is one not given: its default.
+A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`,
+where it is one not given.
 
 ## Answering on the client's connection
 

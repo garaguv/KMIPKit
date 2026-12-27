@@ -359,7 +359,11 @@ async function ephemeralBatch(s: Session): Promise<boolean> {
   if (fresh === null) {
     return false;
   }
-  const batch = new Batch();
+  const client = await s.client();
+  if (client === null) {
+    return false;
+  }
+  const batch = client.batch();
   const decrypted = batch.add(decryptOf(ciphertext, old));
   const encrypted = batch.add(
     new EncryptRequest({
@@ -369,10 +373,6 @@ async function ephemeralBatch(s: Session): Promise<boolean> {
     }),
   );
   batch.ephemeral(decrypted);
-  const client = await s.client();
-  if (client === null) {
-    return false;
-  }
   try {
     results = await client.sendBatch(batch);
   } catch (error) {

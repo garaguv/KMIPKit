@@ -32,7 +32,7 @@ const echo = (more: Partial<k.Options> = {}) =>
   server.options({
     port: server.echo,
     encoding: Encoding.JSON,
-    versions: [Version.V2_1],
+    version: Version.V2_1,
     ...more,
   });
 
@@ -83,7 +83,7 @@ test('a list can be used after an attribute was refused', async () => {
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(
-      server.options({ port: server.https, https: true, encoding, versions: [Version.V3_0] }),
+      server.options({ port: server.https, https: true, encoding, version: Version.V3_0 }),
     );
     assert.equal(other.version, Version.V3_0);
     const { uniqueIdentifier } = await other.createAesKey(128);
@@ -210,9 +210,7 @@ test('every setting reaches the wire, of a call and of the connection', async ()
 
 test('an answer about another object is refused, unless told', async () => {
   const other = closing(
-    await Client.connect(
-      server.options({ port: server.otherIdentifier, versions: [Version.V2_1] }),
-    ),
+    await Client.connect(server.options({ port: server.otherIdentifier, version: Version.V2_1 })),
   );
   const { uniqueIdentifier } = await other.createAesKey(256);
   const id = String(uniqueIdentifier);
@@ -277,7 +275,7 @@ test('an answer that cannot be read is kept only when asked for', async () => {
     server.options({
       port: server.unreadable,
       encoding: Encoding.JSON,
-      versions: [Version.V2_1],
+      version: Version.V2_1,
       ...more,
     });
   const failure = async (from: k.Client, call: k.Call = {}) => {
@@ -312,7 +310,7 @@ test('an answer that cannot be read is kept only when asked for', async () => {
   ]) {
     assert.ok(!shown!.includes('hunter2'), shown);
   }
-  assert.equal((await failure(keeping, { keepUnreadAnswer: -1 })).unreadAnswer, null);
+  assert.equal((await failure(keeping, { keepUnreadAnswer: 0 })).unreadAnswer, null);
 });
 
 test('the server says what it is, and a profile is only suggested', async () => {
@@ -586,6 +584,59 @@ test('a pool lends its clients', async () => {
   await assert.rejects(pool.get(), { code: 'ERR_KMIP_CLOSED' });
 });
 
+test('a wait of 0 for a connection does not wait', async () => {
+  const pool = closing(await Pool.connect(server.options({ poolWaitMs: 0 }), 1));
+  const lent = await pool.get();
+  const started = performance.now();
+  await assert.rejects(pool.get(), k.PoolTimeout);
+  assert.ok(performance.now() - started < 1000);
+  await lent.close();
+  await (await pool.get()).close();
+  const free = closing(await k.AsyncPool.connect(server.options({ poolWaitMs: 0 }), 1));
+  const taken = await free.acquire();
+  await assert.rejects(free.discoverVersions(), k.PoolTimeout);
+  await taken.close();
+  // Longer than a timer of Node.js takes.
+  const long = closing(await Pool.connect(server.options({ poolWaitMs: 2 ** 31 }), 1));
+  const only = await long.get();
+  const waiting = long.get();
+  await sleep(20);
+  await only.close();
+  await (await waiting).close();
+});
+
+test('one version in the list is asked for, and a version is not', async () => {
+  const client = await Client.connect(server.options({ versions: [Version.V2_1] }));
+  await client.close();
+  assert.equal(client.version, Version.V2_1);
+  // The echo server refuses Discover Versions.
+  const echo = (options: Partial<k.Options>) =>
+    Client.connect(server.options({ port: server.echo, encoding: k.Encoding.JSON, ...options }));
+  await assert.rejects(echo({ versions: [Version.V2_1] }), k.KmipError);
+  await (await echo({ version: Version.V2_1, versions: [Version.V2_0] })).close();
+});
+
+test('a zero that can mean nothing is refused', async () => {
+  for (const [wrong, says] of [
+    [{ port: 0 }, /Options\.port cannot be 0/],
+    [{ version: 0 }, /Options\.version is a Version/],
+    [{ timeoutMs: 0 }, /Options\.timeoutMs cannot be 0/],
+    [{ connectTimeoutMs: 0n }, /Options\.connectTimeoutMs cannot be 0/],
+    [{ exchangeTimeoutMs: 0 }, /Options\.exchangeTimeoutMs cannot be 0/],
+    [{ keepUnreadAnswer: -1 }, /Options\.keepUnreadAnswer cannot be negative/],
+    [{ retry: { delayMs: 10 } }, /Options\.retry without attempts/],
+    [{ retry: { attempts: 1, backoff: 0 } }, /Retry\.backoff cannot be 0/],
+  ] as const) {
+    await assert.rejects(Client.connect({ ...server.options(), ...wrong }), {
+      name: 'RangeError',
+      message: says,
+    });
+  }
+  const client = closing(await Client.connect(server.options({ retry: { attempts: 0 } })));
+  await assert.rejects(client.discoverVersions({ call: { exchangeTimeoutMs: 0 } }), RangeError);
+  await assert.rejects(Client.over({ exchange: () => new Uint8Array() }, 0), RangeError);
+});
+
 test('closing waits for the calls in progress, and ends for whoever asks', async () => {
   const other = await Client.connect(server.options());
   const calls = [other.createAesKey(128), other.discoverVersions()];
@@ -596,6 +647,10 @@ test('closing waits for the calls in progress, and ends for whoever asks', async
 });
 
 test('what cannot be connected to says why', async () => {
+  await assert.rejects(Client.connect(server.options({ caFile: null })), k.TlsError);
+  // The authority may be in any of several files.
+  const caFiles = [server.file('client.pem'), server.file('ca.pem')];
+  await (await Client.connect(server.options({ caFile: null, caFiles }))).close();
   await assert.rejects(
     Client.connect({ host: 'localhost', caFile: '/nowhere/ca.pem' }),
     (error) => {
@@ -1029,48 +1084,31 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
   assert.equal(said, '3\n0\n');
 });
 
-test('an identifier or data left out is sent as before, and is deprecated', async (t) => {
-  const said: string[] = [];
-  t.mock.method(
-    process,
-    'emitWarning',
-    (what: string, { type, code }: { type: string; code: string }) => {
-      assert.equal(type, 'DeprecationWarning');
-      said.push(`${code} ${what}`);
-    },
-  );
+test('an identifier or data left out is an error', async () => {
   const batch = client.batch();
-  const none = undefined as unknown as null;
+  const none = undefined as unknown as string;
+  const nothing = null as unknown as string;
   const [text, bytes] = ['key', Buffer.from('data')];
   for (const add of [
-    () => batch.activate(null),
+    () => batch.activate(nothing),
     () => batch.destroy(none),
-    () => batch.get(null),
+    () => batch.get(nothing),
     () => batch.certify(null),
-    () => batch.encrypt(null, bytes),
+    () => batch.encrypt(nothing, bytes),
   ]) {
-    add();
-    assert.match(
-      said.splice(0).join('\n'),
-      /^KMIPKIT_DEP0001 null as the identifier.*Id\.placeholder\(\)$/,
-    );
+    assert.throws(add, { name: 'TypeError', message: /the identifier is .*Id\.placeholder\(\)$/ });
   }
   for (const add of [
     () => batch.encrypt(text, null),
-    () => batch.sign(text, none),
+    () => batch.sign(text, undefined as unknown as null),
     () => batch.signatureVerify(text, null, bytes),
   ]) {
-    add();
-    assert.match(
-      said.splice(0).join('\n'),
-      /^KMIPKIT_DEP0002 null as the data.*an empty Uint8Array/,
-    );
+    assert.throws(add, { name: 'TypeError', message: /the data is .*an empty Uint8Array/ });
   }
-  assert.equal(batch.length, 8);
-  // It is left out of the message, as in 1.3.0; an empty text is sent as it is, and the server answers.
+  assert.equal(batch.length, 0);
+  // An empty text is sent as it is, and the server answers.
   const told = closing(await Client.connect(echo()));
-  assert.doesNotMatch(await echoed(told.activate(null)), /UniqueIdentifier/);
-  assert.equal(said.splice(0).length, 1);
+  await assert.rejects(async () => told.activate(nothing), TypeError);
   assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
   // What the call says is another thing.
   batch.activate(k.Id.placeholder());
@@ -1078,7 +1116,7 @@ test('an identifier or data left out is sent as before, and is deprecated', asyn
   batch.encrypt(text, Buffer.alloc(0));
   batch.encrypt(text, null, { correlationValue: bytes, finalIndicator: true });
   batch.sign(text, null, { digestedData: bytes });
-  assert.deepEqual(said, []);
+  assert.equal(batch.length, 5);
 });
 
 test('a trace that throws is told in the words of every language', async () => {

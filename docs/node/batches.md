@@ -179,7 +179,7 @@ try {
     try {
       const polled = await client.poll({ asynchronousCorrelationValue });
       // The answer is that of Re-key; `polled.fields` has it as items.
-      console.log(ReKeyResponse.fromPoll(polled).uniqueIdentifier);
+      console.log(ReKeyResponse.fromPoll(polled, client.version).uniqueIdentifier);
       break;
     } catch (still) {
       if (!(still instanceof Pending)) throw still;
@@ -190,5 +190,5 @@ try {
 }
 ```
 
-Every response has `fromPoll` (from 1.4.0 on).
+Every response has `fromPoll`.
 `client.cancel({ asynchronousCorrelationValue })` gives up on it.

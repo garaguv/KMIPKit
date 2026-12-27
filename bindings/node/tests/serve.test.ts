@@ -370,7 +370,7 @@ test('the settings of a call are read the same with a signal', async () => {
   }
   const options = server.options({
     port: server.otherIdentifier,
-    versions: [Version.V2_1],
+    version: Version.V2_1,
     identifierCheck: k.IdentifierCheck.OFF,
   });
   const pool = closing(await k.AsyncPool.connect(options, 1));
@@ -419,10 +419,12 @@ const listening = (more: Partial<k.ListenerOptions> = {}): k.ListenerOptions => 
 
 test('a listener', async () => {
   const { puts, received } = handler();
-  const listener = closing(await Listener.bind(listening()));
+  const listener = closing(
+    await Listener.bind(listening({ caFile: null, caFiles: [server.file('ca.pem')] })),
+  );
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   const connection = closing(await accepting);
   assert.match(connection.peer!, /^127\.0\.0\.1:/);
@@ -440,9 +442,7 @@ test('a silent server holds no other: the handshakes are apart', async () => {
   await once(silent, 'connect');
   const first = await listener.incoming();
   assert.equal(first.peer, `127.0.0.1:${silent.localPort}`);
-  const connecting = Client.connect(
-    server.options({ port: listener.port, versions: [Version.V2_1] }),
-  );
+  const connecting = Client.connect(server.options({ port: listener.port, version: Version.V2_1 }));
   const second = await listener.incoming();
   assert.equal(second.closed, false);
   const connection = closing(await second.handshake());
@@ -463,7 +463,7 @@ test('what a connection says of its server is read before it is served', async (
   const listener = closing(await Listener.bind(listening()));
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   const connection = closing(await accepting);
   // A thread of the library has the connection until `serve` ends: it is for one at a time.
@@ -486,7 +486,7 @@ test('closing interrupts an accept and a serve that wait', async () => {
   const listener = await Listener.bind(listening());
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   assert.ok(!client.closed);
   const connection = await accepting;
@@ -504,6 +504,10 @@ test('closing interrupts an accept and a serve that wait', async () => {
 });
 
 test('an accept gives up when told, and the listener is still good', async () => {
+  await assert.rejects(Listener.bind(listening({ timeoutMs: 0 })), RangeError);
+  const shut = await Listener.bind(listening());
+  await shut.close();
+  assert.equal(shut.address, `127.0.0.1:${shut.port}`);
   const listener = closing(await Listener.bind(listening({ acceptTimeoutMs: 30 })));
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(listener.accept(), k.TimeoutFailure);

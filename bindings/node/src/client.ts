@@ -32,7 +32,7 @@ import type { DetectedProfile } from './profiles.ts';
 import { settingsFromC, takeDetected } from './profiles.ts';
 import type { Handler } from './serve.ts';
 import { serveWith } from './serve.ts';
-import { bytes, callable, fields, kindOf, number, text } from './values.ts';
+import { bytes, callable, fields, kindOf, number, spoken, text } from './values.ts';
 
 /** What TLS agreed on for a connection (`Client.tlsDetails`, `AsyncPool.tlsDetails`): a program checks with it that a server
  * accepted what was asked of it, such as a post-quantum group (`Options.groups`). */
@@ -252,14 +252,14 @@ export class Client extends Operations<'client'> {
   }
 
   /** A client that carries its messages through `transport` instead of TLS. `version` is the KMIP
-   * version to speak, or 0 to ask the server which.
+   * version to speak; not given, the server is asked which.
    *
    * The client cannot open the transport again and sends nothing twice: once an exchange has failed,
    * the transport is closed (its `close`, if it has one) and every later call fails with
    * `ConnectionFailure` without sending anything. Make a new client over a new transport then. */
-  static async over(transport: Transport, version: Version = 0): Promise<Client> {
+  static async over(transport: Transport, version?: Version | null): Promise<Client> {
     transportOf(transport);
-    const of = number(version, 'uint32_t', 'version');
+    const of = spoken(version, 'version');
     return await keeping(async (keep) => {
       const c = keep.struct(ffi.kmip_transport);
       const closed = new AbortController();
@@ -346,7 +346,8 @@ export class Client extends Operations<'client'> {
     return this.#life.closed;
   }
 
-  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`). */
+  /** The KMIP version the client speaks: `versionName` writes it as people do (`'2.1'`).
+   * Also after the client is closed. */
   get version(): Version {
     return this.#version;
   }

@@ -30,7 +30,20 @@ import {
   readText,
   Struct,
 } from './native.ts';
-import { bytes, fields, flag, kindOf, list, long, number, present, snake, text } from './values.ts';
+import {
+  bytes,
+  fields,
+  flag,
+  kept,
+  kindOf,
+  limit,
+  list,
+  long,
+  number,
+  present,
+  snake,
+  text,
+} from './values.ts';
 
 /** A structure whose fields are named by what is written in another place. */
 interface Loose {
@@ -318,7 +331,7 @@ export function settingsToC(c: Loose, given: object, owner: string): void {
     const value = of[name];
     if (value === undefined || value === null) continue;
     const what = `${owner}.${name}`;
-    if (name === 'keepUnreadAnswer') c.set(snake(name), long(value, 'int64_t', what));
+    if (name === 'keepUnreadAnswer') c.set(snake(name), kept(value, what));
     else c.set(snake(name), number(value, 'uint32_t', what));
   }
 }
@@ -400,11 +413,8 @@ export function callToC(
   if (given.valuesAsGiven !== undefined) {
     c.set('values_as_given', flag(given.valuesAsGiven, 'Call.valuesAsGiven'));
   }
-  if (given.exchangeTimeoutMs !== undefined) {
-    c.set(
-      'exchange_timeout_ms',
-      long(given.exchangeTimeoutMs, 'int64_t', 'Call.exchangeTimeoutMs'),
-    );
+  if (present(given.exchangeTimeoutMs)) {
+    c.set('exchange_timeout_ms', limit(given.exchangeTimeoutMs, 'Call.exchangeTimeoutMs'));
   }
   if (given.clientCorrelationValue !== undefined && given.clientCorrelationValue !== null) {
     needs('1.2.0', 'Call.clientCorrelationValue');
@@ -585,12 +595,12 @@ export function takeResponse<R extends Response>(
 }
 
 /** The answer of a *Poll*, read as the response `Class` of `operation`, in
- * `version`, or else in the first it can. */
+ * `version`. */
 export function responseFromPoll<R extends Response>(
   Class: new (values: ResponseValues) => R,
   operation: number,
   polled: Response,
-  version?: number,
+  version: number,
 ): R {
   const { SPECIFICATION } = Class as unknown as { SPECIFICATION: Specification };
   const given = (polled?.constructor as typeof Response | undefined)?.SPECIFICATION;
@@ -608,9 +618,7 @@ export function responseFromPoll<R extends Response>(
     }
     const response = keep.struct(SPECIFICATION.struct);
     attempt(keep, (error) =>
-      version === undefined
-        ? lib().kmip_from_poll(c.address, operation, response.address, error)
-        : lib().kmip_from_poll_version(c.address, operation, version, response.address, error),
+      lib().kmip_from_poll(c.address, operation, version, response.address, error),
     );
     const raw: Raw = [polled.rawTtlv, polled.rawJson, polled.rawXml];
     return takeResponse(Class, response, raw);

@@ -52,12 +52,12 @@ try {
 } catch (pending) {
   if (!(pending instanceof Pending)) throw pending;
   const done = await whenReady(pending.correlationValue);
-  const pair = CreateKeyPairResponse.fromPoll(done);
+  const pair = CreateKeyPairResponse.fromPoll(done, client.version);
   console.log('private key:', pair.privateKeyUniqueIdentifier);
 }
 ```
 
-`fromPoll`, which every response has (from 1.4.0 on), reads the answer as
+`fromPoll`, which every response has, reads the answer as
 that of the operation polled. `done.fields` has the same, as items.
 
 ## Advanced example
@@ -102,6 +102,7 @@ try {
   if (!(pending instanceof Pending)) throw pending;
   const pair = CreateKeyPairResponse.fromPoll(
     await wait(pending.correlationValue, 60_000),
+    client.version,
   );
   console.log('private key:', pair.privateKeyUniqueIdentifier);
 }
@@ -111,11 +112,9 @@ If the operation failed, *Poll* rejects with its `ServerError`. The server may
 finish before it reads the *Cancel*: [Cancel](cancel.md) says what to do
 then.
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`extensions`). With the version of the connection,
-`fromPoll(done, client.version)`, from 1.5.0 on, reads it in that version and no
-other, as an answer given at once.
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it
+are in the response (`extensions`).
 
 <!-- generated: reference -->
 

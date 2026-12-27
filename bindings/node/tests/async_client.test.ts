@@ -194,7 +194,7 @@ test('a message already encoded', async () => {
 
 test('a payload of the program for an operation of KMIP', async () => {
   const versions = (answer: k.Item) => assert.ok(answer.child(Tag.PROTOCOL_VERSION) !== null);
-  const options = server.options({ versions: [Version.V2_1] });
+  const options = server.options({ version: Version.V2_1 });
   const client = closing(await Client.connect(options));
   const pool = closing(await AsyncPool.connect(options, 1));
   for (const each of [client, pool]) {

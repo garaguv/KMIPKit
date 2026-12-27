@@ -61,7 +61,7 @@ import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
-import { bytes, callable, checkSignal, number, whenAborted } from './values.ts';
+import { bytes, callable, checkSignal, number, spoken, whenAborted } from './values.ts';
 
 /** Gives a request to the library, which says whether it took it. */
 type Give = (pool: Pointer, completion: Pointer, user: Pointer, error: Pointer) => number;
@@ -114,7 +114,7 @@ export class Pool {
     const count = number(size, 'size_t', 'size');
     return await keeping(async (keep) => {
       const { address, callbacks } = optionsToC(options, keep);
-      const waitMs = Number(options.poolWaitMs ?? 0);
+      const waitMs = Number(options.poolWaitMs ?? -1);
       const trace = options.trace ?? undefined;
       const out = keep.cell('p');
       try {
@@ -190,8 +190,14 @@ export class Pool {
         }),
       );
     };
-    // The most a timer of Node.js takes: 24 days.
-    const timer = this.#waitMs > 0 ? setTimeout(late, Math.min(this.#waitMs, 2 ** 31 - 1)) : null;
+    let timer: NodeJS.Timeout | null = null;
+    const wait = (left: number) => {
+      // The most a timer of Node.js takes: 24 days.
+      const most = 2 ** 31 - 1;
+      timer = setTimeout(() => (left > most ? wait(left - most) : late()), Math.min(left, most));
+    };
+    if (this.#waitMs === 0) late();
+    else if (this.#waitMs > 0) wait(this.#waitMs);
     const drop = hold();
     try {
       await waiter.promise;
@@ -462,16 +468,16 @@ export class AsyncPool extends Operations<'client'> {
   }
 
   /** A pool that carries its messages through `transport` instead of TLS. `version` is the KMIP
-   * version to speak, or 0 to ask the server which.
+   * version to speak; not given, the server is asked which.
    *
    * It has one connection: its requests go one after the other. The pool cannot open the transport
    * again and sends nothing twice: once an exchange has failed, the transport is closed (its `close`,
    * if it has one) and every later request fails with `ConnectionFailure` without sending anything.
    * Make a new pool over a new transport then. */
-  static async over(transport: Transport, version: Version = 0): Promise<AsyncPool> {
+  static async over(transport: Transport, version?: Version | null): Promise<AsyncPool> {
     AsyncPool.#needed();
     transportOf(transport);
-    const of = number(version, 'uint32_t', 'version');
+    const of = spoken(version, 'version');
     const life: { current?: Life } = {};
     const closed = new AbortController();
     const called = callbacksOf({
@@ -534,7 +540,8 @@ export class AsyncPool extends Operations<'client'> {
     return this.#life.closed;
   }
 
-  /** The KMIP version the pool speaks: `versionName` writes it as people do (`'2.1'`). */
+  /** The KMIP version the pool speaks: `versionName` writes it as people do (`'2.1'`).
+   * Also after the pool is closed. */
   get version(): Version {
     return this.#version;
   }

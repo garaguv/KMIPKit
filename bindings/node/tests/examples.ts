@@ -78,7 +78,7 @@ export async function runListener(server: Server): Promise<string> {
 
 async function push(server: Server, port: number): Promise<void> {
   const client = await k.Client.connect(
-    server.options({ port, versions: [k.Version.V2_1], timeoutMs: 10_000 }),
+    server.options({ port, version: k.Version.V2_1, timeoutMs: 10_000 }),
   );
   try {
     await client.put({

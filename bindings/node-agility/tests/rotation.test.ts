@@ -467,7 +467,7 @@ test('a reference stays one', async () => {
   read.dispose();
   const client = closing(
     await Client.connect(
-      options(server, { port: await server.another('references'), versions: [Version.V3_0] }),
+      options(server, { port: await server.another('references'), version: Version.V3_0 }),
     ),
   );
   const made = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;

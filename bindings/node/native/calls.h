@@ -651,7 +651,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 464, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 488, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -710,6 +710,8 @@ _Static_assert(offsetof(kmip_options, credentials) == 424, "kmip_options.credent
 _Static_assert(offsetof(kmip_options, header_fields) == 440, "kmip_options.header_fields");
 _Static_assert(offsetof(kmip_options, signature_algorithms) == 448, "kmip_options.signature_algorithms");
 _Static_assert(offsetof(kmip_options, crl_file) == 456, "kmip_options.crl_file");
+_Static_assert(offsetof(kmip_options, version) == 464, "kmip_options.version");
+_Static_assert(offsetof(kmip_options, ca_files) == 472, "kmip_options.ca_files");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -1006,10 +1008,6 @@ static void call_kmip_send_raw(void *f, const value *a, value *r) {
     r->u = ((kmip_status (*)(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_item **, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p, a[4].p, a[5].p);
 }
 static void call_kmip_from_poll(void *f, const value *a, value *r) {
-    (void)a, (void)r;
-    r->u = ((kmip_status (*)(const void *, uint32_t, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, a[2].p, a[3].p);
-}
-static void call_kmip_from_poll_version(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const void *, uint32_t, uint32_t, void *, kmip_error **))f)(a[0].p, (uint32_t)a[1].u, (uint32_t)a[2].u, a[3].p, a[4].p);
 }
@@ -2737,7 +2735,7 @@ static void call_kmip_respond(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_handler *, kmip_bytes, kmip_buffer *, uint32_t *, kmip_error **))f)(a[0].p, a[1].s, a[2].p, a[3].p, a[4].p);
 }
-_Static_assert(sizeof(kmip_listener_options) == 224, "kmip_listener_options");
+_Static_assert(sizeof(kmip_listener_options) == 240, "kmip_listener_options");
 _Static_assert(offsetof(kmip_listener_options, size) == 0, "kmip_listener_options.size");
 _Static_assert(offsetof(kmip_listener_options, address) == 8, "kmip_listener_options.address");
 _Static_assert(offsetof(kmip_listener_options, certificate_file) == 16, "kmip_listener_options.certificate_file");
@@ -2763,6 +2761,7 @@ _Static_assert(offsetof(kmip_listener_options, cipher_list) == 192, "kmip_listen
 _Static_assert(offsetof(kmip_listener_options, cipher_suites) == 200, "kmip_listener_options.cipher_suites");
 _Static_assert(offsetof(kmip_listener_options, minimum_tls_version) == 208, "kmip_listener_options.minimum_tls_version");
 _Static_assert(offsetof(kmip_listener_options, message_timeout_ms) == 216, "kmip_listener_options.message_timeout_ms");
+_Static_assert(offsetof(kmip_listener_options, ca_files) == 224, "kmip_listener_options.ca_files");
 static void call_kmip_listener_bind(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener_options *, kmip_listener **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4062,8 +4061,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_send", call_kmip_send, "puppp", 'u'},
     {"kmip_send_with", call_kmip_send_with, "pupppp", 'u'},
     {"kmip_send_raw", call_kmip_send_raw, "pupppp", 'u'},
-    {"kmip_from_poll", call_kmip_from_poll, "pupp", 'u'},
-    {"kmip_from_poll_version", call_kmip_from_poll_version, "puupp", 'u'},
+    {"kmip_from_poll", call_kmip_from_poll, "puupp", 'u'},
     {"kmip_send_operation", call_kmip_send_operation, "pupppp", 'u'},
     {"kmip_client_exchange", call_kmip_client_exchange, "ppzppp", 'u'},
     {"kmip_request_validate", call_kmip_request_validate, "puppp", 'u'},

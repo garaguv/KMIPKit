@@ -123,7 +123,7 @@ test('loadLibrary takes a path, once', () => {
      console.log(kmipkit.abiVersion());`,
     { KMIPKIT_LIBRARY: '' },
   );
-  assert.equal(said, 'the KMIPKit library is already loaded\n1');
+  assert.equal(said, 'the KMIPKit library is already loaded\n2');
 });
 
 test('KMIPKIT_OPENSSL is system or bundled, whatever the library', () => {
@@ -155,7 +155,7 @@ test('a worker thread uses the library too', () => {
       "import('" + index + "').then((k) => console.log(k.abiVersion()))", { eval: true });
     await new Promise((done) => worker.once('exit', done));
     console.log(kmipkit.abiVersion());`);
-  assert.equal(said, '1\n1');
+  assert.equal(said, '2\n2');
 });
 
 test(
@@ -213,10 +213,6 @@ test('an empty list of ciphers is an option that an older library lacks', async 
     code: 'ERR_KMIP_LIBRARY_TOO_OLD',
     message: /Options\.credentials: use 1\.4\.0/,
   });
-  // Zero is the default, as a bigint too.
-  await assert.rejects(kmipkit.Listener.bind({ messageTimeoutMs: 0n } as never), {
-    message: /address is required/,
-  });
 });
 
 test('a path of the library may be relative', () => {
@@ -227,7 +223,7 @@ test('a path of the library may be relative', () => {
     { KMIPKIT_LIBRARY: '' },
     dirname(file),
   );
-  assert.equal(said, '1');
+  assert.equal(said, '2');
 });
 
 test('the package can be loaded twice in a process', async () => {

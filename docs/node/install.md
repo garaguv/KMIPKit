@@ -78,9 +78,9 @@ It is looked for in this order:
    built in is used where the first does not load. macOS and Windows have the
    second only.
 4. One that an administrator installed. Linux: `libkmipkit_c.so` or
-   `libkmipkit_c.so.1`, where the system's loader looks (`LD_LIBRARY_PATH`,
+   `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`,
    the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or
-   `libkmipkit_c.1.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
+   `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next
    to `node.exe` or in `System32`. Neither the working folder nor, on
    Windows, `PATH` is searched.
 

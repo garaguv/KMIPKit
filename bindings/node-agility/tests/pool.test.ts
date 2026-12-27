@@ -120,7 +120,7 @@ test('a migration, an encryption and two signatures', async () => {
   ] as const) {
     const pair = await guard.createKey(pool, recipe, name);
     await pool.activate(pair.uniqueIdentifier);
-    await pool.activate(pair.publicKey);
+    await pool.activate(pair.publicKey!);
   }
   const signed = await guard.signDual(
     pool,
