@@ -26,6 +26,9 @@ roxmltree = "0.21"
 # `unbounded_depth`: the JSON decoder checks the depth itself, on the text,
 # before parsing (codec/json.rs), so that `Limits::max_depth` holds.
 serde_json = { version = "1", features = ["unbounded_depth"] }
+# The JSON is read item by item, with no tree in between: the traits of the
+# parser. `serde_json` has it already.
+serde_core = { version = "1", default-features = false }
 # The reader of profile files loaded at run time (`profile-files`).
 saphyr-parser = { version = "0.4.1", optional = true }
 tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "io-util", "sync"], optional = true }

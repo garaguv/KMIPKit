@@ -84,6 +84,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage
   return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- The depth and the number of attributes of an XML are looked at before it is parsed. With `kmipkit_c` 1.4.0.
 - `Error::unread_answer()` has the answer when it is empty, 0 bytes, and was to be kept.
   It said that there was none.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413

@@ -593,6 +593,62 @@ fn what_is_not_http_1_is_refused() {
     }
 }
 
+/// Who waits to be told before it sends the body (RFC 9110 §10.1.1) is told
+/// to go on, or why not, with nothing of the body read.
+#[test]
+fn a_client_that_expects_100_continue_is_told() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates).https();
+    let head = |target: &str, media: &str, length: usize| {
+        format!(
+            "POST {target} HTTP/1.1\r\nContent-Type: {media}\r\nContent-Length: {length}\r\n\
+             Expect: 100-Continue\r\n\r\n"
+        )
+    };
+    let item = RequestBatchItem::new(Operation::Query, Vec::new());
+    let whole = RequestMessage::new(Version::V2_1, vec![item]).encode();
+    let whole = ttlv::encode(&whole.unwrap()).unwrap();
+    let ttlv = "application/octet-stream";
+
+    let (mut connection, mut peer) = connected(&certificates, &config);
+    let body = whole.clone();
+    let sending = thread::spawn(move || {
+        for _ in 0..2 {
+            peer.write_all(head("/kmip", ttlv, body.len()).as_bytes())
+                .unwrap();
+            // The body goes only once this has come.
+            let mut told = [0; 25];
+            peer.read_exact(&mut told).unwrap();
+            assert_eq!(&told, b"HTTP/1.1 100 Continue\r\n\r\n");
+            peer.write_all(&body).unwrap();
+        }
+        peer
+    });
+    for _ in 0..2 {
+        assert_eq!(connection.receive().unwrap().unwrap(), whole);
+    }
+    let _peer = sending.join().unwrap();
+
+    for (target, media, length, status) in [
+        ("/other", ttlv, 8, "404 Not Found"),
+        ("/kmip", "text/plain", 8, "415 Unsupported Media Type"),
+        ("/kmip", ttlv, usize::MAX, "413 Content Too Large"),
+    ] {
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        peer.write_all(head(target, media, length).as_bytes())
+            .unwrap();
+        let receiving = thread::spawn(move || connection.receive());
+        let mut answer = String::new();
+        let _ = peer.read_to_string(&mut answer);
+        assert!(
+            answer.starts_with(&format!("HTTP/1.1 {status}\r\n")),
+            "{answer:?}"
+        );
+        assert!(answer.ends_with("Connection: close\r\n\r\n"), "{answer:?}");
+        assert_eq!(receiving.join().unwrap().is_err(), length > 8);
+    }
+}
+
 /// A text that cannot be read is a 400 the program does not hear of, or, if it
 /// asks to, an error it answers in the encoding of the request. The connection
 /// goes on after both.
@@ -633,6 +689,13 @@ fn a_text_that_cannot_be_read_is_refused_or_handed_over() {
                     "{error:?}"
                 );
                 assert_eq!(connection.encoding(), encoding);
+                if encoding == Encoding::Xml {
+                    // What XML cannot write is not sent, and another can be.
+                    let text = ttlv::Value::TextString("\u{1}".into());
+                    let text = ttlv::encode(&ttlv::Ttlv::new(Tag::ResultMessage, text)).unwrap();
+                    let error = connection.reply(&text).unwrap_err();
+                    assert!(matches!(error, transport::Error::Encoding(_)), "{error:?}");
+                }
                 connection.reply(&whole).unwrap();
                 answers.push(format!(
                     "200 OK\r\nContent-Type: {}",
@@ -999,6 +1062,36 @@ impl Write for Trickling {
     fn flush(&mut self) -> std::io::Result<()> {
         self.tcp.flush()
     }
+}
+
+/// What a balancer sends before the TLS is read from the connection, and the
+/// handshake goes on from the next byte.
+#[test]
+fn what_comes_before_the_tls_can_be_read() {
+    let certificates = Certificates::new();
+    let listener = Listener::bind("127.0.0.1:0", &listener_config(&certificates)).unwrap();
+    let mut tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let from = tcp.local_addr().unwrap();
+    let accepting = thread::spawn(move || {
+        let incoming = listener.incoming().unwrap();
+        let mut before = [0; 6];
+        incoming.stream().read_exact(&mut before).unwrap();
+        (before, incoming.handshake().unwrap())
+    });
+    tcp.write_all(b"before").unwrap();
+    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+    tls.set_verify(SslVerifyMode::NONE);
+    let certificate = X509::from_pem(&certificates.client.certificate_pem()).unwrap();
+    tls.set_certificate(&certificate).unwrap();
+    let key = PKey::private_key_from_pem(&certificates.client.key_pem()).unwrap();
+    tls.set_private_key(&key).unwrap();
+    let mut peer = tls.build().connect("localhost", tcp).unwrap();
+    let (before, mut connection) = accepting.join().unwrap();
+    assert_eq!(&before, b"before");
+    assert_eq!(connection.peer_addr().unwrap(), from);
+    let sent = notify_message(false);
+    peer.write_all(&sent).unwrap();
+    assert_eq!(connection.receive().unwrap(), Some(sent));
 }
 
 /// A connection to a listener with `config`, from both ends.

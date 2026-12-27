@@ -162,7 +162,8 @@ KMIP Profiles (§5.4.1 and §5.5.1, the same in all three versions):
   the offending item.
 - **Limits:** the `ttlv::Limits` size and depth limits apply to the document.
 - Parsing uses two small, widely used crates: `roxmltree` (read-only XML, no
-  DTD or external entities) and `serde_json`. Output is written by hand.
+  DTD or external entities) and `serde_json`, which hands over each value as
+  it is read, so that no tree of the JSON is made. Output is written by hand.
 
 ### `protocol`
 The typed model of KMIP:
