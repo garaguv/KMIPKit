@@ -14,6 +14,15 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `Batch::send`, of the client and of the asynchronous one, takes `&mut self`:
+  write `let mut batch`. The batch is still sent once, and a second `send` is
+  `Error::InvalidRequest`. If nothing was sent (`Error::nothing_was_sent`), it stays as
+  it was and can be sent again: it was lost before.
+- Breaking: `PollResponse::payload` gives the fields of a vendor too, as the other
+  languages do: a program that compares it with a payload it expects has to expect them.
+
 ### Added
 
 - `values_as_given` of a call, of `CallOptions` and of a `Batch`: the values

@@ -119,9 +119,9 @@ It can be sent (`client.send`), checked, shown, kept or added to a batch
 (`batch.add`). In a batch:
 
 ```ts
-import { Batch, CryptographicUsageMask, Id } from 'kmipkit';
+import { CryptographicUsageMask, Id } from 'kmipkit';
 
-const batch = new Batch({ once: true });
+const batch = client.batch();
 const created = batch.createAesKey(256, {
   name: 'backups',
   usage: CryptographicUsageMask.ENCRYPT,

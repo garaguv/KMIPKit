@@ -27,9 +27,6 @@ of the package (docs/releases.md).
 
 ### Fixed
 
-- `Batch.add` and the methods of the operations take a copy of the request: what the program changes
-  in it afterwards is not sent. One object changed and added again was sent as it was last. A
-  `bytearray` is not copied, for the program to erase it.
 - `Envelope.seal_stream` and `open_stream` lost data, with no error, if the `write` of
   the program took only a part of what it was given and said so, as that of an
   unbuffered file, a pipe or a socket can: it is called again with the rest until it has
@@ -103,8 +100,6 @@ of the package (docs/releases.md).
 
 ### Added
 
-- `Batch(values_as_given=True)`: that of a `Call`, for every request of a
-  batch.
 - `from_poll(polled, version)` of every response: the answer of a *Poll* read
   in the version of the connection and in no other.
 - `BatchResults.payload` gives the payload of an answer of the batch that could not
@@ -172,6 +167,8 @@ of the package (docs/releases.md).
 - `Pool.validate_request` and `Pool.preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/python/concurrency.md)).
+- `Batch(client, values_as_given=True)`: that of a `Call`, for the requests added after
+  it is set.
 
 ### Changed
 
@@ -179,6 +176,20 @@ of the package (docs/releases.md).
   on`, and not only given to `sys.unraisablehook`.
 - A coroutine of an `AsyncPool` that is cancelled abandons its request: it is not sent, or its
   connection is closed. It was sent and answered all the same.
+- Breaking: a batch is made for the client, or the asynchronous pool, that sends it:
+  write `client.batch()`, or `Batch(client, ...)` with its options, where there was
+  `Batch()` or `Batch(...)`. `client.send_batch(batch)` sends it, and refuses one of
+  another client. To build a request without a client, use the functions of
+  `kmipkit.operations` (`create_aes_key_request`...).
+- Breaking: a batch is sent once. After it was sent, adding to it and sending it again
+  raise `InvalidRequest`: make another. It could be sent again, and repeated every
+  request. If the error says that nothing was sent (`nothing_was_sent`), the batch keeps
+  its requests and can be sent again.
+- Breaking: a request is read when it is added to a batch, and one that the KMIP version
+  of the connection does not have, or that cannot be written, is refused by `Batch.add`
+  and the methods of the operations: the batch keeps the others. It was refused by
+  `send_batch`. Catch it where the request is added. What is changed in the request
+  afterwards, a `bytearray` included, is not sent.
 
 ## [1.3.0] - 2026-12-24
 

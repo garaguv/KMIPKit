@@ -509,17 +509,9 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         nint batchPtr,
         IReadOnlyList<Receipt> receipts,
         bool keepPayloads,
-        Action onTaken,
         CancellationToken cancellationToken) =>
         Start(results => BatchResults.Read(results, receipts, keepPayloads), (h, _, user, errPtr) =>
-        {
-            uint status = Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr);
-            if (status == 0)
-            {
-                onTaken();
-            }
-            return status;
-        }, cancellationToken);
+            Native.kmip_async_batch_send(h, batchPtr, Upcalls.CompletionPtr, user, errPtr), cancellationToken);
 
     /// <summary>
     /// Sends <paramref name="credential"/> with every request that takes a connection from now on, as

@@ -37,15 +37,21 @@ func reencrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey strin
 	//    and the tag the server chose (AES-GCM has both) go back with the
 	//    ciphertext.
 	// [batch]
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(oldKey), stored.Data,
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(kmipkit.TextID(oldKey), stored.Data,
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
-	encrypt := batch.Add(&kmipkit.EncryptRequest{
+	if err != nil {
+		return err
+	}
+	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
 		UniqueIdentifier: kmipkit.TextID(newKey),
 		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt),
 	}, &encrypted)
+	if err != nil {
+		return err
+	}
 	// The plaintext stays on the server: the answer to the decrypt has no
 	// data.
 	if err := batch.Ephemeral(decrypt); err != nil {

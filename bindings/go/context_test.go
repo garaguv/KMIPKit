@@ -90,9 +90,9 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	client := s.connect(t, options)
 	view := client.WithContext(task("view"))
 	query := &kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}
-	batch := func() *kmipkit.Batch {
-		b := &kmipkit.Batch{}
-		b.Add(query, nil)
+	batch := func(client *kmipkit.Client) *kmipkit.Batch {
+		b := client.NewBatch()
+		added(b.Add(query, nil))
 		return b
 	}
 	raw := func(client *kmipkit.Client, ctx context.Context) error {
@@ -104,7 +104,7 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 		return err
 	}
 	together := func(client *kmipkit.Client, ctx context.Context) error {
-		_, err := client.SendBatch(ctx, batch())
+		_, err := client.SendBatch(ctx, batch(client))
 		return err
 	}
 	retired := func(client *kmipkit.Client, ctx context.Context) error {

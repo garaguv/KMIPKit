@@ -251,7 +251,8 @@ typedef struct kmip_attributes kmip_attributes;
 
 /**
  * A connection to a server (or one lent by a pool). Used by one thread at
- * a time.
+ * a time, but for `kmip_client_version` and `kmip_batch_new`, which any thread
+ * may call, also while another uses it.
  */
 typedef struct kmip_client kmip_client;
 
@@ -3404,7 +3405,7 @@ void kmip_client_free(kmip_client *client);
 
 /**
  * The version of KMIP the client speaks (`KMIP_VERSION_*`); 0 if `client`
- * is null.
+ * is null. Any thread may call it, also while another uses the client.
  */
 uint32_t kmip_client_version(kmip_client *client);
 
@@ -4164,7 +4165,8 @@ void kmip_response_free(void *response);
 
 /**
  * An empty batch for `client`, to free with `kmip_batch_free` (also after
- * sending it). Null if `client` is null.
+ * sending it). Null if `client` is null. Any thread may call it, also while
+ * another uses the client.
  */
 kmip_batch *kmip_batch_new(kmip_client *client);
 
@@ -4925,7 +4927,8 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a
- * pool that speaks another version of KMIP.
+ * pool that speaks another version of KMIP; and with
+ * `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
  */
 kmip_status kmip_async_batch_send(
     const kmip_async_pool *pool_pointer,

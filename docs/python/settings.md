@@ -350,8 +350,8 @@ A call that keeps it while the connection does not, and what it prints:
 
 ## Batch
 
-It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for every request
-in it) but `extensions`, which the method `batch.extensions(receipt, items)` gives
+It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests
+added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives
 to one request.
 
 | Field | Default | Meaning |
@@ -370,7 +370,7 @@ to one request.
 The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`)
-or for a batch (`Batch(header_fields=...)`); the nearest that says one is heard, field by
+or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by
 field. From 1.4.0 on. An older kmipkit_c refuses them.
 
 | Field | Not said | What it is |

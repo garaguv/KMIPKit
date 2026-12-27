@@ -199,6 +199,22 @@ its shared library: the notes of each release say which release of
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
   closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
   stops where it is: the object may be left revoked, or deactivated, and not destroyed.
+- Breaking: a batch is made by what sends it, `client.NewBatch()` or
+  `asyncPool.NewBatch()`, and sent once. Sending it again, or adding to it then, is a
+  `StatusInvalidRequest`; it was sent again, and repeated every request. If nothing was
+  sent, it stays as it was. `kmipkit.NewBatch()` and a `&kmipkit.Batch{}` written by the
+  program are gone: a program writes `batch := client.NewBatch()`, and makes another for
+  more requests.
+- Breaking: `Batch.Add` reads the request at once and returns `(Receipt, error)`: what
+  the version of the connection does not have, or cannot be written, is an error there,
+  and no longer of `SendBatch`. A program writes `receipt, err := batch.Add(request,
+  response)`, and adds a request again after changing it. `ValuesAsGiven` of a batch is
+  for the requests added after it is set.
+- Breaking: a `Receipt` says which batch it is of, and is no longer the place of the
+  request: another batch and its results refuse it with `StatusInvalidArgument`. A
+  program that wrote `results.Err(0)` keeps the receipt that `Add` returned.
+- Breaking: a batch with no request is a `StatusInvalidRequest`, and no longer a
+  `StatusInvalidArgument`; `GoBatch` returns it at once.
 
 ## [1.3.0] - 2026-12-24
 

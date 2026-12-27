@@ -4,8 +4,8 @@ import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
 import { Encoding, TlsDetail, Version } from './constants.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import type { Batch, BatchResults } from './batch.ts';
-import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { BatchOptions, BatchResults } from './batch.ts';
+import { Batch, batchOf, readBatch } from './batch.ts';
 import type { Keep } from './convert.ts';
 import {
   callToC,
@@ -638,14 +638,19 @@ export class Client extends Operations<'client'> {
     });
   }
 
-  /** Sends the requests of a batch in one message. Each result is read from what this gives. */
+  /** An empty batch, for `sendBatch`: several requests in one message. */
+  batch(options?: BatchOptions): Batch {
+    const c = lib().kmip_batch_new(this.#life.handle);
+    if (c === null) throw new Error('no batch could be made for the client');
+    return new Batch(c, this, options);
+  }
+
+  /** Sends the requests of a batch of this client in one message. Each result is read from what this
+   * gives. */
   async sendBatch(batch: Batch): Promise<BatchResults> {
     batchOf(batch);
-    return this.#call(async (handle, keep) => {
-      const c = lib().kmip_batch_new(handle);
-      if (c === null) throw new Error('no batch could be made for the client');
-      try {
-        const given = fillBatch(batch, c);
+    return this.#call((_, keep) =>
+      Batch.send(batch, this, async (c, given) => {
         const results = keep.cell('p');
         await attemptOff(keep, (error) => off().kmip_batch_send(c, results.address, error));
         const answered = results.get('value')!;
@@ -654,10 +659,8 @@ export class Client extends Operations<'client'> {
         } finally {
           lib().kmip_batch_results_free(answered);
         }
-      } finally {
-        lib().kmip_batch_free(c);
-      }
-    });
+      }),
+    );
   }
 
   /**

@@ -13,7 +13,17 @@ from typing import Any
 import pytest
 
 import kmipkit
-from kmipkit import AsyncPool, Batch, Client, ClosedError, DataSource, Id, Item, operations
+from kmipkit import (
+    AsyncPool,
+    Batch,
+    Client,
+    ClosedError,
+    DataSource,
+    Id,
+    Item,
+    operations,
+    structures,
+)
 from kmipkit.constants import Encoding, Tag, Version
 
 
@@ -28,10 +38,15 @@ class Keeps:
         raise ConnectionResetError("no answer")
 
 
+def unsent() -> Batch:
+    """A batch that is not sent."""
+    return Client.over(Keeps(), Version.V2_1).batch()
+
+
 WITHOUT_ONE: list[Callable[[Any], object]] = [
     lambda on: on.activate(None),
     lambda on: on.destroy(None),
-    lambda on: on.revoke(None, None),
+    lambda on: on.revoke(None, structures.RevocationReason(1).to_item()),
     lambda on: on.get(None),
     lambda on: on.get_attributes(None),
     lambda on: on.encrypt(None, b"data"),
@@ -41,7 +56,7 @@ WITHOUT_ONE: list[Callable[[Any], object]] = [
 
 @pytest.mark.parametrize("call", WITHOUT_ONE)
 def test_an_identifier_left_out_is_deprecated(call: Callable[[Any], object]) -> None:
-    batch = Batch()
+    batch = unsent()
     with pytest.warns(DeprecationWarning, match=r"Id\.placeholder\(\)") as told:
         call(batch)
     # The warning is of the line of the program, and the request goes as in 1.3.0.
@@ -105,7 +120,7 @@ def test_a_certificate_request_has_the_key_in_it() -> None:
 
 @pytest.mark.parametrize("name", ["encrypt", "decrypt", "sign", "mac"])
 def test_data_left_out_is_deprecated(name: str) -> None:
-    batch = Batch()
+    batch = unsent()
     call: Callable[..., object] = getattr(batch, name)
     with pytest.warns(DeprecationWarning, match="None as the data") as told:
         call("key", None)
@@ -118,7 +133,7 @@ def test_data_left_out_is_deprecated(name: str) -> None:
 
 
 def test_data_may_be_a_digest_in_its_place() -> None:
-    batch = Batch()
+    batch = unsent()
     batch.sign("key", None, digested_data=b"digest")
     batch.signature_verify("key", None, b"signature", digested_data=b"digest")
     with pytest.warns(DeprecationWarning, match="None as the data"):

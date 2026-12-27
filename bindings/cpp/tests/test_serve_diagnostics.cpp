@@ -570,12 +570,13 @@ int main() {
                 auto batch = older.batch();
                 CallOptions values{};
                 values.values_as_given = as_given;
-                (void)batch.call_options(values).add(later);
+                batch.call_options(values);
                 if (as_given) {
+                    (void)batch.add(later);
                     (void)batch.send();
                 } else {
                     (void)error_of<InvalidRequestError>(
-                        [&] { (void)batch.send(); }, ErrorKind::InvalidRequest);
+                        [&] { (void)batch.add(later); }, ErrorKind::InvalidRequest);
                 }
             }
             KMIP_CHECK_EQ(sent.size(), std::size_t{4});
@@ -612,7 +613,7 @@ int main() {
             const auto results = batch.send();
             // Those of a response are read there too.
             KMIP_CHECK(results.get(first).info.extensions == std::vector{field(9)});
-            (void)error_of<ClosedError>([&] { batch.extensions(first, {field(6)}); });
+            (void)error_of<InvalidRequestError>([&] { batch.extensions(first, {field(6)}); }, ErrorKind::InvalidRequest);
 
             const auto items = sent.at(0).children_with(Tag::BatchItem);
             KMIP_CHECK_EQ(items.size(), std::size_t{3});

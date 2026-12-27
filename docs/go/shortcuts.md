@@ -258,10 +258,16 @@ A constructor's request is a request: it goes wherever one goes.
 
 ```go
 func createAndActivate(ctx context.Context, client *kmipkit.Client) (kmipkit.ID, error) {
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
-	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("backups")), &created)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
+	activate, err := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	if err != nil {
+		return kmipkit.ID{}, err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return kmipkit.ID{}, err
@@ -337,8 +343,11 @@ struct written whole, is the other way
 // reEncrypt decrypts with one key and encrypts the result with another, in
 // one message: the plaintext never leaves the server.
 func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, ciphertext []byte) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatchOnce()
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, ciphertext), nil)
+	batch := client.NewBatch()
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, ciphertext), nil)
+	if err != nil {
+		return nil, err
+	}
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err
 	}
@@ -347,7 +356,10 @@ func reEncrypt(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipk
 	encrypt := kmipkit.NewEncryptRequest(newKey, nil)
 	encrypt.Data = kmipkit.DataOutputOf(kmipkit.DataDecrypt)
 	var encrypted kmipkit.EncryptResponse
-	encrypts := batch.Add(encrypt, &encrypted)
+	encrypts, err := batch.Add(encrypt, &encrypted)
+	if err != nil {
+		return nil, err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return nil, err

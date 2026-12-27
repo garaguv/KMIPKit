@@ -607,11 +607,9 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * Sends {@code batch}, whose requests' receipts are {@code receipts};
-     * {@code taken} runs once the library has taken the requests out of it.
+     * Sends {@code batch}, whose requests' receipts are {@code receipts}.
      */
-    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, boolean keepPayloads,
-            Runnable taken) {
+    CompletableFuture<BatchResults> sendBatch(MemorySegment batch, List<Receipt<?>> receipts, boolean keepPayloads) {
         InFlight<BatchResults> future = new InFlight<>();
         MemorySegment user = pending(future, (status, results, error) -> {
             BatchResults value = null;
@@ -627,14 +625,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             }
             deliver(future, value, failure);
         });
-        start(future, user, (pool, marshal, error) -> {
-            int status = Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error);
-            if (status == 0) {
-                // The library took the requests and left the batch empty.
-                taken.run();
-            }
-            return status;
-        });
+        start(future, user, (pool, marshal, error) ->
+            Native.kmip_async_batch_send(pool, batch, Upcalls.Completions.BATCH, user, error));
         return future;
     }
 

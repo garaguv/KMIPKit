@@ -340,7 +340,7 @@ func (p *Pending) String() string {
 	what := "batch"
 	switch {
 	case p.Request != nil:
-		what = describeOperation(p.Request)
+		what = p.Request.Op().String()
 	case p.operation != 0:
 		what = p.operation.String()
 	case p.retire:
@@ -710,28 +710,22 @@ func (p *AsyncPool) GoBatch(batch *Batch, done chan *Pending) (*Pending, error) 
 	if _, err := p.contextOf(nil); err != nil {
 		return nil, err
 	}
-	if batch == nil {
-		return nil, argumentError("no batch")
-	}
 	pending := &Pending{Done: pendingChannel(done)}
-	err := p.with(func(pool *C.kmip_async_pool) error {
-		cBatch := C.kmip_async_batch_new(pool)
-		defer C.kmip_batch_free(cBatch)
-		a := newArena()
-		defer a.free()
-		sent, err := batch.fill(a, cBatch)
-		if err != nil {
-			return err
-		}
-		pending.batch = sent
-		handle := p.handle(pending)
-		var failure *C.kmip_error
-		status := C.kmipkit_go_async_batch_send(pool, cBatch, C.uintptr_t(handle), &failure)
-		if status != C.KMIP_STATUS_OK {
-			handle.Delete()
-			return newError(status, failure)
-		}
-		return nil
+	err := batch.with(func(a *arena, cBatch *C.kmip_batch) error {
+		return p.with(func(pool *C.kmip_async_pool) error {
+			if err := batch.toSend(a, cBatch); err != nil {
+				return err
+			}
+			pending.batch = &sentBatch{batch.held.batchEntries, batch.KeepPayloads}
+			handle := p.handle(pending)
+			var failure *C.kmip_error
+			status := C.kmipkit_go_async_batch_send(pool, cBatch, C.uintptr_t(handle), &failure)
+			if status != C.KMIP_STATUS_OK {
+				handle.Delete()
+				return newError(status, failure)
+			}
+			return nil
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -839,7 +833,7 @@ func goBatchCompletion(user C.uintptr_t, status C.kmip_status, results *C.kmip_b
 	pending.ended()
 	pending.complete(func() {
 		if status != C.KMIP_STATUS_OK {
-			pending.Err = pending.batch.failed(readError(status, failure))
+			pending.Err = readError(status, failure)
 			return
 		}
 		pending.Results = pending.batch.read(results)

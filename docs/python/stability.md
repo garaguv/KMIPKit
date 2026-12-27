@@ -137,7 +137,7 @@ argument was removed or renamed. What some programs have to change:
 | A receipt of another batch is a `ValueError` | Ask each `BatchResults` with the receipts of its own batch |
 
 ```diff
- batch = Batch()
+ batch = client.batch()
 -batch.requests.append(GetRequest(unique_identifier=key))
 +receipt = batch.add(GetRequest(unique_identifier=key))
 ```

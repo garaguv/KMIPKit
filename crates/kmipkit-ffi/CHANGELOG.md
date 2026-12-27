@@ -71,10 +71,6 @@ says so, and the heading of the release gives the new number.
 
 ### Added
 
-- `kmip_batch_set_call` takes `values_as_given`, for every request of the
-  batch. It was refused before.
-- `kmip_batch_reset`: leaves a batch as new, without its requests or its
-  options.
 - `kmip_from_poll_version`: `kmip_from_poll` in the KMIP version of the
   connection and in no other.
 - The limits of an envelope as constants (`KMIP_ENVELOPE_SEGMENT_SIZE`,
@@ -167,6 +163,8 @@ says so, and the heading of the release gives the new number.
 - `kmip_pool_request_validate` and `kmip_pool_request_preview`: `kmip_request_validate` and
   `kmip_request_preview` with a pool, without a connection of it
   ([docs/c/pools.md](../../docs/c/pools.md)).
+- `kmip_batch_set_call` takes `values_as_given`, for the requests added after. It was
+  refused before.
 
 ### Changed
 
@@ -174,6 +172,19 @@ says so, and the heading of the release gives the new number.
   (`kmip_async_pool_cancel`) tells the trace a `KMIP_EVENT_CALL` with `error_kind`
   `KMIP_STATUS_CANCELLED`, before its completion function is called. One cancelled while it
   still waited for a connection had made no call, and tells none.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again are `KMIP_STATUS_INVALID_REQUEST`: make another with
+  `kmip_batch_new`, and set its options again. It was left empty, to be filled again. If
+  the error says that nothing was sent (`kmip_error_nothing_was_sent`), the batch keeps
+  its requests and can be sent again: do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `kmip_batch_add` and `kmip_batch_add_operation`, and
+  the batch keeps the others. It was refused by `kmip_batch_send`, and the others were
+  lost. Look at the answer of adding it.
+- Breaking: a receipt says which batch it is of, and any other batch and its results
+  refuse it with `KMIP_STATUS_INVALID_ARGUMENT`. It was the place of the request (0, 1,
+  2...), and gave the result in the same place of another batch. Keep what
+  `kmip_batch_add` wrote, and do not count.
 
 ### Changed
 

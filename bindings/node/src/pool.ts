@@ -5,8 +5,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import type { State, UnreadableAttributes } from './constants.ts';
 import { EventKind, Status, Version } from './constants.ts';
-import type { Batch, BatchResults } from './batch.ts';
-import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { BatchOptions, BatchResults } from './batch.ts';
+import { Batch, batchOf, readBatch } from './batch.ts';
 import type { TlsDetails, Transport } from './client.ts';
 import {
   Client,
@@ -941,25 +941,26 @@ export class AsyncPool extends Operations<'client'> {
     );
   }
 
+  /** An empty batch, for `sendBatch`: several requests in one message. */
+  batch(options?: BatchOptions): Batch {
+    const c = lib().kmip_async_batch_new(this.#life.handle);
+    if (c === null) throw new Error('no batch could be made for the pool');
+    return new Batch(c, null, options);
+  }
+
   /** Sends the requests of a batch in one message. `signal` cancels it, as that of a `Call`. */
   async sendBatch(batch: Batch, { signal }: Pick<Call, 'signal'> = {}): Promise<BatchResults> {
     batchOf(batch);
     heed(signal);
-    // It has nothing of the pool but how messages are written.
-    const c = lib().kmip_async_batch_new(this.#life.handle);
-    if (c === null) throw new Error('no batch could be made for the pool');
-    try {
-      const given = fillBatch(batch, c);
-      return await this.#submit(
+    return await Batch.send(batch, null, (c, given) =>
+      this.#submit(
         'kmip_batch_completion',
         () => (pool, completion, user, error) =>
           lib().kmip_async_batch_send(pool, c, completion, user, error),
         (results) => readBatch(results, given),
         signal,
-      );
-    } finally {
-      lib().kmip_batch_free(c);
-    }
+      ),
+    );
   }
 
   /** Asks the server what it is and which profile there is for it, as `Client.detectProfile`.

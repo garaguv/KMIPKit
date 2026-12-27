@@ -440,8 +440,8 @@ test('a request this package does not know is refused, not sent in part', async 
     );
   }
 
-  // Several whose answers cannot all be read: nothing is sent, so there is no client.
-  const none = null as unknown as Client;
+  // Several whose answers cannot all be read: nothing is added to the batch, nor sent.
+  const none = { batch: () => null } as unknown as Client;
   const last = step(Operation.LOCATE, payload());
   const error = await exchange(none, 0n, step(Operation.LOCATE, payload(), last.address));
   assert.ok(error instanceof AgilityError && error.status === AgilityStatus.INTERNAL);

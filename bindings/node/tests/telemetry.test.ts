@@ -160,8 +160,8 @@ function traced() {
   };
 }
 
-function batchOfOne(): Batch {
-  const batch = new Batch();
+function batchOfOne(of: Client | AsyncPool): Batch {
+  const batch = of.batch();
   void batch.query();
   return batch;
 }
@@ -179,7 +179,7 @@ test('the span of a call is under the span it was made in', async () => {
   spans.reset();
   const id = await task(async () => {
     await client.query();
-    await client.sendBatch(batchOfOne());
+    await client.sendBatch(batchOfOne(client));
     await envelope.seal(client, Buffer.from('data'), Buffer.alloc(0));
   });
   assert.deepEqual(under(id), ['Batch', 'Encrypt', 'Query']);
@@ -194,7 +194,7 @@ test('the span of a request of an AsyncPool is under the span it was made in', a
       await Promise.all([
         pool.query(),
         pool.sendRaw(new QueryRequest()),
-        pool.sendBatch(batchOfOne()),
+        pool.sendBatch(batchOfOne(pool)),
       ]);
       await pool.query();
     });

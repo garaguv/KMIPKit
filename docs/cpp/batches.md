@@ -64,18 +64,18 @@ add up: each keeps what the others said. `call_options` throws
 `InvalidArgumentError` if `extensions` is set. Fields of a
 vendor are of one request: `batch.extensions(receipt, {item})` sends them after
 the fields of that request, and of no other, and adds when it is called again
-(from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for every request of the
-batch.
+(from 1.4.0 on). `values_as_given`, from 1.5.0 on, is for the requests added
+after.
 
-A batch is sent once, also if the sending fails: using it again throws
-`ClosedError`. Ask the client or the pool for another. So it is with a request
-that the KMIP version of the connection does not have, which `send()` refuses
-before anything is sent: to know before sending whether a request can be written,
-check it with `client.validate_request(request)`
-([diagnostics](diagnostics.md#checking-and-previewing-a-request)).
-If the client is closed,
-`send()` throws `LibraryError`; if the pool is, the future of `send_async()`
-does. The batch then keeps its requests.
+A request that the KMIP version of the connection does not have, or that cannot be
+written, is refused when it is added, with an `InvalidRequestError`, and the batch
+keeps the others.
+
+A batch is sent once: after that, adding to it, changing it and sending it again
+throw an `InvalidRequestError`. Ask the client or the pool for another. If the
+error of sending it says that nothing was sent (`nothing_was_sent()`: a batch
+with no request, a request hook that refused, a server that cannot be reached),
+the batch stays as it was, and can be sent again.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
 `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or

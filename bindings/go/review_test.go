@@ -117,13 +117,10 @@ func TestNilResponseAndNilRequest(t *testing.T) {
 	err = client.Send(ctx, query, noResponse)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a typed nil response: ", err))
 
-	batch := kmipkit.NewBatch()
-	batch.Add(none, nil)
-	_, err = client.SendBatch(ctx, batch)
+	batch := client.NewBatch()
+	_, err = batch.Add(none, nil)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a nil request in a batch: ", err))
-	batch = kmipkit.NewBatch()
-	batch.Add(query, noResponse)
-	_, err = client.SendBatch(ctx, batch)
+	_, err = batch.Add(query, noResponse)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), fmt.Sprint("a nil response in a batch: ", err))
 }
 

@@ -344,6 +344,15 @@ impl Requests {
         Ok(())
     }
 
+    /// Fails if they were sent already, or there is none.
+    pub fn can_be_sent(&self) -> Result<(), Error> {
+        self.not_sent()?;
+        if self.items.is_empty() {
+            return Err(invalid(Tag::RequestMessage, "the batch has no request"));
+        }
+        Ok(())
+    }
+
     /// [`Batch::add`].
     pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
         self.not_sent()?;
@@ -421,7 +430,7 @@ impl Requests {
     /// The message they make, to which the client adds its credentials.
     /// `hooked` says that a request hook may add fields to it.
     pub(crate) fn seal(&mut self, hooked: bool) -> Result<Sealed<'_>, Error> {
-        self.not_sent()?;
+        self.can_be_sent()?;
         // Where a message has them (KMIP 2.0 and 2.1), the server returns
         // the identifier of each request with its answer.
         let identified = Tag::UniqueBatchItemId.is_defined_in(self.version);

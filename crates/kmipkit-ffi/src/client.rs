@@ -34,8 +34,15 @@ use crate::status::{
 };
 
 /// A connection to a server (or one lent by a pool). Used by one thread at
-/// a time.
-pub enum kmip_client {
+/// a time, but for `kmip_client_version` and `kmip_batch_new`, which any thread
+/// may call, also while another uses it.
+pub struct kmip_client {
+    /// That of `client`, which does not change: what is read without it.
+    version: Version,
+    client: Connected,
+}
+
+enum Connected {
     /// The caller's own.
     Own(Box<Client>),
     /// One of a pool, which gets it back when it is freed.
@@ -43,18 +50,44 @@ pub enum kmip_client {
 }
 
 impl kmip_client {
+    fn own(client: Client) -> Self {
+        Self {
+            version: client.version(),
+            client: Connected::Own(Box::new(client)),
+        }
+    }
+
+    fn pooled(client: PooledClient) -> Self {
+        Self {
+            version: client.version(),
+            client: Connected::Pooled(Box::new(client)),
+        }
+    }
+
     /// The client behind a pointer of the caller.
     ///
     /// # Safety
     /// `client` is null or a client this library returned, not freed and
     /// not in use by another thread.
     pub(crate) unsafe fn of<'a>(client: *mut kmip_client) -> Result<&'a mut Client, Failure> {
-        // SAFETY: the caller's promise.
-        match unsafe { client.as_mut() } {
-            Some(kmip_client::Own(client)) => Ok(client),
-            Some(kmip_client::Pooled(client)) => Ok(client),
-            None => Err(Failure::argument("client is required")),
+        if client.is_null() {
+            return Err(Failure::argument("client is required"));
         }
+        // SAFETY: the caller's promise. Only of this field: another thread may
+        // be reading the other.
+        match unsafe { &mut (*client).client } {
+            Connected::Own(client) => Ok(client),
+            Connected::Pooled(client) => Ok(client),
+        }
+    }
+
+    /// The version of KMIP it speaks, if it is not null.
+    ///
+    /// # Safety
+    /// `client` is null or a client this library returned, not freed.
+    pub(crate) unsafe fn version_of(client: *const kmip_client) -> Option<Version> {
+        // SAFETY: the caller's promise. Only this field, which is never written.
+        (!client.is_null()).then(|| unsafe { (*client).version })
     }
 }
 
@@ -2127,7 +2160,7 @@ pub unsafe extern "C" fn kmip_connect(
         place_for(client)?;
         // SAFETY: the caller's promise (kmipkit.h).
         let connected = unsafe { builder(options) }?.connect()?;
-        hand_over(client, kmip_client::Own(Box::new(connected)))
+        hand_over(client, kmip_client::own(connected))
     })
 }
 
@@ -2150,12 +2183,12 @@ pub unsafe extern "C" fn kmip_client_free(client: *mut kmip_client) {
 }
 
 /// The version of KMIP the client speaks (`KMIP_VERSION_*`); 0 if `client`
-/// is null.
+/// is null. Any thread may call it, also while another uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_client_version(client: *mut kmip_client) -> u32 {
     guard_value(0, || {
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { kmip_client::of(client) }.map_or(0, |client| version_number(client.version()))
+        unsafe { kmip_client::version_of(client) }.map_or(0, version_number)
     })
 }
 
@@ -2412,7 +2445,7 @@ pub unsafe extern "C" fn kmip_pool_get(
     guard(error, || {
         place_for(client)?;
         let lent = pool(pool_pointer)?.get()?;
-        hand_over(client, kmip_client::Pooled(Box::new(lent)))
+        hand_over(client, kmip_client::pooled(lent))
     })
 }
 
@@ -2429,7 +2462,7 @@ pub unsafe extern "C" fn kmip_pool_try_get(
             return Err(Failure::argument("client is required"));
         }
         match pool(pool_pointer)?.try_get() {
-            Some(lent) => hand_over(client, kmip_client::Pooled(Box::new(lent?))),
+            Some(lent) => hand_over(client, kmip_client::pooled(lent?)),
             None => {
                 // SAFETY: the caller gave a place for one pointer.
                 unsafe { client.write(ptr::null_mut()) };
@@ -2845,7 +2878,7 @@ pub unsafe extern "C" fn kmip_client_over(
             0 => Client::negotiate(transport)?,
             number => Client::over(transport, version(number)?),
         };
-        hand_over(client, kmip_client::Own(Box::new(connected)))
+        hand_over(client, kmip_client::own(connected))
     })
 }
 

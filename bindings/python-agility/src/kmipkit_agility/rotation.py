@@ -73,6 +73,8 @@ class Sender(Protocol):
 
     async def send_raw(self, request: Request[Any]) -> Item: ...
 
+    def batch(self) -> Batch: ...
+
     async def send_batch(self, batch: Batch) -> BatchResults: ...
 
 
@@ -92,6 +94,9 @@ class Now:
 
     async def send_raw(self, request: Request[Any]) -> Item:
         return self._client.send_raw(request)
+
+    def batch(self) -> Batch:
+        return self._client.batch()
 
     async def send_batch(self, batch: Batch) -> BatchResults:
         return self._client.send_batch(batch)
@@ -570,7 +575,7 @@ async def _exchange(
             answer = await answered(client, "_raw", _request(step), stops)
             _tell(steps, answer.encode(), None)
             return None
-        batch = Batch()
+        batch = client.batch()
         receipts = []
         part = pointer(step)
         while part:

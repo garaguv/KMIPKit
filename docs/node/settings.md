@@ -12,7 +12,7 @@ change it, is in [configuration.md](../configuration.md).
 | [`Vendor`](#vendor) | A product the server is | `vendors`, `client.addVendor` |
 | [`Profile`](#profile) | What a server product needs, at a version | `profile` |
 | [`Call`](#call) | What one request is sent with, and its own settings | `call`, in any operation |
-| [`BatchOptions`](#batch) | The same for a batch | `new Batch(options)` |
+| [`BatchOptions`](#batch) | The same for a batch | `client.batch(options)` |
 | [`Settings`](#settings-as-one-value) | The settings of server compatibility, as one value | `client.setSettings`, `withSettings` |
 | [`ListenerOptions`](server-requests.md#what-the-listener-accepts) | Where servers connect to | `Listener.bind` |
 | [`Naming`](#naming) | How names and numbers are written in JSON and XML | `item.encode`, `Item.decode` |
@@ -224,13 +224,12 @@ await client.createAesKey(256, {
 
 ## Batch
 
-`new Batch({ ... })` takes the fields of a `Call` but `extensions`, for its whole
-message (`valuesAsGiven` from 1.5.0 on), and `errorContinuation`: what the
+`client.batch({ ... })` takes the fields of a `Call` but `extensions`, for its whole
+message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and `errorContinuation`: what the
 server does after a request fails (`BatchErrorContinuationOption.STOP`,
 `CONTINUE` or `UNDO`; KMIP's default is to stop). `batch.extensions(receipt,
 items)` gives fields of a vendor to one request. `keepPayloads` (`false`) makes
-`BatchResults.payload` give the payload of every answer, and `once: true`
-refuses to send the batch a second time (both from 1.5.0 on).
+`BatchResults.payload` give the payload of every answer (from 1.5.0 on).
 [Batches](batches.md).
 
 ## The fields of the request header

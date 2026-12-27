@@ -31,7 +31,7 @@ def example(client: Client) -> None:
     #    of its operation and gives a receipt: the methods of the client, the
     #    shortcuts among them. The second names no object: it acts on the
     #    one the first made.
-    batch = Batch(once=True)
+    batch = client.batch()
     created = batch.create_aes_key(
         256,
         name=unique_name("batch"),
@@ -57,7 +57,7 @@ def destroy(client: Client, key: str) -> None:
     #    message could not be exchanged; a request the server refuses is an
     #    error of that request alone. By default the server stops at the
     #    first failure; CONTINUE asks it to go on.
-    batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE, once=True)
+    batch = Batch(client, error_continuation=BatchErrorContinuationOption.CONTINUE)
     destroyed = batch.destroy(key)
     fetched_again = batch.get(key)
     results = client.send_batch(batch)

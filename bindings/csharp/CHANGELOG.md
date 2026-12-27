@@ -80,8 +80,6 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Added
 
-- `Batch.WithValuesAsGiven()`: that of a `Call`, for every request of a batch.
-- `Batch.Reset()`: leaves a batch as new, without its requests or its options.
 - `FromPoll(polled, version)` of every response: the answer of a *Poll* read
   in the version of the connection and in no other.
 - `BatchResults.Error(receipt)`: the error of one request, or null, without
@@ -164,6 +162,7 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `Pool.ValidateRequest` and `Pool.PreviewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/csharp/concurrency.md)).
+- `Batch.WithValuesAsGiven()`: that of a `Call`, for the requests added after.
 
 ### Changed
 
@@ -171,6 +170,16 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says
   whether the request had not left.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again throw a `KmipException` of the kind of an invalid request: make
+  another with `client.Batch()`, and set its options again. It was left empty, to be
+  filled again. If the exception says that nothing was sent
+  (`KmipException.NothingWasSent`), the batch keeps its requests and can be sent again:
+  do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch.Add` and `Batch.AddOperation`, and the batch
+  keeps the others. It was refused when the batch was sent, and the others were lost.
+  Catch it where the request is added.
 
 ## [1.3.0] - 2026-12-24
 

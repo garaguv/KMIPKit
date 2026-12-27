@@ -59,13 +59,13 @@ func TestAConstructorNeedsAnIdentifier(t *testing.T) {
 	}
 
 	exchanges := transport.exchanges
-	batch := kmipkit.NewBatch()
-	batch.Add(kmipkit.NewAESKeyRequest(256), nil)
-	batch.Add(kmipkit.NewDestroyRequest(none), nil)
-	warned("nothing is sent yet", 0)
+	batch := client.NewBatch()
+	added(batch.Add(kmipkit.NewAESKeyRequest(256), nil))
+	added(batch.Add(kmipkit.NewDestroyRequest(none), nil))
+	warned("a batch", 1)
 	_, err = client.SendBatch(context.Background(), batch)
 	expect(t, err == nil && transport.exchanges == exchanges+1, fmt.Sprint("the batch is sent: ", err))
-	warned("a batch", 1)
+	warned("said when it was added", 0)
 
 	// Filled in later, asked for, or left out by who writes the fields.
 	later := kmipkit.NewDestroyRequest(none)
@@ -99,9 +99,9 @@ func TestThePayloadOfAResponseThatCannotBeRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatch()
-	query := batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil)
-	read := batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil)
+	batch := client.NewBatch()
+	query := added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, nil))
+	read := added(batch.Add(&kmipkit.DiscoverVersionsRequest{}, nil))
 	results, err := client.SendBatch(context.Background(), batch)
 	if err != nil {
 		t.Fatal(err)
@@ -124,10 +124,10 @@ func TestAnEmptyIdentifierIsNotNone(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatch()
-	batch.Add(kmipkit.NewDestroyRequest(empty), nil)
-	batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: empty}, nil)
-	batch.Add(&kmipkit.DestroyRequest{}, nil)
+	batch := client.NewBatch()
+	added(batch.Add(kmipkit.NewDestroyRequest(empty), nil))
+	added(batch.Add(&kmipkit.DestroyRequest{UniqueIdentifier: empty}, nil))
+	added(batch.Add(&kmipkit.DestroyRequest{}, nil))
 	if _, err := client.SendBatch(context.Background(), batch); err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestAClosedObjectSaysSo(t *testing.T) {
 		t.Fatal(err)
 	}
 	ctx := context.Background()
-	_, wrong := client.SendBatch(ctx, kmipkit.NewBatch())
+	_, wrong := client.NewBatch().Add(nil, nil)
 	client.Close()
 	_, closed := client.Get(ctx, kmipkit.NewGetRequest(kmipkit.TextID("a-key")))
 	expect(t, errors.Is(closed, kmipkit.ErrClosed) && errors.Is(closed, kmipkit.StatusInvalidArgument), fmt.Sprint(closed))

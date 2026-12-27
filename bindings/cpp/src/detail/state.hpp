@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <list>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -11,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "kmipkit/batch.hpp"
 #include "kmipkit/errors.hpp"
 #include "kmipkit/logs.hpp"
 #include "kmipkit/request_hook.hpp"
@@ -283,6 +285,23 @@ private:
     Inside inside_;
     std::shared_lock<std::shared_mutex> lock_;
     decltype(State::handle) handle_{nullptr};
+};
+
+/// What a batch is: its handle in C, and how to read the answer to each of its requests.
+struct BatchState {
+    BatchState() = default;
+    BatchState(const BatchState&) = delete;
+    BatchState& operator=(const BatchState&) = delete;
+    ~BatchState() noexcept;
+
+    kmip_batch* handle{nullptr};
+    std::uint64_t number{0}; // which batch of the process it is, in its receipts and its results
+    std::shared_ptr<ClientState> client;
+    std::shared_ptr<AsyncPoolState> pool;
+    /// Of each request, what C gave for it and what reads its response. A list, for one made
+    /// before C has the request can be put here after with nothing that fails.
+    std::list<std::pair<std::size_t, Batch::Extractor>> requests;
+    bool keep_payloads{false};
 };
 
 } // namespace kmipkit::detail

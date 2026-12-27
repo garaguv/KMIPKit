@@ -113,10 +113,7 @@ class ReentryTest {
             BatchResults results = batch.send();
             assertTrue(results.get(receipt).operations().size() > 0);
             allRefused(thrown);
-            client.setTrace(null);
-            // The batch is whole: it can be filled and sent again.
-            batch.add(QUERY);
-            assertEquals(1, batch.send().size());
+            assertEquals(1, results.size());
         }
     }
 

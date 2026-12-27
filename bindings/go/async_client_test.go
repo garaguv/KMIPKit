@@ -69,10 +69,10 @@ func TestAClientOfAnAsyncPoolKeepsItsConnection(t *testing.T) {
 		}()
 	}
 	senders.Wait()
-	batch := kmipkit.NewBatch()
-	batch.Add(serverQuery, nil)
+	batch := pool.NewBatch()
+	receipt := added(batch.Add(serverQuery, nil))
 	results, err := client.SendBatch(ctx, batch)
-	expect(t, err == nil && results.Err(0) == nil && traced.Load() > 0, fmt.Sprint(err))
+	expect(t, err == nil && results.Err(receipt) == nil && traced.Load() > 0, fmt.Sprint(err))
 
 	// The only connection is taken, for the pool and for the client.
 	_, err = pool.Acquire(ctx)

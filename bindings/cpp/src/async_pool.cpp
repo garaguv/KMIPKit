@@ -991,47 +991,20 @@ void Batch::send_async_then(
     std::stop_token stop,
     std::function<void(BatchResults)> on_ok,
     std::function<void(std::exception_ptr)> on_err) {
-    (void)require_handle();
-    if (async_pool_ == nullptr) {
+    const auto sent = (state(), state_);
+    if (sent->pool == nullptr) {
         throw InvalidArgumentError("this Batch belongs to a synchronous Client; call send() instead");
     }
     detail::require_both("send_async_then", on_err, static_cast<bool>(on_ok));
-    const auto state = async_pool_;
-    const auto number = number_;
-    const auto count = extractors_.size();
-    if (gone_ == nullptr) {
-        gone_ = std::make_shared<bool>(false);
-    }
-    const auto gone = gone_;
     launch(
-        state,
+        sent->pool,
         stop,
         detail::parsed<BatchResults>(
-            [extractors = extractors_, number = number_, keep = keep_payloads_](const void* raw) {
-                return materialize_c(raw, extractors, number, keep);
-            },
-            std::move(on_ok),
-            on_err),
+            [sent](const void* raw) { return materialize_c(raw, *sent); }, std::move(on_ok), on_err),
         on_err,
         [&](const kmip_async_pool* pool, void* user, kmip_error** err) {
-            // The capture of the program (TraceContext) ran after the batch was read: what it did
-            // to it, such as putting another in its place, must not be sent as that one.
-            if (*gone) {
-                throw ClosedError("the Batch was destroyed by a function called to send it");
-            }
-            auto* batch = static_cast<kmip_batch*>(require_handle());
-            if (number_ != number || extractors_.size() != count) {
-                throw InvalidArgumentError("the batch was changed by a function called to send it");
-            }
-            // Taken before it is sent: a function may run, and destroy this batch or put another
-            // in it, before the call returns. Once sent, C left it empty, and it is freed here.
-            Batch sent(std::move(*this));
-            const kmip_status st =
-                kmip_async_batch_send(pool, batch, &batch_completion_trampoline, user, err);
-            if (st != KMIP_STATUS_OK) {
-                *this = std::move(sent); // nothing began, and no function runs
-            }
-            return st;
+            return kmip_async_batch_send(
+                pool, sent->handle, &batch_completion_trampoline, user, err);
         });
 }
 

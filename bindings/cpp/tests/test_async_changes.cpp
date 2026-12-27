@@ -439,12 +439,11 @@ int main() {
             KMIP_CHECK_EQ(changed->load(), 0);
             KMIP_CHECK_EQ(old.use_count(), 1L);
         }},
-        {"what_takes_the_context_cannot_change_the_batch_being_sent", [&] {
+        {"what_takes_the_context_may_put_another_batch_in_place_of_the_one_being_sent", [&] {
             auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
             pool.set_trace([](const TraceEvent&) {});
             auto batch = pool.batch();
-            (void)batch.add(query_operations());
-            // It frees the one being sent.
+            const auto first = batch.add(query_operations());
             set_trace_context(
                 {[&]() -> std::shared_ptr<void> {
                      batch = pool.batch();
@@ -453,8 +452,7 @@ int main() {
                  [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
             auto results = batch.send_async();
             set_trace_context({});
-            (void)error_of<InvalidArgumentError>(
-                [&] { (void)results.get(); }, ErrorKind::InvalidArgument);
+            (void)results.get().get(first);
             // The one it put there is of the program.
             const auto receipt = batch.add(query_operations());
             (void)batch.send_async().get().get(receipt);
@@ -618,8 +616,8 @@ int main() {
                  [](const std::shared_ptr<void>&) -> std::shared_ptr<void> { return nullptr; }});
             auto sent = batch->send_async();
             set_trace_context({});
-            (void)error_of<ClosedError>([&] { (void)sent.get(); });
-            KMIP_CHECK_EQ(seen->size(), std::size_t{0});
+            KMIP_CHECK_EQ(sent.get().count(), std::size_t{1});
+            KMIP_CHECK_EQ(seen->size(), std::size_t{1});
         }},
         {"what_answers_a_function_is_the_typed_response", [&] {
             auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));

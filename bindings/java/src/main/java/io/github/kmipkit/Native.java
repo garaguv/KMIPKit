@@ -2389,7 +2389,7 @@ final class Native {
 
     /**
      * The version of KMIP the client speaks ({@code KMIP_VERSION_*}); 0 if {@code client}
-     * is null.
+     * is null. Any thread may call it, also while another uses the client.
      */
     static int kmip_client_version(MemorySegment client) {
         try {
@@ -3135,7 +3135,8 @@ final class Native {
 
     /**
      * An empty batch for {@code client}, to free with {@code kmip_batch_free} (also after
-     * sending it). Null if {@code client} is null.
+     * sending it). Null if {@code client} is null. Any thread may call it, also while
+     * another uses the client.
      */
     static MemorySegment kmip_batch_new(MemorySegment client) {
         try {
@@ -3206,46 +3207,6 @@ final class Native {
         }
     }
 
-    private static final MethodHandle KMIP_BATCH_SET_OWN_RECEIPTS =
-        Library.function("kmip_batch_set_own_receipts", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_BOOLEAN, ADDRESS));
-
-    /**
-     * Whether the receipts of the batch say which batch they are of. Then one of
-     * another batch is refused, by the functions of the batch and by those of its
-     * results; and so is, in any batch, a receipt of the other kind. Said before
-     * the first request is added; what is added once the batch was sent is of
-     * another batch.
-     *
-     * Without it a receipt is the place of its request, 0, 1, 2..., which a
-     * program may use as a number of its own, and one of another batch gives the
-     * result in the same place. With it a receipt is only to be given back to
-     * these functions. From 1.5.0 on.
-     */
-    static int kmip_batch_set_own_receipts(MemorySegment batchPointer, boolean own, MemorySegment error) {
-        try {
-            return (int) KMIP_BATCH_SET_OWN_RECEIPTS.invokeExact(batchPointer, own, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
-    private static final MethodHandle KMIP_BATCH_RESET =
-        Library.function("kmip_batch_reset", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
-
-    /**
-     * Leaves the batch as {@code kmip_batch_new}, or {@code kmip_async_batch_new}, gave it:
-     * without its requests, and without what the {@code kmip_batch_set_*} functions
-     * said. A batch that was sent has no requests, but keeps what they said for
-     * the requests added next: this takes it away. From 1.5.0 on.
-     */
-    static int kmip_batch_reset(MemorySegment batchPointer, MemorySegment error) {
-        try {
-            return (int) KMIP_BATCH_RESET.invokeExact(batchPointer, error);
-        } catch (Throwable failure) {
-            throw Library.rethrow(failure);
-        }
-    }
-
     private static final MethodHandle KMIP_BATCH_SET_CALL =
         Library.function("kmip_batch_set_call", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3254,7 +3215,7 @@ final class Native {
      * {@code asynchronous}, as {@code kmip_batch_set_asynchronous}, its settings
      * ({@code tag_names}, {@code mask_names}...) and its {@code header_fields}, which come before
      * those of the connection for the message of the batch. Its
-     * {@code values_as_given}, from 1.5.0 on, is for every request of the batch; it was
+     * {@code values_as_given}, from 1.5.0 on, is for the requests added after; it was
      * refused before. Its {@code extensions} must be empty: fields of a vendor are of
      * one request ({@code kmip_batch_set_extensions}).
      */
@@ -3273,6 +3234,11 @@ final class Native {
      * Adds the operation {@code operation} with its request structure; {@code receipt}
      * receives what to give to {@code kmip_batch_get}. The typed
      * {@code kmip_batch_add_&lt;operation&gt;} functions of the header call this.
+     *
+     * A request the KMIP version of the connection does not have, or that cannot
+     * be written, is refused now ({@code KMIP_STATUS_INVALID_REQUEST}), and the batch
+     * keeps the others. A receipt is only to be given back to the functions of
+     * this batch and of its results: those of any other batch refuse it.
      */
     static int kmip_batch_add(MemorySegment batchPointer, int operation, MemorySegment request, MemorySegment receipt, MemorySegment error) {
         try {
@@ -3290,8 +3256,8 @@ final class Native {
      * takes it: {@code operation} one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
      * 1.5.0 on, of KMIP, and {@code payload} a <em>Request Payload</em> item, which is copied,
      * or null. {@code receipt} receives what to give to {@code kmip_batch_get_payload}. An
-     * operation that the version of the connection does not have fails when the
-     * batch is sent, before anything is.
+     * operation that the version of the connection does not have is refused, as
+     * {@code kmip_batch_add} does.
      */
     static int kmip_batch_add_operation(MemorySegment batchPointer, int operation, MemorySegment payload, MemorySegment receipt, MemorySegment error) {
         try {
@@ -3311,8 +3277,7 @@ final class Native {
      * be changed under encrypted data without the plaintext reaching the
      * program: <em>Decrypt</em> with the old key, ephemeral, then <em>Encrypt</em> with the
      * new one of the output of that <em>Decrypt</em>. Its response then has no data.
-     * Fails if {@code receipt} is beyond the requests of this batch; a receipt of
-     * another batch is detected with {@code kmip_batch_set_own_receipts} only.
+     * Fails if {@code receipt} is not of this batch.
      */
     static int kmip_batch_set_ephemeral(MemorySegment batchPointer, long receipt, MemorySegment error) {
         try {
@@ -3330,9 +3295,7 @@ final class Native {
      * receipt {@code receipt}, after the fields it has: what {@code kmip_call.extensions} is
      * for a request sent alone. No other request of the batch has them. The items
      * are copied, and are still the caller's. Called again for the same request,
-     * it adds after those of before. Fails if {@code receipt} is beyond the requests of
-     * this batch; a receipt of another batch is detected with
-     * {@code kmip_batch_set_own_receipts} only.
+     * it adds after those of before. Fails if {@code receipt} is not of this batch.
      */
     static int kmip_batch_set_extensions(MemorySegment batchPointer, long receipt, MemorySegment extensions, long count, MemorySegment error) {
         try {
@@ -3347,9 +3310,9 @@ final class Native {
 
     /**
      * Sends the batch and waits for the answer. {@code results} receives the
-     * results, to free with {@code kmip_batch_results_free}; the batch is left empty,
-     * and keeps its options (what to do after an error, the settings of its
-     * call...) for the next one, until {@code kmip_batch_reset}.
+     * results, to free with {@code kmip_batch_results_free}. A batch is sent once: then
+     * it is only to be freed. If the error says that nothing was sent
+     * ({@code kmip_error_nothing_was_sent}), it stays as it was, and can be sent again.
      * {@code results} null is refused before anything is sent.
      */
     static int kmip_batch_send(MemorySegment batchPointer, MemorySegment results, MemorySegment error) {
@@ -3367,9 +3330,7 @@ final class Native {
      * The result of the request with receipt {@code receipt}, which was the
      * operation {@code operation}: fills its response structure, or fails as the
      * operation alone would have. The typed {@code kmip_batch_get_&lt;operation&gt;}
-     * functions of the header call this. A receipt is the place of the request in
-     * its batch: one of another batch is detected with
-     * {@code kmip_batch_set_own_receipts} only.
+     * functions of the header call this.
      */
     static int kmip_batch_get(MemorySegment resultsPointer, long receipt, int operation, MemorySegment response, MemorySegment error) {
         try {
@@ -4186,12 +4147,15 @@ final class Native {
 
     /**
      * Sends a batch without waiting; {@code completion} is called with its results
-     * on the thread of the pool. The batch is left empty and can be freed or
-     * filled again at once.
+     * on the thread of the pool. The batch can be freed at once. It is sent once;
+     * if the error says that nothing was sent ({@code kmip_error_nothing_was_sent}), it is
+     * as it was when {@code completion} is called, and can be sent again. Until then it
+     * cannot be changed.
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, sends nothing and leaves the
      * batch as it was if it was made for a client ({@code kmip_batch_new}) or for a
-     * pool that speaks another version of KMIP.
+     * pool that speaks another version of KMIP; and with
+     * {@code KMIP_STATUS_INVALID_REQUEST} if it has no request, or was sent already.
      *
      * Only in a library built with its feature {@code async} (the default).
      */
@@ -6853,8 +6817,6 @@ final class Native {
         "kmip_batch_set_error_continuation",
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
-        "kmip_batch_set_own_receipts",
-        "kmip_batch_reset",
         "kmip_batch_set_call",
         "kmip_batch_add",
         "kmip_batch_add_operation",

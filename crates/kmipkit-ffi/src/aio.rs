@@ -1652,7 +1652,8 @@ type BatchCallback =
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
 /// batch as it was if it was made for a client (`kmip_batch_new`) or for a
-/// pool that speaks another version of KMIP.
+/// pool that speaks another version of KMIP; and with
+/// `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_batch_send(
     pool_pointer: *const kmip_async_pool,
@@ -1677,6 +1678,7 @@ pub unsafe extern "C" fn kmip_async_batch_send(
                 batch.context.version, pool.context.version
             )));
         }
+        batch.can_be_sent()?;
         let mut sending = batch.sending()?;
         pool.spawn(
             Completion::new(function, user),

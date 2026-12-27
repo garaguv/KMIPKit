@@ -136,7 +136,7 @@ def test_the_raw_send_a_batch_and_the_connect(servers: Servers) -> None:
             client.send_raw(DiscoverVersionsRequest(), Call(keep_unread_answer=1000))
         assert raw.value.unread_answer is not None
         assert raw.value.unread_answer.data == JSON
-        batch = Batch(keep_unread_answer=20)
+        batch = Batch(client, keep_unread_answer=20)
         batch.discover_versions()
         with pytest.raises(InvalidResponse) as batched:
             client.send_batch(batch)

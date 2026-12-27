@@ -39,13 +39,19 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    are those the shortcuts build (NewAESKeyRequest is what
 	//    client.CreateAESKey sends). The second names no object but the ID
 	//    Placeholder: it acts on the one the first made.
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
 	var fetched kmipkit.GetResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256,
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256,
 		kmipkit.WithName(common.UniqueName("batch")),
 		kmipkit.WithUsage(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt)), &created)
-	get := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
+	get, err := batch.Add(kmipkit.NewGetRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &fetched)
+	if err != nil {
+		return err
+	}
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		return err
@@ -73,10 +79,16 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	//    message could not be exchanged; a request the server refuses is
 	//    an error of that request alone. By default the server stops at
 	//    the first failure; Continue asks it to go on.
-	batch = kmipkit.NewBatchOnce()
+	batch = client.NewBatch()
 	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
-	destroy := batch.Add(kmipkit.NewDestroyRequest(key), nil)
-	getAgain := batch.Add(kmipkit.NewGetRequest(key), nil)
+	destroy, err := batch.Add(kmipkit.NewDestroyRequest(key), nil)
+	if err != nil {
+		return err
+	}
+	getAgain, err := batch.Add(kmipkit.NewGetRequest(key), nil)
+	if err != nil {
+		return err
+	}
 	results, err = client.SendBatch(ctx, batch)
 	if err != nil {
 		common.Retire(ctx, client, key.Text)
@@ -120,17 +132,19 @@ destroy: done
 get after destroy: refused (KMIP server: Get refused (Item Not Found): "no object fake-1")
 ```
 
-- **`kmipkit.NewBatchOnce()`** (from 1.5.0 on) makes an empty batch: Go values
-  only, for one goroutine at a time, sent once, through any client
-  ([below](#a-batch-is-sent-once)).
+- **`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent
+  once ([below](#a-batch-is-sent-once)). An `AsyncPool` has it too. If the client
+  is closed, using the batch says it (`ErrClosed`).
 - **`batch.Add(request, response)`** adds a request with the response it is
   to fill (`nil` when only success matters, as for the *Destroy* above), and
-  returns a `Receipt`, which is of this batch: any other refuses it. The
-  request is copied, so what you change in it afterwards is not sent; only a
-  `[]byte` in it is not copied, for the program to erase it once the batch was
-  sent. The request is one a [shortcut](shortcuts.md)
+  returns a `Receipt`, which is of this batch: any other refuses it. The request
+  is read here: what you change in it afterwards is not sent, and a `[]byte` of
+  it can be erased at once. One that the KMIP version of the connection does not
+  have, or that cannot be written, is an error here, and the batch keeps the
+  others. The request is one a [shortcut](shortcuts.md)
   builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's
-  `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation.
+  `client.create_aes_key(256).into_request()`) or one written whole. The response
+  must be of the request's operation.
   `batch.Len()` is how many it has; printing a batch names its operations
   and nothing of what they hold.
 - **`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the
@@ -144,31 +158,19 @@ get after destroy: refused (KMIP server: Get refused (Item Not Found): "no objec
   `kmipkit.DataIndex(n)` the data of the request at position `n`. The
   shortcuts take data as bytes: set `Data` on the request one built
   ([how](shortcuts.md#a-field-no-shortcut-covers)).
-- **`client.SendBatch(ctx, batch)`** sends it and waits, as any request.
-  A request the connection's KMIP version does not have is refused before
-  anything is sent: `SendBatch` returns the error.
+- **`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch
+  is of that client.
 
 ### A batch is sent once
 
 Sending a batch again would repeat every request it has, also those that worked
-(a second key, a second destruction). So one of `NewBatchOnce` is refused the
-second time, with an error of kind `StatusInvalidArgument`, and nothing is sent,
-whether the first time worked or not: for more requests, make another. One that
-was refused before it reached a connection (a request that cannot be written, a
-closed client, a context that had ended) can still be sent.
-
-`kmipkit.NewBatch()`, the one there was before 1.5.0, makes a batch of the same
-type that takes less care, for a program that needs it:
-
-- it can be sent again, and every request of it is then performed again;
-- it reads its requests when it is sent, not when they are added, so a request
-  added three times and changed in between is sent three times as it was left;
-- its receipts are the place of the request, 0 for the first. With the
-  results of another batch of `NewBatch`, one gives those of the request in the
-  same place, and that is not detected.
+(a second key, a second destruction). So after it is sent, adding to it and sending
+it again are an error of kind `StatusInvalidRequest`, and another has to be made. If
+the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with
+no request, a request hook that refused, a server that cannot be reached), or is that
+of a context that had ended, the batch stays as it was, and can be sent again.
 
 A batch with no request fails with `StatusInvalidRequest`, and nothing is sent.
-Before 1.5.0 it was `StatusInvalidArgument`, and `errors.Is` still says so too.
 
 ### Each request has its own outcome
 
@@ -214,7 +216,7 @@ server to undo those already performed, where it can.
   response read, before what the connection and its profile say. A batch
   that says nothing is written as the connection says (an example
   [below](#a-batchs-own-settings)). `batch.ValuesAsGiven`, from 1.5.0 on, is
-  for every request in it.
+  for the requests added after it is set.
 - **Vendor fields** are given to one request:
   `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the
   fields of that request, and of no other. Called again, it adds. From 1.4.0
@@ -246,13 +248,15 @@ A batch is one message, and says how that message is written with the same
 fields `CallOptions` has ([settings](settings.md#a-batch)):
 
 ```go
-func batchWithMasksAsNumbers(requests ...kmipkit.Request) *kmipkit.Batch {
-	batch := kmipkit.NewBatchOnce()
+func batchWithMasksAsNumbers(client *kmipkit.Client, requests ...kmipkit.Request) (*kmipkit.Batch, error) {
+	batch := client.NewBatch()
 	batch.MaskNames = kmipkit.MaskNamesNumber // for this message only
 	for _, request := range requests {
-		batch.Add(request, nil)
+		if _, err := batch.Add(request, nil); err != nil {
+			return nil, err
+		}
 	}
-	return batch
+	return batch, nil
 }
 ```
 
@@ -276,15 +280,21 @@ new algorithm, without the plaintext ever reaching the program:
 
 ```go
 func reencryptOnce(ctx context.Context, client *kmipkit.Client, oldKey, newKey kmipkit.ID, stored *kmipkit.EncryptResponse) (*kmipkit.EncryptResponse, error) {
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var decrypted kmipkit.DecryptResponse
 	var encrypted kmipkit.EncryptResponse
-	decrypt := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data,
+	decrypt, err := batch.Add(kmipkit.NewDecryptRequest(oldKey, stored.Data,
 		kmipkit.WithIV(stored.IVCounterNonce), kmipkit.WithTag(stored.AuthenticatedEncryptionTag)), &decrypted)
-	encrypt := batch.Add(&kmipkit.EncryptRequest{
+	if err != nil {
+		return nil, err
+	}
+	encrypt, err := batch.Add(&kmipkit.EncryptRequest{
 		UniqueIdentifier: newKey,
 		Data:             kmipkit.DataOutputOf(kmipkit.DataDecrypt), // what the Decrypt produced
 	}, &encrypted)
+	if err != nil {
+		return nil, err
+	}
 	if err := batch.Ephemeral(decrypt); err != nil { // its output stays on the server
 		return nil, err
 	}

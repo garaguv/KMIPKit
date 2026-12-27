@@ -233,6 +233,16 @@ impl kmip_batch {
         change(contents)
     }
 
+    /// Fails if it cannot be sent: it was, or it has no request.
+    pub(crate) fn can_be_sent(&self) -> Result<(), Failure> {
+        let contents = locked(&self.contents);
+        Ok(contents
+            .as_ref()
+            .ok_or_else(being_sent)?
+            .requests
+            .can_be_sent()?)
+    }
+
     /// Takes what the batch has, to send it.
     pub(crate) fn sending(&self) -> Result<Sending, Failure> {
         let contents = locked(&self.contents).take().ok_or_else(being_sent)?;
@@ -280,13 +290,13 @@ fn client_of<'a>(batch: &kmip_batch) -> Result<&'a mut Client, Failure> {
 }
 
 /// An empty batch for `client`, to free with `kmip_batch_free` (also after
-/// sending it). Null if `client` is null.
+/// sending it). Null if `client` is null. Any thread may call it, also while
+/// another uses the client.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_batch_new(client: *mut kmip_client) -> *mut kmip_batch {
     guard_value(std::ptr::null_mut(), || {
         // SAFETY: null or a client of the caller (kmipkit.h).
-        let Ok(version) = (unsafe { kmip_client::of(client) }).map(|client| client.version())
-        else {
+        let Some(version) = (unsafe { kmip_client::version_of(client) }) else {
             return std::ptr::null_mut();
         };
         Box::into_raw(Box::new(kmip_batch::new(client, Context { version })))

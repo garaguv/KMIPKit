@@ -170,6 +170,15 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 - The warning of a trace that throws says `a trace failed; the call goes on`, as in
   every language.
+- Breaking: a batch is made by what sends it, `client.batch(options)` or
+  `asyncPool.batch(options)`, and sent once. Sending it again, or adding to it then, is
+  an `InvalidRequest`; it was sent again, and repeated every request. If nothing was
+  sent, it stays as it was. A program writes `client.batch()` where it wrote `new
+  Batch()`, and makes another for more requests.
+- Breaking: `batch.add`, its methods and `batch.addOperation` read the request at once:
+  what the version of the connection does not have, or cannot be written, is thrown
+  there, and no longer by `sendBatch`. A `Buffer` of the request is read too, and can be
+  erased then. `valuesAsGiven` of a batch is for the requests added after it is set.
 
 ## [1.3.0] - 2026-12-24
 

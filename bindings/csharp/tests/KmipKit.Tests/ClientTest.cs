@@ -337,8 +337,8 @@ public sealed class ClientTest
                 Assert.Throws<ArgumentException>(() => other.Ephemeral(decrypted));
             }
             Check(batch.Send(), decrypted, encrypted);
-            // Sent, the batch is empty: its old receipts are not of it any more.
-            Assert.Throws<ArgumentException>(() => batch.Ephemeral(decrypted));
+            // It is sent once.
+            Assert.ThrowsAny<KmipException>(() => batch.Ephemeral(decrypted));
         }
         await using (var pool = AsyncPool.Open(server.Options(), 1))
         {

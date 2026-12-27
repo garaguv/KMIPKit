@@ -1068,32 +1068,37 @@ class AsyncPool(_Changeable, AsyncOperations):
         response: DestroyResponse = await _waited(future)
         return response
 
+    def batch(self) -> Batch:
+        """An empty batch, to send with `send_batch`: several requests in one
+        message. `Batch(pool, ...)` makes one with its options."""
+        from .batch import Batch
+
+        return Batch(self)
+
+    def _new_batch(self) -> int:
+        with self._life.call() as handle:
+            batch: int = _lib().kmip_async_batch_new(handle)
+            return batch
+
     async def send_batch(self, batch: Batch) -> BatchResults:
         """Sends a batch without blocking and waits for its results."""
         results: BatchResults = await _waited(self._answer_batch(batch))
         return results
 
     def _answer_batch(self, batch: Batch) -> _Answer:
-        from .batch import Batch, _fill
+        from .batch import Batch, _write_options
 
         if not isinstance(batch, Batch):
             raise TypeError(f"expected a Batch, not {type(batch).__name__}")
         c = _lib()
-        with self._life.call() as pool:
-            # It has nothing of the pool but how messages are written.
-            handle = c.kmip_async_batch_new(pool)
-        if not handle:
-            raise ValueError("no batch could be made for the pool")
-        try:
-            future = self._submit(
-                _fill(batch, handle),
+        with batch._life.call() as handle:
+            _write_options(batch, handle)
+            return self._submit(
+                batch._to_send(),
                 lambda pool, ticket, error: c.kmip_async_batch_send(
                     pool, handle, _BATCH_COMPLETION, ticket, error
                 ),
             )
-        finally:
-            c.kmip_batch_free(handle)
-        return future
 
     async def detect_profile(self) -> DetectedProfile:
         """Asks the server what it is and which profile there is for it, as

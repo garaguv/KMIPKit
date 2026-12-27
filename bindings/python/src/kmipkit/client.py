@@ -50,7 +50,7 @@ from .constants import (
     Version,
     VersionFrom,
 )
-from .errors import ClosedError, check, in_python, stopped
+from .errors import ClosedError, InvalidArgument, check, in_python, stopped
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -1684,15 +1684,32 @@ class Client(_Changeable, Operations):
         check(status, error)
         return _take_string(text.value) or ""
 
+    def batch(self) -> Batch:
+        """An empty batch, to send with `send_batch`: several requests in one
+        message. `Batch(client, ...)` makes one with its options."""
+        from .batch import Batch
+
+        return Batch(self)
+
+    def _new_batch(self) -> int:
+        with self._life.call() as handle:
+            batch: int = _lib().kmip_batch_new(handle)
+            return batch
+
     def send_batch(self, batch: Batch) -> BatchResults:
-        """Sends the requests of a batch in one message and waits for the
-        answer. Each result is read from what this returns."""
+        """Sends the requests of a batch of this client in one message and waits
+        for the answer. Each result is read from what this returns."""
         from .batch import Batch, _send
 
         if not isinstance(batch, Batch):
             raise TypeError(f"expected a Batch, not {type(batch).__name__}")
-        with self._life.call() as handle:
-            return _send(batch, _lib().kmip_batch_new(handle))
+        if batch._client is not self:
+            raise InvalidArgument(
+                "KMIPKit: the batch was made for another client: send it with that one",
+                nothing_was_sent=True,
+            )
+        with self._life.call():
+            return _send(batch)
 
     # ---- Retiring an object ---------------------------------------------
 

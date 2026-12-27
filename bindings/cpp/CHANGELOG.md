@@ -73,8 +73,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `Batch::call_options` takes `values_as_given`, for every request of the
-  batch. It was refused before.
 - `from_poll(polled, version)` of every response: the answer of a *Poll* read
   in the version of the connection and in no other.
 - `BatchResults::error(receipt)`: the error of one request as a
@@ -161,6 +159,8 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - `Pool::validate_request` and `Pool::preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/cpp/concurrency.md)).
+- `Batch::call_options` takes `values_as_given`, for the requests added after. It was
+  refused before.
 
 ### Changed
 
@@ -173,6 +173,15 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - The option of CMake that downloads the C library looks for it in the release of KMIPKit that
   has it, `KMIPKIT_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- Breaking: a batch of which nothing was sent (`Error::nothing_was_sent`) stays as it
+  was, and can be sent again: do not make it again. It was spent. Adding to one that was
+  sent, or sending it again, is an `InvalidRequestError`, and not a `ClosedError`, which
+  is now of one that was moved.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch::add` and `Batch::add_operation`, and the
+  batch keeps the others. It was refused by `send`. Catch it where the request is added.
+- Breaking: a `Receipt` is made only by adding a request to a batch.
+  `Receipt<Response>(index)` made one of any batch: keep what `Batch::add` returns.
 
 ## [1.3.0] - 2026-12-24
 

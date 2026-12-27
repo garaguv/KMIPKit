@@ -289,9 +289,6 @@ int main() {
             auto encrypted = batch.add(
                 client.encrypt(fresh, OperationData::output_of(spec::Data::Decrypt)).request());
             batch.ephemeral(decrypted);
-            (void)error_of<InvalidArgumentError>(
-                [&] { batch.ephemeral(Receipt<DecryptResponse>(5)); },
-                ErrorKind::InvalidArgument);
             const auto results = batch.send();
             KMIP_CHECK(!results.get(decrypted).data.has_value());
             const Secret again = results.get(encrypted).data.value();
@@ -299,7 +296,14 @@ int main() {
                            .send()
                            .data.value()
                            .constant_time_equals(secret));
-            (void)error_of<ClosedError>([&] { batch.ephemeral(decrypted); }); // sent already
+            // It is sent once.
+            const auto spent = [&](auto&& again) {
+                const auto error = error_of<InvalidRequestError>(again, ErrorKind::InvalidRequest);
+                KMIP_CHECK(error.nothing_was_sent());
+            };
+            spent([&] { batch.ephemeral(decrypted); });
+            spent([&] { (void)batch.add(client.get(old).request()); });
+            spent([&] { (void)batch.send(); });
             // The place of a request in one batch is not its place in another.
             auto another = client.batch();
             const auto first = another.add(client.decrypt(old, stored.span()).request());
@@ -308,12 +312,14 @@ int main() {
             (void)error_of<InvalidArgumentError>([&] { (void)its.get(decrypted); });
             (void)error_of<InvalidArgumentError>([&] { (void)results.get(first); });
             KMIP_CHECK(its.get(first).data.has_value());
-            // One made of an index alone is of any, as it was.
-            KMIP_CHECK(its.get(Receipt<DecryptResponse>(0)).data.has_value());
 
-            // The same from a pool.
+            // The same from a pool. One of which nothing was sent stays as it was.
             auto pool = AsyncPool::open(server.tls_options(), 1);
             auto later = pool.batch();
+            (void)error_of<InvalidRequestError>([&] { (void)later.send_async().get(); }, ErrorKind::InvalidRequest);
+            DeactivateRequest newer;
+            newer.unique_identifier = old;
+            (void)error_of<InvalidRequestError>([&] { (void)later.add(newer); }, ErrorKind::InvalidRequest);
             auto opened = later.add(client.decrypt(old, stored.span()).request());
             later.ephemeral(opened);
             KMIP_CHECK(!later.send_async().get().get(opened).data.has_value());

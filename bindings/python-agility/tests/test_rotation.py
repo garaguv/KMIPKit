@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import byref, c_void_p
 from dataclasses import replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -71,6 +72,9 @@ class Between:
         self._before(request)
         self.sent.append(request.OPERATION)
         return self._after(self._client.send_raw(request))
+
+    def batch(self) -> Batch:
+        return self._client.batch()
 
     def send_batch(self, batch: Batch) -> BatchResults:
         for request in batch.requests:
@@ -541,8 +545,9 @@ def test_several_requests_whose_answers_cannot_all_be_read(
     step = _ffi.Step(operation=Operation.LOCATE, next=pointer(last), **where)
     told: list[object] = []
     monkeypatch.setattr(rotation, "_tell", lambda steps, payload, why: told.append(why))
-    # Without a client: nothing is sent.
-    exchange = rotation._exchange(None, c_void_p(), step, [])  # type: ignore[arg-type]
+    # Nothing is added to the batch, nor sent.
+    client: Any = SimpleNamespace(batch=lambda: None)
+    exchange = rotation._exchange(client, c_void_p(), step, [])
     failure = rotation.now(exchange)
     assert isinstance(failure, AgilityError)
     assert failure.status == agility.INTERNAL

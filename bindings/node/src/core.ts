@@ -390,6 +390,7 @@ export abstract class Response {
 export class Receipt<R extends Response | Item> {
   /** Its place in the batch. */
   readonly index: number;
+  /** The request it was given for. */
   readonly request: Request<R>;
   /** The batch it was added to. @internal */
   readonly batch: object;

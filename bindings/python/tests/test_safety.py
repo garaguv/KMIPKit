@@ -724,10 +724,11 @@ def test_the_numbers_of_the_functions_are_refused_out_of_range() -> None:
 def test_the_numbers_of_a_batch_are_refused_out_of_range(
     changes: dict[str, Any], error: type[Exception], match: str
 ) -> None:
-    batch = Batch(**changes)
-    batch.add(operations.QueryRequest())
-    with Client.over(_Nowhere(), Version.V2_1) as client, pytest.raises(error, match=match):
-        client.send_batch(batch)
+    with Client.over(_Nowhere(), Version.V2_1) as client:
+        batch = Batch(client, **changes)
+        batch.add(operations.QueryRequest())
+        with pytest.raises(error, match=match):
+            client.send_batch(batch)
 
 
 def test_the_flags_of_a_naming_are_flags() -> None:
@@ -1056,10 +1057,8 @@ def test_secrets_are_erased_when_a_later_field_is_wrong(
         with pytest.raises(TypeError, match=r"iv_counter_nonce"):
             client.send(request)
         assert wiped == [True]
-        batch = Batch()
-        batch.add(request)
         with pytest.raises(TypeError, match=r"iv_counter_nonce"):
-            client.send_batch(batch)
+            client.batch().add(request)
         assert wiped == [True, True]
     finally:
         client.close()
@@ -1276,25 +1275,25 @@ def test_passwords_in_an_item_are_not_printed() -> None:
 
 def test_an_empty_batch(servers: Servers) -> None:
     with Client(options(servers)) as client:
-        try:
-            results = client.send_batch(Batch())
-        except kmipkit.KmipError as error:
-            assert error.nothing_was_sent
-        else:
-            assert len(results) == 0
-
-
-def test_a_batch_whose_second_request_cannot_be_converted(servers: Servers) -> None:
-    batch = Batch()
-    batch.discover_versions()
-    batch.add(operations.GetRequest(unique_identifier="a\0b"))
-    with Client(options(servers)) as client:
-        before = servers.stored()
-        with pytest.raises(ValueError, match=r"GetRequest\.unique_identifier"):
+        batch = client.batch()
+        with pytest.raises(kmipkit.InvalidRequest) as refused:
             client.send_batch(batch)
-        # Nothing was sent, and the client goes on.
-        assert servers.stored() == before
-        assert client.discover_versions().protocol_versions
+        assert refused.value.nothing_was_sent
+        # It stays as it was.
+        receipt = batch.discover_versions()
+        assert client.send_batch(batch).get(receipt).protocol_versions
+
+
+def test_a_batch_refuses_what_it_cannot_send_and_keeps_the_rest(servers: Servers) -> None:
+    with Client(options(servers, versions=[Version.V2_1])) as client:
+        batch = client.batch()
+        receipt = batch.discover_versions()
+        with pytest.raises(ValueError, match=r"GetRequest\.unique_identifier"):
+            batch.add(operations.GetRequest(unique_identifier="a\0b"))
+        with pytest.raises(kmipkit.InvalidRequest) as refused:
+            batch.deactivate(unique_identifier="key-1")  # Of KMIP 3.0.
+        assert refused.value.is_not_in_version and len(batch) == 1
+        assert client.send_batch(batch).get(receipt).protocol_versions
 
 
 # ---------------------------------------------------------------------------
@@ -1610,10 +1609,10 @@ def test_what_is_not_a_client_is_refused(servers: Servers, tmp_path: Path) -> No
 
 def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
     request = operations.DiscoverVersionsRequest()
-    one, other = Batch(), Batch()
-    mine, theirs = one.add(request), other.add(request)
-    assert isinstance(one.requests, tuple) and one.ephemeral_requests == set()
     with Client(options(servers)) as client:
+        one, other = client.batch(), client.batch()
+        mine, theirs = one.add(request), other.add(request)
+        assert isinstance(one.requests, tuple) and one.ephemeral_requests == set()
         results = client.send_batch(one)
         # One copy of the message, however many answers it holds.
         assert results.get(mine).raw_ttlv is results.raw_ttlv is not None
@@ -1622,29 +1621,47 @@ def test_a_receipt_is_of_its_batch(servers: Servers) -> None:
                 wrong(theirs)
             with pytest.raises(TypeError, match="expected a Receipt, not Batch"):
                 wrong(one)  # type: ignore[arg-type]
-        late = one.add(request)
-        for of in (results.get, results.error):
-            with pytest.raises(ValueError, match="after it was sent"):
-                of(late)
         # A setting that is not one is refused also when it is empty.
-        one.exchange_timeout_ms = ""  # type: ignore[assignment]
+        other.exchange_timeout_ms = ""  # type: ignore[assignment]
         with pytest.raises((TypeError, ValueError)):
-            client.send_batch(one)
+            client.send_batch(other)
 
 
 def test_a_batch_is_sent_once(servers: Servers) -> None:
-    batch = Batch(once=True)
-    receipt = batch.discover_versions()
-    with Client(options(servers)) as client:
+    with Client(options(servers)) as client, Client(options(servers)) as stranger:
+        batch = client.batch()
+        receipt = batch.discover_versions()
         batch.asynchronous = 1 << 32
         with pytest.raises(ValueError):
             client.send_batch(batch)
-        # Nothing reached a connection: it can still be sent.
         batch.asynchronous = 0
+        with pytest.raises(kmipkit.InvalidArgument, match="another client"):
+            stranger.send_batch(batch)
+        # Nothing was sent: it still can be.
         assert client.send_batch(batch).get(receipt).protocol_versions
-        with pytest.raises(kmipkit.InvalidArgument, match="sent once") as refused:
-            client.send_batch(batch)
-        assert refused.value.nothing_was_sent
+        spent: tuple[Callable[[], object], ...] = (
+            lambda: client.send_batch(batch),
+            batch.discover_versions,
+            lambda: batch.ephemeral(receipt),
+        )
+        for again in spent:
+            with pytest.raises(kmipkit.InvalidRequest, match="sent once") as refused:
+                again()
+            assert refused.value.nothing_was_sent
+        with pytest.raises(TypeError, match="cannot be copied"):
+            copy.copy(batch)
+
+    async def main() -> None:
+        async with await AsyncPool.connect(options(servers), 1) as pool:
+            batch = pool.batch()
+            with pytest.raises(kmipkit.InvalidRequest):
+                await pool.send_batch(batch)
+            receipt = batch.discover_versions()
+            assert (await pool.send_batch(batch)).get(receipt).protocol_versions
+            with pytest.raises(kmipkit.InvalidRequest, match="sent once"):
+                await pool.send_batch(batch)
+
+    asyncio.run(main())
 
 
 def test_a_handler_is_not_a_coroutine() -> None:

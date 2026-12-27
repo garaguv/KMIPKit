@@ -327,9 +327,6 @@ type Error struct {
 	detail string
 	// closed is whether the object had been closed: ErrClosed.
 	closed bool
-	// empty is whether it is of a batch with no request, which was a
-	// StatusInvalidArgument before 1.5.0: Is still says so.
-	empty bool
 	// cause is what Unwrap gives.
 	cause error
 }
@@ -614,7 +611,7 @@ func (e *Error) Is(target error) bool {
 		return e.closed
 	}
 	status, ok := target.(Status)
-	return ok && (status == e.Kind || e.empty && status == StatusInvalidArgument)
+	return ok && status == e.Kind
 }
 
 // messageOf is a message made here, as the library writes its own.

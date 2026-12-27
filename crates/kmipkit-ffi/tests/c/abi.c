@@ -3443,11 +3443,11 @@ static void on_refused(void *user, kmip_status status, const void *response,
     pthread_mutex_unlock(&state->lock);
 }
 
-/* The batch was empty: nothing was sent, and it can be sent again. */
-static void on_empty(void *user, kmip_status status, const kmip_batch_results *results,
+/* The hook refused the batch: nothing was sent, and it can be sent again. */
+static void on_nothing_sent(void *user, kmip_status status, const kmip_batch_results *results,
                      const kmip_error *error)
 {
-    CHECK(status == KMIP_STATUS_INVALID_REQUEST && results == NULL);
+    CHECK(status == KMIP_STATUS_REFUSED && results == NULL);
     CHECK(kmip_error_nothing_was_sent(error));
     /* It has its requests again by now. */
     CHECK(kmip_batch_set_any_order(user, false, NULL) == KMIP_STATUS_OK);
@@ -3640,12 +3640,20 @@ static void test_async(void)
     kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
     destroy.unique_identifier.kind = KMIP_ID_PLACEHOLDER;
     destroy.unique_identifier.number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER;
-    OK(kmip_async_batch_send(pool, batch, on_empty, batch, &error));
+    CHECK(kmip_async_batch_send(pool, batch, on_batch, &state, NULL) ==
+          KMIP_STATUS_INVALID_REQUEST);
+    OK(kmip_batch_add_create(batch, &create, &state.receipts[0], &error));
+    OK(kmip_batch_add_destroy(batch, &destroy, &state.receipts[1], &error));
+    /* The requests of before are not for the hook. */
     while (kmip_async_pool_in_flight(pool) > 0) {
         nanosleep(&(struct timespec){0, 1000000}, NULL);
     }
-    OK(kmip_batch_add_create(batch, &create, &state.receipts[0], &error));
-    OK(kmip_batch_add_destroy(batch, &destroy, &state.receipts[1], &error));
+    OK(kmip_async_pool_set_request_hook(pool, refuse_all, NULL, &error));
+    OK(kmip_async_batch_send(pool, batch, on_nothing_sent, batch, &error));
+    while (kmip_async_pool_in_flight(pool) > 0) {
+        nanosleep(&(struct timespec){0, 1000000}, NULL);
+    }
+    OK(kmip_async_pool_set_request_hook(pool, NULL, NULL, &error));
     OK(kmip_async_batch_send(pool, batch, on_batch, &state, &error));
     CHECK(kmip_batch_set_any_order(batch, true, NULL) != KMIP_STATUS_OK);
     kmip_batch_free(batch);

@@ -117,9 +117,9 @@ func TestAnUnreadAnswerIsKeptOnlyWhenAsked(t *testing.T) {
 	// The raw send, a batch, and a pool.
 	_, err := client.SendRaw(ctx, &kmipkit.QueryRequest{}, &kmipkit.CallOptions{KeepUnreadAnswer: 30})
 	kept(t, unreadableError(t, err), kmipkit.EncodingJSON, unreadableJSON, 30)
-	batch := kmipkit.NewBatch()
+	batch := standard.NewBatch()
 	batch.KeepUnreadAnswer = 5
-	batch.Add(&kmipkit.QueryRequest{}, nil)
+	added(batch.Add(&kmipkit.QueryRequest{}, nil))
 	_, err = standard.SendBatch(ctx, batch)
 	kept(t, unreadableError(t, err), kmipkit.EncodingJSON, unreadableJSON, 5)
 	pool, err := kmipkit.NewPool(options, 1)
@@ -198,7 +198,7 @@ func TestKeepUnreadAnswerIsASetting(t *testing.T) {
 	options.SetSettings(connection)
 	callOptions := kmipkit.CallOptions{}
 	callOptions.SetSettings(call)
-	batch := kmipkit.NewBatch()
+	batch := &kmipkit.Batch{}
 	batch.SetSettings(connection)
 	expect(t, options.KeepUnreadAnswer == 64 && callOptions.KeepUnreadAnswer == -1 && batch.KeepUnreadAnswer == 64,
 		"SetSettings")

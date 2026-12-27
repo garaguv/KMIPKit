@@ -285,18 +285,18 @@ func TestHandMadeRequestsBatchesAndPreviewsTakeTheSettings(t *testing.T) {
 	_, err = client.SendRaw(ctx, createRequest(), numbers)
 	contains(t, echoed(t, err), maskNumber)
 
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	batch.MaskNames = kmipkit.MaskNamesNumber
 	batch.StructureTypes = kmipkit.StructureTypesWritten
-	receipt := batch.Add(createRequest(), nil)
+	receipt := added(batch.Add(createRequest(), nil))
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		t.Fatal(err)
 	}
 	contains(t, echoed(t, results.Err(receipt)), maskNumber, `{"tag":"RequestMessage","type":"Structure"`)
 	// A batch that says nothing writes as the connection does.
-	plain := kmipkit.NewBatch()
-	receipt = plain.Add(createRequest(), nil)
+	plain := client.NewBatch()
+	receipt = added(plain.Add(createRequest(), nil))
 	results, err = client.SendBatch(ctx, plain)
 	if err != nil {
 		t.Fatal(err)
@@ -354,9 +354,9 @@ func TestTheReadingSettingsAreTakenAndAWrongValueRefused(t *testing.T) {
 		invalid(err, name)
 	}
 	invalid(client.SendWith(ctx, createRequest(), nil, &kmipkit.CallOptions{TagNames: 9}), "a call")
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
+	added(batch.Add(createRequest(), nil))
 	batch.UnreadableAttributes = 9
-	batch.Add(createRequest(), nil)
 	_, err := client.SendBatch(ctx, batch)
 	invalid(err, "a batch")
 }
@@ -473,7 +473,7 @@ func TestSettingsAreMergedAndSetAsOneValue(t *testing.T) {
 	callOptions.SetSettings(call)
 	expect(t, callOptions.MaskNames == kmipkit.MaskNamesNumber &&
 		callOptions.JSONNumbers == kmipkit.JSONNumbersHexadecimal, "CallOptions.SetSettings")
-	batch := kmipkit.NewBatch()
+	batch := &kmipkit.Batch{}
 	batch.SetSettings(connection)
 	expect(t, batch.MaskNames == kmipkit.MaskNamesByName && batch.TagNames == kmipkit.TagNamesHexadecimal,
 		"Batch.SetSettings")

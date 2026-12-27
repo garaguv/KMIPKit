@@ -316,10 +316,6 @@ class TelemetryTest {
             Receipt<QueryResponse> receipt = batch.add(QUERY);
             assertNotNull(batch.sendAsync().get(30, TimeUnit.SECONDS).get(receipt));
             assertEquals(3, refused.size());
-            // It is of the program again.
-            pool.setTrace(null);
-            batch.add(QUERY);
-            batch.sendAsync().get(30, TimeUnit.SECONDS);
         }
     }
 

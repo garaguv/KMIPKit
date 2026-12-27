@@ -9,7 +9,6 @@ import {
   AddAttributeRequest,
   AsyncPool,
   Attributes,
-  Batch,
   CertifyRequest,
   CreateKeyPairRequest,
   CreateRequest,
@@ -380,7 +379,7 @@ export async function exchange(
       secrets.push(answer);
       answers = [{ payload: answer.encode(), failure: undefined }];
     } else {
-      const batch = new Batch();
+      const batch = client.batch();
       const receipts = [];
       for (let part: Step | null = step; part !== null;) {
         const operation = part.get('operation');

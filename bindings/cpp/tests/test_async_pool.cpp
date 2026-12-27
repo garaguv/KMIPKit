@@ -96,8 +96,7 @@ int main() {
             tiny.header_fields.emplace().maximum_response_size = 64;
             auto client = Client::connect(server.tls_options());
             KMIP_CHECK(says_hello(client.send_operation(echo, hello)));
-            (void)error_of<InvalidRequestError>(
-                [&] { (void)client.send_operation(0x7FFFFFFFu, {}); },
+            (void)error_of<InvalidRequestError>([&] { (void)client.send_operation(0x7FFFFFFFu, {}); },
                 ErrorKind::InvalidRequest);
             KMIP_CHECK(
                 reason([&] { (void)client.send_operation(unknown, {}); }) ==
@@ -156,13 +155,11 @@ int main() {
             KMIP_CHECK(versions(pool.send_operation(discover, {}).get()));
             auto batch = client.batch();
             const auto asked = batch.add_operation(discover, {});
-            KMIP_CHECK(versions(batch.send().get(asked)));
             // One the version of the connection does not have.
-            auto other = client.batch();
-            (void)other.add_operation(spec::to_raw(spec::Operation::Deactivate), {});
-            const auto refused = error_of<InvalidRequestError>(
-                [&] { (void)other.send(); }, ErrorKind::InvalidRequest);
-            KMIP_CHECK(refused.nothing_was_sent());
+            const auto refused = error_of<InvalidRequestError>([&] { (void)batch.add_operation(spec::to_raw(spec::Operation::Deactivate), {}); },
+                ErrorKind::InvalidRequest);
+            KMIP_CHECK(refused.is_not_in_version());
+            KMIP_CHECK(versions(batch.send().get(asked)));
         }},
         {"the_payload_of_every_answer_when_asked", [&] {
             auto pool = AsyncPool::open(server.tls_options(), 1);
@@ -407,7 +404,7 @@ int main() {
             (void)error_of<TimeoutError>(
                 [&] { (void)batch.send_async(stopped.get_token()).get(); }, ErrorKind::Cancelled);
             KMIP_CHECK(!batch.send_async().get().get(receipt).operations.empty());
-            (void)error_of([&] { (void)batch.send_async(); });
+            (void)error_of<InvalidRequestError>([&] { (void)batch.send_async().get(); }, ErrorKind::InvalidRequest);
 
             auto late = moved.batch();
             (void)late.add(query_operations());

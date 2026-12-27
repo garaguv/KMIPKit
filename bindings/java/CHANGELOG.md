@@ -81,8 +81,6 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
-- `Batch.valuesAsGiven()`: that of a `Call`, for every request of a batch.
-- `Batch.reset()`: leaves a batch as new, without its requests or its options.
 - `fromPoll(polled, version)` of every response: the answer of a *Poll* read
   in the version of the connection and in no other.
 - `BatchResults.error(receipt)`: the error of one request, or null, without
@@ -162,11 +160,22 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `Pool.validateRequest` and `Pool.previewRequest`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/java/concurrency.md)).
+- `Batch.valuesAsGiven()`: that of a `Call`, for the requests added after.
 
 ### Changed
 
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
+- Breaking: a batch is sent once. After it was sent, adding to it, changing it and
+  sending it again throw a `KmipException` of the kind of an invalid request: make
+  another with `client.batch()`, and set its options again. It was left empty, to be
+  filled again. If the exception says that nothing was sent
+  (`KmipException.nothingWasSent()`), the batch keeps its requests and can be sent
+  again: do not add them again.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch.add` and `Batch.addOperation`, and the batch
+  keeps the others. It was refused when the batch was sent, and the others were lost.
+  Catch it where the request is added.
 
 ## [1.3.0] - 2026-12-24
 

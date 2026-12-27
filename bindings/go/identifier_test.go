@@ -83,17 +83,17 @@ func TestAResponseAboutAnotherObjectFails(t *testing.T) {
 	aboutAnother(t, err, id)
 
 	// A batch: by default, and told to turn it off.
-	batch := kmipkit.NewBatch()
-	receipt := batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.GetResponse{})
+	batch := client.NewBatch()
+	receipt := added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &kmipkit.GetResponse{}))
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
 	aboutAnother(t, results.Err(receipt), id)
 	var got kmipkit.GetResponse
-	batch = kmipkit.NewBatch()
+	batch = client.NewBatch()
 	batch.IdentifierCheck = kmipkit.IdentifierCheckOff
-	receipt = batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &got)
+	receipt = added(batch.Add(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID(id)}, &got))
 	results, err = client.SendBatch(ctx, batch)
 	expect(t, err == nil && results.Err(receipt) == nil && got.UniqueIdentifier.Text == id+"-other",
 		fmt.Sprint("off for a batch: ", err, results))
@@ -123,7 +123,7 @@ func TestIdentifierCheckIsASetting(t *testing.T) {
 	expect(t, options.IdentifierCheck == kmipkit.IdentifierCheckOff, "what Settings does not say stays")
 	callOptions := kmipkit.CallOptions{}
 	callOptions.SetSettings(call)
-	batch := kmipkit.NewBatch()
+	batch := &kmipkit.Batch{}
 	batch.SetSettings(connection)
 	expect(t, callOptions.IdentifierCheck == kmipkit.IdentifierCheckMatch &&
 		batch.IdentifierCheck == kmipkit.IdentifierCheckOff, "SetSettings")

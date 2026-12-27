@@ -329,8 +329,6 @@ class ClientTest {
                 assertNull(results.get(decrypted).data());
                 byte[] again = results.get(encrypted).data();
                 assertArrayEquals(secret, client.decrypt(fresh, again).send().data());
-                // Sent, the batch is empty: its old receipts are not of it any more.
-                assertThrows(IllegalArgumentException.class, () -> batch.ephemeral(decrypted));
             }
             destroy(client, old);
             destroy(client, fresh);

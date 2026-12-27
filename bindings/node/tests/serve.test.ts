@@ -233,7 +233,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const others = [
     pool.locate({ call: { signal: waiting.signal } }),
     pool.detectProfile({ signal: waiting.signal }),
-    pool.sendBatch(batchOfOne(), { signal: waiting.signal }),
+    pool.sendBatch(batchOfOne(pool), { signal: waiting.signal }),
     pool.retire('a-key', k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION), null, {
       signal: waiting.signal,
     }),
@@ -263,9 +263,10 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   }
   // Before anything else is looked at: also in a pool that is closed.
   const shut = await k.AsyncPool.over({ exchange: () => new Uint8Array() }, Version.V2_1);
+  const left = batchOfOne(shut);
   await shut.close();
   for (const ended of [
-    shut.sendBatch(batchOfOne(), { signal: underWay.signal }),
+    shut.sendBatch(left, { signal: underWay.signal }),
     shut.detectProfile({ signal: underWay.signal }),
   ]) {
     await assert.rejects(ended, cancelled(underWay, true));
@@ -401,8 +402,8 @@ test('a handshake that does not start frees its connection', async () => {
   await once(socket, 'close', { signal: AbortSignal.timeout(10_000) });
 });
 
-const batchOfOne = () => {
-  const batch = new k.Batch();
+const batchOfOne = (pool: k.AsyncPool) => {
+  const batch = pool.batch();
   batch.add(new k.LocateRequest());
   return batch;
 };

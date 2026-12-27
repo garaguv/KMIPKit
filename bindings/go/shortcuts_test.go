@@ -463,14 +463,14 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	}
 
 	// A batch of requests the shortcuts built.
-	batch := kmipkit.NewBatch()
+	batch := client.NewBatch()
 	var made kmipkit.CreateResponse
 	var gone, goneToo kmipkit.DestroyResponse
-	batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made)
-	batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone)
-	batch.Add(kmipkit.NewDestroyRequest(id), &goneToo)
+	first := added(batch.Add(kmipkit.NewAESKeyRequest(256, kmipkit.WithName("go-shortcut-batch")), &made))
+	second := added(batch.Add(kmipkit.NewDestroyRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), &gone))
+	third := added(batch.Add(kmipkit.NewDestroyRequest(id), &goneToo))
 	results, err := client.SendBatch(ctx, batch)
-	expect(t, err == nil && results.Err(0) == nil && results.Err(1) == nil && results.Err(2) == nil, fmt.Sprint("batch: ", err))
+	expect(t, err == nil && results.Err(first) == nil && results.Err(second) == nil && results.Err(third) == nil, fmt.Sprint("batch: ", err))
 	expect(t, made.UniqueIdentifier.Text != "" && made.UniqueIdentifier == gone.UniqueIdentifier && goneToo.UniqueIdentifier == id,
 		"the batch's objects")
 
