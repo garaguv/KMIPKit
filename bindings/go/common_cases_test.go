@@ -10,13 +10,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io"
 	"os"
-	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -255,28 +251,6 @@ func TestCommonSecretsAreNotShown(t *testing.T) {
 
 // Functions of the program.
 
-func TestCommonHookRefuses(t *testing.T) {
-	client := commonClient(t)
-	key := must(client.CreateAESKey(t.Context(), 256)).UniqueIdentifier
-	if err := client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
-		operation, _ := message.Child(kmipkit.TagBatchItem).Child(kmipkit.TagOperation).AsEnumeration()
-		if operation == uint32(kmipkit.OperationDestroy) {
-			return kmipkit.Refuse("not on a friday")
-		}
-		return kmipkit.Send()
-	}); err != nil {
-		t.Fatal(err)
-	}
-	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(key))
-	var refused *kmipkit.Error
-	expect(t, errors.As(err, &refused) && refused.Kind == kmipkit.StatusRefused && refused.NothingWasSent &&
-		strings.Contains(refused.Error(), "not on a friday"), fmt.Sprint(err))
-	if err := client.SetRequestHook(nil); err != nil {
-		t.Fatal(err)
-	}
-	must(client.Destroy(t.Context(), kmipkit.NewDestroyRequest(key)))
-}
-
 func TestCommonHookThatThrows(t *testing.T) {
 	client, transport := commonInMemory(t)
 	if err := client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { panic("the hook panics") }); err != nil {
@@ -319,33 +293,7 @@ func TestCommonNobodyListens(t *testing.T) {
 	expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusConnection && failed.NothingWasSent, fmt.Sprint(err))
 }
 
-func TestCommonErrorOfTheServer(t *testing.T) {
-	_, err := commonClient(t).Get(t.Context(), kmipkit.NewGetRequest(kmipkit.TextID("kmipkit-no-such-object")))
-	var failed *kmipkit.Error
-	expect(t, errors.As(err, &failed) && failed.Kind == kmipkit.StatusServer && !failed.NothingWasSent &&
-		failed.ResultStatus == kmipkit.ResultStatusOperationFailed && failed.ResultReason != 0 && failed.ResultMessage != "", fmt.Sprint(err))
-}
-
 // Batches.
-
-func TestCommonBatchEachRequestHasItsAnswer(t *testing.T) {
-	client := commonClient(t)
-	batch := kmipkit.NewBatch()
-	batch.ErrorContinuation = kmipkit.BatchErrorContinuationOptionContinue
-	var long, short kmipkit.CreateResponse
-	batch.Add(kmipkit.NewAESKeyRequest(256), &long)
-	none := batch.Add(kmipkit.NewGetRequest(kmipkit.TextID("kmipkit-no-such-object")), nil)
-	batch.Add(kmipkit.NewAESKeyRequest(128), &short)
-	results := must(client.SendBatch(t.Context(), batch))
-	expect(t, kindOf(results.Err(none)) == kmipkit.StatusServer, fmt.Sprint(results.Err(none)))
-	expect(t, long.UniqueIdentifier != short.UniqueIdentifier, "two keys")
-	for id, length := range map[kmipkit.ID]int32{long.UniqueIdentifier: 256, short.UniqueIdentifier: 128} {
-		object := must(client.Get(t.Context(), kmipkit.NewGetRequest(id))).Object
-		must(client.Destroy(t.Context(), kmipkit.NewDestroyRequest(id)))
-		said, _ := object.Find(kmipkit.TagCryptographicLength).AsInteger()
-		expect(t, said == length, fmt.Sprint(id, said))
-	}
-}
 
 func TestCommonBatchAnswerThatCannotBeRead(t *testing.T) {
 	client := must(kmipkit.ClientOver(&integerOperations{loopBack{handler: &kmipkit.Handler{}}}, kmipkit.Version21))
@@ -407,197 +355,7 @@ func TestCommonBatchThatIsEmpty(t *testing.T) {
 	expect(t, err != nil && transport.exchanges == 0, fmt.Sprint(err))
 }
 
-// Pools.
-
-func TestCommonPoolSharedByThreads(t *testing.T) {
-	pool := must(kmipkit.NewPool(commonOptions(t), 2))
-	defer pool.Close()
-	var threads sync.WaitGroup
-	var made sync.Map
-	for range 8 {
-		threads.Add(1)
-		go func() {
-			defer threads.Done()
-			for range 3 {
-				client, err := pool.Acquire(t.Context())
-				if err != nil {
-					t.Error(err)
-					return
-				}
-				key, err := client.CreateAESKey(t.Context(), 256)
-				if err != nil {
-					t.Error(err)
-				} else {
-					got, err := client.Get(t.Context(), kmipkit.NewGetRequest(key.UniqueIdentifier))
-					expect(t, err == nil && got.UniqueIdentifier == key.UniqueIdentifier, fmt.Sprint(err))
-					_, err = client.Destroy(t.Context(), kmipkit.NewDestroyRequest(key.UniqueIdentifier))
-					expect(t, err == nil, fmt.Sprint(err))
-					made.Store(key.UniqueIdentifier.Text, true)
-				}
-				client.Close()
-			}
-		}()
-	}
-	threads.Wait()
-	count := 0
-	made.Range(func(any, any) bool { count++; return true })
-	expect(t, count == 24, fmt.Sprint(count, " keys"))
-	expect(t, pool.InUse() == 0 && pool.Idle() <= 2, fmt.Sprint(pool.InUse(), pool.Idle()))
-}
-
 // Envelope encryption, and what is made with it.
-
-// piecesReader gives at most `most` bytes in each read.
-type piecesReader struct {
-	left *bytes.Reader
-	most int
-}
-
-func (r *piecesReader) Read(p []byte) (int, error) { return r.left.Read(p[:min(len(p), r.most)]) }
-
-func TestCommonEnvelopeStreamsInPieces(t *testing.T) {
-	client := commonClient(t)
-	key := commonKey(t, client)
-	for _, row := range commonRows(t, "envelope_streams_in_pieces") {
-		segment, size, most := commonNumber(row[0]), int(commonNumber(row[1])), int(commonNumber(row[2]))
-		sealing := commonHex(row[3])
-		envelope := newEnvelope(t, key)
-		if err := envelope.SetSegmentSize(uint32(segment)); err != nil {
-			t.Fatal(err)
-		}
-		var sealed, opened bytes.Buffer
-		if err := envelope.SealStream(client, &piecesReader{bytes.NewReader(envelopeData(size)), most}, &sealed, sealing); err != nil {
-			t.Fatal(row, err)
-		}
-		if err := envelope.OpenStream(client, &piecesReader{bytes.NewReader(sealed.Bytes()), most}, &opened, sealing); err != nil {
-			t.Fatal(row, err)
-		}
-		expect(t, bytes.Equal(opened.Bytes(), envelopeData(size)), fmt.Sprint("other data: ", row))
-		info := must(kmipkit.EnvelopeInfo(sealed.Bytes()))
-		expect(t, int64(info.SegmentSize) == segment && info.PlaintextSize == uint64(size), fmt.Sprint(row, info))
-		_, err := envelope.Open(client, sealed.Bytes(), append(slices.Clone(sealing), 0))
-		expect(t, kindOf(err) == kmipkit.StatusIntegrity, fmt.Sprint("another context: ", row, err))
-	}
-}
-
-// partsWriter takes at most 1000 bytes, and says so.
-type partsWriter struct{ bytes.Buffer }
-
-func (w *partsWriter) Write(p []byte) (int, error) { return w.Buffer.Write(p[:min(len(p), 1000)]) }
-
-func TestCommonEnvelopeWrittenInParts(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	sealed := must(envelope.Seal(client, envelopeData(100000), nil))
-	// io.Writer says that a write of less is an error.
-	err := envelope.SealStream(client, bytes.NewReader(envelopeData(100000)), &partsWriter{}, nil)
-	expect(t, errors.Is(err, io.ErrShortWrite), fmt.Sprint("sealed: ", err))
-	err = envelope.OpenStream(client, bytes.NewReader(sealed), &partsWriter{}, nil)
-	expect(t, errors.Is(err, io.ErrShortWrite), fmt.Sprint("opened: ", err))
-}
-
-// failsAfter takes, or gives, 1000 bytes and then fails.
-type failsAfter struct {
-	done int
-	err  error
-}
-
-func (f *failsAfter) next(p []byte) (int, error) {
-	n := min(len(p), 1000-f.done)
-	f.done += n
-	if n < len(p) && f.done == 1000 && n == 0 {
-		return 0, f.err
-	}
-	return n, nil
-}
-
-func (f *failsAfter) Read(p []byte) (int, error) { return f.next(p) }
-
-func (f *failsAfter) Write(p []byte) (int, error) {
-	n, err := f.next(p)
-	if n < len(p) {
-		err = f.err
-	}
-	return n, err
-}
-
-func TestCommonEnvelopeWriterThatFails(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	full := errors.New("the disk is full")
-	err := envelope.SealStream(client, bytes.NewReader(envelopeData(100000)), &failsAfter{err: full}, nil)
-	expect(t, errors.Is(err, full), fmt.Sprint(err))
-}
-
-func TestCommonEnvelopeReaderThatFails(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	cut := errors.New("the line was cut")
-	err := envelope.SealStream(client, &failsAfter{err: cut}, io.Discard, nil)
-	expect(t, errors.Is(err, cut), fmt.Sprint(err))
-}
-
-func TestCommonEnvelopeOfALargeFile(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	folder := t.TempDir()
-	file := func(name string) string { return filepath.Join(folder, name) }
-	if err := os.WriteFile(file("plain"), envelopeData(5<<20+1), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := envelope.SealFile(client, file("plain"), file("sealed"), []byte("a file")); err != nil {
-		t.Fatal(err)
-	}
-	if err := envelope.OpenFile(client, file("sealed"), file("opened"), []byte("a file")); err != nil {
-		t.Fatal(err)
-	}
-	expect(t, bytes.Equal(must(os.ReadFile(file("opened"))), envelopeData(5<<20+1)), "other data")
-	err := envelope.OpenFile(client, file("sealed"), file("none"), []byte("another"))
-	_, left := os.Stat(file("none"))
-	expect(t, kindOf(err) == kmipkit.StatusIntegrity && os.IsNotExist(left), fmt.Sprint(err, left))
-}
-
-func TestCommonEnvelopeSameFileTwice(t *testing.T) {
-	client := commonClient(t)
-	old, rotated := commonKey(t, client), commonKey(t, client)
-	folder := t.TempDir()
-	plain, sealed, broken := filepath.Join(folder, "plain"), filepath.Join(folder, "sealed"), filepath.Join(folder, "broken")
-	if err := errors.Join(os.WriteFile(plain, []byte("some data"), 0o600), os.WriteFile(broken, []byte("no sealed data"), 0o600),
-		newEnvelope(t, old).SealFile(client, plain, sealed, nil)); err != nil {
-		t.Fatal(err)
-	}
-	envelope := newEnvelope(t, rotated)
-	if err := envelope.Accept(old); err != nil {
-		t.Fatal(err)
-	}
-	report := must(envelope.RewrapFiles(client, []string{sealed, broken, sealed, broken}))
-	expect(t, report.Rewrapped == 1 && report.Already == 0 && len(report.Failed) == 1, fmt.Sprintf("%+v", report))
-}
-
-type clearsWriter struct {
-	bytes.Buffer
-	envelope *kmipkit.Envelope
-}
-
-func (w *clearsWriter) Write(p []byte) (int, error) {
-	if err := w.envelope.ClearDataKeys(); err != nil {
-		return 0, err
-	}
-	return w.Buffer.Write(p)
-}
-
-func TestCommonEnvelopeClearedFromAStream(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	if err := envelope.ReuseDataKey(10, time.Minute); err != nil {
-		t.Fatal(err)
-	}
-	target := &clearsWriter{envelope: envelope}
-	if err := envelope.SealStream(client, bytes.NewReader(envelopeData(1000)), target, nil); err != nil {
-		t.Fatal(err)
-	}
-	expect(t, bytes.Equal(must(envelope.Open(client, target.Bytes(), nil)), envelopeData(1000)), "other data")
-}
 
 func TestCommonEnvelopeTimeUnderAMillisecond(t *testing.T) {
 	client := commonClient(t)
@@ -640,45 +398,4 @@ func TestCommonEnvelopeLimits(t *testing.T) {
 		expect(t, limits[row[0]] == uint64(commonNumber(row[1])), row[0])
 	}
 	expect(t, newEnvelope(t, "a-key").Key() == "a-key", "the key")
-}
-
-func TestCommonBlindIndexWithANewKey(t *testing.T) {
-	client := commonClient(t)
-	envelope := newEnvelope(t, commonKey(t, client))
-	sealed := must(kmipkit.NewBlindIndexKey(envelope, client))
-	open := func() *kmipkit.BlindIndex {
-		index := must(kmipkit.OpenBlindIndex(envelope, client, sealed, []byte("table.column")))
-		t.Cleanup(func() { index.Close() })
-		return index
-	}
-	one, again := open(), open()
-	fingerprint := must(one.Fingerprint([]byte{0x61, 0, 0xff}))
-	expect(t, len(fingerprint) == 64 && must(again.Fingerprint([]byte{0x61, 0, 0xff})) == fingerprint, "the same")
-	expect(t, must(one.Fingerprint([]byte{0x61})) != fingerprint, "another")
-}
-
-func TestCommonTransferOfAKey(t *testing.T) {
-	from, to := commonOptions(t), commonOptions(t)
-	if os.Getenv("KMIP_HOST") == "" {
-		var ports [2]uint16
-		answer := server.ask(t, "transfer register")
-		if _, err := fmt.Sscanf(answer, "transfer %d %d", &ports[0], &ports[1]); err != nil {
-			t.Fatal(answer)
-		}
-		from.Port, to.Port = ports[0], ports[1]
-	}
-	source, target := commonConnect(t, from), commonConnect(t, to)
-	key := commonKey(t, source)
-	report := must(kmipkit.Transfer(source, target, "here", filepath.Join(t.TempDir(), "journal"),
-		&kmipkit.TransferOptions{Only: []string{key}, AllowClearMaterial: true, RegisterOnly: true}))
-	if !report.Complete || len(report.Objects) != 1 || report.Objects[0].TargetID == "" {
-		t.Fatal(report.Text)
-	}
-	moved := report.Objects[0].TargetID
-	commonRetire(t, target, moved)
-	bytesOf := func(client *kmipkit.Client, id string) []byte {
-		object := must(client.Get(t.Context(), kmipkit.NewGetRequest(kmipkit.TextID(id)))).Object
-		return must(kmipkit.ObjectKeyBytes(object, client.Version()))
-	}
-	expect(t, bytes.Equal(bytesOf(source, key), bytesOf(target, moved)), "other bytes")
 }

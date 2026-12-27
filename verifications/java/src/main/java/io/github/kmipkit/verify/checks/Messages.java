@@ -69,6 +69,15 @@ public final class Messages {
             "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
                 + "it must be refused with Response Too Large",
             Messages::maximumResponseSize);
+        // The server logs it, which nobody sees from here: what is tried is that it is no obstacle.
+        s.check(AREA, "Client Correlation Value", "on a Query",
+            "Query (Query Operations) with a Client Correlation Value", x -> {
+                QueryResponse answer = x.go("Query",
+                    new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)),
+                    new Call().clientCorrelationValue("kmipkit-interop"));
+                Session.ensure(answer.operations() != null && !answer.operations().isEmpty(),
+                    "the answer has no operations");
+            });
     }
 
     // ---- The answer to one request of a batch
