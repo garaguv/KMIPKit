@@ -1,0 +1,32 @@
+
+oasis
+  The test cases that OASIS publishes with KMIP.
+  Needs of the server: what each profile of KMIP asks for.
+  Options of its own: --oasis-profiles --server-settings
+    profiles: The cases of the KMIP Profiles, with a result for each profile.
+    cases: The KMIP Test Cases, which are of no profile.
+
+security
+  What a server must refuse, and that it goes on attending. What it finds goes to the maker of the server first, in private.
+  Needs of the server: a client certificate.
+  Options of its own: --other-cert --other-key
+    tls: TLS older than 1.2, and certificates that must not be accepted.
+    clients: What a second client can do with the objects of the first.
+    messages: Messages that are cut, too long, too deep or with a wrong length. A few of each.
+
+load
+  How many operations a second, and how long each takes. all does not have it: it has to be named.
+  Needs of the server: Create, Get, Encrypt and Destroy.
+  Options of its own: --connections --duration
+    operations: Each operation, over one connection.
+    connections: Get, over more connections at once.
+
+tools
+  The programs of KMIPKit, each where its option says.
+  Needs of the server: what each program asks for.
+  Options of its own: --cli --probe --pkcs11-module --terraform --terraform-provider --operator --kube-context
+    cli: The command line, kmipkit.
+    probe: The probe of profiles, kmipkit-probe.
+    pkcs11: The PKCS#11 module.
+    terraform: The Terraform provider.
+    kubernetes: The operator of Kubernetes, in the context of --kube-context.

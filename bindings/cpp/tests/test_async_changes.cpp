@@ -147,7 +147,7 @@ int main() {
     return run_suite("AsyncChanges", {
         {"what_is_changed_reaches_the_server_in_the_next_request", [&] {
             auto options = server.tls_options(server.echo_port);
-            options.versions = {Version::V2_1};
+            options.version = Version::V2_1;
             options.encoding = Encoding::Json;
             auto pool = AsyncPool::open(options, 2);
             KMIP_CHECK(!has(written(pool), "anastasia"));
@@ -300,7 +300,7 @@ int main() {
         {"many_replaced_while_one_request_waits", [&] {
             Held held;
             auto pool = AsyncPool::over(
-                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer));
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer), Version::V2_1);
             auto query = pool.query(query_operations());
             auto [request, reply] = held.asked.get_future().get();
             std::vector<std::weak_ptr<std::atomic<int>>> replaced;
@@ -347,7 +347,7 @@ int main() {
             pool.close();
         }},
         {"a_logger_does_not_close_a_pool", [&] {
-            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()), Version::V2_1);
             std::atomic<int> refused{0};
             std::atomic<int> closed{0};
             set_logger(LogLevel::Trace, [&](const LogRecord&) {
@@ -372,7 +372,7 @@ int main() {
         }},
         {"the_hook_of_a_pool_over_a_transport", [&] {
             const auto seen = std::make_shared<Seen>();
-            auto pool = AsyncPool::over(std::make_unique<Carried>(seen));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1);
             std::atomic<int> kept_open{0};
             pool.set_request_hook([&](const Item&) -> Verdict {
                 (void)error_of([&] { pool.close(); });
@@ -426,7 +426,7 @@ int main() {
             const Count changed = count();
             Held held;
             auto pool = AsyncPool::over(
-                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer));
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer), Version::V2_1);
             pool.set_trace(counting(old));
             auto query = pool.query(query_operations());
             auto [request, reply] = held.asked.get_future().get();
@@ -440,7 +440,7 @@ int main() {
             KMIP_CHECK_EQ(old.use_count(), 1L);
         }},
         {"what_takes_the_context_may_put_another_batch_in_place_of_the_one_being_sent", [&] {
-            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()), Version::V2_1);
             pool.set_trace([](const TraceEvent&) {});
             auto batch = pool.batch();
             const auto first = batch.add(query_operations());
@@ -471,7 +471,7 @@ int main() {
                          std::exchange(current, *std::static_pointer_cast<int>(made));
                      return {nullptr, [before](void*) { current = before; }};
                  }});
-            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()), Version::V2_1);
             // Without a trace nothing is taken.
             current = 7;
             (void)pool.query(query_operations()).get();
@@ -532,7 +532,7 @@ int main() {
             // A request stopped under way ends as a call that was cancelled, where it was made.
             Held held;
             auto slow = AsyncPool::over(
-                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer));
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer), Version::V2_1);
             slow.set_trace([&](const TraceEvent& event) {
                 const std::lock_guard<std::mutex> lock(mutex);
                 if (event.kind == EventKind::Call) {
@@ -584,7 +584,7 @@ int main() {
                  }});
             const auto seen = std::make_shared<Seen>();
             pool = std::make_unique<AsyncPool>(
-                AsyncPool::over(std::make_unique<Carried>(seen, held.answer)));
+                AsyncPool::over(std::make_unique<Carried>(seen, held.answer), Version::V2_1));
             pool->set_trace([](const TraceEvent&) {});
             auto query = pool->query(query_operations());
             set_trace_context({});
@@ -604,7 +604,7 @@ int main() {
         }},
         {"a_trace_context_may_destroy_the_batch_it_is_asked_for", [&] {
             const auto seen = std::make_shared<Seen>();
-            auto pool = AsyncPool::over(std::make_unique<Carried>(seen));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1);
             pool.set_trace([](const TraceEvent&) {});
             auto batch = std::make_unique<Batch>(pool.batch());
             (void)batch->add(query_operations());
@@ -620,7 +620,7 @@ int main() {
             KMIP_CHECK_EQ(seen->size(), std::size_t{1});
         }},
         {"what_answers_a_function_is_the_typed_response", [&] {
-            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(std::make_shared<Seen>()), Version::V2_1);
             std::promise<QueryResponse> answered;
             pool.send_then(
                 query_operations(), {}, {},
@@ -633,7 +633,7 @@ int main() {
         {"a_stop_token_abandons_a_request_in_flight", [&] {
             Held held;
             const auto seen = std::make_shared<Seen>();
-            auto pool = AsyncPool::over(std::make_unique<Carried>(seen, held.answer));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen, held.answer), Version::V2_1);
             std::stop_source under_way;
             std::stop_source waiting;
             auto sent = pool.query(query_operations(), {}, under_way.get_token());
@@ -656,7 +656,7 @@ int main() {
         {"the_trace_may_change_the_pool_and_not_close_it", [&] {
             std::atomic<int> changed{0};
             const auto seen = std::make_shared<Seen>();
-            auto pool = AsyncPool::over(std::make_unique<Carried>(seen));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen), Version::V2_1);
             pool.set_trace([&](const TraceEvent&) {
                 (void)error_of([&] { pool.close(); });
                 pool.add_credential(user("anastasia"));
@@ -671,7 +671,7 @@ int main() {
             // While the pool closes it changes nothing more, and holds up nothing.
             Held held;
             auto closing = AsyncPool::over(
-                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer));
+                std::make_unique<Carried>(std::make_shared<Seen>(), held.answer), Version::V2_1);
             std::atomic<bool> is_closing{false};
             std::atomic<int> refused{0};
             closing.set_trace([&](const TraceEvent&) {
@@ -729,7 +729,7 @@ int main() {
         {"an_empty_answer_is_an_answer", [&] {
             const auto seen = std::make_shared<Seen>();
             auto pool = AsyncPool::over(std::make_unique<Carried>(
-                seen, [](auto, AsyncReply reply) { reply.set({}); }));
+                seen, [](auto, AsyncReply reply) { reply.set({}); }), Version::V2_1);
             (void)error_of<Error>(
                 [&] { (void)pool.query(query_operations()).get(); }, ErrorKind::InvalidResponse);
             KMIP_CHECK_EQ(seen->closed.load(), 0);
@@ -752,7 +752,7 @@ int main() {
                 const std::string& says = one.first;
                 const Answer& answer = one.second;
                 const auto seen = std::make_shared<Seen>();
-                auto pool = AsyncPool::over(std::make_unique<Carried>(seen, answer));
+                auto pool = AsyncPool::over(std::make_unique<Carried>(seen, answer), Version::V2_1);
                 const auto ask = [&] { (void)pool.query(query_operations()).get(); };
                 const auto failed = error_of<ConnectionError>(ask, ErrorKind::Connection);
                 // Before the future is ready.
@@ -779,7 +779,7 @@ int main() {
         {"an_answer_that_comes_too_late_is_dropped", [&] {
             const auto seen = std::make_shared<Seen>();
             Held held;
-            auto pool = AsyncPool::over(std::make_unique<Carried>(seen, held.answer));
+            auto pool = AsyncPool::over(std::make_unique<Carried>(seen, held.answer), Version::V2_1);
             CallOptions call{};
             call.exchange_timeout = std::chrono::milliseconds(50);
             (void)error_of<TimeoutError>(

@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.UnreadableAttributes;
@@ -32,24 +33,24 @@ public final class PolicyFromKmipExample {
     private static final int POLICY_DATA_TYPE = 0x80000001;
 
     /** The object of the policy on the server, removed at the end; null if there is none. */
-    private static String kept;
+    private static Id kept;
 
     private PolicyFromKmipExample() {}
 
     // [publish]
     /** Keeps {@code text} on the server as an <em>Opaque Object</em> named {@code name}. */
-    static String publish(Client admin, String name, String text) {
+    static Id publish(Client admin, String name, String text) {
         return admin.register(Item.structure(Tag.OPAQUE_OBJECT,
                 Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
                 Item.bytes(Tag.OPAQUE_DATA_VALUE, text.getBytes(StandardCharsets.UTF_8))))
-            .name(name).send().uniqueIdentifier().text();
+            .name(name).send().uniqueIdentifier();
     }
 
     /**
      * Removes the object {@code id}, once its <em>Get Attributes</em> says it
      * is named {@code name}: never an object of someone else's.
      */
-    static void retirePolicy(Client admin, String id, String name) {
+    static void retirePolicy(Client admin, Id id, String name) {
         if (name.equals(admin.getAttributes(id).attribute(Tag.NAME).send().attributes().name())) {
             Common.retire(admin, id);
         } else {
@@ -90,7 +91,7 @@ public final class PolicyFromKmipExample {
             // version in force (or refuses, with Store.Unavailable.REFUSE)
             // until the next.
             String second = first.replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-            String old = kept;
+            Id old = kept;
             kept = null;
             retirePolicy(admin, old, name);
             kept = publish(admin, name, second);
@@ -98,8 +99,8 @@ public final class PolicyFromKmipExample {
                 System.out.println("the store says of the policy: " + change.kind());
             }
             try {
-                String made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
-                    .uniqueIdentifier().text();
+                Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
+                    .uniqueIdentifier();
                 Common.retire(client, made);
                 throw new IllegalStateException("the new version did not refuse ChaCha20");
             } catch (KmipException refused) {

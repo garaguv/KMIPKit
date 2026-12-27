@@ -38,7 +38,7 @@ typedef enum mark {
     MARK_NO,
     MARK_PARTIAL,
     MARK_NOT_APPLICABLE,
-    MARK_NOTHING /* no check ran */
+    MARK_NOTHING /* no check ran, or none could: the report says why */
 } mark;
 
 static const char *mark_symbol(mark m)
@@ -266,8 +266,9 @@ static void row_records_free(struct row_records *found)
 /* What the checks of a row say for a version, over one transport or (with
  * `any_transport`) over all. */
 struct tally {
-    size_t run;        /* checks that ran */
-    size_t applicable; /* of them, those the version has */
+    size_t not_run;
+    size_t not_there;  /* what the version does not have */
+    size_t applicable; /* checks that ran */
     size_t passed;
     size_t standard;   /* passed the standard way */
 };
@@ -275,15 +276,16 @@ struct tally {
 static struct tally count_outcomes(const struct row_records *found, uint32_t version,
                                    bool any_transport, transport t)
 {
-    struct tally tally = {0, 0, 0, 0};
+    struct tally tally = {0, 0, 0, 0, 0};
     for (size_t v = 0; v < found->count; v++) {
         for (size_t i = 0; i < found->variants[v].count; i++) {
             const record *r = found->variants[v].list[i];
             if (r->config.version != version || (!any_transport && r->config.transport != t)) {
                 continue;
             }
-            tally.run++;
-            if (r->outcome.kind == OUTCOME_NOT_IN_VERSION) {
+            if (!outcome_counts(&r->outcome)) {
+                tally.not_run += r->outcome.kind == OUTCOME_NOT_RUN ? 1 : 0;
+                tally.not_there += r->outcome.kind == OUTCOME_NOT_IN_VERSION ? 1 : 0;
                 continue;
             }
             tally.applicable++;
@@ -296,11 +298,8 @@ static struct tally count_outcomes(const struct row_records *found, uint32_t ver
 
 static mark mark_of(struct tally tally)
 {
-    if (tally.run == 0) {
-        return MARK_NOTHING;
-    }
     if (tally.applicable == 0) {
-        return MARK_NOT_APPLICABLE;
+        return tally.not_run == 0 && tally.not_there > 0 ? MARK_NOT_APPLICABLE : MARK_NOTHING;
     }
     if (tally.standard == tally.applicable) {
         return MARK_YES;
@@ -482,45 +481,142 @@ static bool row_fails(const records *all, area a, const char *row)
 {
     for (size_t i = 0; i < all->count; i++) {
         const record *r = &all->items[i];
-        if (r->area == a && strcmp(r->row, row) == 0 && !outcome_is_standard_pass(&r->outcome)) {
+        if (r->area == a && strcmp(r->row, row) == 0 && r->outcome.kind != OUTCOME_NOT_RUN &&
+            !outcome_is_standard_pass(&r->outcome)) {
             return true;
         }
     }
     return false;
 }
 
-static size_t count_records(const records *all, const config *only, const char *kind)
+/* Whether a record counts in a suite, in one configuration or in any (NULL):
+ * post-quantum has those of others. */
+static bool of_suite(const record *r, const suite *of, const config *only)
 {
-    size_t count = 0;
-    for (size_t i = 0; i < all->count; i++) {
-        const record *r = &all->items[i];
-        if (only != NULL && !config_equal(r->config, *only)) {
-            continue;
-        }
-        if (kind[0] == '\0' || strcmp(outcome_kind_name(r->outcome.kind), kind) == 0) {
-            count++;
-        }
-    }
-    return count;
+    return (only == NULL || config_equal(r->config, *only)) &&
+           asks_in(of->key, table_of(r->area), r->row);
 }
 
-/* One line of the summary table: the counts by kind of outcome. */
-static void summary_line(text *w, const records *all, const config *only)
+suite_tally tally_of(const records *all, const suite *of, const config *only)
 {
-    static const char *const kinds[] = {
-        "",
-        "pass",
-        "pass, flexible only",
-        "server refuses",
-        "library error",
-        "wrong result",
-        "not in this version",
-        "transport error",
-    };
-    for (size_t k = 0; k < sizeof kinds / sizeof kinds[0]; k++) {
-        text_addf(w, "%s%zu", k > 0 ? " | " : "", count_records(all, only, kinds[k]));
+    suite_tally tally = {0, 0, 0, 0};
+    for (size_t i = 0; i < all->count; i++) {
+        const outcome *o = &all->items[i].outcome;
+        if (!of_suite(&all->items[i], of, only)) {
+            continue;
+        }
+        if (!outcome_counts(o)) {
+            tally.not_run++;
+        } else if (outcome_is_pass(o)) {
+            tally.pass++;
+            tally.flexible += outcome_is_standard_pass(o) ? 0 : 1;
+        } else {
+            tally.fail++;
+        }
     }
-    text_add(w, " |\n");
+    return tally;
+}
+
+/* Whether a row counts in a suite the run was asked for. */
+static bool asked_row(const table *t, const char *row)
+{
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (asks_in(SUITES[i].key, t, row)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool asked_table(const table *t)
+{
+    for (size_t i = 0; t->rows[i] != NULL; i++) {
+        if (asked_row(t, t->rows[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The results of the suites, and then of each one in each configuration. */
+static void add_results(text *w, const run *r)
+{
+    static const outcome_kind KINDS[] = {
+        OUTCOME_PASS,  OUTCOME_FLEXIBLE,  OUTCOME_REFUSED,        OUTCOME_LIBRARY,
+        OUTCOME_WRONG, OUTCOME_TRANSPORT, OUTCOME_NOT_IN_VERSION, OUTCOME_NOT_RUN,
+    };
+    text_add(w, "| Suite | Result | Pass | Flexible only | Fail | Not run |\n"
+                "|---|---:|---:|---:|---:|---:|\n");
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (!asks_suite(SUITES[i].key)) {
+            continue;
+        }
+        suite_tally tally = tally_of(r->records, &SUITES[i], NULL);
+        text_addf(w, "| `%s` | %zu of %zu%s | %zu | %zu | %zu | %zu |\n", SUITES[i].key,
+                  tally.pass, tally.pass + tally.fail,
+                  r->doubt && tally.fail > 0 ? MAY_BE_THEIRS : "", tally.pass - tally.flexible,
+                  tally.flexible, tally.fail, tally.not_run);
+    }
+    for (size_t i = 0; i < SUITE_COUNT; i++) {
+        if (!asks_suite(SUITES[i].key)) {
+            continue;
+        }
+        text_addf(w,
+                  "\n### `%s` in each configuration\n\n%s\n\n"
+                  "| Configuration | Pass | Pass, flexible only | Server refuses | Library error | "
+                  "Wrong result | Transport error | Not in this version | Not run |\n"
+                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n",
+                  SUITES[i].key, SUITES[i].tries);
+        for (size_t c = 0; c < r->config_count; c++) {
+            char *label = config_label(r->configs[c]);
+            text_addf(w, "| %s |", label);
+            free(label);
+            for (size_t k = 0; k < sizeof KINDS / sizeof KINDS[0]; k++) {
+                size_t count = 0;
+                for (size_t n = 0; n < r->records->count; n++) {
+                    const record *one = &r->records->items[n];
+                    count += one->outcome.kind == KINDS[k] &&
+                                     of_suite(one, &SUITES[i], &r->configs[c])
+                                 ? 1
+                                 : 0;
+                }
+                text_addf(w, " %zu |", count);
+            }
+            text_add(w, "\n");
+        }
+    }
+}
+
+/* What was not run, by why. */
+static void add_not_run(text *w, const records *all)
+{
+    static const char before[] = "not run: ";
+    bool any = false;
+    for (size_t i = 0; i < all->count; i++) {
+        const char *why = all->items[i].outcome.text;
+        bool said = all->items[i].outcome.kind != OUTCOME_NOT_RUN;
+        for (size_t j = 0; j < i && !said; j++) {
+            said = strcmp(all->items[j].outcome.text, why) == 0;
+        }
+        if (said) {
+            continue;
+        }
+        strings rows = {NULL, 0};
+        for (size_t j = i; j < all->count; j++) {
+            if (strcmp(all->items[j].outcome.text, why) == 0 &&
+                !strings_contain(&rows, all->items[j].row)) {
+                strings_add(&rows, all->items[j].row);
+            }
+        }
+        char *joined = strings_join(&rows, "; ");
+        text_add(w, "- ");
+        add_cell(w, why + strlen(before));
+        text_addf(w, ": %s.\n", joined);
+        free(joined);
+        strings_free(&rows);
+        any = true;
+    }
+    text_add(w, any ? "\n" : "None.\n\n");
 }
 
 /* " Claimed 2.0 | Claimed 2.1 |" */
@@ -600,6 +696,15 @@ char *report_render(const run *r)
               "`), with "
               "KMIPKit %s, on %s. Do not edit it: run the verification again.\n\n",
               kmip_library_version(), now);
+    for (size_t i = 0; i < r->settings->warnings.count; i++) {
+        text_add(w, i == 0 ? "> [!WARNING]\n> " : "\n>\n> ");
+        add_cell(w, r->settings->warnings.items[i]);
+    }
+    text_add(w, r->settings->warnings.count > 0 ? "\n\n" : "");
+    for (size_t i = 0; i < r->settings->notes.count; i++) {
+        add_cell(w, r->settings->notes.items[i]);
+        text_add(w, "\n\n");
+    }
     text_add(w, "| | |\n|---|---|\n");
     text_add(w, "| Server (from *Query*) | ");
     add_cell(w, server->name);
@@ -650,7 +755,12 @@ char *report_render(const run *r)
         "**server refuses** (a *Result Status* other than *Success*); **library error** (KMIPKit "
         "could not write the request or read the response); **wrong result** (everything was "
         "exchanged, and the result is not what it must be); **not in this version** (KMIPKit says "
-        "the request does not exist in that KMIP version, so nothing was sent); **transport error**.\n\n");
+        "the request does not exist in that KMIP version, so nothing was sent); **transport error**; "
+        "**not run** (it needs an option of the run or an operation of the server that is not "
+        "there, and the report says which).\n\n"
+        "Each suite has its own result, of the checks that were tried: what was not run, or is "
+        "not in a version of KMIP, is no failure and is in no total. The results of the suites "
+        "are not added: each says something else.\n\n");
     text_add(
         w,
         "Every check is tried **the standard way** first. If it does not pass, it is tried again, "
@@ -677,21 +787,12 @@ char *report_render(const run *r)
         "compatible, and the outcome says which; a check fails only if both ways fail, and then "
         "the outcome shown is that of the flexible way, the furthest the check got, with the "
         "standard way's failure as a note (\"the standard way: ...\") when it was another.\n\n");
-    text_add(w, "| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library "
-                "error | Wrong result | Not in this version | Transport error |\n"
-                "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
-    for (size_t i = 0; i < r->config_count; i++) {
-        char *label = config_label(r->configs[i]);
-        text_addf(w, "| %s | ", label);
-        free(label);
-        summary_line(w, all, &r->configs[i]);
-    }
-    text_add(w, "| **Total** | ");
-    summary_line(w, all, NULL);
+    add_results(w, r);
     text_add(
         w,
         "\nA check that is the evidence for two tables (for example, *Query Server Information* "
-        "for the operation *Query* and for the base object *Server Information*) is counted in both.\n\n");
+        "for the operation *Query* and for the base object *Server Information*) is counted in "
+        "both, and one of `post-quantum` also in the suite it is of.\n\n");
     if (r->left_behind->count > 0) {
         char *left = strings_join(r->left_behind, ", ");
         text_addf(w, "**Objects the verification could not destroy:** %s\n\n", left);
@@ -711,7 +812,8 @@ char *report_render(const run *r)
         "- **Measured**: ✅ every check of the row passed the standard way; 🔧 every check passed, "
         "some of them only the flexible way; ❌ none passed either way; ⚠️ some passed and some did "
         "not; N/A KMIPKit does not send it in that version because the standard does not define it "
-        "there; · nothing was tried. When the transports disagree the cell lists them.\n"
+        "there; · nothing was tried, or it was not run and the list at the end says why. When the "
+        "transports disagree the cell lists them.\n"
         "- **Passed**: checks passed / checks run for that version, over every transport; in "
         "brackets, how many of them only the flexible way.\n");
     if (r->claims != NULL) {
@@ -735,6 +837,9 @@ char *report_render(const run *r)
     size_t mismatch_count = 0;
     for (size_t t = 0; t < TABLE_COUNT; t++) {
         const table *tb = &TABLES[t];
+        if (!asked_table(tb)) {
+            continue;
+        }
         number++;
         text_addf(w, "## %d. %s\n\n", number, tb->title);
         const char *source = r->claims != NULL ? claims_source_of(r->claims, tb->area) : NULL;
@@ -756,6 +861,9 @@ char *report_render(const run *r)
         bool any_remark = false;
         for (size_t i = 0; tb->rows[i] != NULL; i++) {
             const char *row = tb->rows[i];
+            if (!asked_row(tb, row)) {
+                continue;
+            }
             struct row_records found = collect(all, tb->area, row);
             bool differs = false;
             text_addf(w, "| %s |", row);
@@ -801,7 +909,7 @@ char *report_render(const run *r)
             text_add(w, "\n");
             for (size_t i = 0; tb->rows[i] != NULL; i++) {
                 const char *remark = claims_remark(r->claims, tb->area, tb->rows[i]);
-                if (remark[0] != '\0') {
+                if (remark[0] != '\0' && asked_row(tb, tb->rows[i])) {
                     text_addf(w, "- **%s**: %s\n", tb->rows[i], remark);
                 }
             }
@@ -867,6 +975,10 @@ char *report_render(const run *r)
     free(mismatches);
 
     number++;
+    text_addf(w, "## %d. Other checks: those not run, and why\n\n", number);
+    add_not_run(w, all);
+
+    number++;
     text_addf(w,
               "## %d. Every check\n\n"
               "One line per check: what was sent and, when the check noted something, what the "
@@ -874,9 +986,14 @@ char *report_render(const run *r)
               "standard way.\n\n",
               number);
     for (size_t t = 0; t < TABLE_COUNT; t++) {
+        if (!asked_table(&TABLES[t])) {
+            continue;
+        }
         text_addf(w, "### %s\n\n", TABLES[t].title);
         for (size_t i = 0; TABLES[t].rows[i] != NULL; i++) {
-            detail(w, r, TABLES[t].area, TABLES[t].rows[i], true);
+            if (asked_row(&TABLES[t], TABLES[t].rows[i])) {
+                detail(w, r, TABLES[t].area, TABLES[t].rows[i], true);
+            }
         }
     }
 

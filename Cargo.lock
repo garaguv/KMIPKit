@@ -507,8 +507,11 @@ version = "0.1.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
+ "kmipkit-oasis-player",
  "log",
  "openssl",
+ "rustls",
+ "tokio",
 ]
 
 [[package]]

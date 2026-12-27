@@ -5,6 +5,11 @@
 [0045](0045-integrations-with-frameworks.md) (its point 4, nothing connects at
 the start unless asked, stands: naming a secret is asking)
 
+> **Changed on 2026-12-27.** Every language does the same: C, C++ and Rust have the
+> function to copy too, in their pages of keys, as Python, Go and Node.js. `kmipkit run`
+> stays, for a program one does not want to change. And `verifications/` does check
+> secrets, since [0082](0082-the-verification-in-suites.md): the suite `data:secrets`.
+
 ## Context
 
 A program has passwords and tokens that are not keys, and they end up in its

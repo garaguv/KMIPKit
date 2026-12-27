@@ -23,7 +23,7 @@ request structure in, a response structure out, a `kmip_status` back.
 
 ## Status
 
-Version 1.3.0 (the first stable release was 1.0.0), ABI 1 (`KMIP_ABI_VERSION`,
+Version 1.3.0 (the first stable release was 1.0.0), ABI 1, and 2 from 1.5.0 on (`KMIP_ABI_VERSION`,
 `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive
 per platform, built by CI, on GitHub
 ([releases](../../docs/releases.md)); no system package has it. What each

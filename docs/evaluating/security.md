@@ -67,7 +67,7 @@ Everything a peer can make the library read, and what reads it:
 | TTLV | `ttlv::decode`, written for this library | Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends. |
 | JSON | `serde_json`, then `codec::json` | Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error. |
 | XML | `roxmltree`, then `codec::xml` | DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors. |
-| HTTP/1.1 responses (and requests, in the listener) | `transport/https.rs`, written for this library | Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. No redirects, no cookies, no compression. |
+| HTTP/1.1 responses (and requests, in the listener) | `transport/https.rs`, written for this library | Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression. |
 | KMIP messages, payloads, attributes, objects | `protocol` | Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted. |
 
 A server profile file is not read from the network, but a program may
@@ -238,8 +238,8 @@ Seventeen workflows in [`.github/workflows/`](../../.github/workflows) check
 changes: thirteen of them any change (one, `docs.yml`, also publishes the
 website; another, `branches.yml`, looks only at the branches of a pull
 request), and four only a change of what they check. `interop.yml`
-verifies Cosmian KMS every night, never on a change, and `release.yml` makes
-the releases ([all of them](../testing.md#continuous-integration)). "Every
+verifies Cosmian KMS every night, never on a change, `release.yml` makes
+the releases, and `interop-published.yml` tries what each one published ([all of them](../testing.md#continuous-integration)). "Every
 change" below is every pull request and every push to `main`, `release/*` and
 `hotfix/*`. The ones that matter here:
 
@@ -357,9 +357,9 @@ request into `main` must pass the check of the branch model
   release](../releases.md#openssl-in-the-prebuilt-libraries) brings no FIPS
   provider.
 - Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by
-  itself: it only reads the ones in a file it is given, and by default none
-  ([why](../decisions/0077-revocation-of-the-servers-certificate.md)). The tools (the command line, the
-  PKCS#11 module, Terraform, Kubernetes) and the listener have no setting for it.
+  itself: it only reads the ones it is given, and by default none
+  ([why](../decisions/0077-revocation-of-the-servers-certificate.md)). The listener has no setting for it: the
+  certificate of whoever connects is not looked for in any list.
 - Memory protection beyond erasing: no `mlock`, no guard pages.
 - Envelope encryption has not been reviewed by anyone outside the project,
   and no other tool reads its format yet.

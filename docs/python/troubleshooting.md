@@ -87,14 +87,14 @@ OpenSSL DLL beside it is `[WinError 126] The specified module could not be
 found` ([install](install.md#building-the-library)).
 
 **A library of another binary interface** is refused. The package is
-generated for one ABI of the library (`1` today), and a library of another
+generated for one ABI of the library (`2` today), and a library of another
 gives `OSError: <file>: it has ABI 1 of the KMIPKit library, and this
 package needs ABI 2: use a release of kmipkit_c with ABI 2
 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
 anyway`. A file that is not the KMIPKit library, or one too old to have an
 ABI, gives `OSError: <file>: it has no function kmip_abi_version: it is not
 the KMIPKit library, or one older than this package can use (it needs ABI
-1)`.
+2)`.
 
 **A library of the package's ABI but older than it** (an older release)
 works: what was added after it raises `NotImplementedError` when it is

@@ -8,6 +8,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.security.GeneralSecurityException;
+import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactory;
 import java.security.KeyPair;
@@ -18,6 +19,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.Signature;
+import java.security.SignatureException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.security.interfaces.DSAParams;
@@ -38,6 +40,7 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -598,6 +601,16 @@ public final class Local {
         return dsa;
     }
 
+    private static KeyPair cloud;
+
+    /** The RSA pair of a cloud, made here once for the whole run (3072 bits). */
+    public static synchronized KeyPair cloud() {
+        if (cloud == null) {
+            cloud = generate("RSA", 3072);
+        }
+        return cloud;
+    }
+
     private static KeyPair generate(String algorithm, int bits) {
         try {
             KeyPairGenerator generator = KeyPairGenerator.getInstance(algorithm);
@@ -976,7 +989,16 @@ public final class Local {
 
     /** How an RSA signature is padded. */
     public enum RsaScheme {
-        PKCS1, PSS
+        PKCS1,
+        /** The hash of the mask is that of the message. */
+        PSS,
+        /** The hash of the mask is this one. */
+        PSS_MASK_SHA1, PSS_MASK_SHA256;
+
+        /** The digest of the mask, of a message hashed with {@code digest}. */
+        String mask(String digest) {
+            return this == PSS_MASK_SHA1 ? "SHA-1" : this == PSS_MASK_SHA256 ? "SHA-256" : digest;
+        }
     }
 
     /** The prefix of a JCA signature algorithm for a digest: "SHA256", "SHA512/224", "SHA3-256". */
@@ -1006,10 +1028,11 @@ public final class Local {
         if (digest == null) {
             throw failed("a " + algorithm + " signature needs a digest the JDK has");
         }
-        if (algorithm.equals("RSA") && scheme == RsaScheme.PSS) {
+        if (algorithm.equals("RSA") && scheme != null && scheme != RsaScheme.PKCS1) {
             Signature s = Signature.getInstance("RSASSA-PSS");
             int length = MessageDigest.getInstance(digest).getDigestLength();
-            s.setParameter(new PSSParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest), length, 1));
+            s.setParameter(new PSSParameterSpec(digest, "MGF1", new MGF1ParameterSpec(scheme.mask(digest)), length,
+                1));
             return s;
         }
         if (algorithm.equals("RSA") || algorithm.equals("DSA")) {
@@ -1029,8 +1052,8 @@ public final class Local {
             if (key instanceof Ec.Public ec) {
                 return Ec.verify(ec, digestOf(hashingAlgorithm, data), signature);
             }
-            if (key instanceof RSAPublicKey rsaKey && scheme == RsaScheme.PSS) {
-                return pssVerify(rsaKey, hashingAlgorithm, data, signature);
+            if (key instanceof RSAPublicKey rsaKey && scheme != null && scheme != RsaScheme.PKCS1) {
+                return pssVerify(rsaKey, hashingAlgorithm, scheme, data, signature);
             }
             Signature s = signature(key, hashingAlgorithm, scheme);
             s.initVerify(key);
@@ -1049,8 +1072,8 @@ public final class Local {
      * as OpenSSL does when told "any length" (RFC 8017, EMSA-PSS-VERIFY). By
      * hand: the JDK checks one salt length given in advance.
      */
-    private static boolean pssVerify(RSAPublicKey key, int hashingAlgorithm, byte[] data, byte[] signature)
-            throws GeneralSecurityException, Fail {
+    private static boolean pssVerify(RSAPublicKey key, int hashingAlgorithm, RsaScheme scheme, byte[] data,
+            byte[] signature) throws GeneralSecurityException, Fail {
         String digest = digest(hashingAlgorithm);
         if (digest == null) {
             throw failed("an RSA-PSS signature needs a digest the JDK has");
@@ -1076,7 +1099,7 @@ public final class Local {
         if ((maskedDb[0] & (0xFF << (8 - topBits)) & 0xFF) != 0) {
             return false;
         }
-        byte[] mask = mgf1(md, h, maskedDb.length);
+        byte[] mask = mgf1(MessageDigest.getInstance(scheme.mask(digest)), h, maskedDb.length);
         byte[] db = maskedDb.clone();
         xor(db, mask);
         db[0] &= (byte) (0xFF >>> topBits);
@@ -1135,7 +1158,8 @@ public final class Local {
         }
     }
 
-    private static Cipher rsaCipher(int mode, Key key, int hashingAlgorithm) throws GeneralSecurityException, Fail {
+    private static Cipher rsaCipher(int mode, Key key, int hashingAlgorithm, int mask)
+            throws GeneralSecurityException, Fail {
         String digest = hashingAlgorithm == 0 ? null : digest(hashingAlgorithm);
         if (hashingAlgorithm != 0 && digest == null) {
             throw failed("OAEP with a digest the JDK does not have");
@@ -1146,14 +1170,20 @@ public final class Local {
             return c;
         }
         Cipher c = Cipher.getInstance("RSA/ECB/OAEPPadding");
-        c.init(mode, key, new OAEPParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest), PSource.PSpecified.DEFAULT));
+        c.init(mode, key, new OAEPParameterSpec(digest, "MGF1", new MGF1ParameterSpec(digest(mask)),
+            PSource.PSpecified.DEFAULT));
         return c;
     }
 
     /** RSA encryption with OAEP ({@code hashingAlgorithm} given, for the digest and MGF1) or PKCS#1 v1.5 (0). */
     public static byte[] rsaEncrypt(PublicKey key, int hashingAlgorithm, byte[] data) throws Fail {
+        return rsaEncrypt(key, hashingAlgorithm, hashingAlgorithm, data);
+    }
+
+    /** The same with another hash in the mask. */
+    public static byte[] rsaEncrypt(PublicKey key, int hashingAlgorithm, int mask, byte[] data) throws Fail {
         try {
-            return rsaCipher(Cipher.ENCRYPT_MODE, key, hashingAlgorithm).doFinal(data);
+            return rsaCipher(Cipher.ENCRYPT_MODE, key, hashingAlgorithm, mask).doFinal(data);
         } catch (GeneralSecurityException e) {
             throw failed(e);
         }
@@ -1161,8 +1191,13 @@ public final class Local {
 
     /** RSA decryption with OAEP ({@code hashingAlgorithm} given) or PKCS#1 v1.5 (0). */
     public static byte[] rsaDecrypt(PrivateKey key, int hashingAlgorithm, byte[] data) throws Fail {
+        return rsaDecrypt(key, hashingAlgorithm, hashingAlgorithm, data);
+    }
+
+    /** The same with another hash in the mask. */
+    public static byte[] rsaDecrypt(PrivateKey key, int hashingAlgorithm, int mask, byte[] data) throws Fail {
         try {
-            return rsaCipher(Cipher.DECRYPT_MODE, key, hashingAlgorithm).doFinal(data);
+            return rsaCipher(Cipher.DECRYPT_MODE, key, hashingAlgorithm, mask).doFinal(data);
         } catch (GeneralSecurityException e) {
             throw failed(e);
         }
@@ -1201,21 +1236,73 @@ public final class Local {
      * certificates.
      */
     public static byte[] certificate(KeyPair key, String commonName) throws Fail {
+        return certificate(key.getPrivate(), key.getPublic(), commonName);
+    }
+
+    /** The same for a public key that {@code signer} need not be of, with these extensions. */
+    private static byte[] certificate(PrivateKey signer, PublicKey key, String commonName, byte[]... extensions)
+            throws Fail {
         ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
         byte[] name = subject(commonName);
-        byte[][] probe = signSha256(key.getPrivate(), new byte[0]);
+        byte[][] probe = signSha256(signer, new byte[0]);
         byte[] tbs = Der.sequence(Der.explicit(0, Der.integer(2)), Der.integer(0x12345678), probe[0], name,
-            Der.sequence(Der.utcTime(now), Der.utcTime(now.plusDays(30))), name, key.getPublic().getEncoded());
-        byte[][] signed = signSha256(key.getPrivate(), tbs);
+            Der.sequence(Der.utcTime(now), Der.utcTime(now.plusDays(30))), name, key.getEncoded(),
+            extensions.length == 0 ? new byte[0] : Der.explicit(3, Der.sequence(extensions)));
+        byte[][] signed = signSha256(signer, tbs);
         return Der.sequence(tbs, signed[0], Der.bitString(signed[1]));
+    }
+
+    /** The extension Subject Alternative Name with one name: {@code tag} says of what kind. */
+    private static byte[] alternativeName(int tag, byte[] name) {
+        return Der.sequence(Der.oid("2.5.29.17"), Der.octetString(Der.sequence(Der.tlv(tag, name))));
+    }
+
+    /**
+     * A certificate of this machine alone (127.0.0.1), DER encoded: its own
+     * authority, for a server and a client that this program starts.
+     */
+    public static byte[] ofThisMachine(KeyPair key) throws Fail {
+        byte[] yes = Der.tlv(0x01, new byte[] {(byte) 0xFF});
+        byte[] authority = Der.sequence(Der.oid("2.5.29.19"), yes, Der.octetString(Der.sequence(yes)));
+        return certificate(key.getPrivate(), key.getPublic(), "127.0.0.1", authority,
+            alternativeName(0x87, new byte[] {127, 0, 0, 1}));
+    }
+
+    /** Something in PEM. */
+    public static byte[] pem(String kind, byte[] der) {
+        return Kit.text("-----BEGIN " + kind + "-----\n" + Base64.getMimeEncoder(64, new byte[] {'\n'}).encodeToString(der)
+            + "\n-----END " + kind + "-----\n");
     }
 
     /** A PKCS#10 certificate request for {@code key}, DER encoded. By hand: the JDK cannot make them. */
     public static byte[] certificateRequest(KeyPair key, String commonName) throws Fail {
-        byte[] info = Der.sequence(Der.integer(0), subject(commonName), key.getPublic().getEncoded(),
-            Der.tlv(0xA0));
+        byte[] info = requestToSign(key.getPublic(), commonName);
         byte[][] signed = signSha256(key.getPrivate(), info);
         return Der.sequence(info, signed[0], Der.bitString(signed[1]));
+    }
+
+    /** What a certificate request for {@code key} signs. */
+    public static byte[] requestToSign(PublicKey key, String commonName) {
+        return Der.sequence(Der.integer(0), subject(commonName), key.getEncoded(), Der.tlv(0xA0));
+    }
+
+    /** The certificate request of an EC key, with its signature of {@link #requestToSign}: ECDSA with SHA-256. */
+    public static byte[] signedRequest(byte[] toSign, byte[] signature) {
+        return Der.sequence(toSign, Der.sequence(Der.oid("1.2.840.10045.4.3.2")), Der.bitString(signature));
+    }
+
+    /** Whether a certificate request (ECDSA with SHA-256) is signed with the key it is for. */
+    public static boolean isSignedRequest(byte[] request) throws Fail {
+        List<Der.Node> parts = Der.parse(request).children();
+        PublicKey key = publicKeyFromDer(parts.get(0).children().get(2).encoded());
+        byte[] signature = parts.get(2).bits();
+        return verify(key, HashingAlgorithm.SHA_256, null, parts.get(0).encoded(),
+            signature);
+    }
+
+    /** A certificate for {@code key} and {@code host}, DER encoded, of an authority that nobody has. */
+    public static byte[] certificateFor(PublicKey key, String host) throws Fail {
+        return certificate(ec(Ec.Curve.P256).getPrivate(), key, host, alternativeName(0x82, Kit.text(host)));
     }
 
     /** A PKCS#12 archive with {@code key} and a self-signed certificate for it, with the JDK's KeyStore. */
@@ -1278,6 +1365,20 @@ public final class Local {
             return new X509(der.clone(), entriesOf(tbs.get(at + 4)), entriesOf(tbs.get(at + 2)),
                 publicKeyFromDer(tbs.get(at + 5).encoded()));
         } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+            throw failed(e);
+        }
+    }
+
+    /** Whether the certificate {@code der} is signed with the key of the certificate {@code authority}. */
+    public static boolean isIssuedBy(byte[] der, byte[] authority) throws Fail {
+        try {
+            CertificateFactory factory = CertificateFactory.getInstance("X.509");
+            Certificate by = factory.generateCertificate(new ByteArrayInputStream(authority));
+            factory.generateCertificate(new ByteArrayInputStream(der)).verify(by.getPublicKey());
+            return true;
+        } catch (SignatureException | InvalidKeyException e) {
+            return false;
+        } catch (GeneralSecurityException e) {
             throw failed(e);
         }
     }

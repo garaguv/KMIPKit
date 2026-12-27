@@ -18,7 +18,7 @@ public final class KmsCbomExample {
         Inventory keys = Inventory.read(client);
         for (InventoryKey key : keys.keys()) {
             if (key.error() != null) {
-                System.err.println("not read: " + Common.escaped(key.uniqueIdentifier()) + ": "
+                System.err.println("not read: " + Common.escaped(key.uniqueIdentifier().toString()) + ": "
                     + Common.escaped(key.error()));
             }
         }

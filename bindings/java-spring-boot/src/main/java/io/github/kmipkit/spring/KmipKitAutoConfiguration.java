@@ -1,24 +1,32 @@
 package io.github.kmipkit.spring;
 
 import io.github.kmipkit.ClientOptions;
+import io.github.kmipkit.ConnectionMode;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.Envelope;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.Profile;
+import io.github.kmipkit.TlsVersion;
 import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Mode;
 import io.github.kmipkit.agility.Policy;
 import io.github.kmipkit.spring.jpa.KmipFieldEncryption;
 import io.github.kmipkit.telemetry.Telemetry;
+import io.github.kmipkit.types.CredentialDevice;
 import io.opentelemetry.api.GlobalOpenTelemetry;
 import io.opentelemetry.api.OpenTelemetry;
 import jakarta.persistence.EntityManagerFactory;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.actuate.endpoint.SanitizingFunction;
 import org.springframework.boot.autoconfigure.AbstractDependsOnBeanFactoryPostProcessor;
@@ -106,7 +114,11 @@ public class KmipKitAutoConfiguration {
     @ConditionalOnMissingBean
     @ConditionalOnProperty("kmipkit.envelope.key")
     public Envelope kmipKitEnvelope(KmipKitProperties properties) {
-        Envelope envelope = new Envelope(properties.getEnvelope().getKey());
+        int suite = properties.getEnvelope().getSuite();
+        if (suite != 1 && suite != 2) {
+            throw wrong("kmipkit.envelope.suite", suite + " is not 1 or 2");
+        }
+        Envelope envelope = new Envelope(properties.getEnvelope().getKey()).suite(suite);
         properties.getEnvelope().getAccept().forEach(envelope::accept);
         return envelope;
     }
@@ -281,6 +293,15 @@ public class KmipKitAutoConfiguration {
             throw wrong("kmipkit.port", chosen + " is not a port");
         }
         options.port(chosen);
+        if (properties.getHttpsPath() != null) {
+            if (transport.equals("ttlv-tls")) {
+                throw wrong("kmipkit.https-path", "it needs kmipkit.transport to be ttlv-https, json-https or xml-https");
+            }
+            if (!properties.getHttpsPath().startsWith("/")) {
+                throw wrong("kmipkit.https-path", "it has to begin with /");
+            }
+            options.httpsPath(properties.getHttpsPath());
+        }
         if (properties.getCa() != null) {
             options.caFile(properties.getCa());
         }
@@ -291,8 +312,36 @@ public class KmipKitAutoConfiguration {
         if (properties.getCert() != null) {
             options.certificateFile(properties.getCert()).keyFile(properties.getKey());
         }
+        if (properties.getKeyPassphrase() != null) {
+            if (properties.getKey() == null) {
+                throw wrong("kmipkit.key-passphrase", "it needs kmipkit.key, which it opens");
+            }
+            options.keyPassphrase(properties.getKeyPassphrase());
+        }
+        if (properties.getPkcs12() != null) {
+            if (properties.getCert() != null) {
+                throw wrong("kmipkit.pkcs12", "it has the certificate and the key: it goes without kmipkit.cert and kmipkit.key");
+            }
+            try {
+                options.pkcs12(Files.readAllBytes(properties.getPkcs12()), properties.getPkcs12Password());
+            } catch (IOException failure) {
+                throw wrong("kmipkit.pkcs12", properties.getPkcs12() + " cannot be read");
+            }
+        } else if (properties.getPkcs12Password() != null) {
+            throw wrong("kmipkit.pkcs12-password", "it needs kmipkit.pkcs12, which it opens");
+        }
         if (properties.getServerName() != null) {
             options.serverName(properties.getServerName());
+        }
+        options.minimumTlsVersion(tlsVersion("kmipkit.minimum-tls-version", properties.getMinimumTlsVersion()))
+            .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
+            .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
+            .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms());
+        if (properties.getCrlFile() != null) {
+            if (!Files.isReadable(properties.getCrlFile())) {
+                throw wrong("kmipkit.crl-file", properties.getCrlFile() + " cannot be read");
+            }
+            options.crlFile(properties.getCrlFile());
         }
         if (properties.getKmipVersion() != null) {
             String version = properties.getKmipVersion();
@@ -319,10 +368,21 @@ public class KmipKitAutoConfiguration {
             }
         }
         if (properties.getTimeout() != null) {
-            options.timeout(properties.getTimeout());
+            options.timeout(limit("kmipkit.timeout", properties.getTimeout()));
         }
         if (properties.getConnectTimeout() != null) {
-            options.connectTimeout(properties.getConnectTimeout());
+            options.connectTimeout(limit("kmipkit.connect-timeout", properties.getConnectTimeout()));
+        }
+        if (properties.getExchangeTimeout() != null) {
+            options.exchangeTimeout(limit("kmipkit.exchange-timeout", properties.getExchangeTimeout()));
+        }
+        if (properties.getPool().getWait() != null) {
+            options.poolWait(properties.getPool().getWait());
+        }
+        switch (properties.getConnection()) {
+            case "persistent" -> { }
+            case "per-request" -> options.connection(ConnectionMode.PER_REQUEST);
+            default -> throw wrong("kmipkit.connection", properties.getConnection() + " is not one of persistent, per-request");
         }
         if ((properties.getUsername() == null) != (properties.getPassword() == null)) {
             throw wrong(properties.getUsername() == null ? "kmipkit.username" : "kmipkit.password",
@@ -331,7 +391,32 @@ public class KmipKitAutoConfiguration {
         if (properties.getUsername() != null) {
             options.credential(properties.getUsername(), properties.getPassword());
         }
+        if (Stream.of(properties.getDeviceSerialNumber(), properties.getDeviceIdentifier(), properties.getNetworkIdentifier(),
+                properties.getMachineIdentifier(), properties.getMediaIdentifier()).anyMatch(Objects::nonNull)) {
+            options.credential(new CredentialDevice().deviceSerialNumber(properties.getDeviceSerialNumber())
+                .password(properties.getDevicePassword()).deviceIdentifier(properties.getDeviceIdentifier())
+                .networkIdentifier(properties.getNetworkIdentifier()).machineIdentifier(properties.getMachineIdentifier())
+                .mediaIdentifier(properties.getMediaIdentifier()).item());
+        } else if (properties.getDevicePassword() != null) {
+            throw wrong("kmipkit.device-password", "it needs kmipkit.device-serial-number or another field of the device");
+        }
         return options;
+    }
+
+    private static Duration limit(String setting, Duration limit) {
+        if (limit.isZero()) {
+            throw wrong(setting, "zero is not a time to wait");
+        }
+        return limit;
+    }
+
+    private static TlsVersion tlsVersion(String setting, String version) {
+        return switch (version) {
+            case null -> null;
+            case "1.2" -> TlsVersion.TLS_1_2;
+            case "1.3" -> TlsVersion.TLS_1_3;
+            default -> throw wrong(setting, version + " is not 1.2 or 1.3");
+        };
     }
 
     private static IllegalStateException wrong(String setting, String why) {

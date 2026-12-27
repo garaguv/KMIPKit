@@ -25,15 +25,34 @@ type settings struct {
 	Cert          types.String `tfsdk:"cert"`
 	Key           types.String `tfsdk:"key"`
 	KeyPassphrase types.String `tfsdk:"key_passphrase"`
+	PKCS12        types.String `tfsdk:"pkcs12"`
+	PKCS12Secret  types.String `tfsdk:"pkcs12_password"`
 	ServerName    types.String `tfsdk:"server_name"`
+	MinimumTLS    types.String `tfsdk:"minimum_tls_version"`
+	MaximumTLS    types.String `tfsdk:"maximum_tls_version"`
+	CipherList    types.String `tfsdk:"cipher_list"`
+	CipherSuites  types.String `tfsdk:"cipher_suites"`
+	Groups        types.String `tfsdk:"groups"`
+	Signatures    types.String `tfsdk:"signature_algorithms"`
+	CRLFile       types.String `tfsdk:"crl_file"`
 	KMIPVersion   types.String `tfsdk:"kmip_version"`
 	Profile       types.String `tfsdk:"profile"`
 	ProfileFile   types.String `tfsdk:"profile_file"`
 	Vendors       types.List   `tfsdk:"vendors"`
 	Transport     types.String `tfsdk:"transport"`
+	HTTPSPath     types.String `tfsdk:"https_path"`
 	Timeout       types.String `tfsdk:"timeout"`
+	Connect       types.String `tfsdk:"connect_timeout"`
+	Exchange      types.String `tfsdk:"exchange_timeout"`
+	Connection    types.String `tfsdk:"connection"`
 	Username      types.String `tfsdk:"username"`
 	Password      types.String `tfsdk:"password"`
+	DeviceSerial  types.String `tfsdk:"device_serial_number"`
+	DeviceSecret  types.String `tfsdk:"device_password"`
+	Device        types.String `tfsdk:"device_identifier"`
+	Network       types.String `tfsdk:"network_identifier"`
+	Machine       types.String `tfsdk:"machine_identifier"`
+	Media         types.String `tfsdk:"media_identifier"`
 	Insecure      types.Bool   `tfsdk:"insecure"`
 }
 
@@ -57,6 +76,11 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		Host:                     text(s.Host, "KMIP_HOST"),
 		KeyPassphrase:            kmipkit.SecretText(text(s.KeyPassphrase, "KMIP_KEY_PASSPHRASE")),
 		ServerName:               text(s.ServerName, "KMIP_SERVER_NAME"),
+		CipherList:               text(s.CipherList, "KMIP_CIPHER_LIST"),
+		CipherSuites:             text(s.CipherSuites, "KMIP_CIPHER_SUITES"),
+		Groups:                   text(s.Groups, "KMIP_GROUPS"),
+		SignatureAlgorithms:      text(s.Signatures, "KMIP_SIGNATURE_ALGORITHMS"),
+		CRLFile:                  text(s.CRLFile, "KMIP_CRL_FILE"),
 		Username:                 text(s.Username, "KMIP_USERNAME"),
 		Password:                 kmipkit.SecretText(text(s.Password, "KMIP_PASSWORD")),
 		InsecureSkipVerification: s.Insecure.ValueBool(),
@@ -66,6 +90,26 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	}
 	if options.Host == "" {
 		wrong("host", "It is not set: give host, or the variable KMIP_HOST.")
+	}
+
+	tls := func(name, version string) kmipkit.TLSVersion {
+		switch version {
+		case "1.2":
+			return kmipkit.TLS12
+		case "1.3":
+			return kmipkit.TLS13
+		case "":
+		default:
+			wrong(name, fmt.Sprintf("%q is not one of 1.2, 1.3.", version))
+		}
+		return 0
+	}
+	options.MinimumTLSVersion = tls("minimum_tls_version", text(s.MinimumTLS, "KMIP_MINIMUM_TLS_VERSION"))
+	options.MaximumTLSVersion = tls("maximum_tls_version", text(s.MaximumTLS, "KMIP_MAXIMUM_TLS_VERSION"))
+	if options.CRLFile != "" {
+		if _, err := os.Stat(options.CRLFile); err != nil {
+			wrong("crl_file", err.Error())
+		}
 	}
 
 	isPEM := func(text string) bool { return strings.Contains(text, "-----BEGIN ") }
@@ -97,6 +141,20 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		options.CertificateFile, options.KeyFile = cert, key
 	}
 
+	if file := text(s.PKCS12, "KMIP_PKCS12"); file != "" {
+		if cert+key != "" {
+			wrong("pkcs12", "It has the certificate and the key: it goes without cert and key.")
+		}
+		archive, err := os.ReadFile(file)
+		if err != nil {
+			wrong("pkcs12", err.Error())
+		}
+		options.PKCS12 = archive
+		options.PKCS12Password = kmipkit.SecretText(text(s.PKCS12Secret, "KMIP_PKCS12_PASSWORD"))
+	} else if !s.PKCS12Secret.IsNull() {
+		wrong("pkcs12_password", "It needs pkcs12, the archive it opens.")
+	}
+
 	switch transport := text(s.Transport, "KMIP_TRANSPORT"); transport {
 	case "", "ttlv-tls":
 	case "ttlv-https":
@@ -110,6 +168,14 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	}
 	if options.HTTPS {
 		options.Port = 9998
+	}
+	if path := text(s.HTTPSPath, "KMIP_HTTPS_PATH"); path != "" {
+		if !options.HTTPS {
+			wrong("https_path", "It needs transport to be one of ttlv-https, json-https, xml-https.")
+		} else if !strings.HasPrefix(path, "/") {
+			wrong("https_path", "It has to begin with /.")
+		}
+		options.HTTPSPath = path
 	}
 	port := os.Getenv("KMIP_PORT")
 	if !s.Port.IsNull() {
@@ -133,12 +199,57 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 			wrong("kmip_version", fmt.Sprintf("%q is not one of 2.0, 2.1, 3.0.", version))
 		}
 	}
-	if !s.Timeout.IsNull() {
-		timeout, err := time.ParseDuration(s.Timeout.ValueString())
-		if err != nil || timeout <= 0 {
-			wrong("timeout", fmt.Sprintf("%q is not a time such as 10s or 2m.", s.Timeout.ValueString()))
+	limit := func(name string, value types.String, variable string) time.Duration {
+		said := value.ValueString()
+		if value.IsNull() {
+			if said = os.Getenv(variable); said == "" {
+				return 0
+			}
+			said += "s" // The variable is the command line's, in seconds.
 		}
-		options.Timeout = timeout
+		limit, err := time.ParseDuration(said)
+		if err != nil || limit <= 0 {
+			wrong(name, fmt.Sprintf("%q is not a time such as 10s or 2m (%s has a number of seconds).", said, variable))
+		}
+		return limit
+	}
+	options.Timeout = limit("timeout", s.Timeout, "KMIP_TIMEOUT")
+	options.ConnectTimeout = limit("connect_timeout", s.Connect, "KMIP_CONNECT_TIMEOUT")
+	options.ExchangeTimeout = limit("exchange_timeout", s.Exchange, "KMIP_EXCHANGE_TIMEOUT")
+	switch connection := text(s.Connection, "KMIP_CONNECTION"); connection {
+	case "", "persistent":
+	case "per-request":
+		options.Connection = kmipkit.ConnectionPerRequest
+	default:
+		wrong("connection", fmt.Sprintf("%q is not one of persistent, per-request.", connection))
+	}
+
+	var device []*kmipkit.Item
+	for _, field := range []struct {
+		tag      kmipkit.Tag
+		value    types.String
+		variable string
+	}{
+		{kmipkit.TagDeviceSerialNumber, s.DeviceSerial, "KMIP_DEVICE_SERIAL_NUMBER"},
+		{kmipkit.TagPassword, s.DeviceSecret, "KMIP_DEVICE_PASSWORD"},
+		{kmipkit.TagDeviceIdentifier, s.Device, "KMIP_DEVICE_IDENTIFIER"},
+		{kmipkit.TagNetworkIdentifier, s.Network, "KMIP_NETWORK_IDENTIFIER"},
+		{kmipkit.TagMachineIdentifier, s.Machine, "KMIP_MACHINE_IDENTIFIER"},
+		{kmipkit.TagMediaIdentifier, s.Media, "KMIP_MEDIA_IDENTIFIER"},
+	} {
+		if said := text(field.value, field.variable); said != "" {
+			device = append(device, kmipkit.Text(field.tag, said))
+		}
+	}
+	switch {
+	case len(device) == 1 && device[0].Tag == kmipkit.TagPassword:
+		if !s.DeviceSecret.IsNull() {
+			wrong("device_password", "It needs device_serial_number or another attribute of the device.")
+		}
+	case device != nil:
+		options.Credentials = []*kmipkit.Item{kmipkit.Structure(kmipkit.TagCredential,
+			kmipkit.Enumeration(kmipkit.TagCredentialType, kmipkit.CredentialTypeDevice),
+			kmipkit.Structure(kmipkit.TagCredentialValue, device...))}
 	}
 
 	if file := text(s.ProfileFile, "KMIP_PROFILE_FILE"); file != "" {

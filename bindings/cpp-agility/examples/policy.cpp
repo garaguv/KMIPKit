@@ -12,7 +12,7 @@ static int example(Client& client, const agility::Guard& guard) {
     // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt and decrypt. The
     //    program names no algorithm.
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the recipe payments-dek says\n";
     int outcome = 1;
     try {
@@ -20,7 +20,7 @@ static int example(Client& client, const agility::Guard& guard) {
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::DES, 64));
         std::cerr << "the policy did not refuse a DES key\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
     } catch (const RefusedError& refused) {
         std::cout << "refused, as the policy says: " << refused.what() << '\n';
         outcome = 0;

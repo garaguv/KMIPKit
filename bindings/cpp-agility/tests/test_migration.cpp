@@ -52,9 +52,9 @@ struct Payments : Connected {
     explicit Payments(std::uint16_t port = pairs()) : Connected(port, policy("256", "Ed25519")) {}
 
     /// A key made before the policy changed, which it does then.
-    std::string old(std::string_view recipe, std::string_view name) {
+    Id old(std::string_view recipe, std::string_view name) {
         guard.set_policy(policy("128", "ECDSA"));
-        std::string id = make(recipe, name);
+        Id id = make(recipe, name);
         guard.set_policy(policy("256", "Ed25519"));
         return id;
     }
@@ -62,7 +62,7 @@ struct Payments : Connected {
     /// What the key of before encrypted, with the key migrated since.
     Encrypted encrypted(std::string_view name) {
         EncryptRequest encrypt{};
-        encrypt.unique_identifier = Id::of(old("dek", name));
+        encrypt.unique_identifier = old("dek", name);
         encrypt.data = OperationData::of(kOrder);
         encrypt.authenticated_encryption_additional_data = kShelf;
         Encrypted kept = Encrypted::of(client.send(encrypt), kShelf);
@@ -89,7 +89,7 @@ void a_key_is_replaced_and_found_by_its_name() {
     for (const std::string recipe : {"dek", "signing"}) {
         Payments on;
         const std::string name = "cpp-migrated-" + recipe;
-        const std::string old = on.old(recipe, name);
+        const Id old = on.old(recipe, name);
         const Rotated migrated = on.guard.migrate(on.client, recipe, name).value();
         KMIP_CHECK(migrated.problems.empty());
         KMIP_CHECK_EQ(migrated.replaced.unique_identifier, old);
@@ -131,7 +131,7 @@ void a_migration_stopped_at_each_request_goes_on() {
         // More requests than a migration has: the bound only ends a loop that would not.
         for (std::size_t from = 0; from < 200 && !whole; ++from) {
             const std::string name = "cpp-" + recipe + "-" + std::to_string(from);
-            const std::string old = on.old(recipe, name);
+            const Id old = on.old(recipe, name);
             // Refused by the hook, or with what is not a std::exception.
             const bool serious = from % 2 == 1;
             const detail::Sender through = detail::sender_of(on.client);
@@ -162,7 +162,7 @@ void a_migration_stopped_at_each_request_goes_on() {
                 continue;
             }
             KMIP_CHECK(on.count(makes) > 0);
-            const std::string& id = migrated->created.unique_identifier;
+            const Id& id = migrated->created.unique_identifier;
             if (migrated->problems.empty()) {
                 whole = true;
                 break;
@@ -183,7 +183,7 @@ void a_migration_stopped_at_each_request_goes_on() {
             } catch (const AgilityError& why) {
                 KMIP_CHECK(why.status() == Status::Unfinished);
                 KMIP_CHECK(why.unfinished() == (Unfinished{old, {old}, {id}}));
-                KMIP_CHECK(contains(why.what(), old));
+                KMIP_CHECK(contains(why.what(), old.text));
                 KMIP_CHECK(!why.checks());
                 ++unfinished;
             }
@@ -208,7 +208,7 @@ void data_is_encrypted_again_inside_the_server() {
     std::erase(batches, 1u);
     std::sort(batches.begin(), batches.end());
     KMIP_CHECK_EQ(batches, (std::vector<std::size_t>{2, 2, 4}));
-    KMIP_CHECK_EQ(moved.unique_identifier, on.guard.key(on.client, "cpp-inside"));
+    KMIP_CHECK_EQ(Id::of(moved.unique_identifier), on.guard.key(on.client, "cpp-inside"));
     KMIP_CHECK(moved.authenticated_encryption_additional_data == kShelf);
     KMIP_CHECK(moved.cryptographic_parameters == gcm);
     KMIP_CHECK(!(moved == kept));
@@ -262,7 +262,7 @@ States states(const std::array<SignatureCheck, 2>& checks) {
 
 void two_signatures() {
     Payments on;
-    const std::string private_key = on.make("signing", "cpp-one");
+    const Id private_key = on.make("signing", "cpp-one");
     on.make("classic", "cpp-two");
     CryptographicParameters parameters{};
     parameters.hashing_algorithm = spec::HashingAlgorithm::SHA256;
@@ -274,7 +274,7 @@ void two_signatures() {
     fails(Status::Refused, [&] { (void)on.guard.sign_dual(on.client, {one, one}, order); });
     const auto pair = on.guard.sign_dual(on.client, {one, two}, order);
     KMIP_CHECK_EQ(
-        pair[0].public_key,
+        Id::of(pair[0].public_key),
         on.guard.key(on.client, "cpp-one" + std::string(Guard::kPublicSuffix)));
     KMIP_CHECK(!pair[0].cryptographic_parameters);
     KMIP_CHECK(pair[1].cryptographic_parameters == sha256);
@@ -316,7 +316,7 @@ void two_signatures() {
 
     // The private key alone, whatever is accepted.
     RevokeRequest revoke{};
-    revoke.unique_identifier = Id::of(private_key);
+    revoke.unique_identifier = private_key;
     revoke.revocation_reason =
         Structures::revocation_reason(spec::RevocationReasonCode::KeyCompromise);
     (void)on.client.send(revoke);
@@ -383,7 +383,7 @@ void a_serious_failure_ends_the_others_and_a_guard_closed_does_not() {
 void the_same_over_an_asynchronous_pool() {
     Payments on;
     const Encrypted kept = on.encrypted("cpp-async-data");
-    const std::string old = on.old("dek", "cpp-async-old");
+    const Id old = on.old("dek", "cpp-async-old");
     on.make("signing", "cpp-async-one");
     on.make("classic", "cpp-async-two");
     auto pool = pool_of(on.guard, pairs());
@@ -397,7 +397,7 @@ void the_same_over_an_asynchronous_pool() {
     // Several requests in one message.
     const Encrypted moved =
         on.guard.reencrypt_async(pool, "dek", "cpp-async-data", kept).get().value();
-    KMIP_CHECK_EQ(moved.unique_identifier, on.guard.key(on.client, "cpp-async-data"));
+    KMIP_CHECK_EQ(Id::of(moved.unique_identifier), on.guard.key(on.client, "cpp-async-data"));
     on.reads(moved);
 
     // What is given is copied: it may go before the answer.
@@ -419,7 +419,7 @@ void the_same_over_an_asynchronous_pool() {
 
 /// Each version of the policies has one of the two recipes, and none of them says to sign with both:
 /// a change between the two keys does not mix them.
-void two_versions_of_the_policies_do_not_sign_together() {
+void common_agility_two_policies_do_not_sign_together() {
     const auto only = [](const std::string& recipe) {
         return Policy::from_yaml(
             "format: 1\nname: payments\nrecipes:\n  " + recipe + ":\n    object_type: Key Pair\n");
@@ -453,8 +453,8 @@ int main() {
           the_plaintext_comes_only_if_the_program_says_so},
          {"data_without_a_tag_is_wrong", data_without_a_tag_is_wrong},
          {"two_signatures", two_signatures},
-         {"two_versions_of_the_policies_do_not_sign_together",
-          two_versions_of_the_policies_do_not_sign_together},
+         {"common_agility_two_policies_do_not_sign_together",
+          common_agility_two_policies_do_not_sign_together},
          {"the_same_over_an_asynchronous_pool", the_same_over_an_asynchronous_pool},
          {"a_check_of_a_newer_library_is_not_valid", a_check_of_a_newer_library_is_not_valid},
          {"a_serious_failure_ends_the_others_and_a_guard_closed_does_not",

@@ -40,6 +40,11 @@ use std::time::Duration;
 use crate::codec::{self, Naming};
 use crate::ttlv;
 
+/// What the reason of an [`Error::Configuration`] starts with when it is of a
+/// transport of a program, in the other languages. Not part of the API.
+#[doc(hidden)]
+pub const NOTHING_SENT: &str = "the transport sent nothing";
+
 /// A way of exchanging messages with one server.
 ///
 /// A transport can be moved to another thread (`Send`), so that a

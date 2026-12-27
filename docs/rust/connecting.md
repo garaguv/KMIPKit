@@ -227,7 +227,8 @@ Nothing is sent and no name is looked up, so a program can say at its start what
 configuration:
 
 ```rust
-use kmipkit::transport::{Error, TlsConfig};
+use kmipkit::transport::Error;
+use kmipkit::transport::tls::TlsConfig;
 
 let tls = TlsConfig::new().ca_file("ca.pem").identity_files("client.pem", "client.key");
 if let Err(Error::Setting { setting, reason }) = tls.check() {
@@ -532,7 +533,8 @@ When it passes the call fails with kind `Timeout` and the connection is
 closed; the server may still do what was asked. A transport of the program's
 own limits one exchange only if it implements
 `Transport::limit_next_exchange`; if it does not, the call fails before it is
-sent.
+sent. For an asynchronous one the client keeps the time itself
+([concurrency](concurrency.md#a-pool-over-a-transport-of-your-own)).
 
 From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can
 carry a text of the program's own in its header, KMIP's *Client Correlation

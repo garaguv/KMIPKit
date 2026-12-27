@@ -97,6 +97,23 @@ its shared library: the notes of each release say which release of
   library 1.4.0.
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- In JSON and XML, `TextReadingLenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -182,6 +199,21 @@ its shared library: the notes of each release say which release of
 - `NoWait`: with it `Options.PoolWait` does not wait for a connection.
 - `Options.CAFiles` and `ListenerOptions.CAFiles`: more files of authorities, beside
   `CAFile` ([settings](../../docs/go/settings.md)). They need `kmipkit_c` 1.5.0.
+- `ListenerOptions.AcceptTimeout` of `NoWait`: `Accept` does not wait.
+- `Connection.Receive` and `Connection.Reply`: answering the requests of a server one by
+  one. `RespondWith`: the time of the response and the limits of the request.
+- A function of a handler can close its own `Connection`, and `ClosedHere` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`MaxMessageSize` and
+  `MaxDepth`), and an asynchronous one is told the limit of a call
+  (`LimitNextExchange`).
+- The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.Encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
+  Both need `kmipkit_c` 1.5.0.
 - `Options.CRLPEM`: the revocation lists in memory, beside `CRLFile`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `Options.CheckTLS`: checks the settings of TLS without connecting. It reads the files and
@@ -247,6 +279,26 @@ its shared library: the notes of each release say which release of
   client.Version())`. It needs `kmipkit_c` 1.5.0.
 - Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
   one when it loads it. Take the library of the same release, or a newer one.
+- Breaking: `TransferOptions.WrappingKeyInSource` and `WrappingKeyInTarget` are an `ID`:
+  write `kmipkit.TextID("kek")`. Two empty texts, as two settings that nobody filled
+  in, were taken as "no wrapping key", and with `AllowClearMaterial` the keys went in
+  clear: now they are refused, as in the other languages. The zero `ID` is no key.
+- Breaking: `HTTPSPath` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `HTTPS` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `OnMessageExtension` of the handler is `OnMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a slice of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReasonUnknownMessageExtension` only if one it does not understand is critical.
+  It needs `kmipkit_c` 1.5.0.
+- Breaking: an `*Error` of kind `StatusConfiguration` that a transport of the program
+  returns says that nothing was sent: the call fails with that kind and
+  `NothingWasSent`, and the transport stays open for the next one. For a transport whose
+  connection is lost, return any other error.
+- Breaking: `TLSDetails` of a transport of the program is asked each time the client or
+  the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.Waited` is negative when the failure is not of a pool, and 0
+  when the wait was less than a millisecond. Both were 0. Compare it with `>= 0`.
 
 ## [1.3.0] - 2026-12-24
 

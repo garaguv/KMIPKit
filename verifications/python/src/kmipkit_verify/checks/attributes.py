@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
-from kmipkit import Attributes, Item, tag_in_version, tag_name
+from kmipkit import Attributes, Item, KmipError, tag_in_version, tag_name
 from kmipkit.constants import (
     AlternativeNameType,
     BlockCipherMode,
@@ -1397,7 +1397,103 @@ def _special_cases(s: Session) -> None:
     )
 
 
+# ---- The Digest of the Key Material -------------------------------------------
+
+
+def _digest_of_the_material(s: Session, made: tuple[int, bool]) -> bool:
+    """The Digest of a key the server makes: it is calculated on the Key Material
+    (2.1 section 4.21, 3.0 section 4.24), and says that two copies are one key."""
+    algorithm, private = made
+    if algorithm == CryptographicAlgorithm.AES:
+        identifier = kit.create_aes(s, 256, CIPHER_USAGE)
+    else:
+        rsa = algorithm == CryptographicAlgorithm.RSA
+        bits, curve = (2048, 0) if rsa else (256, RecommendedCurve.P_256)
+        sign, verify = CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY
+        pair = kit.create_key_pair(s, algorithm, bits, curve, sign, verify)
+        identifier = pair and pair[0 if private else 1]
+    digests = identifier and kit.attributes(s, identifier, [Tag.DIGEST])
+    if identifier is None or digests is None:
+        return False
+    compared = 0
+    for digest in digests or ():
+        value = kit.child_bytes(digest, Tag.DIGEST_VALUE)
+        if digest.tag != Tag.DIGEST or value is None:
+            continue
+        said = kit.child_enumeration(digest, Tag.KEY_FORMAT_TYPE)
+        found = _material_of(s, identifier, said)
+        if found is None:
+            return False
+        hashing = kit.child_enumeration(digest, Tag.HASHING_ALGORITHM)
+        right = local.hashed(hashing, found[1])
+        if right is None:
+            continue
+        if not s.ensure(
+            value == right,
+            f"the Digest is not the {s.enum_name(Tag.HASHING_ALGORITHM, hashing)} of the Key "
+            f"Material in {_format_name(s, found[0])}, and says that it is of "
+            f"{_format_name(s, said)}",
+        ):
+            return False
+        compared += 1
+    return compared > 0 or s.fail_not_run("the server gives no Digest that can be compared")
+
+
+def _format_name(s: Session, format_type: int) -> str:
+    return s.enum_name(Tag.KEY_FORMAT_TYPE, format_type) if format_type else "no format"
+
+
+def _material_of(s: Session, identifier: str, format_type: int) -> tuple[int, bytes] | None:
+    """Get in this format, as the server sends it: the Key Format Type, and what a
+    Digest is made of: the bytes of the Key Material, or its TTLV if it is a
+    structure."""
+    client = s.client()
+    if client is None:
+        return None
+    try:
+        payload = client.send_raw(
+            GetRequest(unique_identifier=identifier, key_format_type=format_type)
+        )
+    except KmipError as error:
+        if error.is_connection_failure:
+            s.reconnect()
+        s.fail_step("Get", error)
+        return None
+    block = next(filter(None, (item.child(Tag.KEY_BLOCK) for item in payload)), None)
+    value = block and block.child(Tag.KEY_VALUE)
+    material = value and value.child(Tag.KEY_MATERIAL)
+    if material is None:
+        s.fail_wrong("Get returned no Key Material")
+        return None
+    of_bytes = material.type == ItemType.BYTE_STRING
+    return (
+        kit.child_enumeration(block, Tag.KEY_FORMAT_TYPE),
+        (material.get_bytes() or b"") if of_bytes else material.encode(),
+    )
+
+
+def _digests(s: Session) -> None:
+    for variant, algorithm, private in (
+        ("AES-256", CryptographicAlgorithm.AES, False),
+        ("RSA-2048, the private key", CryptographicAlgorithm.RSA, True),
+        ("RSA-2048, the public key", CryptographicAlgorithm.RSA, False),
+        ("EC P-256, the private key", CryptographicAlgorithm.EC, True),
+        ("EC P-256, the public key", CryptographicAlgorithm.EC, False),
+    ):
+        made = "Create" if algorithm == CryptographicAlgorithm.AES else "Create Key Pair"
+        s.check(
+            AREA,
+            "Digest: of the Key Material",
+            variant,
+            f"{made}; Get Attributes (Digest); Get in the format the Digest says; the hash of "
+            "its Key Material with OpenSSL",
+            _digest_of_the_material,
+            (algorithm, private),
+        )
+
+
 def run(s: Session) -> None:
     _set_by_the_client(s)
     _set_by_the_server(s)
     _special_cases(s)
+    _digests(s)

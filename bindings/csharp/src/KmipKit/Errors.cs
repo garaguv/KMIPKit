@@ -96,6 +96,7 @@ public class KmipException : Exception
         _correlationValue = NativeRead.Bytes(Native.kmip_error_correlation_value(error)) ?? Array.Empty<byte>();
         NothingWasSent = Native.kmip_error_nothing_was_sent(error);
         IsConnectionFailure = Native.kmip_error_is_connection_failure(error);
+        ClosedHere = Library.Has("kmip_error_closed_here") && Native.kmip_error_closed_here(error);
         IsNotInVersion = Native.kmip_error_is_not_in_version(error);
         UnreadAnswer = ReadUnreadAnswer(error);
         Values = ErrorValues.Of(error);
@@ -132,6 +133,13 @@ public class KmipException : Exception
 
     /// <summary>Whether this error indicates a connection/transport failure.</summary>
     public bool IsConnectionFailure { get; }
+
+    /// <summary>
+    /// Whether the <see cref="Connection"/> of a listener ended because this program closed it
+    /// (<see cref="Connection.Dispose"/>), and not because it was lost: the end that was asked for. From 1.5.0 on;
+    /// false with an older kmipkit_c.
+    /// </summary>
+    public bool ClosedHere { get; }
 
     /// <summary>Whether this error is due to a feature not defined in the negotiated KMIP version.</summary>
     public bool IsNotInVersion { get; }

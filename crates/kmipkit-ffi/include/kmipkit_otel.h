@@ -42,6 +42,18 @@ typedef struct kmip_otel_observation kmip_otel_observation;
 kmip_otel *kmip_otel_new(void);
 
 /**
+ * The same with the providers of the program, for one that does not install
+ * them for everybody. They are objects of C++, so the file of C++ that makes
+ * them gives their addresses: `meters` is that of an
+ * `opentelemetry::nostd::shared_ptr<opentelemetry::metrics::MeterProvider>`,
+ * and `tracers` that of an
+ * `opentelemetry::nostd::shared_ptr<opentelemetry::trace::TracerProvider>`.
+ * Both are read during this call only. Null for either: the one that is
+ * installed. From 1.5.0 on.
+ */
+kmip_otel *kmip_otel_new_with(const void *meters, const void *tracers);
+
+/**
  * Frees the instruments: when no client and no pool has `kmip_otel_trace`
  * with them any more (`kmip_async_pool_set_trace` says when the trace of an
  * asynchronous pool can go), and their observations are freed. Null does
@@ -72,7 +84,9 @@ void kmip_otel_trace(void *telemetry, const kmip_event *event);
  * (`used` and `idle`) and `kmip.client.connection.max`, with `kmip.pool.name`
  * `name` (copied), until what it returns is freed with
  * `kmip_otel_observation_free`: before the pool, which is read when the
- * metrics are collected. Null if it could not be done.
+ * metrics are collected. A pool is reported once: observed again, under its
+ * last name, and freeing what the first call returned stops nothing. Null if
+ * it could not be done.
  */
 kmip_otel_observation *kmip_otel_observe_pool(
     kmip_otel *telemetry, const char *name, const kmip_pool *pool);
@@ -267,7 +281,16 @@ inline kmip_otel_observation *observe(
             }
         }
         const std::lock_guard<std::mutex> lock(telemetry->mutex);
-        telemetry->pools.push_back(observation.get());
+        auto &pools = telemetry->pools;
+        /* Room first: if there is none, the one there was stays. */
+        pools.reserve(pools.size() + 1);
+        pools.erase(
+            std::remove_if(
+                pools.begin(),
+                pools.end(),
+                [pool](const kmip_otel_observation *other) { return other->pool == pool; }),
+            pools.end());
+        pools.push_back(observation.get());
         return observation.release();
     } catch (...) {
         return nullptr;
@@ -376,10 +399,22 @@ inline void record(kmip_otel &telemetry, const kmip_event &event) {
 extern "C" {
 
 kmip_otel *kmip_otel_new(void) {
+    return kmip_otel_new_with(nullptr, nullptr);
+}
+
+kmip_otel *kmip_otel_new_with(const void *meters, const void *tracers) {
+    using Meters = opentelemetry::nostd::shared_ptr<opentelemetry::metrics::MeterProvider>;
+    using Tracers = opentelemetry::nostd::shared_ptr<opentelemetry::trace::TracerProvider>;
     try {
+        const Meters metering = meters != nullptr
+            ? *static_cast<const Meters *>(meters)
+            : opentelemetry::metrics::Provider::GetMeterProvider();
+        const Tracers tracing = tracers != nullptr
+            ? *static_cast<const Tracers *>(tracers)
+            : opentelemetry::trace::Provider::GetTracerProvider();
         auto telemetry = std::make_unique<kmip_otel>();
-        telemetry->meter = opentelemetry::metrics::Provider::GetMeterProvider()->GetMeter("kmipkit");
-        telemetry->tracer = opentelemetry::trace::Provider::GetTracerProvider()->GetTracer("kmipkit");
+        telemetry->meter = metering->GetMeter("kmipkit", kmip_library_version());
+        telemetry->tracer = tracing->GetTracer("kmipkit", kmip_library_version());
         telemetry->calls = telemetry->meter->CreateDoubleHistogram(
             "rpc.client.call.duration", "How long each KMIP call took, retries included.", "s");
         telemetry->waits = telemetry->meter->CreateDoubleHistogram(

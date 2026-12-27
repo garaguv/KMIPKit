@@ -2,7 +2,7 @@
 
 import type { Version } from 'kmipkit';
 import type { Pointer } from 'kmipkit/internal';
-import { long } from 'kmipkit/internal';
+import { milliseconds } from 'kmipkit/internal';
 
 import { ownedText } from './held.ts';
 
@@ -187,5 +187,5 @@ export function ownedJson<T>(at: Pointer): T {
 
 /** How long to wait for answers. */
 export function wait(value: unknown): bigint {
-  return long(value, 'uint64_t', 'waitMs');
+  return milliseconds(value, 'uint64_t', 'waitMs');
 }

@@ -26,6 +26,11 @@
 
 namespace kmipkit::test {
 
+/// The reason of the keys that a test retires.
+inline Item no_longer_used() {
+    return Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation);
+}
+
 struct AssertionFailed : std::runtime_error {
     using std::runtime_error::runtime_error;
 };

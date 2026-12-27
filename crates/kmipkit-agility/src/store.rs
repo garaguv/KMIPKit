@@ -2,9 +2,11 @@
 //! the background (decision 0036, point 4): the set of policies a program
 //! applies, every one at once (decision 0037).
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
@@ -110,6 +112,16 @@ impl Source {
             names: Vec::new(),
             listen: true,
         })
+    }
+
+    /// Closes the connection kept between two reads. One that is reading now is
+    /// not waited for: [`Shared::refresh`] closes it.
+    fn disconnect(&self) {
+        if let Kind::Kmip { client, .. } = &self.0
+            && let Ok(mut client) = client.try_lock()
+        {
+            *client = None;
+        }
     }
 
     /// How to connect to the server that pushes policies, if the source
@@ -642,6 +654,14 @@ pub(crate) struct Shared {
     listener: Mutex<Option<Listener>>,
     /// The connections that may be checked, and the last check.
     pub(crate) checks: Mutex<Checks>,
+    /// Nothing of a central server is taken any more.
+    pub(crate) closed: AtomicBool,
+}
+
+thread_local! {
+    /// Whether this thread is in a listener of changes: what ends a store
+    /// waits for nothing there, since another thread may be waiting for it.
+    static TELLING: Cell<bool> = const { Cell::new(false) };
 }
 
 pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -1450,6 +1470,9 @@ impl Shared {
             set.held()
         };
         let listing = self.source.fetch(&held);
+        if self.closed.load(Ordering::SeqCst) {
+            self.source.disconnect();
+        }
         let changes = {
             let mut set = lock(&self.set);
             self.update(&mut set, listing, false).unwrap_or_default()
@@ -1480,10 +1503,13 @@ impl Shared {
                     log::warn!(target: LOG_TARGET, "{line}")
                 }
             }
-            if let Some(listener) = &listener
-                && std::panic::catch_unwind(AssertUnwindSafe(|| listener(change))).is_err()
-            {
-                log::error!(target: LOG_TARGET, "a listener of changes failed; the store goes on");
+            if let Some(listener) = &listener {
+                let outer = TELLING.replace(true);
+                let told = std::panic::catch_unwind(AssertUnwindSafe(|| listener(change)));
+                TELLING.set(outer);
+                if told.is_err() {
+                    log::error!(target: LOG_TARGET, "a listener of changes failed; the store goes on");
+                }
             }
         }
     }
@@ -1600,6 +1626,7 @@ impl StoreBuilder {
             reading: Mutex::new(()),
             listener: Mutex::new(None),
             checks: Mutex::default(),
+            closed: AtomicBool::new(false),
         });
         let (stop, thread) = match self.every {
             None => (None, None),
@@ -1624,11 +1651,15 @@ impl StoreBuilder {
             }
         };
         Store {
+            running: Arc::new(Running {
+                shared: Arc::clone(&shared),
+                stop: Mutex::new(stop),
+                thread: Mutex::new(thread),
+                channel: Mutex::new(None),
+            }),
             shared,
-            stop,
-            thread,
+            refreshes: self.every.is_some(),
             listened: listened.map(|connect| (connect, self.reconnect)),
-            channel: Mutex::new(None),
         }
     }
 }
@@ -1639,28 +1670,63 @@ impl StoreBuilder {
 /// clone it: each call of [`Store::guard`] makes a guard of its own, which
 /// the store keeps up to date as long as the program holds it.
 ///
-/// Dropping the store stops its thread, once a refresh in progress ends;
-/// its guards keep the policy they have, and a guard refusing for want of a
-/// policy ([`WhenUnavailable::Refuse`]) goes on refusing. The connection to
-/// a [`Source::central`] is not waited for: from then on it refuses what
-/// the server sends, and closes at the server's next request or when its
-/// wait for one ends.
+/// A store that is dropped while one of its guards, a clone of it or its hook is
+/// in use goes on keeping them up to date, and ends with the last of them;
+/// [`close`](Store::close) ends it at once. A listener ([`Store::on_change`]) that
+/// has a guard of its own store is one of those that use it.
 pub struct Store {
     pub(crate) shared: Arc<Shared>,
-    stop: Option<Sender<()>>,
-    thread: Option<JoinHandle<()>>,
+    running: Arc<Running>,
+    refreshes: bool,
     /// How to connect to a central server, to listen once the first guard
     /// has read the policies.
     listened: Option<(Connect, (Duration, Duration))>,
+}
+
+/// What keeps a store up to date, until it is closed or nobody has it: the
+/// store, and each of its guards.
+pub(crate) struct Running {
+    shared: Arc<Shared>,
+    stop: Mutex<Option<Sender<()>>>,
+    thread: Mutex<Option<JoinHandle<()>>>,
     /// Stops the thread of the connection to a central server.
     channel: Mutex<Option<Sender<()>>>,
+}
+
+impl Running {
+    fn end(&self) {
+        self.shared.closed.store(true, Ordering::SeqCst);
+        // The thread of a central server's connection is not waited for: it
+        // may be waiting for the server, and it ends by itself.
+        drop(lock(&self.channel).take());
+        drop(lock(&self.stop).take());
+        let thread = lock(&self.thread).take();
+        if let Some(thread) = thread
+            // From a listener, or on the thread itself, which ends after this
+            // refresh.
+            && !TELLING.get()
+            && thread.thread().id() != std::thread::current().id()
+        {
+            let _ = thread.join();
+        }
+        // Its guards may hold the rest for long: neither the connection nor the
+        // listener, which may have one of them.
+        self.shared.source.disconnect();
+        let _listener = lock(&self.shared.listener).take();
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.end();
+    }
 }
 
 impl std::fmt::Debug for Store {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Store")
             .field("source", &self.shared.source)
-            .field("refreshes", &self.thread.is_some())
+            .field("refreshes", &self.refreshes)
             .finish_non_exhaustive()
     }
 }
@@ -1719,19 +1785,21 @@ impl Store {
             let combined = set.combined.clone().unwrap_or_else(|| {
                 Arc::new(combine(&[], self.shared.floor.as_ref()).expect("no recipe to check"))
             });
-            let guard = Guard::with_set(set.in_force.clone(), combined, set.deprecated(), mode);
+            let mut guard = Guard::with_set(set.in_force.clone(), combined, set.deprecated(), mode);
             if let (Some(why), WhenUnavailable::Refuse) =
                 (&set.unavailable, self.shared.when_unavailable)
             {
                 guard.set_unavailable(why.clone());
             }
             set.guards.push(guard.clone());
+            // Not in the store's own copy, which would keep it for ever.
+            guard.store = Some(Arc::clone(&self.running));
             guard
         };
         drop(reading);
         self.shared.tell(&changes);
         if first && let Some((connect, reconnect)) = &self.listened {
-            *lock(&self.channel) = Some(crate::channel::start(
+            *lock(&self.running.channel) = Some(crate::channel::start(
                 Arc::downgrade(&self.shared),
                 Arc::clone(connect),
                 *reconnect,
@@ -1787,21 +1855,16 @@ impl Store {
     ) {
         lock(&self.shared.checks).register(name.into(), Arc::new(connect));
     }
-}
 
-impl Drop for Store {
-    fn drop(&mut self) {
-        // The thread of a central server's connection is not waited for: it
-        // may be waiting for the server, and it ends by itself.
-        drop(lock(&self.channel).take());
-        drop(self.stop.take());
-        if let Some(thread) = self.thread.take()
-            // The store dropped by its own listener, on its own thread: the
-            // thread ends by itself after this refresh.
-            && thread.thread().id() != std::thread::current().id()
-        {
-            let _ = thread.join();
-        }
+    /// Ends the store although its guards are in use: its thread stops, once a
+    /// refresh in progress ends (from a listener of changes, its own too,
+    /// that is not waited for), and its guards keep the policies they have; one that
+    /// refuses for want of a policy ([`WhenUnavailable::Refuse`]) goes on
+    /// refusing. The connection to a [`Source::central`] is not waited for: from
+    /// then on it refuses what the server sends, and closes at the server's
+    /// next request or when its wait for one ends.
+    pub fn close(self) {
+        self.running.end();
     }
 }
 

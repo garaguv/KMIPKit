@@ -1,0 +1,353 @@
+// The common tests: one for each case of tests/common/cases.txt, under the same name in every
+// language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
+#include "cases.hpp"
+#include "test_harness.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+using namespace kmipkit;
+using namespace kmipkit::test;
+
+namespace {
+
+using Bytes = std::vector<std::uint8_t>;
+using Answer = std::function<Bytes(std::span<const std::uint8_t>)>;
+
+/// A transport of the program, which keeps the messages it is given and answers as told.
+struct InMemory : CustomTransport {
+    std::shared_ptr<std::vector<Item>> sent;
+    Answer answer;
+
+    Bytes exchange(std::span<const std::uint8_t> request) override {
+        sent->push_back(Item::decode(Encoding::Ttlv, request));
+        return answer(request);
+    }
+};
+
+Bytes answered(std::span<const std::uint8_t> request) { return respond(Handler{}, request).response; }
+
+struct Connected {
+    std::shared_ptr<std::vector<Item>> sent = std::make_shared<std::vector<Item>>();
+    Client client;
+
+    explicit Connected(Answer answer = answered) : client(over(sent, std::move(answer))) {}
+
+    static Client over(std::shared_ptr<std::vector<Item>> sent, Answer answer) {
+        auto transport = std::make_unique<InMemory>();
+        transport->sent = std::move(sent);
+        transport->answer = std::move(answer);
+        return Client::over(std::move(transport), Version::V2_1);
+    }
+
+    /// The Unique Identifier of each request of the message sent.
+    std::vector<std::optional<std::string>> identifiers() const {
+        std::vector<std::optional<std::string>> found;
+        for (const Item* each : sent->at(0).children_with(Tag::BatchItem)) {
+            const Item* identifier = each->child(Tag::RequestPayload)->child(Tag::UniqueIdentifier);
+            found.push_back(identifier == nullptr
+                    ? std::nullopt : std::optional(std::string(identifier->as_text().value())));
+        }
+        return found;
+    }
+};
+
+DestroyRequest destroy(std::optional<std::string> identifier) {
+    DestroyRequest request{};
+    if (identifier) {
+        request.unique_identifier = Id::of(*identifier);
+    }
+    return request;
+}
+
+std::string hex(std::span<const std::uint8_t> bytes) {
+    std::string out;
+    for (const std::uint8_t byte : bytes) {
+        out += "0123456789abcdef"[byte >> 4];
+        out += "0123456789abcdef"[byte & 15];
+    }
+    return out;
+}
+
+Item make(const std::string& type, const std::string& value) {
+    const Tag tag = Tag::Comment;
+    if (type == "integer") return Item::integer(tag, std::stoi(value));
+    if (type == "long") return Item::long_integer(tag, std::stoll(value));
+    if (type == "big") return Item::big_integer(tag, unhex_bytes(value));
+    if (type == "enumeration") return Item::enumeration(tag, static_cast<std::uint32_t>(std::stoull(value)));
+    if (type == "boolean") return Item::boolean(tag, value == "true");
+    if (type == "text") return Item::text(tag, unhex(value));
+    if (type == "bytes") return Item::bytes(tag, unhex_bytes(value));
+    if (type == "date") return Item::date_time(tag, std::int64_t{std::stoll(value)});
+    if (type == "interval") return Item::interval(tag, static_cast<std::uint32_t>(std::stoull(value)));
+    if (type == "date-micros") return Item::date_time_extended(tag, std::stoll(value));
+    if (type == "identifier") return Item::identifier(tag, unhex(value));
+    if (type == "reference") return Item::reference(tag, unhex(value));
+    if (type == "name-reference") return Item::name_reference(tag, unhex(value));
+    throw std::runtime_error("not a type of the list: " + type);
+}
+
+std::string value_of(const std::string& type, const Item& item) {
+    if (type == "integer") return std::to_string(item.as_integer().value());
+    if (type == "long") return std::to_string(item.as_long_integer().value());
+    if (type == "enumeration") return std::to_string(item.as_enumeration().value());
+    if (type == "boolean") return item.as_boolean().value() ? "true" : "false";
+    if (type == "date" || type == "date-micros") return std::to_string(item.as_date_time().value());
+    if (type == "interval") return std::to_string(item.as_interval().value());
+    if (type == "big" || type == "bytes") {
+        const auto bytes = item.as_bytes().value();
+        return bytes.empty() ? "-" : hex(bytes);
+    }
+    const std::string text(item.as_text().value());
+    return text.empty() ? "-" : hex(Bytes(text.begin(), text.end()));
+}
+
+ClientOptions nobody() {
+    ClientOptions options{};
+    options.host = "127.0.0.1";
+    options.port = 1;
+    options.version = Version::V2_1;
+    return options;
+}
+
+template <typename Body>
+void fails(Body&& body) {
+    try {
+        body();
+    } catch (const std::exception&) {
+        return;
+    }
+    throw AssertionFailed("no error was thrown");
+}
+
+} // namespace
+
+int main() {
+    return run_suite("common_cases", {
+        // Items, structures and requests.
+        {"common_item_written_and_read", [] {
+            for (const auto& row : rows("item_written_and_read")) {
+                KMIP_CHECK_EQ(hex(make(row[0], row[1]).encode(Encoding::Ttlv)), row[2]);
+                const Item read = Item::decode(Encoding::Ttlv, unhex_bytes(row[2]));
+                KMIP_CHECK_EQ(value_of(row[0], read), row[1]);
+                KMIP_CHECK_EQ(hex(read.encode(Encoding::Ttlv)), row[2]);
+            }
+        }},
+        {"common_item_read_within_limits", [] {
+            for (const auto& row : rows("item_read_within_limits")) {
+                const auto read = [&] {
+                    (void)Item::decode_with(
+                        Encoding::Ttlv, unhex_bytes(row[0]), std::stoul(row[1]), std::stoul(row[2]));
+                };
+                if (row[3] == "read") {
+                    read();
+                    continue;
+                }
+                std::string words = row[3];
+                std::replace(words.begin(), words.end(), '_', ' ');
+                KMIP_CHECK(std::string(error_of(read).what()).find(words) != std::string::npos);
+            }
+        }},
+        {"common_item_text_that_is_no_text", [] {
+            (void)error_of([] { (void)Item::text(Tag::Comment, "a\xff").encode(Encoding::Ttlv); });
+            Connected on;
+            (void)error_of([&] { (void)on.client.destroy("a\xff").send(); });
+            KMIP_CHECK(on.sent->empty());
+        }},
+        {"common_structure_missing_or_unexpected", [] {
+            for (const auto& row : rows("structure_missing_or_unexpected")) {
+                const Item item = Item::decode(Encoding::Ttlv, unhex_bytes(row[0]));
+                std::optional<ErrorValues> values;
+                try {
+                    (void)types::Name::from_item(item);
+                } catch (const Error& error) {
+                    values = error.values();
+                }
+                KMIP_CHECK(values.has_value());
+                KMIP_CHECK(values->tag == static_cast<Tag>(std::stoul(row[1], nullptr, 16)));
+                KMIP_CHECK_EQ(values->missing, row[2] == "missing");
+                KMIP_CHECK_EQ(values->unexpected, row[2] == "unexpected");
+            }
+        }},
+        {"common_request_with_an_empty_identifier", [] {
+            Connected on;
+            Batch batch = on.client.batch();
+            (void)batch.add(destroy(""));
+            (void)batch.add(destroy(std::nullopt));
+            (void)batch.send();
+            KMIP_CHECK((on.identifiers() == std::vector<std::optional<std::string>>{"", std::nullopt}));
+        }},
+        {"common_request_with_a_zero_in_a_text", [] {
+            Connected on;
+            (void)error_of([&] { (void)on.client.destroy(std::string("a\0b", 3)).send(); });
+            KMIP_CHECK(on.sent->empty());
+        }},
+        {"common_secrets_are_not_shown", [] {
+            const Bytes secret{'h', 'u', 'n', 't', 'e', 'r', '2'};
+            types::CredentialUsernameAndPassword password{};
+            password.username = "ana";
+            password.password = Secret("hunter2");
+            RegisterRequest request{};
+            request.object_type = spec::ObjectType::SecretData;
+            request.object = Structures::secret_data(spec::SecretDataType::Password,
+                Structures::key_block(spec::KeyFormatType::Opaque, secret));
+            Connected on;
+            on.client.add_credential(password.to_item());
+            // The language prints nothing by itself of an object.
+            for (std::string text : {on.client.preview_request(request), password.to_item().describe(),
+                     request.object.describe()}) {
+                KMIP_CHECK(text.find("hunter2") == std::string::npos);
+                KMIP_CHECK(text.find("aHVudGVyM") == std::string::npos);
+                std::transform(text.begin(), text.end(), text.begin(),
+                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+                KMIP_CHECK(text.find(hex(secret)) == std::string::npos);
+            }
+        }},
+
+        // Functions of the program.
+        {"common_hook_that_throws", [] {
+            Connected on;
+            on.client.set_request_hook([](const Item&) -> Verdict { throw std::runtime_error("the hook fails"); });
+            (void)error_of<RefusedError>(
+                [&] { (void)on.client.destroy("a-key").send(); }, ErrorKind::Refused);
+            KMIP_CHECK(on.sent->empty());
+        }},
+        {"common_trace_that_throws", [] {
+            Connected on;
+            on.client.set_trace([](const TraceEvent&) { throw std::runtime_error("the trace fails"); });
+            (void)on.client.discover_versions({});
+            KMIP_CHECK_EQ(on.sent->size(), 1u);
+        }},
+        {"common_transport_that_throws", [] {
+            Connected on([](std::span<const std::uint8_t>) -> Bytes {
+                throw std::runtime_error("the tunnel is gone");
+            });
+            const auto failed = error_of<ConnectionError>(
+                [&] { (void)on.client.discover_versions({}); }, ErrorKind::Connection);
+            KMIP_CHECK(std::string(failed.what()).find("the tunnel is gone") != std::string::npos);
+        }},
+        {"common_nobody_listens", [] {
+            const auto failed = error_of<ConnectionError>(
+                [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
+            KMIP_CHECK(failed.nothing_was_sent());
+        }},
+
+        // Batches.
+        {"common_batch_answer_that_cannot_be_read", [] {
+            const auto operation = [](std::uint8_t type) {
+                return Bytes{0x42, 0, 0x5C, type, 0, 0, 0, 4, 0, 0, 0,
+                    static_cast<std::uint8_t>(spec::Operation::DiscoverVersions)};
+            };
+            Connected on([&](std::span<const std::uint8_t> request) {
+                Bytes reply = answered(request);
+                // Each Operation of the answer of Query comes after the two of the batch items.
+                const Bytes from = operation(5);
+                const Bytes to = operation(2);
+                const auto found = std::search(reply.begin(), reply.end(), from.begin(), from.end());
+                if (found != reply.end()) {
+                    std::copy(to.begin(), to.end(), found);
+                }
+                return reply;
+            });
+            Batch batch = on.client.batch();
+            const auto asked = batch.add(query_operations());
+            const auto versions = batch.add(DiscoverVersionsRequest{});
+            const BatchResults results = batch.send();
+            (void)error_of<InvalidResponseError>(
+                [&] { (void)results.get(asked); }, ErrorKind::InvalidResponse);
+            KMIP_CHECK(results.payload(asked).child(Tag::Operation) != nullptr);
+            (void)results.get(versions);
+        }},
+        {"common_batch_with_the_request_as_it_was_added", [] {
+            Connected on;
+            Batch batch = on.client.batch();
+            DestroyRequest request = destroy("first");
+            (void)batch.add(request);
+            request.unique_identifier = Id::of("second");
+            (void)batch.add(request);
+            (void)batch.send();
+            KMIP_CHECK((on.identifiers() == std::vector<std::optional<std::string>>{"first", "second"}));
+        }},
+        {"common_batch_with_the_receipt_of_another", [] {
+            Connected on;
+            Batch one = on.client.batch();
+            Batch other = on.client.batch();
+            const auto receipt = one.add(DiscoverVersionsRequest{});
+            (void)other.add(DiscoverVersionsRequest{});
+            (void)one.send();
+            const BatchResults results = other.send();
+            (void)error_of([&] { (void)results.get(receipt); });
+        }},
+        {"common_batch_is_sent_once", [] {
+            Connected on;
+            Batch batch = on.client.batch();
+            (void)batch.add(DiscoverVersionsRequest{});
+            (void)batch.send();
+            fails([&] { (void)batch.send(); });
+            KMIP_CHECK_EQ(on.sent->size(), 1u);
+        }},
+        {"common_batch_that_is_empty", [] {
+            Connected on;
+            Batch batch = on.client.batch();
+            fails([&] { (void)batch.send(); });
+            KMIP_CHECK(on.sent->empty());
+        }},
+
+        // Pools.
+        {"common_pool_of_size_zero", [] {
+            (void)error_of([] { (void)Pool::open(nobody(), 0); });
+            (void)error_of([] { (void)AsyncPool::open(nobody(), 0); });
+        }},
+        {"common_pool_checks_without_a_connection", [] {
+            const Pool pool = Pool::open(nobody(), 1);
+            GetRequest request{};
+            request.unique_identifier = Id::of("a-key");
+            pool.validate_request(request);
+            KMIP_CHECK(pool.preview_request(request).find("a-key") != std::string::npos);
+            KMIP_CHECK_EQ(pool.in_use() + pool.idle(), 0u);
+        }},
+        {"common_async_pool_says_its_version", [] {
+            struct Counts : AsyncTransport {
+                std::shared_ptr<std::atomic<int>> asked;
+                void exchange(std::span<const std::uint8_t>, AsyncReply) override {
+                    ++*asked;
+                    throw std::runtime_error("nothing is asked");
+                }
+            };
+            auto transport = std::make_unique<Counts>();
+            const auto asked = std::make_shared<std::atomic<int>>(0);
+            transport->asked = asked;
+            {
+                const AsyncPool pool = AsyncPool::over(std::move(transport), Version::V2_0);
+                KMIP_CHECK(pool.version() == Version::V2_0);
+            }
+            KMIP_CHECK_EQ(asked->load(), 0);
+        }},
+
+        // The envelope.
+        {"common_envelope_time_that_is_negative", [] {
+            Envelope envelope("a-key");
+            (void)error_of([&] { envelope.reuse_data_key(1, std::chrono::seconds(-1)); });
+            (void)error_of([&] { envelope.cache_data_keys(1, std::chrono::seconds(-1)); });
+        }},
+        {"common_envelope_limits", [] {
+            const std::map<std::string, std::uint64_t> limits{
+                {"segment_size", Envelope::default_segment_size},
+                {"min_segment_size", Envelope::min_segment_size},
+                {"max_segment_size", Envelope::max_segment_size},
+                {"reuse_bytes", Envelope::default_reuse_bytes},
+                {"max_reuse_messages", Envelope::max_reuse_messages},
+                {"max_reuse_bytes", Envelope::max_reuse_bytes},
+            };
+            for (const auto& row : rows("envelope_limits")) {
+                KMIP_CHECK_EQ(std::to_string(limits.at(row[0])), row[1]);
+            }
+            KMIP_CHECK_EQ(Envelope("a-key").key(), std::string("a-key"));
+        }},
+    });
+}

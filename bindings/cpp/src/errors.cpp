@@ -171,17 +171,21 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.nothing_was_sent = kmip_error_nothing_was_sent(err);
         fields.connection_failure = kmip_error_is_connection_failure(err);
         fields.not_in_version = kmip_error_is_not_in_version(err);
+        if (const auto closed =
+                reinterpret_cast<decltype(&kmip_error_closed_here)>(find("kmip_error_closed_here"))) {
+            fields.closed_here = closed(err);
+        }
         fields.values = error_values(err);
 
         const kmip_bytes unread = kmip_error_unread_answer(err);
         const std::size_t orig_len = kmip_error_unread_answer_length(err);
-        if (unread.data != nullptr || orig_len > 0) {
-            const char* unread_txt = kmip_error_unread_answer_text(err);
+        // The text is there whenever an answer was kept, also one of 0 bytes.
+        if (const char* unread_txt = kmip_error_unread_answer_text(err); unread_txt != nullptr) {
             fields.unread_answer.emplace(
                 std::span(unread.data, unread.data != nullptr ? unread.len : 0),
                 orig_len,
                 static_cast<Encoding>(kmip_error_unread_answer_encoding(err)),
-                unread_txt != nullptr ? std::string_view(unread_txt) : std::string_view{});
+                std::string_view(unread_txt));
         }
     }
 

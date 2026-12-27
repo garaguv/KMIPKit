@@ -17,7 +17,8 @@ erases, and what the program has to do.
   lent first.
 - An object cannot be closed from a function that one of its own calls waits
   for (a request hook, a transport, a handler): it would wait for itself. That
-  is a `StateError` too.
+  is a `StateError` too. An `AcceptedConnection` can be closed from its handler:
+  it ends when that function does.
 - **A client over a transport of the program is not collected while the
   transport refers to it**: close it.
 - An error, a response and what `keyBytes` gives are copies: they outlive the

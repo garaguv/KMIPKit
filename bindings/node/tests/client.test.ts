@@ -83,7 +83,13 @@ test('a list can be used after an attribute was refused', async () => {
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(
-      server.options({ port: server.https, https: true, encoding, version: Version.V3_0 }),
+      // The path turns `https` on.
+      server.options({
+        port: server.https,
+        httpsPath: '/kmip',
+        encoding,
+        version: Version.V3_0,
+      }),
     );
     assert.equal(other.version, Version.V3_0);
     const { uniqueIdentifier } = await other.createAesKey(128);
@@ -1135,7 +1141,7 @@ test('a trace that throws is told in the words of every language', async () => {
   assert.equal((await warned).message, 'a trace failed; the call goes on: the file is gone');
 });
 
-test('the revocation lists can be text', async () => {
+test('common_revocation_lists_from_text', async () => {
   const crlPem = readFileSync(server.file('ca.crl'));
   await (await Client.connect(server.options({ crlPem }))).close();
   const both = server.options({ crlPem, crlFile: server.file('ca.crl') });
@@ -1150,7 +1156,7 @@ test('the revocation lists can be text', async () => {
   });
 });
 
-test('checks the TLS settings without connecting', async () => {
+test('common_tls_checked_without_connecting', async () => {
   const none = server.file('no-such-file');
   const encrypted = server.file('client-encrypted.key');
   for (const [setting, changes] of [

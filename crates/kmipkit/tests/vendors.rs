@@ -172,7 +172,9 @@ fn the_responses_written_by_hand_keep_them_too() {
     // Poll: the fields of the operation polled apart from the vendor's.
     let polled = PollResponse::decode(&fields, VERSION).unwrap();
     assert_eq!(polled.extensions, std::slice::from_ref(&extension));
-    assert_eq!(polled.payload::<GetResponse>(VERSION).unwrap(), key);
+    let payload: GetResponse = polled.payload(VERSION).unwrap();
+    assert_eq!(payload.extensions, std::slice::from_ref(&extension));
+    assert_eq!(payload.object, key.object);
     let whole: GetResponse = polled.response(VERSION).unwrap();
     assert_eq!(
         (whole.extensions, whole.object),

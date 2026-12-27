@@ -49,6 +49,34 @@ let client = Client::builder("kms.example.com").tls(tls).connect()?;
 println!("{:?}", client.tls_details()); // the version, the suite and the group agreed on
 ```
 
+### Without code
+
+The programs around the library have these settings and `crl_file` too, from 1.5.0 on:
+
+| Where | How they are written |
+|---|---|
+| [Command line](cli.md#the-connection), [PKCS#11 module](pkcs11.md#configure) | `minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too |
+| [Probe](probe.md#options) | `--minimum-tls-version` and the rest, as the command line |
+| [Kubernetes](kubernetes.md#connect) | `minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret |
+| [Terraform](terraform.md#use-it) | `minimum_tls_version`, `cipher_suites`, `cipher_list`, `groups`, `signature_algorithms`, `crl_file` |
+| [Spring Boot](java/spring-boot.md#every-setting) | `kmipkit.minimum-tls-version` and the rest, as the command line |
+| [ASP.NET Core](csharp/aspnetcore.md#every-setting) | `KmipKit:MinimumTlsVersion`, `CipherSuites`, `CipherList`, `Groups`, `SignatureAlgorithms`, `CrlFile` |
+
+For the three European lists, in the configuration file of the command line:
+
+```yaml
+servers:
+  kms:
+    host: kms.example.com
+    ca: /etc/kmipkit/ca.pem
+    minimum-tls-version: 1.3
+    cipher-suites: TLS_AES_256_GCM_SHA384
+    groups: SecP384r1MLKEM1024
+    signature-algorithms: ecdsa_secp384r1_sha384
+```
+
+`kmipkit config check` then says what TLS agreed on.
+
 ### Why these
 
 - **CNSA 2.0.** The NSA's own [profile for TLS](https://www.ietf.org/archive/id/draft-becker-cnsa2-tls-profile-07.html),
@@ -80,8 +108,7 @@ accepted**, because the client offers all those of its OpenSSL.
 - TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your
   authority signs with another algorithm, add its name.
 - **Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain.
-- The setting is from 1.5.0 on ([decision 0076](decisions/0076-signature-algorithms-of-tls.md)). The
-  [tools](languages.md) that have no setting for the groups have none for this either.
+- The setting is from 1.5.0 on ([decision 0076](decisions/0076-signature-algorithms-of-tls.md)).
 
 ## Revoked certificates
 

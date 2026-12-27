@@ -179,7 +179,7 @@ fn public(client: &mut Client, block: KeyBlock) -> String {
 /// The keys of the RFCs, registered: RS256 and EdDSA give the signature the
 /// RFC has.
 #[test]
-fn the_examples_of_the_rfcs() {
+fn common_jwt_vectors() {
     let (mut client, _) = connected();
     let mut signed = 0;
     for line in include_str!("../../../docs/jwt/vectors.txt").lines() {

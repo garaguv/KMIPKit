@@ -23,10 +23,10 @@ import (
 )
 
 // makeKey makes a key as the recipe says, removed at once.
-func makeKey(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) (string, error) {
+func makeKey(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) (kmipkit.ID, error) {
 	key, err := guard.CreateKey(ctx, client, "payments-dek", common.UniqueName("dek"))
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	common.Retire(ctx, client, key.UniqueIdentifier)
 	return key.UniqueIdentifier, nil

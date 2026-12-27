@@ -36,7 +36,7 @@ use super::https::{
     request_head, status, text_line, too_large,
 };
 use super::lines::without_query;
-use super::tls::{LOOK, LOOKS, TlsConfig, TlsDetails, with_verification};
+use super::tls::{DEFAULT_EXCHANGE_TIMEOUT, LOOK, LOOKS, TlsConfig, TlsDetails, with_verification};
 use super::{Encoding, Error, Received, lines};
 use crate::codec::Naming;
 use crate::ttlv::{self, Limits};
@@ -93,11 +93,23 @@ pub trait AsyncTransport: Send {
         None
     }
 
-    /// What [`Transport::limit_next_exchange`](super::Transport::limit_next_exchange)
-    /// is for the synchronous client. The default cannot.
-    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
+    /// Told, before the exchange of a call that has a time limit of its own
+    /// ([`Call::timeout`](crate::client::Call::timeout)), how long that
+    /// exchange may take; `None` is no limit. For a transport that passes it
+    /// on: the client ends the exchange by itself when the time is over. The
+    /// default ignores it.
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) {
         let _ = limit;
-        false
+    }
+
+    /// How long an exchange may take if its call does not say; `None` is no
+    /// limit. A client over a transport of the program
+    /// ([`aio::Client::over`](crate::aio::Client::over)) ends the exchange
+    /// then, with kind [`Timeout`](crate::ErrorKind::Timeout), and drops the
+    /// transport. The default is 120 seconds
+    /// ([`DEFAULT_EXCHANGE_TIMEOUT`]).
+    fn exchange_timeout(&self) -> Option<Duration> {
+        Some(DEFAULT_EXCHANGE_TIMEOUT)
     }
 
     /// What [`Transport::tls_details`](super::Transport::tls_details) is
@@ -124,8 +136,12 @@ impl<T: AsyncTransport + ?Sized> AsyncTransport for Box<T> {
         (**self).tls_details()
     }
 
-    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
-        (**self).limit_next_exchange(limit)
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) {
+        (**self).limit_next_exchange(limit);
+    }
+
+    fn exchange_timeout(&self) -> Option<Duration> {
+        (**self).exchange_timeout()
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
@@ -452,9 +468,12 @@ impl AsyncTransport for AsyncTlsTransport {
         Some(self.details())
     }
 
-    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) {
         self.next_limit = Some(limit);
-        true
+    }
+
+    fn exchange_timeout(&self) -> Option<Duration> {
+        self.exchange_timeout
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {
@@ -607,9 +626,12 @@ impl AsyncTransport for AsyncHttpsTransport {
         Some(self.details.clone())
     }
 
-    fn limit_next_exchange(&mut self, limit: Option<Duration>) -> bool {
+    fn limit_next_exchange(&mut self, limit: Option<Duration>) {
         self.next_limit = Some(limit);
-        true
+    }
+
+    fn exchange_timeout(&self) -> Option<Duration> {
+        self.config.time_for_exchange()
     }
 
     fn exchange_keeping_text<'a>(&'a mut self, request: &'a [u8]) -> Exchange<'a> {

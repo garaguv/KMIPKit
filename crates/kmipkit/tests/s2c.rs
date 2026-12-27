@@ -545,8 +545,8 @@ fn accept_can_give_up_after_a_time_and_accept_again() {
     assert!(debug.contains("accept_timeout: None"), "{debug}");
 }
 
-/// The bytes after a request of another protocol would be read as the next
-/// one.
+/// The bytes after a request of another protocol, or after one that two
+/// readers could end in two places, would be read as the next one.
 #[test]
 fn what_is_not_http_1_is_refused() {
     let certificates = Certificates::new();
@@ -557,21 +557,103 @@ fn what_is_not_http_1_is_refused() {
         )
         .insecure_accept_anyone()
         .https();
-    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
-    let address = listener.local_addr().unwrap();
-    let receiving = thread::spawn(move || listener.accept().unwrap().receive());
-    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
-    tls.set_verify(SslVerifyMode::NONE);
-    let tcp = TcpStream::connect(address).unwrap();
-    let mut stream = tls.build().connect("localhost", tcp).unwrap();
-    stream
-        .write_all(b"POST /kmip GARBAGE\r\nContent-Length: 0\r\n\r\n")
-        .unwrap();
-    let received = receiving.join().unwrap();
-    assert!(
-        matches!(&received, Err(transport::Error::Http(_))),
-        "{received:?}"
-    );
+    let large = format!("Content-Length: {}", usize::MAX);
+    let large = format!("POST /kmip HTTP/1.1\r\n{large}\r\n\r\n");
+    for request in [
+        &*large,
+        "POST /kmip GARBAGE\r\nContent-Length: 0\r\n\r\n",
+        "POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\nbody",
+        "POST /kmip HTTP/1.1\r\nContent-Length: 4\r\nTransfer-Encoding : chunked\r\n\r\nbody",
+        "POST /kmip HTTP/1.0\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+    ] {
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let address = listener.local_addr().unwrap();
+        let receiving = thread::spawn(move || listener.accept().unwrap().receive());
+        let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+        tls.set_verify(SslVerifyMode::NONE);
+        let tcp = TcpStream::connect(address).unwrap();
+        let mut stream = tls.build().connect("localhost", tcp).unwrap();
+        stream.write_all(request.as_bytes()).unwrap();
+        // The other end is told, with nothing else, and it is the last.
+        let mut answer = String::new();
+        let _ = stream.read_to_string(&mut answer);
+        let status = match request == large {
+            true => "413 Content Too Large",
+            false => "400 Bad Request",
+        };
+        let head =
+            format!("HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: 0\r\n");
+        assert!(answer.starts_with(&head), "{request:?}: {answer:?}");
+        assert!(answer.ends_with("Connection: close\r\n\r\n"), "{answer:?}");
+        let received = receiving.join().unwrap();
+        assert!(
+            matches!(&received, Err(transport::Error::Http(_))),
+            "{request:?}: {received:?}"
+        );
+    }
+}
+
+/// A text that cannot be read is a 400 the program does not hear of, or, if it
+/// asks to, an error it answers in the encoding of the request. The connection
+/// goes on after both.
+#[test]
+fn a_text_that_cannot_be_read_is_refused_or_handed_over() {
+    let certificates = Certificates::new();
+    let post = |media: &str, body: &[u8]| {
+        let length = body.len();
+        let head = format!(
+            "POST /kmip HTTP/1.1\r\nContent-Type: {media}\r\nContent-Length: {length}\r\n\r\n"
+        );
+        [head.as_bytes(), body].concat()
+    };
+    let item = RequestBatchItem::new(Operation::Query, Vec::new());
+    let whole = RequestMessage::new(Version::V2_1, vec![item]).encode();
+    let whole = ttlv::encode(&whole.unwrap()).unwrap();
+    for hand_over in [false, true] {
+        let config = listener_config(&certificates)
+            .https()
+            .hand_over_unreadable(hand_over);
+        let (mut connection, mut peer) = connected(&certificates, &config);
+        assert_eq!(connection.encoding(), Encoding::Ttlv);
+        peer.write_all(&post("application/json", b"{\"secret\": 1"))
+            .unwrap();
+        peer.write_all(&post("text/xml", b"<A")).unwrap();
+        peer.write_all(&post("application/octet-stream", &whole))
+            .unwrap();
+        let mut answers = Vec::new();
+        if hand_over {
+            for encoding in [Encoding::Json, Encoding::Xml] {
+                let error = connection.receive().unwrap_err();
+                assert!(
+                    matches!(&error, transport::Error::DecodeText { encoding: of, answer: None, .. } if *of == encoding),
+                    "{error:?}"
+                );
+                assert!(
+                    !format!("{error:?} {error}").contains("secret"),
+                    "{error:?}"
+                );
+                assert_eq!(connection.encoding(), encoding);
+                connection.reply(&whole).unwrap();
+                answers.push(format!(
+                    "200 OK\r\nContent-Type: {}",
+                    encoding.content_type()
+                ));
+            }
+        } else {
+            answers = vec!["400 Bad Request\r\nContent-Type: text/plain".to_string(); 2];
+        }
+        assert_eq!(connection.receive().unwrap().unwrap(), whole);
+        assert_eq!(connection.encoding(), Encoding::Ttlv);
+        drop(connection);
+        let mut read = Vec::new();
+        let _ = peer.read_to_end(&mut read);
+        let read = String::from_utf8(read).unwrap();
+        let heads: Vec<_> = read.split("HTTP/1.1 ").skip(1).collect();
+        assert_eq!(heads.len(), 2, "{read}");
+        for (head, answer) in heads.iter().zip(&answers) {
+            assert!(head.starts_with(answer.as_str()), "{head}");
+        }
+    }
 }
 
 /// Something connects and says nothing: not the timeout of `accept`, and not

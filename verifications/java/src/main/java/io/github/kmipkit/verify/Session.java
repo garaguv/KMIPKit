@@ -2,6 +2,7 @@ package io.github.kmipkit.verify;
 
 import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.DestroyRequest;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.GetAttributesRequest;
@@ -11,16 +12,22 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.ObliterateRequest;
+import io.github.kmipkit.QueryRequest;
 import io.github.kmipkit.RecoverRequest;
 import io.github.kmipkit.Request;
 import io.github.kmipkit.Response;
 import io.github.kmipkit.RevokeRequest;
+import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 /**
  * The machinery of the suite: a connection in one configuration, running one
@@ -55,8 +62,10 @@ public final class Session {
     private List<String> notes = new ArrayList<>();
     /** For names. */
     private int counter;
-    /** Whether the last check ran (--only skips some). */
+    /** Whether the last check ran (--suite and --only skip some). */
     private boolean ran;
+    /** The operations the server lists in Query, by their names, once asked. */
+    private List<String> operations;
     /** Objects that could not be destroyed. */
     private final List<String> leftBehind = new ArrayList<>();
 
@@ -88,13 +97,9 @@ public final class Session {
         return leftBehind;
     }
 
-    /**
-     * Whether --vendor says the server is this product ("cosmian"): the
-     * checks of what a product adds to KMIP run only against it.
-     */
+    /** Whether --vendor says the server is this product ("cosmian"). */
     public boolean serverIs(String product) {
-        String vendor = Options.option("vendor");
-        return vendor != null && vendor.equalsIgnoreCase(product);
+        return Options.vendorIs(product);
     }
 
     /** The client, connecting first if there is no connection. */
@@ -285,6 +290,27 @@ public final class Session {
                 return;
             }
         }
+        Destroyed done = destroyAll(client, objects);
+        leftBehind.addAll(done.left());
+        if (done.lost()) {
+            leftBehind.addAll(accounts);
+            dropClient();
+            return;
+        }
+        // The last one made first: a user before its credential.
+        for (int i = accounts.size() - 1; i >= 0; i--) {
+            if (!removeAccount(accounts.get(i))) {
+                leftBehind.add(accounts.get(i));
+            }
+        }
+    }
+
+    /** What {@link #destroyAll} could not destroy, and whether it lost the connection. */
+    public record Destroyed(List<String> left, boolean lost) {}
+
+    /** Destroys objects, the last one made first; with the connection lost, those before are left too. */
+    public static Destroyed destroyAll(Client client, List<String> objects) {
+        List<String> left = new ArrayList<>();
         Item reason = Item.structure(Tag.REVOCATION_REASON,
             Item.enumeration(Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION));
         for (int i = objects.size() - 1; i >= 0; i--) {
@@ -296,35 +322,31 @@ public final class Session {
                 // Not active, or gone already.
             }
             try {
-                destroy(id);
+                destroy(client, id);
             } catch (KmipException e) {
-                if (e.kind() == ErrorKind.SERVER) {
-                    // Destroyed already, with its key pair or by the check, or
-                    // refused and still there. Some servers still answer for
-                    // the record of what they destroyed.
-                    if (e.resultReason() != ResultReason.ITEM_NOT_FOUND && exists(id)) {
-                        leftBehind.add(id);
-                    }
-                } else {
-                    // The object may still be there, and the ones before it
-                    // too.
-                    leftBehind.addAll(objects.subList(0, i + 1));
-                    leftBehind.addAll(accounts);
-                    dropClient();
-                    return;
+                if (e.kind() != ErrorKind.SERVER) {
+                    // The object may still be there, and the ones before it too.
+                    left.addAll(objects.subList(0, i + 1));
+                    return new Destroyed(left, true);
+                }
+                // Destroyed already, with its key pair or by the check, or
+                // refused and still there. Some servers still answer for
+                // the record of what they destroyed.
+                if (e.resultReason() != ResultReason.ITEM_NOT_FOUND && exists(client, id)) {
+                    left.add(id);
                 }
             }
         }
-        // The last one made first: a user before its credential.
-        for (int i = accounts.size() - 1; i >= 0; i--) {
-            if (!removeAccount(accounts.get(i))) {
-                leftBehind.add(accounts.get(i));
-            }
-        }
+        return new Destroyed(left, false);
+    }
+
+    /** Objects of another server that could not be destroyed. */
+    public void leftIn(String server, List<String> ids) {
+        ids.forEach(id -> leftBehind.add(id + " (in the server of " + server + ")"));
     }
 
     /** Destroy; an archived object is not destroyed until it is recovered. */
-    private void destroy(String id) {
+    private static void destroy(Client client, String id) {
         try {
             client.destroy(new DestroyRequest().uniqueIdentifier(id));
         } catch (KmipException refused) {
@@ -344,7 +366,7 @@ public final class Session {
      * Whether the server still has an object it did not destroy: it answers for
      * it with a State other than the destroyed ones.
      */
-    private boolean exists(String id) {
+    private static boolean exists(Client client, String id) {
         try {
             GetAttributesResponse answer = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(id)
                 .attributeReferences(List.of(Kit.makeReference(Tag.STATE))));
@@ -412,21 +434,37 @@ public final class Session {
      * way's failure is a note if it was another.
      *
      * @param area the table
-     * @param row its row; --only skips the checks whose row does not contain it
+     * @param row its row; --suite and --only skip some
      * @param variant what is tried for that row
      * @param sent the requests of the check, for the detail list
      * @param body the check
      */
     public void check(Area area, String row, String variant, String sent, Body body) {
-        String only = Options.option("only");
-        ran = only == null || row.contains(only);
+        checkIf(area, row, variant, sent, List.of(), body);
+    }
+
+    /**
+     * A check that cannot be done without {@code needs}, each an option of the
+     * run (--to-host) or an operation of the server (Re-key). If one is not
+     * there it is not run, and the record says which.
+     */
+    public void checkIf(Area area, String row, String variant, String sent, List<String> needs, Body body) {
+        ran = Options.asks(area, row);
         if (!ran) {
             return;
         }
+        String why = lacks(needs);
+        if (why != null) {
+            notRun(area, row, variant, sent, why);
+            return;
+        }
         notes = new ArrayList<>();
+        int left = leftBehind.size();
         Outcome result = attempt(body);
-        // What the standard does not have in this version, no option adds.
-        if (!result.isPass() && result.kind() != Outcome.Kind.NOT_IN_VERSION) {
+        // What the standard does not have in this version, no option adds; nor
+        // what the server lacks. Nor what was left other than it was: a second
+        // time would take it for what there was.
+        if (!result.isPass() && result.counts() && leftBehind.size() == left) {
             cleanUp();
             notes = new ArrayList<>();
             way = Way.FLEXIBLE;
@@ -456,16 +494,166 @@ public final class Session {
         cleanUp();
     }
 
+    /** Records that a check was not run, and why. */
+    public void notRun(Area area, String row, String variant, String sent, String why) {
+        ran = Options.asks(area, row);
+        if (!ran) {
+            return;
+        }
+        Outcome result = Outcome.notRun(why);
+        System.out.println("[" + config.label() + "] " + row + " / " + variant + ": " + result.text());
+        records.add(new Record(area, row, variant, sent, config, result, List.of()));
+    }
+
+    /**
+     * What is not there of what a check needs, as a sentence; null if nothing
+     * is. The options first, since whoever runs this can give them.
+     */
+    private String lacks(List<String> needs) {
+        List<String> options = needs.stream()
+            .filter(need -> need.startsWith("--") && Options.option(need.substring(2)) == null).toList();
+        if (!options.isEmpty()) {
+            return "needs " + String.join(" and ", options);
+        }
+        List<String> operations = needs.stream().filter(need -> !need.startsWith("--")).toList();
+        if (operations.isEmpty()) {
+            return null;
+        }
+        List<String> listed = listedOperations();
+        List<String> missing = operations.stream().filter(name -> !listed.contains(name)).toList();
+        // The server does not say: everything is tried.
+        return listed.isEmpty() || missing.isEmpty() ? null
+            : "the server has no " + String.join(", no ", missing) + ", as Query says";
+    }
+
+    /** The operations of Query, by their names in KMIP; none if the server does not say. */
+    private List<String> listedOperations() {
+        if (operations == null) {
+            operations = List.of();
+            try (Client asking = config.connect(Way.FLEXIBLE, Reach.RUN)) {
+                operations = asking.query(new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS)))
+                    .operations().stream().map(operation -> Kit.enumName(Tag.OPERATION, operation)).toList();
+            } catch (KmipException e) {
+                // It does not say.
+            }
+        }
+        return operations;
+    }
+
     /**
      * Records, for another row, the outcome the last check had: one exchange
      * can be the evidence for two tables.
      */
     public void also(Area area, String row) {
-        if (!ran || records.isEmpty()) {
+        if (!ran || records.isEmpty() || !Options.asksRow(Catalogue.tableOf(area), row)) {
             return;
         }
         Record last = records.get(records.size() - 1);
         records.add(new Record(area, row, last.variant(), last.sent(), last.config(), last.outcome(), last.notes()));
+    }
+
+    /** What {@link #keeping} runs. */
+    @FunctionalInterface
+    public interface Step<T> {
+        T run() throws Fail;
+    }
+
+    /**
+     * Runs {@code body}, which changes a setting of the whole server, and leaves
+     * the server with the one it had, whatever happened in between.
+     *
+     * <p>It is read and compared the standard way, always: the flexible one
+     * reads an answer without what it does not understand, and that would be
+     * put back without it. What cannot be read cannot be put back, and then
+     * nothing is changed. It is put back on a connection of its own, since the
+     * one of the check may be what failed.
+     */
+    public <T> T keeping(Settings setting, Step<T> body) throws Fail {
+        Item had;
+        try {
+            had = setting.readNow(config, Way.STANDARD);
+        } catch (KmipException e) {
+            Outcome outcome = Outcome.of("read the " + setting.what, e);
+            throw outcome.kind() == Outcome.Kind.NOT_IN_VERSION ? new Fail(outcome)
+                : Fail.notRun("the " + setting.what + " of the server cannot be read, so they could not be put back ("
+                    + outcome.text() + ")");
+        }
+        T done = null;
+        Fail failed = null;
+        String left = null;
+        try {
+            done = body.run();
+        } catch (Fail f) {
+            failed = f;
+        } finally {
+            left = putBack(setting, had);
+        }
+        if (left != null) {
+            // Said even if the body failed: somebody has to look at the server.
+            throw Fail.wrong("the " + setting.what + " of before were not put back: " + left);
+        }
+        if (failed != null) {
+            throw failed;
+        }
+        return done;
+    }
+
+    /** Null if the server has {@code had} again; else why not, which is in {@link #leftBehind} too. */
+    private String putBack(Settings setting, Item had) {
+        String left = null;
+        // The second time, in case the server takes only that.
+        for (Way each : Way.values()) {
+            KmipException refused = null;
+            try {
+                setting.writeNow(config, each, had);
+            } catch (KmipException e) {
+                refused = e;
+            }
+            try {
+                if (Objects.equals(setting.readNow(config, Way.STANDARD), had)) {
+                    return null;
+                }
+                left = "the server says others";
+            } catch (KmipException e) {
+                left = e.getMessage();
+            }
+            if (refused != null) {
+                left = refused.getMessage();
+            }
+        }
+        leftBehind.add("the " + setting.what + " of before, not put back (" + left + ")");
+        return left;
+    }
+
+    /** The options of the connection of the check. */
+    public ClientOptions options() {
+        return config.transport().options(config.version(), way, reach);
+    }
+
+    /** A step of the check that does not go through {@link #go}. */
+    public <T> T step(String step, Supplier<T> call) throws Fail {
+        try {
+            return call.get();
+        } catch (KmipException e) {
+            throw settle(step, e);
+        }
+    }
+
+    /** The same, with nothing to return. */
+    public void run(String step, Runnable call) throws Fail {
+        step(step, () -> {
+            call.run();
+            return null;
+        });
+    }
+
+    /** What an asynchronous step ends with. */
+    public <T> T await(String step, CompletableFuture<T> future) throws Fail {
+        try {
+            return future.join();
+        } catch (CompletionException e) {
+            throw settle(step, KmipException.from(e).orElseThrow(() -> e));
+        }
     }
 
     /** Closes the connection. */

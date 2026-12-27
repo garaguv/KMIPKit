@@ -309,7 +309,7 @@ int main() {
                 && Envelope::max_reuse_messages == std::uint64_t{1} << 32
                 && Envelope::max_reuse_bytes == std::uint64_t{1} << 40);
         }},
-        {"the_vectors_say_what_they_are", [&] {
+        {"common_envelope_vectors", [&] {
             const std::filesystem::path vectors = "docs/envelope/vectors";
             std::ifstream list(vectors / "vectors.txt");
             std::string line;
@@ -392,7 +392,7 @@ int main() {
             KMIP_CHECK_EQ(opened, 11);
             KMIP_CHECK_EQ(refused, 19);
         }},
-        {"the_vectors_of_the_blind_index", [&] {
+        {"common_blind_index_vectors", [&] {
             auto client = Client::connect(options);
             const Envelope envelope(kms_key(client));
             std::ifstream list("docs/blind-index/vectors.txt");

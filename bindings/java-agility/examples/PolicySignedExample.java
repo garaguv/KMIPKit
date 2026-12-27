@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.Change;
 import io.github.kmipkit.agility.Created;
@@ -69,8 +70,8 @@ public final class PolicySignedExample {
             }
             System.out.println("the store says: " + changes.get(0).message());
             try {
-                String made = client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128))
-                    .uniqueIdentifier().text();
+                Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.AES, 128))
+                    .uniqueIdentifier();
                 System.err.println("an unsigned change was put in force");
                 Common.retire(client, made);
                 return 1;

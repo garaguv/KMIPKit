@@ -353,7 +353,7 @@ printf("KMIPKit %s\n", kmip_library_version());
 
 prints `KMIPKit 1.3.0`. The version is the C library's own
 (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`);
-`kmip_abi_version()` gives the number of its binary interface, `1`, which
+`kmip_abi_version()` gives the number of its binary interface, `2`, which
 a program can compare with `KMIP_ABI_VERSION` of the header it was
 compiled with. A build from a clone of what is not released is
 identified by the commit of the clone ([stability](stability.md),

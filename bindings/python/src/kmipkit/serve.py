@@ -30,8 +30,8 @@ import inspect
 import logging
 import os
 import weakref
-from collections.abc import Callable, Iterator, Sequence
-from ctypes import addressof, byref, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
+from collections.abc import Callable, Iterable, Iterator, Sequence
+from ctypes import addressof, byref, c_int64, c_size_t, c_uint32, c_void_p, memset, pointer, sizeof
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -39,7 +39,7 @@ from typing import Any
 from . import _convert, _ffi, _library
 from ._life import Life, Uncopied, received, taken
 from ._values import limit, set_field
-from .constants import EndpointRole, ResultReason, ServeEnd, Version
+from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
@@ -94,19 +94,20 @@ class Handler:
         `kmipkit`, and does not stop the serving."""
         raise NotImplementedError
 
-    def on_message_extension(
-        self, operation: int, extension: MessageExtension, version: Version
-    ) -> MessageExtension | None:
-        """A *Message Extension*, what a vendor adds to a request: called
-        for each one, before any request of the message is performed.
-        `operation` is that of the request (`Operation`). Return the
-        *Message Extension* to put in the response, or None. For one it
-        does not understand, raise `Refusal` with
-        `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: the extension is
-        ignored, or the whole message refused if it is critical, as KMIP
-        asks. Any other refusal refuses the whole message, of which
-        nothing is performed. From 1.4.0 on: with an older kmipkit_c,
-        serving raises `NotImplementedError`."""
+    def on_message_extensions(
+        self, operation: int, extensions: list[MessageExtension], version: Version
+    ) -> Iterable[MessageExtension] | None:
+        """The *Message Extensions* of a request, what vendors add to it:
+        called once for each request that has any, with all of them, before
+        any request of the message is performed. `operation` is that of the
+        request (`Operation`). Return the *Message Extensions* to put in the
+        response, or None. If it does not understand one that is critical,
+        or any of them, raise `Refusal` with
+        `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: they are ignored if none is
+        critical, and the whole message is refused if one is, as KMIP asks.
+        Any other refusal refuses the whole message, of which nothing is
+        performed. From 1.5.0 on: with an older kmipkit_c, serving raises
+        `NotImplementedError`."""
         raise NotImplementedError
 
 
@@ -139,7 +140,7 @@ class _Functions:
         # the library reads it after the function returns. Kept until the
         # next answer, or the end of serving.
         self.answer = _convert.Keep()
-        for name in ("on_put", "on_notify", "on_query", "on_message", "on_message_extension"):
+        for name in ("on_put", "on_notify", "on_query", "on_message", "on_message_extensions"):
             if inspect.iscoroutinefunction(getattr(handler, name)):
                 raise TypeError(f"{name} of a Handler is a function, not a coroutine function")
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
@@ -153,9 +154,9 @@ class _Functions:
             self.c.on_query = fields["on_query"](self._query)
         if _defines(handler, "on_message"):
             self.c.on_message = fields["on_message"](self._message)
-        if _defines(handler, "on_message_extension"):
-            _library.lib_since("1.4.0")
-            self.c.on_message_extension = fields["on_message_extension"](self._extension)
+        if _defines(handler, "on_message_extensions"):
+            _library.lib_since("1.5.0")
+            self.c.on_message_extensions = fields["on_message_extensions"](self._extensions)
 
     @staticmethod
     def _refuse(refusal: int | None, error: BaseException) -> int:
@@ -204,30 +205,36 @@ class _Functions:
             ),
         )
 
-    def _extension(  # noqa: PLR0917 - what C calls it with
+    def _extensions(  # noqa: PLR0917 - what C calls it with
         self,
         user: int | None,
         operation: int,
-        extension: int | None,
+        extensions: int | None,
         version: int,
-        given: Any,
+        answers: int | None,
         refusal: int | None,
     ) -> int:
         del user
 
         def read() -> object:
-            answer = self.handler.on_message_extension(
+            given = self.handler.on_message_extensions(
                 operation,
-                MessageExtension.from_item(Item._own(_lib().kmip_item_clone(extension))),
+                [
+                    MessageExtension.from_item(each)
+                    for each in Item._own(_lib().kmip_item_clone(extensions))
+                ],
                 Version(version),
             )
-            if isinstance(answer, MessageExtension):
-                given[0] = answer.to_item()._copied()
-            elif answer is not None and not inspect.isawaitable(answer):
-                raise TypeError(
-                    f"on_message_extension returns a MessageExtension, not {type(answer).__name__}"
-                )
-            return answer
+            if given is None or inspect.isawaitable(given):
+                return given
+            for each in given:
+                if not isinstance(each, MessageExtension):
+                    raise TypeError(
+                        "on_message_extensions returns Message Extensions, "
+                        f"not {type(each).__name__}"
+                    )
+                _lib().kmip_item_add(answers, each.to_item()._copied())
+            return None
 
         return self._answer(refusal, read)
 
@@ -282,10 +289,23 @@ def _serve_with(handler: Handler, serve: Callable[[Any, Any, Any], int]) -> Serv
     return ServeEnd(how.value)
 
 
-def respond(handler: Handler, request: bytes) -> tuple[bytes, EndpointRole]:
+def respond(
+    handler: Handler,
+    request: bytes,
+    *,
+    time_stamp: int | None = None,
+    max_message_size: int = 0,
+    max_depth: int = 0,
+) -> tuple[bytes, EndpointRole]:
     """The answer to one request message of a server (TTLV), for who carries
     the messages on its own: the response message, and the role the client
-    has after it."""
+    has after it.
+
+    `time_stamp` is the *Time Stamp* of the response, in seconds since the
+    Unix epoch (None: now). `max_message_size` and `max_depth` are the largest
+    request read, in bytes, and its deepest nesting (0: 16 MiB and 64 levels):
+    one over them is answered with *Invalid Message*. The three are from 1.5.0
+    on: with an older kmipkit_c, any of them raises `NotImplementedError`."""
     functions = _Functions(handler)
     keep = _convert.Keep()
     given = keep.data(request, True, "request")
@@ -293,9 +313,26 @@ def respond(handler: Handler, request: bytes) -> tuple[bytes, EndpointRole]:
     role = c_uint32()
     error = c_void_p()
     try:
-        status = _lib().kmip_respond(
-            byref(functions.c), given, byref(reply), byref(role), byref(error)
-        )
+        if time_stamp is None and not max_message_size and not max_depth:
+            status = _lib().kmip_respond(
+                byref(functions.c), given, byref(reply), byref(role), byref(error)
+            )
+        else:
+            time = (
+                None
+                if time_stamp is None
+                else byref(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
+            )
+            status = _library.lib_since("1.5.0").kmip_respond_with(
+                byref(functions.c),
+                given,
+                time,
+                _convert._number(max_message_size, c_size_t, "max_message_size"),
+                _convert._number(max_depth, c_size_t, "max_depth"),
+                byref(reply),
+                byref(role),
+                byref(error),
+            )
     finally:
         keep.wipe()
         functions.answer.wipe()
@@ -347,16 +384,17 @@ class ListenerOptions:
             certificate. For tests.
         encoding: `Encoding`. 0: TTLV.
         https: Expect the messages in HTTPS POST requests.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         timeout_ms: How long to wait for a server to speak, in milliseconds,
             and for its whole TLS handshake. None: the default, 30 seconds;
             negative: for ever. 0 is refused, as in the two below.
         accept_timeout_ms: How long `Listener.accept` waits for a server to
             connect, in milliseconds, before it raises `TimeoutFailure`
             (no other failure of `accept` does); the listener is still
-            usable: a loop that serves accepts again. 0, the default: 5
-            minutes; negative: for as long as it takes. `Listener.close`
+            usable: a loop that serves accepts again. None, the default: 5
+            minutes; 0: it does not wait, and takes a server that has already
+            connected; negative: for as long as it takes. `Listener.close`
             interrupts the wait either way.
         handshake_timeout_ms: How long the whole TLS handshake with a
             server that connected may take, in milliseconds, however its
@@ -397,6 +435,13 @@ class ListenerOptions:
         naming: How the responses are written in JSON and XML, how strictly
             the requests are read, and which products' names are understood
             (`Naming`). None: the forms of the standard, KMIP's names only.
+        hand_over_unreadable: Whether the program is told of a request over
+            HTTPS whose JSON or XML cannot be read. False, the default: it is
+            not, and whoever sent it is answered `400 Bad Request`. True:
+            `Connection.receive` raises `InvalidResponse`, as it does without
+            HTTPS, and the connection goes on: the program answers with
+            `Connection.reply`, which writes in the encoding of the request
+            (`Connection.encoding`), and receives again. From 1.5.0 on.
     """
 
     address: str
@@ -415,7 +460,7 @@ class ListenerOptions:
     https: bool = False
     https_path: str | None = None
     timeout_ms: int | None = None
-    accept_timeout_ms: int = 0
+    accept_timeout_ms: int | None = None
     handshake_timeout_ms: int | None = None
     minimum_tls_version: int = 0
     cipher_list: str | None = None
@@ -424,6 +469,7 @@ class ListenerOptions:
     max_depth: int = 0
     naming: Naming | None = None
     message_timeout_ms: int | None = None
+    hand_over_unreadable: bool = False
 
     @property
     def verifies_clients(self) -> bool:
@@ -469,13 +515,20 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "encoding",
         "https",
         "minimum_tls_version",
-        "accept_timeout_ms",
         "max_message_size",
         "max_depth",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
     for name in ("timeout_ms", "handshake_timeout_ms", "message_timeout_ms"):
         setattr(c, name, limit(getattr(options, name), f"ListenerOptions.{name}"))
+    if options.accept_timeout_ms == 0:
+        # An older library would wait for ever.
+        _library.lib_since("1.5.0")
+        c.accept_timeout_ms = -(2**63)  # KMIP_NO_WAIT
+    elif options.accept_timeout_ms is not None:
+        set_field(
+            c, "accept_timeout_ms", options.accept_timeout_ms, "ListenerOptions.accept_timeout_ms"
+        )
     if (
         c.message_timeout_ms
         or c.minimum_tls_version
@@ -484,6 +537,10 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     ):
         # An older library would accept the TLS they forbid, without a word.
         _library.lib_1_2_0()
+    if options.hand_over_unreadable:
+        # An older library would ignore it.
+        _library.lib_since("1.5.0")
+        set_field(c, "hand_over_unreadable", True, "ListenerOptions.hand_over_unreadable")
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__
@@ -496,8 +553,8 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
 
 class Connection(Uncopied):
     """A server that connected to a `Listener`. Several threads may use it,
-    one call at a time; a handler cannot close it or serve with it while it
-    serves (`RuntimeError`)."""
+    one call at a time; a handler cannot serve with it while it serves
+    (`RuntimeError`), but it can close it."""
 
     _life: Life
     _finalizer: weakref.finalize[..., Any]
@@ -535,17 +592,70 @@ class Connection(Uncopied):
         found = _take_buffer(out)
         return found or None
 
+    @property
+    def encoding(self) -> Encoding:
+        """The encoding of the last request that was received, or that could
+        not be read: the one its response goes in. Over HTTPS each request
+        chooses it, and it is TTLV before the first; without HTTPS it is that
+        of the listener's options. It answers in any thread, in a handler too,
+        until the connection is closed. From 1.5.0 on."""
+        lib = _library.lib_since("1.5.0")
+        return Encoding(self._life.peek(lib.kmip_connection_encoding))
+
     def serve(self, handler: Handler) -> ServeEnd:
         """Answers what the server sends until it closes the connection or
         gives the roles back: which, is returned.
 
-        Raises `ConnectionFailure` if another thread closes the connection
-        (`close`), and `TimeoutFailure` if a message takes longer than
-        `ListenerOptions.message_timeout_ms`."""
+        With `ListenerOptions.hand_over_unreadable`, a request over HTTPS that
+        cannot be read ends it with `InvalidResponse`, unanswered: the
+        connection goes on, `reply` answers it, and this can be called again.
+
+        Raises `ConnectionFailure`, with `closed_here`, if this program
+        closes the connection (`close`), and `TimeoutFailure` if a message
+        takes longer than `ListenerOptions.message_timeout_ms`."""
+        try:
+            with self._life.call() as handle:
+                return _serve_with(
+                    handler,
+                    lambda c, how, error: _lib().kmip_connection_serve(handle, c, how, error),
+                )
+        finally:
+            if self._life.closed:  # by a method of the handler, perhaps
+                self.close()
+
+    def receive(self) -> bytes | None:
+        """Waits for the next request message of the server, for a program that
+        answers them one by one instead of with `serve`: with `respond` and
+        `reply`. In TTLV whatever the encoding of the connection; None if the
+        server closed the connection. The times and the limits are those of
+        the listener's options. After an exception the connection is of no
+        more use, but for a request that cannot be read with
+        `ListenerOptions.hand_over_unreadable`: `reply` answers that one. Over
+        HTTPS, one whose head cannot be read, or that is too large, is answered
+        `400 Bad Request` or `413 Content Too Large` before this raises
+        `HttpError`, and the next call gives None. From 1.5.0 on."""
+        lib = _library.lib_since("1.5.0")
+        request = _new_buffer()
+        error = c_void_p()
         with self._life.call() as handle:
-            return _serve_with(
-                handler, lambda c, how, error: _lib().kmip_connection_serve(handle, c, how, error)
-            )
+            status = lib.kmip_connection_receive(handle, byref(request), byref(error))
+        check(status, error)
+        return _take_buffer(request) if request.data else None
+
+    def reply(self, response: bytes) -> None:
+        """Sends the response to the request `receive` gave, in TTLV: it is
+        written in the encoding of the connection. What `respond` says of the
+        roles is for the program to follow. From 1.5.0 on."""
+        lib = _library.lib_since("1.5.0")
+        keep = _convert.Keep()
+        error = c_void_p()
+        try:
+            given = keep.data(response, True, "response")
+            with self._life.call() as handle:
+                status = lib.kmip_connection_reply(handle, given, byref(error))
+        finally:
+            keep.wipe()
+        check(status, error)
 
     @property
     def closed(self) -> bool:
@@ -555,11 +665,16 @@ class Connection(Uncopied):
     def close(self) -> None:
         """Closes the connection. A `serve` in another thread, whatever it
         waits for, raises `ConnectionFailure` at once, or as soon as the
-        handler's method it is in returns, and this waits for that. With a
+        handler's method it is in returns, and this waits for that. A method
+        of the handler may call it for its own connection: it returns at
+        once, and `serve` raises when that method has returned. With a
         kmipkit_c older than 1.2.0 it waits until the server closes the
-        connection or `ListenerOptions.timeout_ms` passes."""
+        connection or `ListenerOptions.timeout_ms` passes, and raises
+        `RuntimeError` in a method of the handler."""
         with contextlib.suppress(NotImplementedError):  # an older library
-            self._life.while_open(lambda handle: _library.lib_1_2_0().kmip_connection_close(handle))
+            if self._life.end_inside(lambda h: _library.lib_1_2_0().kmip_connection_close(h)):
+                return
+            self._life.while_open(lambda h: _library.lib_1_2_0().kmip_connection_close(h))
         self._life.close()
         self._finalizer.detach()
 

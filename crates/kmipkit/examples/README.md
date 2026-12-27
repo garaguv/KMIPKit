@@ -12,6 +12,7 @@ any knowledge of the protocol. The guide that explains them is
 | [`key_lifecycle.rs`](key_lifecycle.rs) | Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed). |
 | [`encrypt.rs`](encrypt.rs) | Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server. |
 | [`sign.rs`](sign.rs) | Create a key pair; sign (RSASSA-PSS) on the server and verify. |
+| [`config_secret.rs`](config_secret.rs) | A password of the program's settings that lives in the KMS: a function to copy, that reads it when the program starts ([the guide](../../../docs/config-secrets.md)). |
 | [`wrap_export.rs`](wrap_export.rs) | Take a key out of the server wrapped with another key (AES Key Wrap). |
 | [`certificate.rs`](certificate.rs) | Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used. |
 | [`pool.rs`](pool.rs) | Share a pool of connections between threads; retries. |

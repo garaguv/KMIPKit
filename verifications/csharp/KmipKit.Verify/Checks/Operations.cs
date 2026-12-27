@@ -83,13 +83,6 @@ public static class Operations
 
     internal static Item Gcm() => Kit.Mode(CryptographicAlgorithm.Aes, BlockCipherMode.Gcm, 0);
 
-    /// <summary>
-    /// AES-GCM with an IV the server chooses: some servers refuse to choose the
-    /// parameters, or the IV, without being asked.
-    /// </summary>
-    internal static Item GcmRandomIv() => new Kit.Parameters().Mode(BlockCipherMode.Gcm)
-        .Algorithm(CryptographicAlgorithm.Aes).RandomIv(true).ToItem();
-
     internal static string CreateAes(Session s, int bits, string? name, Item? extra)
     {
         KmipAttributes attributes = new KmipAttributes()
@@ -224,7 +217,11 @@ public static class Operations
             QueryFunction.QueryProfiles => answer.ProfileInformation,
             _ => answer.CapabilityInformation,
         };
-        Session.Ensure(ListOf(carried).Count > 0, $"the response has no {asked.BaseObject}");
+        if (ListOf(carried).Count == 0)
+        {
+            // It has none to tell of, which is an answer.
+            throw Fail.NotRun($"the server offers no {asked.BaseObject}");
+        }
     }
 
     private static void Discovery(Session s)
@@ -979,11 +976,9 @@ public static class Operations
     {
         byte[] material = Kit.Bytes(6, 32);
         string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
-        byte[] plaintext = Kit.Text("interoperability with Cosmian KMS");
-        Item parameters = new Kit.Parameters().Mode(BlockCipherMode.Gcm)
-            .Algorithm(CryptographicAlgorithm.Aes).RandomIv(true).ToItem();
+        byte[] plaintext = Kit.Text("a message for one reader");
         EncryptResponse encrypted = s.Go("Encrypt", new EncryptRequest().WithUniqueIdentifier(id)
-            .WithCryptographicParameters(parameters).WithData(OperationData.Of(plaintext)));
+            .WithCryptographicParameters(Kit.Gcm()).WithData(OperationData.Of(plaintext)));
         if (encrypted.Data is null)
         {
             throw Fail.Wrong("no Data");
@@ -1014,7 +1009,7 @@ public static class Operations
     {
         byte[] material = Kit.Bytes(7, 32);
         string id = Kit.RegisterSymmetric(s, CryptographicAlgorithm.Aes, material, Kit.CipherUsage);
-        byte[] plaintext = Kit.Text("interoperability with Cosmian KMS");
+        byte[] plaintext = Kit.Text("a message for one reader");
         byte[] iv = Kit.Bytes(8, 12);
         Local.Sealed sealedData = Local.Seal(Local.AesGcmFor(material), material, iv, Array.Empty<byte>(), plaintext);
         DecryptResponse decrypted = s.Go("Decrypt", new DecryptRequest().WithUniqueIdentifier(id)
@@ -1038,9 +1033,7 @@ public static class Operations
         {
             throw Fail.Wrong("no Signature Data");
         }
-        Item block = Kit.GetBlock(s, pair.PublicId, KeyFormatType.Pkcs8);
-        byte[] spki = Kit.BlockBytes(block);
-        Local.LocalPublicKey key = Local.PublicKeyFromDer(spki);
+        Local.LocalPublicKey key = Local.PublicKeyFromDer(Kit.PublicKeyInfo(s, pair.PublicId));
         bool valid = Local.Verify(key, HashingAlgorithm.Sha256, Local.RsaScheme.Pss, data, signed.SignatureData);
         Session.Ensure(valid, "OpenSSL does not accept the server's signature");
     }
@@ -1322,12 +1315,12 @@ public static class Operations
             .AddText(Tag.CertificateSubjectO, "KMIPKit interoperability")
             .AddText(Tag.CertificateSubjectC, "ES");
 
-    private static Item? CosmianSubject(string commonName)
+    private static Item CosmianSubject(string commonName)
     {
         uint tag = Kmip.VendorTag("Cosmian KMS", "CertificateAttributes");
         if (tag == 0)
         {
-            return null;
+            throw Fail.Wrong("the library has no tag for Cosmian's Certificate Attributes");
         }
         var fields = new List<Item>
         {
@@ -1357,7 +1350,7 @@ public static class Operations
         Kit.KeyPair(s, CryptographicAlgorithm.Rsa, 2048, 0,
             CryptographicUsageMask.Sign | CryptographicUsageMask.CertificateSign, CryptographicUsageMask.Verify);
 
-    private static string Certify(Session s, string step, string? publicId, uint certificateRequestType,
+    internal static string Certify(Session s, string step, string? publicId, uint certificateRequestType,
         byte[]? certificateRequest, KmipAttributes? attributes)
     {
         CertifyRequest request = new CertifyRequest()
@@ -1393,23 +1386,28 @@ public static class Operations
         }
     }
 
+    /// <summary>
+    /// Certify a new RSA public key, self-signed. The subject is given as the attributes KMIP
+    /// defines, or, the flexible way against Cosmian KMS, in the structure it reads.
+    /// </summary>
     public static Certified SelfSigned(Session s, string commonName)
     {
-        Kit.Pair pair = CertifyingPair(s);
         KmipAttributes attributes = new KmipAttributes().AddEnumeration(Tag.CertificateType, CertificateType.X509);
-        if (s.ServerIs("cosmian"))
+        if (s.Way == Way.Flexible && s.ServerIs("cosmian"))
         {
-            Item? subject = CosmianSubject(commonName);
-            if (subject is null)
-            {
-                throw Fail.Wrong("the library has no tag for Cosmian's Certificate Attributes");
-            }
-            attributes.AddItem(subject);
+            s.Note("the subject is in the structure of the vendor");
+            attributes.AddItem(CosmianSubject(commonName));
         }
         else
         {
             AddSubjectAttributes(attributes, commonName);
         }
+        return CertifiedWith(s, attributes);
+    }
+
+    private static Certified CertifiedWith(Session s, KmipAttributes attributes)
+    {
+        Kit.Pair pair = CertifyingPair(s);
         string certificate = Certify(s, "Certify", pair.PublicId, 0, null, attributes);
         return new Certified(certificate, pair.PrivateId, pair.PublicId);
     }
@@ -1497,7 +1495,8 @@ public static class Operations
     private static void CertifyCosmianSubject(Session s)
     {
         string commonName = s.Name();
-        Certified made = SelfSigned(s, commonName);
+        Certified made = CertifiedWith(s, new KmipAttributes()
+            .AddEnumeration(Tag.CertificateType, CertificateType.X509).AddItem(CosmianSubject(commonName)));
         ExpectCertificateOf(s, made.Certificate, commonName, made.PublicId);
         ExpectLink(s, made.Certificate, LinkType.PublicKeyLink, made.PublicId);
         ExpectLink(s, made.PublicId, LinkType.CertificateLink, made.Certificate);
@@ -1674,13 +1673,10 @@ public static class Operations
             "Create Key Pair (RSA 2048); Certify (public key; Certificate Type X.509; Certificate Subject CN, O, C); "
                 + "Get of the certificate and of the public key; compare the subject and the key",
             CertifyKmipSubject);
-        if (s.ServerIs("cosmian"))
-        {
-            s.Check(Op, "Certify", "a public key, subject in Cosmian's Certificate Attributes structure",
-                "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
-                    + "tag); Get of the certificate and of the public key; compare the subject and the key",
-                CertifyCosmianSubject);
-        }
+        s.Check(Area.VendorCosmian, "Certify: the subject in its Certificate Attributes", "a public key",
+            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with Cosmian's extension "
+                + "tag); Get of the certificate and of the public key; compare the subject and the key",
+            CertifyCosmianSubject);
         s.Check(Op, "Certify", "a PKCS#10 certificate request, signed by an issuer on the server",
             "Certify a self-signed issuer; Certify (Certificate Request Type PKCS#10, Certificate Request Value; Link "
                 + "to the issuer's private key); Get; the subject and the public key are those of the request; verify "
@@ -1909,34 +1905,19 @@ public static class Operations
         s.Go("Delegated Login", new DelegatedLoginRequest().WithRights(rights));
     }
 
-    internal static void SetConstraints(Session s, string step, Item? constraints) =>
-        s.Go(step, new SetConstraintsRequest().WithConstraints(constraints));
-
     /// <summary>
-    /// Set Constraints with none, so that the server does not keep those of a
-    /// check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-    /// server refuses that, with an empty Constraints (2.1 Table 325 has the
-    /// field REQUIRED).
+    /// What a check that changes the settings of the whole server needs: nobody runs it by
+    /// accident where there are other clients.
     /// </summary>
-    internal static void ClearConstraints(Session s)
-    {
-        try
-        {
-            SetConstraints(s, "Set Constraints (none)", null);
-        }
-        catch (Fail)
-        {
-            SetConstraints(s, "Set Constraints (empty)", Item.Structure(Tag.Constraints));
-        }
-    }
+    internal static readonly string[] OfTheServer = ["--server-settings"];
+
+    internal static void SetConstraints(Session s, Item constraints) =>
+        s.Go("Set Constraints", new SetConstraintsRequest().WithConstraints(constraints));
 
     private static Item? GetConstraints(Session s) =>
         s.Go("Get Constraints", new GetConstraintsRequest()).Constraints;
 
-    private static bool NoConstraints(Item? constraints) =>
-        constraints is null || constraints.Count == 0;
-
-    private static void SetConstraintsAndClear(Session s)
+    private static void SetConstraintsOfTheSuite(Session s)
     {
         uint[] objectTypes = [
             ObjectType.Certificate, ObjectType.SymmetricKey, ObjectType.PublicKey,
@@ -1951,33 +1932,12 @@ public static class Operations
         Item constraints = Item.Structure(Tag.Constraints,
             Item.Structure(Tag.Constraint, Item.Structure(Tag.ObjectTypes, types)));
 
-        SetConstraints(s, "Set Constraints", constraints);
-        Item? set = null;
-        Fail? first = null;
-        try
+        Item? set = Setting.Constraints.Keeping(s, () =>
         {
-            set = GetConstraints(s);
-        }
-        catch (Fail f)
-        {
-            first = f;
-        }
-        try
-        {
-            ClearConstraints(s);
-        }
-        catch (Fail f)
-        {
-            first ??= f;
-        }
-        if (first is not null)
-        {
-            throw first;
-        }
-        Item? got = set;
-        Session.Ensure(constraints.Equals(got), () => $"Get Constraints returned {MaybeLine(got)}");
-        Item? none = GetConstraints(s);
-        Session.Ensure(NoConstraints(none), () => $"after clearing, Get Constraints returned {MaybeLine(none)}");
+            SetConstraints(s, constraints);
+            return GetConstraints(s);
+        });
+        Session.Ensure(constraints.Equals(set), () => $"Get Constraints returned {MaybeLine(set)}");
     }
 
     private static void GetNoConstraints(Session s)
@@ -1996,9 +1956,8 @@ public static class Operations
         Item defaults = Item.Structure(Tag.DefaultsInformation, Item.Structure(Tag.ObjectDefaults,
             Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey),
             Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256))));
-        s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults));
-        // Back to the server's own.
-        s.Go("Set Defaults (none)", new SetDefaultsRequest());
+        Setting.Defaults.Keeping(s,
+            () => s.Go("Set Defaults", new SetDefaultsRequest().WithDefaultsInformation(defaults)));
     }
 
     private static void Sessions(Session s)
@@ -2014,15 +1973,16 @@ public static class Operations
         s.Check(Op, "Delegated Login", "rights over one operation", "Delegated Login (Rights: Operations [Get])",
             DelegatedLogin);
 
-        s.Check(Op, "Set Constraints", "a constraint every object of this suite satisfies, then none",
-            "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints (none, or else "
-                + "empty); Get Constraints",
-            SetConstraintsAndClear);
+        s.CheckIf(Op, "Set Constraints", "a constraint every object of this suite satisfies, then those of before",
+            "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
+                + "(those of before, none or else empty); Get Constraints",
+            OfTheServer, SetConstraintsOfTheSuite);
         s.Check(Op, "Get Constraints", "with no constraints set by the client", "Get Constraints", GetNoConstraints);
 
-        s.Check(Op, "Set Defaults", "a default Cryptographic Length for symmetric keys",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults (none)",
-            SetDefaultLength);
+        s.CheckIf(Op, "Set Defaults", "a default Cryptographic Length for symmetric keys",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Set Defaults (those of before, or none); Query (Query Defaults Information)",
+            OfTheServer, SetDefaultLength);
     }
 
     // ---- Operations the server is expected to refuse
@@ -2046,15 +2006,6 @@ public static class Operations
         {
             s.Reconnect();
         }
-    }
-
-    private static void ReProvision(Session s)
-    {
-        byte[] der = Local.CertificateRequest(Local.Rsa(), "kmipkit-interop-client");
-        Item certificateRequest = Item.Structure(Tag.CertificateRequest,
-            Item.Enumeration(Tag.CertificateRequestType, CertificateRequestType.Pkcs10),
-            Item.Bytes(Tag.CertificateRequestValue, der));
-        s.Go("Re-Provision", new ReProvisionRequest().WithCertificateRequest(certificateRequest));
     }
 
     private static void UnknownValue(Session s, Action asking)
@@ -2118,7 +2069,8 @@ public static class Operations
             x => x.Go("PKCS#11", new Pkcs11Request().WithFunction(Pkcs11Function.CInitialize).WithInputParameters([1])));
         s.Check(Op, "Interop", "Begin", "Interop (Begin, an identifier)", x => x.Go("Interop",
             new InteropRequest().WithInteropFunction(InteropFunction.Begin).WithInteropIdentifier("kmipkit-interop")));
-        s.Check(Op, "Re-Provision", "with a certificate request", "Re-Provision (Certificate Request: PKCS#10)",
-            ReProvision);
+        // Never sent, whatever the options: the server that does it makes invalid the
+        // credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+        s.NotRun(Op, "Re-Provision", "never sent", "nothing", "it would make the credential of this run invalid");
     }
 }

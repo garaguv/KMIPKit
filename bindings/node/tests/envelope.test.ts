@@ -223,7 +223,7 @@ test('the limits and the key are public', () => {
   );
 });
 
-test('the vectors say what they are', () => {
+test('common_envelope_vectors', () => {
   const vectors = join(ROOT, 'docs/envelope/vectors');
   let checked = 0;
   for (const line of readFileSync(join(vectors, 'vectors.txt'), 'utf8').split(/\r?\n/)) {
@@ -334,6 +334,8 @@ test('what is given is checked before anything is sent', async () => {
   const envelope = closing(new Envelope(key));
   for (const wrong of [-1, 2 ** 64, 1.5]) {
     await assert.rejects(envelope.reuseDataKey(wrong, 60), RangeError);
+  }
+  for (const wrong of [-1, 2 ** 64, NaN]) {
     await assert.rejects(envelope.reuseDataKey(5, wrong), RangeError);
     await assert.rejects(envelope.cacheDataKeys(5, wrong), RangeError);
   }
@@ -394,6 +396,16 @@ test('data keys are kept up to their bytes and until they are cleared', async ()
   assert.deepEqual(await envelope.open(client, second, CONTEXT), data(10));
   envelope.clearDataKeys();
   await assert.rejects(envelope.open(client, second, CONTEXT), ServerError);
+});
+
+test('common_envelope_time_under_a_millisecond', async () => {
+  const envelope = closing(
+    new Envelope(await kmsKey(), { reuseDataKey: { messages: 200, ms: 0.9 } }),
+  );
+  const keys = new Set<string>();
+  for (let each = 0; each < 200; each += 1)
+    keys.add(keyPart(await envelope.seal(client, data(0), data(0))));
+  assert.ok(keys.size < 200, 'no data key was used twice');
 });
 
 test('the data keys are cleared while other calls seal', async () => {

@@ -433,6 +433,26 @@ static int stop_from_a_thread(char **arguments)
     return EXIT_SUCCESS;
 }
 
+/* The limits of the connection are those of the run: no answer fits. */
+static int small_messages(char **arguments)
+{
+    kmip_options connection = connection_to_the_server();
+    connection.max_message_size = 40;
+    connection.max_depth = 8;
+    kmip_probe_options options = KMIP_PROBE_OPTIONS_INIT;
+    options.connection = &connection;
+    options.tls_port = (uint16_t)atoi(arguments[0]);
+    options.https_port = (uint16_t)atoi(arguments[1]);
+    options.read_only = true;
+    kmip_probe_result *result = NULL;
+    kmip_error *error = NULL;
+    CHECK(kmip_probe_run(&options, &result, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_probe_result_exit(result) == KMIP_PROBE_EXIT_FAILED);
+    CHECK(kmip_probe_result_profile(result) == NULL);
+    kmip_probe_result_free(result);
+    return EXIT_SUCCESS;
+}
+
 /* Stops a run a tenth of a second after it is started. */
 struct late {
     kmip_probe_stop *stop;
@@ -582,6 +602,10 @@ int main(int count, char **arguments)
     if (strcmp(arguments[1], "stop-from-a-thread") == 0) {
         CHECK(count == 4);
         return stop_from_a_thread(arguments + 2);
+    }
+    if (strcmp(arguments[1], "small-messages") == 0) {
+        CHECK(count == 4);
+        return small_messages(arguments + 2);
     }
     if (strcmp(arguments[1], "cleanup-of-freed") == 0) {
         CHECK(count == 4);

@@ -94,7 +94,8 @@ static void Listen(Handler handler)
 connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout`
 (5 minutes by default) and then throws `KmipLibraryException` with
 `ErrorKind.Timeout` — the listener remains usable, so simply call `Accept()`
-again. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from
+again. With `TimeSpan.Zero` it does not wait: it takes a server that has
+already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from
 another thread causes `Accept()` to throw `ErrorKind.ListenerClosed`
 ([stopping](#stopping)). A peer that connected has `ListenerOptions.Timeout`, or
 `HandshakeTimeout` if it is set, for its whole TLS handshake.
@@ -126,24 +127,31 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `OnMessageExtension` of the `Handler`. It is
-called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is
+called once for each request that has any, before any request of the message is
+performed, with the operation, the list of its extensions (each a
 `MessageExtension`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or null. If
-not, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`: that
-extension is ignored, or the message refused if it is critical. Any other
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or null for none. If it does
+not understand one that is critical, it throws `KmipRefusal` with
+`ResultReason.UnknownMessageExtension`, and the whole message is refused; the
+same refusal when none is critical means that they are ignored. Any other
 refusal refuses the whole message.
 
 ```csharp
-handler.OnMessageExtension((operation, extension, version) =>
+handler.OnMessageExtensions((operation, extensions, version) =>
 {
-    if (extension.VendorIdentification != "acme")
+    foreach (var extension in extensions)
     {
-        throw new KmipRefusal(ResultReason.UnknownMessageExtension);
+        if (extension.VendorIdentification == "acme")
+        {
+            Console.WriteLine(string.Join(", ", extension.VendorExtension));
+        }
+        else if (extension.CriticalityIndicator == true)
+        {
+            throw new KmipRefusal(ResultReason.UnknownMessageExtension);
+        }
     }
-    Console.WriteLine(string.Join(", ", extension.VendorExtension));
     return null; // no extension in the response
 });
 ```
@@ -284,7 +292,10 @@ that is off) a whole message, however its bytes are spread.
 
 To end a connection another thread serves, call `connection.Dispose()`: its
 `Serve` fails with `ErrorKind.Connection` at once (or when the handler's
-function it is in returns), and `Dispose()` waits for that. With a `kmipkit_c`
+function it is in returns), and `Dispose()` waits for that. A handler's function
+may call it for its own connection: it returns at once, and `Serve` fails when
+that function has returned. `ClosedHere` of the exception is true in both cases:
+the program closed the connection, it was not lost. With a `kmipkit_c`
 older than 1.2.0 it waits for the server to close the connection, or for the
 `Timeout`.
 
@@ -336,6 +347,44 @@ static byte[] Answer(Handler handler, byte[] requestMessage)
     return reply.Bytes;
 }
 ```
+
+It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and
+`maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB
+and 64 levels). A request over them is answered with *Invalid Message*.
+
+On a connection of a listener, `Receive()` and `Reply(response)` do what
+`Serve` does, one message at a time: for a program that does something
+between two of them. `Receive()` returns null when the server closed the
+connection. The times and the limits are those of the listener.
+
+```csharp
+static void ServeByHand(Connection connection, Handler handler)
+{
+    while (connection.Receive() is { } request)
+    {
+        connection.Reply(Kmip.Respond(handler, request).Bytes);
+    }
+}
+```
+
+Over HTTPS each request chooses its encoding: `Encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException`
+with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection
+goes on: answer with `Reply`, and receive again. `Serve` ends with that error,
+unanswered; after `Reply` it can be called again. The answer to give is that
+of `Kmip.Respond` to what is not KMIP, *Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `Receive()` and
+`Serve` fail with `ErrorKind.Http`, and the connection is over: the next
+`Receive()` gives null.
+
+All of it is from 1.5.0 on.
 
 ## Limits
 

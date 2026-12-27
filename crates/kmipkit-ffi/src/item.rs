@@ -686,6 +686,15 @@ pub(crate) fn encoding(number: u32) -> Result<Encoding, Failure> {
     }
 }
 
+/// The number of the header for an encoding.
+pub(crate) fn encoding_number(encoding: Encoding) -> u32 {
+    match encoding {
+        Encoding::Json => KMIP_ENCODING_JSON,
+        Encoding::Xml => KMIP_ENCODING_XML,
+        _ => KMIP_ENCODING_TTLV,
+    }
+}
+
 /// An encoding of a later Rust library that `encoding` never gives.
 fn unknown_encoding() -> Failure {
     Failure::argument("the encoding is not one of KMIP_ENCODING_*")
@@ -794,8 +803,9 @@ pub struct kmip_naming {
     /// XML only: whether the root element is in KMIP's namespace.
     pub xml_namespace: bool,
     /// Whether reading accepts only the forms the KMIP Profiles define,
-    /// instead of also a name that differs from KMIP's only in underscores
-    /// and a hexadecimal number with fewer digits than its width.
+    /// instead of also a name that differs from KMIP's only in underscores or
+    /// in upper and lower case and a hexadecimal number with fewer digits than
+    /// its width.
     pub strict_reading: bool,
 }
 

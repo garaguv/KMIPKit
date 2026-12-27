@@ -132,6 +132,18 @@ public final class Certificates {
     }
 
     /**
+     * {@link #renew(Client, Id, RenewOptions)} for the same key, at once: of a certificate as {@link #list} named it.
+     * From 1.5.0 on.
+     *
+     * @param client the client
+     * @param certificate {@link Id#of} or {@link Id#reference}
+     * @return what was done
+     */
+    public static Renewed renew(Client client, Id certificate) {
+        return renew(client, certificate, new RenewOptions());
+    }
+
+    /**
      * {@link #renew(Client, String, RenewOptions)} over the connections of
      * {@code pool}: no thread waits. To cancel what it returns stops the
      * renewal as in {@link Guard#rotateAsync}.

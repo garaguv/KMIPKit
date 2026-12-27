@@ -424,6 +424,20 @@ func messageBatches(s *session) {
 		batchUndo)
 }
 
+// clientCorrelationValue: the server logs it, which nobody sees from here;
+// what is tried is that it is no obstacle.
+func clientCorrelationValue(s *session) bool {
+	client := s.connection()
+	if client == nil {
+		return false
+	}
+	answer := &kmipkit.QueryResponse{}
+	err := client.SendWith(ctx, &kmipkit.QueryRequest{
+		QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryOperations}}, answer,
+		&kmipkit.CallOptions{ClientCorrelationValue: "kmipkit-interop"})
+	return s.settle("Query", err) && s.ensure(len(answer.Operations) > 0, "the answer has no operations")
+}
+
 // ---- The size of the answer ------------------------------------------------------
 
 func maximumResponseSize(s *session) bool {
@@ -510,4 +524,6 @@ func checksMessages(s *session) {
 		"Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "+
 			"it must be refused with Response Too Large",
 		maximumResponseSize)
+	s.check(areaMessage, "Client Correlation Value", "on a Query",
+		"Query (Query Operations) with a Client Correlation Value", clientCorrelationValue)
 }

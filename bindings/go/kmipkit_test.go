@@ -585,7 +585,7 @@ func TestSignatureAlgorithmsAndRevocation(t *testing.T) {
 }
 
 // The revocation lists in memory are as those of a file.
-func TestTheRevocationListsCanBeText(t *testing.T) {
+func TestCommonRevocationListsFromText(t *testing.T) {
 	s := needServer(t)
 	read := func(name string) []byte {
 		list, err := os.ReadFile(s.file(name))
@@ -604,7 +604,7 @@ func TestTheRevocationListsCanBeText(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
 }
 
-func TestChecksTheTLSSettingsWithoutConnecting(t *testing.T) {
+func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {
 	s := needServer(t)
 	none, encrypted := s.file("no-such-file"), s.file("client-encrypted.key")
 	for _, wrong := range []struct {
@@ -1524,7 +1524,7 @@ func TestClosingAConnectionEndsAServeThatWaits(t *testing.T) {
 	}
 	var failure *kmipkit.Error
 	expect(t, errors.Is(err, kmipkit.StatusConnection) && errors.As(err, &failure) &&
-		strings.Contains(failure.Message, "closed by this program") &&
+		strings.Contains(failure.Message, "closed by this program") && failure.ClosedHere &&
 		strings.Contains(failure.Hint, "Connection.Close"), fmt.Sprint("closed: ", err))
 	expect(t, <-closed == nil, "close")
 	expect(t, connection.Close() == nil, "close twice")

@@ -83,6 +83,12 @@
 //! XML (`Deactivate`), until the next such line, and is answered with
 //! `refuses <port>`: what the tests of the Terraform provider ask.
 //!
+//! The line `asks <user> <password> <operation>...` starts, each time, a server like
+//! the first that asks for that user and password (*Authentication Not Successful*
+//! otherwise, but to *Discover Versions*, which it answers to anybody) and refuses
+//! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
+//! what the tests of the health checks ask.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -125,6 +131,11 @@
 //! `kek-target`, and nothing else. `holds <port>` is answered with `holds <n>`: how
 //! many objects one of them has.
 //!
+//! The line `suites` starts two new servers each time, of every version of
+//! KMIP, that do as much as this one can (`servers::serve_suites`), and is
+//! answered with `suites <port> <port of the second>`: what the programs of
+//! `verifications/` run against, the second one for `--to-host`.
+//!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
 //! which ends in 10 days, `shop`, in 200, and `broken`, which is none
@@ -137,10 +148,26 @@
 //! `envelope <port>`: what every language opens those vectors through.
 //!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
-//! by *Reference* what a *Locate* finds and wants it back so
+//! every object by a *Reference* and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
+//!
+//! The line `settings <what>` starts a new server each time, like the first,
+//! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
+//! `some`, if it has constraints and defaults from the start, `constraints` or
+//! `defaults`, if it has only those, or `none`. `fails` is as `some`, but it answers
+//! that a change failed after making it, unless it is to what there was; `refuses`
+//! does not let anybody read them; and `drifts` loses its constraints once they were
+//! read, as if somebody else took them away. It is answered with `settings <port>`. `settings-of <port>` is
+//! answered with `settings-of <changes> kept`, or `changed`: how many times
+//! they were changed, and whether they are now those of the start. It is what
+//! `verifications/check-settings.sh` runs every verification program against.
+//!
+//! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
+//! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
+//! `large`, `servers::post_to`), and is answered, once the listener has answered
+//! or closed the connection, with `posts <status>:<Content-Type>...`.
 //!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
@@ -321,9 +348,30 @@ fn main() {
                 server.state.lock().unwrap().refuses = refused.collect();
                 format!("refuses {}", server.port)
             }
+            Some(("asks", words)) => {
+                let mut words = words.split_whitespace();
+                let mut word = || words.next().expect("a user and a password").to_string();
+                let password = Some((word(), word()));
+                let refused = words.map(|name| {
+                    Operation::from_wire_name(name)
+                        .unwrap_or_else(|| panic!("not an operation: {name}"))
+                });
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                (state.password, state.refuses) = (password, refused.collect());
+                drop(state);
+                let answer = format!("asks {}", server.port);
+                authorities.push(server);
+                answer
+            }
             Some(("replay", directory)) => {
                 replay(Path::new(directory));
                 "replayed".to_string()
+            }
+            Some(("posts", given)) => {
+                let (port, what) = given.split_once(' ').expect("posts <port> <what>");
+                let port = port.parse().expect("posts <port> <what>");
+                format!("posts {}", servers::post_to(&certificates, port, what))
             }
             Some(("deep", levels)) => {
                 let levels = levels
@@ -346,6 +394,12 @@ fn main() {
                 let stored = server.state.lock().unwrap().stored();
                 format!("signing {} {stored}", server.port)
             }
+            _ if line == "suites" => {
+                let two = servers::serve_suites(&certificates);
+                let answer = format!("suites {} {}", two[0].port, two[1].port);
+                moving.extend(two);
+                answer
+            }
             _ if line == "certificates" => {
                 let server = servers::serve_certificates(&certificates);
                 let answer = format!("certificates {}", server.port);
@@ -363,6 +417,33 @@ fn main() {
                 let answer = format!("references {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            Some(("settings", what)) => {
+                let mut settings = match what {
+                    "none" => fake::Settings::default(),
+                    "constraints" => fake::Settings::some().without(Operation::SetDefaults),
+                    "defaults" => fake::Settings::some().without(Operation::SetConstraints),
+                    "some" | "fails" | "refuses" | "drifts" => fake::Settings::some(),
+                    _ => panic!("not something settings can be: {what}"),
+                };
+                settings.fails = what == "fails";
+                settings.refuses = what == "refuses";
+                settings.drifts = what == "drifts";
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().settings = Some(settings);
+                let answer = format!("settings {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("settings-of", port)) => {
+                let server = authorities
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                let state = server.state.lock().unwrap();
+                let settings = state.settings.as_ref().expect("a server of `settings`");
+                let now = if settings.kept() { "kept" } else { "changed" };
+                format!("settings-of {} {now}", settings.changes)
             }
             Some(("wraps", how)) => {
                 let server = servers::serve(&certificates, 0);

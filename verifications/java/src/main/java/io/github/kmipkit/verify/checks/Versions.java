@@ -4,6 +4,8 @@ import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Call;
 import io.github.kmipkit.CreateCredentialRequest;
 import io.github.kmipkit.CreateGroupRequest;
+import io.github.kmipkit.CreateKeyPairRequest;
+import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.CreateRequest;
 import io.github.kmipkit.CreateResponse;
 import io.github.kmipkit.CreateUserRequest;
@@ -37,6 +39,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.DeactivationReasonCode;
 import io.github.kmipkit.spec.HashingAlgorithm;
+import io.github.kmipkit.spec.ItemType;
 import io.github.kmipkit.spec.KemAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.LinkType;
@@ -55,9 +58,13 @@ import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
 import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
+import io.github.kmipkit.verify.Settings;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 /**
@@ -397,23 +404,10 @@ public final class Versions {
         Item defaults = Item.structure(Tag.DEFAULTS_INFORMATION, Item.structure(Tag.OBJECT_DEFAULTS,
             Item.enumeration(Tag.OBJECT_TYPE, ObjectType.SYMMETRIC_KEY),
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256))));
-        s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
-        QueryResponse answer = null;
-        Fail failure = null;
-        try {
-            answer = Operations.query(s, "Query", QueryFunction.QUERY_DEFAULTS_INFORMATION);
-        } catch (Fail f) {
-            failure = f;
-        }
-        // Whatever happened, the server must not keep the defaults.
-        try {
-            s.go("Set Defaults (none)", new SetDefaultsRequest());
-        } catch (Fail f) {
-            failure = failure != null ? failure : f;
-        }
-        if (failure != null) {
-            throw failure;
-        }
+        QueryResponse answer = s.keeping(Settings.DEFAULTS, () -> {
+            s.go("Set Defaults", new SetDefaultsRequest().defaultsInformation(defaults));
+            return Operations.query(s, "Query", QueryFunction.QUERY_DEFAULTS_INFORMATION);
+        });
         Session.ensure(hasDefaultLength(answer.defaultsInformation()),
             "Query Defaults Information does not return the default that was set");
     }
@@ -441,10 +435,11 @@ public final class Versions {
             "Create (Asynchronous Indicator Mandatory); Process; Poll, whose answer must be that of the Create, "
                 + "and not Operation Pending",
             Versions::processPendingCreate);
-        s.check(Area.OPERATION, "Set Defaults", "Query Defaults Information returns them",
-            "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query Defaults "
-                + "Information); Set Defaults (none)",
-            Versions::defaultsAreReturned);
+        s.checkIf(Area.OPERATION, "Set Defaults", "Query Defaults Information returns them",
+            "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length "
+                + "256); Query (Query Defaults Information); Set Defaults (those of before, or none); Query (Query "
+                + "Defaults Information)",
+            Operations.OF_THE_SERVER, Versions::defaultsAreReturned);
         s.check(Area.ATTRIBUTE, "Rotate Latest", "not true on the key that was replaced",
             "Create (AES-256); Activate; Re-key; Get Attributes (Rotate Latest) of each key",
             Versions::rotateLatestOfTheReplaced);
@@ -743,10 +738,20 @@ public final class Versions {
 
     private static void nistSecurityCategory(Session s) throws Fail {
         since(s, KmipVersion.V3_0, "NIST Security Category");
-        Kit.Pair pair = Kit.createKeyPair(s, CryptographicAlgorithm.ML_DSA_65, 0, 0, SIGN, VERIFY);
-        Item found = Kit.attribute(s, pair.privateId(), Tag.NIST_SECURITY_CATEGORY);
-        Session.ensure(found != null && Integer.valueOf(3).equals(found.integerValue()),
-            "Get Attributes does not return the category 3");
+        // The client says it: KMIP 3.0, 4.39 lets a server that was not told
+        // have none.
+        CreateKeyPairResponse pair = s.go("Create Key Pair", new CreateKeyPairRequest()
+            .commonAttributes(
+                new Attributes().addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_DSA_65))
+            .privateKeyAttributes(new Attributes().addName(s.name()).addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, SIGN)
+                .addInteger(Tag.NIST_SECURITY_CATEGORY, 3))
+            .publicKeyAttributes(new Attributes().addName(s.name()).addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, VERIFY)));
+        s.track(pair.publicKeyUniqueIdentifier());
+        s.track(pair.privateKeyUniqueIdentifier());
+        Item found = Kit.attribute(s, Kit.text(pair.privateKeyUniqueIdentifier()), Tag.NIST_SECURITY_CATEGORY);
+        Integer category = found == null ? null : found.integerValue();
+        Session.ensure(category != null && category == 3, () -> "Get Attributes returns "
+            + (category == null ? "None" : "Some(NistSecurityCategory(" + category + "))") + ", not the category 3");
     }
 
     private static void attributes(Session s) {
@@ -769,7 +774,8 @@ public final class Versions {
             "Create Key Pair (RSA-2048); Get Attributes (Certify Counter) of the public key",
             Versions::certifyCounter);
         s.check(Area.ATTRIBUTE, "NIST Security Category", "3, for ML-DSA-65",
-            "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+            "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes (NIST "
+                + "Security Category) of the private key",
             Versions::nistSecurityCategory);
     }
 
@@ -837,24 +843,224 @@ public final class Versions {
 
     private static void decapsulateSame(Session s, Mechanism how) throws Fail {
         since(s, KmipVersion.V3_0, "Decapsulate");
-        Kit.Pair pair = kemPair(s, how.algorithm(), how.bits());
-        Encapsulated made = encapsulate(s, pair.publicId(), how.kem());
+        decapsulates(s, kemPair(s, how.algorithm(), how.bits()), how.kem());
+    }
+
+    /** Encapsulate and Decapsulate with the keys of a pair: the same secret. */
+    private static void decapsulates(Session s, Kit.Pair pair, int kem) throws Fail {
+        Encapsulated made = encapsulate(s, pair.publicId(), kem);
         String received = Kit.text(s.go("Decapsulate", new DecapsulateRequest().uniqueIdentifier(pair.privateId())
-            .data(made.data()).cryptographicParameters(kemParameters(how.kem()))).uniqueIdentifier());
+            .data(made.data()).cryptographicParameters(kemParameters(kem))).uniqueIdentifier());
         s.track(received);
         Session.ensure(!made.secret().equals(received), "Decapsulate answers with the object Encapsulate made");
-        byte[] sent = sharedSecret(s, made.secret(), how.kem());
-        Session.ensure(Arrays.equals(sent, sharedSecret(s, received, how.kem())),
+        byte[] sent = sharedSecret(s, made.secret(), kem);
+        Session.ensure(Arrays.equals(sent, sharedSecret(s, received, kem)),
             "Decapsulate recovers another secret than Encapsulate made");
     }
 
-    private static void seedPrivateKey(Session s) throws Fail {
-        since(s, KmipVersion.V3_0, "Seed Private Key");
-        Kit.Pair pair = kemPair(s, CryptographicAlgorithm.ML_KEM_768, 0);
-        Item block = Kit.getBlock(s, pair.privateId(), KeyFormatType.SEED_PRIVATE_KEY);
-        int format = Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
-        Session.ensure(format == KeyFormatType.SEED_PRIVATE_KEY,
-            () -> "the key came as " + Kit.enumName(Tag.KEY_FORMAT_TYPE, format));
+    /**
+     * A key of a post-quantum pair in a format of KMIP 3.0. {@code length} is
+     * that of its public key, and {@code seed} of its seed (FIPS 203 and 204).
+     */
+    private record Format(String family, String name, int algorithm, int length, int seed, boolean isPrivate, int format,
+                          String title) {
+        /** The key of a new pair, as the server gives it. */
+        void made(Session s) throws Fail {
+            since(s, KmipVersion.V3_0, name);
+            Kit.Pair pair = family.equals("ML-KEM") ? kemPair(s, algorithm, 0)
+                : Kit.keyPair(s, algorithm, 0, 0, SIGN, VERIFY);
+            Item block = Kit.getBlock(s, isPrivate ? pair.privateId() : pair.publicId(), format);
+            expected(block);
+            isThatKey(block);
+        }
+
+        /**
+         * Whether a key block has a key of this kind: the <em>Seed</em> or the
+         * <em>Key</em> of a <em>Seed Private Key</em>, a PrivateKeyInfo of the
+         * algorithm, or its SubjectPublicKeyInfo.
+         */
+        private void isThatKey(Item block) throws Fail {
+            if (format == KeyFormatType.SEED_PRIVATE_KEY) {
+                Item material = Kit.keyMaterial(block);
+                byte[] seedOf = Kit.childBytes(material, Tag.SEED);
+                byte[] key = Kit.childBytes(material, Tag.KEY);
+                Session.ensure(seedOf != null ? seedOf.length == seed : key != null && key.length > 0,
+                    "the Seed Private Key has neither a Seed as long as the standard says nor a Key");
+                return;
+            }
+            byte[] der = Kit.blockBytes(block);
+            byte[] start = Algorithms.spkiStart(algorithm);
+            if (!isPrivate) {
+                Session.ensure(der.length == start.length + length
+                    && Arrays.equals(Arrays.copyOf(der, start.length), start),
+                    "it is not a SubjectPublicKeyInfo of the algorithm");
+                return;
+            }
+            // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in the public key.
+            byte[] identifier = Arrays.copyOfRange(start, 4, 17);
+            boolean found = false;
+            for (int at = 0; at < 16 && at + identifier.length <= der.length; at++) {
+                found |= Arrays.equals(Arrays.copyOfRange(der, at, at + identifier.length), identifier);
+            }
+            Session.ensure(der.length > 0 && der[0] == 0x30 && found, "it is not a PrivateKeyInfo of the algorithm");
+        }
+
+        void registered(Session s) throws Fail {
+            since(s, KmipVersion.V3_0, name);
+            KnownKey known = KnownKey.read(name, algorithm, seed);
+            String id = known.register(s, format, isPrivate);
+            Item block;
+            try {
+                block = Kit.getBlock(s, id, format);
+            } catch (Fail f) {
+                // What a server may do, and says nothing of the format: that it
+                // read the key is told by using it.
+                if (!isPrivate || !f.refusalReason().equals("Not Extractable")) {
+                    throw f;
+                }
+                known.used(s, id);
+                s.note("the key does not leave the server: proved by its use");
+                return;
+            }
+            expected(block);
+            Session.ensure(known.is(block, isPrivate), "Get returned another key than the one registered");
+        }
+
+        /** Fails unless the key block has the format asked. */
+        private void expected(Item block) throws Fail {
+            int came = Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE);
+            Session.ensure(came == format, () -> "the key came as " + Kit.enumName(Tag.KEY_FORMAT_TYPE, came));
+        }
+    }
+
+    /**
+     * A key pair that everybody has, for Register
+     * (verifications/post-quantum/README.md): the private key in PKCS#8, with
+     * the seed and the key, and its SubjectPublicKeyInfo.
+     */
+    private record KnownKey(int algorithm, byte[] seed, byte[] key, byte[] privateDer, byte[] publicDer) {
+        /** The bytes of a SubjectPublicKeyInfo of these before the key. */
+        private static final int PUBLIC_HEADER = 22;
+
+        static KnownKey read(String name, int algorithm, int seed) throws Fail {
+            String file = "/" + name.toLowerCase(Locale.ROOT);
+            try (InputStream ofPrivate = Versions.class.getResourceAsStream(file + ".key.der");
+                    InputStream ofPublic = Versions.class.getResourceAsStream(file + ".pub.der")) {
+                byte[] der = ofPrivate.readAllBytes();
+                return new KnownKey(algorithm, Arrays.copyOfRange(der, 30, 30 + seed),
+                    Arrays.copyOfRange(der, 30 + seed + 4, der.length), der, ofPublic.readAllBytes());
+            } catch (IOException e) {
+                throw Envelopes.ofTheDisk(e);
+            }
+        }
+
+        /** The sizes of FIPS 203 and 204. */
+        private int bits(boolean isPrivate) {
+            return 8 * (isPrivate ? key.length : publicDer.length - PUBLIC_HEADER);
+        }
+
+        private Item block(int format, boolean isPrivate) {
+            if (format == KeyFormatType.SEED_PRIVATE_KEY) {
+                // KMIP 3.0, 3.4: with both, more servers take it.
+                return Kit.makeTransparentBlock(format, Item.structure(Tag.KEY_MATERIAL, Item.bytes(Tag.SEED, seed),
+                    Item.bytes(Tag.KEY, key)), algorithm, bits(isPrivate));
+            }
+            byte[] der = isPrivate ? privateDer : format == KeyFormatType.RAW
+                ? Arrays.copyOfRange(publicDer, PUBLIC_HEADER, publicDer.length) : publicDer;
+            return Kit.makeKeyBlock(format, der, algorithm, bits(isPrivate));
+        }
+
+        /**
+         * Whether what came back is this key: a server may write it in another
+         * of the ways its format has, with the seed, the key or both.
+         */
+        boolean is(Item block, boolean isPrivate) {
+            Item material = Kit.keyMaterial(block);
+            if (material == null) {
+                return false;
+            }
+            if (material.type() == ItemType.BYTE_STRING) {
+                byte[] der = material.bytesValue();
+                return isPrivate ? has(der, seed) || has(der, key) : Arrays.equals(der, publicDer);
+            }
+            byte[] itsSeed = Kit.childBytes(material, Tag.SEED);
+            byte[] itsKey = Kit.childBytes(material, Tag.KEY);
+            return Kit.childEnumeration(block, Tag.KEY_FORMAT_TYPE) == KeyFormatType.SEED_PRIVATE_KEY
+                && (itsSeed == null || Arrays.equals(itsSeed, seed)) && (itsKey == null || Arrays.equals(itsKey, key));
+        }
+
+        private boolean isKem() {
+            return algorithm == CryptographicAlgorithm.ML_KEM_768;
+        }
+
+        /** Registers one key of the pair, for what it is for. */
+        String register(Session s, int format, boolean isPrivate) throws Fail {
+            int usage = isKem() ? isPrivate ? KEM_PRIVATE_USAGE : KEM_PUBLIC_USAGE : isPrivate ? SIGN : VERIFY;
+            return Kit.register(s, Kit.makeKey(isPrivate ? Tag.PRIVATE_KEY : Tag.PUBLIC_KEY, block(format, isPrivate)),
+                Kit.keyAttributes(algorithm, bits(isPrivate), usage));
+        }
+
+        /**
+         * Uses a registered private key of the pair with its public key, which
+         * is registered apart: only the right one fits.
+         */
+        void used(Session s, String privateId) throws Fail {
+            String publicId;
+            try {
+                publicId = register(s, KeyFormatType.X_509, false);
+            } catch (Fail f) {
+                if (!f.wasRefused()) {
+                    throw f;
+                }
+                publicId = register(s, KeyFormatType.RAW, false);
+            }
+            Kit.activate(s, privateId);
+            Kit.activate(s, publicId);
+            Kit.Pair pair = new Kit.Pair(privateId, publicId);
+            if (isKem()) {
+                decapsulates(s, pair, KemAlgorithm.MLKEM);
+            } else {
+                Algorithms.serverSignature(s, pair, null, false);
+            }
+        }
+    }
+
+    /** Whether {@code part} is somewhere in {@code bytes}. */
+    private static boolean has(byte[] bytes, byte[] part) {
+        for (int at = 0; at + part.length <= bytes.length; at++) {
+            if (Arrays.equals(bytes, at, at + part.length, part, 0, part.length)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static List<Format> formatsOf(String family, String name, int algorithm, int length, int seed) {
+        return List.of(
+            new Format(family, name, algorithm, length, seed, true, KeyFormatType.SEED_PRIVATE_KEY, "Seed Private Key"),
+            new Format(family, name, algorithm, length, seed, true, KeyFormatType.PKCS_8, "PKCS#8"),
+            new Format(family, name, algorithm, length, seed, false, KeyFormatType.X_509, "X.509"));
+    }
+
+    /**
+     * The keys of a post-quantum pair in the formats of KMIP 3.0: as the server
+     * gives those it made, and one it is given.
+     */
+    private static void postQuantumFormats(Session s) {
+        List<Format> formats =
+            new ArrayList<>(formatsOf("ML-KEM", "ML-KEM-768", CryptographicAlgorithm.ML_KEM_768, 1184, 64));
+        formats.addAll(formatsOf("ML-DSA", "ML-DSA-65", CryptographicAlgorithm.ML_DSA_65, 1952, 32));
+        for (Format format : formats) {
+            String row = format.family() + (format.isPrivate() ? " Private" : " Public") + " Key: " + format.title();
+            String of = format.isPrivate() ? "private" : "public";
+            String otherwise = !format.isPrivate() ? "" : "; if it does not leave the server, "
+                + (format.family().equals("ML-KEM") ? "Encapsulate with its public key and Decapsulate with it"
+                    : "Sign with it and Signature Verify with its public key");
+            s.check(Area.KEY_FORMAT, row, "generated by the server", "Create Key Pair (" + format.name()
+                + "); Get the " + of + " key (Key Format Type: " + format.title() + ")", format::made);
+            s.check(Area.KEY_FORMAT, row, "registered", "Register (a " + of + " key of " + format.name() + ", "
+                + format.title() + "); Get (the same)" + otherwise, format::registered);
+        }
     }
 
     private static Item withContext(String context) {
@@ -889,9 +1095,7 @@ public final class Versions {
                     + "Get both Secret Data, which must be two objects with the same secret",
                 x -> decapsulateSame(x, how));
         }
-        s.check(Area.KEY_FORMAT, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-            "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-            Versions::seedPrivateKey);
+        postQuantumFormats(s);
         s.check(Area.SIGNATURE, "ML-DSA-65", "with a Context String",
             "Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with the same Context "
                 + "String (valid), then with another",

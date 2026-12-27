@@ -23,7 +23,7 @@ static void told(const agility::Change& change) {
 
 static void make(Client& client, const agility::Guard& guard) {
     const auto key = guard.create_key(client, "payments-dek", examples::unique_name("dek"));
-    std::cout << "made " << examples::escaped(key.unique_identifier)
+    std::cout << "made " << examples::escaped(key.unique_identifier.text)
               << " as the recipe payments-dek says\n";
     examples::retire(client, key.unique_identifier);
 }
@@ -51,7 +51,7 @@ static int example(const std::string& folder, const std::string& first) {
         const auto made =
             client.send(examples::symmetric_key(spec::CryptographicAlgorithm::ChaCha20, 256));
         std::cerr << "the new version did not refuse ChaCha20\n";
-        examples::retire(client, made.unique_identifier.text);
+        examples::retire(client, made.unique_identifier);
         return 1;
     } catch (const RefusedError& refused) {
         std::cout << "refused, as the new version says: " << examples::escaped(refused.what()) << '\n';

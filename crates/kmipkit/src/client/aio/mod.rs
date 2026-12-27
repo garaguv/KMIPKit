@@ -5,6 +5,7 @@ mod pool;
 pub use pool::{Pool, PooledClient};
 
 use std::fmt;
+use std::io;
 use std::mem::take;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -102,6 +103,10 @@ impl Client {
     /// unknown state, or a call whose future was dropped during its exchange,
     /// the client drops the transport and every later call fails: see
     /// [`Client::over`](crate::Client::over).
+    ///
+    /// An exchange that is not answered in the time its call says
+    /// ([`Call::timeout`](crate::client::Call::timeout)), or in 120 seconds
+    /// ([`AsyncTransport::exchange_timeout`]), is ended.
     pub fn over(transport: impl AsyncTransport + 'static, version: Version) -> Client {
         Client::over_with(transport, version, Calls::new())
     }
@@ -578,21 +583,25 @@ impl Client {
                     .map_err(|error| (error, false))?
             }
         };
-        if let Some(limit) = limit
-            && !transport.limit_next_exchange(limit)
-        {
-            self.transport = Some(transport);
-            return Err((
-                transport::Error::Configuration(
-                    "this transport cannot limit the time of one exchange (Call::timeout)".into(),
-                ),
-                false,
-            ));
+        if let Some(limit) = limit {
+            transport.limit_next_exchange(limit);
         }
+        // The connections the client opens limit themselves; a transport of
+        // the program may not.
+        let limit = match self.connector {
+            Some(_) => None,
+            None => limit.unwrap_or_else(|| transport.exchange_timeout()),
+        };
         self.sent.store(true, Ordering::Relaxed);
-        let exchanged = match naming {
-            Some(naming) => transport.exchange_naming(request, naming).await,
-            None => transport.exchange_keeping_text(request).await,
+        let exchange = match naming {
+            Some(naming) => transport.exchange_naming(request, naming),
+            None => transport.exchange_keeping_text(request),
+        };
+        let exchanged = match limit {
+            Some(limit) => tokio::time::timeout(limit, exchange)
+                .await
+                .unwrap_or_else(|_| Err(transport::Error::Io(io::ErrorKind::TimedOut.into()))),
+            None => exchange.await,
         };
         match exchanged {
             Ok(received) => {

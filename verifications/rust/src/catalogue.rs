@@ -3,8 +3,7 @@
 //! object type, an attribute) or a way of using it worth telling apart (an
 //! algorithm with a mode, a key format).
 //!
-//! The rows a product adds to KMIP are here too: a server that does not have
-//! them refuses the check, and the report says so.
+//! What a product adds to KMIP is of the suite `vendor`, and of no other.
 
 use crate::harness::Area;
 
@@ -12,6 +11,9 @@ use crate::harness::Area;
 #[derive(Debug, Clone, Copy)]
 pub struct Table {
     pub area: Area,
+    /// The suite it is of, and its part.
+    pub suite: &'static str,
+    pub part: &'static str,
     /// The name of the table in a claims file.
     pub key: &'static str,
     pub title: &'static str,
@@ -20,10 +22,316 @@ pub struct Table {
     pub rows: &'static [&'static str],
 }
 
+/// One suite of `--suite` (docs/decisions/0082-the-verification-in-suites.md).
+#[derive(Debug, Clone, Copy)]
+pub struct Suite {
+    pub key: &'static str,
+    /// What it tries.
+    pub tries: &'static str,
+    /// What it needs of the server.
+    pub needs: &'static str,
+    /// The options that are only for it.
+    pub options: &'static [&'static str],
+    /// Its parts, each with what it tries.
+    pub parts: &'static [(&'static str, &'static str)],
+}
+
+/// Every suite, in the order of the report. From `oasis` on, only this
+/// program has them: they measure the server, and not a library.
+pub const SUITES: &[Suite] = &[
+    Suite {
+        key: "kmip",
+        tries: "What KMIP defines, each thing tried by itself, in each version.",
+        needs: "nothing but KMIP",
+        options: &["server-settings"],
+        parts: &[
+            ("operations", "Each operation of KMIP."),
+            (
+                "messages",
+                "Batches, the Asynchronous Indicator and the fields of a header.",
+            ),
+            ("connection", "The versions of TLS, and IPv6."),
+            (
+                "objects",
+                "Each type of object, and each structure of the messages.",
+            ),
+            ("formats", "The formats a key is registered in and read in."),
+            (
+                "algorithms",
+                "Each algorithm: making keys, encrypting, signing, MAC, hash, deriving and wrapping.",
+            ),
+            ("attributes", "Each attribute: set, read and changed."),
+            ("versions", "What is of one version of KMIP."),
+            (
+                "rotation",
+                "What a server does by itself when a key or an algorithm changes.",
+            ),
+        ],
+    },
+    Suite {
+        key: "post-quantum",
+        tries: "What resists a quantum computer. Its checks are of other suites: they run once, and count in both.",
+        needs: "KMIP 3.0, for most of it",
+        options: &[],
+        parts: &[
+            (
+                "keys",
+                "Making ML-KEM, ML-DSA and SLH-DSA keys, and what the server says of them.",
+            ),
+            (
+                "formats",
+                "Reading them, and registering them again, in their formats.",
+            ),
+            ("kem", "Encapsulate and Decapsulate."),
+            ("signatures", "Signing and verifying."),
+            (
+                "migration",
+                "Two signatures of a document, one of them post-quantum.",
+            ),
+            ("connection", "TLS with a post-quantum key exchange."),
+        ],
+    },
+    Suite {
+        key: "agility",
+        tries: "Crypto-agility: policies outside the program that say how keys are made.",
+        needs: "Create, Create Key Pair, Get Attributes, Locate and Re-key",
+        options: &["policy", "policy-signers", "issuer"],
+        parts: &[
+            (
+                "policies",
+                "Keys made by recipe, and requests that a rule refuses or fills in.",
+            ),
+            ("rotate", "A new key in place of another, by its name."),
+            (
+                "migrate",
+                "A key of another algorithm, data encrypted again, and two signatures.",
+            ),
+            (
+                "inventory",
+                "Every key with its policy, as CSV and as a CBOM.",
+            ),
+            (
+                "certificates",
+                "The certificates that end soon, and having one issued again.",
+            ),
+            (
+                "store",
+                "Policies in a folder or in the KMS, signed, and their new versions.",
+            ),
+            (
+                "central",
+                "A central server of policies, which this program starts, and what it asks of the KMS.",
+            ),
+        ],
+    },
+    Suite {
+        key: "data",
+        tries: "Data that the program encrypts with keys of its own, which a key of the KMS protects.",
+        needs: "Encrypt and Decrypt in AES-GCM",
+        options: &["file-size"],
+        parts: &[
+            (
+                "envelope",
+                "Envelope encryption of values, streams and files, and changing its key.",
+            ),
+            (
+                "field-encryption",
+                "The encrypted columns of a database, without a database.",
+            ),
+            (
+                "blind-index",
+                "Finding an encrypted value by a fingerprint.",
+            ),
+            ("secrets", "A secret of a configuration, read from the KMS."),
+        ],
+    },
+    Suite {
+        key: "signing",
+        tries: "Signing with a key that does not leave the KMS.",
+        needs: "Create Key Pair, Get and Sign",
+        options: &["pkcs11-module"],
+        parts: &[
+            (
+                "tokens",
+                "JSON Web Tokens, and the public keys as a JWK Set.",
+            ),
+            (
+                "platform-keys",
+                "A key of the KMS as a private key of the platform: certificates, decrypting and TLS.",
+            ),
+        ],
+    },
+    Suite {
+        key: "transfer",
+        tries: "Taking keys to another place.",
+        needs: "Get with a Key Wrapping Specification",
+        options: &[
+            "cloud-key",
+            "to-host",
+            "to-port",
+            "to-ca",
+            "to-cert",
+            "to-key",
+            "to-profile",
+        ],
+        parts: &[
+            (
+                "cloud",
+                "A key wrapped as AWS, Azure and Google take it. No cloud is called.",
+            ),
+            (
+                "servers",
+                "Keys moved to a second server, that of --to-host.",
+            ),
+        ],
+    },
+    Suite {
+        key: "client",
+        tries: "What the library does between the program and the server.",
+        needs: "Create, Get and Destroy",
+        options: &["concurrency", "listen"],
+        parts: &[
+            ("pool", "A pool of connections, and closing it."),
+            ("async", "The asynchronous pool."),
+            ("cancel", "A request that is cancelled."),
+            (
+                "batches",
+                "Several requests in one message, each with its answer.",
+            ),
+            ("retry", "What is sent again when a connection is lost."),
+            (
+                "hooks",
+                "A hook that sees each request, events and the log.",
+            ),
+            ("errors", "What an error says."),
+            (
+                "calls",
+                "Requests the program writes or shows, and retiring an object.",
+            ),
+            (
+                "listener",
+                "What the server sends to the program at --listen.",
+            ),
+            ("profile", "Whether KMIPKit has a profile for the server."),
+        ],
+    },
+    Suite {
+        key: "vendor",
+        tries: "What a product adds to KMIP: the one that --vendor names, and no other.",
+        needs: "to be that product",
+        options: &[],
+        parts: &[
+            (
+                "cosmian",
+                "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+            ),
+            (
+                "cases",
+                "Requests and right answers in files, without code. Only the program in Rust.",
+            ),
+        ],
+    },
+    Suite {
+        key: "oasis",
+        tries: "The test cases that OASIS publishes with KMIP.",
+        needs: "what each profile of KMIP asks for",
+        options: &["oasis-profiles", "server-settings"],
+        parts: &[
+            (
+                "profiles",
+                "The cases of the KMIP Profiles, with a result for each profile.",
+            ),
+            ("cases", "The KMIP Test Cases, which are of no profile."),
+        ],
+    },
+    Suite {
+        key: "security",
+        tries: "What a server must refuse, and that it goes on attending. What it finds goes to the maker of the server first, in private.",
+        needs: "a client certificate",
+        options: &["other-cert", "other-key"],
+        parts: &[
+            (
+                "tls",
+                "TLS older than 1.2, and certificates that must not be accepted.",
+            ),
+            (
+                "clients",
+                "What a second client can do with the objects of the first.",
+            ),
+            (
+                "messages",
+                "Messages that are cut, too long, too deep or with a wrong length. A few of each.",
+            ),
+        ],
+    },
+    Suite {
+        key: "load",
+        tries: "How many operations a second, and how long each takes. all does not have it: it has to be named.",
+        needs: "Create, Get, Encrypt and Destroy",
+        options: &["connections", "duration"],
+        parts: &[
+            ("operations", "Each operation, over one connection."),
+            ("connections", "Get, over more connections at once."),
+        ],
+    },
+    Suite {
+        key: "tools",
+        tries: "The programs of KMIPKit, each where its option says.",
+        needs: "what each program asks for",
+        options: &[
+            "cli",
+            "probe",
+            "pkcs11-module",
+            "terraform",
+            "terraform-provider",
+            "operator",
+            "kube-context",
+        ],
+        parts: &[
+            ("cli", "The command line, kmipkit."),
+            ("probe", "The probe of profiles, kmipkit-probe."),
+            ("pkcs11", "The PKCS#11 module."),
+            ("terraform", "The Terraform provider."),
+            (
+                "kubernetes",
+                "The operator of Kubernetes, in the context of --kube-context.",
+            ),
+        ],
+    },
+];
+
+/// The rows of the suite `post-quantum`, which are of other suites: the part,
+/// the key of the table and the row.
+pub const VIEWS: &[&str] = &[
+    "keys|key-pairs|ML-KEM-512",
+    "keys|key-pairs|ML-KEM-768",
+    "keys|key-pairs|ML-KEM-1024",
+    "keys|key-pairs|ML-DSA-44",
+    "keys|key-pairs|ML-DSA-65",
+    "keys|key-pairs|ML-DSA-87",
+    "keys|key-pairs|SLH-DSA-SHA2-128s",
+    "keys|attributes|NIST Security Category",
+    "keys|attributes|Quantum Safe",
+    "formats|key-formats|ML-KEM Private Key: Seed Private Key",
+    "formats|key-formats|ML-KEM Private Key: PKCS#8",
+    "formats|key-formats|ML-KEM Public Key: X.509",
+    "formats|key-formats|ML-DSA Private Key: Seed Private Key",
+    "formats|key-formats|ML-DSA Private Key: PKCS#8",
+    "formats|key-formats|ML-DSA Public Key: X.509",
+    "kem|operations|Encapsulate",
+    "kem|operations|Decapsulate",
+    "signatures|signatures|ML-DSA-65",
+    "signatures|signatures|SLH-DSA-SHA2-128s",
+    "migration|agility-migrate|Policy: two signatures, one of them post-quantum",
+    "connection|connection|TLS 1.3 with X25519MLKEM768",
+];
+
 /// Every table, in the order of the report.
 pub const TABLES: &[Table] = &[
     Table {
         area: Area::Operation,
+        suite: "kmip",
+        part: "operations",
         key: "operations",
         title: "Operations by KMIP version",
         heading: "Operation",
@@ -98,6 +406,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::Message,
+        suite: "kmip",
+        part: "messages",
         key: "messages",
         title: "Messages: batches and the Asynchronous Indicator",
         heading: "Feature",
@@ -111,10 +421,13 @@ pub const TABLES: &[Table] = &[
             "Asynchronous Indicator: Optional",
             "Asynchronous Indicator: Mandatory",
             "Maximum Response Size",
+            "Client Correlation Value",
         ],
     },
     Table {
         area: Area::Connection,
+        suite: "kmip",
+        part: "connection",
         key: "connection",
         title: "Connection: TLS and the network",
         heading: "Connection",
@@ -122,6 +435,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::ObjectType,
+        suite: "kmip",
+        part: "objects",
         key: "managed-objects",
         title: "Managed objects",
         heading: "Managed object",
@@ -145,6 +460,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::BaseObject,
+        suite: "kmip",
+        part: "objects",
         key: "base-objects",
         title: "Base objects",
         heading: "Base object",
@@ -175,6 +492,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::TransparentKey,
+        suite: "kmip",
+        part: "formats",
         key: "transparent-keys",
         title: "Transparent key structures",
         heading: "Structure",
@@ -192,6 +511,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::KeyFormat,
+        suite: "kmip",
+        part: "formats",
         key: "key-formats",
         title: "Key format types",
         heading: "Object: Key Format Type",
@@ -220,12 +541,19 @@ pub const TABLES: &[Table] = &[
             "Certificate Request: PKCS#10",
             "Private Key: PKCS#12",
             "ML-KEM Private Key: Seed Private Key",
+            "ML-KEM Private Key: PKCS#8",
+            "ML-KEM Public Key: X.509",
+            "ML-DSA Private Key: Seed Private Key",
+            "ML-DSA Private Key: PKCS#8",
+            "ML-DSA Public Key: X.509",
             "Key Compression Type: EC Public Key Type Uncompressed",
             "Key Compression Type: EC Public Key Type X9.62 Compressed Prime",
         ],
     },
     Table {
         area: Area::KeyGeneration,
+        suite: "kmip",
+        part: "algorithms",
         key: "key-generation",
         title: "Algorithms: symmetric key generation (Create)",
         heading: "Key",
@@ -253,6 +581,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::KeyPair,
+        suite: "kmip",
+        part: "algorithms",
         key: "key-pairs",
         title: "Algorithms: key pairs (Create Key Pair)",
         heading: "Key pair",
@@ -274,13 +604,19 @@ pub const TABLES: &[Table] = &[
             "Ed448",
             "DSA-2048",
             "DH-2048",
+            "ML-KEM-512",
             "ML-KEM-768",
+            "ML-KEM-1024",
+            "ML-DSA-44",
             "ML-DSA-65",
+            "ML-DSA-87",
             "SLH-DSA-SHA2-128s",
         ],
     },
     Table {
         area: Area::Encryption,
+        suite: "kmip",
+        part: "algorithms",
         key: "encryption",
         title: "Algorithms and modes: Encrypt and Decrypt",
         heading: "Algorithm",
@@ -294,7 +630,6 @@ pub const TABLES: &[Table] = &[
             "AES-OFB",
             "AES-CCM",
             "AES-XTS",
-            "AES-GCM-SIV",
             "AES Key Wrap (RFC 3394) as a mode of Encrypt",
             "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
             "ChaCha20-Poly1305",
@@ -302,13 +637,12 @@ pub const TABLES: &[Table] = &[
             "3DES-CBC",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-OAEP with AES-128-GCM (hybrid)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
         ],
     },
     Table {
         area: Area::Signature,
+        suite: "kmip",
+        part: "algorithms",
         key: "signatures",
         title: "Algorithms: Sign and Signature Verify",
         heading: "Algorithm",
@@ -330,14 +664,13 @@ pub const TABLES: &[Table] = &[
             "Digested Data (RSA PKCS#1 v1.5, SHA-256)",
             "Digested Data (ECDSA P-256, SHA-256)",
             "ML-DSA-65",
-            "JWS: RS256",
-            "JWS: PS256",
-            "JWS: ES256",
-            "JWS: EdDSA (Ed25519)",
+            "SLH-DSA-SHA2-128s",
         ],
     },
     Table {
         area: Area::Mac,
+        suite: "kmip",
+        part: "algorithms",
         key: "macs",
         title: "Algorithms: MAC and MAC Verify",
         heading: "Algorithm",
@@ -353,11 +686,12 @@ pub const TABLES: &[Table] = &[
             "HMAC-SHA3-384",
             "HMAC-SHA3-512",
             "AES-CMAC",
-            "AES-GMAC",
         ],
     },
     Table {
         area: Area::Hash,
+        suite: "kmip",
+        part: "algorithms",
         key: "hashes",
         title: "Algorithms: Hash",
         heading: "Algorithm",
@@ -379,6 +713,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::Derivation,
+        suite: "kmip",
+        part: "algorithms",
         key: "derivations",
         title: "Algorithms: Derive Key",
         heading: "Method",
@@ -400,6 +736,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::Wrapping,
+        suite: "kmip",
+        part: "algorithms",
         key: "wrapping",
         title: "Algorithms: key wrapping (Get, Export, Register, Import)",
         heading: "Scheme",
@@ -409,16 +747,15 @@ pub const TABLES: &[Table] = &[
             "AES-GCM",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
             "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
             "Encoding Option: TTLV Encoding",
             "Wrapping Method: MAC/sign",
         ],
     },
     Table {
         area: Area::Attribute,
+        suite: "kmip",
+        part: "attributes",
         key: "attributes",
         title: "Attributes",
         heading: "Attribute",
@@ -448,6 +785,7 @@ pub const TABLES: &[Table] = &[
             "Description",
             "Destroy Date",
             "Digest",
+            "Digest: of the Key Material",
             "Digital Signature Algorithm",
             "Encrypt Counter",
             "Extractable",
@@ -500,6 +838,8 @@ pub const TABLES: &[Table] = &[
     },
     Table {
         area: Area::Version,
+        suite: "kmip",
+        part: "versions",
         key: "versions",
         title: "What each KMIP version defines",
         heading: "Rule",
@@ -513,9 +853,11 @@ pub const TABLES: &[Table] = &[
         ],
     },
     Table {
-        area: Area::Agility,
-        key: "agility",
-        title: "Crypto-agility: changing keys and algorithms",
+        area: Area::Rotation,
+        suite: "kmip",
+        part: "rotation",
+        key: "rotation",
+        title: "Changing keys and algorithms: what the server does by itself",
         heading: "Behaviour",
         rows: &[
             "Re-key: the Name moves to the new key",
@@ -535,6 +877,16 @@ pub const TABLES: &[Table] = &[
             "Application Specific Information: in the common attributes of Create Key Pair",
             "Application Specific Information: kept by Register",
             "Application Specific Information: Re-key gives it to the new key",
+        ],
+    },
+    Table {
+        area: Area::Policies,
+        suite: "agility",
+        part: "policies",
+        key: "agility-policies",
+        title: "Crypto-agility: what recipes make and rules refuse",
+        heading: "Function",
+        rows: &[
             "Policy: a key by recipe",
             "Policy: a key pair by recipe",
             "Policy: whether the server can make its keys",
@@ -542,21 +894,479 @@ pub const TABLES: &[Table] = &[
             "Policy: a field a rule fills in",
             "Policy: warn mode sends and reports",
             "Policy: the mark of the policies in a key",
-            "Policy: the inventory",
-            "Policy: a new version while the program runs",
+        ],
+    },
+    Table {
+        area: Area::Rotate,
+        suite: "agility",
+        part: "rotate",
+        key: "agility-rotate",
+        title: "Crypto-agility: rotating keys",
+        heading: "Function",
+        rows: &[
             "Policy: a key rotated by its name",
             "Policy: a key pair rotated by its name",
             "Policy: a key that is not due is not rotated",
+            "Policy: a key rotated over the asynchronous pool",
+        ],
+    },
+    Table {
+        area: Area::Migrate,
+        suite: "agility",
+        part: "migrate",
+        key: "agility-migrate",
+        title: "Crypto-agility: moving to another algorithm",
+        heading: "Function",
+        rows: &[
             "Policy: a key migrated to what the recipe says now",
             "Policy: data encrypted again inside the server",
             "Policy: data encrypted again through the program",
             "Policy: two signatures of a document",
+            "Policy: two signatures, one of them post-quantum",
+        ],
+    },
+    Table {
+        area: Area::Inventory,
+        suite: "agility",
+        part: "inventory",
+        key: "agility-inventory",
+        title: "Crypto-agility: the inventory",
+        heading: "Function",
+        rows: &[
+            "Policy: the inventory",
+            "Inventory: without policies, with the certificates",
+        ],
+    },
+    Table {
+        area: Area::Certificates,
+        suite: "agility",
+        part: "certificates",
+        key: "agility-certificates",
+        title: "Crypto-agility: certificates",
+        heading: "Function",
+        rows: &[
+            "Certificates: the one that ends soon",
+            "Certificates: one issued again",
+            "Certificates: one of the authority of --issuer",
+        ],
+    },
+    Table {
+        area: Area::Store,
+        suite: "agility",
+        part: "store",
+        key: "agility-store",
+        title: "Crypto-agility: where policies are kept",
+        heading: "Function",
+        rows: &[
+            "Policy: a new version while the program runs",
+            "Store: a policy kept in the KMS, and its new version",
+            "Store: signed policies only",
+            "Store: the policies of --policy are signed",
+        ],
+    },
+    Table {
+        area: Area::Central,
+        suite: "agility",
+        part: "central",
+        key: "agility-central",
+        title: "Crypto-agility: the central server",
+        heading: "Function",
+        rows: &[
+            "Central: a policy and its new version reach the program",
+            "Central: what the KMS of a program can make",
+        ],
+    },
+    Table {
+        area: Area::Envelope,
+        suite: "data",
+        part: "envelope",
+        key: "data-envelope",
+        title: "Data: envelope encryption",
+        heading: "Function",
+        rows: &[
             "Envelope: seal and open",
             "Envelope: a changed byte or another context is refused",
             "Envelope: rewrap to another key",
             "Envelope: rewrap of files, resumable",
-            "Certificates: the one that ends soon",
-            "Certificates: one issued again",
+            "Envelope: the two suites",
+            "Envelope: a data key used again",
+            "Envelope: streams read in pieces",
+            "Envelope: a writer that takes a part each time",
+            "Envelope: a writer that fails",
+            "Envelope: a reader that fails",
+            "Envelope: a large file",
+            "Envelope: the same file twice in a rewrap",
+            "Envelope: data keys forgotten in the middle of a stream",
+        ],
+    },
+    Table {
+        area: Area::Fields,
+        suite: "data",
+        part: "field-encryption",
+        key: "data-field-encryption",
+        title: "Data: encrypted columns",
+        heading: "Function",
+        rows: &[
+            "Columns: a value opens in its column and in no other",
+            "Columns: values moved to another KMS key",
+        ],
+    },
+    Table {
+        area: Area::BlindIndex,
+        suite: "data",
+        part: "blind-index",
+        key: "data-blind-index",
+        title: "Data: the blind index",
+        heading: "Function",
+        rows: &[
+            "Blind index: a new key, opened twice",
+            "Blind index: its key moved to another KMS key",
+        ],
+    },
+    Table {
+        area: Area::Secrets,
+        suite: "data",
+        part: "secrets",
+        key: "data-secrets",
+        title: "Data: secrets of a configuration",
+        heading: "Function",
+        rows: &[
+            "Secrets: one by its Name",
+            "Secrets: one by its identifier",
+            "Secrets: a revoked one is refused",
+        ],
+    },
+    Table {
+        area: Area::Tokens,
+        suite: "signing",
+        part: "tokens",
+        key: "signing-tokens",
+        title: "Signing: tokens",
+        heading: "Function",
+        rows: &[
+            "JWS: RS256",
+            "JWS: PS256",
+            "JWS: ES256",
+            "JWS: EdDSA (Ed25519)",
+            "JWK Set: the old key and the new one after a change",
+        ],
+    },
+    Table {
+        area: Area::PlatformKeys,
+        suite: "signing",
+        part: "platform-keys",
+        key: "signing-platform-keys",
+        title: "Signing: a key of the KMS as a private key of the platform",
+        heading: "Function",
+        rows: &[
+            "Platform key: RSA, PKCS#1 v1.5 and PSS",
+            "Platform key: EC P-256",
+            "Platform key: Ed25519",
+            "Platform key: decrypts RSA-OAEP",
+            "Platform key: a certificate request",
+            "Platform key: a TLS server",
+        ],
+    },
+    Table {
+        area: Area::Cloud,
+        suite: "transfer",
+        part: "cloud",
+        key: "transfer-cloud",
+        title: "Transfer: a key for a cloud",
+        heading: "Function",
+        rows: &[
+            "Cloud: an AES key for AWS",
+            "Cloud: a private key for AWS",
+            "Cloud: a private key for Azure",
+            "Cloud: an AES key for Google",
+            "Cloud: a private key for Google",
+        ],
+    },
+    Table {
+        area: Area::Servers,
+        suite: "transfer",
+        part: "servers",
+        key: "transfer-servers",
+        title: "Transfer: keys to another server",
+        heading: "Function",
+        rows: &[
+            "Transfer: a key, within the server",
+            "Transfer: a rehearsal writes nothing",
+            "Transfer: a key, a pair and a secret to another server",
+            "Transfer: a second run makes nothing again",
+            "Transfer: a key that goes wrapped",
+        ],
+    },
+    Table {
+        area: Area::Pool,
+        suite: "client",
+        part: "pool",
+        key: "client-pool",
+        title: "Client: the pool",
+        heading: "Function",
+        rows: &["Pool: shared by threads", "Pool: closed with a client lent"],
+    },
+    Table {
+        area: Area::Async,
+        suite: "client",
+        part: "async",
+        key: "client-async",
+        title: "Client: the asynchronous pool",
+        heading: "Function",
+        rows: &[
+            "Asynchronous pool: many calls at once",
+            "Asynchronous pool: one client kept for several calls",
+        ],
+    },
+    Table {
+        area: Area::Cancel,
+        suite: "client",
+        part: "cancel",
+        key: "client-cancel",
+        title: "Client: cancelling",
+        heading: "Function",
+        rows: &["Cancel: the pool goes on after it"],
+    },
+    Table {
+        area: Area::Batches,
+        suite: "client",
+        part: "batches",
+        key: "client-batches",
+        title: "Client: batches",
+        heading: "Function",
+        rows: &["Batch: each request has its answer"],
+    },
+    Table {
+        area: Area::Retry,
+        suite: "client",
+        part: "retry",
+        key: "client-retry",
+        title: "Client: a connection that is lost",
+        heading: "Function",
+        rows: &[
+            "Retry: a connection that was closed is opened again",
+            "Retry: a Get whose answer was lost is sent again",
+            "Retry: a Create that may have arrived is not sent again",
+        ],
+    },
+    Table {
+        area: Area::Hooks,
+        suite: "client",
+        part: "hooks",
+        key: "client-hooks",
+        title: "Client: hooks, events and the log",
+        heading: "Function",
+        rows: &[
+            "Hook: refuses a request",
+            "Hook: fills a field",
+            "Telemetry: an event for each call",
+            "Log: no secret in it",
+        ],
+    },
+    Table {
+        area: Area::Errors,
+        suite: "client",
+        part: "errors",
+        key: "client-errors",
+        title: "Client: errors",
+        heading: "Function",
+        rows: &["Error: what the server refuses", "Error: what was closed"],
+    },
+    Table {
+        area: Area::Calls,
+        suite: "client",
+        part: "calls",
+        key: "client-calls",
+        title: "Client: calls written by the program",
+        heading: "Function",
+        rows: &[
+            "Call: what is shown is what is sent",
+            "Call: a message already encoded",
+            "Call: the answer as the server wrote it",
+            "Call: an object retired",
+        ],
+    },
+    Table {
+        area: Area::Listener,
+        suite: "client",
+        part: "listener",
+        key: "client-listener",
+        title: "Client: requests of the server",
+        heading: "Function",
+        rows: &["Listener: a Notify or a Put of the server"],
+    },
+    Table {
+        area: Area::Profile,
+        suite: "client",
+        part: "profile",
+        key: "client-profile",
+        title: "Client: the profile of the server",
+        heading: "Function",
+        rows: &["Profile: the one that fits", "Profile: a key with it"],
+    },
+    Table {
+        area: Area::VendorCosmian,
+        suite: "vendor",
+        part: "cosmian",
+        key: "vendor-cosmian",
+        title: "What Cosmian KMS adds to KMIP",
+        heading: "What it adds",
+        rows: &[
+            "Certify: the subject in its Certificate Attributes",
+            "Import: a PKCS#12 with its password in the link",
+            "Opaque Data Type: Vendor",
+            "Recommended Curve: Curve Ed25519 and Curve Ed448",
+            "AES-GCM-SIV",
+            "AES-GMAC, the IV before the tag",
+            "RSA-OAEP with AES-128-GCM (hybrid)",
+            "ECIES (NIST curves)",
+            "Salsa sealed box (X25519)",
+            "Key wrapping: AES-GCM, the IV inside the wrapped key",
+            "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+        ],
+    },
+    Table {
+        area: Area::VendorCases,
+        suite: "vendor",
+        part: "cases",
+        key: "vendor-cases",
+        title: "The cases in files",
+        heading: "Where they are",
+        rows: &["Those of the product", "Those of --vendor-cases"],
+    },
+    Table {
+        area: Area::OasisProfiles,
+        suite: "oasis",
+        part: "profiles",
+        key: "oasis-profiles",
+        title: "OASIS: the cases of each profile",
+        heading: "Profile",
+        rows: &[
+            "BL-M: Baseline",
+            "MSGENC-HTTPS-M: HTTPS",
+            "MSGENC-XML-M: XML",
+            "MSGENC-JSON-M: JSON",
+            "SKLC-M: Symmetric Key Lifecycle",
+            "SKLC-O: Symmetric Key Lifecycle, the optional cases",
+            "SKFF-M: Symmetric Key Foundry",
+            "AKLC-M: Asymmetric Key Lifecycle",
+            "AKLC-O: Asymmetric Key Lifecycle, the optional cases",
+            "CS-BC-M: Basic Cryptographic",
+            "CS-AC-M: Advanced Cryptographic",
+            "CS-RNG-M: RNG Cryptographic",
+            "CS-RNG-O: RNG Cryptographic, the optional cases",
+            "OMOS-M: Opaque Managed Object Store",
+            "OMOS-O: Opaque Managed Object Store, the optional cases",
+            "SASED-M: Storage Array with Self-Encrypting Drives",
+            "TL-M: Tape Library",
+            "AX-M: AES XTS",
+            "QS-M: Quantum Safe",
+            "PKCS11-M: PKCS#11",
+        ],
+    },
+    Table {
+        area: Area::OasisCases,
+        suite: "oasis",
+        part: "cases",
+        key: "oasis-cases",
+        title: "OASIS: the KMIP Test Cases",
+        heading: "Cases",
+        rows: &[
+            "TC-ADJUSTATTR",
+            "TC-AESXTS",
+            "TC-ASYNC",
+            "TC-CERTATTR",
+            "TC-CREATE",
+            "TC-CREG",
+            "TC-CS",
+            "TC-DERIVEKEY",
+            "TC-DIGESTS",
+            "TC-DLOGIN",
+            "TC-ECC",
+            "TC-ECDSA",
+            "TC-EXTRACTABLE",
+            "TC-I18N",
+            "TC-IMPEXP",
+            "TC-LOGIN",
+            "TC-MD",
+            "TC-MDO",
+            "TC-OFFSET",
+            "TC-OTP",
+            "TC-PGP",
+            "TC-PING",
+            "TC-PKCS12",
+            "TC-Q",
+            "TC-REENCRYPT",
+            "TC-REKEY",
+            "TC-RNG",
+            "TC-RSA",
+            "TC-SENSITIVE",
+            "TC-SETATTR",
+            "TC-SJ",
+            "TC-STREAM",
+            "TC-WRAP",
         ],
     },
 ];
+
+/// The suites and parts a row counts in: its own, and `post-quantum` if it is
+/// one of its [`VIEWS`].
+pub fn places(table: &Table, row: &str) -> Vec<(&'static str, &'static str)> {
+    let mut places = vec![(table.suite, table.part)];
+    for view in VIEWS {
+        let mut fields = view.splitn(3, '|');
+        let (part, key, of) = (fields.next(), fields.next(), fields.next());
+        if key == Some(table.key) && of == Some(row) {
+            places.push(("post-quantum", part.expect("a view has a part")));
+        }
+    }
+    places
+}
+
+/// The table of an area.
+pub fn table(area: Area) -> &'static Table {
+    let mut tables = TABLES.iter();
+    tables
+        .find(|table| table.area == area)
+        .expect("every area has its table")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn suites_tables_and_views_name_what_there_is() {
+        for table in TABLES {
+            let suite = SUITES.iter().find(|suite| suite.key == table.suite);
+            let suite = suite.unwrap_or_else(|| panic!("{}: no suite", table.key));
+            assert!(
+                suite.parts.iter().any(|(part, _)| *part == table.part),
+                "{}: no part {}",
+                table.key,
+                table.part
+            );
+        }
+        let mut viewed = Vec::new();
+        for table in TABLES {
+            for row in table.rows {
+                viewed.extend(places(table, row).into_iter().skip(1));
+            }
+        }
+        assert_eq!(viewed.len(), VIEWS.len(), "a view of a row no table has");
+        // Those that run something else, and record what it did.
+        let others = ["security", "load", "tools"];
+        for suite in SUITES.iter().filter(|s| !others.contains(&s.key)) {
+            for (part, _) in suite.parts {
+                let own = TABLES
+                    .iter()
+                    .any(|table| (table.suite, table.part) == (suite.key, *part));
+                assert!(
+                    own || viewed.contains(&(suite.key, *part)),
+                    "{}:{part} has nothing",
+                    suite.key
+                );
+            }
+        }
+    }
+}

@@ -75,7 +75,6 @@ import {
   QueryResponse,
   ReCertifyRequest,
   ReKeyKeyPairRequest,
-  ReProvisionRequest,
   RecoverRequest,
   RevocationReasonCode,
   RevokeRequest,
@@ -97,14 +96,17 @@ import {
   maskDescribe,
   tagName,
   vendorTag,
+  KmipError,
 } from 'kmipkit';
+import type { Client } from 'kmipkit';
 import type { KeyObject, X509Certificate } from 'node:crypto';
 import * as kit from '../kit.ts';
 import { publicOf } from './objects.ts';
 import * as local from '../local.ts';
+import * as settings from '../settings.ts';
 
 import { Area } from '../catalogue.ts';
-import { ALL_VERSIONS, type Session, versionLabel } from '../harness.ts';
+import { ALL_VERSIONS, classify, Kind, type Session, versionLabel, Way } from '../harness.ts';
 import { CIPHER_USAGE, MAC_USAGE } from '../kit.ts';
 
 const OP = Area.OPERATION;
@@ -181,8 +183,7 @@ export function gcm(): Item {
  */
 export function gcmRandomIv(): Item {
   return cryptographicParameters({
-    blockCipherMode: BlockCipherMode.GCM,
-    cryptographicAlgorithm: CryptographicAlgorithm.AES,
+    ...kit.modeFields(CryptographicAlgorithm.AES, BlockCipherMode.GCM),
     randomIv: true,
   });
 }
@@ -404,7 +405,8 @@ async function queryBaseObject(s: Session, asked: QueryFunctionAsked): Promise<b
   } else {
     found = answer.capabilityInformation;
   }
-  return s.ensure((found ?? []).length > 0, `the response has no ${asked.baseObject}`);
+  // It may have none to tell of, which is an answer.
+  return (found ?? []).length > 0 || s.failNotRun(`the server offers no ${asked.baseObject}`);
 }
 
 async function pingPlain(s: Session): Promise<boolean> {
@@ -1770,17 +1772,12 @@ async function encryptGcm(s: Session): Promise<boolean> {
   if (identifier === null) {
     return false;
   }
-  const plaintext = Buffer.from('interoperability with Cosmian KMS');
+  const plaintext = Buffer.from('a message for one reader');
   // Random IV is how a client asks the server for the IV (KMIP 2.1, section
   // 4.16): without it a server may refuse.
-  const parameters = cryptographicParameters({
-    blockCipherMode: BlockCipherMode.GCM,
-    cryptographicAlgorithm: CryptographicAlgorithm.AES,
-    randomIv: true,
-  });
   const request = new EncryptRequest({
     uniqueIdentifier: identifier,
-    cryptographicParameters: parameters,
+    cryptographicParameters: gcmRandomIv(),
     data: plaintext,
   });
   const encrypted = await s.go('Encrypt', request);
@@ -1819,7 +1816,7 @@ async function decryptGcm(s: Session): Promise<boolean> {
   if (identifier === null) {
     return false;
   }
-  const plaintext = Buffer.from('interoperability with Cosmian KMS');
+  const plaintext = Buffer.from('a message for one reader');
   const iv = kit.kitBytes(8, 12);
   const sealed = local.ok(
     s,
@@ -1877,11 +1874,7 @@ async function signPss(s: Session): Promise<boolean> {
   if (signedData.signatureData === null) {
     return s.failWrong('no Signature Data');
   }
-  const block = await kit.getBlock(s, publicId, KeyFormatType.PKCS_8);
-  if (block === null) {
-    return false;
-  }
-  const spki = kit.blockBytes(s, block);
+  const spki = await kit.publicKeyInfo(s, publicId);
   if (spki === null) {
     return false;
   }
@@ -2567,7 +2560,7 @@ function certifying(s: Session): void {
  * Certify the public key `publicId` (null: the request says which) with
  * these attributes.
  */
-async function certify(
+export async function certify(
   s: Session,
   step: string,
   publicId: string | null,
@@ -2599,13 +2592,28 @@ export async function selfSigned(
   s: Session,
   commonName: string,
 ): Promise<[string, string, string] | null> {
+  // INTEROP (2026-12-27, Cosmian KMS 5.31.0)
+  // Change: the subject in the structure of the product, only the flexible way.
+  // Reason: it does not read the subject from the attributes of KMIP.
+  // Standard: KMIP 2.1, 4.9 (Certificate Attributes).
+  const ofCosmian = s.way === Way.FLEXIBLE && s.serverIs('cosmian');
+  if (ofCosmian) s.note('the subject is in the structure of the vendor');
+  return await certifiedWith(s, commonName, ofCosmian);
+}
+
+/** The same, with the subject as KMIP says or as Cosmian KMS does. */
+async function certifiedWith(
+  s: Session,
+  commonName: string,
+  ofCosmian: boolean,
+): Promise<[string, string, string] | null> {
   const pair = await certifyingPair(s);
   if (pair === null) {
     return null;
   }
   const [privateId, publicId] = pair;
   const attributes = new Attributes().addEnumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509);
-  if (s.serverIs('cosmian')) {
+  if (ofCosmian) {
     const subject = cosmianSubject(commonName);
     if (subject === null) {
       s.failWrong("the library has no tag for Cosmian's Certificate Attributes");
@@ -2766,7 +2774,7 @@ async function certifyKmipSubject(s: Session): Promise<boolean> {
 
 async function certifyCosmianSubject(s: Session): Promise<boolean> {
   const commonName = s.newName();
-  const made = await selfSigned(s, commonName);
+  const made = await certifiedWith(s, commonName, true);
   if (made === null) {
     return false;
   }
@@ -3050,18 +3058,15 @@ async function certificates(s: Session): Promise<void> {
       'compare the subject and the key',
     certifyKmipSubject,
   );
-  // What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-  if (s.serverIs('cosmian')) {
-    await s.check(
-      OP,
-      'Certify',
-      "a public key, subject in Cosmian's Certificate Attributes structure",
-      'Create Key Pair (RSA 2048); Certify (public key; subject inside a structure ' +
-        "with Cosmian's extension tag); Get of the certificate and of the public key; " +
-        'compare the subject and the key',
-      certifyCosmianSubject,
-    );
-  }
+  await s.check(
+    Area.VENDOR_COSMIAN,
+    'Certify: the subject in its Certificate Attributes',
+    'a public key',
+    'Create Key Pair (RSA 2048); Certify (public key; subject inside a structure ' +
+      "with Cosmian's extension tag); Get of the certificate and of the public key; " +
+      'compare the subject and the key',
+    certifyCosmianSubject,
+  );
   await s.check(
     OP,
     'Certify',
@@ -3426,24 +3431,117 @@ export async function setConstraints(
   return (await s.go(step, new SetConstraintsRequest({ constraints }))) !== null;
 }
 
+// What a check that changes the settings of the whole server needs: nobody runs it
+// by accident where there are other clients.
+export const OF_THE_SERVER = ['--server-settings'] as const;
+
+/** What an error of the settings says; any other goes on. */
+function said(error: unknown): string {
+  if (error instanceof KmipError) return error.message || 'no details';
+  if (error instanceof settings.Unread) return error.message;
+  throw error;
+}
+
 /**
- * Set Constraints with none, so that the server does not keep those of a
- * check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
- * server refuses that, with an empty Constraints (2.1 Table 325 has the
- * field REQUIRED). A failure the attempt had before is the one that counts.
+ * Runs `body`, which changes a setting of the whole server, and leaves the
+ * server with the one it had, whatever happened in between. What `body`
+ * gives, or null if the check failed.
+ *
+ * It is read and compared the standard way, always: the flexible one reads an
+ * answer without what it does not understand, and that would be put back
+ * without it. What cannot be read cannot be put back, and then nothing is
+ * changed. It is put back on a connection of its own, since the one of the
+ * check may be what failed.
  */
-export async function clearConstraints(s: Session): Promise<boolean> {
-  const earlier = s.setAside();
-  let cleared = await setConstraints(s, 'Set Constraints (none)', null);
-  if (!cleared) {
-    s.forgive();
-    cleared = await setConstraints(s, 'Set Constraints (empty)', Item.structure(Tag.CONSTRAINTS));
+async function keeping<T>(
+  s: Session,
+  what: string,
+  read: (client: Client) => Promise<Item | null>,
+  write: (client: Client, had: Item | null) => Promise<unknown>,
+  body: () => Promise<T>,
+): Promise<T | null> {
+  const now = async (): Promise<Item | null> => {
+    await using client = await s.anotherClient(Way.STANDARD);
+    return await read(client);
+  };
+  let had: Item | null;
+  try {
+    had = await now();
+  } catch (error) {
+    let why = said(error);
+    if (error instanceof KmipError) {
+      const outcome = classify(`read the ${what}`, error);
+      if (outcome.kind === Kind.NOT_IN_VERSION) {
+        s.failStep(`read the ${what}`, error);
+        return null;
+      }
+      why = outcome.text;
+    }
+    s.failNotRun(
+      `the ${what} of the server cannot be read, so they could not be put back (${why})`,
+    );
+    return null;
   }
-  if (earlier !== null) {
-    s.forgive();
-    s.putBack(earlier);
+  let done: T;
+  try {
+    done = await body();
+  } finally {
+    let left = '';
+    // The second time, in case the server takes only that.
+    for (const way of [Way.STANDARD, Way.FLEXIBLE]) {
+      left = '';
+      try {
+        await using client = await s.anotherClient(way);
+        await write(client, had);
+      } catch (error) {
+        left = said(error);
+      }
+      try {
+        if (kit.itemEqual(await now(), had)) {
+          left = '';
+          break;
+        }
+        left ||= 'the server says others';
+      } catch (error) {
+        left ||= said(error);
+      }
+    }
+    if (left !== '') {
+      // Said even if the body failed: somebody has to look at the server.
+      s.leftBehind.push(`the ${what} of before, not put back (${left})`);
+      s.failWrong(`the ${what} of before were not put back: ${left}`);
+    }
   }
-  return cleared;
+  return s.failed ? null : done;
+}
+
+/**
+ * Runs `body` and puts the constraints back. With none, they are taken away
+ * as the test cases TC-MD-22 to 24 do (no Constraints) and, if a server
+ * refuses that, with an empty Constraints (2.1 Table 325 has the field
+ * REQUIRED).
+ */
+export function keepingConstraints<T>(s: Session, body: () => Promise<T>): Promise<T | null> {
+  const write = async (client: Client, had: Item | null): Promise<void> => {
+    try {
+      await client.setConstraints({ constraints: had });
+    } catch (error) {
+      if (had !== null || !(error instanceof KmipError)) throw error;
+      await client.setConstraints({ constraints: Item.structure(Tag.CONSTRAINTS) });
+    }
+  };
+  return keeping(s, 'constraints', settings.constraints, write, body);
+}
+
+/** The same with the defaults, which Query says. */
+export function keepingDefaults<T>(s: Session, body: () => Promise<T>): Promise<T | null> {
+  return keeping(
+    s,
+    'defaults',
+    settings.defaults,
+    (client, had) => client.setDefaults({ defaultsInformation: had }),
+    body,
+  );
 }
 
 /** Get Constraints: the Constraints (null: none); kit.FAILED if it failed. */
@@ -3455,12 +3553,7 @@ async function getConstraints(s: Session): Promise<Item | kit.Failed | null> {
   return answer.constraints;
 }
 
-/** Whether a server with these Constraints has none. */
-function noConstraints(constraints: Item | null): boolean {
-  return constraints === null || constraints.length === 0;
-}
-
-async function setConstraintsAndClear(s: Session): Promise<boolean> {
+async function setConstraintsOfBefore(s: Session): Promise<boolean> {
   const objectTypes = [
     ObjectType.CERTIFICATE,
     ObjectType.SYMMETRIC_KEY,
@@ -3478,28 +3571,15 @@ async function setConstraintsAndClear(s: Session): Promise<boolean> {
   }
   const constraints = Item.structure(Tag.CONSTRAINTS, Item.structure(Tag.CONSTRAINT, types));
 
-  if (!(await setConstraints(s, 'Set Constraints', constraints))) {
-    return false;
-  }
-  const wereSet = await getConstraints(s);
-  // Whatever happened, the server must not keep the constraints.
-  const cleared = await clearConstraints(s);
-  if (wereSet instanceof kit.Failed || !cleared) {
-    // The first of the two failures is the one the session recorded.
-    return false;
-  }
-  if (
-    !s.ensure(kit.itemEqual(wereSet, constraints), `Get Constraints returned ${maybeLine(wereSet)}`)
-  ) {
-    return false;
-  }
-  const none = await getConstraints(s);
-  if (none instanceof kit.Failed) {
+  const wereSet = await keepingConstraints(s, async () =>
+    (await setConstraints(s, 'Set Constraints', constraints)) ? getConstraints(s) : kit.FAILED,
+  );
+  if (s.failed || wereSet instanceof kit.Failed) {
     return false;
   }
   return s.ensure(
-    noConstraints(none),
-    `after clearing, Get Constraints returned ${maybeLine(none)}`,
+    kit.itemEqual(wereSet, constraints),
+    `Get Constraints returned ${maybeLine(wereSet)}`,
   );
 }
 
@@ -3534,11 +3614,8 @@ async function setDefaultLength(s: Session): Promise<boolean> {
       Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)),
     ),
   );
-  if (!(await setDefaults(s, 'Set Defaults', defaults))) {
-    return false;
-  }
-  // Back to the server's own.
-  return await setDefaults(s, 'Set Defaults (none)', null);
+  const set = await keepingDefaults(s, () => setDefaults(s, 'Set Defaults', defaults));
+  return set === true;
 }
 
 async function sessions(s: Session): Promise<void> {
@@ -3570,10 +3647,12 @@ async function sessions(s: Session): Promise<void> {
   await s.check(
     OP,
     'Set Constraints',
-    'a constraint every object of this suite satisfies, then none',
-    'Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set ' +
-      'Constraints (none, or else empty); Get Constraints',
-    setConstraintsAndClear,
+    'a constraint every object of this suite satisfies, then those of before',
+    'Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; ' +
+      'Set Constraints (those of before, none or else empty); Get Constraints',
+    setConstraintsOfBefore,
+    undefined,
+    OF_THE_SERVER,
   );
   await s.check(
     OP,
@@ -3587,9 +3666,12 @@ async function sessions(s: Session): Promise<void> {
     OP,
     'Set Defaults',
     'a default Cryptographic Length for symmetric keys',
-    'Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set ' +
-      'Defaults (none)',
+    'Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, ' +
+      'Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query ' +
+      'Defaults Information)',
     setDefaultLength,
+    undefined,
+    OF_THE_SERVER,
   );
 }
 
@@ -3732,20 +3814,6 @@ async function interopBegin(s: Session): Promise<boolean> {
   return (await s.go('Interop', request)) !== null;
 }
 
-async function reProvision(s: Session): Promise<boolean> {
-  const der = local.ok(s, local.certificateRequest(local.rsaKey(), 'kmipkit-interop-client'));
-  if (der === null) {
-    return false;
-  }
-  const certificateRequest = Item.structure(
-    Tag.CERTIFICATE_REQUEST,
-    Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
-    Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, der),
-  );
-  const request = new ReProvisionRequest({ certificateRequest });
-  return (await s.go('Re-Provision', request)) !== null;
-}
-
 async function unsupported(s: Session): Promise<void> {
   await s.check(OP, 'Archive', 'a key', 'Create; Archive', archive);
   await s.check(OP, 'Recover', 'a key', 'Create; Archive; Recover; Get', recoverKey);
@@ -3817,12 +3885,14 @@ async function unsupported(s: Session): Promise<void> {
     pkcs11Initialize,
   );
   await s.check(OP, 'Interop', 'Begin', 'Interop (Begin, an identifier)', interopBegin);
-  await s.check(
+  // Never sent, whatever the options: the server that does it makes invalid the
+  // credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+  s.notRun(
     OP,
     'Re-Provision',
-    'with a certificate request',
-    'Re-Provision (Certificate Request: PKCS#10)',
-    reProvision,
+    'never sent',
+    'nothing',
+    'it would make the credential of this run invalid',
   );
 }
 

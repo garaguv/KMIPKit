@@ -16,7 +16,7 @@ import {
 } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
-import { answersOf, ownedJson, wait, word, written } from './checks.ts';
+import { answersOf, ownedJson, serials, wait, word } from './checks.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
@@ -212,12 +212,126 @@ function optionsToC(options: CentralOptions, arena: Arena) {
  */
 export type DeliveryAnswer = 'applied' | 'refused' | 'failed' | 'kept' | 'other';
 
+/**
+ * Where a program stands with a policy:
+ *
+ * - `applied`: the version published is in force there.
+ * - `deprecated`: the version published says `deprecated: true`, and the policy is no longer applied
+ *   there.
+ * - `refused`: it refused the version published.
+ * - `kept`: it is no longer given it, and keeps it: signatures, or another policy needs it.
+ * - `pending`: it has not answered for the version published yet.
+ * - `other`: a state of a newer library that this package does not know.
+ */
+export type StandingState = 'applied' | 'deprecated' | 'refused' | 'kept' | 'pending' | 'other';
+
+/** Where a program stands with a policy. */
+export interface PolicyStanding {
+  /** The name of the policy. */
+  readonly policy: string;
+  readonly state: StandingState;
+  /** Why; null unless it is `refused` or `kept`. */
+  readonly why: string | null;
+}
+
+/** A policy that a central server publishes. */
+export interface PolicyStatus {
+  readonly name: string;
+  /** The *Unique Identifier* of the version published. */
+  readonly version: string;
+  readonly serial: bigint;
+  /** Whether that version says `deprecated: true`. */
+  readonly deprecated: boolean;
+  /** When it was published. */
+  readonly since: Date;
+}
+
+/** A program, as one of its connections to a central server shows it. */
+export interface ClientStatus {
+  /** The number of the connection. */
+  readonly number: number;
+  /** The subject of its certificate. */
+  readonly identity: string;
+  /** The Common Name of its certificate, or null. */
+  readonly cn: string | null;
+  /** The line of `clients.yaml` that decides for it, from 1; null if none matches: it is refused. */
+  readonly line: number | null;
+  /** Whether the connection is open. */
+  readonly connected: boolean;
+  /** Since when it is connected or, once it ended, since when it is gone. */
+  readonly since: Date;
+  /** Each policy it is given, or keeps, and where it stands. */
+  readonly policies: readonly PolicyStanding[];
+}
+
+/** What a central server knows (`CentralStatus.of`). From 1.5.0 on, with `kmipkit_agility_c` 1.3.0 or
+ * later. */
+export interface CentralStatus {
+  /** Each policy published, by name. */
+  readonly policies: readonly PolicyStatus[];
+  /** Each program that listens or listened, and each refused. */
+  readonly clients: readonly ClientStatus[];
+  /** What is wrong now: files left out, assignments not put in force. */
+  readonly problems: readonly string[];
+  /** Whether something needs a person: a problem, a program that no line of `clients.yaml` names, or a
+   * policy that a program refused. */
+  readonly hasTrouble: boolean;
+}
+
+export const CentralStatus = {
+  /** The status that `json` says: what `CentralServer.status` gave, or the text of a `status.json`. An
+   * `AgilityError` if it is not a status. */
+  of(json: string): CentralStatus {
+    const given = text(json, 'the status');
+    const hasTrouble = withArena((arena) => {
+      const trouble = arena.cell('b');
+      attempt(arena, (error) =>
+        lib().kmip_agility_status_has_trouble(arena.text(given), trouble.address, error),
+      );
+      return trouble.get('value');
+    });
+    type Since<T> = Omit<T, 'since'> & { since: number };
+    const { policies, clients, problems } = JSON.parse(given, serials) as {
+      policies: (Since<PolicyStatus> & { state: string })[];
+      clients: (Since<ClientStatus> & {
+        policies: { policy: string; state: string; why?: string }[];
+      })[];
+      problems: string[];
+    };
+    const date = (seconds: number) => new Date(seconds * 1000);
+    return {
+      policies: policies.map(({ name, version, serial, state, since }) => ({
+        name,
+        version,
+        serial,
+        deprecated: state === 'deprecated',
+        since: date(since),
+      })),
+      clients: clients.map(({ number, identity, cn, line, connected, since, policies: its }) => ({
+        number,
+        identity,
+        cn,
+        line,
+        connected,
+        since: date(since),
+        policies: its.map(({ policy, state, why }) => ({
+          policy,
+          state: word(state, ['applied', 'deprecated', 'refused', 'kept', 'pending'], 'other'),
+          why: why ?? null,
+        })),
+      })),
+      problems,
+      hasTrouble,
+    };
+  },
+};
+
 /** The last version of a policy that a central server sent to a program, and its answer. */
 export interface Delivery {
   /** The name of the policy. */
   readonly policy: string;
   /** The *Unique Identifier* of the version sent, the `version` of that policy in
-   * `CentralServer.status`. */
+   * `CentralStatus`. */
   readonly object: string;
   readonly answer: DeliveryAnswer;
   /** Why; null if it is `applied`. */
@@ -345,11 +459,10 @@ export class CentralServer {
     return names.map((name, index) => ({ name, uniqueIdentifier: versions[index]! }));
   }
 
-  /** What it publishes and who is connected, as `kmip_agility_central_status` says it
-   * (docs/c/agility.md). Each `serial` is a bigint, as that of a `Policy`: `JSON.stringify` needs to be
-   * told how to write it. */
-  async status(): Promise<Record<string, unknown>> {
-    return ownedJson(
+  /** What it publishes and who is connected: the JSON of its `status.json`, which `CentralStatus.of`
+   * reads. `JSON.parse` would round a large `serial`. */
+  async status(): Promise<string> {
+    return ownedText(
       await this.#life.use((central) =>
         madeOff((_, out, error) => off().kmip_agility_central_status(central, out, error)),
       ),
@@ -407,21 +520,6 @@ export class CentralServer {
   [Symbol.asyncDispose](): Promise<void> {
     return this.close();
   }
-}
-
-/** Whether something in the `status` of a central server, or in the text of its `status.json`, needs a
- * person: a problem, a program that no line of `clients.yaml` names, or a policy that a program
- * refused. An `AgilityError` if it is not a status. From 1.4.0 on, with `kmipkit_agility_c` 1.3.0 or
- * later. */
-export function statusHasTrouble(status: Readonly<Record<string, unknown>> | string): boolean {
-  const json = typeof status === 'string' ? status : written(status);
-  return withArena((arena) => {
-    const trouble = arena.cell('b');
-    attempt(arena, (error) =>
-      lib().kmip_agility_status_has_trouble(arena.text(json), trouble.address, error),
-    );
-    return trouble.get('value');
-  });
 }
 
 /** What `validate` checks besides the policies of the folder. */

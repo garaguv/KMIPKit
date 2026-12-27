@@ -87,11 +87,16 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             cTransport->Exchange = Upcalls.TransportExchangePtr;
             cTransport->Close = Upcalls.TransportClosePtr;
             cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
-            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
-                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->TlsDetails = Upcalls.TransportTlsDetailsPtr;
             cTransport->LimitNextExchange = Upcalls.TransportLimitPtr;
-            if (transport is IResponder)
+            if (transport is IResponder responder)
             {
+                cTransport->MaxMessageSize = responder.MaxMessageSize;
+                cTransport->MaxDepth = responder.MaxDepth;
+                if (cTransport->MaxMessageSize != 0 || cTransport->MaxDepth != 0)
+                {
+                    Library.Needs150("ignore the limits of an IResponder");
+                }
                 cTransport->Receive = Upcalls.TransportReceivePtr;
                 cTransport->Reply = Upcalls.TransportReplyPtr;
             }

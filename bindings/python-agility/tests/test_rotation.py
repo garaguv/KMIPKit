@@ -24,6 +24,7 @@ from kmipkit_agility import (
     Guard,
     Inventory,
     MadeUnder,
+    Mode,
     Policy,
     Rotated,
     RotationProblemKind,
@@ -96,7 +97,7 @@ def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
 def connected(server: Server, port: int = 0) -> Iterator[tuple[Guard, Client]]:
     with (
         Policy.from_yaml(POLICY) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(server, port=port or server.port, request_hook=guard.hook)) as client,
     ):
         yield guard, client
@@ -547,7 +548,7 @@ def test_several_requests_whose_answers_cannot_all_be_read(
     monkeypatch.setattr(rotation, "_tell", lambda steps, payload, why: told.append(why))
     # Nothing is added to the batch, nor sent.
     client: Any = SimpleNamespace(batch=lambda: None)
-    exchange = rotation._exchange(client, c_void_p(), step, [])
+    exchange = rotation._exchange(client, c_void_p(), step, [], True)
     failure = rotation.now(exchange)
     assert isinstance(failure, AgilityError)
     assert failure.status == agility.INTERNAL

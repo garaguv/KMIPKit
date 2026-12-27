@@ -1,5 +1,6 @@
 package io.github.kmipkit.verify.checks;
 
+import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateRequest;
@@ -9,6 +10,7 @@ import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.agility.AgilityException;
 import io.github.kmipkit.agility.Capability;
 import io.github.kmipkit.agility.CertificateInventory;
@@ -21,6 +23,7 @@ import io.github.kmipkit.agility.Guard;
 import io.github.kmipkit.agility.Inventory;
 import io.github.kmipkit.agility.InventoryCertificate;
 import io.github.kmipkit.agility.InventoryKey;
+import io.github.kmipkit.agility.KeyRequest;
 import io.github.kmipkit.agility.KeySignature;
 import io.github.kmipkit.agility.KmsReport;
 import io.github.kmipkit.agility.Mode;
@@ -37,8 +40,10 @@ import io.github.kmipkit.agility.SignatureCheck;
 import io.github.kmipkit.agility.Source;
 import io.github.kmipkit.agility.Store;
 import io.github.kmipkit.agility.VerifyOptions;
+import io.github.kmipkit.spec.CertificateRequestType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.HashingAlgorithm;
+import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.PaddingMethod;
 import io.github.kmipkit.spec.Tag;
@@ -46,8 +51,9 @@ import io.github.kmipkit.verify.Area;
 import io.github.kmipkit.verify.Fail;
 import io.github.kmipkit.verify.Kit;
 import io.github.kmipkit.verify.Local;
+import io.github.kmipkit.verify.Options;
+import io.github.kmipkit.verify.Outcome;
 import io.github.kmipkit.verify.Session;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -55,6 +61,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 
 /**
  * The package of crypto-agility, {@code io.github.kmipkit.agility}, against
@@ -64,17 +72,14 @@ import java.util.Locale;
  * itself; here the package does the work, and a check that does not pass
  * says what a program with policies cannot do on this server.
  *
- * <p>The central server is not here: it needs a certificate of a server,
- * which a verification is not given
- * (verifications/cosmian/agility-examples.sh runs it).
+ * <p>Where policies are kept, and the central server, are in
+ * {@link PolicyPlaces}.
  *
  * <p>The counterpart of verifications/rust/src/checks/policies.rs: the same
  * checks, in the same order, with the same rows, variants and texts.
  */
 public final class Policies {
     private Policies() {}
-
-    private static final Area AREA = Area.AGILITY;
 
     /** The plaintext the checks encrypt and sign. */
     private static final byte[] PLAINTEXT = Kit.text("kmipkit crypto-agility");
@@ -86,7 +91,7 @@ public final class Policies {
      * are of <em>Create</em> only, so that what a check cleans up is never
      * refused.
      */
-    private static String policyText(int length) {
+    static String policyText(int length) {
         return """
             format: 1
             name: interop
@@ -123,7 +128,7 @@ public final class Policies {
 
     /** What a check does under a guard. */
     @FunctionalInterface
-    private interface Guarded {
+    interface Guarded {
         void run(Session s, Guard guard) throws Fail;
     }
 
@@ -132,7 +137,7 @@ public final class Policies {
      * {@code guard}. The connection is dropped afterwards, so that no other
      * check has the guard.
      */
-    private static void guarded(Session s, Guard guard, Guarded body) throws Fail {
+    static void guarded(Session s, Guard guard, Guarded body) throws Fail {
         s.client().setRequestHook(guard.hook());
         try {
             body.run(s, guard);
@@ -144,16 +149,30 @@ public final class Policies {
     /** The same, under a guard of its own with the policy. */
     private static Session.Body underPolicy(int length, Mode mode, Guarded body) {
         return s -> {
-            try (Policy policy = Policy.fromYaml(policyText(length)); Guard guard = Guard.of(policy, mode)) {
+            try (Policy policy = ask("the policy", () -> Policy.fromYaml(policyText(length)));
+                    Guard guard = ask("the policy", () -> Guard.of(policy, mode))) {
                 guarded(s, guard, body);
-            } catch (AgilityException e) {
-                throw Fail.wrong("the policy: " + e.getMessage());
             }
         };
     }
 
     private static Session.Body underPolicy(Guarded body) {
         return underPolicy(256, Mode.ENFORCE, body);
+    }
+
+    /** What the package says by itself is a wrong result, or that this version of KMIP has not what it needs. */
+    static Fail said(String step, AgilityException e) {
+        return e.status() == AgilityException.INVALID_REQUEST
+            ? new Fail(Outcome.notInVersion(e.getMessage())) : Fail.wrong(step + ": " + e.getMessage());
+    }
+
+    /** A call of the package that sends nothing on the connection of the check. */
+    static <T> T ask(String step, Supplier<T> call) throws Fail {
+        try {
+            return call.get();
+        } catch (AgilityException e) {
+            throw said(step, e);
+        }
     }
 
     /** A call of the package that sends requests. */
@@ -173,7 +192,7 @@ public final class Policies {
         } catch (KmipException e) {
             throw Session.fail(step, s.keep(e));
         } catch (AgilityException e) {
-            throw Fail.wrong(step + ": " + e.getMessage());
+            throw said(step, e);
         }
     }
 
@@ -183,7 +202,7 @@ public final class Policies {
     }
 
     /** A key made by a recipe. */
-    private static Created make(Session s, Guard guard, String recipe, String name) throws Fail {
+    static Created make(Session s, Guard guard, String recipe, String name) throws Fail {
         Created made = step(s, "Create by recipe", c -> guard.createKey(c, recipe, name));
         track(s, made);
         return made;
@@ -192,15 +211,15 @@ public final class Policies {
     /** The same, <em>Active</em>. */
     private static Created makeActive(Session s, Guard guard, String recipe, String name) throws Fail {
         Created made = make(s, guard, recipe, name);
-        Kit.activate(s, made.uniqueIdentifier());
+        Kit.activate(s, made.uniqueIdentifier().text());
         if (made.publicKey() != null) {
-            Kit.activate(s, made.publicKey());
+            Kit.activate(s, made.publicKey().text());
         }
         return made;
     }
 
     private static void expectName(Session s, Guard guard, String name, String key) throws Fail {
-        String found = step(s, "the key by its name", c -> guard.key(c, name));
+        String found = step(s, "the key by its name", c -> guard.key(c, name)).text();
         Session.ensure(found.equals(key), name + " leads to " + found + ", not " + key);
     }
 
@@ -212,12 +231,12 @@ public final class Policies {
         }
         Session.ensure(done.problems().isEmpty(), () -> "the new key was made, with problems: "
             + done.problems().stream().map(RotationProblem::kind).toList());
-        String key = done.created().uniqueIdentifier();
+        String key = done.created().uniqueIdentifier().text();
         expectName(s, guard, name, key);
         return key;
     }
 
-    private static void expectLength(Session s, String key, int length) throws Fail {
+    static void expectLength(Session s, String key, int length) throws Fail {
         Item read = Kit.attribute(s, key, Tag.CRYPTOGRAPHIC_LENGTH);
         Session.ensure(Kit.itemEqual(read, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, length)),
             () -> "the key has " + Kit.itemLine(read) + ", not " + length);
@@ -244,6 +263,9 @@ public final class Policies {
     }
 
     public static void run(Session s) {
+        if (Options.option("policy") != null) {
+            ofTheUser(s, Path.of(Options.option("policy")));
+        }
         recipes(s);
         rules(s);
         marks(s);
@@ -253,13 +275,134 @@ public final class Policies {
         encryptingAgain(s);
         signatures(s);
         certificates(s);
+        PolicyPlaces.run(s);
+    }
+
+    // ---- The policies of --policy
+
+    private static final String ONE_KEY = "Policy: a key by recipe";
+    private static final String ONE_PAIR = "Policy: a key pair by recipe";
+    private static final String CAN = "Policy: whether the server can make its keys";
+    private static final String KEY_ROTATED = "Policy: a key rotated by its name";
+    private static final String PAIR_ROTATED = "Policy: a key pair rotated by its name";
+
+    /**
+     * A check that needs the rules of this program: with policies of the user
+     * it is not run, since theirs may say anything else. The rows that
+     * --policy runs with its own recipes are of {@link #ofTheUser}.
+     */
+    static void ours(Session s, Area area, String row, String variant, String sent, Session.Body body) {
+        if (Options.option("policy") == null) {
+            s.check(area, row, variant, sent, body);
+        } else if (!List.of(ONE_KEY, ONE_PAIR, CAN, KEY_ROTATED, PAIR_ROTATED).contains(row)) {
+            s.notRun(area, row, variant, sent, "needs the policy of this program, and --policy gives another");
+        }
+    }
+
+    /** A recipe of --policy, and the attributes it says. */
+    private record Said(String name, Attributes says) {}
+
+    /** The rows that say something with any policy. */
+    private static void ofTheUser(Session s, Path path) {
+        try {
+            if (Files.isDirectory(path)) {
+                try (Store store = Store.of(Source.folder(path)); Guard guard = store.guard(Mode.ENFORCE)) {
+                    ofTheUser(s, guard);
+                }
+            } else {
+                try (Policy policy = Policy.fromFile(path); Guard guard = Guard.of(policy, Mode.ENFORCE)) {
+                    ofTheUser(s, guard);
+                }
+            }
+        } catch (AgilityException e) {
+            s.check(Area.POLICIES, CAN, "of --policy", "nothing", s1 -> {
+                throw Fail.wrong("the policies of --policy: " + e.getMessage());
+            });
+            for (String row : List.of(ONE_KEY, ONE_PAIR)) {
+                s.notRun(Area.POLICIES, row, "of --policy", "nothing", "the policies of --policy cannot be read");
+            }
+            for (String row : List.of(KEY_ROTATED, PAIR_ROTATED)) {
+                s.notRun(Area.ROTATE, row, "of --policy", "nothing", "the policies of --policy cannot be read");
+            }
+        }
+    }
+
+    private static void ofTheUser(Session s, Guard guard) {
+        List<Policy> policies = guard.policies();
+        try {
+            List<Said> keys = new ArrayList<>();
+            List<Said> pairs = new ArrayList<>();
+            for (Policy policy : policies) {
+                for (String name : policy.recipes()) {
+                    switch (policy.recipe(name).makes()) {
+                        case KeyRequest.Key key -> keys.add(new Said(name, key.create().attributes()));
+                        case KeyRequest.Pair pair ->
+                            pairs.add(new Said(name, pair.createKeyPair().commonAttributes()));
+                    }
+                }
+            }
+            s.check(Area.POLICIES, CAN, "of --policy: what the check says, and what the server does",
+                "Query; Create and Create Key Pair (as each recipe says)",
+                s1 -> guarded(s1, guard, (session, g) -> {
+                    for (Policy policy : policies) {
+                        foreseen(session, g, policy);
+                    }
+                }));
+            byRecipe(s, guard, keys, ONE_KEY, KEY_ROTATED, "a key");
+            byRecipe(s, guard, pairs, ONE_PAIR, PAIR_ROTATED, "a key pair");
+        } finally {
+            policies.forEach(Policy::close);
+        }
+    }
+
+    private static void byRecipe(Session s, Guard guard, List<Said> recipes, String made, String rotated,
+            String what) {
+        if (recipes.isEmpty()) {
+            String why = "no recipe of --policy makes " + what;
+            s.notRun(Area.POLICIES, made, "of --policy", "nothing", why);
+            s.notRun(Area.ROTATE, rotated, "of --policy", "nothing", why);
+        }
+        for (Said recipe : recipes) {
+            String variant = "the recipe " + recipe.name() + " of --policy";
+            s.check(Area.POLICIES, made, variant, "Create or Create Key Pair (as the recipe says); Get Attributes",
+                s1 -> guarded(s1, guard, (session, g) -> {
+                    String id = make(session, g, recipe.name(), session.name()).uniqueIdentifier().text();
+                    for (int tag : new int[] {Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH}) {
+                        Item says = recipe.says() == null ? null : recipe.says().first(tag);
+                        if (says != null) {
+                            Item has = Kit.attribute(session, id, tag);
+                            Session.ensure(Kit.itemEqual(has, says), () -> "the key has " + Kit.itemLine(has)
+                                + ", and the recipe says " + Kit.itemLine(says));
+                        }
+                    }
+                }));
+            s.check(Area.ROTATE, rotated, variant,
+                "Create or Create Key Pair (as the recipe says); Activate; Re-key or Re-key Key Pair; "
+                    + "the key by its name",
+                s1 -> guarded(s1, guard, (session, g) -> recipeRotated(session, g, recipe.name())));
+        }
+    }
+
+    private static void recipeRotated(Session s, Guard guard, String recipe) throws Fail {
+        String name = s.name();
+        Created made = make(s, guard, recipe, name);
+        for (Id id : new Id[] {made.uniqueIdentifier(), made.publicKey()}) {
+            try {
+                if (id != null) {
+                    Kit.activate(s, id.text());
+                }
+            } catch (Fail f) {
+                // The recipe may activate it.
+            }
+        }
+        replaced(s, guard, name, step(s, "Re-key by policy", c -> guard.rotate(c, recipe, name)));
     }
 
     // ---- Recipes
 
     private static void keyByRecipe(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String key = make(s, guard, "dek", name).uniqueIdentifier();
+        String key = make(s, guard, "dek", name).uniqueIdentifier().text();
         List<Item> read = Kit.attributes(s, key, Tag.CRYPTOGRAPHIC_ALGORITHM, Tag.CRYPTOGRAPHIC_LENGTH);
         for (Item expected : List.of(
                 Item.enumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES),
@@ -275,15 +418,19 @@ public final class Policies {
         String name = s.name();
         Created made = makeActive(s, guard, "signing", name);
         Session.ensure(made.publicKey() != null, "no public key was given");
-        expectName(s, guard, name, made.uniqueIdentifier());
-        expectName(s, guard, name + Guard.PUBLIC_SUFFIX, made.publicKey());
+        expectName(s, guard, name, made.uniqueIdentifier().text());
+        expectName(s, guard, name + Guard.PUBLIC_SUFFIX, made.publicKey().text());
     }
 
     private static void whetherItCan(Session s, Guard guard) throws Fail {
-        KmsReport report;
         try (Policy policy = guard.policies().get(0)) {
-            report = step(s, "Query", policy::check);
+            foreseen(s, guard, policy);
         }
+    }
+
+    /** Whether the server makes the keys of {@code policy} that its check says. */
+    private static void foreseen(Session s, Guard guard, Policy policy) throws Fail {
+        KmsReport report = step(s, "Query", policy::check);
         for (RecipeCheck recipe : report.recipes()) {
             String can = recipe.can().name().toLowerCase(Locale.ROOT);
             s.note(recipe.recipe() + ": " + can + " (" + recipe.why() + ")");
@@ -292,7 +439,7 @@ public final class Policies {
                 make(s, guard, recipe.recipe(), s.name());
                 made = true;
             } catch (Fail f) {
-                if (!f.wasRefused()) {
+                if (!f.wasRefused() && f.outcome().kind() != Outcome.Kind.NOT_IN_VERSION) {
                     throw f;
                 }
                 made = false;
@@ -304,14 +451,14 @@ public final class Policies {
     }
 
     private static void recipes(Session s) {
-        s.check(AREA, "Policy: a key by recipe", "AES-256, named by the program",
+        ours(s, Area.POLICIES, ONE_KEY, "AES-256, named by the program",
             "Create (as the recipe says); Get Attributes (Cryptographic Algorithm, Cryptographic Length); "
                 + "Locate (Name)",
             underPolicy(Policies::keyByRecipe));
-        s.check(AREA, "Policy: a key pair by recipe", "RSA-2048, each key with its Name",
+        ours(s, Area.POLICIES, ONE_PAIR, "RSA-2048, each key with its Name",
             "Create Key Pair (as the recipe says); Activate both; the key by its name, of each",
             underPolicy(Policies::pairByRecipe));
-        s.check(AREA, "Policy: whether the server can make its keys",
+        ours(s, Area.POLICIES, CAN,
             "what the check says, and what the server does",
             "Query; Create and Create Key Pair (as each recipe says)",
             underPolicy(Policies::whetherItCan));
@@ -361,14 +508,14 @@ public final class Policies {
     }
 
     private static void rules(Session s) {
-        s.check(AREA, "Policy: what a rule refuses is not sent",
+        ours(s, Area.POLICIES, "Policy: what a rule refuses is not sent",
             "an AES-128 key, where the policy asks for 256 bits",
             "Create (AES-128, refused before it is sent); Locate (Name)",
             underPolicy(Policies::refusedBeforeSent));
-        s.check(AREA, "Policy: a field a rule fills in", "Contact Information",
+        ours(s, Area.POLICIES, "Policy: a field a rule fills in", "Contact Information",
             "Create (AES-256, the rule adds the attribute); Get Attributes (Contact Information)",
             underPolicy(Policies::filledIn));
-        s.check(AREA, "Policy: warn mode sends and reports", "a field it would fill in",
+        ours(s, Area.POLICIES, "Policy: warn mode sends and reports", "a field it would fill in",
             "Create (AES-256, sent as it is); Get Attributes (Contact Information)",
             underPolicy(256, Mode.WARN, Policies::warned));
     }
@@ -376,7 +523,7 @@ public final class Policies {
     // ---- What the keys say
 
     private static void mark(Session s, Guard guard) throws Fail {
-        String key = make(s, guard, "dek", s.name()).uniqueIdentifier();
+        String key = make(s, guard, "dek", s.name()).uniqueIdentifier().text();
         String mark = null;
         for (Item item : Kit.attributes(s, key, Tag.APPLICATION_SPECIFIC_INFORMATION)) {
             if (mark == null && Guard.TAG_NAMESPACE.equals(Kit.childText(item, Tag.APPLICATION_NAMESPACE))) {
@@ -405,7 +552,7 @@ public final class Policies {
     private static void inventory(Session s) throws Fail {
         String old = Operations.createAes(s, 128, null, null);
         underPolicy((session, guard) -> {
-            String made = make(s, guard, "dek", s.name()).uniqueIdentifier();
+            String made = make(s, guard, "dek", s.name()).uniqueIdentifier().text();
             Inventory inventory = step(s, "the inventory", guard::inventory);
             Session.ensure(inventory.complete(), "the inventory is not complete");
             InventoryKey key = in(inventory, made);
@@ -430,11 +577,11 @@ public final class Policies {
     }
 
     private static void marks(Session s) {
-        s.check(AREA, "Policy: the mark of the policies in a key", "Application Specific Information",
+        ours(s, Area.POLICIES, "Policy: the mark of the policies in a key", "Application Specific Information",
             "Create (as the recipe says, marked); Get Attributes (Application Specific Information); "
                 + "Locate (by it)",
             underPolicy(Policies::mark));
-        s.check(AREA, "Policy: the inventory",
+        ours(s, Area.INVENTORY, "Policy: the inventory",
             "a key made under the policy, and one the policy would refuse today; whether each resists a quantum "
                 + "computer; the inventory as CSV and as a CBOM",
             "Create (as the recipe says); Create (AES-128, without the policy); Locate and Get Attributes of "
@@ -445,39 +592,22 @@ public final class Policies {
     // ---- A new version
 
     private static void fromFolder(Session s) throws Fail {
-        try {
-            Path folder = Files.createTempDirectory("kmipkit-interop-");
+        Envelopes.inAFolder(s, (s1, folder) -> {
             Path file = folder.resolve("interop.yaml");
-            try {
-                Files.writeString(file, policyText(128));
-                follow(s, folder, file);
-            } finally {
-                Files.deleteIfExists(file);
-                Files.delete(folder);
+            Files.writeString(file, policyText(128));
+            // Without a time to read again, it is read when the check says.
+            try (Store store = ask("the store", () -> Store.of(Source.folder(folder)));
+                    Guard guard = ask("the store", () -> store.guard(Mode.ENFORCE))) {
+                PolicyPlaces.keyOf(s1, guard, 128);
+                Files.writeString(file, policyText(256));
+                PolicyPlaces.refreshed(store, Change.Kind.APPLIED);
+                PolicyPlaces.keyOf(s1, guard, 256);
             }
-        } catch (IOException e) {
-            throw Fail.wrong("the folder of policies: " + e);
-        }
-    }
-
-    private static void follow(Session s, Path folder, Path file) throws Fail, IOException {
-        // Without a time to read again, it is read when the check says.
-        try (Store store = Store.of(Source.folder(folder)); Guard guard = store.guard(Mode.ENFORCE)) {
-            guarded(s, guard, (session, g) ->
-                expectLength(s, make(s, g, "dek", s.name()).uniqueIdentifier(), 128));
-            Files.writeString(file, policyText(256));
-            List<Change> changes = store.refresh();
-            Session.ensure(changes.stream().anyMatch(change -> change.kind() == Change.Kind.APPLIED),
-                () -> "the new version was not applied: " + changes);
-            guarded(s, guard, (session, g) ->
-                expectLength(s, make(s, g, "dek", s.name()).uniqueIdentifier(), 256));
-        } catch (AgilityException e) {
-            throw Fail.wrong("the store: " + e.getMessage());
-        }
+        });
     }
 
     private static void newVersions(Session s) {
-        s.check(AREA, "Policy: a new version while the program runs", "from a folder",
+        ours(s, Area.STORE, "Policy: a new version while the program runs", "from a folder",
             "Create (as the recipe says: AES-128); the policy changes; Create (as the recipe says: AES-256); "
                 + "Get Attributes (Cryptographic Length)",
             Policies::fromFolder);
@@ -487,7 +617,7 @@ public final class Policies {
 
     private static void rotated(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         Rotated rotated = step(s, "Re-key by policy", c -> guard.rotate(c, "dek", name));
         String key = replaced(s, guard, name, rotated);
@@ -512,22 +642,40 @@ public final class Policies {
         }
     }
 
+    private static void rotatedOverThePool(Session s, Guard guard) throws Fail {
+        String name = s.name();
+        makeActive(s, guard, "dek", name);
+        try (AsyncPool pool = s.step("connect", () -> AsyncPool.open(s.options().requestHook(guard.hook()), 2))) {
+            Rotated rotated = step(s, "Re-key by policy", c -> {
+                try {
+                    return guard.rotateAsync(pool, "dek", name, null).join();
+                } catch (CompletionException e) {
+                    throw e.getCause() instanceof RuntimeException cause ? cause : e;
+                }
+            });
+            replaced(s, guard, name, rotated);
+        }
+    }
+
     private static void rotation(Session s) {
-        s.check(AREA, "Policy: a key rotated by its name", "AES-256, with what the old key encrypted",
+        ours(s, Area.ROTATE, KEY_ROTATED, "AES-256, with what the old key encrypted",
             "Create (as the recipe says); Activate; Encrypt; Re-key; the key by its name; Decrypt with the old "
                 + "key; Encrypt and Decrypt with the new one",
             underPolicy(Policies::rotated));
-        s.check(AREA, "Policy: a key pair rotated by its name", "RSA-2048",
+        ours(s, Area.ROTATE, PAIR_ROTATED, "RSA-2048",
             "Create Key Pair (as the recipe says); Activate both; Re-key Key Pair; the key by its name",
             underPolicy(Policies::pairRotated));
-        s.check(AREA, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
+        ours(s, Area.ROTATE, "Policy: a key that is not due is not rotated", "just made, with rotate_every 90 days",
             "Create (as the recipe says); Activate; Get Attributes (its dates)",
             underPolicy(Policies::notDue));
+        ours(s, Area.ROTATE, "Policy: a key rotated over the asynchronous pool", "AES-256",
+            "Create (as the recipe says); Activate; Re-key, by a client of the asynchronous pool; the key by its name",
+            underPolicy(Policies::rotatedOverThePool));
     }
 
     private static void migrated(Session s, Guard guard) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         try (Policy policy = Policy.fromYaml(policyText(256))) {
             guard.setPolicy(policy);
@@ -545,7 +693,7 @@ public final class Policies {
     }
 
     private static void migration(Session s) {
-        s.check(AREA, "Policy: a key migrated to what the recipe says now",
+        ours(s, Area.MIGRATE, "Policy: a key migrated to what the recipe says now",
             "AES-128 to AES-256, with what the old key encrypted",
             "Create (as the recipe says: AES-128); Activate; Encrypt; the policy changes; Create (AES-256); "
                 + "the links, the Name and Activate; the key by its name; Decrypt with the old key",
@@ -556,7 +704,7 @@ public final class Policies {
 
     private static void encryptedAgain(Session s, Guard guard, boolean throughTheClient) throws Fail {
         String name = s.name();
-        String old = makeActive(s, guard, "dek", name).uniqueIdentifier();
+        String old = makeActive(s, guard, "dek", name).uniqueIdentifier().text();
         Encrypted before = encrypt(s, old);
         Created key = step(s, "Re-key by policy", c -> guard.rotate(c, "dek", name)).created();
         track(s, key);
@@ -564,7 +712,7 @@ public final class Policies {
             .cryptographicParameters(Operations.gcmRandomIv());
         Encrypted moved = step(s, "encrypting again", c -> guard.reencrypt(c, "dek", name, before, options));
         Session.ensure(moved != null, "the data was taken for encrypted already");
-        Session.ensure(moved.uniqueIdentifier().equals(key.uniqueIdentifier()),
+        Session.ensure(moved.uniqueIdentifier().equals(key.uniqueIdentifier().text()),
             "it is under " + moved.uniqueIdentifier() + ", not " + key.uniqueIdentifier());
         expectDecrypts(s, moved);
     }
@@ -572,10 +720,10 @@ public final class Policies {
     private static void encryptingAgain(Session s) {
         String sent = "Create (as the recipe says); Activate; Encrypt; Re-key; Decrypt with the old key and "
             + "Encrypt with the new one; Decrypt";
-        s.check(AREA, "Policy: data encrypted again inside the server",
+        ours(s, Area.MIGRATE, "Policy: data encrypted again inside the server",
             "in one batch, without giving the plaintext", sent,
             underPolicy((session, guard) -> encryptedAgain(session, guard, false)));
-        s.check(AREA, "Policy: data encrypted again through the program",
+        ours(s, Area.MIGRATE, "Policy: data encrypted again through the program",
             "the plaintext comes and goes back", sent,
             underPolicy((session, guard) -> encryptedAgain(session, guard, true)));
     }
@@ -615,11 +763,43 @@ public final class Policies {
             && checks.get(1).state() == SignatureCheck.State.VALID, () -> "the checks are " + checks);
     }
 
+    /** A recipe more for the policy of the checks. */
+    private static final String POST_QUANTUM = """
+          signing-pq:
+            object_type: Key Pair
+            attributes: {Cryptographic Algorithm: ML-DSA-65}
+            private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+            public_key_attributes: {Cryptographic Usage Mask: [Verify]}
+        """;
+
+    private static void hybridSignatures(Session s, Guard guard) throws Fail {
+        try (Policy policy = ask("the policy cannot be read",
+                () -> Policy.fromYaml(policyText(256).replace("rules:", POST_QUANTUM + "rules:")))) {
+            guard.setPolicy(policy);
+        }
+        List<SignWith> keys = List.of(
+            new SignWith("signing", s.name(),
+                Kit.padded(CryptographicAlgorithm.RSA, PaddingMethod.PSS, HashingAlgorithm.SHA_256)),
+            new SignWith("signing-pq", s.name(),
+                new Kit.Parameters().algorithm(CryptographicAlgorithm.ML_DSA_65).item()));
+        for (SignWith key : keys) {
+            makeActive(s, guard, key.recipe(), key.name());
+        }
+        List<KeySignature> signed = step(s, "two signatures", c -> guard.signDual(c, keys, PLAINTEXT));
+        step(s, "verifying the two", c -> guard.verifyDual(c, PLAINTEXT, signed));
+    }
+
     private static void signatures(Session s) {
-        s.check(AREA, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
+        ours(s, Area.MIGRATE, "Policy: two signatures of a document", "RSA-2048 and RSA-3072, PSS with SHA-256",
             "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both; the same "
                 + "with one altered",
             underPolicy(Policies::twoSignatures));
+        ours(s, Area.MIGRATE, "Policy: two signatures, one of them post-quantum",
+            "RSA-2048 (PSS with SHA-256) and ML-DSA-65",
+            "Create Key Pair (as two recipes say); Activate; Sign with both; Signature Verify of both", s1 -> {
+                Versions.since(s1, KmipVersion.V3_0, "ML-DSA-65");
+                underPolicy(Policies::hybridSignatures).run(s1);
+            });
     }
 
     // ---- Certificates (docs/certificates.md): they need no policy
@@ -632,7 +812,8 @@ public final class Policies {
             .filter(found -> found.uniqueIdentifier().equals(id)).findFirst()
             .orElseThrow(() -> Fail.wrong(id + " is not in the list"));
         Session.ensure(Boolean.TRUE.equals(one.expiring()) && one.notAfter() != null,
-            () -> "whether it ends soon: " + one.expiring() + ", its date: " + one.notAfter() + ", " + one.error());
+            () -> "whether it ends soon: " + java.util.Objects.requireNonNullElse(one.expiring(), "None") + ", its date: "
+                + java.util.Objects.requireNonNullElse(one.notAfter(), "None") + ", " + one.error());
     }
 
     /** The renewal, and if the server refuses it, again with a PKCS#10 request made here. */
@@ -666,7 +847,7 @@ public final class Policies {
             // Forgiven.
         }
         Renewed renewed = renew(s, old, commonName);
-        String made = renewed.created().uniqueIdentifier();
+        String made = renewed.created().uniqueIdentifier().text();
         s.track(made);
         for (RotationProblem problem : renewed.problems()) {
             s.note(problem.kind() + ": " + problem.message());
@@ -675,18 +856,61 @@ public final class Policies {
         List<RotationProblem.Kind> kinds = renewed.problems().stream().map(RotationProblem::kind)
             .filter(kind -> kind != RotationProblem.Kind.DATES).toList();
         Session.ensure(kinds.isEmpty(), () -> "the new certificate was made, with problems: " + kinds);
-        String by = renewed.replaced().replacedBy();
-        Session.ensure(!made.equals(old) && made.equals(by),
+        Id by = renewed.replaced().replacedBy();
+        Session.ensure(!made.equals(old) && by != null && made.equals(by.text()),
             () -> old + " is replaced by " + by + ", and the new one is " + made);
     }
 
+    private static void inventoryWithoutPolicies(Session s) throws Fail {
+        String key = Kit.createAes(s, 256, Kit.CIPHER_USAGE);
+        String certificate =
+            Kit.register(s, Objects.certificateObject(Local.certificate(Local.rsa(), s.name())), null);
+        Inventory keys = step(s, "the inventory", Inventory::read);
+        CertificateInventory certificates =
+            step(s, "the certificates", c -> Certificates.list(c, Duration.ofDays(60)));
+        Session.ensure(keys.complete() && certificates.complete(), "the inventory is not complete");
+        InventoryKey one = in(keys, key);
+        Session.ensure(Boolean.TRUE.equals(one.quantumSafe()) && one.length() != null && one.length() == 256,
+            () -> "the key is " + one);
+        String cbom = ask("the CBOM", () -> keys.cbom(certificates));
+        Session.ensure(cbom.contains("\"bom-ref\": \"key:" + key + "\"")
+            && cbom.contains("\"bom-ref\": \"certificate:" + certificate + "\""),
+            "the CBOM has not the key and the certificate");
+    }
+
+    private static void certificateOfTheIssuer(Session s) throws Fail {
+        byte[] request = Local.certificateRequest(Local.rsa(), s.name());
+        String issuer = Options.option("issuer");
+        String made = Operations.certify(s, "Certify", null, CertificateRequestType.PKCS_10, request,
+            new Attributes().addItem(Kit.makeLinkAttribute(s, LinkType.CERTIFICATE_LINK, issuer)));
+        // Read, and nothing else: it is the user's.
+        byte[] authority = certificateOf(s, issuer);
+        Session.ensure(Local.isIssuedBy(certificateOf(s, made), authority),
+            "the certificate is not signed by the authority of --issuer");
+    }
+
+    private static byte[] certificateOf(Session s, String id) throws Fail {
+        Item object = Kit.get(s, id);
+        Session.ensure(object != null && object.tag() == Tag.CERTIFICATE, () -> id + " is not a certificate");
+        return Kit.childBytes(object, Tag.CERTIFICATE_VALUE);
+    }
+
     private static void certificates(Session s) {
-        s.check(AREA, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
+        s.checkIf(Area.INVENTORY, "Inventory: without policies, with the certificates",
+            "a key and a certificate, in one CBOM",
+            "Create (AES-256); Register (a self-signed certificate made here); Locate, Get Attributes and Get of "
+                + "every key and certificate",
+            List.of("Create", "Register", "Locate", "Get Attributes", "Get"), Policies::inventoryWithoutPolicies);
+        s.check(Area.CERTIFICATES, "Certificates: the one that ends soon", "of 30 days, asked for those that end within 60",
             "Register (a self-signed certificate made here); Locate, and Get Attributes and Get of every certificate",
             Policies::certificateEndsSoon);
-        s.check(AREA, "Certificates: one issued again", "a certificate the server issued",
+        s.check(Area.CERTIFICATES, "Certificates: one issued again", "a certificate the server issued",
             "Certify; Activate; Get and Get Attributes; Re-certify, with a PKCS#10 request if the server refuses "
                 + "without one; Get and Get Attributes of both; their links",
             Policies::certificateIssuedAgain);
+        s.checkIf(Area.CERTIFICATES, "Certificates: one of the authority of --issuer",
+            "of a PKCS#10 request made here",
+            "Get (the certificate of --issuer); Certify, with a Certificate Link to it; Get (the new certificate)",
+            List.of("--issuer", "Certify", "Get"), Policies::certificateOfTheIssuer);
     }
 }

@@ -199,6 +199,19 @@ internal static class Library
     }
 
     /// <summary>
+    /// Fails if the library is from before 1.5.0, which <paramref name="would"/> do something else without a word.
+    /// </summary>
+    internal static void Needs150(string would)
+    {
+        // It came with that release.
+        if (!Has("kmip_connection_receive"))
+        {
+            throw new NotSupportedException(
+                $"the KMIPKit library is older than 1.5.0 and would {would}: use kmipkit_c 1.5.0 or later");
+        }
+    }
+
+    /// <summary>
     /// Fails if the library is from before 1.4.0, which <paramref name="would"/> do something else without a word.
     /// </summary>
     internal static void Needs140(string would)

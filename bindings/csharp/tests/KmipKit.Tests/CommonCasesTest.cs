@@ -1,0 +1,404 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using KmipKit.Spec;
+using KmipKit.Types;
+using Xunit;
+using static KmipKit.Tests.Cases;
+
+namespace KmipKit.Tests;
+
+/// <summary>The common tests: one for each case of tests/common/cases.txt, under the same name in every language
+/// (docs/testing.md#the-common-tests). Those that were here before are in the other files.</summary>
+public sealed class CommonCasesTest
+{
+    /// <summary>A transport of the program, which keeps the messages it is given and answers as
+    /// <c>answer</c> says.</summary>
+    private sealed class InMemory(Func<byte[], byte[]>? answer = null) : ITransport, IAsyncTransport
+    {
+        internal List<Item> Sent { get; } = [];
+
+        internal static byte[] Respond(byte[] request) => Kmip.Respond(new Handler(), request).Bytes;
+
+        Encoding ITransport.Encoding => Encoding.Ttlv;
+
+        public byte[] Exchange(byte[] request)
+        {
+            Sent.Add(Item.Decode(Encoding.Ttlv, request));
+            return (answer ?? Respond)(request);
+        }
+
+        public Task<byte[]> ExchangeAsync(byte[] request) => Task.FromResult(Exchange(request));
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private static (Client Client, List<Item> Sent) Connected(Func<byte[], byte[]>? answer = null)
+    {
+        var transport = new InMemory(answer);
+        return (Client.Over(transport, KmipVersion.V2_1), transport.Sent);
+    }
+
+    private static KmipException Fails(ErrorKind kind, Action task)
+    {
+        KmipException failed = Assert.ThrowsAny<KmipException>(task);
+        Assert.Equal(kind, failed.Kind);
+        return failed;
+    }
+
+    private static string Utf8(string digits) => System.Text.Encoding.UTF8.GetString(Unhex(digits));
+
+    /// <summary>The Unique Identifier of each request of a message; null if it has none.</summary>
+    private static string?[] Identifiers(Item message) =>
+        [.. message.ChildrenWith(Tag.BatchItem)
+            .Select(each => each.Child(Tag.RequestPayload)!.Child(Tag.UniqueIdentifier)?.TextValue)];
+
+    // Items, structures and requests.
+
+    private static Item Make(string type, string value)
+    {
+        const uint tag = Tag.Comment;
+        CultureInfo culture = CultureInfo.InvariantCulture;
+        return type switch
+        {
+            "integer" => Item.Integer(tag, int.Parse(value, culture)),
+            "long" => Item.LongInteger(tag, long.Parse(value, culture)),
+            "big" => Item.BigInteger(tag, Unhex(value)),
+            "enumeration" => Item.Enumeration(tag, uint.Parse(value, culture)),
+            "boolean" => Item.Bool(tag, bool.Parse(value)),
+            "text" => Item.Text(tag, Utf8(value)),
+            "bytes" => Item.Bytes(tag, Unhex(value)),
+            "date" => Item.DateTime(tag, long.Parse(value, culture)),
+            "interval" => Item.Interval(tag, uint.Parse(value, culture)),
+            "date-micros" => Item.DateTimeExtended(tag, long.Parse(value, culture)),
+            "identifier" => Item.Identifier(tag, Utf8(value)),
+            "reference" => Item.Reference(tag, Utf8(value)),
+            "name-reference" => Item.NameReference(tag, Utf8(value)),
+            _ => throw new ArgumentException(type, nameof(type)),
+        };
+    }
+
+    private static string? Value(string type, Item item)
+    {
+        CultureInfo culture = CultureInfo.InvariantCulture;
+        switch (type)
+        {
+            case "integer": return item.IntegerValue?.ToString(culture);
+            case "long": return item.LongValue?.ToString(culture);
+            case "enumeration": return item.EnumerationValue?.ToString(culture);
+            case "boolean": return item.BooleanValue == true ? "true" : "false";
+            case "date" or "date-micros": return item.DateTimeValue?.ToString(culture);
+            case "interval": return item.IntervalValue?.ToString(culture);
+            default:
+                byte[] bytes = item.BytesValue ?? System.Text.Encoding.UTF8.GetBytes(item.TextValue!);
+                return bytes.Length == 0 ? "-" : Convert.ToHexString(bytes).ToLowerInvariant();
+        }
+    }
+
+    [Fact]
+    public void CommonItemWrittenAndRead()
+    {
+        foreach (string[] row in Rows("item_written_and_read"))
+        {
+            byte[] written = Unhex(row[2]);
+            Assert.Equal(written, Make(row[0], row[1]).Encode(Encoding.Ttlv));
+            Item read = Item.Decode(Encoding.Ttlv, written);
+            Assert.Equal(row[1], Value(row[0], read));
+            Assert.Equal(written, read.Encode(Encoding.Ttlv));
+        }
+    }
+
+    [Fact]
+    public void CommonItemReadWithinLimits()
+    {
+        foreach (string[] row in Rows("item_read_within_limits"))
+        {
+            Item Read() => Item.Decode(Encoding.Ttlv, Unhex(row[0]), null,
+                nuint.Parse(row[1], CultureInfo.InvariantCulture), nuint.Parse(row[2], CultureInfo.InvariantCulture));
+            if (row[3] == "read")
+            {
+                Read();
+            }
+            else
+            {
+                Assert.Contains(row[3].Replace('_', ' '), Assert.ThrowsAny<KmipException>(Read).Message);
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonItemTextThatIsNoText()
+    {
+        Fails(ErrorKind.InvalidArgument, () => Item.Text(Tag.Comment, "a\ud800").Encode(Encoding.Ttlv));
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            Fails(ErrorKind.InvalidArgument, () => client.Destroy("a\ud800").Send());
+        }
+        Assert.Empty(sent);
+    }
+
+    [Fact]
+    public void CommonStructureMissingOrUnexpected()
+    {
+        foreach (string[] row in Rows("structure_missing_or_unexpected"))
+        {
+            Item item = Item.Decode(Encoding.Ttlv, Unhex(row[0]));
+            ErrorValues values = Assert.ThrowsAny<KmipException>(() => Name.Of(item)).Values!;
+            Assert.Equal(Convert.ToUInt32(row[1], 16), values.Tag);
+            Assert.Equal((row[2] == "missing", row[2] == "unexpected"), (values.Missing, values.Unexpected));
+        }
+    }
+
+    [Fact]
+    public void CommonRequestWithAnEmptyIdentifier()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            batch.Add(new DestroyRequest().WithUniqueIdentifier(""));
+            batch.Add(new DestroyRequest());
+            batch.Send();
+        }
+        Assert.Equal(["", null], Identifiers(sent[0]));
+    }
+
+    [Fact]
+    public void CommonRequestWithAZeroInAText()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            Fails(ErrorKind.InvalidArgument, () => client.Destroy("a\0b").Send());
+        }
+        Assert.Empty(sent);
+    }
+
+    [Fact]
+    public void CommonSecretsAreNotShown()
+    {
+        byte[] secret = "hunter2"u8.ToArray();
+        var password = new CredentialUsernameAndPassword { Username = "ana", Password = "hunter2" };
+        Item secretData = Structures.SecretData(
+            SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, secret));
+        var request = new RegisterRequest { ObjectType = ObjectType.SecretData, Object = secretData };
+        ClientOptions options = new ClientOptions("localhost").WithPort(1).WithCredential(password.ToItem());
+        (Client client, _) = Connected();
+        using (client)
+        {
+            client.AddCredential(password.ToItem());
+            object[] shown =
+                [client.PreviewRequest(request), password, password.ToItem(), secretData, request, options, client];
+            foreach (string text in shown.Select(each => each.ToString()!))
+            {
+                foreach (string each in (string[])["hunter2", Convert.ToHexString(secret),
+                    BitConverter.ToString(secret), Convert.ToBase64String(secret).TrimEnd('=')])
+                {
+                    Assert.DoesNotContain(each, text, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+        }
+    }
+
+    // Functions of the program.
+
+    [Fact]
+    public void CommonHookThatThrows()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            client.SetRequestHook(_ => throw new InvalidOperationException("the hook fails"));
+            Fails(ErrorKind.Refused, () => client.Destroy("a-key").Send());
+        }
+        Assert.Empty(sent);
+    }
+
+    [Fact]
+    public void CommonTraceThatThrows()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        {
+            client.SetTrace(_ => throw new InvalidOperationException("the trace fails"));
+            client.DiscoverVersions(new DiscoverVersionsRequest());
+        }
+        Assert.Single(sent);
+    }
+
+    [Fact]
+    public void CommonTransportThatThrows()
+    {
+        (Client client, _) = Connected(_ => throw new IOException("the tunnel is gone"));
+        using (client)
+        {
+            KmipException failed =
+                Fails(ErrorKind.Connection, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
+            Assert.Contains("the tunnel is gone", failed.ToString());
+        }
+    }
+
+    [Fact]
+    public void CommonNobodyListens() => Assert.True(Fails(ErrorKind.Connection,
+        () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).NothingWasSent);
+
+    // Batches.
+
+    private static string OperationAs(int type) =>
+        Convert.ToHexString([0x42, 0, 0x5c, (byte)type, 0, 0, 0, 4, 0, 0, 0, (byte)Operation.DiscoverVersions]);
+
+    [Fact]
+    public void CommonBatchAnswerThatCannotBeRead()
+    {
+        (Client client, _) = Connected(request =>
+        {
+            string reply = Convert.ToHexString(InMemory.Respond(request));
+            // Each Operation of the answer of Query comes after the two of the batch items.
+            int first = reply.IndexOf(OperationAs(5), StringComparison.Ordinal);
+            return Convert.FromHexString(
+                reply[..first] + OperationAs(2) + reply[(first + OperationAs(2).Length)..]);
+        });
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            Receipt<QueryResponse> asked =
+                batch.Add(new QueryRequest { QueryFunctions = [QueryFunction.QueryOperations] });
+            Receipt<DiscoverVersionsResponse> versions = batch.Add(new DiscoverVersionsRequest());
+            BatchResults results = batch.Send();
+            Fails(ErrorKind.InvalidResponse, () => results.Get(asked));
+            Assert.NotNull(results.Payload(asked).Child(Tag.Operation));
+            results.Get(versions);
+        }
+    }
+
+    [Fact]
+    public void CommonBatchWithTheRequestAsItWasAdded()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            var request = new DestroyRequest { UniqueIdentifier = "first" };
+            batch.Add(request);
+            request.UniqueIdentifier = "second";
+            batch.Add(request);
+            batch.Send();
+        }
+        Assert.Equal(["first", "second"], Identifiers(sent[0]));
+    }
+
+    [Fact]
+    public void CommonBatchWithTheReceiptOfAnother()
+    {
+        (Client client, _) = Connected();
+        using (client)
+        using (Batch one = client.Batch(), other = client.Batch())
+        {
+            Receipt<DiscoverVersionsResponse> receipt = one.Add(new DiscoverVersionsRequest());
+            other.Add(new DiscoverVersionsRequest());
+            one.Send();
+            BatchResults results = other.Send();
+            Assert.ThrowsAny<ArgumentException>(() => results.Get(receipt));
+        }
+    }
+
+    [Fact]
+    public void CommonBatchIsSentOnce()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            batch.Add(new DiscoverVersionsRequest());
+            batch.Send();
+            Assert.ThrowsAny<Exception>(batch.Send);
+        }
+        Assert.Single(sent);
+    }
+
+    [Fact]
+    public void CommonBatchThatIsEmpty()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            Assert.ThrowsAny<Exception>(batch.Send);
+        }
+        Assert.Empty(sent);
+    }
+
+    // Pools.
+
+    private static ClientOptions Nobody() =>
+        new ClientOptions("127.0.0.1").WithPort(1).WithVersion(KmipVersion.V2_1);
+
+    [Fact]
+    public void CommonPoolOfSizeZero()
+    {
+        Assert.ThrowsAny<Exception>(() => Pool.Open(Nobody(), 0));
+        Assert.ThrowsAny<Exception>(() => AsyncPool.Open(Nobody(), 0));
+    }
+
+    [Fact]
+    public void CommonPoolChecksWithoutAConnection()
+    {
+        using Pool pool = Pool.Open(Nobody(), 1);
+        var request = new GetRequest { UniqueIdentifier = "a-key" };
+        pool.ValidateRequest(request);
+        Assert.Contains("a-key", pool.PreviewRequest(request));
+        Assert.Equal((0, 0), (pool.InUse, pool.Idle));
+    }
+
+    [Fact]
+    public async Task CommonAsyncPoolSaysItsVersion()
+    {
+        var transport = new InMemory();
+        await using (AsyncPool pool = AsyncPool.Over(transport, KmipVersion.V2_0))
+        {
+            Assert.Equal(KmipVersion.V2_0, pool.Version);
+        }
+        Assert.Empty(transport.Sent);
+    }
+
+    // The envelope.
+
+    [Fact]
+    public void CommonEnvelopeTimeThatIsNegative()
+    {
+        using var envelope = new Envelope("a-key");
+        foreach (TimeSpan time in (TimeSpan[])[TimeSpan.FromSeconds(-1), TimeSpan.FromTicks(-1)])
+        {
+            Assert.ThrowsAny<Exception>(() => envelope.WithReuseDataKey(1, time));
+            Assert.ThrowsAny<Exception>(() => envelope.WithCacheDataKeys(1, time));
+        }
+    }
+
+    [Fact]
+    public void CommonEnvelopeLimits()
+    {
+        var limits = new Dictionary<string, ulong>
+        {
+            ["segment_size"] = Envelope.DefaultSegmentSize,
+            ["min_segment_size"] = Envelope.MinSegmentSize,
+            ["max_segment_size"] = Envelope.MaxSegmentSize,
+            ["reuse_bytes"] = Envelope.DefaultReuseBytes,
+            ["max_reuse_messages"] = Envelope.MaxReuseMessages,
+            ["max_reuse_bytes"] = Envelope.MaxReuseBytes,
+        };
+        Assert.Equal(
+            Rows("envelope_limits").ToDictionary(row => row[0], row => ulong.Parse(row[1], CultureInfo.InvariantCulture)),
+            limits);
+        using var envelope = new Envelope("a-key");
+        Assert.Equal("a-key", envelope.Key);
+    }
+}

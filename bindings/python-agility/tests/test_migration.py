@@ -383,8 +383,8 @@ def test_a_guard_closed_under_way_does_not_lose_the_new_key(server: Server) -> N
 
 
 def test_what_names_no_key_is_refused() -> None:
-    """A placeholder, an index or a reference is not the identifier of a key."""
-    for identifier in (Id.placeholder(), Id.index(1), Id.reference("k"), "", None):
+    """A placeholder, an index or a name is not the identifier of a key."""
+    for identifier in (Id.placeholder(), Id.index(1), Id.name("k"), Id.reference(""), "", None):
         answer = EncryptResponse(
             unique_identifier=identifier,
             data=b"data",

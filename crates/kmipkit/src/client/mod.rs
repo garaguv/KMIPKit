@@ -877,6 +877,10 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
             "the host is a name or an address alone: the port is a setting of its own \
              (`ClientBuilder::port`), and an IPv6 address is written without brackets."
         }
+        transport::Error::Configuration(reason) if reason.starts_with(transport::NOTHING_SENT) => {
+            "nothing reached the server and the transport is still good: put right what it says, \
+             and send the request again."
+        }
         transport::Error::Configuration(_) | transport::Error::Setting { .. } => {
             "check the files given to `TlsConfig`: PEM certificates and keys, or a PKCS#12 \
              archive with its password."
@@ -2670,7 +2674,9 @@ impl ClientBuilder {
     /// ```
     ///
     /// The function is called on the thread that makes the call, and by
-    /// every client of a [`Pool`].
+    /// every client of a [`Pool`]. A function that panics is logged at
+    /// `error`, `a trace failed; the call goes on`; in a program built with
+    /// `panic = "abort"` the panic ends the program.
     pub fn trace(mut self, function: impl Fn(&Event) + Send + Sync + 'static) -> ClientBuilder {
         self.tracer = Some(Tracer::new(function));
         self
@@ -2718,7 +2724,9 @@ impl ClientBuilder {
     ///
     /// The function is called on the thread or task that makes the call,
     /// and by every client of a pool, so it must be quick and must not
-    /// block.
+    /// block. One that panics refuses the request, `the request hook
+    /// failed`, and is logged at `error`; in a program built with
+    /// `panic = "abort"` the panic ends the program.
     pub fn request_hook(
         mut self,
         function: impl Fn(&RequestMessage) -> Verdict + Send + Sync + 'static,

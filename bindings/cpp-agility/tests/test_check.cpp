@@ -225,7 +225,7 @@ void a_moved_policy_asks_nothing() {
 }
 
 /// Two recipes whose names C would cut into one.
-void a_name_has_no_zero_character() {
+void common_agility_name_with_a_zero() {
     const auto refused = fails(Status::InvalidPolicy, [] {
         (void)Policy::from_yaml("format: 1\nname: \"a\\0b\"\n");
     });
@@ -233,20 +233,40 @@ void a_name_has_no_zero_character() {
 }
 
 /// A server of KMIP 3.0 that names what it finds by reference wants it back so.
-void a_reference_stays_one() {
+void common_agility_reference_stays_one() {
     ClientOptions references = options(another_port("references"), {});
-    references.versions = {Version::V3_0};
+    references.version = Version::V3_0;
     auto client = Client::connect(references);
     const Guard guard(
         Policy::from_yaml(
             "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
             "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 256}\n"),
         Mode::Enforce);
-    const std::string made = guard.create_key(client, "dek", "orders").unique_identifier;
-    client.activate(made).send();
-    KMIP_CHECK_EQ(guard.key(client, "orders"), made);
+    const Id key = guard.create_key(client, "dek", "orders").unique_identifier;
+    KMIP_CHECK(key.kind == IdKind::Reference);
+    client.activate(key).send();
+    KMIP_CHECK(guard.key(client, "orders") == key);
+    EncryptRequest encrypt{};
+    encrypt.unique_identifier = key;
+    encrypt.data = OperationData::of("data");
+    KMIP_CHECK(Encrypted::of(client.send(encrypt)).id() == key);
+    const Rotated rotated = guard.rotate(client, "dek", "orders");
+    KMIP_CHECK(rotated.replaced.unique_identifier == key);
+    KMIP_CHECK(rotated.created.unique_identifier == guard.key(client, "orders"));
+    for (const InventoryKey& one : guard.inventory(client).keys) {
+        KMIP_CHECK(one.unique_identifier.kind == IdKind::Reference);
+    }
+    const auto found = certificates(client, std::chrono::seconds(0)).certificates;
+    const auto web = std::find_if(found.begin(), found.end(), [](const auto& one) {
+        return one.names == std::vector<std::string>{"web"};
+    });
+    KMIP_CHECK(web != found.end());
+    const Renewed renewed = renew_certificate(client, web->unique_identifier);
+    KMIP_CHECK(renewed.replaced.unique_identifier == web->unique_identifier);
+    KMIP_CHECK(renewed.created.unique_identifier.kind == IdKind::Reference);
     // A key the program names so arrives so: the server wants no other.
-    const std::string other = guard.create_key(client, "dek", "others").unique_identifier;
+    const std::string made = key.text;
+    const std::string other = guard.create_key(client, "dek", "others").unique_identifier.text;
     const auto refused = [&](bool reference) {
         const std::array<KeySignature, 2> both{
             KeySignature{.public_key = made, .signature = {1}, .reference = reference},
@@ -347,6 +367,6 @@ int main() {
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},
-         {"a_name_has_no_zero_character", a_name_has_no_zero_character},
-         {"a_reference_stays_one", a_reference_stays_one}});
+         {"common_agility_name_with_a_zero", common_agility_name_with_a_zero},
+         {"common_agility_reference_stays_one", common_agility_reference_stays_one}});
 }

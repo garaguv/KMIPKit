@@ -323,17 +323,16 @@ void the_answer_of_poll_is_the_response_of_the_operation_polled() {
     polled.info.extensions.push_back(Item::integer(vendor, 7));
     polled.info.unread_attributes.push_back(Item::integer(Tag::State, 1));
     polled.info.raw_ttlv = Secret(std::vector<std::uint8_t>{1, 2});
-    const auto created = CreateResponse::from_poll(polled);
+    const auto created = CreateResponse::from_poll(polled, Version::V2_1);
     KMIP_CHECK_EQ(created.unique_identifier.text, "made-1");
     KMIP_CHECK(created.info.extensions.size() == 1 && created.info.extensions[0].tag() == vendor);
     KMIP_CHECK(created.info.unread_attributes.size() == 1);
     KMIP_CHECK_EQ(created.info.raw_ttlv.size(), 2u);
     KMIP_CHECK(created.info.raw_json.empty());
     const auto refused =
-        error_of<InvalidArgumentError>([&] { (void)DestroyResponse::from_poll(polled); });
+        error_of<InvalidArgumentError>([&] { (void)DestroyResponse::from_poll(polled, Version::V2_1); });
     KMIP_CHECK(std::string(refused.what()).find("Object Type") != std::string::npos);
     // KMIP 3.0 writes an identifier in another way.
-    KMIP_CHECK_EQ(CreateResponse::from_poll(polled, Version::V2_1).unique_identifier.text, "made-1");
     (void)error_of<InvalidArgumentError>(
         [&] { (void)CreateResponse::from_poll(polled, Version::V3_0); });
 }
@@ -388,6 +387,18 @@ void an_empty_identifier_is_sent() {
         older.preview_request(DestroyRequest{}).find("UniqueIdentifier") == std::string::npos);
     (void)error_of<InvalidArgumentError>(
         [&] { (void)older.preview_request(DeactivateRequest{}); });
+    // Where it is not optional, and in a list, too.
+    const auto sent = [&](const auto& request) {
+        KMIP_CHECK(client.preview_request(request).find("UniqueIdentifier") != std::string::npos);
+    };
+    const Id none = Id::of("");
+    KMIP_CHECK(none != Id{} && none.empty());
+    sent(DeactivateRequest{.unique_identifier = none});
+    sent(ObliterateRequest{.unique_identifier = none});
+    sent(ValidateRequest{.unique_identifiers = {none}});
+    (void)error_of<InvalidArgumentError>(
+        [&] { (void)client.preview_request(ValidateRequest{.unique_identifiers = {Id{}}}); });
+    KMIP_CHECK((!types::Link{spec::LinkType::ParentLink, none}.to_item().empty()));
     (void)error_of<InvalidArgumentError>(
         [] { (void)types::Link{spec::LinkType::ParentLink, Id{}}.to_item(); });
 }

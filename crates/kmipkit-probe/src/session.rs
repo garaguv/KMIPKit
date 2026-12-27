@@ -196,6 +196,8 @@ pub(crate) struct Session {
     credentials: Vec<Credential>,
     vendor: Option<&'static Vendor>,
     clients: BTreeMap<(Channel, Version), Client>,
+    /// Whether each request has a connection of its own.
+    pub per_request: bool,
     pub log: Vec<Logged>,
     /// Every identifier a *Locate* gave.
     seen: HashSet<String>,
@@ -217,6 +219,7 @@ impl Session {
             credentials,
             vendor,
             clients: BTreeMap::new(),
+            per_request: false,
             log: Vec::new(),
             seen: HashSet::new(),
             stop,
@@ -343,9 +346,11 @@ impl Session {
                 other
             })
         };
-        if let Err(error) = &result
-            && !matches!(error, Error::Server { .. } | Error::NotPerformed)
-        {
+        let kept = matches!(
+            &result,
+            Ok(_) | Err(Error::Server { .. } | Error::NotPerformed)
+        );
+        if self.per_request || !kept {
             self.clients.remove(&(channel, version));
         }
         let answer = match &result {
@@ -394,9 +399,8 @@ impl Session {
         let result = client.send_with(request, &options);
         // After anything but a refusal of the server the connection may be
         // in a state of its own: the next request opens another.
-        if let Err(error) = &result
-            && !matches!(error, Error::Server { .. })
-        {
+        let kept = matches!(&result, Ok(_) | Err(Error::Server { .. }));
+        if self.per_request || !kept {
             self.clients.remove(&key);
         }
         result

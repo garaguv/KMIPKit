@@ -392,7 +392,7 @@ static void whole(void)
     server.pkcs12.data = (const uint8_t *)archive;
     server.pkcs12.len = (size_t)atoi(getenv("KMIP_TEST_PKCS12_LEN"));
     server.pkcs12_password = "kmipkit test passphrase";
-    server.https = true;
+    server.https_path = "/kmip"; /* it turns `https` on */
     server.encoding = KMIP_ENCODING_JSON;
     server.username = "alice";
     server.password = "secret";
@@ -633,9 +633,41 @@ static void asked_each_time(void)
     kmip_agility_source_free(source);
 }
 
+static int freed;
+
+/* Frees its own store, inside a refresh of it. */
+static void frees(void *user, const kmip_agility_change *change)
+{
+    kmip_agility_store **store = user;
+    CHECK(change->kind == KMIP_AGILITY_CHANGE_APPLIED);
+    freed++;
+    kmip_agility_store_free(*store);
+    *store = NULL;
+}
+
+static void freed_by_its_listener(void)
+{
+    write_policy(VERSION_1);
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_folder(getenv("KMIP_TEST_FOLDER"), &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(kmip_agility_store_on_change(store, frees, &store, NULL) == KMIP_STATUS_OK);
+    write_policy(VERSION_2);
+    uint32_t kind = 0;
+    CHECK(refresh(store, &kind) == 1 && kind == KMIP_AGILITY_CHANGE_APPLIED);
+    CHECK(freed == 1 && store == NULL);
+    CHECK(serial_in_force(guard) == 2);
+    kmip_agility_guard_free(guard);
+}
+
 int main(void)
 {
     whole();
+    freed_by_its_listener();
     asked_each_time();
     folder();
     options();

@@ -28,7 +28,8 @@ import (
 // still be running then: Close should make it return. Close is called on the
 // thread of the pool, or on the one that closes the pool, and must not wait.
 //
-// The pool cannot open the transport again and repeats nothing: once an
+// An error of Exchange that says that nothing was sent keeps the transport, as
+// Transport says. The pool cannot open the transport again and repeats nothing: once an
 // exchange has failed and the transport is closed, every later request fails
 // with an error of kind StatusConnection without sending anything. Make a
 // new pool over a new transport then.
@@ -71,6 +72,8 @@ func (t *asyncTransport) Exchange(request []byte) ([]byte, error) {
 	return t.Transport.Exchange(request)
 }
 
+func (t *asyncTransport) given() Transport { return t.Transport }
+
 // Close is called by the library.
 func (t *asyncTransport) Close() error {
 	closeTransport(t.Transport)
@@ -102,10 +105,14 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 	defer clear(message)
 	var response []byte
 	answered := false
-	reason := "the transport ended its goroutine without an answer"
+	reason, unsent := "the transport ended its goroutine without an answer", false
 	defer func() {
 		a := newArena()
 		defer a.free()
+		if unsent {
+			C.kmipkit_go_async_reply_fail_unsent(reply, a.cMessage(reason))
+			return
+		}
 		if !answered {
 			C.kmip_async_reply_fail(reply, a.cMessage(reason))
 			return
@@ -120,7 +127,9 @@ func answerExchange(transport Transport, message []byte, reply *C.kmip_async_rep
 	}()
 	got, err := transport.Exchange(message)
 	if err != nil {
-		reason = err.Error()
+		if reason, unsent = notSent(err); !unsent {
+			reason = err.Error()
+		}
 		return
 	}
 	response, answered = got, true

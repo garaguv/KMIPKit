@@ -18,7 +18,7 @@ internal static class PolicyTagExample
     /// The mark of a key, as the server keeps it; null if it has none. A key may have several <em>Application Specific
     /// Information</em>, each of a namespace: the guard's is one.
     /// </summary>
-    private static string? Mark(Client client, string key) =>
+    private static string? Mark(Client client, Id key) =>
         client.GetAttributes(key).WithAttribute(Tag.ApplicationSpecificInformation).Send()
             .Attributes!.All(Tag.ApplicationSpecificInformation)
             .FirstOrDefault(information =>
@@ -35,7 +35,7 @@ internal static class PolicyTagExample
         // the one asked for, is kept apart: it does not hide the mark.
         using Client client = Client.Connect(Common.Options().WithRequestHook(guard.Hook)
             .WithUnreadableAttributes(UnreadableAttributes.Keep));
-        string key = guard.CreateKey(client, "payments-dek", Common.UniqueName("dek")).UniqueIdentifier;
+        Id key = guard.CreateKey(client, "payments-dek", Common.UniqueName("dek")).UniqueIdentifier;
         try
         {
             if (Mark(client, key) is not { } mark)
@@ -52,7 +52,7 @@ internal static class PolicyTagExample
                     Item.Text(Tag.ApplicationNamespace, Guard.TagNamespace),
                     Item.Text(Tag.ApplicationData, mark)))
                 .Send();
-            string[] keys = (found.UniqueIdentifiers ?? []).Select(id => id.Text!).ToArray();
+            Id[] keys = [.. found.UniqueIdentifiers ?? []];
             string among = keys.Contains(key) ? "true" : "false";
             Console.WriteLine($"a Locate by it finds {keys.Length} key(s), {key} among them: {among}");
             // [/locate]

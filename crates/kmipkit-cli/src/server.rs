@@ -5,11 +5,15 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-use kmipkit::client::ClientBuilder;
+use kmipkit::client::{ClientBuilder, Connection};
+use kmipkit::protocol::credential::Credential;
 use kmipkit::transport::Encoding;
-use kmipkit::transport::tls::TlsConfig;
-use kmipkit::{Client, Version, profiles};
+use kmipkit::transport::tls::{TlsConfig, TlsVersion};
+use kmipkit::{Client, Secret, Version, profiles};
+use openssl::error::ErrorStack;
+use openssl::ssl::{SslContext, SslContextBuilder, SslMethod};
 
 /// The settings of a connection, by flag name, and their variables.
 pub const SETTINGS: &[(&str, &str)] = &[
@@ -18,18 +22,48 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("ca", "KMIP_CA"),
     ("cert", "KMIP_CERT"),
     ("key", "KMIP_KEY"),
+    ("key-passphrase-file", "KMIP_KEY_PASSPHRASE_FILE"),
+    ("pkcs12", "KMIP_PKCS12"),
+    ("pkcs12-password-file", "KMIP_PKCS12_PASSWORD_FILE"),
     ("server-name", "KMIP_SERVER_NAME"),
+    ("minimum-tls-version", "KMIP_MINIMUM_TLS_VERSION"),
+    ("maximum-tls-version", "KMIP_MAXIMUM_TLS_VERSION"),
+    ("cipher-list", "KMIP_CIPHER_LIST"),
+    ("cipher-suites", "KMIP_CIPHER_SUITES"),
+    ("groups", "KMIP_GROUPS"),
+    ("signature-algorithms", "KMIP_SIGNATURE_ALGORITHMS"),
+    ("crl-file", "KMIP_CRL_FILE"),
     ("kmip-version", "KMIP_VERSION"),
     ("profile", "KMIP_PROFILE"),
     ("profile-file", "KMIP_PROFILE_FILE"),
     ("transport", "KMIP_TRANSPORT"),
+    ("https-path", "KMIP_HTTPS_PATH"),
+    ("timeout", "KMIP_TIMEOUT"),
+    ("connect-timeout", "KMIP_CONNECT_TIMEOUT"),
+    ("exchange-timeout", "KMIP_EXCHANGE_TIMEOUT"),
+    ("connection", "KMIP_CONNECTION"),
     ("username", "KMIP_USERNAME"),
     ("password-file", "KMIP_PASSWORD_FILE"),
+    ("device-serial-number", "KMIP_DEVICE_SERIAL_NUMBER"),
+    ("device-password-file", "KMIP_DEVICE_PASSWORD_FILE"),
+    ("device-identifier", "KMIP_DEVICE_IDENTIFIER"),
+    ("network-identifier", "KMIP_NETWORK_IDENTIFIER"),
+    ("machine-identifier", "KMIP_MACHINE_IDENTIFIER"),
+    ("media-identifier", "KMIP_MEDIA_IDENTIFIER"),
+];
+
+/// The secrets, and the variables the command line reads them from. None is a
+/// flag nor in the configuration file: `NAME-file` names the file that has it.
+pub const SECRETS: &[(&str, &str)] = &[
+    ("password", "KMIP_PASSWORD"),
+    ("key-passphrase", "KMIP_KEY_PASSPHRASE"),
+    ("pkcs12-password", "KMIP_PKCS12_PASSWORD"),
+    ("device-password", "KMIP_DEVICE_PASSWORD"),
 ];
 
 /// What only the PKCS#11 module reads of a server (docs/pkcs11.md): the
 /// command line takes them and does nothing with them.
-pub const PKCS11_SETTINGS: &[&str] = &["pool", "timeout"];
+pub const PKCS11_SETTINGS: &[&str] = &["pool", "pool-wait"];
 
 /// What is wrong with a setting, with a hint or, if it is badly written, none.
 pub struct Problem {
@@ -116,10 +150,10 @@ pub fn read_config(text: &str) -> Result<(Option<String>, Servers), String> {
                 }
                 server = Some(name.to_string());
             }
-            (4, "password") => {
-                return Err(at(
-                    "a password is never in this file: KMIP_PASSWORD, or password-file: a file only you can read".into(),
-                ));
+            (4, key) if SECRETS.iter().any(|(name, _)| *name == key) => {
+                return Err(at(format!(
+                    "{key} is never in this file: {key}-file names a file only you can read"
+                )));
             }
             (4, key)
                 if server.is_some()
@@ -210,15 +244,31 @@ pub fn every_page<E>(
     }
 }
 
+/// The secret in the file that the setting `NAME-file` names, without the end
+/// of its line. A file that others can read is refused.
+pub fn secret(
+    flag: &str,
+    name: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<Secret<String>>, Problem> {
+    let Some(path) = get(&format!("{name}-file")) else {
+        return Ok(None);
+    };
+    let hint = format!("{flag}{name}-file");
+    owner_only(Path::new(&path), &hint)?;
+    let text = std::fs::read_to_string(&path)
+        .map_err(|error| Problem::new(format!("{path}: {error}"), &hint))?;
+    let text = Secret::new(text);
+    Ok(Some(text.trim_end_matches(['\r', '\n']).into()))
+}
+
 /// Refuses a file that others than its owner can read or write.
-pub fn owner_only(path: &Path) -> Result<(), Problem> {
+fn owner_only(path: &Path, hint: &str) -> Result<(), Problem> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(path)
-            .map_err(|error| {
-                Problem::new(format!("{}: {error}", path.display()), "--password-file")
-            })?
+            .map_err(|error| Problem::new(format!("{}: {error}", path.display()), hint))?
             .permissions()
             .mode();
         if mode & 0o077 != 0 {
@@ -233,7 +283,7 @@ pub fn owner_only(path: &Path) -> Result<(), Problem> {
         }
     }
     #[cfg(not(unix))]
-    let _ = path;
+    let _ = (path, hint);
     Ok(())
 }
 
@@ -248,8 +298,136 @@ pub fn port(flag: &str, https: bool, get: impl Fn(&str) -> Option<String>) -> Re
     }
 }
 
-/// The client of a server, but for its credentials. `get` gives each of
-/// [`SETTINGS`], and `flag` is what goes before their names in a problem. With
+/// The TLS versions, algorithms and revocation lists of a server. Each list
+/// is given to OpenSSL here once, so that a wrong one is refused at the start,
+/// by the name of its setting. The file of the revocation lists is not kept with
+/// `hold_files`: it is read again for each connection, because it changes.
+fn algorithms(
+    mut tls: TlsConfig,
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<TlsConfig, Problem> {
+    let version = |name: &str| match get(name).as_deref() {
+        None => Ok(None),
+        Some("1.2") => Ok(Some(TlsVersion::Tls12)),
+        Some("1.3") => Ok(Some(TlsVersion::Tls13)),
+        Some(other) => Err(Problem::usage(format!("{flag}{name} {other}: 1.2 or 1.3"))),
+    };
+    let (minimum, maximum) = (
+        version("minimum-tls-version")?,
+        version("maximum-tls-version")?,
+    );
+    if let Some(maximum) = maximum {
+        if minimum > Some(maximum) {
+            return Err(Problem::usage(format!(
+                "{flag}maximum-tls-version is older than {flag}minimum-tls-version"
+            )));
+        }
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(minimum) = minimum {
+        tls = tls.minimum_version(minimum);
+    }
+    type Try = fn(&mut SslContextBuilder, &str) -> Result<(), ErrorStack>;
+    type Set = fn(TlsConfig, String) -> TlsConfig;
+    let lists: [(&str, Try, Set); 4] = [
+        (
+            "cipher-list",
+            SslContextBuilder::set_cipher_list,
+            TlsConfig::cipher_list,
+        ),
+        (
+            "cipher-suites",
+            SslContextBuilder::set_ciphersuites,
+            TlsConfig::cipher_suites,
+        ),
+        (
+            "groups",
+            SslContextBuilder::set_groups_list,
+            TlsConfig::groups,
+        ),
+        (
+            "signature-algorithms",
+            SslContextBuilder::set_sigalgs_list,
+            TlsConfig::signature_algorithms,
+        ),
+    ];
+    for (name, attempt, set) in lists {
+        let Some(list) = get(name) else { continue };
+        SslContext::builder(SslMethod::tls_client())
+            .and_then(|mut context| attempt(&mut context, &list))
+            .map_err(|_| {
+                Problem::usage(format!(
+                    "{flag}{name} {list}: this OpenSSL does not have it, or not all of it"
+                ))
+            })?;
+        tls = set(tls, list);
+    }
+    if let Some(path) = get("crl-file") {
+        std::fs::File::open(&path)
+            .map_err(|error| Problem::new(format!("{flag}crl-file {path}: {error}"), CRL_HINT))?;
+        tls = tls.crl_file(path);
+    }
+    Ok(tls)
+}
+
+const CRL_HINT: &str = "it must be a PEM file with the revocation lists of every authority of the chain (docs/tls-recipes.md#revoked-certificates)";
+
+/// A time limit, in whole seconds.
+pub fn seconds(
+    flag: &str,
+    name: &str,
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<Duration>, Problem> {
+    let Some(text) = get(name) else {
+        return Ok(None);
+    };
+    match text.parse::<u32>() {
+        Ok(seconds) if seconds > 0 => Ok(Some(Duration::from_secs(seconds.into()))),
+        _ => Err(Problem::usage(format!(
+            "{flag}{name} {text}: a number of seconds, 1 or more"
+        ))),
+    }
+}
+
+/// The *Device* credential, if any of its fields is given.
+fn device(
+    flag: &str,
+    get: impl Fn(&str) -> Option<String>,
+    secret: impl Fn(&str) -> Result<Option<Secret<String>>, Problem>,
+) -> Result<Option<Credential>, Problem> {
+    let fields = [
+        "device-serial-number",
+        "device-identifier",
+        "network-identifier",
+        "machine-identifier",
+        "media-identifier",
+    ];
+    let [serial, device, network, machine, media] = fields.map(&get);
+    if [&serial, &device, &network, &machine, &media]
+        .iter()
+        .all(|field| field.is_none())
+    {
+        if get("device-password-file").is_some() {
+            return Err(Problem::usage(format!(
+                "{flag}device-password-file needs {flag}device-serial-number or another field of the device"
+            )));
+        }
+        return Ok(None);
+    }
+    Ok(Some(Credential::Device {
+        device_serial_number: serial,
+        password: secret("device-password")?,
+        device_identifier: device,
+        network_identifier: network,
+        machine_identifier: machine,
+        media_identifier: media,
+    }))
+}
+
+/// The client of a server, but for its user. `get` gives each of
+/// [`SETTINGS`], `secret` each of [`SECRETS`] but the password of the user, and
+/// `flag` is what goes before their names in a problem. With
 /// `hold_files` the certificates and the key are read now and kept in memory,
 /// not at the first connection.
 pub fn builder(
@@ -258,13 +436,14 @@ pub fn builder(
     insecure: bool,
     hold_files: bool,
     get: impl Fn(&str) -> Option<String>,
+    secret: impl Fn(&str) -> Result<Option<Secret<String>>, Problem>,
 ) -> Result<ClientBuilder, Problem> {
     let mut tls = TlsConfig::new();
     let read = |path: String| {
         std::fs::read(&path).map_err(|error| {
             Problem::new(
                 format!("{path}: {error}"),
-                "it must be a PEM file that can be read",
+                "it must be a file that can be read",
             )
         })
     };
@@ -274,17 +453,41 @@ pub fn builder(
             false => tls.ca_file(ca),
         };
     }
+    let archive = get("pkcs12");
     match (get("cert"), get("key")) {
+        (None, None) => {}
+        _ if archive.is_some() => {
+            return Err(Problem::usage(format!(
+                "{flag}pkcs12 has the certificate and the key: it goes without {flag}cert and {flag}key"
+            )));
+        }
         (Some(certificate), Some(key)) if hold_files => {
             tls = tls.identity_pem(read(certificate)?, read(key)?);
         }
         (Some(certificate), Some(key)) => tls = tls.identity_files(certificate, key),
-        (None, None) => {}
         _ => {
             return Err(Problem::usage(format!(
                 "{flag}cert and {flag}key go together"
             )));
         }
+    }
+    // Without what it opens it would do nothing, and nobody would know.
+    for (name, of) in [
+        ("key-passphrase-file", "key"),
+        ("pkcs12-password-file", "pkcs12"),
+    ] {
+        if get(name).is_some() && get(of).is_none() {
+            return Err(Problem::usage(format!("{flag}{name} needs {flag}{of}")));
+        }
+    }
+    if get("key").is_some()
+        && let Some(passphrase) = secret("key-passphrase")?
+    {
+        tls = tls.key_passphrase(passphrase.as_str());
+    }
+    if let Some(archive) = archive {
+        let password = secret("pkcs12-password")?.unwrap_or_default();
+        tls = tls.identity_pkcs12(read(archive)?, password.as_str());
     }
     if let Some(name) = get("server-name") {
         tls = tls.server_name(name);
@@ -292,6 +495,7 @@ pub fn builder(
     if insecure {
         tls = tls.insecure_skip_verification();
     }
+    tls = algorithms(tls, flag, &get)?;
     let mut builder = Client::builder(host).tls(tls);
     let https = match get("transport").as_deref().unwrap_or("ttlv-tls") {
         "ttlv-tls" => false,
@@ -313,7 +517,42 @@ pub fn builder(
             )));
         }
     };
+    if let Some(path) = get("https-path") {
+        if !https {
+            return Err(Problem::usage(format!(
+                "{flag}https-path needs {flag}transport ttlv-https, json-https or xml-https"
+            )));
+        }
+        if !path.starts_with('/') || !path.bytes().all(|byte| byte.is_ascii_graphic()) {
+            // It is not said: it may have a token.
+            return Err(Problem::usage(format!(
+                "{flag}https-path: a path that begins with /, without spaces"
+            )));
+        }
+        builder = builder.https_path(path);
+    }
     builder = builder.port(port(flag, https, &get)?);
+    if let Some(time) = seconds(flag, "timeout", &get)? {
+        builder = builder.timeout(Some(time));
+    }
+    if let Some(time) = seconds(flag, "connect-timeout", &get)? {
+        builder = builder.connect_timeout(Some(time));
+    }
+    if let Some(time) = seconds(flag, "exchange-timeout", &get)? {
+        builder = builder.exchange_timeout(Some(time));
+    }
+    match get("connection").as_deref() {
+        None | Some("persistent") => {}
+        Some("per-request") => builder = builder.connection(Connection::PerRequest),
+        Some(other) => {
+            return Err(Problem::usage(format!(
+                "{flag}connection {other}: persistent or per-request"
+            )));
+        }
+    }
+    if let Some(device) = device(flag, &get, &secret)? {
+        builder = builder.credential(device);
+    }
     if let Some(text) = get("kmip-version") {
         let version = Version::ALL
             .into_iter()

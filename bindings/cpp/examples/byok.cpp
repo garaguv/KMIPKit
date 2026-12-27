@@ -49,7 +49,7 @@ struct Key {
     Key& operator=(const Key&) = delete;
     ~Key() {
         try {
-            client.retire(id);
+            client.retire(id, examples::revocation_reason());
         } catch (const std::exception& error) {
             std::cerr << "could not destroy " << examples::escaped(id) << ": "
                       << examples::escaped(error.what()) << '\n';

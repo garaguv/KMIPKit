@@ -78,6 +78,23 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   as C text cannot hold it. The text fields of a request still refuse one.
 - `ClientOptions.toString` shows also the ciphers, the groups, the versions of TLS, the limits
   of a message and `poolWait`: they were left out.
+- In JSON and XML, `TextReading.LENIENT`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -164,6 +181,26 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `ClientOptions.caFiles` and `ListenerOptions.caFiles`: more files of authorities,
   beside `caFile` ([settings](../../docs/java/settings.md)). They need `kmipkit_c`
   1.5.0.
+- The example `ConfigSecret`: a method to copy that reads a password of the program's
+  settings from the KMS when it starts, for a program without Spring Boot
+  ([docs/java/keys.md](../../docs/java/keys.md#a-secret-for-the-programs-settings)).
+- `ListenerOptions.acceptTimeout(Duration.ZERO)`: `accept()` does not wait. It was
+  refused.
+- `Connection.receive()` and `reply(response)`: answering the requests of a server one
+  by one. `Kmip.respond` with a time and limits: the time of the response and the limits
+  of the request.
+- A function of a handler can close its own `Connection`, and `closedHere()` of an error
+  says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`maxMessageSize()` and
+  `maxDepth()`), and an asynchronous one is told the limit of a call
+  (`limitNextExchange`).
+- The probe takes `maxMessageSize` and `maxDepth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection.encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `reply`.
+  Both need `kmipkit_c` 1.5.0.
 - `ClientOptions.crlPem`: the revocation lists in memory, beside `crlFile`, which takes them from a file. A
   text or a file with no list, or with something in PEM that is not one, is refused.
 - `ClientOptions.checkTls`: checks the settings of TLS without connecting. It reads the files and
@@ -205,6 +242,24 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
   one when it loads it. The jar brings its own; a library of your own has to be of the
   same release or newer.
+- `Id` is `Serializable`, as an exception that has one must be.
+- Breaking: `httpsPath` turns HTTPS on by itself, as in Rust.
+  A path without `https(true)` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `onMessageExtension` of the handler is `onMessageExtensions`, called once
+  for each request with all its *Message Extensions*, and gives a list of those to
+  answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason.UNKNOWN_MESSAGE_EXTENSION` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: a `KmipException` of the kind `CONFIGURATION` that a transport of the
+  program throws says that nothing was sent: the call fails with that kind and
+  `nothingWasSent()`, and the transport stays open for the next one. For a transport
+  whose connection is lost, throw any other exception.
+- Breaking: `tlsDetails()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: `ErrorValues.ttlvProblem()` is `TtlvProblem.UNKNOWN` for a problem that only
+  a newer library knows. It was null, which now is only no problem. A `switch` over
+  `TtlvProblem` needs a case for it.
 
 ## [1.3.0] - 2026-12-24
 

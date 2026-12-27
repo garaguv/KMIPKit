@@ -340,9 +340,13 @@ static AsyncPool over(Function<byte[], CompletableFuture<byte[]>> tunnel) {
   completed at once or later, on any thread.
 - What `exchange` throws, or what the stage fails with, fails the request
   with the kind `CONNECTION` and its message; so does an answer of null.
+- If that failure is a `KmipException` of the kind `CONFIGURATION`, it says
+  that nothing was sent: the request fails with that kind,
+  `nothingWasSent()` is true, and the transport stays for the next one.
 - An exchange that is not answered in 120 seconds, or in the
   `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer
-  that comes later is dropped.
+  that comes later is dropped. A transport that passes the limit of a call on
+  implements `limitNextExchange(timeout)`, which is called before `exchange`.
 - The array `exchange` is given is filled with zeros when the stage ends, or
   when the transport is closed.
 - `close()` is called once: when an exchange fails, runs out of time or is cancelled,

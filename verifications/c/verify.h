@@ -13,6 +13,7 @@
  *   kit.c        small steps most checks share
  *   local.c      cryptography done on this side with OpenSSL (see local.h)
  *   report.c     the results document
+ *   settings.c   the constraints and the defaults of the server
  *   checks_*.c   the checks, by the part of KMIP they try
  *   main.c       the run
  *
@@ -88,6 +89,10 @@ typedef struct strings {
     size_t count;
 } strings;
 
+/* The `data` lines of a case of tests/common/cases.txt, without that word; none if the file is not
+ * where it was when the program was built. */
+strings common_data(const char *name);
+
 /* Adds a copy of `item`. */
 void strings_add(strings *list, const char *item);
 bool strings_contain(const strings *list, const char *item);
@@ -111,14 +116,25 @@ const char *option(const char *name);
 /* The items of an option that is a list separated by commas; false if the
  * option is not set. The caller frees the list. */
 bool option_list(const char *name, strings *items);
-/* Loads the server profile in the file --profile names, at the newest version
- * it lists, for options_profile(). Returns NULL, or what is wrong (to free);
- * without the option it does nothing. */
-char *options_load_profile(void);
-/* That profile, which lives as long as the program; NULL without --profile. */
+/* Loads the server profiles in the files that --profile and --to-profile name,
+ * each at the newest version it lists, for options_profile() and
+ * options_to_profile(). Returns NULL, or what is wrong (to free); without the
+ * options it does nothing. */
+char *options_load_profiles(void);
+/* Those profiles, which live as long as the program; NULL without the option. */
 const kmip_profile *options_profile(void);
+const kmip_profile *options_to_profile(void);
 /* The text of --help, to free. */
 char *options_usage(void);
+/* The text of --list-suites, that of verifications/suites.txt, to free. */
+char *options_suites(void);
+/* Whether the run is asked for something of this suite. */
+bool asks_suite(const char *suite);
+/* Whether --vendor names this product, a part of the suite vendor
+ * ("cosmian"). */
+bool vendor_is(const char *product);
+/* A number given in an option, which was checked when they were read. */
+uint64_t option_number(const char *name, uint64_t fallback);
 
 /* ---- KMIP versions ------------------------------------------------------ */
 
@@ -135,7 +151,7 @@ uint32_t version_from_label(const char *label);
 /* How messages travel to the server. */
 typedef enum transport {
     TRANSPORT_TTLV_TLS,   /* TTLV straight over TLS (--tls-port, 5696) */
-    TRANSPORT_TTLV_HTTPS, /* TTLV in HTTPS requests (--https-port, 9998) */
+    TRANSPORT_TTLV_HTTPS, /* TTLV in HTTPS requests (--https-port, 5696) */
     TRANSPORT_JSON_HTTPS, /* JSON in HTTPS requests */
     TRANSPORT_XML_HTTPS,  /* XML in HTTPS requests */
     TRANSPORT_COUNT
@@ -179,6 +195,7 @@ typedef struct reach {
     /* Another address of the server, kept by the caller; NULL: --host. Its
      * certificate is still checked against --server-name or --host. */
     const char *address;
+    uint16_t port;      /* another port; 0: that of the run */
     bool no_credential; /* no credential, even if --username gives one */
     /* The TLS key exchange groups to offer, in OpenSSL's syntax, kept by the
      * caller; NULL: OpenSSL's list. */
@@ -188,13 +205,15 @@ typedef struct reach {
 /* What the options of the connection say, each as it is by default if it is
  * not set. One that cannot be read ends the program. */
 uint16_t port_option(const char *name, uint16_t fallback);
+/* The port of the server for this transport. */
+uint16_t transport_port(transport t);
 int64_t timeout_option(void);     /* in milliseconds; 0: not set */
 uint32_t connection_option(void); /* KMIP_CONNECTION_* */
-/* An IPv6 address of the server: --ipv6-host, or one --host is or has. NULL,
- * said once, if there is none. */
+/* An IPv6 address of the server: --ipv6-host, or one --host is or has. NULL
+ * if there is none. */
 const char *ipv6_address(void);
 /* Whether this OpenSSL has X25519MLKEM768, the hybrid post-quantum group:
- * since 3.5. If not, it is said once. */
+ * since 3.5. */
 bool hybrid_group_available(void);
 const char *https_path(void);
 /* The whole of a file, for the caller to free(); NULL if it cannot be
@@ -222,7 +241,35 @@ typedef enum area {
     AREA_WRAPPING,
     AREA_ATTRIBUTE,
     AREA_VERSION,
-    AREA_AGILITY
+    AREA_ROTATION,
+    AREA_POLICIES,
+    AREA_ROTATE,
+    AREA_MIGRATE,
+    AREA_INVENTORY,
+    AREA_CERTIFICATES,
+    AREA_STORE,
+    AREA_CENTRAL,
+    AREA_ENVELOPE,
+    AREA_FIELDS,
+    AREA_BLIND_INDEX,
+    AREA_SECRETS,
+    AREA_TOKENS,
+    AREA_PLATFORM_KEYS,
+    AREA_CLOUD,
+    AREA_SERVERS,
+    AREA_POOL,
+    AREA_ASYNC,
+    AREA_CANCEL,
+    AREA_BATCHES,
+    AREA_RETRY,
+    AREA_HOOKS,
+    AREA_ERRORS,
+    AREA_CALLS,
+    AREA_LISTENER,
+    AREA_PROFILE,
+    AREA_VENDOR_COSMIAN,
+    AREA_VENDOR_CASES,
+    AREA_COUNT
 } area;
 
 /* What a check found. */
@@ -241,7 +288,11 @@ typedef enum outcome_kind {
     OUTCOME_TRANSPORT,
     /* The check passes only the flexible way; `text` keeps the outcome of
      * the standard way. */
-    OUTCOME_FLEXIBLE
+    OUTCOME_FLEXIBLE,
+    /* Nothing was tried, and `text` says why: an option of the run, or
+     * something of the server, that the check needs and is not there. It is
+     * no failure. */
+    OUTCOME_NOT_RUN
 } outcome_kind;
 
 typedef struct outcome {
@@ -258,6 +309,9 @@ typedef struct outcome {
 bool outcome_is_pass(const outcome *o);
 /* The check passes with the library as it is by default. */
 bool outcome_is_standard_pass(const outcome *o);
+/* Whether it says something of the server: neither what was not run nor what
+ * the version of KMIP does not have is in a total. */
+bool outcome_counts(const outcome *o);
 /* A short name of the kind of outcome: "pass", "server refuses"... */
 const char *outcome_kind_name(outcome_kind kind);
 
@@ -314,7 +368,9 @@ typedef struct session {
                           * destroyed after the rest */
     strings notes;       /* of the running check */
     unsigned counter;    /* for names */
-    bool ran;            /* whether the last check ran (--only skips some) */
+    bool ran;            /* whether the last check ran (--suite and --only skip some) */
+    bool operations_asked; /* whether `operations` was asked for */
+    strings operations;  /* the operations of Query; none if it does not say */
     strings left_behind; /* objects that could not be destroyed */
     bool failed;         /* whether the running attempt has a failure */
     outcome failure;     /* that failure */
@@ -344,14 +400,22 @@ typedef bool check_body(session *s, const void *argument);
 void check(session *s, area a, const char *row, const char *variant, const char *sent,
            check_body *body, const void *argument);
 
+/* A check that cannot be done without some `needs`, each an option of the run
+ * ("--to-host") or an operation of the server ("Re-key"), the last NULL. If
+ * one is not there it is not run, and the record says which. */
+void check_if(session *s, area a, const char *row, const char *variant, const char *sent,
+              const char *const *needs, check_body *body, const void *argument);
+/* Records that a check was not run, and why. */
+void not_run(session *s, area a, const char *row, const char *variant, const char *sent,
+             const char *why);
+
 /* Records, for another row, the outcome the last check had: one exchange can
  * be the evidence for two tables. */
 void also(session *s, area a, const char *row);
 
 /* The KMIP version of the session (KMIP_VERSION_*). */
 uint32_t session_version(const session *s);
-/* Whether --vendor says the server is this product ("cosmian"): the checks
- * of what a product adds to KMIP run only against it. */
+/* Whether --vendor says the server is this product ("cosmian"). */
 bool server_is(const session *s, const char *product);
 
 /* The client, connecting first if there is no connection. NULL, with the
@@ -421,6 +485,9 @@ bool fail_wrong(session *s, const char *format, ...) PRINTF_LIKE(2, 3);
 /* Fails the check: what it sends does not exist in the KMIP version of the
  * session. Always returns false. */
 bool fail_not_in_version(session *s, const char *what);
+/* Ends the check as one that was not run: what it needs is not there, as `why`
+ * says. Always returns false. */
+bool fail_not_run(session *s, const char *why);
 /* Whether the check is running the flexible way (WAY_FLEXIBLE). */
 bool session_flexible(const session *s);
 /* Fails the check with fail_wrong() unless `condition` holds; returns
@@ -433,6 +500,10 @@ bool was_refused(const session *s);
 const char *refusal_reason(session *s);
 /* The Result Message of that refusal, kept by the session. */
 const char *refusal_message(session *s);
+/* Whether it failed because the result is not what it must be. */
+bool was_wrong(const session *s);
+/* The failure of the running attempt in one line, kept by the session. */
+const char *failure_text(session *s);
 /* Whether the running attempt failed in the library, not at the server. */
 bool was_library_error(const session *s);
 /* Forgets the failure of the running attempt: a check that expected it goes
@@ -489,9 +560,28 @@ const char *tag_label(session *s, uint32_t tag);
 
 /* ---- The catalogue (catalogue.c) ---------------------------------------- */
 
+/* One suite of --suite (docs/decisions/0082-the-verification-in-suites.md). */
+typedef struct suite_part {
+    const char *key; /* NULL after the last */
+    const char *tries;
+} suite_part;
+typedef struct suite {
+    const char *key;
+    const char *tries;
+    const char *needs;          /* of the server */
+    const char *const *options; /* only for it; ends with NULL */
+    const suite_part *parts;
+} suite;
+
+/* Every suite, in the order of the report. */
+extern const suite SUITES[];
+extern const size_t SUITE_COUNT;
+
 /* One table of the report. */
 typedef struct table {
     enum area area;
+    const char *suite;   /* the suite it is of, and its part */
+    const char *part;
     const char *key;     /* the name of the table in a claims file */
     const char *title;
     const char *heading; /* of the column of row names */
@@ -501,6 +591,25 @@ typedef struct table {
 extern const table TABLES[];
 extern const size_t TABLE_COUNT;
 bool table_has_row(const table *t, const char *row);
+/* The table of an area. */
+const table *table_of(area a);
+
+/* A suite and a part a row counts in: its own, and post-quantum if it is one
+ * of its rows. */
+typedef struct place {
+    const char *suite;
+    const char *part; /* `length` characters */
+    size_t length;
+} place;
+#define MAX_PLACES 2
+size_t places(const table *t, const char *row, place found[MAX_PLACES]);
+
+/* Whether a row counts in this suite, in a part that the run asks for
+ * (options.c). */
+bool asks_in(const char *suite, const table *t, const char *row);
+/* Whether the run is asked for a row: some suite of it is, and --only does not
+ * leave it out (options.c). */
+bool asks(area a, const char *row);
 
 /* ---- Claims (claims.c) -------------------------------------------------- */
 
@@ -558,12 +667,82 @@ void connection_identify(void *client, server_identity *server);
 /* Revokes an object, whatever the server says to that, and destroys it.
  * Returns what came of Destroy. */
 kmip_status connection_destroy(void *client, const char *id);
+/* Destroys them, the last one made first (harness.c). Those that the server still
+ * has are added to `left`; if the connection is lost it returns false, and
+ * those that were not tried are there too. */
+bool connection_destroy_all(void *client, const strings *ids, strings *left);
 /* Whether the server still has an object it did not destroy: it answers for
  * it with a State other than the destroyed ones. */
 bool connection_exists(void *client, const char *id);
 /* Destroys an object or, if that fails, obliterates it. Returns whether
  * either did it. */
 bool connection_obliterate(void *client, const char *id);
+
+/* The operations the server lists in Query, by their names in KMIP, added to
+ * `listed`; none if it does not say. */
+void connection_operations(void *client, strings *listed);
+
+/* ---- The settings of the server (settings.c) ----------------------------- */
+
+/* What the server applies to every request without being asked. */
+typedef enum setting { SETTING_CONSTRAINTS, SETTING_DEFAULTS, SETTING_COUNT } setting;
+
+/* "constraints" and "defaults". */
+extern const char *const SETTING_NAMES[SETTING_COUNT];
+
+typedef enum found_kind {
+    FOUND_NONE,        /* the server says that it has none */
+    FOUND_SOME,
+    FOUND_NO_FUNCTION, /* it has no such function, or no version of the run has it */
+    FOUND_NOT_IN_VERSION, /* only of connection_look() */
+    FOUND_UNREADABLE   /* nobody knows */
+} found_kind;
+
+typedef struct found {
+    found_kind kind;
+    char *words; /* FOUND_SOME: to be shown; FOUND_UNREADABLE: why */
+    char *whole; /* FOUND_SOME: to be compared, and never shown */
+} found;
+
+/* Asks the server for one of them, in the version and the way of `client`
+ * (connection.c). */
+found connection_look(void *client, setting what);
+
+typedef struct settings {
+    found of[SETTING_COUNT];
+} settings;
+
+/* What the screen and the report say of them. */
+typedef struct told {
+    strings warnings; /* what may change the results, or did change */
+    strings notes;    /* that they were looked at, with nothing to warn of */
+} told;
+
+/* Asks the server for both, in the newest version of the run that has each. */
+settings settings_look(const config *configs, size_t count);
+void settings_free(settings *s);
+/* What to say before the checks. */
+told settings_before(const settings *s);
+/* After the checks: one warning for each that is not what it was. What was
+ * not known before cannot be compared. */
+void settings_changed(const settings *before, const settings *now, strings *warnings);
+
+/* ---- The results of a suite (report.c) ------------------------------------ */
+
+/* What goes next to the result of a suite with failures, if the server has
+ * constraints or defaults of its own, or nobody knows. */
+#define MAY_BE_THEIRS " (see the WARNING: a failure may be of the server's settings)"
+
+/* What a suite came to: never added to that of another. */
+typedef struct suite_tally {
+    size_t pass; /* with those that pass only the flexible way */
+    size_t flexible;
+    size_t fail;
+    size_t not_run;
+} suite_tally;
+
+/* Of the records of a suite, in one configuration or in all (NULL). */
+suite_tally tally_of(const records *all, const suite *of, const config *only);
 
 /* A run, as the report tells it. */
 typedef struct run {
@@ -572,6 +751,8 @@ typedef struct run {
     size_t config_count;
     const server_identity *server;
     const strings *left_behind; /* objects the suite could not destroy */
+    const told *settings;       /* what was found of the server's settings */
+    bool doubt;                 /* whether a failure may be of them */
     const struct claims *claims; /* NULL without --claims */
     const char *vendor;         /* the product --vendor named, or NULL */
     const kmip_profile *profile; /* what --profile gave: what the flexible
@@ -592,8 +773,14 @@ void checks_algorithms(session *s);
 void checks_attributes(session *s);
 void checks_versions(session *s);
 void checks_agility(session *s);
-void checks_policies(session *s); /* called by checks_agility() */
-void checks_envelope(session *s); /* called by checks_agility() */
+void checks_policies(session *s);
+void checks_envelope(session *s);
+void checks_policy_places(session *s);
+void checks_data(session *s);
+void checks_signing(session *s);
+void checks_transfer(session *s);
+void checks_client(session *s);
+void checks_vendor(session *s);
 
 #ifdef __cplusplus
 }

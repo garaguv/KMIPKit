@@ -7,6 +7,7 @@ package agility_test
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -23,7 +24,7 @@ func TestAnEmptyIdentifierIsNotSentAsNone(t *testing.T) {
 		return kmipkit.Send()
 	})
 	sent = 0
-	if _, err := agility.RenewCertificate(t.Context(), client, "", nil); kindOf(err) != agility.StatusInvalidArgument || sent != 0 {
+	if _, err := agility.RenewCertificate(t.Context(), client, kmipkit.ID{}, nil); kindOf(err) != agility.StatusInvalidArgument || sent != 0 {
 		t.Fatalf("%v, sent %d", err, sent)
 	}
 
@@ -63,7 +64,7 @@ func TestAnEmptyTextIsNotAMissingOne(t *testing.T) {
 
 // Each version of the policies has one of the two recipes, and none of them says
 // to sign with both: a refresh between the two keys does not mix them.
-func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
+func TestCommonAgilityTwoPoliciesDoNotSignTogether(t *testing.T) {
 	on := connect(t, needServer(t).pairs)
 	on.now()
 	on.make("signing", "go-versions-one")
@@ -81,7 +82,7 @@ func TestTwoVersionsOfThePoliciesDoNotSignTogether(t *testing.T) {
 }
 
 // A server of KMIP 3.0 that names what it finds by reference wants it back so.
-func TestAReferenceStaysOne(t *testing.T) {
+func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 	s := needServer(t)
 	options := s.options(nil)
 	options.Port, options.Version = s.another(t, "references"), kmipkit.Version30
@@ -89,28 +90,57 @@ func TestAReferenceStaysOne(t *testing.T) {
 	defer client.Close()
 	guard := must(agility.NewGuard(must(agility.PolicyFromYAML(asked)), agility.ModeEnforce))
 	defer guard.Close()
-	made := must(guard.CreateKey(t.Context(), client, "dek", "orders"))
-	check(t, client.Send(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(made.UniqueIdentifier)}, &kmipkit.ActivateResponse{}))
-	if key := must(guard.Key(t.Context(), client, "orders")); key != made.UniqueIdentifier {
-		t.Fatalf("%s is not %s", key, made.UniqueIdentifier)
+	key := must(guard.CreateKey(t.Context(), client, "dek", "orders")).UniqueIdentifier
+	if key.Kind != kmipkit.IDReference {
+		t.Fatalf("%#v is no reference", key)
+	}
+	check(t, client.Send(t.Context(), &kmipkit.ActivateRequest{UniqueIdentifier: key}, &kmipkit.ActivateResponse{}))
+	if found := must(guard.Key(t.Context(), client, "orders")); found != key {
+		t.Fatalf("%#v is not %#v", found, key)
+	}
+	var answer kmipkit.EncryptResponse
+	check(t, client.Send(t.Context(), kmipkit.NewEncryptRequest(key, []byte("data")), &answer))
+	if kept := must(agility.EncryptedOf(&answer)); kept.ID() != key {
+		t.Errorf("kept with %#v", kept.ID())
+	}
+	rotated := must(guard.Rotate(t.Context(), client, "dek", "orders", nil))
+	if rotated.Replaced.UniqueIdentifier != key || rotated.Created.UniqueIdentifier != must(guard.Key(t.Context(), client, "orders")) {
+		t.Errorf("rotated: %+v", rotated)
+	}
+	for _, one := range must(guard.Inventory(t.Context(), client, nil)).Keys {
+		if one.UniqueIdentifier.Kind != kmipkit.IDReference {
+			t.Errorf("in the inventory: %#v", one.UniqueIdentifier)
+		}
+	}
+	for _, web := range must(agility.Certificates(t.Context(), client, 0, nil)).Certificates {
+		if !slices.Equal(web.Names, []string{"web"}) {
+			continue
+		}
+		renewed := must(agility.RenewCertificate(t.Context(), client, web.UniqueIdentifier, nil))
+		if web.UniqueIdentifier.Kind != kmipkit.IDReference || renewed.Replaced.UniqueIdentifier != web.UniqueIdentifier ||
+			renewed.Created.UniqueIdentifier.Kind != kmipkit.IDReference {
+			t.Errorf("renewed: %+v", renewed)
+		}
 	}
 	// A key the program names so arrives so: the server wants no other.
-	other := must(guard.CreateKey(t.Context(), client, "dek", "others"))
+	made, other := key.Text, must(guard.CreateKey(t.Context(), client, "dek", "others")).UniqueIdentifier.Text
 	for reference, expected := range map[bool]string{false: "given as a reference", true: "of one kind"} {
 		_, err := guard.VerifyDual(t.Context(), client, []byte{1}, [2]agility.KeySignature{
-			{PublicKey: made.UniqueIdentifier, Signature: []byte{1}, Reference: reference},
-			{PublicKey: other.UniqueIdentifier, Signature: []byte{2}, Reference: reference}}, nil)
+			{PublicKey: made, Signature: []byte{1}, Reference: reference},
+			{PublicKey: other, Signature: []byte{2}, Reference: reference}}, nil)
 		if kindOf(err) != agility.StatusNotVerified || !strings.Contains(err.Error(), expected) {
 			t.Errorf("reference %v: %v", reference, err)
 		}
 	}
 	// Asked for so, the server answers, and it is not a certificate.
-	for _, reference := range []bool{false, true} {
-		_, err := agility.RenewCertificate(t.Context(), client, made.UniqueIdentifier,
-			&agility.RenewOptions{PublicKey: other.UniqueIdentifier, CertificateReference: reference, PublicKeyReference: true})
+	for reference, id := range map[bool]kmipkit.ID{false: kmipkit.TextID(made), true: key} {
+		_, err := agility.RenewCertificate(t.Context(), client, id, &agility.RenewOptions{PublicKey: kmipkit.ReferenceID(other)})
 		if err == nil || strings.Contains(err.Error(), "given as a reference") == reference {
 			t.Errorf("a renewal, reference %v: %v", reference, err)
 		}
+	}
+	if _, err := agility.RenewCertificate(t.Context(), client, kmipkit.NameID("web"), nil); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("a name: %v", err)
 	}
 	if (agility.KeySignature{PublicKey: "a", Reference: true}).ID() != kmipkit.ReferenceID("a") || (agility.Encrypted{UniqueIdentifier: "a"}).ID() != kmipkit.TextID("a") {
 		t.Error("not the identifier a request takes")
@@ -118,7 +148,7 @@ func TestAReferenceStaysOne(t *testing.T) {
 }
 
 // Two recipes whose names C would cut into one.
-func TestANameHasNoZeroCharacter(t *testing.T) {
+func TestCommonAgilityNameWithAZero(t *testing.T) {
 	_, err := agility.PolicyFromYAML("format: 1\nname: \"a\\0b\"\n")
 	if kindOf(err) != agility.StatusInvalidPolicy || !strings.Contains(err.Error(), "zero character") {
 		t.Fatal(err)

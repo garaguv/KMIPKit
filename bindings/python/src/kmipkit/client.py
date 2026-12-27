@@ -61,7 +61,15 @@ from .constants import (
     Version,
     VersionFrom,
 )
-from .errors import ClosedError, InvalidArgument, check, in_python, stopped
+from .errors import (
+    LIBRARY_PREFIX,
+    ClosedError,
+    ConfigurationError,
+    InvalidArgument,
+    check,
+    in_python,
+    stopped,
+)
 from .item import Item, _take_string, decode_memory
 from .operations import DestroyResponse, Operations, QueryResponse
 
@@ -726,8 +734,8 @@ class Options:
             accepts an older one. 0: the newest OpenSSL has. Older than
             `minimum_tls_version` is a `ConfigurationError`.
         https: Send the messages in HTTPS POST requests instead of over TLS.
-        https_path: The path of those requests. None: `/kmip`. Only used
-            when `https` is True.
+        https_path: The path of those requests. None: `/kmip`. It turns
+            `https` on by itself.
         encoding: `Encoding.TTLV`, `JSON` or `XML`. 0: TTLV.
         versions: The KMIP versions to agree on with the server
             (`Version`), which is asked which of them it has, also if there
@@ -1237,7 +1245,11 @@ class Transport(Protocol):
     closed, or as soon as an exchange fails (`exchange` raised, or what it
     returned is not bytes), since a late answer must not be read as the
     answer to the next request. Bytes that come back keep the transport,
-    even bytes that cannot be read as a response.
+    even bytes that cannot be read as a response. So does a
+    `ConfigurationError` that `exchange` raises: it says that nothing was
+    sent, for what the transport finds before it writes anything. The call
+    raises one too, with its `nothing_was_sent`, and the next call uses the
+    transport. From 1.5.0 on; for an older kmipkit_c it is any other failure.
 
     It may also have these, from 1.4.0 on:
 
@@ -1246,7 +1258,9 @@ class Transport(Protocol):
       it returns is read as it: the library translates. With an older
       kmipkit_c, another than TTLV is a `NotImplementedError`.
     - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
-      the messages travel on, for `Client.tls_details`.
+      the messages travel on, for `Client.tls_details`: read each time that
+      is. None: not TLS, or not said. A kmipkit_c older than 1.5.0 does not
+      ask it.
     - `limit_next_exchange(timeout_ms) -> bool`: called before `exchange`
       for a call with an `exchange_timeout_ms` of its own, with what the
       next exchange, and only that one, may take (negative: no limit). The
@@ -1258,8 +1272,11 @@ class Transport(Protocol):
       closed the connection), and the response to it. An exception ends
       `serve` with a `ConnectionFailure` that says its text. Without both,
       `serve` raises `ConfigurationError`.
+    - `max_message_size` and `max_depth`, from 1.5.0 on: the largest message
+      `receive` may give, in bytes, and its deepest nesting. A larger one
+      ends `serve`. Without them, or 0: 16 MiB and 64 levels.
 
-    The first two are read once, by `Client.over`."""
+    `encoding` and the last two are read once, by `Client.over`."""
 
     def exchange(self, request: bytes) -> bytes:
         """Sends one request message (TTLV, or `encoding`) and returns the
@@ -1282,6 +1299,16 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
+def fail_reply(reply: int | None, error: BaseException, failed: str, unsent: str) -> None:
+    """Says to C, with `kmip_reply_fail` or `kmip_async_reply_fail` (`failed`), why
+    there is no answer; and that nothing was sent, if a transport says so."""
+    if isinstance(error, ConfigurationError) and _library.has_release("1.5.0"):
+        why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ")
+        getattr(_lib(), unsent)(reply, why.encode("utf-8", "replace"))
+    else:
+        getattr(_lib(), failed)(reply, reason_of(error))
+
+
 def say_carried(c: Any, transport: object) -> None:
     """What a transport says of itself, in its C structure."""
     encoding = getattr(transport, "encoding", Encoding.TTLV)
@@ -1293,13 +1320,23 @@ def say_carried(c: Any, transport: object) -> None:
                 "it needs 1.4.0 or later"
             )
         c.encoding = number(encoding, c_uint32, "encoding")
-    details: TlsDetails | None = getattr(transport, "tls_details", None)
-    if details is not None:
-        c.tls_version = c_text(details.version, "TlsDetails.version")
-        if details.cipher_suite is not None:
-            c.tls_cipher_suite = c_text(details.cipher_suite, "TlsDetails.cipher_suite")
-        if details.group is not None:
-            c.tls_group = c_text(details.group, "TlsDetails.group")
+
+
+def say_tls(transport: object, out: int) -> None:
+    """Tells C what TLS agreed on, in a function it calls."""
+    try:
+        details: TlsDetails | None = getattr(transport, "tls_details", None)
+        if details is not None:
+            _lib().kmip_tls_details_set(
+                out,
+                c_text(details.version, "TlsDetails.version"),
+                None
+                if details.cipher_suite is None
+                else c_text(details.cipher_suite, "TlsDetails.cipher_suite"),
+                None if details.group is None else c_text(details.group, "TlsDetails.group"),
+            )
+    except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
+        _log.error("tls_details of a transport failed", exc_info=error)
 
 
 def _transport_functions(transport: Transport) -> Any:
@@ -1314,7 +1351,7 @@ def _transport_functions(transport: Transport) -> Any:
                     return
                 array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
-                _lib().kmip_reply_fail(reply, reason_of(error))
+                fail_reply(reply, error, "kmip_reply_fail", "kmip_reply_fail_unsent")
                 return
             try:
                 _lib().kmip_reply_set(reply, array, size)
@@ -1356,6 +1393,7 @@ def _transport_functions(transport: Transport) -> Any:
     c.exchange = fields["exchange"](exchange)
     c.close = fields["close"](close)
     say_carried(c, transport)
+    c.tls_details = fields["tls_details"](lambda _user, out: say_tls(transport, out))
     limiter: Any = getattr(transport, "limit_next_exchange", None)
     if callable(limiter):
         c.limit_next_exchange = fields["limit_next_exchange"](limit)
@@ -1364,6 +1402,11 @@ def _transport_functions(transport: Transport) -> Any:
     if callable(receiver) and callable(replier):
         c.receive = fields["receive"](receive)
         c.reply = fields["reply"](respond)
+        for name in ("max_message_size", "max_depth"):
+            set_field(c, name, getattr(transport, name, 0), f"Transport.{name}")
+        if c.max_message_size or c.max_depth:
+            # An older one would not know the limits.
+            _library.lib_since("1.5.0")
     return c
 
 

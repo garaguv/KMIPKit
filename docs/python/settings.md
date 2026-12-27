@@ -60,7 +60,7 @@ How to use them: [connecting](connecting.md).
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send the messages in HTTPS POST requests, not straight over TLS. |
-| `https_path` | `None`: `/kmip` | The path of those requests. |
+| `https_path` | `None`: `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `0`: TTLV | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`. |
 | `versions` | empty: the one the server prefers | The KMIP versions to accept (`Version`). The server is asked also if there is one. |
 | `version` | `None`: one of `versions` is agreed on | The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on. |
@@ -119,7 +119,7 @@ applied by itself, the program gives the profile here.
 | `json_date_times` | `0`: `JsonDateTimes.TEXT` | In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal. |
 | `structure_types` | `0`: `StructureTypes.OMITTED` | In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`). |
 | `xml_namespace` | `0`: `XmlNamespace.OMITTED` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`). |
-| `text_reading` | `0`: `TextReading.LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms. |
+| `text_reading` | `0`: `TextReading.LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms. |
 | `unreadable_attributes` | `0`: `UnreadableAttributes.FAIL` | An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later. |
 | `keep_unread_answer` | `None`: nothing is kept | The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](#keeping-an-answer-that-cannot-be-read). For diagnosing only; no profile sets it. |
 | `identifier_check` | `0`: `IdentifierCheck.MATCH` | Whether a response must be about the object its request named: [below](#a-response-about-another-object). `IdentifierCheck.OFF` does not compare. No profile sets it. |

@@ -1,5 +1,6 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.agility.CentralServer;
 import io.github.kmipkit.agility.Connection;
@@ -70,8 +71,8 @@ public final class CentralExample {
             // [/push]
 
             try {
-                String made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
-                    .uniqueIdentifier().text();
+                Id made = client.send(Common.symmetricKey(CryptographicAlgorithm.CHACHA20, 256))
+                    .uniqueIdentifier();
                 System.err.println("the new version did not refuse ChaCha20");
                 Common.retire(client, made);
                 System.exit(1);

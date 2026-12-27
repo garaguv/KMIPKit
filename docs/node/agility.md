@@ -37,10 +37,10 @@ a commit that is not released, build it from the repository, as the
 | `Policy` | A policy, read and checked: `Policy.fromYaml(text)`, `fromFile(path)`, `fromSignedYaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key, and `rotateEverySeconds`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on). |
 | `SigningKey`, `TrustedKey` | A private key that signs policies (`sign(text)`; `signWith(text, digest)` for another digest than SHA-256, [which ones](../agility/policy-format.md#signed-policies), or `null` for a key that signs the text itself, from 1.4.0 on), and a public key they are checked with; from PEM: give a private one as a `Buffer`, and erase it. |
 | `Guard` | Policies applied to every request: `new Guard(policy, mode)` or `await store.guard(mode)`; `hook` for the client, `createKey`, `keyRequest`, `onFinding`, `setPolicy`, `mode`, `tag`, `policies()`, `decide(message)`, and what the next sections have. |
-| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. `new Guard(policy)` and `store.guard()` without a mode enforce, as they always did; every other language but Python asks for the mode, so give it, as the examples here do. |
+| `Mode` | `OFF`, `WARN` (only report), `ENFORCE`. A guard always asks for it: there is no mode by default. |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](../agility.md#which-policies-each-object-was-made-under)). |
 | `Finding`, `FindingKind` | What a rule did or found: `policy`, `rule`, `kind` (`REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`), `operation`, `message`, `enforced`. |
-| `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. |
+| `Created` | The key `createKey` made: `uniqueIdentifier` and, of a pair, `publicKey`. Each identifier that these results have (also those below) is an `Identifier`: the text or, if a server of KMIP 3.0 names its keys with a *Reference*, an `Id.reference` (from 1.5.0 on). A request takes it as it is; `String(identifier)` is its text. |
 | `Source`, `Connection`, `OptionsConnection`, `Store`, `StoreOptions`, `Change`, `ChangeKind`, `Stored`, `Unavailable` | [Policies kept outside the program](#policies-kept-outside-the-program-the-store). |
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
@@ -98,7 +98,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   // 1. A key made as the recipe "payments-dek" says: AES, 256 bits, to encrypt
   //    and decrypt. The program names no algorithm.
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the recipe payments-dek says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the recipe payments-dek says`);
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));
@@ -222,7 +222,7 @@ The inventory:
 const inventory = await guard.inventory(client);
 console.log(`every page was read: ${String(inventory.complete)}`);
 for (const found of inventory.keys) {
-  if (!mine.includes(found.uniqueIdentifier)) continue;
+  if (!mine.some((key) => String(key) === String(found.uniqueIdentifier))) continue;
   const { rules, rule, why } = found.today;
   console.log(
     `${found.names.length > 0 ? 'the new key' : 'the old key'}, ${shown(found.state)}: ` +
@@ -250,10 +250,10 @@ From 1.4.0 on, all of them take the `signal` of an `AbortController`, which stop
 them: in their options, or in an object as last argument.
 
 ```ts
-import type { AsyncPool } from 'kmipkit';
+import type { AsyncPool, Identifier } from 'kmipkit';
 import type { Guard } from 'kmipkit-agility';
 
-async function rotateOver(pool: AsyncPool, guard: Guard): Promise<string> {
+async function rotateOver(pool: AsyncPool, guard: Guard): Promise<Identifier> {
   const signal = AbortSignal.timeout(30_000);
   const rotated = await guard.rotate(pool, 'orders-dek', 'orders', null, { signal });
   for (const { kind, message } of rotated.problems) console.warn(kind, message);
@@ -375,7 +375,7 @@ What each does, and what to be careful with, in every language:
 | `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. |
 | `guard.verifyDual(client, data, signatures, options?)` | Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`. |
-| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `recipe`, a `name`, and `cryptographicParameters` if needed. |
 | `KeySignature` | `publicKey`, `signature`, `cryptographicParameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `signDual` gives from a server that names its keys so; not there if it is not one (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(publicKey)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. |
@@ -565,7 +565,7 @@ Reading the mark:
 ```ts
 /** The mark of a key, as the server keeps it; null if it has none. A key may have several Application
  * Specific Information, each of a namespace: the guard's is one. */
-async function markOf(client: Client, key: string): Promise<string | null> {
+async function markOf(client: Client, key: Identifier): Promise<string | null> {
   const { attributes } = await client.getAttributes(key, {
     attributeReferences: [Tag.APPLICATION_SPECIFIC_INFORMATION],
   });
@@ -592,7 +592,7 @@ const located = await client.locate({ attributes: new Attributes(information) })
 const found = (located.uniqueIdentifiers ?? []).map(String);
 console.log(
   `a Locate by it finds ${String(found.length)} key(s), ` +
-    `${key} among them: ${String(found.includes(key))}`,
+    `${String(key)} among them: ${String(found.includes(String(key)))}`,
 );
 ```
 
@@ -637,7 +637,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     'payments-dek',
     uniqueName('async-dek'),
   );
-  console.log(`made ${key} as the recipe payments-dek says`);
+  console.log(`made ${String(key)} as the recipe payments-dek says`);
   try {
     // Another request, on any connection of the pool: the same policy refuses a
     // DES key, and nothing is sent.
@@ -647,7 +647,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(key, reason());
+    await pool.retire(String(key), reason());
   }
 }
 ```
@@ -896,7 +896,7 @@ try {
   const guard = await store.guard(Mode.ENFORCE);
   client = await Client.connect(options(guard.hook));
   const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-  console.log(`made ${key.uniqueIdentifier} as the signed recipe says`);
+  console.log(`made ${String(key.uniqueIdentifier)} as the signed recipe says`);
   await retire(client, key.uniqueIdentifier);
 
   // 3. Someone changes the file without the private key, to let 128-bit AES
@@ -963,10 +963,13 @@ worker (`node:worker_threads`) ends with it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
-(its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
-`statusHasTrouble(status)` says whether something in it, or in the text of a
-`status.json`, needs a person: a problem, a program that no line of
-`clients.yaml` names, or a policy that a program refused (from 1.4.0 on).
+(the JSON of its `status.json`) and `check` ([below](#whether-a-kms-can-make-the-keys)).
+`CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies`
+(a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
+and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a
+person: a problem, a program that no line of `clients.yaml` names (its `line` is
+`null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would
+round a `serial` over 2^53: there it is a `bigint`.
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
 
@@ -1148,8 +1151,7 @@ try {
 // Where the program stands, once its answer is there.
 await setTimeout(500);
 console.log('what the server knows:');
-const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-console.log(JSON.stringify(await central.status(), plain, 2));
+process.stdout.write(await central.status());
 
 // Restored: the next version, as it was.
 await restore(folder, 'payments');
@@ -1199,7 +1201,7 @@ and the server:
 // The program says which of its KMSs may be checked: here two names for one
 // KMS.
 for (const name of ['main', 'backup']) await store.checkWith(name, kms);
-const guard = await store.guard();
+const guard = await store.guard(Mode.ENFORCE);
 // The server asks every program, for 30 seconds at most. Just started, the
 // program may not listen yet: asked again, for 10 seconds.
 let answers: CheckAnswer[] = [];

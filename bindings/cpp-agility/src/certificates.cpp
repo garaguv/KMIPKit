@@ -33,7 +33,7 @@ std::vector<std::string> texts_of(const Json& json) {
 
 InventoryCertificate certificate_of(const Json& json) {
     InventoryCertificate one{};
-    one.unique_identifier = json["unique_identifier"].text();
+    one.unique_identifier = detail::id_in(json, "unique_identifier").value_or(Id{});
     one.names = texts_of(json["names"]);
     one.state = json["state"].optional_number<spec::State>();
     one.subject = json["subject"].optional_text();
@@ -42,8 +42,8 @@ InventoryCertificate certificate_of(const Json& json) {
     one.serial_number = json["serial_number"].optional_text();
     one.not_before = date_of(json["not_before"]);
     one.not_after = date_of(json["not_after"]);
-    one.public_key = json["public_key"].optional_text();
-    one.replaced_by = json["replaced_by"].optional_text();
+    one.public_key = detail::id_in(json, "public_key");
+    one.replaced_by = detail::id_in(json, "replaced_by");
     if (const Json& expiring = json["expiring"]; !expiring.is_null()) {
         one.expiring = expiring.boolean();
     }

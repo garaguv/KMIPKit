@@ -84,7 +84,7 @@ int main() {
             .cryptographic_algorithm(spec::CryptographicAlgorithm::TripleDES)
             .cryptographic_length(192)
             .usage(spec::CryptographicUsageMask::Encrypt);
-        client.retire(client.create(other).unique_identifier.text);
+        client.retire(client.create(other).unique_identifier.text, examples::revocation_reason());
         std::cerr << "the rule let a Triple DES key through\n";
     } catch (const RefusedError& error) {
         std::cout << "refused: " << error.message() << '\n';
@@ -92,7 +92,7 @@ int main() {
 
     // 3. Without the rule, requests go as the program wrote them.
     client.set_request_hook({});
-    client.retire(key);
+    client.retire(key, examples::revocation_reason());
     std::cout << "destroyed " << key << '\n';
     return 0;
 }

@@ -222,9 +222,14 @@ pub(crate) fn c(attributes: &[Attribute]) -> String {
                 ),
                 &format!(
                     "    const kmip_item *item = kmip_attributes_get(attributes, {tag});\n    \
-                     kmip_status status = item == NULL ? KMIP_STATUS_OK : \
-                     {c}_from_item(item, value, error);\n    \
-                     *found = item != NULL && status == KMIP_STATUS_OK;\n    return status;\n"
+                     if (found != NULL) {{\n        *found = false;\n    }}\n    \
+                     if (item == NULL && value != NULL && found != NULL) {{\n        \
+                     return KMIP_STATUS_OK;\n    }}\n    \
+                     /* Without a place for the answer it is refused, and says so. */\n    \
+                     kmip_status status =\n        \
+                     {c}_from_item(item, found == NULL ? NULL : value, error);\n    \
+                     if (found != NULL) {{\n        *found = status == KMIP_STATUS_OK;\n    }}\n    \
+                     return status;\n"
                 ),
             );
             continue;

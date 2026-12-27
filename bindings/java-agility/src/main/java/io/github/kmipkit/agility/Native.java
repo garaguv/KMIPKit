@@ -7,6 +7,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
 
 import io.github.kmipkit.Id;
+import io.github.kmipkit.IdKind;
 import io.github.kmipkit.NativeLibraries;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -203,17 +204,23 @@ final class Native {
         }
     }
 
-    /** Whether the identifier of {@code step} is a reference; no with a library from before 1.3.0, which does not say it. */
-    static boolean isReference(MemorySegment step) {
-        if (LOOKUP == null || LOOKUP.find("kmip_agility_step_identifier_kind").isEmpty()) {
-            return false;
-        }
-        try {
-            // KMIP_ID_REFERENCE
-            return (int) STEP_IDENTIFIER_KIND.invokeExact(step) == 1;
-        } catch (Throwable failure) {
-            throw new IllegalStateException(failure);
-        }
+    /**
+     * The identifier {@code text}, of the kind {@code function} says ({@code KMIP_ID_*}), a text if the library is
+     * from before it has that function; null for null.
+     */
+    static Id id(String text, MethodHandle function, String name, Object... arguments) {
+        boolean says = text != null && LOOKUP != null && LOOKUP.find(name).isPresent();
+        return id(text, says ? (int) get(function, arguments) : 0);
+    }
+
+    static Id id(String text, int kind) {
+        return text == null ? null : new Id(text, IdKind.of(kind), 0);
+    }
+
+    /** That of {@code step}, or null. */
+    static Id id(MemorySegment step) {
+        return id(text(step.get(ADDRESS, offset(STEP, "unique_identifier"))), STEP_IDENTIFIER_KIND,
+            "kmip_agility_step_identifier_kind", step);
     }
 
     /**
@@ -663,6 +670,11 @@ final class Native {
         function("kmip_agility_error_replaced", of(ADDRESS, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_WAITING =
         function("kmip_agility_error_waiting", of(ADDRESS, ADDRESS, JAVA_LONG));
+    static final MethodHandle ERROR_NAMED_KIND = function("kmip_agility_error_named_kind", of(JAVA_INT, ADDRESS));
+    static final MethodHandle ERROR_REPLACED_KIND =
+        function("kmip_agility_error_replaced_kind", of(JAVA_INT, ADDRESS, JAVA_LONG));
+    static final MethodHandle ERROR_WAITING_KIND =
+        function("kmip_agility_error_waiting_kind", of(JAVA_INT, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_CHECK = function("kmip_agility_error_check", of(JAVA_INT, ADDRESS, JAVA_LONG));
     static final MethodHandle ERROR_CHECK_WHY =
         function("kmip_agility_error_check_why", of(ADDRESS, ADDRESS, JAVA_LONG));

@@ -394,6 +394,7 @@ What almost every program needs.
 | Create a key, find it, activate it, rotate it, retire it | [Keys: the life of a key](java/keys.md#the-life-of-a-key) | [`KeyLifecycle.java`](../bindings/java/examples/KeyLifecycle.java) |
 | Read and change attributes; find objects with *Locate* | [Keys: attributes](java/keys.md#attributes) | [`KeyLifecycle.java`](../bindings/java/examples/KeyLifecycle.java) |
 | Store a key you have; take one out, wrapped or in the clear | [Keys: getting keys in and out](java/keys.md#importing-and-exporting-keys) | [`WrapExport.java`](../bindings/java/examples/WrapExport.java) |
+| Take a password of the program's settings from the KMS | [A secret for the program's settings](java/keys.md#a-secret-for-the-programs-settings) | [`ConfigSecret.java`](../bindings/java/examples/ConfigSecret.java) |
 | Have the server issue a certificate | [Keys: certificates](java/keys.md#certificates) | [`Certificate.java`](../bindings/java/examples/Certificate.java) |
 | Encrypt and decrypt with a key that stays on the server | [Cryptography](java/cryptography.md#encrypt-and-decrypt) | [`Encrypt.java`](../bindings/java/examples/Encrypt.java) |
 | Sign and verify; MAC; hash; random bytes | [Cryptography](java/cryptography.md#sign-and-verify) | [`Sign.java`](../bindings/java/examples/Sign.java) |

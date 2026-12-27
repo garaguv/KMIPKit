@@ -3,7 +3,6 @@
 //! TLS 1.2 or later; the library offers nothing older.
 
 use std::net::{IpAddr, ToSocketAddrs};
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use kmipkit::spec::QueryFunction;
 use kmipkit::transport::tls::TlsVersion;
@@ -60,12 +59,13 @@ pub fn run(s: &mut Session) {
             },
         );
     } else {
-        static SAID_PQ: AtomicBool = AtomicBool::new(false);
-        if option("only").is_none_or(|only| "TLS 1.3 with X25519MLKEM768".contains(&only))
-            && !SAID_PQ.swap(true, Ordering::Relaxed)
-        {
-            println!("TLS 1.3 with X25519MLKEM768: not tried: this OpenSSL is older than 3.5");
-        }
+        s.not_run(
+            AREA,
+            "TLS 1.3 with X25519MLKEM768",
+            "the hybrid post-quantum group alone",
+            "Query (Server Information), offering TLS 1.3 and the key exchange group X25519MLKEM768 only",
+            "the OpenSSL of this program is older than 3.5",
+        );
     }
     match ipv6_address() {
         Some(address) => s.check(
@@ -82,14 +82,13 @@ pub fn run(s: &mut Session) {
                 query(s)
             },
         ),
-        None => {
-            static SAID: AtomicBool = AtomicBool::new(false);
-            if option("only").is_none_or(|only| "IPv6".contains(&only))
-                && !SAID.swap(true, Ordering::Relaxed)
-            {
-                println!("IPv6: not tried: --host has no IPv6 address, and --ipv6-host gives none");
-            }
-        }
+        None => s.not_run(
+            AREA,
+            "IPv6",
+            "an IPv6 address of the server",
+            "Query (Server Information) at an IPv6 address of the server (--ipv6-host, or one --host has)",
+            "needs --ipv6-host",
+        ),
     }
 }
 

@@ -1128,7 +1128,7 @@ static kmip_bytes contents(const char *path, uint8_t *place, size_t size)
 }
 
 /* The same lists, as bytes: alone and beside a file. */
-static void the_revocation_lists_can_be_text(kmip_options options)
+static void common_revocation_lists_from_text(kmip_options options)
 {
     char said[1024];
     uint8_t list[4096];
@@ -1162,7 +1162,7 @@ static void checked(const kmip_options *options, const char *setting)
     kmip_error_free(error);
 }
 
-static void checks_the_tls_settings_without_connecting(kmip_options options)
+static void common_tls_checked_without_connecting(kmip_options options)
 {
     /* The host is not looked at. */
     options.host = NULL;
@@ -1249,8 +1249,8 @@ int main(void)
     the_groups(options);
     the_signature_algorithms(options);
     the_revocation_lists(options);
-    the_revocation_lists_can_be_text(options);
-    checks_the_tls_settings_without_connecting(options);
+    common_revocation_lists_from_text(options);
+    common_tls_checked_without_connecting(options);
     several_threads(options);
 #ifndef KMIP_NO_ASYNC
     without_waiting(options);

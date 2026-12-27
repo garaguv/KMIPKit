@@ -140,6 +140,13 @@ transport again: after a failure that leaves it in an unknown state, or a
 cancelled call, every later call fails with a connection error, as with
 `aio::Client::over` ([custom transports](connecting.md#custom-transports)).
 
+The client, or the pool, ends an exchange that is not answered in the time its
+call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says:
+120 seconds unless the transport changes it, and `None` for no limit. The call
+fails with kind `Timeout` and the transport is dropped. A transport that passes
+the limit of a call on implements `AsyncTransport::limit_next_exchange`, which
+is told it before the exchange.
+
 ### Cancelling a call
 
 **Cancelling a call drops its connection.** Dropping the future of a call

@@ -10,7 +10,8 @@ namespace KmipKit;
 /// <summary>
 /// Turns the events of a client's trace into .NET metrics (<see cref="Meter"/>) and
 /// activities (<see cref="ActivitySource"/>), both named <c>kmipkit</c>, which OpenTelemetry
-/// for .NET exports with <c>AddMeter("kmipkit")</c> and <c>AddSource("kmipkit")</c>. No
+/// for .NET exports with <c>AddMeter("kmipkit")</c> and <c>AddSource("kmipkit")</c>. Their version is that of the
+/// library (<see cref="Kmip.LibraryVersion"/>). No
 /// package is needed: both are part of .NET. From 1.2.0 on.
 /// </summary>
 /// <example><code>
@@ -22,8 +23,8 @@ public static class Telemetry
     /// <summary>The name of the meter and of the activity source.</summary>
     public const string Name = "kmipkit";
 
-    private static readonly Meter Meter = new(Name, typeof(Telemetry).Assembly.GetName().Version?.ToString());
-    private static readonly ActivitySource Source = new(Name, typeof(Telemetry).Assembly.GetName().Version?.ToString());
+    private static readonly Meter Meter = new(Name, Kmip.LibraryVersion);
+    private static readonly ActivitySource Source = new(Name, Kmip.LibraryVersion);
 
     private static readonly Histogram<double> Calls = Meter.CreateHistogram<double>(
         "rpc.client.call.duration", "s", "How long each KMIP call took, retries included.");

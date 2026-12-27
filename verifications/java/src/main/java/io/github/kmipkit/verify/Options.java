@@ -1,5 +1,6 @@
 package io.github.kmipkit.verify;
 
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import java.math.BigInteger;
@@ -31,6 +32,12 @@ public final class Options {
     /** Every option, in the order --help lists them. */
     private static final List<Flag> FLAGS = List.of(
         new Flag("host", "HOST", "The server. The only option that is required."),
+        new Flag("suite", "LIST",
+            "What is tried, separated by commas: kmip (the default), post-quantum, agility, data, "
+                + "signing, transfer, client, or a part of one (kmip:algorithms). all is every suite but "
+                + "load. --list-suites says what each one tries and needs."),
+        new Flag("list-suites", "",
+            "Print the suites, their parts, what each needs of the server and its options."),
         new Flag("transports", "LIST",
             "How to talk to it, separated by commas: ttlv-tls, ttlv-https, json-https, xml-https. "
                 + "Every check runs once over each. Default: ttlv-tls."),
@@ -38,7 +45,7 @@ public final class Options {
             "The KMIP versions to verify, separated by commas: 2.0, 2.1, 3.0. Default: those of "
                 + "them the server lists in Discover Versions."),
         new Flag("tls-port", "PORT", "The port of KMIP over TLS. Default: 5696."),
-        new Flag("https-port", "PORT", "The port of KMIP over HTTPS. Default: 9998."),
+        new Flag("https-port", "PORT", "The port of KMIP over HTTPS. Default: 5696."),
         new Flag("https-path", "PATH", "The path of KMIP over HTTPS. Default: /kmip."),
         new Flag("ca", "FILE", "The CA certificates the server is verified with (PEM)."),
         new Flag("cert", "FILE", "The client certificate (PEM), with --key."),
@@ -53,13 +60,12 @@ public final class Options {
         new Flag("connection", "MODE",
             "The connection: persistent (one kept open, the default) or per-request (one for each "
                 + "request, for a server that closes it after each answer)."),
-        new Flag("timeout", "SECONDS",
-            "How long to wait for the server in each read and write. Default: 30."),
+        new Flag("timeout", "SECONDS", "How long to wait for the server in each read and write. Default: 30."),
         new Flag("username", "TEXT", "A Username and Password credential for every request."),
         new Flag("password", "TEXT", "Its password. Better in the environment than as a flag."),
         new Flag("vendor", "NAME",
             "The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are "
-                + "written by name in the flexible way, and the checks of its extensions run."),
+                + "written by name in the flexible way, and the suite vendor runs too."),
         new Flag("profile", "FILE",
             "A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible "
                 + "way is then its settings, at the newest version it lists, instead of every option "
@@ -71,8 +77,40 @@ public final class Options {
             "The name of the report file. Default: the server's name and version from Query."),
         new Flag("output", "DIR", "Where the report is written. Default: the current directory."),
         new Flag("only", "TEXT", "Run only the rows whose name contains this. No report is written."),
+        new Flag("server-settings", "",
+            "Also try what changes the whole server for a moment, for every client: Set Constraints "
+                + "and Set Defaults. What the server says it had is put back after each check, also if the "
+                + "check fails; not if the run is stopped (Ctrl-C). Not on a server that others use."),
+        new Flag("policy", "PATH",
+            "agility: policies of your own, a file or a folder, in place of the program's. Keys are "
+                + "made by their recipes."),
+        new Flag("policy-signers", "FILE", "agility: the public keys (PEM) that sign the policies of --policy."),
+        new Flag("issuer", "ID",
+            "agility: the certificate of the authority in the server that issues certificates."),
+        new Flag("file-size", "BYTES", "data: the size of the large file. Default: 5242881, up to 1073741824."),
+        new Flag("pkcs11-module", "FILE",
+            "signing: the PKCS#11 module of KMIPKit, for the TLS servers that need it."),
+        new Flag("cloud-key", "FILE",
+            "transfer: the public key of a real cloud (PEM or DER), to wrap with. Default: one made "
+                + "here, with which the result is opened and compared."),
+        new Flag("to-host", "HOST",
+            "transfer: the second server, which gets copies of keys that this program makes, and "
+                + "destroys them. KMIP in TTLV over TLS."),
+        new Flag("to-port", "PORT", "transfer: its port. Default: 5696."),
+        new Flag("to-ca", "FILE", "transfer: the CA certificates it is verified with (PEM)."),
+        new Flag("to-cert", "FILE", "transfer: the client certificate for it (PEM), with --to-key."),
+        new Flag("to-key", "FILE", "transfer: the client private key for it (PEM), with --to-cert."),
+        new Flag("to-profile", "FILE", "transfer: its server profile, as --profile."),
+        new Flag("concurrency", "NUMBER", "client: how many threads, or calls at once. Default: 8, up to 256."),
+        new Flag("listen", "ADDRESS:PORT",
+            "client: where to wait for the requests of the server, an address it can reach. The "
+                + "certificate shown there is that of --cert."),
         new Flag("verbose", "", "Print the checks that pass too."),
         new Flag("help", "", "Print this."));
+
+    /** What a run may ask of a machine: past it, an option is refused before anything is done. */
+    public static final long MAX_FILE_SIZE = 1L << 30;
+    public static final long MAX_CONCURRENCY = 256;
 
     /** The value each flag was given on the command line. */
     private static final Map<String, String> GIVEN = new HashMap<>();
@@ -131,7 +169,7 @@ public final class Options {
                     + "\": a switch is 1, true, yes or on, or 0, false, no or off";
             }
         }
-        for (String name : new String[] {"transports", "versions"}) {
+        for (String name : new String[] {"transports", "versions", "suite"}) {
             List<String> items = optionList(name);
             if (items != null && items.isEmpty()) {
                 return "--" + name + " " + valueOf(name) + ": the list is empty";
@@ -141,7 +179,155 @@ public final class Options {
         if (address != null && !isIpv6(address)) {
             return "--ipv6-host " + address + ": not an IPv6 address";
         }
+        return wrongInSuites();
+    }
+
+    /** What is wrong with --suite and the options of suites; null if nothing is. */
+    private static String wrongInSuites() {
+        try {
+            askedParts();
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
+        }
+        for (Catalogue.Suite suite : Catalogue.SUITES) {
+            for (String name : suite.options()) {
+                if (option(name) != null && !asksSuite(suite.key())) {
+                    return "--" + name + " is only for --suite " + suite.key();
+                }
+            }
+        }
+        for (Map.Entry<String, Long> limit : List.of(Map.entry("file-size", MAX_FILE_SIZE),
+                Map.entry("concurrency", MAX_CONCURRENCY))) {
+            String value = option(limit.getKey());
+            if (value != null && !isNumber(value, limit.getValue())) {
+                return "--" + limit.getKey() + " " + value + ": a number from 1 to " + limit.getValue();
+            }
+        }
+        String listen = option("listen");
+        if (listen != null && !isAddressAndPort(listen)) {
+            return "--listen " + listen + ": an IP address and a port";
+        }
+        for (String[] pair : new String[][] {{"policy-signers", "policy"}, {"to-port", "to-host"}, {"to-ca", "to-host"},
+                {"to-cert", "to-host"}, {"to-key", "to-host"}, {"to-profile", "to-host"}, {"to-cert", "to-key"},
+                {"to-key", "to-cert"}}) {
+            if (option(pair[0]) != null && option(pair[1]) == null) {
+                return "--" + pair[0] + " needs --" + pair[1];
+            }
+        }
         return null;
+    }
+
+    private static boolean isNumber(String value, long most) {
+        return value.matches("[0-9]{1,18}") && Long.parseLong(value) >= 1 && Long.parseLong(value) <= most;
+    }
+
+    /** {@code 192.0.2.1:5697} or {@code [2001:db8::1]:5697}. */
+    private static boolean isAddressAndPort(String value) {
+        int colon = value.lastIndexOf(':');
+        if (colon < 0 || !isPort(value.substring(colon + 1))) {
+            return false;
+        }
+        String address = value.substring(0, colon);
+        if (address.startsWith("[") && address.endsWith("]")) {
+            return isIpv6(address.substring(1, address.length() - 1));
+        }
+        String byteOfIt = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])";
+        return address.matches(byteOfIt + "(\\." + byteOfIt + "){3}");
+    }
+
+    /**
+     * The suites --suite asks for, each with its part if it names one.
+     *
+     * @throws IllegalArgumentException with what is wrong in it
+     */
+    private static List<Catalogue.Place> askedParts() {
+        List<String> names = optionList("suite");
+        List<Catalogue.Place> asked = new ArrayList<>();
+        List<String> known = Catalogue.SUITES.stream().map(Catalogue.Suite::key).toList();
+        boolean hasVendor = option("vendor") != null;
+        if (names == null) {
+            names = hasVendor ? List.of("kmip", "vendor") : List.of("kmip");
+        }
+        for (String name : names) {
+            if (name.equals("all")) {
+                known.stream().filter(key -> hasVendor || !key.equals("vendor"))
+                    .forEach(key -> asked.add(new Catalogue.Place(key, null)));
+                continue;
+            }
+            String[] of = name.split(":", 2);
+            if (Catalogue.ONLY_RUST.contains(of[0])) {
+                throw new IllegalArgumentException(
+                    "--suite " + name + ": only the program of Rust has it (verifications/rust)");
+            }
+            Catalogue.Suite suite = Catalogue.SUITES.stream().filter(one -> one.key().equals(of[0])).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                    "--suite " + name + ": it is one of " + String.join(", ", known) + ", or all"));
+            List<String> parts = suite.parts().stream().map(Catalogue.Part::key).toList();
+            if (of[0].equals("vendor") && !hasVendor) {
+                throw new IllegalArgumentException("--suite " + name + " needs --vendor NAME: "
+                    + String.join(", ", parts.stream().filter(part -> !part.equals("cases")).toList()));
+            }
+            if (of.length == 2 && !parts.contains(of[1])) {
+                throw new IllegalArgumentException(
+                    "--suite " + name + ": the parts of " + of[0] + " are " + String.join(", ", parts));
+            }
+            if (name.startsWith("vendor:") && !of[1].equals("cases") && !vendorIs(of[1])) {
+                throw new IllegalArgumentException("--suite " + name + " needs --vendor " + of[1]);
+            }
+            asked.add(new Catalogue.Place(of[0], of.length == 2 ? of[1] : null));
+        }
+        return asked;
+    }
+
+    /** Whether --vendor names this product, which is a part of the suite vendor. */
+    static boolean vendorIs(String product) {
+        String vendor = option("vendor") == null ? null : Kmip.vendorProduct(option("vendor"));
+        return vendor != null && vendor.toLowerCase(Locale.ROOT).startsWith(product);
+    }
+
+    /** Whether the run is asked for something of this suite. */
+    static boolean asksSuite(String suite) {
+        return askedParts().stream().anyMatch(place -> place.suite().equals(suite));
+    }
+
+    /** Whether a row counts in this suite, in a part that the run asks for. */
+    static boolean asksIn(String suite, Catalogue.Table table, String row) {
+        // Of the products, only the one the server is.
+        if (table.suite().equals("vendor") && !table.part().equals("cases") && !vendorIs(table.part())) {
+            return false;
+        }
+        List<Catalogue.Place> asked = askedParts();
+        return table.places(row).stream().filter(in -> in.suite().equals(suite))
+            .anyMatch(in -> asked.contains(in) || asked.contains(new Catalogue.Place(suite, null)));
+    }
+
+    /** Whether a row counts in some suite the run asks for. */
+    static boolean asksRow(Catalogue.Table table, String row) {
+        return Catalogue.SUITES.stream().anyMatch(suite -> asksIn(suite.key(), table, row));
+    }
+
+    /** Whether the run is asked for a row: some suite of it is, and --only does not leave it out. */
+    static boolean asks(Area area, String row) {
+        String only = option("only");
+        return (only == null || row.contains(only)) && asksRow(Catalogue.tableOf(area), row);
+    }
+
+    /** The text of --list-suites: that of verifications/suites.txt. */
+    static String suitesText() {
+        StringBuilder text = new StringBuilder("The suites of --suite LIST, separated by commas. SUITE:PART runs "
+            + "one part.\nThe default is kmip, and vendor too with --vendor. all is every suite but load, and has\n"
+            + "vendor only with --vendor.\n");
+        for (Catalogue.Suite suite : Catalogue.SUITES) {
+            text.append('\n').append(suite.key()).append("\n  ").append(suite.tries())
+                .append("\n  Needs of the server: ").append(suite.needs()).append(".\n");
+            if (!suite.options().isEmpty()) {
+                text.append("  Options of its own: --").append(String.join(" --", suite.options())).append('\n');
+            }
+            for (Catalogue.Part part : suite.parts()) {
+                text.append("    ").append(part.key()).append(": ").append(part.tries()).append('\n');
+            }
+        }
+        return text.toString();
     }
 
     private static boolean isPort(String value) {
@@ -219,8 +405,8 @@ public final class Options {
         return items;
     }
 
-    /** What {@link #profile()} read; null before, and if --profile is not set. */
-    private static Profile profile;
+    /** What {@link #profile()} and {@link #toProfile()} read, by the name of the option. */
+    private static final Map<String, Profile> PROFILES = new HashMap<>();
 
     /**
      * The profile in the file --profile names, at the newest version it lists;
@@ -229,15 +415,24 @@ public final class Options {
      * @throws IllegalArgumentException with what is wrong in it
      */
     public static Profile profile() {
-        String path = option("profile");
-        if (path == null || profile != null) {
-            return profile;
+        return profile("profile");
+    }
+
+    /** That of the second server, of --to-profile. */
+    public static Profile toProfile() {
+        return profile("to-profile");
+    }
+
+    private static Profile profile(String name) {
+        String path = option(name);
+        if (path == null || PROFILES.containsKey(name)) {
+            return PROFILES.get(name);
         }
         Path file = Path.of(path);
         try {
             Profile.load(file);
         } catch (KmipException e) {
-            throw new IllegalArgumentException("--profile " + path + ": " + e.getMessage(), e);
+            throw new IllegalArgumentException("--" + name + " " + path + ": " + e.getMessage(), e);
         }
         // The binding does not say which versions a file lists, but the library
         // has them all now: the newest one the file gives a profile for.
@@ -245,13 +440,13 @@ public final class Options {
         versions.sort(Comparator.comparing(Options::versionNumber).reversed());
         for (String version : versions) {
             try {
-                profile = Profile.fromFile(file, version);
-                return profile;
+                PROFILES.put(name, Profile.fromFile(file, version));
+                return PROFILES.get(name);
             } catch (KmipException e) {
                 // A version of another profile.
             }
         }
-        throw new IllegalArgumentException("--profile " + path + ": it lists no version");
+        throw new IllegalArgumentException("--" + name + " " + path + ": it lists no version");
     }
 
     /** The numbers of a version, to compare: {@code major.minor.patch}, each of 32 bits at most. */

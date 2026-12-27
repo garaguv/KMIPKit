@@ -10,8 +10,20 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
+  `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the revocation lists of
+  the server's certificate (docs/probe.md).
+- An encrypted key (`KMIPKIT_PROBE_KEY_PASSPHRASE`, only a variable), `--connect-timeout`,
+  `--exchange-timeout`, `--connection per-request` for a server that closes the connection after its
+  answer (`Options::per_request`), and the *Device* credential (`--device-serial-number`, `--device-password`,
+  `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier`).
+
 ### Fixed
 
+- The note of `text_reading: lenient` in a profile it writes says that names of tags, and names
+  in another case, are read too.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).

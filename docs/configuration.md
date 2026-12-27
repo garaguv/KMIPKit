@@ -63,7 +63,9 @@ in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Pyt
 must end in two seconds on a client whose other calls may take minutes, or
 for one slow operation. A transport of the program's own limits one exchange
 only if it can (`limit_next_exchange`, with the case of each language): over
-another, a call that asks for it fails before it is sent.
+another, a call that asks for it fails before it is sent. An asynchronous
+transport needs nothing: the client ends an exchange over it after the time of
+the call, or after 120 seconds.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in
@@ -96,9 +98,9 @@ The times of a [listener](#listeners):
 | | Zero in `timeout`, `handshake_timeout`, `message_timeout` | Zero in `accept_timeout` |
 |---|---|---|
 | Rust | Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on) | Does not wait: takes who has already connected |
-| Java, C#, C++ | Refused | Refused |
-| Python, Node.js | Refused | The default |
-| C, Go | The default | The default |
+| Java, C#, C++ | Refused | Does not wait |
+| Python, Node.js | Refused | Does not wait |
+| C, Go | The default | The default. `KMIP_NO_WAIT` and `NoWait` do not wait. |
 
 ## Retries
 
@@ -123,7 +125,7 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.connection(Connection::...)` | `Persistent` | Whether the connection stays open between requests or one is opened and closed for each (`PerRequest`). | The server or the network does not keep idle connections, or the program talks to the server rarely. |
 | `.pool(size)` / `.pool_async(size)` | no pool: one client, one connection | The most connections open, and so the most requests in flight, at once. | Several threads or tasks use the server at once ([connections.md](connections.md#a-pool-for-several-threads)). |
-| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. | The server offers KMIP over HTTPS and that is what gets through the network. |
+| `.https()` / `.https_path(path)` | straight over TLS; `/kmip` | Whether messages travel as HTTPS requests, and to which path. A path turns HTTPS on by itself. | The server offers KMIP over HTTPS and that is what gets through the network. |
 | `.encoding(Encoding::...)` | `Ttlv` | TTLV, JSON or XML. | The server takes only one of the others on that port. TTLV is the one every KMIP server must have. |
 
 ## What is accepted
@@ -191,7 +193,7 @@ inventory, with what each profile sets, is in [profiles.md](profiles.md).
 | `.json_date_times(JsonDateTimes::...)` | `Text` | In JSON, whether Date-Time values are ISO 8601 text or hexadecimal. | yes | A server reads only the number. |
 | `.structure_types(StructureTypes::...)` | `Omitted` | In JSON and XML, whether a structure says its type. | yes | A server wants every item to say it. |
 | `.xml_namespace(XmlNamespace::...)` | `Omitted` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns`. | yes | A server requires the namespace. |
-| `.text_reading(TextReading::...)` | `Lenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number. | yes | Testing that a server writes only the Profiles' forms (`Strict`). |
+| `.text_reading(TextReading::...)` | `Lenient` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number. | yes | Testing that a server writes only the Profiles' forms (`Strict`). |
 | `.unreadable_attributes(UnreadableAttributes::...)` | `Fail` | What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`Keep`) is read without it and the attribute is kept as it arrived in `unread_attributes`. A raw send gives the payload whole either way ([profiles](profiles.md#what-a-raw-send-gives)). | yes | A server sends such attributes and the rest of the response is needed. |
 | `.identifier_check(IdentifierCheck::...)` | `Match` | Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it. | yes | A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`). |
 | `.negotiation(Negotiation::...)` | `UnreadableIsRefusal` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement. | no: the version is the connection's | To see the error of such an answer (`OnlyRefusals`). |
@@ -268,13 +270,14 @@ Seven of them are decisions with a default like those above:
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` 0, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` 0 or left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
+| `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
 | `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (0 or unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
 | `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` 0, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` 0 or left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, but only in Rust can it be off: in Java, C#, C++, Python, Go and Node.js a negative duration of a central server is refused, and C and its command take none. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
 | `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
 | `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
 | `ListenerConfig::naming(Naming)` | the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](profiles.md)). `Settings::naming` makes one from a client's settings. | The server reads only some forms, as for the client. |
+| `ListenerConfig::hand_over_unreadable(true)` | `false`; C, C++ and Python `hand_over_unreadable`, Java and Node.js `handOverUnreadable`, C# and Go `HandOverUnreadable` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read (`Error::DecodeText`, and an error of the kind of an invalid response in the others), to answer it itself, or it is answered `400 Bad Request` and nothing else. | The program is a server of KMIP: it answers a failure of KMIP, and counts it. |
 
 Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` /
 `Close()` in the bindings) is not a setting: it interrupts an `accept` that
@@ -364,7 +367,7 @@ installs it; without it, nothing here exists. The Rust names, as in
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
-| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`); in Python and Node.js, `ENFORCE` | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
+| `Guard::new(policy, mode)`, `store.guard(mode)` | none: the mode is asked for (`Mode::default()` is `Off`) | Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`). | Trying a policy before enforcing it: `Warn`. |
 | `guard.set_tag(tag)` | `PolicyTag::ApplicationSpecificInformation` | Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](agility.md#which-policies-each-object-was-made-under)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`). | The server refuses the attribute. |
 | `RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages | none: the new key is *Active* at once | How long after a rotation the new key becomes *Active* ([an overlap](agility.md#rotating-a-key)). | Programs need time to learn of the new key, on a server that leaves the old one *Active*. |
 | `InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages | 500 | How many keys each *Locate* of the inventory asks for. | The server is slow with long answers, or has a limit on their size. |
@@ -449,14 +452,14 @@ an object needs it; and its OpenSSL is its own, so without `ca` it trusts what
 
 From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
 connection, with the names of the command line in the form of Kubernetes
-(`serverName`, `kmipVersion`). It decides four itself: one connection per look,
-without a pool; the timeouts of the library; no way to skip the verification of
-the server; and no authority but the one given.
+(`serverName`, `kmipVersion`). It decides three itself: a client for each look,
+without a pool; no way to skip the verification of the server; and no authority
+but the one given.
 
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and two settings of its own in it, `pool` and `timeout`. It
+file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It
 decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
 files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
@@ -467,7 +470,7 @@ files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` an
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)
 and [`KmipKit.AspNetCore`](csharp/aspnetcore.md#every-setting) make these
 settings from the framework's configuration, with the names of the
-[command line](cli.md). The few they decide themselves, each with its
+[command line](cli.md). Skipping the verification of the server is only in code there. The few they decide themselves, each with its
 setting:
 
 | Setting | Default | Why |

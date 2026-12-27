@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -31,32 +32,9 @@ import java.util.Map;
  * @param quantumSafe whether it resists a quantum computer, from its algorithm and length; null if it is not
  *     known (from 1.2.0 on)
  */
-public record InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
+public record InventoryKey(Id uniqueIdentifier, int objectType, List<String> names, Integer state,
         Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
         RulesToday today, Boolean due, String error, Boolean quantumSafe) {
-
-    /**
-     * A key without {@code quantumSafe}, as before 1.2.0.
-     *
-     * @param uniqueIdentifier its <em>Unique Identifier</em>
-     * @param objectType its type
-     * @param names its names
-     * @param state its state, or null
-     * @param algorithm its algorithm, or null
-     * @param length its length, or null
-     * @param madeUnder which policies it was made under
-     * @param policies the policies its mark names
-     * @param recipe the recipe its mark names, or null
-     * @param today whether the rules would allow it today
-     * @param due whether it is due to rotate, or null
-     * @param error why the key could not be read, or null
-     */
-    public InventoryKey(String uniqueIdentifier, int objectType, List<String> names, Integer state,
-            Integer algorithm, Integer length, MadeUnder madeUnder, List<MarkedPolicy> policies, String recipe,
-            RulesToday today, Boolean due, String error) {
-        this(uniqueIdentifier, objectType, names, state, algorithm, length, madeUnder, policies, recipe, today,
-            due, error, null);
-    }
 
     /**
      * Whether the other is the same key, as before 1.2.0: {@link #quantumSafe()} follows from the algorithm and the
@@ -107,10 +85,10 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
         }
     }
 
-    /** What {@link #of} reads. */
+    /** What {@link #of} reads, but the kind of the identifier, which no export says. */
     Map<String, Object> json() {
         Map<String, Object> json = new HashMap<>();
-        json.put("unique_identifier", uniqueIdentifier);
+        json.put("unique_identifier", uniqueIdentifier.text());
         json.put("object_type", Json.number(objectType));
         json.put("names", names);
         json.put("state", Json.number(state));
@@ -131,7 +109,7 @@ public record InventoryKey(String uniqueIdentifier, int objectType, List<String>
 
     static InventoryKey of(Map<?, ?> json) {
         return new InventoryKey(
-            (String) json.get("unique_identifier"),
+            Json.id(json, "unique_identifier"),
             Json.integer(json.get("object_type")),
             ((List<?>) json.get("names")).stream().map(name -> (String) name).toList(),
             Json.integer(json.get("state")),

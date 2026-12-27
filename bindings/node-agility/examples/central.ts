@@ -59,7 +59,7 @@ await inFolder('central', async (folder) => {
     console.log(`the central server listens on ${central.address}`);
     // [/server]
     const key = await guard.createKey(client, 'payments-dek', uniqueName('dek'));
-    console.log(`made ${key.uniqueIdentifier} as the recipe says`);
+    console.log(`made ${String(key.uniqueIdentifier)} as the recipe says`);
     await retire(client, key.uniqueIdentifier);
 
     // [push]
@@ -88,8 +88,7 @@ await inFolder('central', async (folder) => {
     //    (status.json in its state folder says the same).
     console.log('what the server knows:');
     // A serial is a bigint, which JSON.stringify does not write.
-    const plain = (_: string, each: unknown) => (typeof each === 'bigint' ? String(each) : each);
-    console.log(JSON.stringify(await central.status(), plain, 2));
+    process.stdout.write(await central.status());
   } finally {
     await client?.close();
     await store.close();

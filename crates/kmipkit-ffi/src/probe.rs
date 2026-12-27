@@ -20,7 +20,7 @@ use kmipkit_probe::{
 };
 
 use crate::client::{
-    credentials_of, host_of, kmip_options, tls_of, version_number, versions_said, wait,
+    credentials_of, host_of, kmip_options, limits, tls_of, version_number, versions_said, wait,
 };
 use crate::memory::{self, kmip_list, kmip_owner};
 use crate::status::{Failure, guard, guard_pointer, guard_value, guard_void};
@@ -388,8 +388,6 @@ fn not_of_a_probe(options: &kmip_options) -> Option<&'static str> {
         (options.port != 0, "port"),
         (options.https, "https"),
         (options.encoding != 0, "encoding"),
-        (options.max_message_size != 0, "max_message_size"),
-        (options.max_depth != 0, "max_depth"),
         (options.pool_wait_ms != 0, "pool_wait_ms"),
         (options.vendors.count != 0, "vendors"),
         (options.extension_names != 0, "extension_names"),
@@ -462,7 +460,7 @@ unsafe fn read_shared(options: &kmip_probe_options) -> Result<Options, Failure> 
     // SAFETY: the caller's promise, of every one of these.
     let mut read = Options::new(unsafe { host_of(&connection) }?);
     // SAFETY: the same.
-    read.tls = waiting(unsafe { tls_of(&connection) }?, &connection);
+    read.tls = bounded(unsafe { tls_of(&connection) }?, &connection);
     // SAFETY: the same.
     read.credentials = unsafe { credentials_of(&connection) }?;
     // SAFETY: the same.
@@ -532,8 +530,8 @@ unsafe fn read(options: *const kmip_probe_options) -> Result<Options, Failure> {
     Ok(read)
 }
 
-/// The waiting of the options, on a TLS configuration.
-fn waiting(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
+/// The waiting and the limits of the options, on a TLS configuration.
+fn bounded(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
     if let Some(timeout) = wait(options.timeout_ms) {
         tls = tls.timeout(timeout);
     }
@@ -542,6 +540,9 @@ fn waiting(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
     }
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         tls = tls.exchange_timeout(timeout);
+    }
+    if options.max_message_size != 0 || options.max_depth != 0 {
+        tls = tls.limits(limits(options.max_message_size, options.max_depth));
     }
     tls
 }

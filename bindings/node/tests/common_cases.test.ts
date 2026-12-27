@@ -1,0 +1,301 @@
+// The common tests: one for each case of tests/common/cases.txt, under the same name in every
+// language (docs/testing.md#the-common-tests). Those that were here before are in the other files.
+
+import assert from 'node:assert/strict';
+import { inspect } from 'node:util';
+import { test } from 'node:test';
+
+import * as k from '../src/index.ts';
+import { rows, unhex } from './cases.ts';
+
+const { Client, Item, Operation, Tag, Version } = k;
+
+/** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
+async function inMemory(options: { hook?: k.RequestHook; trace?: k.Trace } = {}) {
+  const sent: k.Item[] = [];
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent.push(Item.decode(request));
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  if (options.hook) await client.setRequestHook(options.hook);
+  if (options.trace) await client.setTrace(options.trace);
+  return { client, sent };
+}
+
+/** The Unique Identifier of each request of a message. */
+const identifiers = (message: k.Item) =>
+  message
+    .children(Tag.BATCH_ITEM)
+    .map((each) => each.child(Tag.REQUEST_PAYLOAD)!.child(Tag.UNIQUE_IDENTIFIER)?.value);
+
+const query = () => new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+
+// Items, structures and requests.
+
+test('common_item_written_and_read', () => {
+  const make: Record<string, (value: string) => k.Item> = {
+    integer: (value) => Item.integer(Tag.COMMENT, Number(value)),
+    long: (value) => Item.longInteger(Tag.COMMENT, BigInt(value)),
+    big: (value) => Item.bigInteger(Tag.COMMENT, unhex(value)),
+    enumeration: (value) => Item.enumeration(Tag.COMMENT, Number(value)),
+    boolean: (value) => Item.boolean(Tag.COMMENT, value === 'true'),
+    text: (value) => Item.text(Tag.COMMENT, unhex(value).toString()),
+    bytes: (value) => Item.bytes(Tag.COMMENT, unhex(value)),
+    date: (value) => Item.dateTime(Tag.COMMENT, BigInt(value)),
+    interval: (value) => Item.interval(Tag.COMMENT, Number(value)),
+    'date-micros': (value) => Item.dateTimeExtended(Tag.COMMENT, BigInt(value)),
+    identifier: (value) => Item.identifier(Tag.COMMENT, unhex(value).toString()),
+    reference: (value) => Item.reference(Tag.COMMENT, unhex(value).toString()),
+    'name-reference': (value) => Item.nameReference(Tag.COMMENT, unhex(value).toString()),
+  };
+  for (const [type, value, written] of rows('item_written_and_read')) {
+    assert.equal(make[type!]!(value!).encode().toString('hex'), written, value);
+    const read = Item.decode(unhex(written!));
+    const is = read.value;
+    const said =
+      typeof is === 'string'
+        ? Buffer.from(is).toString('hex')
+        : is instanceof Uint8Array
+          ? Buffer.from(is).toString('hex')
+          : String(is);
+    assert.equal(said || '-', value, written);
+    assert.equal(read.encode().toString('hex'), written);
+  }
+});
+
+test('common_item_read_within_limits', () => {
+  for (const [data, maxMessageSize, maxDepth, said] of rows('item_read_within_limits')) {
+    const limits = { maxMessageSize: Number(maxMessageSize), maxDepth: Number(maxDepth) };
+    const read = () => Item.decode(unhex(data!), k.Encoding.TTLV, undefined, limits);
+    if (said === 'read') read();
+    else assert.throws(read, new RegExp(said!.replaceAll('_', ' ')));
+  }
+});
+
+test('common_item_text_that_is_no_text', async () => {
+  assert.throws(() => Item.text(Tag.COMMENT, 'a\ud800').encode(), RangeError);
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.destroy('a\ud800'), RangeError);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_structure_missing_or_unexpected', () => {
+  for (const [data, tag, what] of rows('structure_missing_or_unexpected')) {
+    assert.throws(
+      () => k.types.name.fromItem(Item.decode(unhex(data!))),
+      (error) => {
+        assert.ok(error instanceof k.KmipError);
+        const { missing, unexpected } = error.values!;
+        assert.equal(error.values!.tag, parseInt(tag!, 16));
+        assert.deepEqual([missing, unexpected], [what === 'missing', what === 'unexpected']);
+        return true;
+      },
+    );
+  }
+});
+
+test('common_request_with_an_empty_identifier', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  batch.add(new k.DestroyRequest({ uniqueIdentifier: '' }));
+  batch.add(new k.DestroyRequest({}));
+  await client.sendBatch(batch);
+  assert.deepEqual(identifiers(sent[0]!), ['', undefined]);
+  await client.close();
+});
+
+test('common_request_with_a_zero_in_a_text', async () => {
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.destroy('a\0b'), RangeError);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_secrets_are_not_shown', async () => {
+  const secret = Buffer.from('hunter2');
+  const fields = { username: 'ana', password: 'hunter2' };
+  const password = k.types.credentialUsernameAndPassword.toItem(fields);
+  const object = k.secretData(k.SecretDataType.PASSWORD, {
+    keyFormatType: k.KeyFormatType.OPAQUE,
+    keyMaterial: secret,
+  });
+  const request = new k.RegisterRequest({
+    objectType: k.ObjectType.SECRET_DATA,
+    object,
+  });
+  const { client } = await inMemory();
+  await client.addCredential(password);
+  const texts = [await client.previewRequest(request), String(password), String(object)];
+  for (const value of [password, object, request, client]) {
+    texts.push(inspect(value, { depth: 9 }), JSON.stringify(value) ?? '');
+  }
+  const shown = ['hunter2', secret.toString('hex'), secret.toString('base64').slice(0, 9)];
+  shown.push([...secret].join(','), [...secret].join(', '));
+  for (const text of texts) {
+    for (const each of shown) assert.ok(!text.toLowerCase().includes(each.toLowerCase()), text);
+  }
+  await client.close();
+});
+
+// Functions of the program.
+
+test('common_hook_that_throws', async () => {
+  const { client, sent } = await inMemory({
+    hook: () => {
+      throw new Error('the hook fails');
+    },
+  });
+  await assert.rejects(client.destroy('a-key'), k.Refused);
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+test('common_trace_that_throws', async () => {
+  const { client, sent } = await inMemory({
+    trace: () => {
+      throw new Error('the trace fails');
+    },
+  });
+  await client.discoverVersions();
+  assert.equal(sent.length, 1);
+  await client.close();
+});
+
+test('common_transport_that_throws', async () => {
+  const gone: k.Transport = {
+    exchange() {
+      throw new Error('the tunnel is gone');
+    },
+  };
+  const client = await Client.over(gone, Version.V2_1);
+  await assert.rejects(client.discoverVersions(), (error) => {
+    assert.ok(error instanceof k.ConnectionFailure, String(error));
+    assert.match(inspect(error), /the tunnel is gone/);
+    return true;
+  });
+  await client.close();
+});
+
+test('common_nobody_listens', async () => {
+  await assert.rejects(
+    Client.connect({ host: '127.0.0.1', port: 1 }),
+    (error) => error instanceof k.ConnectionFailure && error.nothingWasSent,
+  );
+});
+
+// Batches.
+
+test('common_batch_answer_that_cannot_be_read', async () => {
+  const operation = (type: number) =>
+    Buffer.from([0x42, 0, 0x5c, type, 0, 0, 0, 4, 0, 0, 0, Operation.DISCOVER_VERSIONS]);
+  const transport: k.Transport = {
+    async exchange(request) {
+      const { response } = await k.respond({}, request);
+      // Each Operation of the answer of Query comes after the two of the batch items.
+      operation(2).copy(response, response.indexOf(operation(5)));
+      return response;
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  const batch = client.batch();
+  const [asked, versions] = [batch.add(query()), batch.discoverVersions()];
+  const results = await client.sendBatch(batch);
+  assert.throws(() => results.get(asked), k.InvalidResponse);
+  assert.ok(results.payload(asked).child(Tag.OPERATION));
+  results.get(versions);
+  await client.close();
+});
+
+test('common_batch_with_the_request_as_it_was_added', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  const request = new k.DestroyRequest({ uniqueIdentifier: 'first' });
+  batch.add(request);
+  request.uniqueIdentifier = 'second';
+  batch.add(request);
+  await client.sendBatch(batch);
+  assert.deepEqual(identifiers(sent[0]!), ['first', 'second']);
+  await client.close();
+});
+
+test('common_batch_with_the_receipt_of_another', async () => {
+  const { client } = await inMemory();
+  const [one, other] = [client.batch(), client.batch()];
+  const receipt = one.discoverVersions();
+  other.discoverVersions();
+  await client.sendBatch(one);
+  const results = await client.sendBatch(other);
+  assert.throws(() => results.get(receipt), RangeError);
+  await client.close();
+});
+
+test('common_batch_is_sent_once', async () => {
+  const { client, sent } = await inMemory();
+  const batch = client.batch();
+  batch.discoverVersions();
+  await client.sendBatch(batch);
+  await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
+  assert.equal(sent.length, 1);
+  await client.close();
+});
+
+test('common_batch_that_is_empty', async () => {
+  const { client, sent } = await inMemory();
+  await assert.rejects(client.sendBatch(client.batch()));
+  assert.equal(sent.length, 0);
+  await client.close();
+});
+
+// Pools.
+
+const nobody = { host: '127.0.0.1', port: 1, version: Version.V2_1 };
+
+test('common_pool_of_size_zero', async () => {
+  await assert.rejects(k.Pool.connect(nobody, 0), k.InvalidArgument);
+  await assert.rejects(k.AsyncPool.connect(nobody, 0), k.InvalidArgument);
+});
+
+test('common_pool_checks_without_a_connection', async () => {
+  const pool = await k.Pool.connect(nobody, 1);
+  const request = new k.GetRequest({ uniqueIdentifier: 'a-key' });
+  await pool.validateRequest(request);
+  assert.match(await pool.previewRequest(request), /a-key/);
+  assert.deepEqual([pool.inUse, pool.idle], [0, 0]);
+  await pool.close();
+});
+
+test('common_async_pool_says_its_version', async () => {
+  let asked = 0;
+  const transport: k.Transport = {
+    exchange: () => Promise.reject(new Error(`asked ${String((asked += 1))}`)),
+  };
+  const pool = await k.AsyncPool.over(transport, Version.V2_0);
+  assert.equal(pool.version, Version.V2_0);
+  assert.equal(asked, 0);
+  await pool.close();
+});
+
+// The envelope.
+
+test('common_envelope_time_that_is_negative', async () => {
+  const envelope = new k.Envelope('a-key');
+  for (const ms of [-1000, -0.5]) {
+    await assert.rejects(envelope.reuseDataKey(1, ms), RangeError);
+    await assert.rejects(envelope.cacheDataKeys(1, ms), RangeError);
+  }
+  await envelope.close();
+});
+
+test('common_envelope_limits', async () => {
+  for (const [name, value] of rows('envelope_limits')) {
+    const limit = (k.Envelope as unknown as Record<string, number>)[name!.toUpperCase()];
+    assert.equal(String(limit), value, name);
+  }
+  const envelope = new k.Envelope('a-key');
+  assert.equal(envelope.key, 'a-key');
+  await envelope.close();
+});

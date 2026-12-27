@@ -188,8 +188,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->Exchange = Upcalls.AsyncTransportExchangePtr;
             cTransport->Close = Upcalls.AsyncTransportClosePtr;
             cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
-            (cTransport->TlsVersion, cTransport->TlsCipherSuite, cTransport->TlsGroup) =
-                KmipKit.TlsDetails.Write(transport.TlsDetails, arena);
+            cTransport->TlsDetails = Upcalls.AsyncTransportTlsDetailsPtr;
+            cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(

@@ -147,7 +147,7 @@ public sealed class ClientOptions
     /// <summary>Sends KMIP messages in HTTPS POST requests instead of raw TLS.</summary>
     public bool Https { get; set; }
 
-    /// <summary>HTTPS request path when <see cref="Https"/> is true (default: <c>/kmip</c>).</summary>
+    /// <summary>HTTPS request path (default: <c>/kmip</c>). It turns HTTPS on by itself.</summary>
     public string? HttpsPath { get; set; }
 
     /// <summary>Message wire encoding (default: <see cref="Encoding.Ttlv"/>).</summary>

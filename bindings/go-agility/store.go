@@ -479,8 +479,8 @@ func (s *Store) Refresh() ([]Change, error) {
 // that read the policy (the store's, the one that calls Refresh or the
 // first Guard, or the connection to a central server); nil stops it, and
 // once that returns it is called no more. A panic of it is logged. It may
-// use its store (a refresh tells its changes on the same goroutine), but
-// not change any listener, its own or another's, nor close the store: that is an *Error of
+// use its store (a refresh tells its changes on the same goroutine) and close
+// it, but not change any listener, its own or another's: that is an *Error of
 // StatusInvalidArgument.
 func (s *Store) OnChange(listener func(Change)) error {
 	pointer, err := s.get()
@@ -501,6 +501,18 @@ func (s *Store) OnChange(listener func(Change)) error {
 
 // Close stops it and frees it, once the calls in progress on it end; its
 // listener is called no more. Its guards keep the policies they have. From
-// inside its listener, or a function that gives one of its connections, it is an
-// *Error of StatusInvalidArgument, and the store stays open.
-func (s *Store) Close() error { return s.closeListened(s.OnChange(nil)) }
+// inside a listener, its own too, it waits for nothing, from 1.5.0 on: the last
+// call in progress frees it. From inside a function that gives a connection, it
+// is an *Error of StatusInvalidArgument, and the store stays open.
+func (s *Store) Close() error {
+	if C.kmipkit_agility_go_connecting() != 0 {
+		return argument("a function that gives a connection cannot close a store")
+	}
+	if s.OnChange(nil) != nil {
+		// Closed already, or this is inside a listener.
+		s.leave()
+		return nil
+	}
+	s.close()
+	return nil
+}

@@ -91,8 +91,9 @@ trampolines in `Upcalls`:
 Safety guarantees on every upcall:
 
 - **Re-entry prevention:** `HandleLock` tracks the managed thread ID of active
-  calls. Re-entering or calling `Dispose()` on the same `Client`, `Batch`, or
-  `Connection` from inside its own callback throws `InvalidOperationException`
+  calls. Re-entering the same `Client`, `Batch` or `Connection` from inside its
+  own callback, or calling `Dispose()` on the first two, throws
+  `InvalidOperationException`
   instead of deadlocking or corrupting memory, and so does calling
   `Pool.Dispose()` or `Pool.Get()`, which could wait for the connection of that
   call, from a callback of a client it lent. Similarly, calling

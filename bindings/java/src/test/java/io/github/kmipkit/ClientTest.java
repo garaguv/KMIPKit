@@ -311,7 +311,7 @@ class ClientTest {
 
     /** The revocation lists in memory are as those of a file. */
     @Test
-    void theRevocationListsCanBeText() throws IOException {
+    void commonRevocationListsFromText() throws IOException {
         TestServer server = TestServer.get();
         byte[] nothing = Files.readAllBytes(server.file("ca.crl"));
         Client.connect(server.options().crlPem(nothing)).close();
@@ -324,7 +324,7 @@ class ClientTest {
     }
 
     @Test
-    void checksTheTlsSettingsWithoutConnecting() {
+    void commonTlsCheckedWithoutConnecting() {
         TestServer server = TestServer.get();
         Path none = server.file("no-such-file");
         Path encrypted = server.file("client-encrypted.key");
@@ -470,12 +470,12 @@ class ClientTest {
         assertThrows(IllegalStateException.class, () -> client.get(new GetRequest().uniqueIdentifier("x")));
     }
 
-    /** A path for HTTPS does not turn HTTPS on: without https(true) it is TTLV over TLS. */
+    /** A path for HTTPS turns HTTPS on. */
     @Test
     void httpsPathWithoutHttps() {
         TestServer server = TestServer.get();
-        try (Client client = Client.connect(server.options().https(false).httpsPath("/kmip"))) {
-            assertEquals(KmipVersion.V2_1, client.version());
+        try (Client client = Client.connect(server.options().port(server.httpsPort).https(false).httpsPath("/kmip"))) {
+            assertEquals(KmipVersion.V3_0, client.version());
             String id = createKey(client, "java-https-path-key");
             assertNotNull(client.get(new GetRequest().uniqueIdentifier(id)).rawTtlv());
             destroy(client, id);

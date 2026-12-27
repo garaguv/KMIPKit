@@ -104,7 +104,7 @@ export function constantName(table: Readonly<Record<string, number>>, value: num
 }
 
 /** What the message of every error of the library starts with. */
-const LIBRARY_PREFIX = 'KMIPKit: ';
+export const LIBRARY_PREFIX = 'KMIPKit: ';
 
 /** The kinds that are a KMIP answer of the server: `kmip_status_origin`. */
 const OF_THE_SERVER: ReadonlySet<number> = new Set([
@@ -195,6 +195,7 @@ export interface KmipErrorFields {
   nothingWasSent?: boolean;
   isConnectionFailure?: boolean;
   isNotInVersion?: boolean;
+  closedHere?: boolean;
   unreadAnswer?: UnreadAnswer | null;
   values?: ErrorValues | null;
   cause?: unknown;
@@ -244,6 +245,9 @@ export class KmipError extends Error {
   readonly isConnectionFailure: boolean;
   /** Whether the request uses something the KMIP version of the connection does not have. */
   readonly isNotInVersion: boolean;
+  /** Whether an `AcceptedConnection` ended because this program closed it (`close`), and not because
+   * it was lost. From 1.5.0 on; false with an older kmipkit_c. */
+  readonly closedHere: boolean;
   /** What the error knows as values, apart from its text: the identifiers of an answer about another
    * object, the versions the server offered, where a profile is wrong... Null if it has none of
    * them, or if the library is older than 1.4.0. */
@@ -275,6 +279,7 @@ export class KmipError extends Error {
     this.nothingWasSent = fields.nothingWasSent ?? false;
     this.isConnectionFailure = fields.isConnectionFailure ?? false;
     this.isNotInVersion = fields.isNotInVersion ?? false;
+    this.closedHere = fields.closedHere ?? false;
     this.values = fields.values ?? null;
     // Not among what `console.log` shows of an error.
     Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
@@ -464,6 +469,7 @@ const ERROR_FIELDS: ReadonlySet<string> = new Set([
   'nothingWasSent',
   'isConnectionFailure',
   'isNotInVersion',
+  'closedHere',
   'values',
   'unreadAnswer',
 ]);
@@ -653,6 +659,7 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     nothingWasSent: c.kmip_error_nothing_was_sent(handle),
     isConnectionFailure: c.kmip_error_is_connection_failure(handle),
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
+    closedHere: library().has('1.5.0') && c.kmip_error_closed_here(handle),
     values: readValues(handle),
     unreadAnswer:
       answer === null

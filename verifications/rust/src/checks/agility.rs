@@ -17,11 +17,11 @@ use kmipkit::protocol::operations::{
 use kmipkit::spec::{CryptographicAlgorithm, LinkType, ObjectType, ProtectionLevel, State, Tag};
 use kmipkit::{Error, spec};
 
-use crate::checks::operations::{clear_constraints, expect_link, link_attribute};
+use crate::checks::operations::{OF_THE_SERVER, expect_link, keeping_constraints, link_attribute};
 use crate::harness::{Area, Checked, Fail, Session, ensure};
 use crate::kit::{self, cipher_usage};
 
-const AREA: Area = Area::Agility;
+const AREA: Area = Area::Rotation;
 
 /// The plaintext the checks encrypt.
 const PLAINTEXT: &[u8] = b"kmipkit crypto-agility";
@@ -511,11 +511,12 @@ fn enforcing(s: &mut Session) {
             }
         },
     );
-    s.check(
+    s.check_if(
         AREA,
         "Set Constraints: a Create outside them is refused",
         "symmetric keys of 256 bits only",
-        "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (none, or else empty)",
+        "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (those of before, none or else empty); Get Constraints",
+        OF_THE_SERVER,
         |s| {
             // Without the constraints first: the refusal is then theirs.
             kit::create_aes(s, 128, cipher_usage())?;
@@ -528,21 +529,21 @@ fn enforcing(s: &mut Session) {
                     attributes: Some(vec![Attribute::CryptographicLength(256)]),
                 }],
             };
-            s.go("Set Constraints", |c| c.set_constraints(Some(constraints)))?;
-            // 2.1 §6.1.52 says what the constraints are, not how a server
-            // applies them: this row measures whether it refuses a Create
-            // that does not meet them.
-            let outside = s.client().map(|c| c.create_aes_key(128).usage(cipher_usage()).send());
-            let outside = outside.map(|result| s.keep(result));
-            let inside = s.client().map(|c| c.create_aes_key(256).usage(cipher_usage()).send());
-            let inside = inside.map(|result| s.keep(result));
-            // Whatever happened, the server must not keep the constraints.
-            let cleared = clear_constraints(s);
-            let (outside, inside) = (outside?, inside?);
-            for created in [&outside, &inside].into_iter().flatten() {
-                s.track(&created.unique_identifier);
-            }
-            cleared?;
+            let (outside, inside) = keeping_constraints(s, |s| {
+                s.go("Set Constraints", |c| c.set_constraints(Some(constraints)))?;
+                // 2.1 §6.1.52 says what the constraints are, not how a server
+                // applies them: this row measures whether it refuses a Create
+                // that does not meet them.
+                let mut create = |bits| {
+                    let sent = s.client()?.create_aes_key(bits).usage(cipher_usage()).send();
+                    let sent = s.keep(sent);
+                    if let Ok(created) = &sent {
+                        s.track(&created.unique_identifier);
+                    }
+                    Ok(sent)
+                };
+                Ok((create(128)?, create(256)?))
+            })?;
             inside.map_err(|error| Session::fail("Create (AES-256)", error))?;
             match outside {
                 Err(Error::Server { reason, message, .. }) => {

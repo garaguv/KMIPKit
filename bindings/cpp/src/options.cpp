@@ -22,6 +22,14 @@ std::int64_t timeout(const std::optional<std::chrono::milliseconds>& given, cons
     return given->count();
 }
 
+/// 0 is not given there, and a negative number keeps nothing.
+std::int64_t kept(std::int64_t bytes) {
+    if (bytes < 0) {
+        throw_argument("keep_unread_answer cannot be negative: zero keeps nothing");
+    }
+    return bytes == 0 ? -1 : bytes;
+}
+
 } // namespace
 
 const kmip_header_fields* Arena::header_fields(const std::optional<HeaderFields>& fields) {
@@ -77,12 +85,17 @@ const kmip_call* Arena::call_options(const CallOptions& call) {
         c->unreadable_attributes = static_cast<std::uint32_t>(*call.unreadable_attributes);
     }
     if (call.keep_unread_answer.has_value()) {
-        c->keep_unread_answer = *call.keep_unread_answer == 0 ? -1 : *call.keep_unread_answer;
+        c->keep_unread_answer = kept(*call.keep_unread_answer);
     }
     if (call.identifier_check) {
         c->identifier_check = static_cast<std::uint32_t>(*call.identifier_check);
     }
     c->exchange_timeout_ms = timeout(call.exchange_timeout, "exchange_timeout");
+    if (call.client_correlation_value && older_than_1_2()) {
+        throw LibraryError(ErrorKind::Internal,
+            "the kmipkit_c library is older than the client correlation value, and would not send it",
+            "use kmipkit_c 1.2.0 or later");
+    }
     c->client_correlation_value = optional_text(call.client_correlation_value);
     c->header_fields = header_fields(call.header_fields);
     return c;
@@ -106,7 +119,7 @@ const kmip_settings* Arena::settings(const Settings& s) {
         c->unreadable_attributes = static_cast<std::uint32_t>(*s.unreadable_attributes);
     }
     if (s.keep_unread_answer.has_value()) {
-        c->keep_unread_answer = *s.keep_unread_answer == 0 ? -1 : *s.keep_unread_answer;
+        c->keep_unread_answer = kept(*s.keep_unread_answer);
     }
     if (s.identifier_check) c->identifier_check = static_cast<std::uint32_t>(*s.identifier_check);
     return c;
@@ -137,8 +150,19 @@ const kmip_retry* Arena::retry(const std::optional<RetryPolicy>& r) {
     if (r->delay.count() < 0 || r->max_delay.count() < 0) {
         throw_argument("the delays of a retry cannot be negative");
     }
+    if (r->backoff == 0) {
+        throw_argument("the backoff of a retry cannot be zero: 1 waits the same every time");
+    }
+    if (r->attempts == 0) {
+        if (r->delay.count() != 0 || r->backoff != 2 || r->max_delay != RetryPolicy{}.max_delay ||
+            !r->also.empty()) {
+            throw_argument("a retry without attempts never retries: what else it says means nothing");
+        }
+        return c;
+    }
     c->attempts = r->attempts;
-    c->delay_ms = static_cast<std::uint64_t>(r->delay.count());
+    // 0 is the default for the longest wait there: with a zero, no first wait, and so none.
+    c->delay_ms = r->max_delay.count() == 0 ? 0 : static_cast<std::uint64_t>(r->delay.count());
     c->backoff = r->backoff;
     c->max_delay_ms = static_cast<std::uint64_t>(r->max_delay.count());
     c->also = u32_list(r->also);
@@ -152,24 +176,30 @@ kmip_options Arena::build_options(
     if (!opts.host.empty()) {
         c.host = c_str(opts.host);
     }
-    c.port = opts.port;
+    if (opts.port) {
+        if (*opts.port == 0) {
+            throw_argument("the port cannot be zero: leave it out for 5696");
+        }
+        c.port = *opts.port;
+    }
     c.ca_file = optional_text(opts.ca_file);
-    c.ca_pem = bytes(opts.ca_pem);
+    c.ca_files = texts(opts.ca_files);
+    c.ca_pem = optional_bytes(opts.ca_pem);
     c.certificate_file = optional_text(opts.certificate_file);
     c.key_file = optional_text(opts.key_file);
-    c.certificate_pem = bytes(opts.certificate_pem);
-    c.key_pem = secret(opts.key_pem);
+    c.certificate_pem = optional_bytes(opts.certificate_pem);
+    c.key_pem = optional_secret(opts.key_pem);
     c.key_passphrase = optional_secret_text(opts.key_passphrase);
-    c.pkcs12 = secret(opts.pkcs12);
+    c.pkcs12 = optional_secret(opts.pkcs12);
     c.pkcs12_password = optional_secret_text(opts.pkcs12_password);
     c.server_name = optional_text(opts.server_name);
     c.insecure_skip_verification = opts.insecure_skip_verification;
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
-    if ((opts.signature_algorithms || opts.crl_file || opts.crl_pem) && older_than_1_2()) {
+    if ((opts.signature_algorithms || opts.crl_file || opts.crl_pem || !opts.ca_files.empty()) && older_than_1_2()) {
         throw LibraryError(ErrorKind::Internal,
-            "the kmipkit_c library is older than signature_algorithms, crl_file and crl_pem, and "
+            "the kmipkit_c library is older than signature_algorithms, crl_file, crl_pem and ca_files, "
             "would ignore them",
             "use kmipkit_c 1.5.0 or later");
     }
@@ -185,6 +215,9 @@ kmip_options Arena::build_options(
     c.https = opts.https;
     c.https_path = optional_text(opts.https_path);
     c.encoding = static_cast<std::uint32_t>(opts.encoding);
+    if (opts.version) {
+        c.version = static_cast<std::uint32_t>(*opts.version);
+    }
     c.versions = u32_list(opts.versions);
     c.timeout_ms = timeout(opts.timeout, "timeout");
     c.connect_timeout_ms = timeout(opts.connect_timeout, "connect_timeout");
@@ -254,7 +287,7 @@ kmip_options Arena::build_options(
     }
     if (opts.negotiation) c.negotiation = static_cast<std::uint32_t>(*opts.negotiation);
     if (opts.keep_unread_answer.has_value()) {
-        c.keep_unread_answer = *opts.keep_unread_answer == 0 ? -1 : *opts.keep_unread_answer;
+        c.keep_unread_answer = kept(*opts.keep_unread_answer);
     }
     if (opts.identifier_check) {
         c.identifier_check = static_cast<std::uint32_t>(*opts.identifier_check);
@@ -285,19 +318,25 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.address = c_str(opts.address);
     c.certificate_file = optional_text(opts.certificate_file);
     c.key_file = optional_text(opts.key_file);
-    c.certificate_pem = bytes(opts.certificate_pem);
-    c.key_pem = secret(opts.key_pem);
+    c.certificate_pem = optional_bytes(opts.certificate_pem);
+    c.key_pem = optional_secret(opts.key_pem);
     c.key_passphrase = optional_secret_text(opts.key_passphrase);
-    c.pkcs12 = secret(opts.pkcs12);
+    c.pkcs12 = optional_secret(opts.pkcs12);
     c.pkcs12_password = optional_secret_text(opts.pkcs12_password);
     c.ca_file = optional_text(opts.ca_file);
-    c.ca_pem = bytes(opts.ca_pem);
+    c.ca_files = texts(opts.ca_files);
+    c.ca_pem = optional_bytes(opts.ca_pem);
     c.insecure_accept_anyone = opts.insecure_accept_anyone;
     c.encoding = static_cast<std::uint32_t>(opts.encoding);
     c.https = opts.https;
     c.https_path = optional_text(opts.https_path);
     c.timeout_ms = timeout(opts.timeout, "timeout");
-    c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
+    if (opts.accept_timeout && opts.accept_timeout->count() == 0) {
+        needs_1_5("wait for ever with an accept_timeout of zero");
+        c.accept_timeout_ms = KMIP_NO_WAIT;
+    } else {
+        c.accept_timeout_ms = timeout(opts.accept_timeout, "accept_timeout");
+    }
     c.handshake_timeout_ms = timeout(opts.handshake_timeout, "handshake_timeout");
     c.message_timeout_ms = timeout(opts.message_timeout, "message_timeout");
     if (opts.minimum_tls_version) {
@@ -309,6 +348,10 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     c.max_depth = opts.max_depth;
     if (opts.naming.has_value()) {
         c.naming = naming(*opts.naming);
+    }
+    if (opts.hand_over_unreadable) {
+        needs_1_5("ignore hand_over_unreadable");
+        c.hand_over_unreadable = true;
     }
     return c;
 }

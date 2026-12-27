@@ -16,7 +16,7 @@ def unhex(digits: str) -> bytes:
     return b"" if digits == "-" else bytes.fromhex(digits)
 
 
-def test_the_vectors(servers: Servers) -> None:
+def test_common_blind_index_vectors(servers: Servers) -> None:
     with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
         key = b""
         checked = 0

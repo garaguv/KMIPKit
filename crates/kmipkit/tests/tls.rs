@@ -321,7 +321,7 @@ fn the_server_certificate_must_be_trusted_and_match_the_name() {
 /// [`TlsConfig::check`] says which setting is wrong, by its name and with no
 /// secret, and connecting fails with the same.
 #[test]
-fn checks_the_tls_settings_without_connecting() {
+fn common_tls_checked_without_connecting() {
     const SECRET: &str = "hunter2";
     let certificates = Certificates::new();
     let (certificate, key) = (
@@ -444,7 +444,7 @@ fn checks_the_tls_settings_without_connecting() {
 /// The lists given as text are as those of a file, every one of them counts,
 /// and what is not a list is refused, not passed over.
 #[test]
-fn the_revocation_lists_can_be_text() {
+fn common_revocation_lists_from_text() {
     let certificates = Certificates::rsa_chain();
     let (root, server) = (&certificates.authority, &certificates.server);
     let between = certificates.intermediate.as_ref().unwrap();
