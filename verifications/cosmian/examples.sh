@@ -92,9 +92,13 @@ for language in "$@"; do
         go) file=bindings/go/examples/$name command=("$work/go/$name") ;;
         node) file=bindings/node/examples/${name//_/-}.ts command=(node "$file") ;;
         esac
-        # Not every language has every example, and that of the TLS server is not
-        # built in C, nor in C++ without the TLS library it needs.
-        [ "${command[0]}" = "" ] || [ "$language $name" = "c tls_key" ] && continue
+        # Those that need a library of others, which nothing here installs.
+        case "$language $name" in
+        "c tls_key" | "java tls_key" | "java jwt" | "python jwt" | "go jwt") continue ;;
+        esac
+        # Not every language has every example, and C++ builds that of the TLS
+        # server only with the library it needs.
+        [ -n "${command[0]}" ] || continue
         [ -e "$file" ] && example "$language" "$name" "${command[@]}"
     done
     echo "$language: $((ran - before)) examples"
