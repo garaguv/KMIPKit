@@ -1061,8 +1061,9 @@ async fn a_call_whose_future_is_dropped_tells_the_trace_it_was_cancelled() {
     let request = client.get(&id).into_request();
     let mut batch = client.batch();
     batch.add(&request).unwrap();
+    // Longer: it opens another connection before.
     assert!(
-        tokio::time::timeout(Duration::from_millis(50), batch.send())
+        tokio::time::timeout(Duration::from_millis(150), batch.send())
             .await
             .is_err()
     );

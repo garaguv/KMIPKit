@@ -6,7 +6,7 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::net::TcpStream;
 
 use certificates::Certificates;
@@ -204,6 +204,8 @@ fn a_client_that_hangs_up_is_no_failure() {
     let message = RequestMessage::new(Version::V2_1, vec![item]);
     let message = ttlv::encode(&message.encode().unwrap()).unwrap();
     stream.write_all(&message.repeat(500)).unwrap();
+    // The handshake has ended for the server too: Windows forgets what was not read.
+    stream.read_exact(&mut [0]).unwrap();
     drop(stream);
     server.wait_closed(1);
 }

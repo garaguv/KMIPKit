@@ -2028,7 +2028,10 @@ mod tests {
     #[test]
     fn every_setting_of_an_error_is_an_option_of_the_eight_languages() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+        let read = |path: &str| {
+            let text = std::fs::read_to_string(root.join(path)).unwrap();
+            text.replace("\r\n", "\n")
+        };
         let page = read("docs/tls-recipes.md");
         let (_, page) = page.split_once("## Which setting is wrong\n").unwrap();
         let page = page.split("\n## ").next().unwrap();
