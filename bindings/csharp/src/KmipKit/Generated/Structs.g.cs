@@ -467,6 +467,7 @@ internal unsafe struct KmipListenerOptions
     public nint CipherSuites;
     public uint MinimumTlsVersion;
     public long MessageTimeoutMs;
+    public byte HandOverUnreadable;
 }
 
 [StructLayout(LayoutKind.Sequential)]

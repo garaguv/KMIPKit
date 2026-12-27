@@ -363,7 +363,8 @@ public sealed class Batch : IDisposable
         }
     }
 
-    /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch.</summary>
+    /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch, which
+    /// keeps its options for the next one.</summary>
     public unsafe BatchResults Send()
     {
         if (_client is null)

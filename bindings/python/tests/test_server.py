@@ -983,6 +983,67 @@ def test_receive_and_reply_one_by_one(servers: Servers) -> None:
         assert not thread.is_alive() and len(answered) == 2
 
 
+@pytest.mark.parametrize(
+    ("what", "answers", "hand_over"),
+    [
+        (
+            "unreadable",
+            "200:application/json 200:text/xml 200:application/octet-stream",
+            True,
+        ),
+        ("unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", False),
+        ("head", "400:text/plain", False),
+        ("large", "413:text/plain", False),
+    ],
+)
+def test_what_cannot_be_read_over_https(
+    servers: Servers, what: str, answers: str, hand_over: bool
+) -> None:
+    """What a listener over HTTPS answers, and what the program is told."""
+    options = listening(servers, https=True, hand_over_unreadable=hand_over)
+    said: list[str] = []
+    with Listener(options) as listener:
+        port = listener.port
+        posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
+        posting.start()
+        connection = listener.accept()
+
+        def encoding() -> Encoding:
+            return connection.encoding
+
+        assert encoding() is Encoding.TTLV
+        inside: list[Encoding] = []
+
+        class Asks(Handler):
+            def on_message(self, version: Version) -> None:
+                inside.append(connection.encoding)
+
+        if hand_over:
+            # What cannot be read is answered as what is not KMIP.
+            failure = kmipkit.respond(Handler(), b"\0")[0]
+            with pytest.raises(kmipkit.InvalidResponse) as json:
+                connection.serve(Asks())
+            assert '"secret"' not in str(json.value)
+            assert encoding() is Encoding.JSON
+            connection.reply(failure)
+            with pytest.raises(kmipkit.InvalidResponse):
+                connection.receive()
+            assert encoding() is Encoding.XML
+            connection.reply(failure)
+        if what == "unreadable":
+            assert connection.serve(Asks()) == ServeEnd.CLOSED
+            assert inside == [Encoding.TTLV]
+        else:
+            with pytest.raises(kmipkit.HttpError):
+                connection.receive()
+            assert connection.receive() is None
+        posting.join(30)
+        assert said == [answers]
+        connection.close()
+        with pytest.raises(kmipkit.ClosedError):
+            _ = connection.encoding
+
+
 def test_a_handler_closes_its_connection(servers: Servers) -> None:
     raised: list[BaseException] = []
     with (

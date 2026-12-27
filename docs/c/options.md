@@ -475,6 +475,7 @@ Given to `kmip_listener_bind`
 | `message_timeout_ms` | 0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write |
 | `minimum_tls_version` | 0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake |
 | `cipher_list`, `cipher_suites` | null: the TLS 1.2 list of Mozilla's "intermediate" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3 |
+| `hand_over_unreadable` | false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels; the depth is at most 128 |
 | `naming` | null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read |
 

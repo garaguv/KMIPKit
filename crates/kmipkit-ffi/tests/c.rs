@@ -667,6 +667,8 @@ struct Ground {
     other_identifier: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
+    /// The one that posts to the listener of the program what cannot be read.
+    posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
     identified: [servers::Server; 3],
@@ -696,6 +698,20 @@ impl Ground {
             let server = servers::serve(&certificates, 0);
             server.state.lock().unwrap().identity(vendor, name, version);
             server
+        });
+        // `<port> <what>` on a connection, and what `servers::post_to` gives back.
+        let asked = TcpListener::bind("127.0.0.1:0").unwrap();
+        let posting_port = asked.local_addr().unwrap().port();
+        let its = certificates.clone();
+        std::thread::spawn(move || {
+            for stream in asked.incoming() {
+                let mut stream = BufReader::new(stream.unwrap());
+                let mut line = String::new();
+                stream.read_line(&mut line).unwrap();
+                let (port, what) = line.trim_end().split_once(' ').unwrap();
+                let answers = servers::post_to(&its, port.parse().unwrap(), what);
+                stream.get_mut().write_all(answers.as_bytes()).unwrap();
+            }
         });
         let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         fs::create_dir_all(&directory).unwrap();
@@ -728,6 +744,7 @@ impl Ground {
             unreadable_port,
             other_identifier,
             trickling_port,
+            posting_port,
             identified,
             certificates,
             directory,
@@ -778,6 +795,7 @@ impl Ground {
                 self.other_identifier.port.to_string(),
             )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
+            .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
             .env(
                 "KMIP_TEST_COSMIAN_PORT",
                 self.identified[0].port.to_string(),

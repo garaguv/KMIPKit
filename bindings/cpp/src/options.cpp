@@ -313,6 +313,10 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
     if (opts.naming.has_value()) {
         c.naming = naming(*opts.naming);
     }
+    if (opts.hand_over_unreadable) {
+        needs_1_5("ignore hand_over_unreadable");
+        c.hand_over_unreadable = true;
+    }
     return c;
 }
 

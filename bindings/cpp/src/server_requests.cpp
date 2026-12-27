@@ -222,6 +222,16 @@ std::vector<std::uint8_t> Connection::peer_certificate() const {
     return state_->peer_certificate;
 }
 
+Encoding Connection::encoding() const {
+    if (state_) {
+        const std::lock_guard<std::mutex> freeing(state_->freeing);
+        if (const kmip_connection* open = state_->handle.load()) {
+            return static_cast<Encoding>(KMIPKIT_C(kmip_connection_encoding)(open));
+        }
+    }
+    detail::throw_closed("Connection");
+}
+
 ServeEnd Connection::serve(const Handler& handler) {
     const detail::Use use(state_);
     HandlerContext ctx{handler, std::nullopt};

@@ -1603,6 +1603,7 @@ fn generate_c_names_cpp(
         ("kmip_incoming_free", "~Incoming"),
         ("kmip_listener_free", "~Listener"),
         ("kmip_connection_serve", "Connection::serve"),
+        ("kmip_connection_encoding", "Connection::encoding"),
         ("kmip_connection_receive", "Connection::receive"),
         ("kmip_connection_reply", "Connection::reply"),
         ("kmip_connection_close", "Connection::close"),

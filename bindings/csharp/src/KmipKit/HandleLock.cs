@@ -197,6 +197,19 @@ internal sealed class HandleLock
         }
     }
 
+    /// <summary>
+    /// What <paramref name="read"/>, which must be quick, gives of the handle while other calls use it, this thread's
+    /// too.
+    /// </summary>
+    internal T Peek<T>(Func<nint, T> read)
+    {
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0 || _freer != 0, _what);
+            return read(_handle);
+        }
+    }
+
     internal void Hold()
     {
         lock (_sync)

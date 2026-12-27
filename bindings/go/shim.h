@@ -279,6 +279,7 @@ const kmip_error_values *kmipkit_go_error_get_values(const kmip_error *error);
 int kmipkit_go_since_1_4(void);
 /* Whether the library is 1.5.0 or newer, and so has the three that follow. */
 int kmipkit_go_since_1_5(void);
+uint32_t kmipkit_go_connection_encoding(const kmip_connection *connection);
 kmip_status kmipkit_go_connection_receive(kmip_connection *connection, kmip_buffer *request,
                                           kmip_error **error);
 kmip_status kmipkit_go_connection_reply(kmip_connection *connection, kmip_bytes response,

@@ -500,6 +500,44 @@ Permission Denied keys are not replaced here
 ['key-1']
 ```
 
+`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds
+since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the
+request is read with (0: 16 MiB and 64 levels). A request over them is answered
+with *Invalid Message*.
+
+On a connection of a listener, `receive()` and `reply(response)` do what `serve`
+does, one message at a time: for a program that does something between two of
+them. `receive()` returns `None` when the server closed the connection. The times
+and the limits are those of the listener.
+
+```python
+from kmipkit import Connection, Handler, respond
+
+def serve_by_hand(connection: Connection, handler: Handler) -> None:
+    while (request := connection.receive()) is not None:
+        response, _role = respond(handler, request)
+        connection.reply(response)
+```
+
+Over HTTPS each request chooses its encoding: `encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.hand_over_unreadable`, `receive()` raises `InvalidResponse`,
+as it does without HTTPS, and the connection goes on: answer with `reply`, and
+receive again. `serve` ends with that error, unanswered; after `reply` it can
+be called again. The answer to give is that of `respond` to what is not KMIP,
+*Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `receive()` and
+`serve` fail with `HttpError`, and the connection is over: the next
+`receive()` gives `None`.
+
+All of it is from 1.5.0 on.
+
 ## Limits
 
 - **Blocking only.** `AsyncPool` does not answer the server's requests: an

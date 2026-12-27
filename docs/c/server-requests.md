@@ -325,6 +325,7 @@ authority gets in**: what arrives here is key material to trust.
 | `cipher_list`, `cipher_suites` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. An older library ignores both and says nothing. |
 | `max_message_size`, `max_depth` | 16 MiB, 64 levels | The largest and most deeply nested request read. The depth is at most 128. |
 | `naming` | null: the forms of the standard | In JSON and XML, a `kmip_naming`: the forms the answers are written in, how strictly the requests are read, and which products' names are understood ([options](options.md#names-in-json-and-xml-kmip_naming)). |
+| `hand_over_unreadable` | false | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([below](#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `insecure_accept_anyone` | `false` | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 
 In the four times a 0 is one not given: its default. A negative one is no limit.
@@ -346,6 +347,7 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_connection_serve` | Answers what the server sends until it closes the connection or gives the roles back. `how` receives which: `KMIP_SERVE_END_CLOSED` or `KMIP_SERVE_END_ROLES_RESTORED`. |
 | `kmip_connection_receive`, `kmip_connection_reply` | The two halves of it, for one message at a time ([below](#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `kmip_listener_close` | Interrupts a `kmip_listener_accept` that waits, in any thread, within a few milliseconds: it returns `KMIP_STATUS_LISTENER_CLOSED`, and so does every call after it. The connections already accepted are not touched. |
+| `kmip_connection_encoding` | The encoding of the last request received. From 1.5.0 on. |
 | `kmip_connection_close` | Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing. |
 | `kmip_connection_free`, `kmip_listener_free` | Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return). |
 
@@ -609,6 +611,25 @@ static kmip_status serve_by_hand(kmip_connection *connection, const kmip_handler
     }
 }
 ```
+
+Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says
+that of the last one received, which its answer goes in, also in a function of
+the handler. It is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With `hand_over_unreadable` in
+the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`,
+as it does without HTTPS, and the connection goes on: answer with
+`kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with
+that error, unanswered; after `kmip_connection_reply` it can be called again.
+The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid
+Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then
+`kmip_connection_receive` and `kmip_connection_serve` fail with
+`KMIP_STATUS_HTTP`, and the connection is over: the next
+`kmip_connection_receive` gives a null `data`.
 
 These are from 1.5.0 on.
 

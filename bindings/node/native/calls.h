@@ -2771,7 +2771,7 @@ static void call_kmip_respond_with(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **))f)(a[0].p, a[1].s, a[2].p, (size_t)a[3].u, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
 }
-_Static_assert(sizeof(kmip_listener_options) == 224, "kmip_listener_options");
+_Static_assert(sizeof(kmip_listener_options) == 232, "kmip_listener_options");
 _Static_assert(offsetof(kmip_listener_options, size) == 0, "kmip_listener_options.size");
 _Static_assert(offsetof(kmip_listener_options, address) == 8, "kmip_listener_options.address");
 _Static_assert(offsetof(kmip_listener_options, certificate_file) == 16, "kmip_listener_options.certificate_file");
@@ -2797,6 +2797,7 @@ _Static_assert(offsetof(kmip_listener_options, cipher_list) == 192, "kmip_listen
 _Static_assert(offsetof(kmip_listener_options, cipher_suites) == 200, "kmip_listener_options.cipher_suites");
 _Static_assert(offsetof(kmip_listener_options, minimum_tls_version) == 208, "kmip_listener_options.minimum_tls_version");
 _Static_assert(offsetof(kmip_listener_options, message_timeout_ms) == 216, "kmip_listener_options.message_timeout_ms");
+_Static_assert(offsetof(kmip_listener_options, hand_over_unreadable) == 224, "kmip_listener_options.hand_over_unreadable");
 static void call_kmip_listener_bind(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_listener_options *, kmip_listener **, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -2856,6 +2857,10 @@ static void call_kmip_connection_peer(void *f, const value *a, value *r) {
 static void call_kmip_connection_peer_certificate(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_connection *, kmip_buffer *))f)(a[0].p, a[1].p);
+}
+static void call_kmip_connection_encoding(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((uint32_t (*)(const kmip_connection *))f)(a[0].p);
 }
 static void call_kmip_connection_serve(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4188,6 +4193,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_connection_close", call_kmip_connection_close, "p", 'v'},
     {"kmip_connection_peer", call_kmip_connection_peer, "p", 'p'},
     {"kmip_connection_peer_certificate", call_kmip_connection_peer_certificate, "pp", 'v'},
+    {"kmip_connection_encoding", call_kmip_connection_encoding, "p", 'u'},
     {"kmip_connection_serve", call_kmip_connection_serve, "pppp", 'u'},
     {"kmip_connection_receive", call_kmip_connection_receive, "ppp", 'u'},
     {"kmip_connection_reply", call_kmip_connection_reply, "psp", 'u'},

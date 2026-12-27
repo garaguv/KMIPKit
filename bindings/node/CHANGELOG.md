@@ -106,6 +106,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - The probe takes `maxMessageSize` and `maxDepth` of its connection.
 - The meter and the tracer of the adapter for OpenTelemetry have the version of the
   library.
+- `AcceptedConnection.encoding`: the encoding of the last request of a connection, which
+  over HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Deprecated
 
@@ -117,6 +121,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Batch.add` and the methods of the operations take a copy of the request: what the program changes
   in it afterwards is not sent. One object changed and added again was sent as it was last. A
   `Buffer` is not copied, for the program to erase it.
@@ -176,6 +184,9 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   password could be wrong, or the passphrase (docs/fips.md).
 - `Item.text`, `identifier`, `reference` and `nameReference` take a text with a zero character,
   as an item that was read can have one. The text fields of a request still refuse it.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Changed
 

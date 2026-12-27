@@ -1439,6 +1439,7 @@ constexpr CNameMapping kCNames[] = {
     {"kmip_certificate_request", "types::CertificateRequest"},
     {"kmip_certificate_to_item", "types::Certificate::to_item"},
     {"kmip_client_set_settings", "Client::set_settings"},
+    {"kmip_connection_encoding", "Connection::encoding"},
     {"kmip_constraints_to_item", "types::Constraints::to_item"},
     {"kmip_create_user_request", "CreateUserRequest"},
     {"kmip_credential_password", "types::CredentialPassword"},

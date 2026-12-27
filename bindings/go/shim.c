@@ -459,6 +459,7 @@ static void *kmipkit_go_symbol(const char *name)
 #pragma weak kmip_vendor_value_count
 #pragma weak kmip_vendor_value_at
 #pragma weak kmip_connection_close
+#pragma weak kmip_connection_encoding
 #pragma weak kmip_connection_receive
 #pragma weak kmip_connection_reply
 #pragma weak kmip_respond_with
@@ -952,6 +953,11 @@ void kmipkit_go_connection_close(const kmip_connection *connection)
 int kmipkit_go_since_1_5(void)
 {
     return KMIPKIT_GO_C(kmip_connection_receive) != NULL;
+}
+
+uint32_t kmipkit_go_connection_encoding(const kmip_connection *connection)
+{
+    return KMIPKIT_GO_C(kmip_connection_encoding)(connection);
 }
 
 kmip_status kmipkit_go_connection_receive(kmip_connection *connection, kmip_buffer *request,

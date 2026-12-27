@@ -20,6 +20,8 @@
  * as it is): what the tests of `identifier_check` look at.
  * KMIP_TEST_TRICKLING_PORT is one that answers a byte at a time, 20 ms
  * apart: what the test of `exchange_timeout_ms` looks at.
+ * KMIP_TEST_POSTING_PORT takes a line, `<port> <what>`, posts to the listener
+ * over HTTPS at that port what cannot be read, and gives back the answers.
  * KMIP_TEST_COSMIAN_PORT, KMIP_TEST_COSMIAN_NEXT_PORT and
  * KMIP_TEST_EXAMPLE_PORT answer Query Server Information as Cosmian KMS
  * 5.30.0, Cosmian KMS 5.31.0 and Example KMS 1.2.0, the product of the
@@ -2614,6 +2616,112 @@ static void test_one_by_one(void)
     CHECK(reason == KMIP_RESULT_REASON_INVALID_MESSAGE);
     kmip_item_free(decoded);
     kmip_buffer_free(&response);
+}
+
+/* What the listener over HTTPS answers to requests that cannot be read. */
+struct posting {
+    uint16_t port;
+    const char *what;
+    char answers[200];
+};
+
+static void *post(void *argument)
+{
+    struct posting *posting = argument;
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in address = {0};
+    address.sin_family = AF_INET;
+    address.sin_port = htons((uint16_t)atoi(env("KMIP_TEST_POSTING_PORT")));
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    CHECK(connect(fd, (struct sockaddr *)&address, sizeof address) == 0);
+    char line[64];
+    int length = snprintf(line, sizeof line, "%d %s\n", posting->port, posting->what);
+    CHECK(write(fd, line, (size_t)length) == length);
+    size_t read_so_far = 0;
+    ssize_t got;
+    while ((got = read(fd, posting->answers + read_so_far,
+                       sizeof posting->answers - 1 - read_so_far)) > 0) {
+        read_so_far += (size_t)got;
+    }
+    close(fd);
+    return NULL;
+}
+
+static uint32_t encoding_in_handler;
+
+static uint32_t ask_the_encoding(void *user, const kmip_query_request *request, uint32_t version,
+                                 kmip_query_response *response, kmip_refusal *refusal)
+{
+    (void)request, (void)version, (void)response, (void)refusal;
+    encoding_in_handler = kmip_connection_encoding(user);
+    return 0;
+}
+
+static void test_unreadable(void)
+{
+    static const struct {
+        const char *what, *answers;
+        bool hand_over;
+    } cases[] = {
+        {"unreadable", "200:application/json 200:text/xml 200:application/octet-stream", true},
+        {"unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", false},
+        {"head", "400:text/plain", false},
+        {"large", "413:text/plain", false},
+    };
+    CHECK(kmip_connection_encoding(NULL) == KMIP_ENCODING_TTLV);
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        kmip_error *error = NULL;
+        kmip_listener_options listen = listener_options();
+        listen.https = true;
+        listen.timeout_ms = 10000;
+        listen.hand_over_unreadable = cases[i].hand_over;
+        kmip_listener *listener = NULL;
+        OK(kmip_listener_bind(&listen, &listener, &error));
+        struct posting posting = {kmip_listener_port(listener), cases[i].what, {0}};
+        pthread_t thread;
+        pthread_create(&thread, NULL, post, &posting);
+        kmip_connection *connection = NULL;
+        OK(kmip_listener_accept(listener, &connection, &error));
+        CHECK(kmip_connection_encoding(connection) == KMIP_ENCODING_TTLV);
+        kmip_handler handler = KMIP_HANDLER_INIT;
+        handler.user = connection;
+        handler.on_query = ask_the_encoding;
+        /* What cannot be read is answered as what is not KMIP. */
+        kmip_buffer failure = KMIP_BUFFER_INIT;
+        const uint8_t nothing[1] = {0};
+        OK(kmip_respond(&handler, (kmip_bytes){nothing, 1}, &failure, NULL, &error));
+        kmip_buffer request = KMIP_BUFFER_INIT;
+        if (cases[i].hand_over) {
+            const uint32_t encodings[] = {KMIP_ENCODING_JSON, KMIP_ENCODING_XML};
+            for (size_t j = 0; j < 2; j++) {
+                CHECK(kmip_connection_receive(connection, &request, &error) ==
+                      KMIP_STATUS_INVALID_RESPONSE);
+                CHECK(strstr(kmip_error_message(error), "secret") == NULL);
+                kmip_error_free(error);
+                error = NULL;
+                CHECK(kmip_connection_encoding(connection) == encodings[j]);
+                OK(kmip_connection_reply(connection, (kmip_bytes){failure.data, failure.len},
+                                         &error));
+            }
+        }
+        if (strcmp(cases[i].what, "unreadable") == 0) {
+            encoding_in_handler = KMIP_ENCODING_XML;
+            OK(kmip_connection_serve(connection, &handler, NULL, &error));
+            CHECK(encoding_in_handler == KMIP_ENCODING_TTLV);
+        } else {
+            CHECK(kmip_connection_receive(connection, &request, &error) == KMIP_STATUS_HTTP);
+            kmip_error_free(error);
+            error = NULL;
+            /* It was the last: nothing is read after it. */
+            OK(kmip_connection_receive(connection, &request, &error));
+            CHECK(request.data == NULL);
+        }
+        pthread_join(thread, NULL);
+        CHECK(strcmp(posting.answers, cases[i].answers) == 0);
+        kmip_buffer_free(&failure);
+        kmip_connection_free(connection);
+        kmip_listener_free(listener);
+    }
 }
 
 /* --- Closing a listener -------------------------------------------------------- */
@@ -6799,6 +6907,7 @@ int main(void)
     test_from_poll();
     test_listener();
     test_one_by_one();
+    test_unreadable();
     test_incoming();
     test_listener_close();
     test_listener_handshake_timeout();

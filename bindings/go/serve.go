@@ -339,6 +339,15 @@ type ListenerOptions struct {
 	// strictly the requests are read, and which products' names are
 	// understood. Nil: the forms of the standard, KMIP's names only.
 	Naming *Naming
+	// HandOverUnreadable is whether the program is told of a request over
+	// HTTPS whose JSON or XML cannot be read. False: it is not, and whoever
+	// sent it is answered "400 Bad Request". True: Connection.Receive fails
+	// with an error of kind StatusInvalidResponse, as it does without HTTPS,
+	// and the connection goes on: the program answers with Connection.Reply,
+	// which writes in the encoding of the request (Connection.Encoding), and
+	// receives again. From 1.5.0 on: with an older kmipkit_c, which would
+	// ignore it, Listen fails.
+	HandOverUnreadable bool
 }
 
 // Listener is a port servers connect to. It can be used by several
@@ -399,6 +408,9 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 		// It would wait for ever.
 		return nil, olderThan("1.5.0", "NoWait")
 	}
+	if options.HandOverUnreadable && C.kmipkit_go_since_1_5() == 0 {
+		return nil, olderThan("1.5.0", "HandOverUnreadable")
+	}
 	a := newArena()
 	defer a.free()
 	c := (*C.kmip_listener_options)(a.alloc(C.sizeof_kmip_listener_options))
@@ -427,6 +439,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.max_message_size = a.count("ListenerOptions.MaxMessageSize", options.MaxMessageSize)
 	c.max_depth = a.count("ListenerOptions.MaxDepth", options.MaxDepth)
 	c.naming = a.naming(options.Naming)
+	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
 	if a.err != nil {
 		return nil, a.err
 	}
@@ -675,13 +688,34 @@ func (c *Connection) Peer() string { return c.peer }
 // it gave none.
 func (c *Connection) PeerCertificate() []byte { return bytes.Clone(c.certificate) }
 
+// Encoding is the encoding of the last request that was received, or that could
+// not be read: the one its response goes in. Over HTTPS each request chooses it,
+// and it is EncodingTTLV before the first; without HTTPS it is that of the
+// listener's options. It answers in any goroutine, in a function of the handler
+// too, and fails if the connection is closed. From 1.5.0 on, as Receive.
+func (c *Connection) Encoding() (Encoding, error) {
+	if C.kmipkit_go_since_1_5() == 0 {
+		return 0, olderThan("1.5.0", "Connection.Encoding")
+	}
+	c = original(c.self, c)
+	c.freeing.Lock()
+	defer c.freeing.Unlock()
+	if c.connection == nil {
+		return 0, errClosed("connection")
+	}
+	return Encoding(C.kmipkit_go_connection_encoding(c.connection)), nil
+}
+
 // Serve answers what the server sends until it closes the connection or
 // gives the roles back, or until the server says nothing for
 // ListenerOptions.Timeout (30 s by default; negative: for ever) or takes
 // longer than ListenerOptions.MessageTimeout for a message, which end it
 // with an error of kind StatusTimeout. Close, from another goroutine or from
 // a function of the handler, ends it with an error of kind StatusConnection
-// whose ClosedHere is true.
+// whose ClosedHere is true. With ListenerOptions.HandOverUnreadable, a request
+// over HTTPS that cannot be read ends it with an error of kind
+// StatusInvalidResponse, unanswered: the connection goes on, Reply answers it, and
+// Serve can be called again.
 func (c *Connection) Serve(h *Handler) (ServeEnd, error) {
 	c = original(c.self, c)
 	var how C.uint32_t
@@ -721,8 +755,11 @@ func (c *Connection) free() {
 // that answers them one by one instead of with Serve: with Respond and Reply.
 // In TTLV whatever the encoding of the connection; nil if the server closed
 // the connection. The times and the limits are those of the listener's
-// options. After an error the connection is of no more use. From 1.5.0 on: it
-// needs kmipkit_c 1.5.0 or later.
+// options. After an error the connection is of no more use, but for a request
+// that cannot be read with ListenerOptions.HandOverUnreadable: Reply answers that
+// one. Over HTTPS, one whose head cannot be read, or that is too large, is answered
+// "400 Bad Request" or "413 Content Too Large" before this fails with an error of
+// kind StatusHTTP, and the next call gives nil. From 1.5.0 on: it needs kmipkit_c 1.5.0 or later.
 func (c *Connection) Receive() ([]byte, error) {
 	if C.kmipkit_go_since_1_5() == 0 {
 		return nil, olderThan("1.5.0", "Connection.Receive")

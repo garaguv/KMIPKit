@@ -2984,7 +2984,7 @@ export const kmip_handler = {
 } as const;
 
 export const kmip_listener_options = {
-  size: 224,
+  size: 232,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3011,6 +3011,7 @@ export const kmip_listener_options = {
     cipher_suites: [200, 'p'],
     minimum_tls_version: [208, 'u'],
     message_timeout_ms: [216, 'l'],
+    hand_over_unreadable: [224, 'b'],
   },
 } as const;
 
@@ -3391,6 +3392,7 @@ export interface Functions {
   kmip_connection_close(connection: Memory): undefined;
   kmip_connection_peer(connectionPointer: Memory): Pointer | null;
   kmip_connection_peer_certificate(connectionPointer: Memory, out: Memory): undefined;
+  kmip_connection_encoding(connectionPointer: Memory): number;
   kmip_connection_serve(connectionPointer: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_connection_receive(connectionPointer: Memory, request: Memory, error: Memory): number;
   kmip_connection_reply(connectionPointer: Memory, response: Memory, error: Memory): number;
@@ -3581,6 +3583,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_incoming_handshake: '1.4.0',
   kmip_incoming_free: '1.4.0',
   kmip_connection_close: '1.2.0',
+  kmip_connection_encoding: '1.5.0',
   kmip_connection_receive: '1.5.0',
   kmip_connection_reply: '1.5.0',
   kmip_envelope_new: '1.1.0',

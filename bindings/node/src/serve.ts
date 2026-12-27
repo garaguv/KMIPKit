@@ -379,6 +379,12 @@ export interface ListenerOptions {
   /** How the responses are written in JSON and XML, how strictly the requests are read, and which
    * products' names are understood. Not given: the forms of the standard, KMIP's names only. */
   naming?: Naming | null | undefined;
+  /** Whether the program is told of a request over HTTPS whose JSON or XML cannot be read. False, the
+   * default: it is not, and whoever sent it is answered `400 Bad Request`. True:
+   * `AcceptedConnection.receive` fails with an `InvalidResponse`, as it does without HTTPS, and the
+   * connection goes on: the program answers with `reply`, which writes in the encoding of the request
+   * (`encoding`), and receives again. It needs kmipkit_c 1.5.0. */
+  handOverUnreadable?: boolean | undefined;
 }
 
 const LISTENER = {
@@ -394,7 +400,7 @@ const LISTENER = {
     'cipherSuites',
   ],
   bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem'],
-  flags: ['insecureAcceptAnyone', 'https'],
+  flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable'],
   numbers: {
     encoding: 'uint32_t',
     timeoutMs: 'int64_t',
@@ -423,6 +429,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
     needs('1.5.0', 'an acceptTimeoutMs of 0');
     c.set('accept_timeout_ms', -(2n ** 63n)); // KMIP_NO_WAIT
   }
+  if (given.handOverUnreadable === true) needs('1.5.0', 'ListenerOptions.handOverUnreadable');
   // An older library would accept the TLS they forbid, without a word.
   for (const name of [
     'messageTimeoutMs',
@@ -457,8 +464,18 @@ export class AcceptedConnection {
     this.peerCertificate = found.length === 0 ? null : found;
   }
 
+  /** The encoding of the last request that was received, or that could not be read: the one its response
+   * goes in. Over HTTPS each request chooses it, and it is TTLV before the first; without HTTPS it is
+   * that of the listener's options. It answers in a function of the handler too, until the connection is
+   * closed. From 1.5.0 on. */
+  get encoding(): Encoding {
+    return lib().kmip_connection_encoding(this.#life.handle);
+  }
+
   /** Answers what the server sends until it closes the connection or gives the roles back: which, is
-   * what this gives. A `ConnectionFailure` with `closedHere` if this program closes it (`close`), and a
+   * what this gives. With `ListenerOptions.handOverUnreadable`, a request over HTTPS that cannot be read
+   * ends it with an `InvalidResponse`, unanswered: the connection goes on, `reply` answers it, and this
+   * can be called again. A `ConnectionFailure` with `closedHere` if this program closes it (`close`), and a
    * `TimeoutFailure` if a message takes longer than `ListenerOptions.messageTimeoutMs`. */
   serve(handler: Handler): Promise<ServeEnd> {
     return this.#life.use((handle) =>
@@ -471,7 +488,10 @@ export class AcceptedConnection {
   /** Waits for the next request message of the server, for a program that answers them one by one
    * instead of with `serve`: with `respond` and `reply`. In TTLV whatever the encoding of the
    * connection; null if the server closed the connection. The times and the limits are those of the
-   * listener's options. After an error the connection is of no more use. From 1.5.0 on. */
+   * listener's options. After an error the connection is of no more use, but for a request that cannot
+   * be read with `ListenerOptions.handOverUnreadable`: `reply` answers that one. Over HTTPS, one whose
+   * head cannot be read, or that is too large, is answered `400 Bad Request` or `413 Content Too Large`
+   * before this fails with an `HttpError`, and the next call gives null. From 1.5.0 on. */
   receive(): Promise<Buffer | null> {
     return this.#life.use((handle) =>
       this.#turns.take(() =>

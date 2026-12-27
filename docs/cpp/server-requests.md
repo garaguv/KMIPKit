@@ -115,6 +115,23 @@ void serve_by_hand(kmipkit::Connection& connection, const kmipkit::Handler& hand
 }
 ```
 
+Over HTTPS each request chooses its encoding: `encoding()` says that of the
+last one received, which its answer goes in, also in a function of the
+handler. It is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions::hand_over_unreadable`, `receive()` throws an
+`InvalidResponseError`, as it does without HTTPS, and the connection goes on:
+answer with `reply`, and receive again. `serve` ends with that error,
+unanswered; after `reply` it can be called again. The answer to give is that
+of `respond` to what is not KMIP, *Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `receive()` and
+`serve` fail with the kind `ErrorKind::Http`, and the connection is over: the
+next `receive()` gives none.
+
 All of it is from 1.5.0 on.
 
 ## Listening for server connections

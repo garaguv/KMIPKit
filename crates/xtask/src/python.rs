@@ -1037,6 +1037,7 @@ pub(crate) fn added_after_1_0(name: &str) -> Option<&'static str> {
         "kmip_batch_set_own_receipts"
         | "kmip_batch_reset"
         | "kmip_from_poll_version"
+        | "kmip_connection_encoding"
         | "kmip_connection_receive"
         | "kmip_connection_reply"
         | "kmip_error_closed_here"

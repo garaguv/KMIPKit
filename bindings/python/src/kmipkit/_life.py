@@ -26,9 +26,11 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from ctypes import c_void_p
-from typing import NoReturn
+from typing import NoReturn, TypeVar
 
 from .errors import ClosedError
+
+_T = TypeVar("_T")
 
 # How long a finalizer waits for the lock of a handle: it is only held for
 # moments, but a finalizer must never block the exit.
@@ -139,6 +141,14 @@ class Life:
                 and threading.get_ident() not in self._threads
             ):
                 body(self.handle)
+
+    def peek(self, body: Callable[[int], _T]) -> _T:
+        """What `body`, which must be quick, gives of the handle while other
+        calls use it, this thread's too."""
+        with self._state:
+            if self.handle is None or self._freer is not None:
+                raise ClosedError(f"the {self._what} is closed")
+            return body(self.handle)
 
     def end_inside(self, body: Callable[[int], object]) -> bool:
         """In a call on it, runs `body` with the handle, and nobody else uses it

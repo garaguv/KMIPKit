@@ -17,6 +17,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope.WithReuseDataKey` and `WithCacheDataKeys`: a time above zero and below a
   millisecond is one millisecond. It was zero, which turns the setting off.
 - `Envelope.RewrapFiles`: a path given twice is done, and counted, once. It was in two
@@ -77,6 +81,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   password could be wrong, or the passphrase (docs/fips.md).
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -175,6 +182,10 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   `MaxDepth` of `IResponder`), and an asynchronous one is told the limit of a call
   (`LimitNextExchange`).
 - The probe takes `MaxMessageSize` and `MaxDepth` of its connection.
+- `Connection.Encoding`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.HandOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `Reply`.
+  Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 

@@ -96,7 +96,17 @@ public:
     /// Returns the DER-encoded peer certificate, or empty if none was presented.
     [[nodiscard]] std::vector<std::uint8_t> peer_certificate() const;
 
+    /// The encoding of the last request that was received, or that could not be read: the one its
+    /// response goes in. Over HTTPS each request chooses it, and it is TTLV before the first;
+    /// without HTTPS it is that of the listener's options. It answers in any thread, in a function
+    /// of the handler too, until the connection is closed. From 1.5.0 on: with an older kmipkit_c it
+    /// throws a `LibraryError`.
+    [[nodiscard]] Encoding encoding() const;
+
     /// Serves incoming server-to-client requests until the peer disconnects or roles restore.
+    /// With `ListenerOptions::hand_over_unreadable`, a request over HTTPS that cannot be read ends
+    /// it with an `InvalidResponseError`, unanswered: the connection goes on, `reply` answers it,
+    /// and this can be called again.
     /// Throws a `ConnectionError`, with `closed_here()`, if this program closes the connection
     /// (`close`), and a `TimeoutError` if a message takes longer than
     /// `ListenerOptions::message_timeout`.
@@ -105,8 +115,11 @@ public:
     /// Waits for the next request message of the server, for a program that answers them one by
     /// one instead of with `serve`: with `respond` and `reply`. In TTLV whatever the encoding of the
     /// connection; none if the server closed the connection. The times and the limits are those of
-    /// the listener's options. After an exception the connection is of no more use. From 1.5.0 on:
-    /// with an older kmipkit_c it throws a `LibraryError`.
+    /// the listener's options. After an exception the connection is of no more use, but for a
+    /// request that cannot be read with `ListenerOptions::hand_over_unreadable`: `reply` answers
+    /// that one. Over HTTPS, one whose head cannot be read, or that is too large, is answered `400
+    /// Bad Request` or `413 Content Too Large` before this throws, of the kind `ErrorKind::Http`,
+    /// and the next call gives none. From 1.5.0 on: with an older kmipkit_c it throws a `LibraryError`.
     [[nodiscard]] std::optional<std::vector<std::uint8_t>> receive();
 
     /// Sends the response to the request `receive` gave, in TTLV: it is written in the encoding of

@@ -142,6 +142,11 @@
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
 //!
+//! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
+//! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
+//! `large`, `servers::post_to`), and is answered, once the listener has answered
+//! or closed the connection, with `posts <status>:<Content-Type>...`.
+//!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
 //! (`crates/kmipkit-probe/tests/scenarios/README.md`). `probe <server>`
@@ -324,6 +329,11 @@ fn main() {
             Some(("replay", directory)) => {
                 replay(Path::new(directory));
                 "replayed".to_string()
+            }
+            Some(("posts", given)) => {
+                let (port, what) = given.split_once(' ').expect("posts <port> <what>");
+                let port = port.parse().expect("posts <port> <what>");
+                format!("posts {}", servers::post_to(&certificates, port, what))
             }
             Some(("deep", levels)) => {
                 let levels = levels

@@ -251,6 +251,51 @@ public sealed class ServeAndDiagnosticsTest
         }
     }
 
+    /// <summary>What a listener over HTTPS answers to requests that cannot be read, and what the program is told.</summary>
+    [Theory]
+    [InlineData("unreadable", "200:application/json 200:text/xml 200:application/octet-stream", true)]
+    [InlineData("unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", false)]
+    [InlineData("head", "400:text/plain", false)]
+    [InlineData("large", "413:text/plain", false)]
+    public async Task WhatCannotBeReadOverHttps(string what, string answers, bool handOver)
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithHandOverUnreadable(handOver));
+        string command = $"posts {listener.Port} {what}";
+        var posting = Task.Run(() => server.Ask(command));
+        using var connection = listener.Accept();
+        Assert.Equal(Encoding.Ttlv, connection.Encoding);
+        Encoding? inside = null;
+        var handler = new Handler().OnMessage(_ => inside = connection.Encoding);
+        if (handOver)
+        {
+            // What cannot be read is answered as what is not KMIP.
+            byte[] failure = Kmip.Respond(handler, new byte[1]).Bytes;
+            var json = Assert.ThrowsAny<KmipException>(() => connection.Serve(handler));
+            Assert.Equal(ErrorKind.InvalidResponse, json.Kind);
+            Assert.DoesNotContain("\"secret\"", json.ToString());
+            Assert.Equal(Encoding.Json, connection.Encoding);
+            connection.Reply(failure);
+            var xml = Assert.ThrowsAny<KmipException>(connection.Receive);
+            Assert.Equal(ErrorKind.InvalidResponse, xml.Kind);
+            Assert.Equal(Encoding.Xml, connection.Encoding);
+            connection.Reply(failure);
+        }
+        if (what == "unreadable")
+        {
+            Assert.Equal(ServeEnd.Closed, connection.Serve(handler));
+            Assert.Equal(Encoding.Ttlv, inside);
+        }
+        else
+        {
+            Assert.Equal(ErrorKind.Http, Assert.ThrowsAny<KmipException>(connection.Receive).Kind);
+            Assert.Null(connection.Receive());
+        }
+        Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
+        connection.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => connection.Encoding);
+    }
+
     /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>
     [Fact]
     public async Task AHandlerClosesItsConnection()

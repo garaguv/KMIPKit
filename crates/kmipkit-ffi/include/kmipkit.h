@@ -341,10 +341,10 @@ typedef struct kmip_listener kmip_listener;
 
 /**
  * A server that connected. Used by one thread at a time, but for
- * `kmip_connection_close`, `kmip_connection_peer` and
- * `kmip_connection_peer_certificate`, which any thread may call, also while
- * `kmip_connection_serve` runs or in a function of its handler (the last two
- * since 1.3.0).
+ * `kmip_connection_close`, `kmip_connection_peer`,
+ * `kmip_connection_peer_certificate` and `kmip_connection_encoding`, which any
+ * thread may call, also while `kmip_connection_serve` runs or in a function of
+ * its handler (the second and the third since 1.3.0).
  */
 typedef struct kmip_connection kmip_connection;
 
@@ -5021,8 +5021,8 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends a batch without waiting; `completion` is called with its results
- * on the thread of the pool. The batch is left empty and can be freed or
- * filled again at once.
+ * on the thread of the pool. The batch is left empty, with the options it
+ * had, and can be freed or filled again at once.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a
@@ -5333,6 +5333,16 @@ typedef struct kmip_listener_options {
      * (`kmip_library_version`).
      */
     int64_t message_timeout_ms;
+    /**
+     * Whether the program is told of a request over HTTPS whose JSON or XML
+     * cannot be read. False: it is not, and whoever sent it is answered `400
+     * Bad Request`. True: `kmip_connection_receive` fails with
+     * `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and THE
+     * CONNECTION GOES ON: the program answers with `kmip_connection_reply`,
+     * which writes in the encoding of the request, and receives again.
+     * `kmip_connection_serve` ends with that error, unanswered. From 1.5.0 on.
+     */
+    bool hand_over_unreadable;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -5485,8 +5495,22 @@ char *kmip_connection_peer(kmip_connection *connection_pointer);
 void kmip_connection_peer_certificate(kmip_connection *connection_pointer, kmip_buffer *out);
 
 /**
+ * The encoding (`KMIP_ENCODING_*`) of the last request that was received, or
+ * that could not be read: the one its response goes in. Over HTTPS each request
+ * chooses it, and it is TTLV before the first; without HTTPS it is that of the
+ * listener's options. Any thread may ask, as may a function of the handler. TTLV
+ * for null. From 1.5.0 on.
+ */
+uint32_t kmip_connection_encoding(const kmip_connection *connection_pointer);
+
+/**
  * Answers what the server sends until it closes the connection or gives
  * the roles back; `how` (may be null) receives which, a `KMIP_SERVE_END_*`.
+ *
+ * With `hand_over_unreadable` in the listener's options, a request over HTTPS
+ * that cannot be read ends it with `KMIP_STATUS_INVALID_RESPONSE`, unanswered.
+ * The connection goes on: `kmip_connection_reply` answers it, and this can be
+ * called again.
  */
 kmip_status kmip_connection_serve(
     kmip_connection *connection_pointer,
@@ -5502,7 +5526,11 @@ kmip_status kmip_connection_serve(
  * the connection; its `data` is null if the server closed the connection.
  *
  * The times and the limits are those of the listener's options. After an
- * error the connection is of no more use. From 1.5.0 on.
+ * error the connection is of no more use, but for a request that cannot be read
+ * with `hand_over_unreadable`: `kmip_connection_reply` answers that one. Over
+ * HTTPS, one whose head cannot be read, or that is too large, is answered `400
+ * Bad Request` or `413 Content Too Large` before this fails with
+ * `KMIP_STATUS_HTTP`; the next call says that the connection ended. From 1.5.0 on.
  */
 kmip_status kmip_connection_receive(
     kmip_connection *connection_pointer,

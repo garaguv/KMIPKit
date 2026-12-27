@@ -1877,6 +1877,7 @@ kmip_client_settings	Client.Settings()
 kmip_client_version	Client.Version
 kmip_connect	Client.Connect()
 kmip_connection_close	Connection.Dispose()
+kmip_connection_encoding	Connection.Encoding
 kmip_connection_peer	Connection.Peer
 kmip_connection_peer_certificate	Connection.PeerCertificate()
 kmip_connection_receive	Connection.Receive()
@@ -2175,6 +2176,7 @@ kmip_listener_options.certificate_pem	ListenerOptions.CertificatePem
 kmip_listener_options.cipher_list	ListenerOptions.CipherList
 kmip_listener_options.cipher_suites	ListenerOptions.CipherSuites
 kmip_listener_options.encoding	ListenerOptions.Encoding
+kmip_listener_options.hand_over_unreadable	ListenerOptions.HandOverUnreadable
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.HandshakeTimeout
 kmip_listener_options.https	ListenerOptions.Https
 kmip_listener_options.https_path	ListenerOptions.HttpsPath

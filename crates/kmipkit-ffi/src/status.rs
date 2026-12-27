@@ -9,7 +9,6 @@ use std::sync::Arc;
 
 use kmipkit::profiles;
 use kmipkit::spec::{Enumeration, ResultStatus};
-use kmipkit::transport::Encoding;
 use kmipkit::ttlv::{self, DecodeErrorKind};
 use kmipkit::{Error, ErrorKind, Origin, Secret, codec, protocol, transport};
 
@@ -670,11 +669,7 @@ impl kmip_error {
                 bytes: Secret::from(answer.bytes()),
                 text: terminated,
                 length: answer.length(),
-                encoding: match answer.encoding() {
-                    Encoding::Json => crate::item::KMIP_ENCODING_JSON,
-                    Encoding::Xml => crate::item::KMIP_ENCODING_XML,
-                    _ => crate::item::KMIP_ENCODING_TTLV,
-                },
+                encoding: crate::item::encoding_number(answer.encoding()),
             }
         });
         details
@@ -1205,6 +1200,7 @@ mod tests {
 
     use kmipkit::client::{EnumerationNames, MaskNames, Sent, Settings};
     use kmipkit::spec::{ResultReason, ResultStatus};
+    use kmipkit::transport::Encoding;
 
     use super::*;
 

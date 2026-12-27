@@ -530,7 +530,8 @@ final class Structs {
         ADDRESS.withName("cipher_list"),
         ADDRESS.withName("cipher_suites"),
         JAVA_INT.withName("minimum_tls_version"),
-        JAVA_LONG.withName("message_timeout_ms"));
+        JAVA_LONG.withName("message_timeout_ms"),
+        JAVA_BOOLEAN.withName("hand_over_unreadable"));
 
     /**
      * What sealed data says of itself, read without the KMS

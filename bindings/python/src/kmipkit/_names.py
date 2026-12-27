@@ -675,6 +675,7 @@ NAMES: dict[str, str] = {
     "kmip_listener_options.cipher_list": "ListenerOptions.cipher_list",
     "kmip_listener_options.cipher_suites": "ListenerOptions.cipher_suites",
     "kmip_listener_options.encoding": "ListenerOptions.encoding",
+    "kmip_listener_options.hand_over_unreadable": "ListenerOptions.hand_over_unreadable",
     "kmip_listener_options.handshake_timeout_ms": "ListenerOptions.handshake_timeout_ms",
     "kmip_listener_options.https": "ListenerOptions.https",
     "kmip_listener_options.https_path": "ListenerOptions.https_path",

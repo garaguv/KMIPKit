@@ -21,6 +21,11 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.
@@ -68,6 +73,9 @@ says so, and the heading of the release gives the new number.
 - A PKCS#12 archive or an encrypted key that OpenSSL has no algorithm for, as with its FIPS
   provider, is an error that says so, with a hint of how to write it again: it said that the
   password could be wrong, or the passphrase (docs/fips.md).
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -185,6 +193,11 @@ says so, and the heading of the release gives the new number.
 - The probe takes `max_message_size` and `max_depth` of its `connection`.
 - `kmip_otel_new_with` in `kmipkit_otel.h`: the providers of OpenTelemetry of the
   program.
+- `kmip_connection_encoding`: the encoding of the last request of a connection, which
+  over HTTPS each request chooses.
+- `hand_over_unreadable` in `kmip_listener_options`: the program is told of a request
+  over HTTPS whose JSON or XML cannot be read, and answers it with
+  `kmip_connection_reply`.
 
 ### Changed
 

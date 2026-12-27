@@ -517,6 +517,23 @@ func serveByHand(connection *kmipkit.Connection, handler *kmipkit.Handler) error
 }
 ```
 
+Over HTTPS each request chooses its encoding: `Encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.HandOverUnreadable`, `Receive` gives an error of kind
+`StatusInvalidResponse`, as it does without HTTPS, and the connection goes on:
+answer with `Reply`, and receive again. `Serve` ends with that error,
+unanswered; after `Reply` it can be called again. The answer to give is that
+of `Respond` to what is not KMIP, *Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `Receive` and `Serve`
+fail with the kind `StatusHTTP`, and the connection is over: the next
+`Receive` gives nil.
+
 All of it is from 1.5.0 on.
 
 `Respond` also makes a `Transport` that answers like a client

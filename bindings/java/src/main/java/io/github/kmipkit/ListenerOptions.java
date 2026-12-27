@@ -35,6 +35,7 @@ public final class ListenerOptions {
     private static final long KEY_PASSPHRASE = offset("key_passphrase");
     private static final long ACCEPT_TIMEOUT = offset("accept_timeout_ms");
     private static final long NAMING = offset("naming");
+    private static final long HAND_OVER = offset("hand_over_unreadable");
     private static final long HANDSHAKE_TIMEOUT = offset("handshake_timeout_ms");
     private static final long MESSAGE_TIMEOUT = offset("message_timeout_ms");
     private static final long CIPHER_LIST = offset("cipher_list");
@@ -69,6 +70,7 @@ public final class ListenerOptions {
     private long maxMessageSize;
     private long maxDepth;
     private Naming naming;
+    private boolean handOverUnreadable;
 
     /**
      * Options to listen at {@code address}.
@@ -374,6 +376,24 @@ public final class ListenerOptions {
         return this;
     }
 
+    /**
+     * Whether the program is told of a request over HTTPS whose JSON or XML
+     * cannot be read. False, the default: it is not, and whoever sent it is
+     * answered {@code 400 Bad Request}. True: {@link Connection#receive} throws
+     * a {@link KmipException} of kind {@link ErrorKind#INVALID_RESPONSE}, as it
+     * does without HTTPS, and the connection goes on: the program answers with
+     * {@link Connection#reply}, which writes in the encoding of the request
+     * ({@link Connection#encoding}), and receives again. From 1.5.0 on: with an
+     * older native library, which would ignore it, the listener is not made.
+     *
+     * @param handOver whether it is told
+     * @return these options
+     */
+    public ListenerOptions handOverUnreadable(boolean handOver) {
+        this.handOverUnreadable = handOver;
+        return this;
+    }
+
     private static String path(Path path) {
         return path == null ? null : path.toString();
     }
@@ -411,6 +431,10 @@ public final class ListenerOptions {
             o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
         }
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
+        if (handOverUnreadable) {
+            Library.needs150("ignore handOverUnreadable");
+        }
+        o.set(JAVA_BOOLEAN, HAND_OVER, handOverUnreadable);
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
         if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
             Library.requireListenerSettings();
@@ -447,6 +471,7 @@ public final class ListenerOptions {
             "cipherSuites", cipherSuites,
             "maxMessageSize", maxMessageSize == 0 ? null : maxMessageSize,
             "maxDepth", maxDepth == 0 ? null : maxDepth,
-            "naming", naming);
+            "naming", naming,
+            "handOverUnreadable", handOverUnreadable ? true : null);
     }
 }

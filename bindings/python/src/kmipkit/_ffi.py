@@ -2867,6 +2867,7 @@ class kmip_listener_options(Structure):
         ("cipher_suites", c_char_p),
         ("minimum_tls_version", c_uint32),
         ("message_timeout_ms", c_int64),
+        ("hand_over_unreadable", c_bool),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -3245,6 +3246,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_connection_close": (None, (c_void_p,)),
     "kmip_connection_peer": (c_void_p, (c_void_p,)),
     "kmip_connection_peer_certificate": (None, (c_void_p, POINTER(kmip_buffer))),
+    "kmip_connection_encoding": (c_uint32, (c_void_p,)),
     "kmip_connection_serve": (c_uint32, (c_void_p, POINTER(kmip_handler), c_void_p, POINTER(c_void_p))),
     "kmip_connection_receive": (c_uint32, (c_void_p, POINTER(kmip_buffer), POINTER(c_void_p))),
     "kmip_connection_reply": (c_uint32, (c_void_p, kmip_bytes, POINTER(c_void_p))),
@@ -3435,6 +3437,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_incoming_handshake": "1.4.0",
     "kmip_incoming_free": "1.4.0",
     "kmip_connection_close": "1.2.0",
+    "kmip_connection_encoding": "1.5.0",
     "kmip_connection_receive": "1.5.0",
     "kmip_connection_reply": "1.5.0",
     "kmip_envelope_new": "1.1.0",

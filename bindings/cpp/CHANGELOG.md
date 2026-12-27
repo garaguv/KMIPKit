@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
   counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
 - A header whose KMS key identifier has a zero byte is not sealed data
@@ -72,6 +76,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   as C text cannot hold it. The text fields of a request still refuse one.
 - `Error::unread_answer()` has the answer when it is empty, 0 bytes, and was to be kept.
   It said that there was none.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -175,6 +182,10 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - The probe takes `max_message_size` and `max_depth` of its connection.
 - The meter and the tracer of the adapter for OpenTelemetry have the version of the
   library.
+- `Connection::encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions::hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 

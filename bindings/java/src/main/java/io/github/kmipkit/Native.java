@@ -4262,8 +4262,8 @@ final class Native {
 
     /**
      * Sends a batch without waiting; {@code completion} is called with its results
-     * on the thread of the pool. The batch is left empty and can be freed or
-     * filled again at once.
+     * on the thread of the pool. The batch is left empty, with the options it
+     * had, and can be freed or filled again at once.
      *
      * Fails with {@code KMIP_STATUS_INVALID_ARGUMENT}, sends nothing and leaves the
      * batch as it was if it was made for a client ({@code kmip_batch_new}) or for a
@@ -4610,12 +4610,35 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_CONNECTION_ENCODING =
+        Library.function("kmip_connection_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /**
+     * The encoding ({@code KMIP_ENCODING_*}) of the last request that was received, or
+     * that could not be read: the one its response goes in. Over HTTPS each request
+     * chooses it, and it is TTLV before the first; without HTTPS it is that of the
+     * listener's options. Any thread may ask, as may a function of the handler. TTLV
+     * for null. From 1.5.0 on.
+     */
+    static int kmip_connection_encoding(MemorySegment connectionPointer) {
+        try {
+            return (int) KMIP_CONNECTION_ENCODING.invokeExact(connectionPointer);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CONNECTION_SERVE =
         Library.function("kmip_connection_serve", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
      * Answers what the server sends until it closes the connection or gives
      * the roles back; {@code how} (may be null) receives which, a {@code KMIP_SERVE_END_*}.
+     *
+     * With {@code hand_over_unreadable} in the listener's options, a request over HTTPS
+     * that cannot be read ends it with {@code KMIP_STATUS_INVALID_RESPONSE}, unanswered.
+     * The connection goes on: {@code kmip_connection_reply} answers it, and this can be
+     * called again.
      */
     static int kmip_connection_serve(MemorySegment connectionPointer, MemorySegment handlerPointer, MemorySegment how, MemorySegment error) {
         try {
@@ -4636,7 +4659,11 @@ final class Native {
      * the connection; its {@code data} is null if the server closed the connection.
      *
      * The times and the limits are those of the listener's options. After an
-     * error the connection is of no more use. From 1.5.0 on.
+     * error the connection is of no more use, but for a request that cannot be read
+     * with {@code hand_over_unreadable}: {@code kmip_connection_reply} answers that one. Over
+     * HTTPS, one whose head cannot be read, or that is too large, is answered {@code 400}
+     * Bad Request{@code  or }413 Content Too Large{@code  before this fails with}
+     * {@code KMIP_STATUS_HTTP}; the next call says that the connection ended. From 1.5.0 on.
      */
     static int kmip_connection_receive(MemorySegment connectionPointer, MemorySegment request, MemorySegment error) {
         try {
@@ -7109,6 +7136,7 @@ final class Native {
         "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
+        "kmip_connection_encoding",
         "kmip_connection_serve",
         "kmip_connection_receive",
         "kmip_connection_reply",

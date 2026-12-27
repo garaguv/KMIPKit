@@ -473,6 +473,61 @@ int main() {
             }
             KMIP_CHECK_EQ(answering.get(), 2);
         }},
+        // What a listener over HTTPS answers to requests that cannot be read, and what the program
+        // is told.
+        {"what_cannot_be_read_over_https", [&] {
+            struct Case {
+                const char* what;
+                const char* answers;
+                bool hand_over;
+            };
+            for (const Case& each : {
+                     Case{"unreadable",
+                          "200:application/json 200:text/xml 200:application/octet-stream", true},
+                     Case{"unreadable",
+                          "400:text/plain 400:text/plain 200:application/octet-stream", false},
+                     Case{"head", "400:text/plain", false},
+                     Case{"large", "413:text/plain", false},
+                 }) {
+                auto options = listening(server);
+                options.https = true;
+                options.hand_over_unreadable = each.hand_over;
+                auto listener = Listener::bind(options);
+                auto posting = std::async(std::launch::async, [&] {
+                    return server.ask_server(
+                        "posts " + std::to_string(listener.port()) + " " + each.what);
+                });
+                auto connection = listener.accept();
+                KMIP_CHECK(connection.encoding() == Encoding::Ttlv);
+                std::optional<Encoding> inside;
+                Handler handler{};
+                handler.on_message = [&](Version) { inside = connection.encoding(); };
+                if (each.hand_over) {
+                    // What cannot be read is answered as what is not KMIP.
+                    const std::vector<std::uint8_t> nothing(1);
+                    const auto failure = respond(handler, nothing).response;
+                    const auto json = error_of<InvalidResponseError>(
+                        [&] { (void)connection.serve(handler); }, ErrorKind::InvalidResponse);
+                    KMIP_CHECK(std::string(json.what()).find("\"secret\"") == std::string::npos);
+                    KMIP_CHECK(connection.encoding() == Encoding::Json);
+                    connection.reply(failure);
+                    (void)error_of<InvalidResponseError>(
+                        [&] { (void)connection.receive(); }, ErrorKind::InvalidResponse);
+                    KMIP_CHECK(connection.encoding() == Encoding::Xml);
+                    connection.reply(failure);
+                }
+                if (each.what == std::string("unreadable")) {
+                    KMIP_CHECK(connection.serve(handler) == ServeEnd::Closed);
+                    KMIP_CHECK(inside == Encoding::Ttlv);
+                } else {
+                    (void)error_of<Error>([&] { (void)connection.receive(); }, ErrorKind::Http);
+                    KMIP_CHECK(!connection.receive());
+                }
+                KMIP_CHECK_EQ(posting.get(), std::string("posts ") + each.answers);
+                connection.close();
+                (void)error_of<ClosedError>([&] { (void)connection.encoding(); });
+            }
+        }},
         {"a_handler_closes_its_connection", [&] {
             auto listener = Listener::bind(listening(server));
             auto serving = std::async(std::launch::async, [&] {

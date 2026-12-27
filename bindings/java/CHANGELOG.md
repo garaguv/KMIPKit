@@ -21,6 +21,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope.reuseDataKey` and `cacheDataKeys`: a time above zero and below a millisecond
   is one millisecond. It was zero, which turns the setting off.
 - `Envelope.segmentSize` refuses a negative size, and those two a time of less than zero
@@ -78,6 +82,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   as C text cannot hold it. The text fields of a request still refuse one.
 - `ClientOptions.toString` shows also the ciphers, the groups, the versions of TLS, the limits
   of a message and `poolWait`: they were left out.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
@@ -175,6 +182,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - The probe takes `maxMessageSize` and `maxDepth` of its connection.
 - The meter and the tracer of the adapter for OpenTelemetry have the version of the
   library.
+- `Connection.encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions.handOverUnreadable`: the program is told
+  of a request over HTTPS whose JSON or XML cannot be read, and answers it with `reply`.
+  Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 

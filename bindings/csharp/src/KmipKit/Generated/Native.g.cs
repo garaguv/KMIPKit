@@ -824,6 +824,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_connection_peer_certificate(nint connectionPointer, nint @out);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_connection_encoding(nint connectionPointer);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_connection_serve(nint connectionPointer, nint handlerPointer, nint how, nint error);
 
     [LibraryImport(LibraryName)]
@@ -1417,6 +1420,7 @@ internal static unsafe partial class Native
         "kmip_connection_close",
         "kmip_connection_peer",
         "kmip_connection_peer_certificate",
+        "kmip_connection_encoding",
         "kmip_connection_serve",
         "kmip_connection_receive",
         "kmip_connection_reply",

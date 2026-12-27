@@ -324,6 +324,74 @@ func TestReceiveAndReplyOneByOne(t *testing.T) {
 	expect(t, count == 2, fmt.Sprint(count, " answered"))
 }
 
+// What a listener over HTTPS answers to requests that cannot be read, and what
+// the program is told.
+func TestWhatCannotBeReadOverHTTPS(t *testing.T) {
+	s := needServer(t)
+	for _, each := range []struct {
+		what, answers string
+		handOver      bool
+	}{
+		{"unreadable", "200:application/json 200:text/xml 200:application/octet-stream", true},
+		{"unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", false},
+		{"head", "400:text/plain", false},
+		{"large", "413:text/plain", false},
+	} {
+		options := listening(s, 0)
+		options.HTTPS, options.HandOverUnreadable = true, each.handOver
+		listener, err := kmipkit.Listen(options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		posting := make(chan string, 1)
+		go func() { posting <- s.ask(t, fmt.Sprint("posts ", listener.Port(), " ", each.what)) }()
+		connection, err := listener.Accept()
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoding := func(is kmipkit.Encoding) {
+			t.Helper()
+			got, err := connection.Encoding()
+			expect(t, err == nil && got == is, fmt.Sprint(each, ": ", got, err))
+		}
+		encoding(kmipkit.EncodingTTLV)
+		asked := 0
+		handler := &kmipkit.Handler{OnMessage: func(kmipkit.Version) {
+			asked++
+			encoding(kmipkit.EncodingTTLV)
+		}}
+		if each.handOver {
+			// What cannot be read is answered as what is not KMIP.
+			failure, _, err := kmipkit.Respond(&kmipkit.Handler{}, []byte{0})
+			expect(t, err == nil, fmt.Sprint(err))
+			_, err = connection.Serve(handler)
+			expect(t, errors.Is(err, kmipkit.StatusInvalidResponse) && !strings.Contains(err.Error(), "secret"),
+				fmt.Sprint("the JSON: ", err))
+			encoding(kmipkit.EncodingJSON)
+			expect(t, connection.Reply(failure) == nil, "the answer in JSON")
+			_, err = connection.Receive()
+			expect(t, errors.Is(err, kmipkit.StatusInvalidResponse), fmt.Sprint("the XML: ", err))
+			encoding(kmipkit.EncodingXML)
+			expect(t, connection.Reply(failure) == nil, "the answer in XML")
+		}
+		if each.what == "unreadable" {
+			how, err := connection.Serve(handler)
+			expect(t, err == nil && how == kmipkit.ServeEndClosed && asked == 1, fmt.Sprint(how, err, asked))
+		} else {
+			_, err = connection.Receive()
+			expect(t, errors.Is(err, kmipkit.StatusHTTP), fmt.Sprint(each, ": ", err))
+			request, err := connection.Receive()
+			expect(t, request == nil && err == nil, fmt.Sprint("after the last: ", err))
+		}
+		answers := <-posting
+		expect(t, answers == "posts "+each.answers, answers)
+		connection.Close()
+		_, err = connection.Encoding()
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint("once closed: ", err))
+		listener.Close()
+	}
+}
+
 func TestAHandlerClosesItsConnection(t *testing.T) {
 	s := needServer(t)
 	listener, err := kmipkit.Listen(listening(s, 0))

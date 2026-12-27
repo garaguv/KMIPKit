@@ -1786,6 +1786,7 @@ kmip_client_settings	Client.settings()
 kmip_client_version	Client.version()
 kmip_connect	Client.connect
 kmip_connection_close	Connection.close()
+kmip_connection_encoding	Connection.encoding()
 kmip_connection_peer	Connection.peer()
 kmip_connection_peer_certificate	Connection.peerCertificate()
 kmip_connection_receive	Connection.receive()
@@ -2054,6 +2055,7 @@ kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
 kmip_listener_options.cipher_list	ListenerOptions.cipherList
 kmip_listener_options.cipher_suites	ListenerOptions.cipherSuites
 kmip_listener_options.encoding	ListenerOptions.encoding
+kmip_listener_options.hand_over_unreadable	ListenerOptions.handOverUnreadable
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.handshakeTimeout
 kmip_listener_options.https	ListenerOptions.https
 kmip_listener_options.insecure_accept_anyone	ListenerOptions.insecureAcceptAnyone

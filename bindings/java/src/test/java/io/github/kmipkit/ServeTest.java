@@ -413,6 +413,53 @@ class ServeTest {
         }
     }
 
+    /** What a listener over HTTPS answers to requests that cannot be read, and what the program is told. */
+    @Test
+    void whatCannotBeReadOverHttps() throws Exception {
+        TestServer test = TestServer.get();
+        String[][] cases = {
+            {"unreadable", "200:application/json 200:text/xml 200:application/octet-stream", "handed over"},
+            {"unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", ""},
+            {"head", "400:text/plain", ""},
+            {"large", "413:text/plain", ""},
+        };
+        for (String[] each : cases) {
+            ListenerOptions options = listening(test).https(null).handOverUnreadable(!each[2].isEmpty());
+            try (Listener listener = Listener.bind(options)) {
+                String command = "posts " + listener.port() + " " + each[0];
+                CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+                Connection connection = listener.accept();
+                assertEquals(Encoding.TTLV, connection.encoding());
+                AtomicReference<Encoding> inside = new AtomicReference<>();
+                Handler handler = new Handler().onMessage(version -> inside.set(connection.encoding()));
+                if (!each[2].isEmpty()) {
+                    // What cannot be read is answered as what is not KMIP.
+                    byte[] failure = Kmip.respond(handler, new byte[1]).reply();
+                    KmipException json = assertThrows(KmipException.class, () -> connection.serve(handler));
+                    assertEquals(ErrorKind.INVALID_RESPONSE, json.kind());
+                    assertFalse(json.toString().contains("\"secret\""));
+                    assertEquals(Encoding.JSON, connection.encoding());
+                    connection.reply(failure);
+                    KmipException xml = assertThrows(KmipException.class, connection::receive);
+                    assertEquals(ErrorKind.INVALID_RESPONSE, xml.kind());
+                    assertEquals(Encoding.XML, connection.encoding());
+                    connection.reply(failure);
+                }
+                if (each[0].equals("unreadable")) {
+                    assertEquals(ServeEnd.CLOSED, connection.serve(handler));
+                    assertEquals(Encoding.TTLV, inside.get());
+                } else {
+                    KmipException refused = assertThrows(KmipException.class, connection::receive);
+                    assertEquals(ErrorKind.HTTP, refused.kind());
+                    assertEquals(null, connection.receive());
+                }
+                assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
+                connection.close();
+                assertThrows(IllegalStateException.class, connection::encoding);
+            }
+        }
+    }
+
     /** A handler's function closes the connection it is called for: serve ends when it returns. */
     @Test
     void aHandlerClosesItsConnection() throws Exception {

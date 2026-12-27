@@ -247,6 +247,16 @@ public sealed class ListenerOptions
     /// <summary>JSON/XML formatting and vendor naming options.</summary>
     public Naming? Naming { get; set; }
 
+    /// <summary>
+    /// Whether the program is told of a request over HTTPS whose JSON or XML cannot be read. False, the default: it is
+    /// not, and whoever sent it is answered <c>400 Bad Request</c>. True: <see cref="Connection.Receive"/> throws a
+    /// <see cref="KmipException"/> with <see cref="ErrorKind.InvalidResponse"/>, as it does without HTTPS, and the
+    /// connection goes on: the program answers with <see cref="Connection.Reply"/>, which writes in the encoding of the
+    /// request (<see cref="Connection.Encoding"/>), and receives again. From 1.5.0 on: with an older kmipkit_c, which
+    /// would ignore it, <see cref="Listener.Bind"/> throws a <see cref="NotSupportedException"/>.
+    /// </summary>
+    public bool HandOverUnreadable { get; set; }
+
     public ListenerOptions WithCertificateFile(string? path) { CertificateFile = path; return this; }
     public ListenerOptions WithKeyFile(string? path) { KeyFile = path; return this; }
     public ListenerOptions WithCertificatePem(byte[]? pem) { CertificatePem = pem; return this; }
@@ -268,6 +278,7 @@ public sealed class ListenerOptions
     public ListenerOptions WithMaxMessageSize(nuint bytes) { MaxMessageSize = bytes; return this; }
     public ListenerOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
     public ListenerOptions WithNaming(Naming? naming) { Naming = naming; return this; }
+    public ListenerOptions WithHandOverUnreadable(bool handOver = true) { HandOverUnreadable = handOver; return this; }
 
     internal unsafe nint Write(MarshalArena arena)
     {
@@ -301,6 +312,11 @@ public sealed class ListenerOptions
             o->AcceptTimeoutMs = long.MinValue;
         }
         o->Naming = arena.WriteNaming(Naming);
+        if (HandOverUnreadable)
+        {
+            Library.Needs150("ignore HandOverUnreadable");
+        }
+        o->HandOverUnreadable = HandOverUnreadable ? (byte)1 : (byte)0;
         o->HandshakeTimeoutMs = ClientOptions.ToMillis(HandshakeTimeout);
         if (MessageTimeout is not null || MinimumTlsVersion is not null || CipherList is not null || CipherSuites is not null)
         {
@@ -338,7 +354,8 @@ public sealed class ListenerOptions
         "CipherSuites", CipherSuites,
         "MaxMessageSize", MaxMessageSize == 0 ? null : MaxMessageSize,
         "MaxDepth", MaxDepth == 0 ? null : MaxDepth,
-        "Naming", Naming);
+        "Naming", Naming,
+        "HandOverUnreadable", HandOverUnreadable ? true : null);
 }
 
 /// <summary>
@@ -563,7 +580,25 @@ public sealed class Connection : IDisposable
     public byte[]? PeerCertificate() => (byte[]?)_peerCertificate?.Clone();
 
     /// <summary>
-    /// Serves requests sent by the peer server using <paramref name="handler"/>. Fails with
+    /// The encoding of the last request that was received, or that could not be read: the one its response goes in.
+    /// Over HTTPS each request chooses it, and it is TTLV before the first; without HTTPS it is that of the listener's
+    /// options. It answers in any thread, in a function of the handler too. From 1.5.0 on: with an older kmipkit_c it is
+    /// a <see cref="NotSupportedException"/>. Throws <see cref="ObjectDisposedException"/> if this is closed.
+    /// </summary>
+    public Encoding Encoding
+    {
+        get
+        {
+            Library.Require("kmip_connection_encoding", "kmipkit_c 1.5.0");
+            return (Encoding)_lock.Peek(Native.kmip_connection_encoding);
+        }
+    }
+
+    /// <summary>
+    /// Serves requests sent by the peer server using <paramref name="handler"/>. With
+    /// <see cref="ListenerOptions.HandOverUnreadable"/>, a request over HTTPS that cannot be read ends it with
+    /// <see cref="ErrorKind.InvalidResponse"/>, unanswered: the connection goes on, <see cref="Reply"/> answers it, and
+    /// this can be called again. Fails with
     /// <see cref="ErrorKind.Connection"/> and <see cref="KmipException.ClosedHere"/> if this program closes the
     /// connection (<see cref="Dispose"/>), and with
     /// <see cref="ErrorKind.Timeout"/> if a message takes longer than <see cref="ListenerOptions.MessageTimeout"/>.
@@ -579,8 +614,11 @@ public sealed class Connection : IDisposable
     /// Waits for the next request message of the server, for a program that answers them one by one instead of with
     /// <see cref="Serve"/>: with <see cref="Kmip.Respond"/> and <see cref="Reply"/>. In TTLV whatever the encoding of
     /// the connection; null if the server closed the connection. The times and the limits are those of the listener's
-    /// options. After an exception the connection is of no more use. From 1.5.0 on: with an older kmipkit_c it is a
-    /// <see cref="NotSupportedException"/>.
+    /// options. After an exception the connection is of no more use, but for a request that cannot be read with
+    /// <see cref="ListenerOptions.HandOverUnreadable"/>: <see cref="Reply"/> answers that one. Over HTTPS, one whose head
+    /// cannot be read, or that is too large, is answered <c>400 Bad Request</c> or <c>413 Content Too Large</c> before
+    /// this fails with <see cref="ErrorKind.Http"/>, and the next call gives null. From 1.5.0 on: with an older
+    /// kmipkit_c it is a <see cref="NotSupportedException"/>.
     /// </summary>
     public unsafe byte[]? Receive()
     {

@@ -1668,8 +1668,8 @@ type BatchCallback =
     unsafe extern "C" fn(*mut c_void, kmip_status, *const kmip_batch_results, *const kmip_error);
 
 /// Sends a batch without waiting; `completion` is called with its results
-/// on the thread of the pool. The batch is left empty and can be freed or
-/// filled again at once.
+/// on the thread of the pool. The batch is left empty, with the options it
+/// had, and can be freed or filled again at once.
 ///
 /// Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
 /// batch as it was if it was made for a client (`kmip_batch_new`) or for a

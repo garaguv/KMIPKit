@@ -598,6 +598,46 @@ test('receive and reply, one by one', { timeout: 30_000 }, async () => {
   assert.equal(await serving, 2);
 });
 
+test('what cannot be read over HTTPS', { timeout: 60_000 }, async () => {
+  const refused = '400:text/plain 400:text/plain 200:application/octet-stream';
+  for (const [what, answers, handOverUnreadable] of [
+    ['unreadable', '200:application/json 200:text/xml 200:application/octet-stream', true],
+    ['unreadable', refused, false],
+    ['head', '400:text/plain', false],
+    ['large', '413:text/plain', false],
+  ] as const) {
+    const listener = closing(await Listener.bind(listening({ https: true, handOverUnreadable })));
+    const posting = server.say(`posts ${listener.port} ${what}`, 'posts');
+    const connection = closing(await listener.accept());
+    assert.equal(connection.encoding, k.Encoding.TTLV);
+    const inside: k.Encoding[] = [];
+    const asks: k.Handler = { onMessage: () => void inside.push(connection.encoding) };
+    if (handOverUnreadable) {
+      // What cannot be read is answered as what is not KMIP.
+      const { response } = await k.respond({}, Buffer.alloc(1));
+      await assert.rejects(
+        connection.serve(asks),
+        (error) => error instanceof k.InvalidResponse && !error.message.includes('secret'),
+      );
+      assert.equal(connection.encoding, k.Encoding.JSON);
+      await connection.reply(response);
+      await assert.rejects(connection.receive(), k.InvalidResponse);
+      assert.equal(connection.encoding, k.Encoding.XML);
+      await connection.reply(response);
+    }
+    if (what === 'unreadable') {
+      assert.equal(await connection.serve(asks), k.ServeEnd.CLOSED);
+      assert.deepEqual(inside, [k.Encoding.TTLV]);
+    } else {
+      await assert.rejects(connection.receive(), k.HttpError);
+      assert.equal(await connection.receive(), null);
+    }
+    assert.equal(await posting, answers);
+    await connection.close();
+    assert.throws(() => connection.encoding, k.StateError);
+  }
+});
+
 test('a function of the handler closes its connection', { timeout: 30_000 }, async () => {
   const { listener, client, connection } = await connected();
   await listener.close(); // the client cannot connect again

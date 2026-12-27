@@ -39,7 +39,7 @@ from typing import Any
 from . import _convert, _ffi, _library
 from ._life import Life, Uncopied, received, taken
 from ._values import set_field
-from .constants import EndpointRole, ResultReason, ServeEnd, Version
+from .constants import Encoding, EndpointRole, ResultReason, ServeEnd, Version
 from .errors import LIBRARY_PREFIX, ClosedError, ListenerClosed, check
 from .item import Item, Naming, _new_buffer, _take_buffer, _take_string
 from .operations import NotifyRequest, PutRequest, QueryRequest, QueryResponse
@@ -433,6 +433,13 @@ class ListenerOptions:
         naming: How the responses are written in JSON and XML, how strictly
             the requests are read, and which products' names are understood
             (`Naming`). None: the forms of the standard, KMIP's names only.
+        hand_over_unreadable: Whether the program is told of a request over
+            HTTPS whose JSON or XML cannot be read. False, the default: it is
+            not, and whoever sent it is answered `400 Bad Request`. True:
+            `Connection.receive` raises `InvalidResponse`, as it does without
+            HTTPS, and the connection goes on: the program answers with
+            `Connection.reply`, which writes in the encoding of the request
+            (`Connection.encoding`), and receives again. From 1.5.0 on.
     """
 
     address: str
@@ -459,6 +466,7 @@ class ListenerOptions:
     max_depth: int = 0
     naming: Naming | None = None
     message_timeout_ms: int = 0
+    hand_over_unreadable: bool = False
 
     @property
     def verifies_clients(self) -> bool:
@@ -526,6 +534,10 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     ):
         # An older library would accept the TLS they forbid, without a word.
         _library.lib_1_2_0()
+    if options.hand_over_unreadable:
+        # An older library would ignore it.
+        _library.lib_since("1.5.0")
+        set_field(c, "hand_over_unreadable", True, "ListenerOptions.hand_over_unreadable")
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
             kind = type(options.naming).__name__
@@ -577,9 +589,23 @@ class Connection(Uncopied):
         found = _take_buffer(out)
         return found or None
 
+    @property
+    def encoding(self) -> Encoding:
+        """The encoding of the last request that was received, or that could
+        not be read: the one its response goes in. Over HTTPS each request
+        chooses it, and it is TTLV before the first; without HTTPS it is that
+        of the listener's options. It answers in any thread, in a handler too,
+        until the connection is closed. From 1.5.0 on."""
+        lib = _library.lib_since("1.5.0")
+        return Encoding(self._life.peek(lib.kmip_connection_encoding))
+
     def serve(self, handler: Handler) -> ServeEnd:
         """Answers what the server sends until it closes the connection or
         gives the roles back: which, is returned.
+
+        With `ListenerOptions.hand_over_unreadable`, a request over HTTPS that
+        cannot be read ends it with `InvalidResponse`, unanswered: the
+        connection goes on, `reply` answers it, and this can be called again.
 
         Raises `ConnectionFailure`, with `closed_here`, if this program
         closes the connection (`close`), and `TimeoutFailure` if a message
@@ -600,7 +626,11 @@ class Connection(Uncopied):
         `reply`. In TTLV whatever the encoding of the connection; None if the
         server closed the connection. The times and the limits are those of
         the listener's options. After an exception the connection is of no
-        more use. From 1.5.0 on."""
+        more use, but for a request that cannot be read with
+        `ListenerOptions.hand_over_unreadable`: `reply` answers that one. Over
+        HTTPS, one whose head cannot be read, or that is too large, is answered
+        `400 Bad Request` or `413 Content Too Large` before this raises
+        `HttpError`, and the next call gives None. From 1.5.0 on."""
         lib = _library.lib_since("1.5.0")
         request = _new_buffer()
         error = c_void_p()

@@ -76,8 +76,33 @@ public final class Connection implements AutoCloseable {
     }
 
     /**
+     * The encoding of the last request that was received, or that could not be
+     * read: the one its response goes in. Over HTTPS each request chooses it,
+     * and it is TTLV before the first; without HTTPS it is that of the
+     * listener's options. It answers in any thread, in a handler's function
+     * too. From 1.5.0 on: with an older kmipkit_c it is an
+     * {@link UnsupportedOperationException}.
+     *
+     * @return the encoding
+     * @throws IllegalStateException if the connection is closed
+     */
+    public Encoding encoding() {
+        int[] number = {-1};
+        handle.ifOpen(connection -> number[0] = Native.kmip_connection_encoding(connection));
+        if (number[0] < 0) {
+            // Closed: this says so.
+            handle.get("connection");
+        }
+        return Encoding.of(number[0]);
+    }
+
+    /**
      * Answers what the server sends with {@code handler} until it closes the
-     * connection or gives the roles back.
+     * connection or gives the roles back. With
+     * {@link ListenerOptions#handOverUnreadable}, a request over HTTPS that
+     * cannot be read ends it with a {@link KmipException} of kind
+     * {@link ErrorKind#INVALID_RESPONSE}, unanswered: the connection goes on,
+     * {@link #reply} answers it, and this can be called again.
      *
      * @param handler what to answer
      * @return how it ended
@@ -96,7 +121,12 @@ public final class Connection implements AutoCloseable {
      * answers them one by one instead of with {@link #serve}: with
      * {@link Kmip#respond(Handler, byte[], java.time.Instant, long, long)} and
      * {@link #reply}. The times and the limits are those of the listener's
-     * options. After an exception the connection is of no more use. From 1.5.0
+     * options. After an exception the connection is of no more use, but for a
+     * request that cannot be read with {@link ListenerOptions#handOverUnreadable}:
+     * {@link #reply} answers that one. Over HTTPS, one whose head cannot be read,
+     * or that is too large, is answered {@code 400 Bad Request} or
+     * {@code 413 Content Too Large} before this throws, of kind
+     * {@link ErrorKind#HTTP}, and the next call returns null. From 1.5.0
      * on: with an older kmipkit_c it is an
      * {@link UnsupportedOperationException}.
      *

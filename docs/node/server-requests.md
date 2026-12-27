@@ -162,6 +162,7 @@ to continue; one that asks to undo is refused whole.
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list | The TLS 1.2 and TLS 1.3 suites accepted |
 | `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest and most deeply nested message accepted |
 | `naming` | the standard's forms | How the answers are written in JSON and XML ([`Naming`](settings.md#naming)) |
+| `handOverUnreadable` | `false` | Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on. |
 
 A negative time is no limit. A time of 0 is one not given, its default, but in
 `acceptTimeoutMs`.
@@ -213,6 +214,23 @@ async function serveByHand(connection: AcceptedConnection, handler: Handler) {
   }
 }
 ```
+
+Over HTTPS each request chooses its encoding: `encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.handOverUnreadable`, `receive()` fails with an
+`InvalidResponse`, as it does without HTTPS, and the connection goes on:
+answer with `reply`, and receive again. `serve` ends with that error,
+unanswered; after `reply` it can be called again. The answer to give is that
+of `respond` to what is not KMIP, *Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `receive()` and
+`serve` fail with an `HttpError`, and the connection is over: the next
+`receive()` gives null.
 
 All of it is from 1.5.0 on.
 

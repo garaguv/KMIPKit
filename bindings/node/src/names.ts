@@ -667,6 +667,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_listener_options.cipher_list': 'ListenerOptions.cipherList',
   'kmip_listener_options.cipher_suites': 'ListenerOptions.cipherSuites',
   'kmip_listener_options.encoding': 'ListenerOptions.encoding',
+  'kmip_listener_options.hand_over_unreadable': 'ListenerOptions.handOverUnreadable',
   'kmip_listener_options.handshake_timeout_ms': 'ListenerOptions.handshakeTimeoutMs',
   'kmip_listener_options.https': 'ListenerOptions.https',
   'kmip_listener_options.https_path': 'ListenerOptions.httpsPath',

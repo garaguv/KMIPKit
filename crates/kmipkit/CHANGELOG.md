@@ -24,6 +24,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   operation polled, with the fields of a vendor, the message as it arrived and
   the attributes that were not read. `payload` reads only the fields of the
   operation.
+- `listener::Connection::encoding`: the encoding of the request that was received, which over
+  HTTPS each request chooses.
+- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
+  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
+  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
+  program does not hear of it.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no
@@ -47,6 +53,18 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 - `validate_request` and `preview_request` refuse a `timeout` of zero, as
   sending does.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
+  Too Large` to a body over the limit, before it closes the connection: it was closed with no
+  answer. What it refuses is in the log at `debug`.
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
+- A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
+  The panic went up through it once the server had answered, and the answer was lost: the
+  identifier of a key just created, for one. It is logged at `error`, and the call goes on,
+  as in the other languages.
 - A time limit of zero for the exchange, of the connection, a batch or one call, is refused
   before anything is sent, as the other times are, and as Java, C# and C++ do.
 - A header whose KMS key identifier has a zero byte is not sealed data
