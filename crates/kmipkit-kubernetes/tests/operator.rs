@@ -309,7 +309,7 @@ async fn an_object_that_is_not_the_one_declared() {
 #[tokio::test]
 async fn two_objects_of_one_name() {
     let lab = Lab::new();
-    lab.kms.state.lock().unwrap().unique_names = false;
+    lab.kms.state.lock().unwrap().repeats_names = true;
     for _ in 0..2 {
         lab.admin()
             .create_aes_key(256)
@@ -569,7 +569,8 @@ async fn a_pair() {
     );
 
     // Half of it gone: said, and not made again.
-    lab.admin().destroy(public).send().unwrap();
+    let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    lab.admin().retire(public, reason).send().unwrap();
     lab.object("signing").await;
     let (_, reason, message) = lab.ready("kmipobjects", "signing");
     assert_eq!(reason, "Missing");

@@ -172,6 +172,7 @@ fn a_name_gives_the_one_active_key_or_an_error() {
 
         // Two: neither is chosen, also when the server says there are two
         // and gives one.
+        shared.0.lock().unwrap().repeats_names = true;
         let second = active(&mut client, &shared, &guard, "dek", "k").unique_identifier;
         let why = refusal(guard.key(&mut client, "k"));
         assert!(

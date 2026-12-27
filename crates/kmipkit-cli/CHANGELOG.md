@@ -23,6 +23,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
 - Envelope encryption tells the server the *Tag Length* and the *IV Length* of
   AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
   held to it refused the request. What was sealed before opens as before.

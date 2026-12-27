@@ -1,4 +1,4 @@
-server locate-ignores-names,active-keys,keeps-records
+server locate-ignores-names,active-keys
 stop Locate (a Name no object has)
 expect
 exit	1

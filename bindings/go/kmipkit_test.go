@@ -599,8 +599,11 @@ func TestBatchEphemeral(t *testing.T) {
 	expect(t, results.Err(encrypt) == nil && len(encrypted.Data) == 6, "encrypted again")
 	opened, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(kmipkit.TextID(fresh), encrypted.Data))
 	expect(t, err == nil && string(opened.Data) == "secret", "the new key opens it")
-	destroy(t, client, old)
-	destroy(t, client, fresh)
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
+	for _, key := range []string{old, fresh} {
+		_, err := client.Retire(ctx, kmipkit.TextID(key), reason)
+		expect(t, err == nil, "retire")
+	}
 }
 
 func TestPool(t *testing.T) {
@@ -614,7 +617,7 @@ func TestPool(t *testing.T) {
 	defer pool.Close()
 	expect(t, pool.Size() == 2, "size")
 	var group sync.WaitGroup
-	for range 4 {
+	for number := range 4 {
 		group.Add(1)
 		go func() {
 			defer group.Done()
@@ -624,7 +627,7 @@ func TestPool(t *testing.T) {
 					t.Errorf("acquire: %v", err)
 					return
 				}
-				id := createKey(t, client, "go-pool-key")
+				id := createKey(t, client, fmt.Sprint("go-pool-key-", number))
 				destroy(t, client, id)
 				client.Close()
 			}

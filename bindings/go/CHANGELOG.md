@@ -27,6 +27,12 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- The probe measures the names of a vendor's extensions also on a server that makes its key
+  pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
+  up there, and left that setting unmeasured.
+- A transfer that goes on says that an object it had moved is destroyed in the target, and
+  does not make it again, also if the target keeps the record of what is destroyed, as KMIP
+  2.1 §6.1.15 says. It read that record as an object that is there.
 - Envelope encryption, and with it the blind index and the encrypted fields, tells the server
   the *Tag Length* and the *IV Length* of AES-GCM each time it wraps or unwraps a data key, as
   KMIP 2.1 §4.16 says. A server that held to it refused the request. What was sealed before

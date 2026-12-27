@@ -352,7 +352,7 @@ func TestProbeStoppedAtAnyMoment(t *testing.T) {
 			objects, requests, state := 0, 0, "untouched 0 0"
 			switch moment {
 			case "creating":
-				objects, requests, state = 1, len(told), "untouched 0 0 Create,Destroy"
+				objects, requests, state = 1, len(told), "untouched 0 1 Create,Destroy"
 				if !strings.HasPrefix(told[len(told)-1], "Create") {
 					t.Errorf("told %v", told)
 				}

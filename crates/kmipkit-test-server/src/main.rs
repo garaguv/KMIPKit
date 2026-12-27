@@ -2,9 +2,9 @@
 //! program: what the tests of every binding (Java, C#, C++, Python, Go) run against.
 //! KMIP 2.1 over TLS, and KMIP 3.0 (and 2.1) over HTTPS; the same ones
 //! `crates/kmipkit-ffi/tests/c.rs` runs the C program of the C ABI against.
-//! What they answer, and how (objects in memory, no rule of the states but
-//! an Active key to encrypt with, an Encrypt that is a XOR with the key),
-//! is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
+//! What they answer, and how (objects in memory, the rules of KMIP about the
+//! states, the names and the parameters of a cipher, an Encrypt that is a XOR
+//! with the key), is in the documentation of `crates/kmipkit/tests/fake/mod.rs`: Create,
 //! Register, Get, Get Attributes, Locate, Activate, Revoke, Destroy, Add,
 //! Set, Modify and Delete Attribute, Re-key, Encrypt, Decrypt, Discover
 //! Versions and Query.
@@ -62,8 +62,8 @@
 //!
 //! `kmipkit-test-server <directory> --forgets-output` (with or without the
 //! others) also starts a server like those, which does not say who it is and
-//! encrypts the name of the output of another request in place of it, as
-//! Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
+//! encrypts the name of the output of another request in place of it, and
+//! takes a *Name* that another object has, as Cosmian KMS 5.30.0 does, and prints its port on a line of its own,
 //! `forgets-output <port>`, last: what the tests of re-encrypting through
 //! the client send to.
 //!
@@ -265,7 +265,6 @@ fn main() {
         let server = servers::serve(&certificates, 0);
         let mut state = server.state.lock().unwrap();
         (state.certifies, state.signs, state.authenticates) = (true, true, true);
-        state.unique_names = true;
         drop(state);
         server
     };
@@ -285,7 +284,9 @@ fn main() {
     }
     let forgetful = forgets.then(complete);
     if let Some(server) = &forgetful {
-        server.state.lock().unwrap().encrypts_names = true;
+        let mut state = server.state.lock().unwrap();
+        (state.encrypts_names, state.repeats_names) = (true, true);
+        drop(state);
         writeln!(out, "forgets-output {}", server.port).unwrap();
     }
     let mut post_quantum = None;

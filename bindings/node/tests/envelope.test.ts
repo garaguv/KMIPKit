@@ -20,6 +20,8 @@ import {
   Integrity,
   KmipError,
   Pool,
+  RevocationReasonCode,
+  revocationReason,
   ServerError,
 } from '../src/index.ts';
 
@@ -391,7 +393,7 @@ test('data keys are kept up to their bytes and until they are cleared', async ()
   assert.equal(keyPart(first), keyPart(second));
   assert.notEqual(keyPart(second), keyPart(third));
   await envelope.open(client, first, CONTEXT);
-  await client.destroy(key);
+  await client.retire(key, revocationReason(RevocationReasonCode.CESSATION_OF_OPERATION));
   // The window docs/envelope.md warns of: until it is cleared.
   assert.deepEqual(await envelope.open(client, second, CONTEXT), data(10));
   envelope.clearDataKeys();

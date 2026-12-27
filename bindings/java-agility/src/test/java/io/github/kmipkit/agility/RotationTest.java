@@ -200,7 +200,8 @@ class RotationTest {
 
     @Test
     void eachKindOfError() {
-        try (Connected on = connected()) {
+        // A server which takes a name twice.
+        try (Connected on = new Connected(TestServer.get().forgets)) {
             fails(AgilityException.NOT_FOUND, () -> on.guard.key(on.client, "java-nobody"));
             on.make("dek", "java-twice");
             on.make("dek", "java-twice");

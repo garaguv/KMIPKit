@@ -174,7 +174,7 @@ test('stopped before it starts, or while it waits', async () => {
   });
   assert.ok(result.stopped);
   assert.equal(result.objects.length, 1);
-  assert.match(await server.say(`state ${String(tls)}`, 'state'), /^untouched 0 0 Create,Destroy/);
+  assert.match(await server.say(`state ${String(tls)}`, 'state'), /^untouched 0 1 Create,Destroy/);
 });
 
 test('the command writes the files of every language', async () => {

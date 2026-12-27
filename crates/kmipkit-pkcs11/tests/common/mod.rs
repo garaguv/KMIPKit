@@ -94,6 +94,8 @@ pub struct Kms {
     pub certificates: Certificates,
     /// Where the files are: `config.yaml` and those it names.
     pub directory: PathBuf,
+    /// Whether [`Kms::pair`] and [`Kms::aes`] make their keys *Active*.
+    pub activates: bool,
 }
 
 impl Kms {
@@ -102,7 +104,6 @@ impl Kms {
         let certificates = Certificates::new();
         let server = servers::serve(&certificates, 0);
         server.state.lock().unwrap().computes = true;
-        server.state.lock().unwrap().active_keys = true;
         let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
@@ -117,6 +118,7 @@ impl Kms {
             server,
             certificates,
             directory,
+            activates: true,
         };
         let settings = kms.settings(kms.server.port);
         kms.config(&format!("servers:\n  default:\n{settings}"));
@@ -150,7 +152,14 @@ impl Kms {
             .unwrap()
     }
 
-    /// Makes a pair of keys in the KMS; the identifier of the private one.
+    /// Registers a key, and perhaps its certificate, as the example does.
+    pub fn register(&self, name: &str, key: &[u8], certificate: Option<&[u8]>) -> String {
+        let id = register::register(&mut self.client(), name, key, certificate);
+        id.unwrap().to_string()
+    }
+
+    /// Makes a pair of keys in the KMS, the public one named `NAME-public`; the
+    /// identifier of the private one.
     pub fn pair(&self, name: &str, algorithm: CryptographicAlgorithm, bits: i32) -> String {
         let curve = match bits {
             256 => Some(RecommendedCurve::P256),
@@ -161,8 +170,12 @@ impl Kms {
         let mut client = self.client();
         let mut call = client
             .create_key_pair(algorithm, bits)
-            .attribute(Attribute::Name(Name::new(name)))
+            .private_key_attribute(Attribute::Name(Name::new(name)))
+            .public_key_attribute(Attribute::Name(Name::new(format!("{name}-public"))))
             .usage(CryptographicUsageMask::SIGN, CryptographicUsageMask::VERIFY);
+        if self.activates {
+            call = call.attribute(Attribute::ActivationDate(0));
+        }
         if let Some(curve) = curve {
             call = call.attribute(Attribute::CryptographicDomainParameters(
                 CryptographicDomainParameters {
@@ -180,11 +193,13 @@ impl Kms {
     /// Makes an AES key; its identifier.
     pub fn aes(&self, name: &str, bits: i32) -> String {
         let mut client = self.client();
-        let made = client
+        let mut call = client
             .create_aes_key(bits)
             .name(name)
-            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
-            .send();
-        made.unwrap().unique_identifier.to_string()
+            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT);
+        if self.activates {
+            call = call.attribute(Attribute::ActivationDate(0));
+        }
+        call.send().unwrap().unique_identifier.to_string()
     }
 }

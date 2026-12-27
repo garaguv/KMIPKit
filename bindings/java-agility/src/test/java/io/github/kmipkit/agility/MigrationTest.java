@@ -124,7 +124,7 @@ class MigrationTest {
         Encrypted encrypted(String name) {
             String old = old("dek", name);
             Encrypted kept = Encrypted.of(client.send(new EncryptRequest().uniqueIdentifier(old).data(ORDER)
-                .authenticatedEncryptionAdditionalData(SHELF)), SHELF, null);
+                .cryptographicParameters(gcm()).authenticatedEncryptionAdditionalData(SHELF)), SHELF, gcm());
             fails(AgilityException.NOT_AS_RECIPE, () -> guard.reencrypt(client, "dek", name, kept));
             assertNotNull(migrate("dek", name));
             sent.clear();
@@ -134,7 +134,8 @@ class MigrationTest {
 
         void reads(Encrypted data) {
             assertArrayEquals(ORDER, client.send(new DecryptRequest().uniqueIdentifier(data.uniqueIdentifier())
-                .data(data.data()).ivCounterNonce(data.ivCounterNonce())
+                .data(data.data()).cryptographicParameters(data.cryptographicParameters())
+                .ivCounterNonce(data.ivCounterNonce())
                 .authenticatedEncryptionTag(data.authenticatedEncryptionTag())
                 .authenticatedEncryptionAdditionalData(data.authenticatedEncryptionAdditionalData())).data());
         }
@@ -243,29 +244,32 @@ class MigrationTest {
         assertTrue(before >= 3 && unfinished >= 1 && continued >= 2, before + " " + unfinished + " " + continued);
     }
 
+    static Item gcm() {
+        return new CryptographicParameters().blockCipherMode(BlockCipherMode.GCM).tagLength(16).randomIv(true).item();
+    }
+
     @Test
     void dataIsEncryptedAgainInsideTheServer() {
         try (Connected on = connected()) {
             Encrypted kept = on.encrypted("java-inside");
-            Item gcm = new CryptographicParameters().blockCipherMode(BlockCipherMode.GCM).item();
             Encrypted moved = on.guard.reencrypt(on.client, "dek", "java-inside", kept,
-                new ReencryptOptions().cryptographicParameters(gcm));
+                new ReencryptOptions().cryptographicParameters(gcm()));
             // Two requests, and four, in one message, which the hook saw once.
             List<Integer> batches = on.items.stream().filter(count -> count > 1).sorted().toList();
             assertEquals(List.of(2, 2, 4), batches);
             assertEquals(on.guard.key(on.client, "java-inside"), moved.uniqueIdentifier());
             assertArrayEquals(SHELF, moved.authenticatedEncryptionAdditionalData());
-            assertEquals(gcm, moved.cryptographicParameters());
+            assertEquals(gcm(), moved.cryptographicParameters());
             assertNotEquals(kept, moved);
             on.reads(moved);
             // That key did it already.
             assertNull(on.guard.reencrypt(on.client, "dek", "java-inside", moved));
             // The server refuses data that is not whole: the client's own exception.
             Encrypted wrong = new Encrypted(kept.uniqueIdentifier(), kept.data(), kept.ivCounterNonce(),
-                new byte[2], SHELF, null);
+                new byte[2], SHELF, gcm());
             for (boolean through : List.of(false, true)) {
                 assertThrows(KmipException.class, () -> on.guard.reencrypt(on.client, "dek", "java-inside", wrong,
-                    new ReencryptOptions().throughTheClient(through)));
+                    new ReencryptOptions().cryptographicParameters(gcm()).throughTheClient(through)));
             }
         }
     }
@@ -275,9 +279,10 @@ class MigrationTest {
         try (Connected on = new Connected(TestServer.get().forgets)) {
             Encrypted kept = on.encrypted("java-through");
             fails(AgilityException.PLAINTEXT_NEEDED,
-                () -> on.guard.reencrypt(on.client, "dek", "java-through", kept));
+                () -> on.guard.reencrypt(on.client, "dek", "java-through", kept,
+                    new ReencryptOptions().cryptographicParameters(gcm())));
             on.reads(on.guard.reencrypt(on.client, "dek", "java-through", kept,
-                new ReencryptOptions().throughTheClient(true)));
+                new ReencryptOptions().cryptographicParameters(gcm()).throughTheClient(true)));
         }
     }
 
@@ -378,8 +383,11 @@ class MigrationTest {
                     asked.add(1);
                     throw error;
                 }, Steps.REENCRYPT, "dek", "java-error",
-                (arena, task) -> task.set(java.lang.foreign.ValueLayout.ADDRESS,
-                    Native.offset(Native.TASK, "encrypted"), Steps.c(arena, kept)))));
+                (arena, task) -> {
+                    task.set(java.lang.foreign.ValueLayout.ADDRESS,
+                        Native.offset(Native.TASK, "encrypted"), Steps.c(arena, kept));
+                    Steps.put(arena, task, Native.TASK, "cryptographic_parameters", gcm());
+                })));
             assertEquals(Collections.nCopies(1, 1), asked);
 
             on.old("dek", "java-closed");

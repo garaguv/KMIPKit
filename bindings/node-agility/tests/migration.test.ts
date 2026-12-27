@@ -140,14 +140,18 @@ for (const recipe of ['dek', 'signing']) {
   });
 }
 
-const GCM = () => cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM });
+const GCM = () =>
+  cryptographicParameters({ blockCipherMode: BlockCipherMode.GCM, tagLength: 16, randomIv: true });
 const ORDER = Buffer.from('order 1: 3 pens, and more than sixteen bytes');
 const SHELF = Buffer.from('shelf 7');
 
 /** What the key of before encrypted, with the key migrated since. */
 async function encrypted(guard: Guard, client: Client, name: string): Promise<Encrypted> {
   const old = await oldKey(guard, client, 'dek', name);
-  const more = { authenticatedEncryptionAdditionalData: SHELF };
+  const more = {
+    authenticatedEncryptionAdditionalData: SHELF,
+    cryptographicParameters: GCM(),
+  };
   const kept = encryptedOf(await client.encrypt(old, ORDER, more), more);
   assert.equal(kept.uniqueIdentifier, old);
   assert.ok(kept.authenticatedEncryptionTag);
@@ -157,8 +161,7 @@ async function encrypted(guard: Guard, client: Client, name: string): Promise<En
 }
 
 async function read(client: Client, { uniqueIdentifier, data, ...rest }: Encrypted) {
-  const { cryptographicParameters: _, ...given } = rest;
-  return (await client.decrypt(uniqueIdentifier, data, given)).data;
+  return (await client.decrypt(uniqueIdentifier, data, rest)).data;
 }
 
 test('data is encrypted again inside the server', async () => {
@@ -192,7 +195,10 @@ test('data is encrypted again inside the server', async () => {
   const wrong = { ...kept, authenticatedEncryptionTag: Buffer.from('no') };
   for (const throughTheClient of [false, true]) {
     await assert.rejects(
-      guard.reencrypt(client, 'dek', 'node-inside', wrong, { throughTheClient }),
+      guard.reencrypt(client, 'dek', 'node-inside', wrong, {
+        throughTheClient,
+        cryptographicParameters: GCM(),
+      }),
       (error) => {
         assert.ok(error instanceof KmipError);
         assert.match(error.message, /the tag is not of this data/);
@@ -206,14 +212,19 @@ test('the plaintext comes only if the program says so', async () => {
   const { guard, client } = await connected(server, policy(), server.forgetsOutput);
   const kept = await encrypted(guard, client, 'node-through');
   const reencrypt = (options?: object) =>
-    guard.reencrypt(client, 'dek', 'node-through', kept, options);
+    guard.reencrypt(client, 'dek', 'node-through', kept, {
+      cryptographicParameters: GCM(),
+      ...options,
+    });
   await failed(() => reencrypt(), AgilityStatus.PLAINTEXT_NEEDED);
   const moved = await reencrypt({ throughTheClient: true });
   assert.deepEqual(await read(client, moved!), ORDER);
   await assert.rejects(reencrypt({ through: true }), /has no field through/);
   const wrong = { ...kept, authenticated_encryption_additional_data: SHELF };
   await assert.rejects(guard.reencrypt(client, 'dek', 'node-through', wrong), /has no field auth/);
-  const answer = await client.encrypt(kept.uniqueIdentifier, ORDER);
+  const answer = await client.encrypt(kept.uniqueIdentifier, ORDER, {
+    cryptographicParameters: GCM(),
+  });
   assert.throws(() => encryptedOf(answer, { aad: SHELF } as never), /has no field aad/);
 });
 
@@ -225,7 +236,8 @@ test('no copy of the plaintext is left', async (t) => {
     t.mock.method(Item.prototype, 'getBytes'),
   ];
   const [raw, batch] = [t.mock.method(client, 'sendRaw'), t.mock.method(client, 'sendBatch')];
-  assert.ok(await guard.reencrypt(client, 'dek', 'node-erased', kept, { throughTheClient: true }));
+  const options = { throughTheClient: true, cryptographicParameters: GCM() };
+  assert.ok(await guard.reencrypt(client, 'dek', 'node-erased', kept, options));
   const made = copies.flatMap(({ mock }) => mock.calls.map(({ result }) => result));
   assert.ok(made.length > 0);
   for (const each of made) assert.ok(!each?.includes(ORDER));

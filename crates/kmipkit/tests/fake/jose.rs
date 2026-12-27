@@ -158,8 +158,10 @@ fn prepared<T>(
             Padding::PKCS1
         })?;
         if pss {
-            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(asked.salt_length.unwrap_or(20)))?;
-            context.set_rsa_mgf1_md(md(mask.expect("a hash of KMIP")))?;
+            let mask = mask.expect("a hash of KMIP");
+            let salt = asked.salt_length.unwrap_or(digest(mask).size() as i32);
+            context.set_rsa_pss_saltlen(RsaPssSaltlen::custom(salt))?;
+            context.set_rsa_mgf1_md(md(mask))?;
         }
     }
     Ok(match digested {
@@ -175,6 +177,7 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = CreateKeyPairRequest::decode(fields, version).map_err(invalid)?;
+        self.free_for_two(&request)?;
         let common = request.common_attributes.unwrap_or_default();
         let algorithm = common.iter().find_map(|attribute| match attribute {
             Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
@@ -305,7 +308,8 @@ impl FakeServer {
             (None, Some(digest)) => (digest, true),
             _ => return Err(refused("one of Data and Digested Data is needed")),
         };
-        let asked = request.cryptographic_parameters.unwrap_or_default();
+        let mut asked = request.cryptographic_parameters.unwrap_or_default();
+        asked.salt_length = asked.salt_length.or(real::ANY_SALT);
         let signed = request.signature_data.unwrap_or_default();
         let validity = match verifies(&key, &asked, &data, digested, &signed)? {
             true => ValidityIndicator::Valid,

@@ -390,13 +390,13 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
     let mut client = Client::over(shared.clone(), version);
     let within = std::time::Duration::ZERO;
     let found = certificates(&mut client, within, InventoryOptions::default()).unwrap();
-    let [web, gone] = [0, 1].map(|at| found.certificates[at].unique_identifier.clone());
-    // The new key has a certificate that was destroyed.
+    let web = found.certificates[0].unique_identifier.clone();
+    // The new key has a certificate that the server knows nothing of.
     let pair = client.create_key_pair(kmipkit::spec::CryptographicAlgorithm::Ec, 256);
     let public = pair.send().unwrap().public_key_unique_identifier;
     let link = Attribute::Link(Link {
         link_type: LinkType::CertificateLink.into(),
-        linked_object: gone.clone(),
+        linked_object: "unknown".into(),
     });
     client
         .send(&operations::AddAttributeRequest {
@@ -404,7 +404,6 @@ fn what_the_procedure_makes_of_a_failure_is_its_own_error() {
             new_attribute: link,
         })
         .unwrap();
-    client.destroy(&gone).send().unwrap();
 
     let options = RenewOptions::default().public_key(public);
     let own = kmipkit_agility::renew_certificate(&mut client, &web, &options).unwrap_err();

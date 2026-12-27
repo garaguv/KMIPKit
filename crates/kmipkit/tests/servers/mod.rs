@@ -124,7 +124,7 @@ pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
         let mut state = server.state.lock().unwrap();
         state.versions = vec![Version::V3_0, Version::V2_1, Version::V2_0];
         (state.signs_tokens, state.signs, state.authenticates) = (true, true, true);
-        (state.issues, state.unique_names, state.computes) = (true, true, true);
+        (state.issues, state.computes) = (true, true);
         state.moves = crate::fake::moving::Moves::ExportAndImport;
         state.sends_unreadable_attribute = false;
         drop(state);
@@ -282,7 +282,10 @@ fn serve_rewriting(
                         to_lose.fetch_sub(1, Ordering::SeqCst);
                         break;
                     }
-                    stream.write_all(&response).unwrap();
+                    // A client that hung up wants no answer.
+                    if stream.write_all(&response).is_err() {
+                        break;
+                    }
                     served += 1;
                     if served == requests_per_connection {
                         break;
@@ -435,31 +438,37 @@ pub fn serve_https_as(
                     request.content_type
                 );
                 let stream = stream.get_mut();
-                stream.write_all(head.as_bytes()).unwrap();
-                match reply {
-                    Reply::KeepAlive | Reply::Close | Reply::Idle => {
-                        let close = matches!(reply, Reply::Close);
-                        let connection = if close { "Connection: close\r\n" } else { "" };
-                        let head = format!("Content-Length: {}\r\n{connection}\r\n", body.len());
-                        stream.write_all(head.as_bytes()).unwrap();
-                        stream.write_all(&body).unwrap();
-                    }
-                    Reply::Abrupt => {
-                        stream.write_all(b"\r\n").unwrap();
-                        stream.write_all(&body).unwrap();
-                    }
-                    Reply::Chunked => {
-                        stream
-                            .write_all(b"Transfer-Encoding: chunked\r\n\r\n")
-                            .unwrap();
-                        for chunk in body.chunks(100) {
-                            write!(stream, "{:x}\r\n", chunk.len()).unwrap();
-                            stream.write_all(chunk).unwrap();
-                            stream.write_all(b"\r\n").unwrap();
+                let send = |stream: &mut SslStream<TcpStream>| -> std::io::Result<()> {
+                    stream.write_all(head.as_bytes())?;
+                    match reply {
+                        Reply::KeepAlive | Reply::Close | Reply::Idle => {
+                            let close = matches!(reply, Reply::Close);
+                            let connection = if close { "Connection: close\r\n" } else { "" };
+                            let head =
+                                format!("Content-Length: {}\r\n{connection}\r\n", body.len());
+                            stream.write_all(head.as_bytes())?;
+                            stream.write_all(&body)?;
                         }
-                        stream.write_all(b"0\r\n\r\n").unwrap();
+                        Reply::Abrupt => {
+                            stream.write_all(b"\r\n")?;
+                            stream.write_all(&body)?;
+                        }
+                        Reply::Chunked => {
+                            stream.write_all(b"Transfer-Encoding: chunked\r\n\r\n")?;
+                            for chunk in body.chunks(100) {
+                                write!(stream, "{:x}\r\n", chunk.len())?;
+                                stream.write_all(chunk)?;
+                                stream.write_all(b"\r\n")?;
+                            }
+                            stream.write_all(b"0\r\n\r\n")?;
+                        }
+                        Reply::Lost => unreachable!("it has no answer"),
                     }
-                    Reply::Lost => unreachable!("it has no answer"),
+                    Ok(())
+                };
+                // A client that hung up wants no answer.
+                if send(stream).is_err() {
+                    break;
                 }
                 idle = matches!(reply, Reply::Idle);
                 if idle || matches!(reply, Reply::Close | Reply::Abrupt) {
@@ -552,7 +561,9 @@ pub fn serve_text(certificates: &Certificates, encoding: Encoding) -> u16 {
                 if let Some(request) = to_ttlv(encoding, &received) {
                     let mut response = from_ttlv(encoding, server.handle(&request));
                     response.push(b'\n');
-                    stream.write_all(&response).unwrap();
+                    if stream.write_all(&response).is_err() {
+                        break;
+                    }
                     received.clear();
                 }
             }

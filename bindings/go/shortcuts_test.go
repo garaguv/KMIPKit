@@ -377,11 +377,10 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 
 	// encrypt(id, data), decrypt(id, what it gave), with the key
 	// registered, once active: a new key is Pre-Active, and KMIP refuses to
-	// encrypt with it. The test server's cipher (a XOR with the key)
-	// ignores the parameters, which are sent all the same.
+	// encrypt with it. The test server's cipher is a XOR with the key.
 	_, err = client.Activate(ctx, kmipkit.NewActivateRequest(registered.UniqueIdentifier))
 	expect(t, err == nil, fmt.Sprint("activate the registered key: ", err))
-	gcm := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeGCM}.Item()
+	gcm := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: ptr[int32](16)}.Item()
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(registered.UniqueIdentifier, []byte("pay 100"), kmipkit.WithParameters(gcm),
 		kmipkit.WithIV(make([]byte, 12)), kmipkit.WithAdditionalData([]byte("aad"))))
 	expect(t, err == nil && len(encrypted.Data) == 7 && !bytes.Equal(encrypted.Data, []byte("pay 100")), fmt.Sprint("encrypt: ", err))
@@ -431,8 +430,8 @@ func TestShortcutsAgainstTheServer(t *testing.T) {
 	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeCessationOfOperation}.Item()
 	_, err = client.Revoke(ctx, kmipkit.NewRevokeRequest(id, reason))
 	expect(t, err == nil && stateOf(id) == kmipkit.StateDeactivated, fmt.Sprint("revoke: ", err))
-	_, err = client.Destroy(ctx, kmipkit.NewDestroyRequest(registered.UniqueIdentifier))
-	expect(t, err == nil, fmt.Sprint("destroy the registered key: ", err))
+	_, err = client.Retire(ctx, registered.UniqueIdentifier, reason)
+	expect(t, err == nil, fmt.Sprint("retire the registered key: ", err))
 
 	// re_key(id) and re_key_key_pair(id), which is of no pair here.
 	var rekeyed kmipkit.ReKeyResponse

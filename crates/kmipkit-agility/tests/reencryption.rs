@@ -18,6 +18,7 @@ fn gcm() -> CryptographicParameters {
     CryptographicParameters {
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
         random_iv: Some(true),
+        tag_length: Some(16),
         ..Default::default()
     }
 }
@@ -27,7 +28,8 @@ fn through() -> ReencryptOptions {
 }
 
 /// Data of an AES-128 key, with an IV, a tag and additional data, and the
-/// key migrated to AES-256.
+/// key migrated to AES-256. The server then makes the IV that nobody asked for,
+/// for the tests that say no parameters and have a key with none.
 fn encrypted(version: Version) -> (Client, keys::fake::Shared, Guard, Encrypted) {
     let (mut client, shared, guard) = connected(version);
     shared.0.lock().unwrap().authenticates = true;
@@ -44,7 +46,10 @@ fn encrypted(version: Version) -> (Client, keys::fake::Shared, Guard, Encrypted)
     guard.set_policy(after());
     let migrated = guard.migrate(&mut client, "dek", "k").unwrap().unwrap();
     assert_eq!(migrated.problems, []);
-    shared.0.lock().unwrap().received.clear();
+    let mut server = shared.0.lock().unwrap();
+    server.received.clear();
+    server.makes_ivs = true;
+    drop(server);
     (client, shared, guard, data)
 }
 
@@ -76,7 +81,9 @@ fn data_is_encrypted_again_under_the_key_in_use() {
             through(),
             ReencryptOptions::default().parameters(gcm()),
         ] {
-            let (mut client, _, guard, data) = encrypted(version);
+            let (mut client, shared, guard, data) = encrypted(version);
+            // With parameters, as KMIP has it.
+            shared.0.lock().unwrap().makes_ivs = options.cryptographic_parameters.is_none();
             let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
             let new = new.unwrap().unwrap();
             let key = guard.key(&mut client, "k").unwrap();
@@ -112,7 +119,7 @@ fn other_parameters_are_a_reason_to_do_it_with_the_same_key() {
     assert_eq!(open(&mut client, &again), PLAIN);
     // The key's own, if none are asked for.
     let mut own = gcm();
-    own.tag_length = Some(16);
+    own.tag_length = Some(12);
     set(
         &mut client,
         &again.unique_identifier,
@@ -370,6 +377,7 @@ fn an_iv_that_is_not_said_is_an_error() {
                 let mut options = options.clone();
                 options.cryptographic_parameters = mode.map(|mode| CryptographicParameters {
                     block_cipher_mode: Some(mode.into()),
+                    tag_length: tagged.then_some(16),
                     ..Default::default()
                 });
                 let silent = move |_, _, payload: &mut Vec<Ttlv>| match empty {

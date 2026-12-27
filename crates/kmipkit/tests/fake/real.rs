@@ -8,7 +8,9 @@
 
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::objects::KeyBlock;
-use kmipkit::protocol::operations::{Data, DecryptRequest, EncryptRequest, SignRequest};
+use kmipkit::protocol::operations::{
+    Data, DecryptRequest, EncryptRequest, SignRequest, SignatureVerifyRequest,
+};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, DigitalSignatureAlgorithm, HashingAlgorithm,
     KeyFormatType, PaddingMethod, RecommendedCurve, ResultReason,
@@ -56,6 +58,9 @@ pub fn key_pair(attributes: &[Attribute]) -> Result<(KeyBlock, KeyBlock), Failur
     let (key, algorithm, length) = match algorithm {
         Some(CryptographicAlgorithm::Rsa) => {
             let length = length.unwrap_or(2048);
+            if !(1024..=8192).contains(&length) {
+                return Err(wrong("not a length of RSA"));
+            }
             let key = Rsa::generate(length as u32).map_err(failed)?;
             (
                 PKey::from_rsa(key).map_err(failed)?,
@@ -96,7 +101,11 @@ pub fn key_pair(attributes: &[Attribute]) -> Result<(KeyBlock, KeyBlock), Failur
 }
 
 fn digest_of(parameters: &CryptographicParameters) -> Result<MessageDigest, Failure> {
-    match parameters.hashing_algorithm.and_then(|of| of.known()) {
+    digest_named(parameters.hashing_algorithm.and_then(|of| of.known()))
+}
+
+fn digest_named(algorithm: Option<HashingAlgorithm>) -> Result<MessageDigest, Failure> {
+    match algorithm {
         Some(HashingAlgorithm::Sha1) => Ok(MessageDigest::sha1()),
         Some(HashingAlgorithm::Sha224) => Ok(MessageDigest::sha224()),
         Some(HashingAlgorithm::Sha256) => Ok(MessageDigest::sha256()),
@@ -113,15 +122,62 @@ pub fn sign(der: &[u8], request: &SignRequest, hashes_again: bool) -> Result<Vec
     let parameters = request.cryptographic_parameters.clone().unwrap_or_default();
     let key = PKey::private_key_from_der(der).map_err(failed)?;
     let digest = digest_of(&parameters)?;
-    let hashed = match (&request.data, &request.digested_data) {
-        (Some(Data::Bytes(data)), None) => hash(digest, data).map_err(failed)?.to_vec(),
-        (None, Some(data)) if hashes_again => hash(digest, data).map_err(failed)?.to_vec(),
-        (None, Some(hashed)) => hashed.clone(),
-        _ => return Err(wrong("the Data or the Digested Data, and one of them")),
-    };
+    let hashed = hashed(digest, &request.data, &request.digested_data, hashes_again)?;
     let mut context = PkeyCtx::new(&key).map_err(failed)?;
     context.sign_init().map_err(failed)?;
-    if key.rsa().is_ok() {
+    scheme(&mut context, key.rsa().is_ok(), digest, &parameters)?;
+    let mut signature = Vec::new();
+    context
+        .sign_to_vec(&hashed, &mut signature)
+        .map_err(failed)?;
+    Ok(signature)
+}
+
+/// The length of the salt when a signature is verified and the request does not
+/// say it: any, for OpenSSL. KMIP's default, "the block size of the Mask
+/// Generator Hashing Algorithm" (KMIP 2.1 §4.16), is read in more than one way.
+pub const ANY_SALT: Option<i32> = Some(-2);
+
+/// Whether the signature is of the *Data*, or of the *Digested Data*, with the
+/// public key `der`.
+pub fn verify(der: &[u8], request: &SignatureVerifyRequest) -> Result<bool, Failure> {
+    let mut parameters = request.cryptographic_parameters.clone().unwrap_or_default();
+    parameters.salt_length = parameters.salt_length.or(ANY_SALT);
+    let key = PKey::public_key_from_der(der).map_err(failed)?;
+    let digest = digest_of(&parameters)?;
+    let hashed = hashed(digest, &request.data, &request.digested_data, false)?;
+    let Some(signature) = &request.signature_data else {
+        return Err(wrong("the Signature Data is missing"));
+    };
+    let mut context = PkeyCtx::new(&key).map_err(failed)?;
+    context.verify_init().map_err(failed)?;
+    scheme(&mut context, key.rsa().is_ok(), digest, &parameters)?;
+    // What is not a signature at all is an error for OpenSSL.
+    Ok(context.verify(&hashed, signature).unwrap_or(false))
+}
+
+fn hashed(
+    digest: MessageDigest,
+    data: &Option<Data>,
+    digested: &Option<Vec<u8>>,
+    hashes_again: bool,
+) -> Result<Vec<u8>, Failure> {
+    match (data, digested) {
+        (Some(Data::Bytes(data)), None) => Ok(hash(digest, data).map_err(failed)?.to_vec()),
+        (None, Some(data)) if hashes_again => Ok(hash(digest, data).map_err(failed)?.to_vec()),
+        (None, Some(hashed)) => Ok(hashed.clone()),
+        _ => Err(wrong("the Data or the Digested Data, and one of them")),
+    }
+}
+
+/// Says to OpenSSL the signature scheme of the *Cryptographic Parameters*.
+fn scheme<T>(
+    context: &mut PkeyCtx<T>,
+    rsa: bool,
+    digest: MessageDigest,
+    parameters: &CryptographicParameters,
+) -> Result<(), Failure> {
+    if rsa {
         let pss = match parameters.padding_method.and_then(|of| of.known()) {
             Some(PaddingMethod::Pss) => true,
             Some(PaddingMethod::Pkcs1V1_5) => false,
@@ -150,25 +206,48 @@ pub fn sign(der: &[u8], request: &SignRequest, hashes_again: bool) -> Result<Vec
             })
             .map_err(failed)?;
         if pss {
-            let salt = parameters.salt_length.unwrap_or(20);
+            // Not that of the data: SHA-1 if it is not said (KMIP 2.1 §4.16).
+            let mask = match parameters.mask_generator_hashing_algorithm {
+                Some(mask) => digest_named(mask.known())?,
+                None => MessageDigest::sha1(),
+            };
+            let salt = parameters.salt_length.unwrap_or(mask.size() as i32);
             context
                 .set_rsa_pss_saltlen(RsaPssSaltlen::custom(salt))
                 .map_err(failed)?;
+            context
+                .set_rsa_mgf1_md(openssl::md::Md::from_nid(mask.type_()).expect("a digest"))
+                .map_err(failed)?;
         }
     }
-    let mut signature = Vec::new();
-    context
-        .sign_to_vec(&hashed, &mut signature)
-        .map_err(failed)?;
-    Ok(signature)
+    Ok(())
 }
 
-fn cipher(key: &[u8], parameters: &CryptographicParameters) -> Result<(Cipher, bool), Failure> {
+/// The cipher, and whether it is GCM, if the key, the IV and the *Tag Length*
+/// are of the lengths it takes: OpenSSL's binding panics with some that are not.
+fn cipher(
+    algorithm: Option<CryptographicAlgorithm>,
+    key: &[u8],
+    iv: &[u8],
+    parameters: &CryptographicParameters,
+) -> Result<(Cipher, bool), Failure> {
+    // By its name: a key of 3DES is as long as one of AES-192.
+    if algorithm != Some(CryptographicAlgorithm::Aes) {
+        return Err((
+            ResultReason::UnsupportedCryptographicParameters,
+            "this server encrypts with AES alone".into(),
+        ));
+    }
     let gcm = match parameters.block_cipher_mode.and_then(|of| of.known()) {
         Some(BlockCipherMode::Gcm) => true,
         Some(BlockCipherMode::Cbc) => false,
         _ => return Err(wrong("not a mode of this server")),
     };
+    match (gcm, iv.len(), parameters.tag_length) {
+        (false, 16, _) | (true, 1..=128, Some(4 | 8 | 12..=16)) => {}
+        (false, ..) => return Err(wrong("CBC takes an IV of 16 bytes")),
+        (true, ..) => return Err(wrong("not an IV or a Tag Length of GCM")),
+    }
     Ok((
         match (key.len(), gcm) {
             (16, true) => Cipher::aes_128_gcm(),
@@ -191,8 +270,12 @@ fn cbc(
     data: &[u8],
 ) -> Result<Vec<u8>, Failure> {
     let mut crypter = Crypter::new(cipher, mode, key, Some(iv)).map_err(failed)?;
-    let padding = parameters.padding_method.and_then(|of| of.known());
-    crypter.pad(padding == Some(PaddingMethod::Pkcs5));
+    crypter.pad(match parameters.padding_method.and_then(|of| of.known()) {
+        Some(PaddingMethod::Pkcs5) => true,
+        Some(PaddingMethod::None) => false,
+        // Some servers pad then and some do not: KMIP gives no default.
+        _ => return Err(wrong("CBC needs a Padding Method: None or PKCS5")),
+    });
     let mut out = vec![0; data.len() + cipher.block_size()];
     let mut length = crypter.update(data, &mut out).map_err(failed)?;
     length += crypter.finalize(&mut out[length..]).map_err(failed)?;
@@ -216,13 +299,14 @@ pub fn random_iv() -> Vec<u8> {
 
 /// The ciphertext and, with GCM, its tag.
 pub fn encrypt(
+    algorithm: Option<CryptographicAlgorithm>,
     key: &[u8],
     request: &EncryptRequest,
 ) -> Result<(Vec<u8>, Option<Vec<u8>>), Failure> {
     let parameters = request.cryptographic_parameters.clone().unwrap_or_default();
-    let (cipher, gcm) = cipher(key, &parameters)?;
     let iv = request.iv_counter_nonce.as_deref();
     let iv = iv.ok_or_else(|| wrong("the IV is missing"))?;
+    let (cipher, gcm) = cipher(algorithm, key, iv, &parameters)?;
     let data = bytes(request.data.as_ref())?;
     if !gcm {
         let data = cbc((cipher, Mode::Encrypt), key, iv, &parameters, data)?;
@@ -232,17 +316,21 @@ pub fn encrypt(
         .authenticated_encryption_additional_data
         .as_deref()
         .unwrap_or_default();
-    let mut tag = vec![0; parameters.tag_length.unwrap_or(16) as usize];
+    let mut tag = vec![0; parameters.tag_length.unwrap_or_default() as usize];
     let data =
         symm::encrypt_aead(cipher, key, Some(iv), additional, data, &mut tag).map_err(failed)?;
     Ok((data, Some(tag)))
 }
 
 /// The plaintext.
-pub fn decrypt(key: &[u8], request: &DecryptRequest) -> Result<Vec<u8>, Failure> {
+pub fn decrypt(
+    algorithm: Option<CryptographicAlgorithm>,
+    key: &[u8],
+    request: &DecryptRequest,
+) -> Result<Vec<u8>, Failure> {
     let parameters = request.cryptographic_parameters.clone().unwrap_or_default();
-    let (cipher, gcm) = cipher(key, &parameters)?;
     let iv = request.iv_counter_nonce.as_deref().unwrap_or_default();
+    let (cipher, gcm) = cipher(algorithm, key, iv, &parameters)?;
     let data = bytes(request.data.as_ref())?;
     if !gcm {
         return cbc((cipher, Mode::Decrypt), key, iv, &parameters, data);

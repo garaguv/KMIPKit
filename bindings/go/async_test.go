@@ -32,8 +32,8 @@ func TestAsync(t *testing.T) {
 	// Many requests in flight on one thread of the library.
 	const keys = 6
 	done := make(chan *kmipkit.Pending, keys+1)
-	for range keys {
-		_, err := pool.Go(aesKey("go-async-key"), &kmipkit.CreateResponse{}, nil, done)
+	for number := range keys {
+		_, err := pool.Go(aesKey(fmt.Sprint("go-async-key-", number)), &kmipkit.CreateResponse{}, nil, done)
 		expect(t, err == nil, "go")
 	}
 	_, err = pool.Go(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("no-such-object")}, nil, nil, done)

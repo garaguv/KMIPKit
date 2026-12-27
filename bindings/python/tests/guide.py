@@ -296,7 +296,11 @@ def _offline() -> None:
     # A client over a transport that sends nothing: every request can be
     # validated and previewed in the version given, without a server.
     client = Client.over(Recorder(), Version.V2_1)
-    parameters = CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    parameters = CryptographicParameters(
+        block_cipher_mode=BlockCipherMode.GCM,
+        tag_length=16,  # in bytes: GCM needs it
+        random_iv=True,  # the server makes the IV
+    ).to_item()
     encrypt = operations.EncryptRequest(
         unique_identifier="key-1",
         cryptographic_parameters=parameters,

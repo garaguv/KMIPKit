@@ -186,7 +186,7 @@ fn a_stop_at_any_moment() {
     for (moment, state) in [
         ("stop-before", "untouched 0 0"),
         ("stop-connecting", "untouched 0 0"),
-        ("stop-creating", "untouched 0 0 Create,Destroy"),
+        ("stop-creating", "untouched 0 1 Create,Destroy"),
     ] {
         let scenario = ground.server("slow");
         let ports = [

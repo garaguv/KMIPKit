@@ -160,10 +160,9 @@ symmetric keys), *Register*, *Get*, *Get Attributes*, *Locate*,
 *Discover Versions* and *Query*, and
 refuses everything else with *Operation Not Supported*. Its answer to
 *Query* lists those operations, but *Deactivate*, and says nothing of who it is. It keeps its objects in
-memory, checks no permission and, of the rules of the states, only that
-*Encrypt* and *Decrypt* need an Active key; its *Encrypt*
+memory and checks no permission; its *Encrypt*
 and *Decrypt* are the same XOR of the data with the key: enough to see a
-round trip, nothing more. In a batch, their data may be the output of the
+round trip, nothing more ([what it does refuse](#a-strict-server)). In a batch, their data may be the output of the
 last *Encrypt* or *Decrypt* before them, and a request marked *Ephemeral*
 is answered without what it asked to leave out. It is not a KMIP server to use for anything
 else; what it does exactly is in the comment at the top of
@@ -280,6 +279,48 @@ with a line. The last three are for the tests of the probe:
 
 In the Rust tests the server is `Deviant`, in
 `crates/kmipkit/tests/deviant/mod.rs`, with the list of departures.
+
+### A strict server
+
+What KMIP demands and a real server may forgive, the fake server refuses. So a
+request that only a lenient server takes fails in the tests and in the examples
+of the eight languages, before a user finds it:
+
+| What it refuses | KMIP 2.1 |
+|---|---|
+| AES-GCM without a *Tag Length*, in the request or in the key's own *Cryptographic Parameters* | §4.16 |
+| *Encrypt* in a mode that needs an IV, without one and without *Random IV* | §6.1.17 |
+| CBC without a *Padding Method*: some servers pad then and some do not | §4.16, which gives no default |
+| A signature with PSS whose mask is not of SHA-1, if the request does not say its hash | §4.16 |
+| A *Name* that another object has, also in the two keys of a new pair | §4.32 |
+| *Destroy* of an Active key, *Activate* of one that is not Pre-Active, and *Encrypt* or *Decrypt* with a key that is not Active | §4.57, §6.1.15 |
+
+A destroyed object leaves its record: its attributes can be read, and *Get* is
+answered *Object Destroyed* (§6.1.15).
+
+What one product does otherwise is a field of `FakeServer`, off by default, whose
+comment says whose it is: `repeats_names`, `assumes_tag_length`, `makes_ivs` and
+`refuses_wrapped_raw` are of Cosmian KMS 5.30.0. A test that is about that product
+turns it on. A new field is written the same way: the default is the standard.
+
+A request that is wrong is always answered: a cipher, a length or an IV that it
+does not take is a refusal, and the server goes on.
+
+`ci.yml` also runs the Rust verification program against it, with the part
+`algorithms` of the suite `kmip`:
+
+```bash
+cargo build -p kmipkit-verify -p kmipkit-test-server
+crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
+    target/debug/kmipkit-verify --suite kmip:algorithms
+```
+
+What the server does not have it refuses, and the report says so. A wrong result, an
+error of the library or a lost connection fails the job. No other part runs there:
+the server imitates only some of what they ask for, so they do not pass whole.
+
+It does not refuse everything that KMIP does. It says nothing of GCM without an *IV
+Length*, which KMIP 2.0 and 3.0 do not ask for.
 
 ## The OASIS case player
 
@@ -601,7 +642,10 @@ checksums and the attestations
 ([releases](releases.md#making-a-release)).
 
 No job that checks a change has a real KMIP server: the tests run against the
-fake servers, and the verification programs are only built and started. Cosmian
+fake servers, and the verification programs are only built and started. Those servers
+are [strict](#a-strict-server), so the workflows of the eight languages (`ci.yml` for
+Rust and C) try every change against KMIP as it is written, and not as one product
+takes it. Cosmian
 KMS is tested every night (`interop.yml`), any other server by hand ([interop.md](interop.md)).
 
 The rules the workflows keep, so that a new one keeps them too:

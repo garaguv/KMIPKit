@@ -605,6 +605,8 @@ fn without_its_journal_an_object_is_known_by_its_mark() {
             assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
         }
         // From another source, an object with the same identifier is another.
+        // It has the same name too, which a strict target does not take.
+        pair.target(|target| target.repeats_names = true);
         std::fs::remove_file(&pair.journal).unwrap();
         let mut from = Client::over(pair.from.clone(), Version::V3_0);
         let mut to = Client::over(pair.to.clone(), Version::V2_1);
@@ -748,7 +750,13 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     assert_eq!(pair.target(|target| target.stored()), 2);
     // As the reason says.
     let journal = pair.journal().replace("{\"start\":\"aes\"}\n", "");
+    std::fs::write(&pair.journal, &journal).unwrap();
+    // It is there, and has the name: KMIP lets no other have it.
+    let report = pair.run(&options);
+    let aes = of(&report, "aes");
+    assert!(reason(aes).contains("Non Unique Name"), "{aes:#?}");
     std::fs::write(&pair.journal, journal).unwrap();
+    pair.target(|target| target.repeats_names = true);
     assert_eq!(
         of(&pair.run(&options), "aes").outcome,
         TransferOutcome::Moved
@@ -1271,6 +1279,8 @@ fn an_object_that_is_not_the_same_differs() {
         "State: Pre-Active in the source and Active in the target"
     );
     // Nor is what somebody destroyed made again.
+    let ended = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    to.revoke("password", ended).send().unwrap();
     to.destroy("password").send().unwrap();
     let report = pair.run(&options);
     let password = of(&report, "password");
@@ -1535,7 +1545,8 @@ fn a_key_stored_wrapped_goes_after_the_one_it_is_wrapped_with() {
             encoding_option: Some(EncodingOption::NoEncoding.into()),
         });
         let (mut its, _, bytes) = source.look("aes").unwrap();
-        its.retain(|its| its.as_link().is_none());
+        // Its *Name* is of `aes`.
+        its.retain(|its| its.as_link().is_none() && !matches!(its, Attribute::Name(_)));
         let kek = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
         let link = Link::new(LinkType::WrappingKeyLink, "zz-other-kek");
         let mut own = its.clone();

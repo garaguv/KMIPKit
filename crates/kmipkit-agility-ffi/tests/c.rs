@@ -120,6 +120,8 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         state.signs = true;
         // Cosmian KMS is the second kind: no output named, no tag asked for.
         state.encrypts_names = name == "migration-forgets";
+        state.makes_ivs = name == "migration-forgets";
+        state.repeats_names = name == "rotation"; // two keys are "twice"
         state.authenticates = name == "migration";
     }
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("agility-{name}"));

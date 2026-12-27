@@ -7,8 +7,10 @@ import { after, before, test } from 'node:test';
 import type { Item, Options, Verdict } from 'kmipkit';
 import {
   AsyncPool,
+  BlockCipherMode,
   CancelledError,
   Client,
+  cryptographicParameters,
   Refused,
   State,
   StateError,
@@ -64,6 +66,14 @@ const pooled = async (more: Partial<Options>, size = 2): Promise<AsyncPool> =>
 
 const asked = (message: Item): number => message.find(Tag.OPERATION)!.getEnumeration()!;
 
+const GCM = {
+  cryptographicParameters: cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16,
+    randomIv: true,
+  }),
+};
+
 test('the tasks of a key give the same, and no thread of the addon waits', async (t) => {
   const { guard, client } = await connected(server, POLICY);
   const pool = await pooled({ requestHook: guard.hook });
@@ -101,14 +111,14 @@ test('a migration, an encryption and two signatures', async () => {
   const old = await make(guard, client, 'dek', 'node-pool-old');
   guard.setPolicy(Policy.fromYaml(POLICY));
   const pool = await pooled({ port, requestHook: guard.hook });
-  const kept = encryptedOf(await pool.encrypt(old, DATA));
+  const kept = encryptedOf(await pool.encrypt(old, DATA, GCM));
 
   const migrated = await guard.migrate(pool, 'dek', 'node-pool-old');
   assert.deepEqual([migrated?.problems, migrated?.replaced.uniqueIdentifier], [[], old]);
   assert.equal(await guard.migrate(pool, 'dek', 'node-pool-old'), null);
 
   // Several requests in one message.
-  const moved = await guard.reencrypt(pool, 'dek', 'node-pool-old', kept);
+  const moved = await guard.reencrypt(pool, 'dek', 'node-pool-old', kept, GCM);
   assert.equal(moved?.uniqueIdentifier, migrated?.created.uniqueIdentifier);
   const { data, ivCounterNonce, authenticatedEncryptionTag } = moved!;
   const more = { ivCounterNonce, authenticatedEncryptionTag };

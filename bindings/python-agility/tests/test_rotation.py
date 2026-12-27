@@ -157,7 +157,8 @@ def test_each_kind_of_error(server: Server) -> None:
         assert str(failed.value)
         return failed.value.status
 
-    with connected(server) as (guard, client):
+    # A server which takes a name twice.
+    with connected(server, server.forgets) as (guard, client):
         assert status(lambda: guard.key(client, "python-nobody")) == agility.NOT_FOUND
         for _ in range(2):
             make(guard, client, "dek", "python-twice")

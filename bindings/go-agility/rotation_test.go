@@ -200,7 +200,7 @@ func TestAPairIsRotatedWholeAndMarkedAgain(t *testing.T) {
 }
 
 func TestEachKindOfErrorOfARotation(t *testing.T) {
-	on := connect(t, needServer(t).port)
+	on := connect(t, needServer(t).forgets) // which takes a name twice
 	on.make("dek", "go-twice")
 	on.make("dek", "go-twice")
 	id := on.make("short", "go-errors")

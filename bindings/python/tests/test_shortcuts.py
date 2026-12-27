@@ -179,7 +179,7 @@ def client(servers: Servers) -> Iterator[Client]:
 
 
 def gcm() -> Item:
-    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM).to_item()
+    return CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM, tag_length=16).to_item()
 
 
 def pss() -> Item:
@@ -744,7 +744,8 @@ def registered(servers: Servers, client: Client) -> Iterator[str | Id]:
     the test."""
     key = client.register(aes_key_item(), name="python-registered", usage=ENCRYPT_DECRYPT)
     yield key.unique_identifier
-    client.destroy(key.unique_identifier)
+    reason = RevocationReason(RevocationReasonCode.CESSATION_OF_OPERATION).to_item()
+    client.retire(str(key.unique_identifier), reason)
     assert servers.stored() == 0
 
 

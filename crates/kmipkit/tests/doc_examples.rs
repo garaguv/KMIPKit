@@ -45,8 +45,10 @@ mod readme_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         let certificate: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
-        use kmipkit::spec::CryptographicUsageMask;
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
         use kmipkit::transport::tls::TlsConfig;
 
         // The server is verified with ca.pem; the client proves who it is with a
@@ -64,7 +66,11 @@ mod readme_1 {
             .unique_identifier;
         client.activate(&key).send()?;
 
-        let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
     }
 }
@@ -79,8 +85,10 @@ mod crates_kmipkit_readme_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
         use kmipkit::Client;
-        use kmipkit::spec::CryptographicUsageMask;
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
         use kmipkit::transport::tls::TlsConfig;
 
         // Whom to trust, and who the client is.
@@ -98,7 +106,11 @@ mod crates_kmipkit_readme_1 {
         client.activate(&key).send()?;
 
         // The server encrypts with it.
-        let encrypted = client.encrypt(&key, b"the data to protect").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
     }
 }
@@ -439,13 +451,25 @@ mod docs_rust_batches_3 {
         let ciphertext: Vec<u8> = todo!();
         let iv: Vec<u8> = todo!();
         let tag: Vec<u8> = todo!();
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
         use kmipkit::protocol::operations::Data;
         use kmipkit::spec;
 
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(spec::BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
         // The ciphertext, and the IV and the tag its Encrypt returned.
-        let decrypt = client.decrypt(&old_key, ciphertext).iv(iv).tag(tag).into_request();
+        let decrypt = client
+            .decrypt(&old_key, ciphertext)
+            .parameters(gcm.clone())
+            .iv(iv)
+            .tag(tag)
+            .into_request();
         let encrypt = client
             .encrypt(&new_key, Data::OutputOf(spec::Data::Decrypt.into()))
+            .parameters(gcm)
             .into_request();
 
         let mut batch = client.batch();
@@ -1016,6 +1040,7 @@ mod docs_rust_cryptography_1 {
         let gcm = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+            tag_length: Some(16), // in bytes: GCM needs it
             ..CryptographicParameters::default()
         };
 
@@ -7572,7 +7597,9 @@ mod docs_rust_1 {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let data: Vec<u8> = todo!();
-        use kmipkit::spec::CryptographicUsageMask;
+        let parameters: kmipkit::protocol::attributes::CryptographicDomainParameters = todo!();
+        use kmipkit::protocol::attributes::CryptographicParameters;
+        use kmipkit::spec::{BlockCipherMode, CryptographicUsageMask};
 
         let mut client = Client::builder("kms.example.com").tls(tls).connect()?;
         let key = client
@@ -7582,7 +7609,11 @@ mod docs_rust_1 {
             .send()?
             .unique_identifier;
         client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
-        let encrypted = client.encrypt(&key, b"the data").send()?;
+        let gcm = CryptographicParameters::new()
+            .block_cipher_mode(BlockCipherMode::Gcm)
+            .tag_length(16) // in bytes: GCM needs it
+            .random_iv(true); // the server makes the IV
+        let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
         Ok(())
     }
 }

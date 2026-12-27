@@ -156,9 +156,12 @@ func ExampleClient_Encrypt() {
 	defer client.Close()
 	ctx := context.Background()
 	key := kmipkit.TextID("a-key-id")
+	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		TagLength:              &tagLength,
+		RandomIV:               &randomIV,
 	}.Item())
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, []byte("the invoice of March"), gcm))
 	if err != nil {

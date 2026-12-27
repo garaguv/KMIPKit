@@ -1181,6 +1181,7 @@ fn a_program_runs_with_the_secrets_its_environment_names() {
             KeyBlock::opaque(value.to_vec()),
         ))
     };
+    lab.server.state.lock().unwrap().repeats_names = true; // for "twice"
     let mut register = |name: &str, object: ManagedObject| {
         let made = client.register(object).name(name).send().unwrap();
         made.unique_identifier.to_string()

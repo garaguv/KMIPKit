@@ -1406,6 +1406,12 @@ impl Run<'_> {
                     Err(why) => Some(format!(
                         "which the target does not give now, and it is not made again: {why}"
                     )),
+                    // The record that KMIP keeps of what is destroyed.
+                    Ok(there)
+                        if there.is(State::Destroyed) || there.is(State::DestroyedCompromised) =>
+                    {
+                        Some("which is destroyed in the target, and it is not made again".into())
+                    }
                     Ok(there)
                         if self.journal.marked.contains(&id)
                             && !there.attributes.contains(&self.mark(&id)) =>

@@ -262,7 +262,7 @@ impl FakeServer {
             None,
             public,
         )?;
-        self.free(&attributes)?;
+        self.free(&attributes, "")?;
         let id = self.store(object(der), attributes);
         if !self.names_certificates {
             let stored = self.object_mut(&id)?;

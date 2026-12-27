@@ -23,6 +23,7 @@ use kmipkit::protocol::operations::{
 use kmipkit::spec::{
     CryptographicUsageMask, DerivationMethod, KeyFormatType, Mask, SecretDataType,
 };
+use openssl::pkey::PKey;
 use openssl::symm::Cipher;
 
 use super::*;
@@ -193,6 +194,7 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = CreateKeyPairRequest::decode(fields, version).map_err(invalid)?;
+        self.free_for_two(&request)?;
         let common = request.common_attributes.unwrap_or_default();
         let algorithm = common.iter().find_map(|attribute| match attribute {
             Attribute::CryptographicAlgorithm(algorithm) => algorithm.known(),
@@ -249,9 +251,18 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = SignRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
+        let id = self.target(request.unique_identifier.clone())?;
+        let key = self.usable(&id, CryptographicUsageMask::SIGN)?;
+        if PKey::private_key_from_der(&key).is_ok_and(|key| key.rsa().is_ok()) {
+            let response = SignResponse {
+                signature_data: Some(real::sign(&key, &request, false)?),
+                unique_identifier: Some(id.into()),
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
         let folder = Folder::new();
-        folder.write("key", &self.usable(&id, CryptographicUsageMask::SIGN)?);
+        folder.write("key", &key);
         folder.write("data", &bytes(request.data)?);
         let context = context_of(request.cryptographic_parameters.as_ref());
         if !folder.openssl(&format!(
@@ -273,16 +284,21 @@ impl FakeServer {
         version: Version,
     ) -> Result<Vec<Ttlv>, Failure> {
         let request = SignatureVerifyRequest::decode(fields, version).map_err(invalid)?;
-        let id = self.target(request.unique_identifier)?;
-        let folder = Folder::new();
-        folder.write("key", &self.usable(&id, CryptographicUsageMask::VERIFY)?);
-        folder.write("data", &bytes(request.data)?);
-        folder.write("signature", &request.signature_data.unwrap_or_default());
-        let context = context_of(request.cryptographic_parameters.as_ref());
-        let valid = folder.openssl(&format!(
-            "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data \
-             -sigfile signature{context}"
-        ));
+        let id = self.target(request.unique_identifier.clone())?;
+        let key = self.usable(&id, CryptographicUsageMask::VERIFY)?;
+        let valid = if PKey::public_key_from_der(&key).is_ok_and(|key| key.rsa().is_ok()) {
+            real::verify(&key, &request)?
+        } else {
+            let folder = Folder::new();
+            folder.write("key", &key);
+            folder.write("data", &bytes(request.data)?);
+            folder.write("signature", &request.signature_data.unwrap_or_default());
+            let context = context_of(request.cryptographic_parameters.as_ref());
+            folder.openssl(&format!(
+                "pkeyutl -verify -rawin -pubin -keyform DER -inkey key -in data \
+                 -sigfile signature{context}"
+            ))
+        };
         let validity = match valid {
             true => spec::ValidityIndicator::Valid,
             false => spec::ValidityIndicator::Invalid,
@@ -415,8 +431,13 @@ impl FakeServer {
         let request = EncryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let key = self.usable(&id, CryptographicUsageMask::ENCRYPT)?;
-        let (mut iv, mut tag) = (vec![0; 12], vec![0; 16]);
-        openssl::rand::rand_bytes(&mut iv).unwrap();
+        let parameters = self.parameters(&id, request.cryptographic_parameters)?;
+        let iv = match request.iv_counter_nonce {
+            Some(iv) => iv,
+            None if parameters.random_iv == Some(true) || self.makes_ivs => real::random_iv(),
+            None => return Err(no_iv()),
+        };
+        let mut tag = vec![0; 16];
         let additional = request.authenticated_encryption_additional_data;
         let data = openssl::symm::encrypt_aead(
             Cipher::aes_256_gcm(),
@@ -445,6 +466,7 @@ impl FakeServer {
         let request = DecryptRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let key = self.usable(&id, CryptographicUsageMask::DECRYPT)?;
+        self.parameters(&id, request.cryptographic_parameters)?;
         let additional = request.authenticated_encryption_additional_data;
         let data = openssl::symm::decrypt_aead(
             Cipher::aes_256_gcm(),

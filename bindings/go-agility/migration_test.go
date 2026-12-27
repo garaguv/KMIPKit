@@ -176,14 +176,22 @@ func stopAtEach(t *testing.T, recipe string, withCtx bool) {
 
 var order = []byte("order 1: 3 pens, and more than sixteen bytes")
 
+func gcm() *kmipkit.Item {
+	tagLength, randomIV := int32(16), true
+	return kmipkit.CryptographicParameters{
+		BlockCipherMode: kmipkit.BlockCipherModeGCM, TagLength: &tagLength, RandomIV: &randomIV,
+	}.Item()
+}
+
 func (on *connected) encrypt(id string) agility.Encrypted {
 	on.t.Helper()
-	request := kmipkit.NewEncryptRequest(kmipkit.TextID(id), order)
+	request := kmipkit.NewEncryptRequest(kmipkit.TextID(id), order, kmipkit.WithParameters(gcm()))
 	request.AuthenticatedEncryptionAdditionalData = []byte("shelf 7")
 	answer := must(on.client.Encrypt(on.ctx, request))
 	kept := must(agility.EncryptedOf(answer))
 	answer.Wipe() // What is kept is a copy.
 	kept.AuthenticatedEncryptionAdditionalData = request.AuthenticatedEncryptionAdditionalData
+	kept.CryptographicParameters = gcm()
 	return kept
 }
 
@@ -206,7 +214,7 @@ func (on *connected) reencrypt(name string, data agility.Encrypted, options *agi
 func (on *connected) reads(data *agility.Encrypted) {
 	on.t.Helper()
 	request := kmipkit.NewDecryptRequest(kmipkit.TextID(data.UniqueIdentifier), data.Data,
-		kmipkit.WithIV(data.IVCounterNonce), kmipkit.WithTag(data.AuthenticatedEncryptionTag))
+		kmipkit.WithParameters(data.CryptographicParameters), kmipkit.WithIV(data.IVCounterNonce), kmipkit.WithTag(data.AuthenticatedEncryptionTag))
 	request.AuthenticatedEncryptionAdditionalData = data.AuthenticatedEncryptionAdditionalData
 	if read := must(on.client.Decrypt(on.ctx, request)); !bytes.Equal(read.Data, order) {
 		on.t.Fatal("it is not the data")
@@ -221,15 +229,14 @@ func TestDataIsEncryptedAgainInsideTheServer(t *testing.T) {
 		items = append(items, len(message.Children(kmipkit.TagBatchItem)))
 		return on.guard.Decide(message)
 	})
-	gcm := kmipkit.CryptographicParameters{BlockCipherMode: kmipkit.BlockCipherModeGCM}.Item()
-	moved := must(on.reencrypt("go-inside", kept, &agility.ReencryptOptions{CryptographicParameters: gcm}))
+	moved := must(on.reencrypt("go-inside", kept, &agility.ReencryptOptions{CryptographicParameters: gcm()}))
 	// Two requests, and four, in one message, which the hook saw once.
 	sorted := slices.Sorted(slices.Values(items))
 	if !reflect.DeepEqual(sorted[len(sorted)-3:], []int{2, 2, 4}) {
 		t.Fatalf("messages of %v requests", items)
 	}
 	if moved.UniqueIdentifier != on.key("go-inside") || bytes.Equal(moved.Data, kept.Data) ||
-		string(moved.AuthenticatedEncryptionAdditionalData) != "shelf 7" || !reflect.DeepEqual(moved.CryptographicParameters, gcm) {
+		string(moved.AuthenticatedEncryptionAdditionalData) != "shelf 7" || !reflect.DeepEqual(moved.CryptographicParameters, gcm()) {
 		t.Fatalf("moved %+v", moved)
 	}
 	on.reads(moved)
@@ -240,7 +247,7 @@ func TestDataIsEncryptedAgainInsideTheServer(t *testing.T) {
 	// The server refuses data that is not whole: the client's own error.
 	kept.AuthenticatedEncryptionTag = []byte("no")
 	for _, through := range []bool{false, true} {
-		_, err := on.reencrypt("go-inside", kept, &agility.ReencryptOptions{ThroughTheClient: through})
+		_, err := on.reencrypt("go-inside", kept, &agility.ReencryptOptions{CryptographicParameters: gcm(), ThroughTheClient: through})
 		var core *kmipkit.Error
 		if !errors.As(err, &core) {
 			t.Fatalf("with a wrong tag, through the client %t: %v", through, err)
@@ -254,10 +261,10 @@ func TestDataIsEncryptedAgainInsideTheServer(t *testing.T) {
 func TestThePlaintextComesOnlyIfTheProgramSaysSo(t *testing.T) {
 	on := connect(t, needServer(t).forgets)
 	kept := on.encrypted("go-through")
-	if _, err := on.reencrypt("go-through", kept, nil); kindOf(err) != agility.StatusPlaintextNeeded {
+	if _, err := on.reencrypt("go-through", kept, &agility.ReencryptOptions{CryptographicParameters: gcm()}); kindOf(err) != agility.StatusPlaintextNeeded {
 		t.Fatal(err)
 	}
-	on.reads(must(on.reencrypt("go-through", kept, &agility.ReencryptOptions{ThroughTheClient: true})))
+	on.reads(must(on.reencrypt("go-through", kept, &agility.ReencryptOptions{CryptographicParameters: gcm(), ThroughTheClient: true})))
 }
 
 func TestDataWithoutATagIsWrong(t *testing.T) {
@@ -361,7 +368,8 @@ func TestWhatEndsDuringTheOthers(t *testing.T) {
 			cancel()
 		}
 	}
-	if _, err := on.guard.Reencrypt(ctx, on.client, "dek", "go-ctx", kept, nil); !errors.Is(err, context.Canceled) ||
+	if _, err := on.guard.Reencrypt(ctx, on.client, "dek", "go-ctx", kept,
+		&agility.ReencryptOptions{CryptographicParameters: gcm()}); !errors.Is(err, context.Canceled) ||
 		on.times(kmipkit.OperationDecrypt) != 1 {
 		t.Fatalf("%v, sent %v", err, on.sent)
 	}
