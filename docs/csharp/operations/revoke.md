@@ -13,6 +13,11 @@ no longer needed.
 A key that is Deactivated or Compromised protects nothing new. Whether
 it still decrypts or verifies what it protected is the server's policy.
 
+> [!WARNING]
+> **There is no way back**: a revoked object is not activated again, and what it
+> encrypted may stop being readable. Check the server's policy, and encrypt
+> again with the new key before revoking the old one.
+
 | | |
 |---|---|
 | KMIP | 2.0, 2.1, 3.0 |
@@ -91,9 +96,7 @@ The server does not replace the key: make a new one with
 
 ## What can go wrong
 
-- **There is no way back**: a revoked object is not activated again.
 - **The reason is required in 2.x** and optional in 3.0.
-- **What was encrypted may stop being readable**: check the server's policy, and encrypt again with the new key before revoking the old one.
 
 ## Related
 
