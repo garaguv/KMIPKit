@@ -97,7 +97,7 @@ fn clouds(s: &mut Session) {
                 &["Create Key Pair", "Get", "Register"],
                 |s| {
                     let (private, public) = signing_pair(s, algorithm, bits)?;
-                    let read = SigningKey::read(s.client()?, &private.to_string(), &public);
+                    let read = SigningKey::read(s.client()?, &private, &public);
                     let key = s.keep(read);
                     let key = key.map_err(|error| Session::fail("Read the public key", error))?;
                     let public = local::ok(PKey::public_key_from_der(key.public_key_der()))?;
@@ -142,7 +142,7 @@ fn for_cloud(
         )));
     }
     let der = local::ok(public.public_key_to_der())?;
-    let wrapped = byok::wrap(s.client()?, &id.to_string(), cloud, &der);
+    let wrapped = byok::wrap(s.client()?, id, cloud, &der);
     let wrapped = s
         .keep(wrapped)
         .map_err(|error| Session::fail("Wrap the key for the cloud", error))?;

@@ -17,7 +17,7 @@ it calls:
 ```cpp
 const kmipkit::KmipKey key(client, "the-private-key-id", "the-public-key-id");
 const std::vector<std::uint8_t>& public_key = key.public_key(); // a SubjectPublicKeyInfo
-const Id& private_key = key.private_key(); // its text is "the-private-key-id"
+const kmipkit::Id& private_key = key.private_key(); // its text is "the-private-key-id"
 ```
 
 `sign` takes the message, and `sign_digest` its digest if the library has hashed already.
