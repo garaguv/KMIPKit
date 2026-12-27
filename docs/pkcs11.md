@@ -427,6 +427,12 @@ jarsigner -keystore NONE -storetype PKCS11 -storepass none \
   -addprovider SunPKCS11 -providerArg /etc/kmipkit/java.cfg application.jar web-certificate
 ```
 
+### AWS KMS
+
+AWS KMS can use a key that stays outside AWS, through a proxy that you run. The sample proxy that AWS publishes
+speaks PKCS#11, and with this module the key is that of a KMIP server:
+[an external key store of AWS KMS](aws-external-key-store.md).
+
 ## Functions and mechanisms
 
 PKCS#11 2.40, which programs of version 3 use too. The module exports
@@ -439,6 +445,7 @@ PKCS#11 2.40, which programs of version 3 use too. The module exports
 | Sessions | `C_OpenSession`, `C_CloseSession`, `C_CloseAllSessions`, `C_GetSessionInfo`, `C_Login`, `C_Logout` |
 | Objects | `C_FindObjectsInit`, `C_FindObjects`, `C_FindObjectsFinal`, `C_GetAttributeValue` |
 | Operations | `C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts |
+| Random numbers | `C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED` |
 
 Any other, `C_DigestKey` and the ones with `Recover` among them, answers
 `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`,
@@ -466,6 +473,11 @@ operation ends. Without its FIPS provider, OpenSSL refuses none of the table. Wi
 refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of
 a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is
 the least that the OpenSSL in use verifies.
+
+**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the
+program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the
+operation, and it would be one more request for each IV. A program that has to use the
+generator of the KMS asks for it with [the library](README.md).
 
 An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is
 kept until the last one, and comes out then.
@@ -520,7 +532,7 @@ The program prints the errors of the provider with those of its OpenSSL, as far 
 ## What it does not have
 
 Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC,
-random numbers, wrapping and deriving keys, making and destroying objects, the
+wrapping and deriving keys, making and destroying objects, the
 interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs
 one, open an [issue](https://github.com/garaguv/KMIPKit/issues).
 
@@ -540,6 +552,10 @@ are released and tries them, on Linux with every program of this page, from the
 packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with
 [the OpenSSL of the system](#with-the-openssl-of-the-system) is tried there too, through its functions and
 with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone.
+
+[`tests/aws-xks/run.sh`](../crates/kmipkit-pkcs11/tests/aws-xks/run.sh) runs the tests of AWS's client for
+[external key stores](aws-external-key-store.md) through its sample proxy, in
+[`pkcs11.yml`](../.github/workflows/pkcs11.yml) too.
 
 On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider
 and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH
