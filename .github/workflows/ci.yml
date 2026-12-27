@@ -205,12 +205,12 @@ jobs:
         run: cargo test -p kmipkit-agility --features tokio --locked
       # What a vendor runs first. What the test server does not have it
       # refuses, which is no failure; a wrong result is.
-      - name: Run the checks of the algorithms against the test server
+      - name: Run the program for a server against the test server
         if: runner.os == 'Linux'
         run: |
           cargo build --locked -p kmipkit-verify -p kmipkit-test-server
           crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
-              target/debug/kmipkit-verify --suite kmip:algorithms
+              target/debug/kmipkit-verify --suite kmip:algorithms,data,transfer,agility
       # What each call uses of the stack of its caller, in the build a
       # release has (docs/evaluating/stack.md); the debug one is above.
       - name: Measure the stack

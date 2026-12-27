@@ -307,17 +307,18 @@ A request that is wrong is always answered: a cipher, a length or an IV that it
 does not take is a refusal, and the server goes on.
 
 `ci.yml` also runs the Rust verification program against it, with the part
-`algorithms` of the suite `kmip`:
+`algorithms` of the suite `kmip` and the suites `data`, `transfer` and `agility`:
 
 ```bash
 cargo build -p kmipkit-verify -p kmipkit-test-server
 crates/kmipkit-test-server/verify.sh target/debug/kmipkit-test-server \
-    target/debug/kmipkit-verify --suite kmip:algorithms
+    target/debug/kmipkit-verify --suite kmip:algorithms,data,transfer,agility
 ```
 
 What the server does not have it refuses, and the report says so. A wrong result, an
-error of the library or a lost connection fails the job. No other part runs there:
-the server imitates only some of what they ask for, so they do not pass whole.
+error of the library or a lost connection fails the job. The rest of `kmip`, and
+`post-quantum`, do not run there: the server imitates only some of what they ask for,
+so they do not pass whole.
 
 It does not refuse everything that KMIP does. It says nothing of GCM without an *IV
 Length*, which KMIP 2.0 and 3.0 do not ask for.
