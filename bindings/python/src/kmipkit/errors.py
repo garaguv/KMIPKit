@@ -102,6 +102,9 @@ class ErrorValues:
             `parent_tag`.
         unexpected: Whether the item `tag` does not belong in the structure
             `parent_tag`, or is in it more times than KMIP allows.
+        setting: A setting of TLS cannot be used: which, by the name of its
+            field in C (`"key_passphrase"`), the same word in every language.
+            From 1.5.0 on.
     """
 
     requested_identifier: str | None = None
@@ -131,6 +134,7 @@ class ErrorValues:
     profile_key: str | None = None
     missing: bool = False
     unexpected: bool = False
+    setting: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True, repr=False)
@@ -579,6 +583,7 @@ def _values(c: Any, handle: int) -> ErrorValues | None:
         profile_key=_text(v.profile_key),
         missing=v.missing,
         unexpected=v.unexpected,
+        setting=_text(v.setting),
     )
 
 

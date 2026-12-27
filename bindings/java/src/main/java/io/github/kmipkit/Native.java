@@ -2348,6 +2348,26 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_OPTIONS_CHECK_TLS =
+        Library.function("kmip_options_check_tls", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Checks the TLS settings of {@code options} without connecting: it reads the files
+     * and gives everything to OpenSSL, as {@code kmip_connect} would, and keeps
+     * nothing. {@code KMIP_STATUS_OK}, or {@code KMIP_STATUS_CONFIGURATION} with which one is wrong in
+     * {@code kmip_error_values.setting}. Nothing is sent and no name is looked up: {@code host} and
+     * the fields that are not of TLS are not looked at. Whether the server accepts them only
+     * connecting says. A private key that OpenSSL reads from a device, with a provider
+     * of its own, is asked for: its module is loaded, and may log in. From 1.5.0 on.
+     */
+    static int kmip_options_check_tls(MemorySegment options, MemorySegment error) {
+        try {
+            return (int) KMIP_OPTIONS_CHECK_TLS.invokeExact(options, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CONNECT =
         Library.function("kmip_connect", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -6758,6 +6778,7 @@ final class Native {
         "kmip_profile_validate",
         "kmip_profile_settings",
         "kmip_profile_negotiation",
+        "kmip_options_check_tls",
         "kmip_connect",
         "kmip_client_free",
         "kmip_client_version",

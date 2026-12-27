@@ -159,6 +159,7 @@ class kmip_error_values(Structure):
         ("profile_key", c_char_p),
         ("missing", c_bool),
         ("unexpected", c_bool),
+        ("setting", c_char_p),
     ]
 
 kmip_log_function = CFUNCTYPE(None, c_void_p, c_uint32, c_char_p, c_char_p)
@@ -394,6 +395,7 @@ class kmip_options(Structure):
         ("crl_file", c_char_p),
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
+        ("crl_pem", kmip_bytes),
     ]
 
 
@@ -3121,6 +3123,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_profile_validate": (c_uint32, (c_char_p, POINTER(c_void_p))),
     "kmip_profile_settings": (c_uint32, (c_void_p, POINTER(kmip_settings), POINTER(c_void_p))),
     "kmip_profile_negotiation": (c_uint32, (c_void_p,)),
+    "kmip_options_check_tls": (c_uint32, (POINTER(kmip_options), POINTER(c_void_p))),
     "kmip_connect": (c_uint32, (POINTER(kmip_options), POINTER(c_void_p), POINTER(c_void_p))),
     "kmip_client_free": (None, (c_void_p,)),
     "kmip_client_version": (c_uint32, (c_void_p,)),
@@ -3355,6 +3358,7 @@ OPTIONAL: dict[str, str] = {
     "kmip_type_to_item": "1.4.0",
     "kmip_type_from_item": "1.4.0",
     "kmip_type_free": "1.4.0",
+    "kmip_options_check_tls": "1.5.0",
     "kmip_pool_in_use": "1.2.0",
     "kmip_pool_close": "1.5.0",
     "kmip_vendor_tag_count": "1.4.0",

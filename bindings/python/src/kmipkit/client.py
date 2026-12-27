@@ -716,6 +716,11 @@ class Options:
             each connection that is opened; the library never downloads a
             list. With `insecure_skip_verification` nothing is checked. From
             1.5.0 on; an older kmipkit_c refuses it.
+        crl_pem: The same as `crl_file`, in memory: one list or several, one
+            after another. With both, the lists of both count. They are those
+            of the client, or of the pool, for as long as it lives: with new
+            ones the program makes another. From 1.5.0 on; an older kmipkit_c
+            refuses it.
         minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
@@ -874,6 +879,7 @@ class Options:
     header_fields: HeaderFields | None = None
     signature_algorithms: str | None = None
     crl_file: str | os.PathLike[str] | None = None
+    crl_pem: Buffer | None = None
     version: int | None = None
 
     def with_settings(self, settings: Settings) -> Options:
@@ -881,6 +887,24 @@ class Options:
         settings (`ClientBuilder::settings` in Rust); what `settings` does
         not say stays as it was."""
         return dataclasses.replace(self, **_given_settings(settings))
+
+    def check_tls(self) -> None:
+        """Checks the settings of TLS without connecting: it reads the files
+        and gives everything to OpenSSL, as `Client` would, and keeps nothing.
+        Nothing is sent and no name is looked up. A `ConfigurationError` if
+        one cannot be used, whose `values.setting` says which. Whether the server
+        accepts them only connecting says. A private key that OpenSSL
+        reads from a device, with a provider of its own, is asked for: its module
+        is loaded, and may log in. From 1.5.0 on."""
+        library = _library.lib_since("1.5.0")
+        keep = _convert.Keep()
+        error = c_void_p()
+        try:
+            c, _ = options_to_c(self, keep)
+            status = library.kmip_options_check_tls(byref(c), byref(error))
+        finally:
+            keep.wipe()
+        check(status, error)
 
 
 def _path(value: str | os.PathLike[str] | None, keep: _convert.Keep, what: str) -> bytes | None:
@@ -1099,17 +1123,25 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     if options.https_path is not None:
         c.https_path = keep.text(options.https_path, "Options.https_path")
     if (
-        options.signature_algorithms is not None or options.crl_file is not None or options.ca_files
+        options.signature_algorithms is not None
+        or options.crl_file is not None
+        or options.crl_pem is not None
+        or options.ca_files
     ) and not _library.has_release("1.2.0"):
         # It passes over what it does not know, and says nothing.
         raise NotImplementedError(
-            "the kmipkit_c library is older than Options.signature_algorithms, Options.crl_file "
-            "and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or later"
+            "the kmipkit_c library is older than Options.signature_algorithms, Options.crl_file, "
+            "Options.crl_pem and Options.ca_files, and would ignore them: use kmipkit_c 1.5.0 or later"
         )
     for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "Options.ca_files")
-    for name, secret in (("ca_pem", False), ("certificate_pem", False), ("key_pem", True)):
+    for name, secret in (
+        ("ca_pem", False),
+        ("certificate_pem", False),
+        ("key_pem", True),
+        ("crl_pem", False),
+    ):
         value = getattr(options, name)
         if value is not None:
             setattr(c, name, keep.data(value, secret, f"Options.{name}"))

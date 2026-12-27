@@ -164,6 +164,13 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `ClientOptions.caFiles` and `ListenerOptions.caFiles`: more files of authorities,
   beside `caFile` ([settings](../../docs/java/settings.md)). They need `kmipkit_c`
   1.5.0.
+- `ClientOptions.crlPem`: the revocation lists in memory, beside `crlFile`, which takes them from a file. A
+  text or a file with no list, or with something in PEM that is not one, is refused.
+- `ClientOptions.checkTls`: checks the settings of TLS without connecting. It reads the files and
+  gives everything to OpenSSL, as connecting does, sends nothing and keeps nothing.
+- `ErrorValues.setting` says which setting of TLS cannot be used, when checking and when
+  connecting, by a word that is the same in every language, as `key_passphrase`.
+- The probe takes several credentials, as a client does: it refused more than one.
 
 ### Changed
 

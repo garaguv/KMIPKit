@@ -366,7 +366,57 @@ def test_the_signatures_accepted_and_the_revocation_lists(servers: Servers) -> N
         Client(options(servers, crl_file=lists / "no-such.crl"))
 
 
+def test_the_revocation_lists_can_be_text(servers: Servers) -> None:
+    lists = servers.ca.parent
+    nothing = (lists / "ca.crl").read_bytes()
+    Client(options(servers, crl_pem=nothing)).close()
+    Client(options(servers, crl_pem=nothing, crl_file=lists / "ca.crl")).close()
+    with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
+        Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
+
+
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
+
+
+def test_checks_the_tls_settings_without_connecting(servers: Servers) -> None:
+    files = servers.ca.parent
+    none = files / "no-such-file"
+    encrypted = files / "client-encrypted.key"
+    versions = {
+        "minimum_tls_version": TlsVersion.TLS_1_3,
+        "maximum_tls_version": TlsVersion.TLS_1_2,
+    }
+    for setting, wrong in (
+        ("ca_file", {"ca_file": none}),
+        ("certificate_file", {"certificate_file": none}),
+        ("key_file", {"key_file": files / "server.key"}),
+        ("key_passphrase", {"key_file": encrypted}),
+        ("key_passphrase", {"key_file": encrypted, "key_passphrase": "hunter2"}),
+        ("cipher_list", {"cipher_list": "NO-SUCH-CIPHER"}),
+        ("groups", {"groups": "NO-SUCH-GROUP"}),
+        ("maximum_tls_version", versions),
+        ("crl_file", {"crl_file": none}),
+        ("crl_pem", {"crl_pem": b""}),
+    ):
+        given = options(servers, **wrong)
+        with pytest.raises(kmipkit.ConfigurationError) as found:
+            given.check_tls()
+        assert found.value.values is not None
+        assert found.value.values.setting == setting
+        assert "hunter2" not in str(found.value)
+        # And so does connecting.
+        with pytest.raises(kmipkit.ConfigurationError) as refused:
+            Client(given)
+        assert str(refused.value) == str(found.value)
+        assert refused.value.values == found.value.values
+    # It needs no server, and what only the server can say is not an error.
+    kmipkit.Options(
+        host="no-such-host.invalid",
+        certificate_file=files / "client.pem",
+        key_file=encrypted,
+        key_passphrase=ENCRYPTED_KEY_PASSPHRASE,
+        crl_file=files / "revoked.crl",
+    ).check_tls()
 
 
 def test_an_encrypted_key_needs_its_passphrase(servers: Servers) -> None:

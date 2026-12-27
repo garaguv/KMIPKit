@@ -53,6 +53,7 @@ public final class ClientOptions {
     private static final long GROUPS = offset("groups");
     private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
     private static final long CRL_FILE = offset("crl_file");
+    private static final long CRL_PEM = offset("crl_pem");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long MAXIMUM_TLS = offset("maximum_tls_version");
     private static final long HTTPS = offset("https");
@@ -118,6 +119,7 @@ public final class ClientOptions {
     private String groups;
     private String signatureAlgorithms;
     private Path crlFile;
+    private byte[] crlPem;
     private TlsVersion minimumTlsVersion;
     private TlsVersion maximumTlsVersion;
     private boolean https;
@@ -390,6 +392,40 @@ public final class ClientOptions {
     public ClientOptions crlFile(Path pem) {
         this.crlFile = pem;
         return this;
+    }
+
+    /**
+     * The same as {@link #crlFile}, in memory: one list or several, one after
+     * another. With both, the lists of both count. They are those of the client,
+     * or of the pool, for as long as it lives: with new ones the program makes
+     * another. From 1.5.0 on; an older native library refuses it.
+     *
+     * @param pem the lists, in PEM; copied
+     * @return these options
+     */
+    public ClientOptions crlPem(byte[] pem) {
+        this.crlPem = pem == null ? null : pem.clone();
+        return this;
+    }
+
+    /**
+     * Checks the settings of TLS without connecting: it reads the files and
+     * gives everything to OpenSSL, as {@link Client#connect} would, and keeps
+     * nothing. Nothing is sent and no name is looked up: the host is not
+     * needed. Whether the server accepts them only connecting says. A private key
+     * that OpenSSL reads from a device, with a provider of its own, is asked
+     * for: its module is loaded, and may log in. From 1.5.0 on.
+     *
+     * @throws KmipException of kind {@link ErrorKind#CONFIGURATION} if one cannot
+     *     be used: {@link ErrorValues#setting} of its {@link KmipException#values}
+     *     says which
+     */
+    public void checkTls() {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment error = marshal.pointer();
+            MemorySegment options = fill(marshal, MemorySegment.NULL, MemorySegment.NULL);
+            KmipException.check(Native.kmip_options_check_tls(options, error), error);
+        }
     }
 
     /**
@@ -1021,6 +1057,10 @@ public final class ClientOptions {
         if (host == null) {
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "the options do not name the host");
         }
+        return fill(marshal, traceUser, hookUser);
+    }
+
+    private MemorySegment fill(Marshal marshal, MemorySegment traceUser, MemorySegment hookUser) {
         MemorySegment o = marshal.allocate(Structs.KMIP_OPTIONS);
         o.set(JAVA_LONG, SIZE, Structs.KMIP_OPTIONS.byteSize());
         o.set(ADDRESS, HOST, marshal.cText(host, "ClientOptions.host"));
@@ -1045,13 +1085,14 @@ public final class ClientOptions {
         if (!credentials.isEmpty()) {
             Library.requireCredentials();
         }
-        if (signatureAlgorithms != null || crlFile != null || !caFiles.isEmpty()) {
+        if (signatureAlgorithms != null || crlFile != null || crlPem != null || !caFiles.isEmpty()) {
             Library.requireTlsChecks();
         }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
         o.set(ADDRESS, SIGNATURE_ALGORITHMS,
             marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
+        marshal.bytes(o, CRL_PEM, crlPem);
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());
         o.set(JAVA_BOOLEAN, HTTPS, https);
@@ -1136,6 +1177,8 @@ public final class ClientOptions {
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,
             "groups", groups,
+            "crlFile", crlFile,
+            "crlPem", crlPem,
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,
