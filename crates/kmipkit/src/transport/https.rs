@@ -580,6 +580,11 @@ pub(super) fn too_large(limits: &Limits) -> Error {
     ))
 }
 
+/// Whether `error` is [`too_large`].
+pub(super) fn is_too_large(error: &Error, limits: &Limits) -> bool {
+    matches!((error, too_large(limits)), (Error::Http(why), Error::Http(large)) if *why == large)
+}
+
 /// What follows the first line of an HTTP message, request or response.
 pub(super) struct Rest {
     /// The value of `Content-Type`.

@@ -16,6 +16,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- `listener::Connection::encoding`: the encoding of the request that was received, which over
+  HTTPS each request chooses.
+- `ListenerConfig::hand_over_unreadable`: `receive` gives a request over HTTPS whose JSON or XML
+  cannot be read as `Error::DecodeText`, as it does without HTTPS, for the program to answer it
+  with `reply` in its encoding. Without it, as before, it is answered `400 Bad Request` and the
+  program does not hear of it. Rust alone has both yet.
 - `Event::Cancelled`: the trace is told of an asynchronous call whose future was dropped
   before the call ended (`tokio::time::timeout`, `select!`, a task that was aborted), with
   its operation and how long it had taken. Such a call left no event before, and so no
@@ -28,6 +34,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
+  Too Large` to a body over the limit, before it closes the connection: it was closed with no
+  answer. What it refuses is in the log at `debug`.
 - Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
   header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
   for that header, or with no name, a line that goes on with the one before, a carriage

@@ -56,7 +56,7 @@ use openssl::ssl::{SslAcceptor, SslMethod, SslStream, SslVerifyMode};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::https::{DEFAULT_PATH, Rest, read_line};
+use super::https::{DEFAULT_PATH, Rest, is_too_large, read_line};
 use super::tls::{
     HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
     handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
@@ -99,6 +99,7 @@ pub struct ListenerConfig {
     accept_timeout: Option<Duration>,
     limits: Limits,
     names: Naming,
+    hand_over_unreadable: bool,
     minimum_version: TlsVersion,
     /// `None`: those of Mozilla's "intermediate" configuration.
     cipher_list: Option<String>,
@@ -126,6 +127,7 @@ impl ListenerConfig {
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
             limits: Limits::default(),
             names: Naming::default(),
+            hand_over_unreadable: false,
             minimum_version: TlsVersion::Tls12,
             cipher_list: None,
             cipher_suites: None,
@@ -326,6 +328,24 @@ impl ListenerConfig {
         self
     }
 
+    /// Whether the program is told of a request over HTTPS whose JSON or XML
+    /// cannot be read. Unless set, it is not: the other end is answered
+    /// `400 Bad Request`, and [`receive`](Responder::receive) goes on to the
+    /// next request. With `true`, `receive` gives
+    /// [`Error::DecodeText`], as it does without HTTPS, and the connection
+    /// goes on: the program answers with [`reply`](Responder::reply), with a
+    /// failure of KMIP that goes in the encoding of the request, and receives
+    /// again. [`serve`](crate::s2c::serve) ends with that error, unanswered.
+    ///
+    /// ```
+    /// # use kmipkit::transport::listener::ListenerConfig;
+    /// let config = ListenerConfig::new().https().hand_over_unreadable(true);
+    /// ```
+    pub fn hand_over_unreadable(mut self, hand_over: bool) -> ListenerConfig {
+        self.hand_over_unreadable = hand_over;
+        self
+    }
+
     /// The oldest version of TLS accepted from whoever connects: one that
     /// offers only older versions fails the handshake
     /// ([`Error::Handshake`]). The default, TLS 1.2, is the oldest KMIP
@@ -421,6 +441,7 @@ impl fmt::Debug for ListenerConfig {
             .field("accept_timeout", &self.accept_timeout)
             .field("limits", &self.limits)
             .field("names", &self.names)
+            .field("hand_over_unreadable", &self.hand_over_unreadable)
             .field("minimum_version", &self.minimum_version)
             .field("cipher_list", &self.cipher_list)
             .field("cipher_suites", &self.cipher_suites)
@@ -561,6 +582,7 @@ impl Listener {
             framing: self.config.framing.clone(),
             limits: self.config.limits,
             names: self.config.names.clone(),
+            hand_over_unreadable: self.config.hand_over_unreadable,
         })
     }
 
@@ -769,6 +791,7 @@ pub struct Incoming {
     framing: Framing,
     limits: Limits,
     names: Naming,
+    hand_over_unreadable: bool,
 }
 
 impl Incoming {
@@ -804,12 +827,17 @@ impl Incoming {
             stream.ssl().version_str()
         );
         Ok(Connection {
+            encoding: match self.framing {
+                Framing::Tls(encoding) => encoding,
+                Framing::Https(_) => Encoding::Ttlv,
+            },
             stream,
             ahead: Ahead::default(),
             message_timeout: self.message_timeout,
             framing: self.framing,
             limits: self.limits,
             names: self.names,
+            hand_over_unreadable: self.hand_over_unreadable,
             pending: None,
             open: true,
             closed: Arc::default(),
@@ -834,6 +862,9 @@ pub struct Connection {
     framing: Framing,
     limits: Limits,
     names: Naming,
+    hand_over_unreadable: bool,
+    /// [`Connection::encoding`].
+    encoding: Encoding,
     /// The HTTP request being answered: its encoding and whether the server
     /// keeps the connection open after the response.
     pending: Option<(Encoding, bool)>,
@@ -895,6 +926,14 @@ impl Connection {
     pub fn peer_certificate(&self) -> Option<Vec<u8>> {
         let certificate = self.stream.ssl().peer_certificate()?;
         certificate.to_der().ok()
+    }
+
+    /// The encoding of the last request [`receive`](Responder::receive)
+    /// gave, or could not read: the one its response goes in. Over HTTPS it is
+    /// the request's to choose, and TTLV before the first; without HTTPS it is
+    /// the [listener's](ListenerConfig::encoding).
+    pub fn encoding(&self) -> Encoding {
+        self.encoding
     }
 
     /// What ends this connection from another thread.
@@ -982,40 +1021,75 @@ impl Connection {
     fn receive_http(&mut self, path: &str) -> Result<Option<Vec<u8>>, Error> {
         while self.open {
             self.expect_message()?;
-            let mut reader = self.ahead.over(&mut self.stream);
-            match reader.fill_buf() {
-                Ok([]) => break,
-                Ok(_) => {}
-                // The server closed the connection without saying so.
-                Err(error) if closed_without_notice(&error) => break,
-                Err(error) => return Err(error.into()),
-            }
-            let request_line = read_line(&mut reader)?;
-            let parts: Vec<&str> = request_line.split(' ').collect();
-            let &[method, target, version @ ("HTTP/1.0" | "HTTP/1.1")] = parts.as_slice() else {
-                return Err(Error::Http(format!(
-                    "not an HTTP request: {request_line:?}"
-                )));
+            let (method, target, rest) = match self.read_http() {
+                Ok(Some(request)) => request,
+                Ok(None) => break,
+                Err(error) => {
+                    // Where the next request starts is not known: the other
+                    // end is told, if it still listens, and it is the last.
+                    if matches!(error, Error::Http(_)) {
+                        let status = match is_too_large(&error, &self.limits) {
+                            true => "413 Content Too Large",
+                            false => "400 Bad Request",
+                        };
+                        let _ = self.refuse_http(status, false);
+                        self.open = false;
+                    }
+                    return Err(error);
+                }
             };
-            let rest = Rest::read(&mut reader, version, false, &self.limits)?;
             let encoding = encoding_of(&rest.content_type);
-            let refusal = match (method, target == path, encoding) {
+            let refusal = match (method.as_str(), target == path, encoding) {
                 ("POST", true, Some(encoding)) => {
+                    self.encoding = encoding;
                     match encoding.read(rest.body, &self.limits, &self.names) {
-                        Ok(message) => {
+                        Err(_) if !self.hand_over_unreadable => "400 Bad Request",
+                        read => {
                             self.pending = Some((encoding, rest.keep_alive));
-                            return Ok(Some(message));
+                            return read.map(Some);
                         }
-                        Err(_) => "400 Bad Request",
                     }
                 }
                 (_, false, _) => "404 Not Found",
                 ("POST", true, None) => "415 Unsupported Media Type",
                 _ => "405 Method Not Allowed",
             };
-            self.write_http(refusal, "text/plain", &[], rest.keep_alive)?;
+            self.refuse_http(refusal, rest.keep_alive)?;
         }
         Ok(None)
+    }
+
+    /// Reads one HTTP request: its method, its target and what follows them.
+    /// `None` when the other end closed the connection before it.
+    fn read_http(&mut self) -> Result<Option<(String, String, Rest)>, Error> {
+        let mut reader = self.ahead.over(&mut self.stream);
+        match reader.fill_buf() {
+            Ok([]) => return Ok(None),
+            Ok(_) => {}
+            // The server closed the connection without saying so.
+            Err(error) if closed_without_notice(&error) => return Ok(None),
+            Err(error) => return Err(error.into()),
+        }
+        let request_line = read_line(&mut reader)?;
+        let parts: Vec<&str> = request_line.split(' ').collect();
+        let &[method, target, version @ ("HTTP/1.0" | "HTTP/1.1")] = parts.as_slice() else {
+            return Err(Error::Http(format!(
+                "not an HTTP request: {request_line:?}"
+            )));
+        };
+        let rest = Rest::read(&mut reader, version, false, &self.limits)?;
+        Ok(Some((method.to_string(), target.to_string(), rest)))
+    }
+
+    /// Answers a request that carries no KMIP message to answer.
+    fn refuse_http(&mut self, status: &str, keep_alive: bool) -> Result<(), Error> {
+        crate::logging::log_line_of!(
+            debug,
+            crate::logging::LISTENER,
+            crate::logging::Ids::NONE,
+            "an HTTP request was refused: {status}"
+        );
+        self.write_http(status, "text/plain", &[], keep_alive)
     }
 
     /// Writes the answer to the request just received, as it arrived.
