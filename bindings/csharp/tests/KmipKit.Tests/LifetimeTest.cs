@@ -274,6 +274,18 @@ public sealed class LifetimeTest
         }
         Assert.Equal(12, thrown.Count);
         Assert.All(thrown, refused => Assert.IsType<InvalidOperationException>(refused));
+
+        // Nor a client taken from it, in the call that asks the hook.
+        thrown.Clear();
+        AsyncClient taken = await pool.GetAsync().WaitAsync(Limit);
+        taken.SetRequestHook(_ =>
+        {
+            thrown.Enqueue(Record.Exception(() => taken.DisposeAsync().AsTask().GetAwaiter().GetResult()));
+            return Verdict.Send();
+        });
+        await InTime(() => taken.ValidateRequest(new QueryRequest()));
+        Assert.IsType<InvalidOperationException>(Assert.Single(thrown));
+        await taken.DisposeAsync();
         await InTime(pool.Dispose);
     }
 

@@ -188,8 +188,6 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 - A `ClientOptions.PoolWait` of `TimeSpan.Zero` does not wait for a connection. It waited one
   millisecond.
-- A trace given to an asynchronous pool that had none runs, also for the requests that were
-  waiting for a connection, in the `ExecutionContext` where each was made.
 - `AsyncPool.Over` closes the transport too when it refuses it, as for an `Encoding` that is not one.
 - The probe measures the names of a vendor's extensions also on a server that makes its key
   pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave

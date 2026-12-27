@@ -253,6 +253,8 @@ public sealed class Batch : IDisposable
     /// </summary>
     public Batch WithKeepPayloads(bool keep)
     {
+        // Nothing to set, but refused as any other setting of one that is disposed of or was sent.
+        ApplyCall(new Call());
         _keepPayloads = keep;
         return this;
     }
