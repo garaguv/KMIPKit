@@ -29,9 +29,10 @@ transfer, signed policies.
 | Closing a pool in C and Go | The clients it lent could go on | They are closed too | Close it when their work is done. |
 | A call that is stopped, in Go | `err == context.Canceled` | An `*Error` of kind `StatusCancelled` | `errors.Is(err, context.Canceled)`, which was right before too. |
 | A call that is stopped, in C++ | A `TimeoutError` | A `CancelledError`, which is not one | Catch `CancelledError`. |
+| `Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version | Spoke 2.1 | The other end is asked, by a *Discover Versions* | `over(transport, Version::V2_1)`. |
 | The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript | Called | Never called, with no error | Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list. |
 | `id.equals("...")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java | Compared the texts | Always false | Use `id.text()`. |
-| `printf("%s", key.unique_identifier)` with a result of crypto-agility in C | The text | Undefined: only a warning | Write `key.unique_identifier.text`. |
+| `printf("%s", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility | The text | Undefined: only a warning | Write `->text`, or `key.unique_identifier.text`. |
 | `kmip_envelope_new("key", ...)`, `kmip_retire` and others that took a text, in C before GCC 14 | The text | Undefined: only a warning | Build once with `-Werror=incompatible-pointer-types`. |
 
 ## Rust
@@ -97,7 +98,7 @@ Changelogs: [`KmipKit`](../bindings/csharp/CHANGELOG.md),
 | `create_key_pair(..).name("signing")` | `create_key_pair(..).name("signing", "verifying")` |
 | `CreateResponse::from_poll(polled)` | `CreateResponse::from_poll(polled, client.version())` |
 | `options.port`, `options.ca_pem.empty()` | `options.port.value_or(5696)`, `!options.ca_pem` |
-| `catch (const LibraryError&)` before the others | After them: it is the class of all of them |
+| `catch` of `LibraryError`, or of `ServerError`, before the others | After them: it is the class of all of them, and `ServerError` of `PendingError` |
 | `std::string key = guard.key(client, name)` | `Id key = ...`, and `key.text` for the text |
 
 Changelogs: [`kmipkit`](../bindings/cpp/CHANGELOG.md),
@@ -125,6 +126,7 @@ Changelogs: [`kmipkit`](../bindings/python/CHANGELOG.md),
 | `receipt := batch.Add(request, &response)` | `receipt, err := batch.Add(request, &response)` |
 | `kmipkit.WithName("signing")` for a pair | `kmipkit.WithKeyPairName("signing", "verifying")` |
 | `kmipkit.NewEnvelope("key")`, and those of JWS, signing and BYOK | `kmipkit.NewEnvelope(kmipkit.TextID("key"))` |
+| `CryptographicLength: 256` in a `KeyBlock` | `CryptographicLength: &bits`, an `*int32` |
 | `polled.Into(&created)` | `polled.Into(&created, client.Version())` |
 | `kmipkit.CosmianTagCertificateAttributes` | `cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian` |
 | `TransferOptions{Only: list, OnlyThese: true}` | `TransferOptions{Only: list}`; `Everything: true` moves all |

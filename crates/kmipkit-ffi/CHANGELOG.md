@@ -177,7 +177,8 @@ says so, and the heading of the release gives the new number.
   program reads memory that is not of it: build once with
   `-Werror=incompatible-pointer-types` (MSVC: `/we4133`).
 - Breaking: `kmip_envelope_key` and `kmip_signing_key_private_key` give a `const kmip_id *`:
-  its text is `->text`.
+  its text is `->text`. To give one to the `%s` of a `printf` compiles, with a warning
+  (`-Wformat`), and does not print the text.
 
 ### Fixed
 
