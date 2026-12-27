@@ -139,8 +139,8 @@ internal static class Library
         if (!NativeLibrary.TryGetExport(_handle, "kmip_client_set_request_hook", out _))
         {
             throw new NotSupportedException(
-                "the KMIPKit library is older than the options SignatureAlgorithms, CrlFile and CaFiles, and would "
-                + "ignore them: use kmipkit_c 1.5.0 or later");
+                "the KMIPKit library is older than the options SignatureAlgorithms, CrlFile, CrlPem and CaFiles, and "
+                + "would ignore them: use kmipkit_c 1.5.0 or later");
         }
     }
 

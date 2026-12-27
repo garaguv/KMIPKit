@@ -292,6 +292,56 @@ public sealed class ClientTest
         Assert.Null(noTls.TlsDetails());
     }
 
+    /// <summary>The revocation lists in memory are as those of a file.</summary>
+    [Fact]
+    public void TheRevocationListsCanBeText()
+    {
+        var server = TestServer.Get();
+        byte[] nothing = File.ReadAllBytes(server.FilePath("ca.crl"));
+        Client.Connect(server.Options().WithCrlPem(nothing)).Dispose();
+        Client.Connect(server.Options().WithCrlPem(nothing).WithCrlFile(server.FilePath("ca.crl"))).Dispose();
+        byte[] revoked = File.ReadAllBytes(server.FilePath("revoked.crl"));
+        var refused = Assert.Throws<KmipLibraryException>(
+            () => Client.Connect(server.Options().WithCrlPem(revoked)));
+        Assert.Equal(ErrorKind.Tls, refused.Kind);
+        Assert.Contains("certificate revoked", refused.Message);
+    }
+
+    [Fact]
+    public void ChecksTheTlsSettingsWithoutConnecting()
+    {
+        var server = TestServer.Get();
+        string none = server.FilePath("no-such-file");
+        string encrypted = server.FilePath("client-encrypted.key");
+        foreach (var (setting, options) in new (string, ClientOptions)[]
+        {
+            ("ca_file", server.Options().WithCaFile(none)),
+            ("certificate_file", server.Options().WithCertificateFile(none)),
+            ("key_file", server.Options().WithKeyFile(server.FilePath("server.key"))),
+            ("key_passphrase", server.Options().WithKeyFile(encrypted)),
+            ("key_passphrase", server.Options().WithKeyFile(encrypted).WithKeyPassphrase("hunter2")),
+            ("cipher_list", server.Options().WithCipherList("NO-SUCH-CIPHER")),
+            ("groups", server.Options().WithGroups("NO-SUCH-GROUP")),
+            ("maximum_tls_version", server.Options()
+                .WithMinimumTlsVersion(TlsVersion.Tls1_3).WithMaximumTlsVersion(TlsVersion.Tls1_2)),
+            ("crl_file", server.Options().WithCrlFile(none)),
+            ("crl_pem", server.Options().WithCrlPem([])),
+        })
+        {
+            var found = Assert.Throws<KmipLibraryException>(options.CheckTls);
+            Assert.Equal(ErrorKind.Configuration, found.Kind);
+            Assert.Equal(setting, found.Values!.Setting);
+            Assert.DoesNotContain("hunter2", found.Message);
+            // And so does connecting.
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(found.Message, refused.Message);
+            Assert.Equal(setting, refused.Values!.Setting);
+        }
+        // It needs no server, and what only the server can say is not an error.
+        new ClientOptions().WithCertificateFile(server.FilePath("client.pem")).WithKeyFile(encrypted)
+            .WithKeyPassphrase("kmipkit test passphrase").WithCrlFile(server.FilePath("revoked.crl")).CheckTls();
+    }
+
     /// <summary>The signatures a client accepts, and the lists of revoked certificates it looks in.</summary>
     [Fact]
     public void WhatTheServerMaySignWithAndWhetherItWasRevoked()

@@ -1487,6 +1487,7 @@ credential_type	CreateCredentialRequest.CredentialType
 credential_types	CredentialInformation.CredentialTypes
 criticality_indicator	MessageExtension.CriticalityIndicator
 crl_file	ClientOptions.CrlFile
+crl_pem	ClientOptions.CrlPem
 crt_coefficient	TransparentRsaPrivateKey.CrtCoefficient
 cryptographic_algorithm	CryptographicAlgorithm
 cryptographic_length	CryptographicLength
@@ -2045,6 +2046,7 @@ kmip_error_values.profile_key	ErrorValues.ProfileKey
 kmip_error_values.profile_line	ErrorValues.ProfileLine
 kmip_error_values.requested_identifier	ErrorValues.RequestedIdentifier
 kmip_error_values.server_versions	ErrorValues.ServerVersions
+kmip_error_values.setting	ErrorValues.Setting
 kmip_error_values.step	ErrorValues.Step
 kmip_error_values.tag	ErrorValues.Tag
 kmip_error_values.ttlv_offset	ErrorValues.TtlvOffset
@@ -2255,6 +2257,7 @@ kmip_options.connect_timeout_ms	ClientOptions.ConnectTimeout
 kmip_options.connection	ClientOptions.Connection
 kmip_options.credentials	ClientOptions.Credentials
 kmip_options.crl_file	ClientOptions.CrlFile
+kmip_options.crl_pem	ClientOptions.CrlPem
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout
