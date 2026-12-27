@@ -4867,7 +4867,7 @@ msgstr ""
 
 #: docs/csharp/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.FipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "À partir de la 1.5.0, `Kmip.FipsState()` interroge l'OpenSSL avec lequel s'exécute la bibliothèque : pour le log d'un programme à son démarrage, ou pour refuser de démarrer sans le module."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and traces in C#"
@@ -4919,7 +4919,7 @@ msgstr ""
 
 #: docs/csharp/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.CreateKeyPair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "L'algorithme fixe les tailles : la requête n'a donc pas de longueur, et `client.CreateKeyPair(algorithm, length)` ne sert pas :"
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."

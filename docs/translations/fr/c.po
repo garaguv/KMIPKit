@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`username` and `password`"
-msgstr ""
+msgstr "`username` et `password`"
 
 #: docs/c/options.md
 msgid "No credential"
@@ -4743,7 +4743,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
-msgstr ""
+msgstr "`profile_product` et `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"
@@ -7079,7 +7079,7 @@ msgstr ""
 
 #: docs/c/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `kmip_create_key_pair_request_set_algorithm` is not used:"
-msgstr ""
+msgstr "L'algorithme fixe les tailles : la requête n'a donc pas de longueur, et `kmip_create_key_pair_request_set_algorithm` ne sert pas :"
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -7099,7 +7099,7 @@ msgstr ""
 
 #: docs/c/jwt.md
 msgid "`kmip_jws_key_sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`kmip_jws_key_sign` prend ce que signe JWS, `base64url(header) + \".\" + base64url(claims)`, et l'*Unique Identifier* de la clé privée. La réponse est la troisième partie du jeton, avant base64url :"
 
 #: docs/c/jwt.md
 msgid "Free the signature with `kmip_buffer_free`."

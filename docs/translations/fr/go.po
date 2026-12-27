@@ -1071,7 +1071,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`CRLFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Un client lit les fichiers des autorités, de son certificat et de sa clé une seule fois, quand il ouvre sa première connexion, et en fait le contexte d'OpenSSL ; les connexions qu'il ouvre ensuite (de nouveau après une perte, une par requête, les autres d'un pool) utilisent ce contexte, sans relire les fichiers ni les autorités du système ([performances](1)). Un certificat renouvelé sur le disque est utilisé par les clients et les pools connectés ensuite. Avec [`CRLFile`](2), ils sont lus à chaque connexion."
 
 #: docs/go/connecting.md
 msgid "Both lists are in OpenSSL's format, not `crypto/tls`'s constants. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -3679,7 +3679,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
-msgstr ""
+msgstr "Combien de temps peut durer toute la négociation TLS avec un serveur qui s'est connecté, quelle que soit la répartition de ses lectures et écritures : au-delà, la négociation échoue et la connexion est fermée, pour que celui qui envoie un octet de temps en temps ne puisse pas la retenir. Négatif : aucune limite en dehors de `Timeout` pour chaque lecture et écriture."
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -3847,7 +3847,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
-msgstr ""
+msgstr "**Nouvelles tentatives.** Après une connexion perdue, un lot n'est envoyé de nouveau que si chacune de ses requêtes ne fait que lire, ou est d'une opération que `Retry` nomme (`Also`) ([connections.md](1))."
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
-msgstr ""
+msgstr "`0`, ou `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
@@ -4575,7 +4575,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
-msgstr ""
+msgstr "Une transcription à rejouer au lieu de parler à un serveur, avec le `Run` et la `Date` de son exécution."
 
 #: docs/go/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The goroutine that called `Probe` calls it; a panic of it is dropped."
@@ -4603,11 +4603,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The profile, as text; `\"\"` if it could not be written."
-msgstr ""
+msgstr "Le profil, sous forme de texte ; `\"\"` s'il n'a pas pu être écrit."
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."
-msgstr ""
+msgstr "Les échanges, si `Record` les a demandés."
 
 #: docs/go/probe.md
 msgid "`ProbeFinding` has the `Setting` by its name in a profile, the `Outcome`, `Text` (the outcome in words), `Evidence` (the numbers of the requests that show it in the report) and `Details` (what happened on each transport and version):"
@@ -4615,15 +4615,15 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The server needs `Value`."
-msgstr ""
+msgstr "Le serveur a besoin de `Value`."
 
 #: docs/go/probe.md
 msgid "Not measured: `Why`."
-msgstr ""
+msgstr "Non mesuré : `Why`."
 
 #: docs/go/probe.md
 msgid "One transport or version needs what another refuses: `Why`."
-msgstr ""
+msgstr "Un transport ou une version a besoin de ce qu'un autre refuse : `Why`."
 
 #: docs/go/probe.md
 msgid "`ProbeObservation` is [something else it looked at](1): the `Subject` by its name in KMIP (`Query Extension Map`), the `Transport` and the `Version` it was seen in, what was seen in `Text`, the requests that show it in `Evidence`, and the `Verdict`, a `ProbeVerdict`:"
@@ -4999,7 +4999,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `NewCreateKeyPairRequest(algorithm, length)` is not used:"
-msgstr ""
+msgstr "L'algorithme fixe les tailles : la requête n'a donc pas de longueur, et `NewCreateKeyPairRequest(algorithm, length)` ne sert pas :"
 
 #: docs/go/post-quantum.md
 msgid "Then activate each secret; each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
