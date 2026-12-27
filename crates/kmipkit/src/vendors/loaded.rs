@@ -17,7 +17,7 @@ use crate::profiles::LoadError;
 use crate::profiles::format::Problem;
 use crate::profiles::loaded::{leak, read, refusal};
 use crate::spec::{
-    EXTENSIBLE, Enumeration, ItemType, Tag, TagValues, ValueNames, enumeration_names, tag_values,
+    EXTENSIBLE, Enumeration, ItemType, Tag, TagValues, enumeration_names, tag_values,
 };
 use crate::ttlv::TagId;
 
@@ -231,12 +231,9 @@ impl Standard for Kmip {
 
 fn has_named(names: TagValues, wire_name: &str) -> bool {
     let (TagValues::Enumeration(names) | TagValues::Mask(names)) = names;
-    let ValueNames {
-        value_of,
-        value_like,
-        ..
-    } = names;
-    value_of(wire_name)
-        .or_else(|| value_like(wire_name))
+    // As the generated tables: AaCompromise, of Cosmian KMS, is not AACompromise.
+    let like = |value| (names.name_of)(value).is_some_and(|name| format::alike(name, wire_name));
+    (names.value_of)(wire_name)
+        .or_else(|| (names.value_like)(wire_name).filter(|&value| like(value)))
         .is_some()
 }

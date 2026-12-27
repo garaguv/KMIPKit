@@ -148,9 +148,13 @@ impl Pool {
     /// The first is opened now, to agree with the server on the version of
     /// KMIP: a server that cannot be reached, or a setting that is wrong, is
     /// known when the program starts and not at its first request. A `size`
-    /// of zero is refused.
+    /// of zero is refused, and so is one no semaphore of tokio can have.
     pub async fn new(builder: ClientBuilder, size: usize) -> Result<Pool, Error> {
         let size = ClientBuilder::pool_size(size)?;
+        if size > Semaphore::MAX_PERMITS {
+            let why = format!("a pool has at most {} connections", Semaphore::MAX_PERMITS);
+            return Err(crate::transport::Error::Configuration(why).into());
+        }
         let id = logging::next_id();
         log_line_of!(
             info,
@@ -296,7 +300,15 @@ impl Pool {
     /// A client of the pool for the one who holds `permit`: an idle
     /// connection, or a new one.
     async fn lend_with(&self, permit: OwnedSemaphorePermit) -> Result<PooledClient, Error> {
-        let idle = self.shared.state().idle.pop();
+        let idle = {
+            let mut state = self.shared.state();
+            // Closed since it was given the permit: it opens no connection.
+            if self.is_closed() {
+                return Err(Error::PoolClosed);
+            }
+            state.idle.pop()
+        };
+        let opened = idle.is_none();
         let mut client = match idle {
             Some(client) => client,
             None => {
@@ -340,7 +352,7 @@ impl Pool {
             shared: Arc::clone(&self.shared),
             _permit: permit,
         };
-        if self.shared.state().tls.is_none() {
+        if opened || self.shared.state().tls.is_none() {
             // Not under the lock: a transport of the program may answer it.
             let details = lent.tls_details();
             self.shared.state().tls = details;

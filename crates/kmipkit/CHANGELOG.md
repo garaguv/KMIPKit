@@ -19,7 +19,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - *Message Extensions*: `Call::message_extension` and `CallOptions::message_extensions`
   send them with a request, `Batch::message_extensions` with one request of a batch, and
   `message_extensions` of the response has those of the answer that are not critical
-  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)).
+  ([docs/rust/vendors.md](../../docs/rust/vendors.md#message-extensions)). Breaking: a
+  program that writes a response itself, with all its fields, adds
+  `message_extensions: Vec::new()`, and one that implements `Response` for a type of its own
+  adds `set_message_extensions`.
 - `vendors::load_file` and `vendors::load_str` (feature `profile-files`): a product the
   library does not have is described in a `vendor.yaml`, read when the program
   runs. Its names are then known in JSON and XML, in the text for a person and
@@ -170,6 +173,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A JSON item with two members `tag` cannot be read. The last one was taken.
+- `aio::Pool::tls_details` is that of the connection opened last also while all are in use. It
+  was that of the first. A pool of more connections than it can have is an error of its settings,
+  and no longer a panic.
 - `validate_request` and `preview_request` refuse a `timeout` of zero, as
   sending does.
 - In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
