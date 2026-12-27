@@ -1700,14 +1700,22 @@ fn info(client: &mut Client) -> Result<(Value, String), Failure> {
 
 fn config_check(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (described, mut text) = settings.describe();
-    let found = settings
-        .connect(args)
-        .and_then(|(mut client, _)| info(&mut client));
+    let found = settings.connect(args).and_then(|(mut client, _)| {
+        let tls = client.tls_details();
+        info(&mut client).map(|found| (tls, found))
+    });
     match found {
-        Ok((server, about)) => {
-            text.push_str(&format!("connected.\n{about}"));
+        Ok((tls, (server, about))) => {
+            text.push_str("connected.\n");
+            let tls = tls.map(|tls| {
+                let agreed = [&tls.cipher_suite, &tls.group].into_iter().flatten();
+                let agreed = agreed.fold(tls.version.clone(), |all, one| format!("{all}, {one}"));
+                text.push_str(&format!("TLS: {agreed}\n"));
+                json!({"version": tls.version, "cipher_suite": tls.cipher_suite, "group": tls.group})
+            });
+            text.push_str(&about);
             Ok(Done::ok(
-                json!({"ok": true, "settings": described, "server": server}),
+                json!({"ok": true, "settings": described, "tls": tls, "server": server}),
                 text,
             ))
         }

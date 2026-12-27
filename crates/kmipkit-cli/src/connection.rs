@@ -12,7 +12,7 @@ use kmipkit_agility::{Guard, Mode, Policy, Source, Store};
 use serde_json::{Value, json};
 
 use crate::server::{
-    self, Problem, SETTINGS, default_config, expand, owner_only, read_config, variable,
+    self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
 use crate::{Args, Failure};
 
@@ -174,6 +174,11 @@ impl Settings {
             ));
         }
         for (name, (value, from)) in &self.found {
+            // The query of a path may have a token.
+            let value = match value.split_once('?') {
+                Some((path, _)) if *name == "https-path" => &format!("{path}?(hidden)"),
+                _ => value,
+            };
             json.insert((*name).into(), json!({"value": value, "from": from}));
             text.push_str(&format!("{name}: {value} ({from})\n"));
         }
@@ -184,18 +189,21 @@ impl Settings {
         (Value::Object(json), text)
     }
 
+    /// One of [`SECRETS`]: its variable, else its file.
+    fn secret(&self, name: &str) -> Result<Option<Secret<String>>, Problem> {
+        let of = SECRETS.iter().find(|(secret, _)| *secret == name);
+        let given = of.filter(|_| !self.target);
+        match given.and_then(|(_, name)| variable(name)) {
+            Some(secret) => Ok(Some(secret.into())),
+            None => server::secret("--", name, |name| self.get(name).map(str::to_string)),
+        }
+    }
+
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
     /// asked on a terminal.
     fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
-        if let Some(password) = variable("KMIP_PASSWORD").filter(|_| !self.target) {
-            return Ok(Some(password.into()));
-        }
-        if let Some(path) = self.get("password-file") {
-            owner_only(Path::new(path))?;
-            let text = std::fs::read_to_string(path)
-                .map_err(|error| other(format!("{path}: {error}"), "--password-file"))?;
-            let text = Secret::new(text);
-            return Ok(Some(text.trim_end_matches(['\r', '\n']).into()));
+        if let Some(password) = self.secret("password")? {
+            return Ok(Some(password));
         }
         if std::io::stdin().is_terminal() {
             let host = self.get("host").unwrap_or_default();
@@ -211,9 +219,10 @@ impl Settings {
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
-        let mut builder = server::builder(host, "--", self.insecure.is_some(), false, |name| {
-            self.get(name).map(str::to_string)
-        })?;
+        let get = |name: &str| self.get(name).map(str::to_string);
+        let secret = |name: &str| self.secret(name);
+        let insecure = self.insecure.is_some();
+        let mut builder = server::builder(host, "--", insecure, false, get, secret)?;
         if let Some(username) = self.get("username") {
             builder = builder.credential(Credential::UsernameAndPassword {
                 username: username.to_string(),

@@ -20,6 +20,24 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `kmipkit policy inventory`: the CBOM has the certificates of the server too (docs/cli.md).
 - The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
   `key_algorithm` and `key_length` of each certificate.
+- What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
+  `--cipher-list`, `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the
+  revocation lists of the server's certificate; with their `KMIP_` variables and in the
+  configuration file (docs/cli.md).
+- `kmipkit config check` says the version, the cipher suite and the group TLS agreed on; `tls`
+  with `--json`.
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`): as flags, as `KMIP_` variables
+  and in the configuration file. `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`
+  have the secrets themselves (docs/cli.md).
+
+### Changed
+
+- `timeout` of the configuration file, which was for the PKCS#11 module alone, is of the command line
+  too: in a file that both read, what was written for the module now bounds the command line.
 
 ### Fixed
 

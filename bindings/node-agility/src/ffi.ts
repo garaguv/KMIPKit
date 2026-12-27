@@ -355,10 +355,14 @@ export interface Functions {
 /** The functions a library may lack: the feature it was built without, or the
  * release that added it. */
 export const OPTIONAL: Readonly<Record<string, string>> = {
+  kmip_agility_error_named_kind: '1.5.0',
+  kmip_agility_error_replaced_kind: '1.5.0',
+  kmip_agility_error_waiting_kind: '1.5.0',
   kmip_agility_policy_under: '1.3.0',
   kmip_agility_signing_key_sign_with: '1.3.0',
   kmip_agility_policy_recipe: '1.3.0',
   kmip_agility_step_identifier_kind: '1.3.0',
+  kmip_agility_step_public_key_kind: '1.5.0',
   kmip_agility_inventory_start: '1.3.0',
   kmip_agility_certificates_start: '1.2.0',
   kmip_agility_renewal_start: '1.2.0',

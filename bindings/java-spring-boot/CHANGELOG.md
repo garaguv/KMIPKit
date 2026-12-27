@@ -11,6 +11,34 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- What TLS offers and accepts can be set: `kmipkit.minimum-tls-version`,
+  `kmipkit.maximum-tls-version`, `kmipkit.cipher-list`, `kmipkit.cipher-suites`, `kmipkit.groups`,
+  `kmipkit.signature-algorithms`, and `kmipkit.crl-file`, the revocation lists of the server's
+  certificate, read again for each connection.
+- `kmipkit.envelope.suite`: `2` seals for programs that must use approved cryptography.
+- The health `kmipkit` says the OpenSSL of the library and whether its FIPS module is in use.
+- An encrypted key (`kmipkit.key-passphrase`), a PKCS#12 archive (`kmipkit.pkcs12`,
+  `kmipkit.pkcs12-password`), the path of HTTPS (`kmipkit.https-path`), more time limits
+  (`kmipkit.exchange-timeout`, `kmipkit.pool.wait`), `kmipkit.connection: per-request` for a server that closes
+  the connection after its answer, and the *Device* credential (`kmipkit.device-serial-number`,
+  `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`,
+  `kmipkit.machine-identifier`, `kmipkit.media-identifier`).
+
+### Changed
+
+- Breaking: the health `kmipkit` asks a *Query* with the credential of this client, and no longer a *Discover
+  Versions*, which some servers answer to anybody: Up means that the KMS took this client. One that was
+  Up with a credential that the server refuses is Down now: write the right one in the settings. A server
+  that denies the *Query*, or does not have it, is Up, and `query` says which.
+- Breaking: its details have `version`, the KMIP version this client speaks, and no longer `versions`: read
+  `version`. For all those of the server, ask it a *Discover Versions* yourself.
+
+### Fixed
+
+- A time limit of zero, which the library refuses, is said by the name of its setting.
+
 ## [1.3.0] - 2026-12-24
 
 ### Added

@@ -10,6 +10,14 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The settings of TLS of the command line's configuration file: `minimum-tls-version`,
+  `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms` and
+  `crl-file`.
+- The rest of the connection in the same file: `key-passphrase-file`, `pkcs12`, `https-path`,
+  the time limits, `connection`, the *Device* credential and `pool-wait`.
+
 ### Changed
 
 - The snippet that encrypts asks the server to make the IV (*Random IV*): some
