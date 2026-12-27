@@ -254,6 +254,7 @@ needs nothing else.
 | *Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included. | None needed by the caller: [taking a key to a cloud](byok.md) names none for them, checks the one that comes, and names PKCS#8 for private keys. | none needed |
 | The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](interop/cosmian-kms-5.30.0.md#d33-the-digest-of-some-keys-is-not-of-their-key-material)). | Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](transfer.md)). | none needed |
 | An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](interop/cosmian-kms-5.30.0.md#d34-an-ec-key-that-is-registered-is-said-to-be-of-ecdh)). | None: the key signs all the same. A pair that is [moved to it](transfer.md) is told as `differs`. | none needed |
+| A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](interop/cosmian-kms-5.30.0.md#d36-a-key-wrapped-with-aes-gcm-has-its-iv-inside)). | None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding. | none needed |
 
 When the server refuses a request for one of these reasons, the hint of the
 error ([diagnostics](diagnostics.md)) names the setting and the profile; a

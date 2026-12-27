@@ -8,7 +8,7 @@
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
 | Checks | 634 in each of the six configurations: 3804 |
 | Pass | 2719: 1886 with the library as it is by default, and 833 more only with the options that adapt it to a server (all but 12 of those over JSON, where the server refuses masks written by name, the library's default) |
-| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D34). |
+| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D36). |
 | Defects of the library found | None that contradicts the standard |
 
 Below the tables: [the differences](#the-differences), each with whose it is;
@@ -799,6 +799,7 @@ object of the suite left on the server.
 | D33 | The *Digest* of AES and RSA keys it makes, and of those it keeps wrapped, is not of their *Key Material* | all | **Cosmian KMS** |
 | D34 | An EC key that is registered or imported is said to be of ECDH | all | **Cosmian KMS** |
 | D35 | JSON responses: tags of a certificate in another case (`CertificateSubjectCn`) | JSON | **Cosmian KMS** (read from KMIPKit 1.5.0 on) |
+| D36 | A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read | all | **Cosmian KMS** |
 | K1-K3 | Deviations known before this work | | **Cosmian KMS** (already handled) |
 
 ### What Cosmian answered
@@ -1734,6 +1735,25 @@ letter of each word is changed, to a capital, so that "Certificate Subject CN" g
 [transfer](../transfer.md) that looked for its marks in the target stopped at it. From 1.5.0
 on, `TextReading::Lenient`, the default, reads the name of a tag in any case and with or
 without underscores. `Strict` refuses it, as before.
+
+#### D36. A key wrapped with AES-GCM has its IV inside
+
+**What happens.** *Get* and *Export* with a *Key Wrapping Specification* of *Block Cipher
+Mode* GCM give the IV, the ciphertext and the tag as the wrapped key, and a *Key Wrapping
+Data* without *IV/Counter/Nonce*. In *Register* and *Import* the same is expected: a wrapped
+key whose IV is in *Key Wrapping Data* is registered, and *Get* of it unwrapped (or the
+*Import*) fails with *Cryptographic Failure*.
+
+**Reproduction.** The four variants of the row "AES-GCM" of key wrapping, in the suite
+`kmip`; the same with the IV inside pass, in the suite `vendor`. Seen on 5.31.0 on
+2026-12-27, KMIP 2.1, TTLV over TLS. Until then the verification took any of the two, so the
+tables above have the row as passing.
+
+**Standard.** Spec 2.1 §3.3, *Key Wrapping Data*: *IV/Counter/Nonce*, "if required by the
+wrapping method". GCM requires one, and another client looks for it there.
+
+**Verdict: Cosmian KMS.** A key it wraps this way is opened only by who knows where the IV is.
+AES Key Wrap with Padding, which has no IV, has no such difference.
 
 ### Known before this work
 
