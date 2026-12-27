@@ -322,6 +322,7 @@ The [common tests](testing.md#the-common-tests) are the same in the eight langua
 Those that any server will do for are checks of the eight [verification programs](../verifications/README.md).
 These hold these rows; what the others say, each language tests in its own way.
 
+- *Re-Provision*: `request_of_re_provision`.
 - One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
@@ -343,13 +344,15 @@ These hold these rows; what the others say, each language tests in its own way.
 - A number KMIP does not define: `item_written_and_read`.
 - A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
+- Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
-- Checking the settings of TLS without connecting: `tls_checked_without_connecting`.
+- Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.
 - A pool of size zero is refused: `pool_of_size_zero`.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
+- The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - A transport of the program's own: `transport_that_throws`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
@@ -366,12 +369,14 @@ These hold these rows; what the others say, each language tests in its own way.
 - Its limits as constants: `envelope_limits`.
 - Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`.
 - Signing JWT and JWS: `jwt_vectors`.
+- Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - Moving keys from a server to another: `transfer_of_a_key`.
 - Policies in YAML: `agility_name_with_a_zero`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`.
 - A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`.
+- A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`.
 - The key to verify, decrypt or renew with: `agility_reference_stays_one`.
 - Its status, field by field: `agility_status_that_needs_a_person`.
 - A time, a number or a size of zero is the default: `agility_page_of_size_zero`.

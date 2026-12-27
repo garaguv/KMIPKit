@@ -354,6 +354,55 @@ func TestCommonRequestWithLimitsOfZero(t *testing.T) {
 	expect(t, header.Child(kmipkit.TagMaximumResponseSize) == nil, "a zero is not sent")
 }
 
+func TestCommonRequestOfReProvision(t *testing.T) {
+	client, transport := commonInMemory(t)
+	certificate := kmipkit.Certificate{CertificateType: kmipkit.CertificateTypeX509, CertificateValue: []byte("der")}.Item()
+	_, err := client.ReProvision(t.Context(), &kmipkit.ReProvisionRequest{Certificate: certificate})
+	expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
+	sent := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.last))
+	expect(t, sent.Find(kmipkit.TagOperation).Number == int64(kmipkit.OperationReProvision), "the operation")
+	expect(t, bytes.Equal(sent.Find(kmipkit.TagCertificate).Find(kmipkit.TagCertificateValue).Bytes, []byte("der")), "the certificate")
+}
+
+func TestCommonHelpersTakeAReference(t *testing.T) {
+	wrappingKey := must(hex.DecodeString(commonRows(t, "helpers_take_a_reference")[0][0]))
+	key := kmipkit.ReferenceID("k1")
+	envelope := must(kmipkit.NewEnvelope(key))
+	defer envelope.Close()
+	expect(t, envelope.Key() == key, "the key of the envelope")
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item()
+	for _, helper := range []func(*kmipkit.Client) error{
+		func(client *kmipkit.Client) error { _, err := client.Retire(t.Context(), key, reason); return err },
+		func(client *kmipkit.Client) error {
+			_, err := kmipkit.BYOKWrap(client, key, kmipkit.CloudAWS, wrappingKey, "")
+			return err
+		},
+		func(client *kmipkit.Client) error { _, err := kmipkit.ReadJWSKey(client, key, ""); return err },
+		func(client *kmipkit.Client) error { _, err := envelope.Seal(client, []byte{1}, []byte{2}); return err },
+	} {
+		transport := &firstTransport{loopBack: loopBack{handler: &kmipkit.Handler{}}}
+		client := must(kmipkit.ClientOver(transport, kmipkit.Version30))
+		err := helper(client)
+		client.Close()
+		expect(t, kindOf(err) == kmipkit.StatusServer, fmt.Sprint(err))
+		named := must(kmipkit.Decode(kmipkit.EncodingTTLV, transport.first)).Find(kmipkit.TagUniqueIdentifier)
+		expect(t, named.Type == kmipkit.ItemTypeReference && named.Text == "k1", fmt.Sprint(named))
+	}
+}
+
+// firstTransport keeps the first message it is given.
+type firstTransport struct {
+	loopBack
+	first []byte
+}
+
+func (f *firstTransport) Exchange(request []byte) ([]byte, error) {
+	if f.first == nil {
+		f.first = append([]byte(nil), request...)
+	}
+	return f.loopBack.Exchange(request)
+}
+
 func TestCommonRequestWithAZeroInAText(t *testing.T) {
 	client, transport := commonInMemory(t)
 	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a\x00b")))
@@ -416,6 +465,32 @@ func TestCommonTransportThatThrows(t *testing.T) {
 	defer client.Close()
 	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")))
 	expect(t, kindOf(err) == kmipkit.StatusConnection && strings.Contains(err.Error(), "the tunnel is gone"), fmt.Sprint(err))
+}
+
+// Without a delay: a longest wait of zero is one not given here.
+func TestCommonRetryWithoutAWait(t *testing.T) {
+	retries, started := 0, time.Now()
+	client, err := kmipkit.Connect(&kmipkit.Options{Host: "127.0.0.1", Port: 1,
+		ConnectRetry: &kmipkit.Retry{Attempts: 3}, Trace: func(event kmipkit.Event) {
+			if event.Kind == kmipkit.EventRetrying {
+				retries++
+			}
+		}})
+	if err == nil {
+		client.Close()
+	}
+	expect(t, kindOf(err) == kmipkit.StatusConnection && retries == 3, fmt.Sprint(retries, err))
+	expect(t, time.Since(started) < 30*time.Second, "no wait")
+}
+
+func TestCommonTlsSuiteThatOpensslDoesNotHave(t *testing.T) {
+	const good = "TLS_AES_256_GCM_SHA384"
+	err := (&kmipkit.Options{CipherSuites: good + ":TLS_AES_256_GCM_SHA348"}).CheckTLS()
+	var refused *kmipkit.Error
+	expect(t, errors.As(err, &refused) && refused.Kind == kmipkit.StatusConfiguration &&
+		refused.Values != nil && refused.Values.Setting == "cipher_suites" &&
+		strings.Contains(err.Error(), "TLS_AES_256_GCM_SHA348"), fmt.Sprint(err))
+	expect(t, (&kmipkit.Options{CipherSuites: good}).CheckTLS() == nil, "the good one")
 }
 
 func TestCommonNobodyListens(t *testing.T) {

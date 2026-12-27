@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 use certificates::Certificates;
 use fake::FakeServer;
 use kmipkit::transport::https::HttpsTransport;
+use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
@@ -321,6 +322,38 @@ fn the_server_certificate_must_be_trusted_and_match_the_name() {
 /// [`TlsConfig::check`] says which setting is wrong, by its name and with no
 /// secret, and connecting fails with the same.
 #[test]
+fn common_tls_suite_that_openssl_does_not_have() {
+    const GOOD: &str = "TLS_AES_256_GCM_SHA384";
+    const WRONG: &str = "TLS_AES_256_GCM_SHA348";
+    let refused = |suites: &str, named: &str| {
+        let error = TlsConfig::new().cipher_suites(suites).check().unwrap_err();
+        assert!(
+            matches!(&error, transport::Error::Setting { setting: "cipher_suites", reason } if reason.contains(named)),
+            "{error:?}"
+        );
+    };
+    TlsConfig::new().cipher_suites(GOOD).check().unwrap();
+    let certificates = Certificates::new();
+    let server = &certificates.server;
+    for list in [format!("{GOOD}:{WRONG}"), format!("{WRONG}:{GOOD}")] {
+        refused(&list, WRONG);
+        let listener = ListenerConfig::new()
+            .insecure_accept_anyone()
+            .identity_pem(server.certificate_pem(), server.key_pem())
+            .cipher_suites(&list);
+        let error = Listener::bind("127.0.0.1:0", &listener).unwrap_err();
+        assert!(error.to_string().contains(WRONG), "{error}");
+    }
+    // One of an algorithm that the provider does not have is as unknown.
+    let chacha = "TLS_CHACHA20_POLY1305_SHA256";
+    let list = format!(" {GOOD} :{chacha}:");
+    match fips::refuses("a suite of ChaCha20") {
+        true => refused(&list, chacha),
+        false => TlsConfig::new().cipher_suites(list).check().unwrap(),
+    }
+}
+
+#[test]
 fn common_tls_checked_without_connecting() {
     const SECRET: &str = "hunter2";
     let certificates = Certificates::new();
@@ -357,6 +390,11 @@ fn common_tls_checked_without_connecting() {
         ("cipher_list", new().cipher_list("NO-SUCH-CIPHER")),
         ("cipher_list", new().cipher_list("ALL\0")),
         ("cipher_suites", new().cipher_suites("NO-SUCH-SUITE")),
+        // Of TLS 1.2, by its name of the standard, which OpenSSL knows too.
+        (
+            "cipher_suites",
+            new().cipher_suites("TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"),
+        ),
         ("cipher_suites", new().cipher_suites("\0")),
         ("groups", new().groups("NO-SUCH-GROUP")),
         ("groups", new().groups("P-256\0")),

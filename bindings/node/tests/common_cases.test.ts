@@ -13,7 +13,9 @@ import { rows, unhex } from './cases.ts';
 const { Client, Item, Operation, Tag, Version } = k;
 
 /** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
-async function inMemory(options: { hook?: k.RequestHook; trace?: k.Trace } = {}) {
+async function inMemory(
+  options: { hook?: k.RequestHook; trace?: k.Trace; version?: k.Version } = {},
+) {
   const sent: k.Item[] = [];
   const transport: k.Transport = {
     async exchange(request) {
@@ -21,7 +23,7 @@ async function inMemory(options: { hook?: k.RequestHook; trace?: k.Trace } = {})
       return (await k.respond({}, request)).response;
     },
   };
-  const client = await Client.over(transport, Version.V2_1);
+  const client = await Client.over(transport, options.version ?? Version.V2_1);
   if (options.hook) await client.setRequestHook(options.hook);
   if (options.trace) await client.setTrace(options.trace);
   return { client, sent };
@@ -236,6 +238,35 @@ test('common_request_with_limits_of_zero', async () => {
   await client.close();
 });
 
+test('common_request_of_re_provision', async () => {
+  const { client, sent } = await inMemory();
+  const certificate = k.certificate(k.CertificateType.X_509, Buffer.from('der'));
+  await assert.rejects(client.reProvision({ certificate }), k.KmipServerError);
+  assert.equal(sent[0]!.find(Tag.OPERATION)?.value, Operation.RE_PROVISION);
+  assert.ok(sent[0]!.find(Tag.CERTIFICATE)?.equals(certificate));
+  await client.close();
+});
+
+test('common_helpers_take_a_reference', async () => {
+  const wrappingKey = unhex(rows('helpers_take_a_reference')[0]![0]!);
+  const key = k.Id.reference('k1');
+  const envelope = new k.Envelope(key);
+  assert.equal(envelope.key, key);
+  const one = Buffer.from([1]);
+  for (const helper of [
+    (client: k.Client) => client.retire(key, k.revocationReason(k.RevocationReasonCode.SUPERSEDED)),
+    (client: k.Client) => k.byok.wrap(client, key, k.Cloud.AWS, wrappingKey),
+    (client: k.Client) => k.JwsKey.read(client, key),
+    (client: k.Client) => envelope.seal(client, one, one),
+  ]) {
+    const { client, sent } = await inMemory({ version: Version.V3_0 });
+    await assert.rejects(helper(client), k.KmipServerError);
+    const named = sent[0]!.find(Tag.UNIQUE_IDENTIFIER)!;
+    assert.ok(named.equals(Item.reference(Tag.UNIQUE_IDENTIFIER, 'k1')), String(named));
+    await client.close();
+  }
+});
+
 test('common_structure_with_a_zero', () => {
   for (const length of [0, undefined]) {
     const block = k.types.keyBlock.toItem({
@@ -321,6 +352,32 @@ test('common_transport_that_throws', async () => {
     return true;
   });
   await client.close();
+});
+
+test('common_retry_without_a_wait', async () => {
+  let retries = 0;
+  const started = Date.now();
+  const options = {
+    host: '127.0.0.1',
+    port: 1,
+    connectRetry: { attempts: 3, delayMs: 60_000, maxDelayMs: 0 },
+    trace: (event: k.Event) => void (retries += event.kind === k.EventKind.RETRYING ? 1 : 0),
+  };
+  await assert.rejects(Client.connect(options), k.ConnectionFailure);
+  assert.equal(retries, 3);
+  assert.ok(Date.now() - started < 30_000);
+});
+
+test('common_tls_suite_that_openssl_does_not_have', async () => {
+  const good = 'TLS_AES_256_GCM_SHA384';
+  await assert.rejects(
+    k.checkTls({ host: 'h', cipherSuites: `${good}:TLS_AES_256_GCM_SHA348` }),
+    (error) =>
+      error instanceof k.ConfigurationError &&
+      error.values?.setting === 'cipher_suites' &&
+      error.message.includes('TLS_AES_256_GCM_SHA348'),
+  );
+  await k.checkTls({ host: 'h', cipherSuites: good });
 });
 
 test('common_nobody_listens', async () => {

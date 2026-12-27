@@ -42,7 +42,7 @@ func checkReport(t *testing.T, report *agility.KMSReport) {
 }
 
 // The Query names no key: it is not waited for.
-func TestACheckWhoseContextEndsIsAbandoned(t *testing.T) {
+func TestCommonAgilityCancelledCheckEndsItsRequest(t *testing.T) {
 	policy := must(agility.PolicyFromYAML(asked))
 	defer policy.Close()
 	ctx, cancel := context.WithCancel(context.Background())

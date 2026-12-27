@@ -4,6 +4,7 @@
 #include "test_harness.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <fstream>
 #include <iterator>
@@ -38,13 +39,14 @@ struct Connected {
     std::shared_ptr<std::vector<Item>> sent = std::make_shared<std::vector<Item>>();
     Client client;
 
-    explicit Connected(Answer answer = answered) : client(over(sent, std::move(answer))) {}
+    explicit Connected(Answer answer = answered, Version version = Version::V2_1)
+        : client(over(sent, std::move(answer), version)) {}
 
-    static Client over(std::shared_ptr<std::vector<Item>> sent, Answer answer) {
+    static Client over(std::shared_ptr<std::vector<Item>> sent, Answer answer, Version version) {
         auto transport = std::make_unique<InMemory>();
         transport->sent = std::move(sent);
         transport->answer = std::move(answer);
-        return Client::over(std::move(transport), Version::V2_1);
+        return Client::over(std::move(transport), version);
     }
 
     /// The Unique Identifier of each request of the message sent.
@@ -318,6 +320,38 @@ int main() {
             }
             KMIP_CHECK(on.sent->empty());
         }},
+        {"common_request_of_re_provision", [] {
+            Connected on;
+            const Bytes der{'d', 'e', 'r'};
+            ReProvisionRequest request{};
+            request.certificate = Structures::certificate(spec::CertificateType::X509, der);
+            (void)error_of<ServerError>(
+                [&] { (void)on.client.re_provision(request); }, ErrorKind::Server);
+            const Item& sent = on.sent->at(0);
+            KMIP_CHECK(sent.find(Tag::Operation)->as_enumeration()
+                       == static_cast<std::uint32_t>(spec::Operation::ReProvision));
+            KMIP_CHECK(*sent.find(Tag::Certificate) == *request.certificate);
+        }},
+        {"common_helpers_take_a_reference", [] {
+            const Bytes wrapping_key = unhex_bytes(rows("helpers_take_a_reference").at(0).at(0));
+            const Id key = Id::reference("k1");
+            const Envelope envelope(key);
+            KMIP_CHECK(envelope.key() == key);
+            const Bytes data{1};
+            const std::vector<std::function<void(Client&)>> helpers{
+                [&](Client& client) {
+                    (void)client.retire(key, Structures::revocation_reason(spec::RevocationReasonCode::Superseded));
+                },
+                [&](Client& client) { (void)Byok::wrap(client, key, Cloud::Aws, wrapping_key); },
+                [&](Client& client) { (void)JwsKey(client, key); },
+                [&](Client& client) { (void)envelope.seal(client, data, "context"); },
+            };
+            for (const auto& helper : helpers) {
+                Connected on(answered, Version::V3_0);
+                (void)error_of<ServerError>([&] { helper(on.client); }, ErrorKind::Server);
+                KMIP_CHECK(*on.sent->at(0).find(Tag::UniqueIdentifier) == Item::reference(Tag::UniqueIdentifier, "k1"));
+            }
+        }},
         {"common_structure_with_a_zero", [] {
             for (const std::optional<std::int32_t> length : {std::optional<std::int32_t>(0), std::optional<std::int32_t>()}) {
                 types::KeyBlock block{};
@@ -382,6 +416,31 @@ int main() {
             const auto failed = error_of<ConnectionError>(
                 [&] { (void)on.client.discover_versions({}); }, ErrorKind::Connection);
             KMIP_CHECK(std::string(failed.what()).find("the tunnel is gone") != std::string::npos);
+        }},
+        {"common_retry_without_a_wait", [] {
+            std::atomic<int> retries{0};
+            ClientOptions options = nobody();
+            RetryPolicy retry{};
+            retry.attempts = 3;
+            retry.delay = std::chrono::minutes(1);
+            retry.max_delay = std::chrono::milliseconds(0);
+            options.connect_retry = retry;
+            options.trace = [&](const TraceEvent& event) { retries += event.kind == EventKind::Retrying ? 1 : 0; };
+            const auto started = std::chrono::steady_clock::now();
+            (void)error_of<ConnectionError>([&] { (void)Client::connect(options); }, ErrorKind::Connection);
+            KMIP_CHECK_EQ(retries.load(), 3);
+            KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(30));
+        }},
+        {"common_tls_suite_that_openssl_does_not_have", [] {
+            const std::string good = "TLS_AES_256_GCM_SHA384";
+            ClientOptions options{};
+            options.cipher_suites = good + ":TLS_AES_256_GCM_SHA348";
+            const auto refused =
+                error_of<ConfigurationError>([&] { options.check_tls(); }, ErrorKind::Configuration);
+            KMIP_CHECK_EQ(refused.values()->setting, std::string("cipher_suites"));
+            KMIP_CHECK(std::string(refused.what()).find("TLS_AES_256_GCM_SHA348") != std::string::npos);
+            options.cipher_suites = good;
+            options.check_tls();
         }},
         {"common_nobody_listens", [] {
             const auto failed = error_of<ConnectionError>(

@@ -264,7 +264,7 @@ class SameEverywhereTest {
 
     /** The Query names no key: it is cancelled too, and not only what waits for it. */
     @Test
-    void aCancelledCheckIsAbandoned() throws Exception {
+    void commonAgilityCancelledCheckEndsItsRequest() throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
         CompletableFuture<ErrorKind> ended = new CompletableFuture<>();

@@ -154,6 +154,25 @@ server none
 do Sends, over a transport of the program, a Destroy with a Maximum Response Size of 0, and another whose exchange may take no time.
 then Both are an error of the program and nothing is sent; or, where a zero is one not given (C and Go), both are sent and neither has a Maximum Response Size.
 
+case request_of_re_provision
+row *Re-Provision*
+server none
+do Sends, over a transport of the program, a Re-Provision with a Certificate of X.509 whose value is `der`. No server is asked for one: it would change who its caller is.
+then The message has the operation Re-Provision and that certificate in its payload, and the refusal of the other end is an error of the server.
+
+case helpers_take_a_reference
+row Those (envelope, tokens, keys of the platform, BYOK) and *retire*
+server none
+do In KMIP 3.0, over a transport of the program, gives the Reference `k1` to retire, to BYOK for AWS with the wrapping key of the line, to the reading of a key that signs tokens and to the sealing of an envelope.
+then The first message of each names the object by a Reference, `k1`. The envelope says the same of its key.
+data 30820122300d06092a864886f70d01010105000382010f003082010a0282010100ad280de87bf7bdfefe0ea867631850e652ea7e8879c14ac03876234e2d463e3e6a7362ebc2c60132e7ba19f5284e325e7fcbf27e4003e09a883e1ec86bc68ff2dcf5bb8a5e583c13ba4f5793eda115094b8dc5358373b09edf950ea6b075ee21048a13b59fc274a38b4b83e197770c3e44775e4541ff359151a0a083caedaa5781b55e8d5aaba647aca09682e83ae302f675fecd4607984df3ca9b08e0ba005583ae56b98045a6b83fb9bf1aed6943a6b043c318f0b298a945c9c62eee47ae8bae70ba6e455713422589717a47c964b3209b9db772c05c7944e0a8c06b6aad69ff357b3b2ca0ecca42fa0953f137482a7ece849e473067e37ba9fc78d6edd8450203010001
+
+case retry_without_a_wait
+row The attempts of a retry, without a wait between them
+server none
+do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay.
+then It fails after three retries, which the trace tells, in less than 30 seconds.
+
 case structure_with_a_zero
 row A 0 told from a value that is not there, in the length of a *Key Block*
 server none
@@ -261,6 +280,13 @@ row Checking the settings of TLS without connecting
 server test
 do Checks the settings of TLS with one of them wrong each time (a file that is not there, the key of another certificate, a wrong passphrase, a cipher and a group OpenSSL does not have, a maximum below the minimum, an empty text of revocation lists), and connects with the same. Then checks good ones, with no server.
 then Both fail with a configuration error of the same message, whose value `setting` is the word of docs/tls-recipes.md for it, and the passphrase is not in the message. The good ones pass.
+
+case tls_suite_that_openssl_does_not_have
+row Checking the settings of TLS without connecting
+row Lowest and highest version of TLS, ciphers, groups
+server none
+do Checks the settings of TLS with two suites of TLS 1.3, `TLS_AES_256_GCM_SHA384` and the same misspelt, `TLS_AES_256_GCM_SHA348`; and with the first alone.
+then The two are a configuration error that names the misspelt one, whose value `setting` is `cipher_suites`. The first alone passes.
 
 case revocation_lists_from_text
 row Signature algorithms of TLS; the lists of revoked certificates
@@ -524,6 +550,12 @@ row The key to verify, decrypt or renew with
 server test
 do On a server of KMIP 3.0 that names by reference what it finds, makes two active keys by recipe, and verifies a double signature that names them with texts, and then with references.
 then The first is an error that says `given as a reference`; with references the keys are found, and the error says `of one kind`.
+
+case agility_cancelled_check_ends_its_request
+row A task over the asynchronous pool that makes nothing
+server test
+do Begins a task that makes nothing over the asynchronous pool, and cancels it while its first request is under way, which nobody has answered: a check of what the KMS can do of a policy. In C, an inventory, whose request the program cancels.
+then The task ends as cancelled without the answer, and nothing more is sent.
 
 case agility_page_of_size_zero
 row A time, a number or a size of zero is the default

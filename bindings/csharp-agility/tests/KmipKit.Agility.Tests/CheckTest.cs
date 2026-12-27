@@ -168,6 +168,39 @@ public sealed class CheckTest
         await Assert.ThrowsAsync<ObjectDisposedException>(() => policy.CheckAsync(pool));
     }
 
+    /// <summary>A transport that never answers, and says that it was asked.</summary>
+    private sealed class Silent : IAsyncTransport
+    {
+        internal int Requests;
+
+        internal SemaphoreSlim Asked { get; } = new(0);
+
+        public Task<byte[]> ExchangeAsync(byte[] request)
+        {
+            Interlocked.Increment(ref Requests);
+            Asked.Release();
+            return new TaskCompletionSource<byte[]>().Task;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+
+    [Fact]
+    public async Task CommonAgilityCancelledCheckEndsItsRequest()
+    {
+        var silent = new Silent();
+        using var cancelled = new CancellationTokenSource();
+        using Policy policy = Policy.FromYaml(Asked);
+        await using AsyncPool pool = AsyncPool.Over(silent, KmipVersion.V2_1);
+        Task<KmsReport> check = policy.CheckAsync(pool, cancelled.Token);
+        Assert.True(await silent.Asked.WaitAsync(TimeSpan.FromSeconds(20)));
+        cancelled.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => check.WaitAsync(TimeSpan.FromSeconds(20)));
+        Assert.Equal(1, silent.Requests);
+    }
+
     [Fact]
     public void WhatANewerLibraryAnswersIsNotLost()
     {

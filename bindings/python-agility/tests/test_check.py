@@ -56,6 +56,34 @@ def check_report(report: KmsReport | None) -> None:
     assert all(recipe.why for recipe in report.recipes)
 
 
+def test_common_agility_cancelled_check_ends_its_request() -> None:
+    class Silent:
+        """A transport that never answers."""
+
+        def __init__(self) -> None:
+            self.requests = 0
+            self.asked = asyncio.Event()
+
+        async def exchange(self, request: bytes) -> bytes:
+            self.requests += 1
+            self.asked.set()
+            await asyncio.Event().wait()
+            return b""
+
+    async def ask() -> int:
+        silent = Silent()
+        async with await AsyncPool.over(silent, Version.V2_1) as pool:
+            with Policy.from_yaml(ASKED) as policy:
+                check = asyncio.ensure_future(policy.check_async(pool))
+                await asyncio.wait_for(silent.asked.wait(), 20)
+                check.cancel()
+                done, _ = await asyncio.wait([check], timeout=20)
+                assert done and check.cancelled()
+        return silent.requests
+
+    assert asyncio.run(ask()) == 1
+
+
 def test_an_answer_the_program_has(server: Server) -> None:
     """The answer of a Query the program sent itself says the same."""
 

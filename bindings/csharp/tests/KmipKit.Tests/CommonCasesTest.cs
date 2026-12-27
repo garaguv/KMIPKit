@@ -41,10 +41,11 @@ public sealed class CommonCasesTest
         }
     }
 
-    private static (Client Client, List<Item> Sent) Connected(Func<byte[], byte[]>? answer = null)
+    private static (Client Client, List<Item> Sent) Connected(
+        Func<byte[], byte[]>? answer = null, KmipVersion? version = null)
     {
         var transport = new InMemory(answer);
-        return (Client.Over(transport, KmipVersion.V2_1), transport.Sent);
+        return (Client.Over(transport, version ?? KmipVersion.V2_1), transport.Sent);
     }
 
     private static KmipException Fails(ErrorKind kind, Action task)
@@ -321,6 +322,42 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonRequestOfReProvision()
+    {
+        (Client client, List<Item> sent) = Connected();
+        Item certificate = Structures.Certificate(CertificateType.X509, "der"u8.ToArray());
+        using (client)
+        {
+            Fails(ErrorKind.Server, () => client.ReProvision(new ReProvisionRequest { Certificate = certificate }));
+        }
+        Assert.Equal(Operation.ReProvision, sent[0].Find(Tag.Operation)!.EnumerationValue);
+        Assert.Equal(certificate, sent[0].Find(Tag.Certificate));
+    }
+
+    [Fact]
+    public void CommonHelpersTakeAReference()
+    {
+        byte[] wrappingKey = Unhex(Rows("helpers_take_a_reference").First()[0]);
+        Id key = Id.Reference("k1");
+        using var envelope = new Envelope(key);
+        Assert.Equal(key, envelope.Key);
+        Item reason = Structures.RevocationReason(RevocationReasonCode.Superseded);
+        foreach (Action<Client> helper in (Action<Client>[])[
+            client => client.Retire(key, reason).Send(),
+            client => Byok.Wrap(client, key, Cloud.Aws, wrappingKey),
+            client => JwsKey.Read(client, key),
+            client => envelope.Seal(client, [1], [2])])
+        {
+            (Client client, List<Item> sent) = Connected(version: KmipVersion.V3_0);
+            using (client)
+            {
+                Fails(ErrorKind.Server, () => helper(client));
+            }
+            Assert.Equal(Item.Reference(Tag.UniqueIdentifier, "k1"), sent[0].Find(Tag.UniqueIdentifier));
+        }
+    }
+
+    [Fact]
     public void CommonStructureWithAZero()
     {
         foreach (int? length in (int?[])[0, null])
@@ -412,6 +449,31 @@ public sealed class CommonCasesTest
                 Fails(ErrorKind.Connection, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
             Assert.Contains("the tunnel is gone", failed.ToString());
         }
+    }
+
+    [Fact]
+    public void CommonRetryWithoutAWait()
+    {
+        int retries = 0;
+        ClientOptions options = new ClientOptions("127.0.0.1").WithPort(1)
+            .WithConnectRetry(Retry.Of(3, TimeSpan.FromMinutes(1)).MaxDelay(TimeSpan.Zero))
+            .WithTrace(each => retries += each.Kind == EventKind.Retrying ? 1 : 0);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Fails(ErrorKind.Connection, () => Client.Connect(options));
+        Assert.Equal(3, retries);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
+    }
+
+    [Fact]
+    public void CommonTlsSuiteThatOpensslDoesNotHave()
+    {
+        const string good = "TLS_AES_256_GCM_SHA384";
+        KmipException refused = Fails(
+            ErrorKind.Configuration,
+            new ClientOptions().WithCipherSuites(good + ":TLS_AES_256_GCM_SHA348").CheckTls);
+        Assert.Equal("cipher_suites", refused.Values!.Setting);
+        Assert.Contains("TLS_AES_256_GCM_SHA348", refused.Message, StringComparison.Ordinal);
+        new ClientOptions().WithCipherSuites(good).CheckTls();
     }
 
     [Fact]
