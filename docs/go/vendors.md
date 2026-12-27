@@ -17,15 +17,17 @@ product, Cosmian KMS. This page is how Go spells it.
 | `Options.Vendors`, `client.AddVendor(vendor)` | Tells a client. |
 | `Attributes.Add(item)` | A vendor's attribute, sent among the others. |
 | `kmipkit.WithAttributeReference(reference)`, `kmipkit.NewDeleteAttributeRequest(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
-| `kmipkit.CosmianCertificateAttributes{...}.Item()` | Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
+| `cosmian.CertificateAttributes{...}.Item()` | Cosmian KMS's *Certificate Attributes*, with every field: the subject and issuer its *Certify* reads, as the Rust API's `vendors::cosmian::CertificateAttributes` writes it. |
 | `CallOptions.Extensions` | A vendor's fields of a request, sent after the request's own. |
 | `Batch.Extensions(receipt, items)` | The same, for one request of a batch. |
 | `response.Extensions` | The vendor's fields of a response, as items. |
 | `kmipkit.Naming`, `EncodeNaming`, `DecodeNaming` | Reading and writing an item in JSON or XML with a vendor's names. |
 
-The package has a constant for each tag and value of the products the
-library has tables for (`kmipkit.CosmianTagCertificateAttributes`,
-`kmipkit.CosmianCryptographicAlgorithmCovercrypt`...), generated from the
+Each product the library has tables for has a package of its own
+(`github.com/garaguv/KMIPKit/bindings/go/cosmian`) with its name
+(`cosmian.Product`) and a constant for each of its tags and values
+(`cosmian.TagCertificateAttributes`,
+`cosmian.CryptographicAlgorithmCovercrypt`...), generated from the
 same tables the library uses; `VendorTag` and `VendorValue` find the same
 numbers by name at run time, and return `false` for a name the product
 does not have. A vendor's structure that is more
@@ -39,7 +41,7 @@ Attributes*.
 func cosmianSubject(publicKey kmipkit.ID, commonName string) *kmipkit.CertifyRequest {
 	// Cosmian KMS reads the subject of Certify from a structure of its own,
 	// with all of its 24 fields, the empty ones too.
-	subject := kmipkit.CosmianCertificateAttributes{
+	subject := cosmian.CertificateAttributes{
 		SubjectCN: commonName,
 		SubjectO:  "Example",
 		SubjectC:  "ES",
@@ -87,9 +89,9 @@ A vendor's field of a request (not an attribute) goes in
 ## Vendor attributes by vendor and name
 
 KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`kmipkit.CosmianTagCertificateAttributes`): it is asked for and deleted by
+(`cosmian.TagCertificateAttributes`): it is asked for and deleted by
 that tag, as a standard attribute is,
-`kmipkit.WithAttributeReference(kmipkit.CosmianTagCertificateAttributes)`.
+`kmipkit.WithAttributeReference(cosmian.TagCertificateAttributes)`.
 The other is a *Vendor Attribute*, an *Attribute* structure that names
 itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
 Reference* is a structure with those two, which `WithAttributeReference`

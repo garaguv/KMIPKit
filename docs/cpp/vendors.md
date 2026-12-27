@@ -4,7 +4,10 @@ Part of the [C++ guide](../cpp.md). See also [vendor extensions](../vendors.md).
 
 Some KMS servers define custom tags and enumeration values in the KMIP vendor
 extension tag range (`0x54xxxx`). Generated vendor constants and helpers live
-under `kmipkit::vendors::<product>` (for example `kmipkit::vendors::cosmian`).
+under `kmipkit::vendors::<product>` (for example `kmipkit::vendors::cosmian`): its
+name (`cosmian::Product`), its tags (`cosmian::Tag::CertificateAttributes`) and the
+values it adds to an enumeration, under the name of that enumeration
+(`cosmian::CryptographicAlgorithm::Covercrypt`).
 
 ## Using generated vendor constants and helpers
 

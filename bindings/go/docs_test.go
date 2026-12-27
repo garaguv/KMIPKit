@@ -215,6 +215,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 	"github.com/garaguv/KMIPKit/bindings/go/sqlfield"
 )
 
@@ -242,6 +243,7 @@ var (
 	_ sql.DB
 	_ = base64.StdEncoding
 	_ sqlfield.Column
+	_ cosmian.CertificateAttributes
 )
 `
 

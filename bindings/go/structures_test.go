@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 // recordingTransport keeps the message it is given and answers nothing:
@@ -210,7 +211,7 @@ func TestCosmianCertificateAttributes(t *testing.T) {
 	if !ok {
 		t.Fatal("the library does not know Cosmian KMS's CertificateAttributes")
 	}
-	subject := kmipkit.CosmianCertificateAttributes{SubjectCN: "backup-signer", SubjectC: "ES",
+	subject := cosmian.CertificateAttributes{SubjectCN: "backup-signer", SubjectC: "ES",
 		IssuerDNQualifier: "q"}.Item()
 	expect(t, subject != nil && subject.Tag == tag && len(subject.Items) == 24,
 		"every field, the empty ones too: "+subject.String())
@@ -219,7 +220,7 @@ func TestCosmianCertificateAttributes(t *testing.T) {
 		text(subject.Child(kmipkit.TagCertificateIssuerDNQualifier)) == "q", "the fields given")
 	empty := subject.Child(kmipkit.TagCertificateSubjectO)
 	expect(t, empty != nil && empty.Type == kmipkit.ItemTypeTextString && empty.Text == "", "an empty field")
-	expect(t, kmipkit.CosmianCertificateAttributes{SubjectCN: "a\x00"}.Item() == nil, "a zero byte")
+	expect(t, cosmian.CertificateAttributes{SubjectCN: "a\x00"}.Item() == nil, "a zero byte")
 }
 
 // Required fields are checked by the library, the same for every binding,

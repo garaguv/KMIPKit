@@ -94,7 +94,7 @@ before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept
 either form:
 
 - **a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like
-  `Cosmian.TagCertificateAttributes`), converted into an *Attribute Reference*;
+  `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;
 - **an *Attribute Reference* `Item`**, sent as given — used for vendor
   attributes named by vendor identification and attribute name
   ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).

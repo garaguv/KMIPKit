@@ -159,6 +159,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Changed
 
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
+  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/java/vendors.md)).
 - Cancelling the future that an `AsyncPool` returned cancels its request: it is not sent, or its
   connection is closed. It went on, and only its answer was dropped.
 

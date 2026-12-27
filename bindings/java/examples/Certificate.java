@@ -10,7 +10,7 @@ import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.Profile;
-import io.github.kmipkit.vendors.CosmianCertificateAttributes;
+import io.github.kmipkit.vendors.Cosmian;
 import java.util.Base64;
 
 /**
@@ -39,11 +39,11 @@ public final class Certificate {
 
     /**
      * The subject as Cosmian KMS 5.30.0 reads it: its own Certificate
-     * Attributes structure, which {@code CosmianCertificateAttributes} builds
+     * Attributes structure, which {@code Cosmian.CertificateAttributes} builds
      * with every field, the empty ones too.
      */
     static Item cosmianSubject(String commonName) {
-        return new CosmianCertificateAttributes()
+        return new Cosmian.CertificateAttributes()
             .subjectCn(commonName)
             .subjectO("Example")
             .subjectC("ES")

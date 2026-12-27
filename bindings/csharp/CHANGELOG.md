@@ -161,6 +161,11 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 
 ### Changed
 
+- Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
+  `Cosmian.Tag.CertificateAttributes` and `Cosmian.CryptographicAlgorithm.Covercrypt`, where they were
+  `Cosmian.TagCertificateAttributes` and `Cosmian.CryptographicAlgorithmCovercrypt`. The class
+  `CosmianCertificateAttributes` is `Cosmian.CertificateAttributes`
+  ([vendors](../../docs/csharp/vendors.md)).
 - A `CancellationToken` cancels a request of an `AsyncPool` that is under way, not only one that
   was not sent: the request is abandoned, and its connection closed. The inner exception of the
   `TaskCanceledException` is a `KmipException` of the kind `Cancelled`, whose `NothingWasSent` says

@@ -12,7 +12,7 @@ product, Cosmian KMS. This page is how Java spells it.
 | `io.github.kmipkit.vendors.Cosmian` | The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's. |
 | `Vendor.of(Cosmian.PRODUCT)`, `Vendor.of(Cosmian.PRODUCT, 5, 30, 0)` | "The server is this product", in any version or in that one. |
 | `ClientOptions.vendor(vendor)`, `client.addVendor(vendor)` | Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](#json-and-xml)). |
-| `io.github.kmipkit.vendors.CosmianCertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
+| `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` | Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](#cosmian-kms-certificate-attributes)). |
 | `Attributes.addItem(item)` | A vendor's attribute, sent among the others. |
 | `getAttributes(id).attribute(reference)`, `deleteAttribute(id, reference)` | A vendor's attribute asked for or deleted by its *Attribute Reference* ([below](#vendor-attributes-by-vendor-and-name)). |
 | `Call.extension(item)` | A vendor's field of a request, sent after the request's own. |
@@ -30,10 +30,10 @@ the standard one would, with nothing to convert:
 ```java
 // A value the vendor adds to an enumeration of KMIP.
 Attributes covercrypt = new Attributes()
-    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT);
+    .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, Cosmian.CryptographicAlgorithm.COVERCRYPT);
 
 // An attribute with a tag of the vendor: a structure, as an item.
-Item subject = CosmianCertificateAttributes.subject("service.example.com").item();
+Item subject = Cosmian.CertificateAttributes.subject("service.example.com").item();
 CertifyRequest request = new CertifyRequest()
     .uniqueIdentifier(publicKey)
     .attributes(new Attributes().addItem(subject));
@@ -48,8 +48,8 @@ whole program that sends a vendor's attribute (`KMIP_PROFILE="Cosmian KMS 5.30.0
 ## Vendor attributes by vendor and name
 
 KMIP has two ways for a vendor's attribute. One has a tag of the vendor
-(`Cosmian.TAG_CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
-tag, as a standard attribute is, `client.getAttributes(key).attribute(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)`.
+(`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`): it is asked for and deleted by that
+tag, as a standard attribute is, `client.getAttributes(key).attribute(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)`.
 The other is a *Vendor Attribute*, an *Attribute* structure that names
 itself by its *Vendor Identification* and *Attribute Name*. Its *Attribute
 Reference* is a structure with those two, given to the shortcuts as an
@@ -83,16 +83,16 @@ one attribute per field: *Certificate Subject CN*, *Certificate Subject O*...
 (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](keys.md)). Cosmian KMS
 5.30.0 refuses them ("Certify from Subject: the subject name is not found in
 the attributes") and reads the subject only from a structure of its own,
-*Certificate Attributes* (`Cosmian.TAG_CERTIFICATE_ATTRIBUTES`), with all of
+*Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of
 its 24 fields, the empty ones too
-([interop.md](../interop.md#cosmian-kms-5300)). `CosmianCertificateAttributes`
+([interop.md](../interop.md#cosmian-kms-5300)). `Cosmian.CertificateAttributes`
 builds it: one setter per field, named as the KMIP attribute
 (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is
 *Certificate Issuer DN Qualifier*), every field empty until set, and `item()`
 for the request:
 
 ```java
-Item subject = new CosmianCertificateAttributes()
+Item subject = new Cosmian.CertificateAttributes()
     .subjectCn("backup-signer")
     .subjectO("Example")
     .subjectC("ES")
@@ -103,7 +103,7 @@ String issued = client.certify(new CertifyRequest()
     .uniqueIdentifier().text();
 ```
 
-`CosmianCertificateAttributes.subject(commonName)` is the common name alone.
+`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone.
 It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and
 of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it
 unless the program does: to a server that follows KMIP, send the standard
@@ -135,7 +135,7 @@ among the others, as the item it is; a vendor's field of a response is in
 
 ```java
 Attributes read = client.getAttributes(new GetAttributesRequest().uniqueIdentifier(key)).attributes();
-Item fromVendor = read.first(Cosmian.TAG_CERTIFICATE_ATTRIBUTES);
+Item fromVendor = read.first(Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
 if (fromVendor != null) {
     System.out.println(fromVendor.describe());
 }
@@ -145,8 +145,8 @@ if (fromVendor != null) {
 
 ```java
 System.out.println(Kmip.vendorProducts());                                    // [Cosmian KMS]
-int tag = Kmip.vendorTag(Cosmian.PRODUCT, "CertificateAttributes");           // Cosmian.TAG_CERTIFICATE_ATTRIBUTES
-int value = Kmip.vendorValue(Cosmian.PRODUCT, Tag.RECOMMENDED_CURVE, "CURVEED25519");   // Cosmian.RECOMMENDED_CURVE_CURVE_ED25519
+int tag = Kmip.vendorTag(Cosmian.PRODUCT, "CertificateAttributes");           // Cosmian.Tag.CERTIFICATE_ATTRIBUTES
+int value = Kmip.vendorValue(Cosmian.PRODUCT, Tag.RECOMMENDED_CURVE, "CURVEED25519");   // Cosmian.RecommendedCurve.CURVE_ED25519
 ```
 
 The names are the ones the product writes in JSON and XML
@@ -162,7 +162,7 @@ otherwise, since KMIP gives them no names
 by hand it is a `Naming`:
 
 ```java
-Item item = CosmianCertificateAttributes.subject("a name").item();
+Item item = Cosmian.CertificateAttributes.subject("a name").item();
 Naming cosmian = new Naming().vendor(Cosmian.PRODUCT).vendorNames(true);
 byte[] json = item.encode(Encoding.JSON, cosmian);
 Item back = Item.decode(Encoding.JSON, json, cosmian);

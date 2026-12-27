@@ -177,7 +177,7 @@ class ProfilesTest {
     @Test
     void theItemsOfAVendorByNameOrInHexadecimal() {
         TestServer test = TestServer.get();
-        Item extension = Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES);
+        Item extension = Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES);
         String hexadecimal = "{\"tag\":\"0x540001\"";
         String byName = "{\"tag\":\"CertificateAttributes\"";
         // In hexadecimal unless told; by name when one call says so.

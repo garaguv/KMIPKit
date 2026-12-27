@@ -365,5 +365,5 @@ signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair
   `client.Register(Structures.Certificate(CertificateType.X509, der))`.
 - Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0
   requires its own *Certificate Attributes* vendor structure, built with
-  `CosmianCertificateAttributes`
+  `Cosmian.CertificateAttributes`
   ([vendor extensions](vendors.md#cosmian-kms-certificate-attributes)).

@@ -723,37 +723,45 @@ fn generate_constants_hpp(root: &Path, spec: &Spec, names: &Names) -> Result<Str
 
     // Vendors
     for vendor in crate::vendors::constants(root, spec)? {
-        let crate::vendors::Constants {
-            module,
-            product,
-            tags,
-            values,
-        } = vendor;
+        let (module, product) = (&vendor.module, &vendor.product);
         let _ = writeln!(
             out,
-            "\n/// {product} vendor extension constants (`vendors/{module}`).\n\
-             namespace kmipkit::vendors::{module} {{\n"
+            "\n/// What {product} adds to KMIP (`vendors/{module}`).\n\
+             namespace kmipkit::vendors::{module} {{\n\n\
+             /// The name of the product, as `Vendor` takes it.\n\
+             inline constexpr const char* Product = {product:?};\n\n\
+             /// The tags {product} adds.\n\
+             namespace Tag {{"
         );
-        for (name, value) in tags {
-            let constant = format!("Tag{}", cpp_pascal(&name)?);
+        for (name, value) in &vendor.tags {
             let _ = writeln!(
                 out,
-                "/// Tag *{name}* of {product}.\n\
-                 inline constexpr spec::Tag {constant} = spec::tag_from_raw(0x{value:06X}u);"
+                "/// *{name}*.\n\
+                 inline constexpr spec::Tag {} = spec::tag_from_raw(0x{value:06X}u);",
+                cpp_pascal(name)?
             );
         }
-        for (enumeration, name, value) in values {
+        out.push_str("} // namespace Tag\n");
+        for (enumeration, values) in vendor.enumerations() {
             let enum_cpp = names
                 .by_spec_name
-                .get(&enumeration)
+                .get(enumeration)
                 .map(|e| format!("spec::{e}"))
                 .unwrap_or_else(|| "std::uint32_t".into());
-            let constant = format!("{}{}", cpp_pascal(&enumeration)?, cpp_pascal(&name)?);
+            let space = cpp_pascal(enumeration)?;
             let _ = writeln!(
                 out,
-                "/// *{name}*, a value of *{enumeration}* for {product}.\n\
-                 inline constexpr {enum_cpp} {constant} = static_cast<{enum_cpp}>(0x{value:08X}u);"
+                "\n/// The values {product} adds to *{enumeration}*.\nnamespace {space} {{"
             );
+            for (name, value) in values {
+                let _ = writeln!(
+                    out,
+                    "/// *{name}*.\n\
+                     inline constexpr {enum_cpp} {} = static_cast<{enum_cpp}>(0x{value:08X}u);",
+                    cpp_pascal(name)?
+                );
+            }
+            let _ = writeln!(out, "}} // namespace {space}");
         }
         let _ = writeln!(out, "\n}} // namespace kmipkit::vendors::{module}");
     }
@@ -1793,6 +1801,21 @@ fn generate_c_names_cpp(
                 spec_const_map.insert(
                     format!("KMIP_{mask_scream}_{bit_scream}"),
                     format!("spec::{mask_pascal}::{bit_pascal}"),
+                );
+            }
+        }
+        for vendor in crate::vendors::constants(root, spec)? {
+            let module = &vendor.module;
+            let tags = vendor.tags.iter().map(|(name, _)| ("Tag", name.as_str()));
+            let values = vendor.values.iter().map(|(e, name, _)| (e.as_str(), name.as_str()));
+            for (group, name) in tags.chain(values) {
+                spec_const_map.insert(
+                    format!("KMIP_{}_{}_{}", c_upper(module), c_upper(group), c_upper(name)),
+                    format!(
+                        "vendors::{module}::{}::{}",
+                        cpp_pascal(group)?,
+                        cpp_pascal(name)?
+                    ),
                 );
             }
         }

@@ -120,6 +120,20 @@ pub struct Constants {
     pub values: Vec<(String, String, u32)>,
 }
 
+impl Constants {
+    /// Its values by the enumeration they extend, in the order of the tables.
+    pub fn enumerations(&self) -> Vec<(&str, Vec<(&str, u32)>)> {
+        let mut all: Vec<(&str, Vec<(&str, u32)>)> = Vec::new();
+        for (enumeration, name, value) in &self.values {
+            match all.last_mut() {
+                Some((last, values)) if last == enumeration => values.push((name, *value)),
+                _ => all.push((enumeration, vec![(name, *value)])),
+            }
+        }
+        all
+    }
+}
+
 /// What each vendor adds, in the order of their directories.
 pub fn constants(root: &Path, spec: &Spec) -> Result<Vec<Constants>, String> {
     let mut all = Vec::new();

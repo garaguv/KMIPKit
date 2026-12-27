@@ -456,7 +456,7 @@ public static class Algorithms
         new Symmetric("AES-XTS", "a 256-bit key", AesAlg, 32, AesAlg, BlockCipherMode.Xts, 0, 16, 48,
             Local.Ciphers.Aes128Xts, false, false),
         new Symmetric("AES-GCM-SIV", "AES-256, Cosmian's Block Cipher Mode 0x80000002", AesAlg, 32, AesAlg,
-            Cosmian.BlockCipherModeGcmSiv, 0, 12, 45, null, false, true),
+            Cosmian.BlockCipherMode.GcmSiv, 0, 12, 45, null, false, true),
         new Symmetric("AES Key Wrap (RFC 3394) as a mode of Encrypt", "AES-256", AesAlg, 32, AesAlg,
             BlockCipherMode.NISTKeyWrap, 0, 0, 32, null, false, false),
         new Symmetric("AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt", "AES-256", AesAlg, 32, AesAlg,

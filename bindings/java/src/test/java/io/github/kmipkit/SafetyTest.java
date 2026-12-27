@@ -341,7 +341,7 @@ class SafetyTest {
             assertEquals(KmipVersion.V2_1, client.version());
             // The vendor's tag is known to the client: a field of it can be sent.
             client.validateRequest(new GetRequest().uniqueIdentifier("x"),
-                new Call().extension(Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)));
+                new Call().extension(Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)));
         }
     }
 

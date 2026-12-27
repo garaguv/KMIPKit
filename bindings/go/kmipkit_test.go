@@ -25,6 +25,7 @@ import (
 	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
+	"github.com/garaguv/KMIPKit/bindings/go/cosmian"
 )
 
 var ctx = context.Background()
@@ -76,11 +77,11 @@ func TestNamesAndStatuses(t *testing.T) {
 	}
 	expect(t, listed == 2 && len(kmipkit.VendorTags("no such product")) == 0, "what a vendor adds")
 	tag, ok := kmipkit.VendorTag("Cosmian KMS", "CertificateAttributes")
-	expect(t, ok && tag == kmipkit.CosmianTagCertificateAttributes, "vendor tag")
+	expect(t, ok && tag == cosmian.TagCertificateAttributes, "vendor tag")
 	expect(t, tag >= kmipkit.TagExtensionFirst && tag <= kmipkit.TagExtensionLast, "vendor range")
-	expect(t, uint32(kmipkit.CosmianBlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
+	expect(t, uint32(cosmian.BlockCipherModeGCMSIV) >= kmipkit.EnumerationExtensionFirst, "vendor value")
 	value, ok := kmipkit.VendorValue("Cosmian KMS", kmipkit.TagBlockCipherMode, "GCMSIV")
-	expect(t, ok && value == uint32(kmipkit.CosmianBlockCipherModeGCMSIV), "vendor value by name")
+	expect(t, ok && value == uint32(cosmian.BlockCipherModeGCMSIV), "vendor value by name")
 
 	mask, ok := kmipkit.DescribeMask(kmipkit.TagCryptographicUsageMask,
 		uint32(kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt))
@@ -167,7 +168,7 @@ func TestItems(t *testing.T) {
 	expect(t, got.Equal(when), "date time")
 
 	// The names of a vendor in JSON and XML.
-	theirs := kmipkit.Structure(kmipkit.CosmianTagCertificateAttributes,
+	theirs := kmipkit.Structure(cosmian.TagCertificateAttributes,
 		kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey))
 	names := &kmipkit.Naming{Vendors: []string{"cosmian"}, VendorNames: true, HexadecimalEnumerations: true}
 	for _, encoding := range []kmipkit.Encoding{kmipkit.EncodingJSON, kmipkit.EncodingXML} {
@@ -178,7 +179,7 @@ func TestItems(t *testing.T) {
 		expect(t, err == nil && strings.Contains(string(named), "CertificateAttributes") &&
 			strings.Contains(string(named), "0x00000002"), "named "+encoding.String())
 		back, err := kmipkit.DecodeNaming(encoding, named, names)
-		expect(t, err == nil && back.Tag == kmipkit.CosmianTagCertificateAttributes, "decoded named")
+		expect(t, err == nil && back.Tag == cosmian.TagCertificateAttributes, "decoded named")
 		_, err = kmipkit.Decode(encoding, named)
 		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "unknown vendor name")
 	}

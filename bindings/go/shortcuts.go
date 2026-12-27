@@ -759,7 +759,7 @@ func ptrTo[T any](value T) *T { return &value }
 // Attribute take an Attribute Reference (WithAttributeReference,
 // NewDeleteAttributeRequest). It is a Tag, the attribute of that tag (a
 // standard one, TagState, or one with a tag of a vendor,
-// CosmianTagCertificateAttributes), or an *Item, the Attribute Reference
+// cosmian.TagCertificateAttributes), or an *Item, the Attribute Reference
 // itself, sent as it is. A vendor's attribute named by its vendor and name,
 // as KMIP writes a Vendor Attribute, is this structure:
 //

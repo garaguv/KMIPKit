@@ -34,7 +34,7 @@ public sealed class ItemsStructuresSafetyTest
         Assert.Equal("Block Cipher Mode", value.Enumeration);
         Assert.Equal([KmipKit.Spec.Tag.BlockCipherMode], value.Tags);
         Assert.Empty(Kmip.VendorTags("no such product"));
-        Assert.Equal(Cosmian.TagCertificateAttributes, Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"));
+        Assert.Equal(Cosmian.Tag.CertificateAttributes, Kmip.VendorTag("Cosmian KMS", "CertificateAttributes"));
         Assert.NotNull(Kmip.StatusName((uint)ErrorKind.Server));
 
         Item structure = Item.Structure(
@@ -151,7 +151,7 @@ public sealed class ItemsStructuresSafetyTest
     public void AnItemIsDescribedWithTheNamesOfAVendor()
     {
         TestServer.EnsureLibraryLoaded();
-        Item theirs = Item.Structure(Cosmian.TagCertificateAttributes);
+        Item theirs = Item.Structure(Cosmian.Tag.CertificateAttributes);
         Assert.DoesNotContain("Certificate Attributes", theirs.Describe());
         Assert.Equal("Certificate Attributes\n", theirs.Describe(new Naming().WithVendor(Cosmian.Product)));
         Assert.Throws<ArgumentException>(() => theirs.Describe(new Naming().WithVendor("no such product")));
@@ -249,12 +249,12 @@ public sealed class ItemsStructuresSafetyTest
             .ToItem();
         Assert.Equal(Tag.CryptographicParameters, cp.Tag);
 
-        Item cosmianCert = new CosmianCertificateAttributes()
+        Item cosmianCert = new Cosmian.CertificateAttributes()
             .WithSubjectCn("app.example.com")
             .WithSubjectO("Example Corp")
             .WithIssuerCn("Example CA")
             .ToItem();
-        Assert.Equal(Cosmian.TagCertificateAttributes, cosmianCert.Tag);
+        Assert.Equal(Cosmian.Tag.CertificateAttributes, cosmianCert.Tag);
     }
 
     [Fact]

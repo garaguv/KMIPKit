@@ -345,10 +345,10 @@ class ShortcutsTest {
             // Also one the latest version no longer has.
             assertEquals(Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.LINK), Starts.attributeReference(Tag.LINK));
             // A vendor's attribute: by a tag of the vendor, or by an Attribute Reference item.
-            same(tls, echo, c -> c.getAttributes("k").attribute(Cosmian.TAG_CERTIFICATE_ATTRIBUTES)
+            same(tls, echo, c -> c.getAttributes("k").attribute(Cosmian.Tag.CERTIFICATE_ATTRIBUTES)
                     .attribute(tierReference()),
                 new GetAttributesRequest().uniqueIdentifier("k").attributeReferences(List.of(
-                    Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Cosmian.TAG_CERTIFICATE_ATTRIBUTES), tierReference())));
+                    Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Cosmian.Tag.CERTIFICATE_ATTRIBUTES), tierReference())));
 
             // The life of a key.
             same(tls, echo, c -> c.activate("k"), new ActivateRequest().uniqueIdentifier("k"));
@@ -684,7 +684,7 @@ class ShortcutsTest {
             GetCall<GetResponse> later = client.get("k").asynchronous(AsynchronousIndicator.OPTIONAL);
             assertEquals(client.previewRequest(new GetRequest().uniqueIdentifier("k"),
                 new Call().asynchronous(AsynchronousIndicator.OPTIONAL)), later.preview());
-            Item extension = Item.structure(Cosmian.TAG_CERTIFICATE_ATTRIBUTES, Item.text(Tag.CERTIFICATE_SUBJECT_CN, "x"));
+            Item extension = Item.structure(Cosmian.Tag.CERTIFICATE_ATTRIBUTES, Item.text(Tag.CERTIFICATE_SUBJECT_CN, "x"));
             assertEquals(
                 echoed(() -> echo.send(new GetRequest().uniqueIdentifier("k"), new Call().extension(extension)
                     .asynchronous(AsynchronousIndicator.PROHIBITED))),

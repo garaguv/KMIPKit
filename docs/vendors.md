@@ -87,11 +87,11 @@ empty ones too, and the type writes them all
 Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes`
 ([vendors](rust/vendors.md#cosmian-kms-the-subject-of-a-certificate)), C
 `kmip_item_cosmian_certificate_attributes` ([vendors](c/vendors.md#cosmian-kms-the-subject-of-a-certificate)),
-Java `io.github.kmipkit.vendors.CosmianCertificateAttributes`
-([vendors](java/vendors.md)), C# `KmipKit.Vendors.CosmianCertificateAttributes`
+Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes`
+([vendors](java/vendors.md)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes`
 ([vendors](csharp/vendors.md#cosmian-kms-certificate-attributes)), C++ `kmipkit::vendors::cosmian::CertificateAttributes`
 ([vendors](cpp/vendors.md)), Python `kmipkit.vendors.Cosmian.CertificateAttributes`
-([vendors](python/vendors.md)), Go `kmipkit.CosmianCertificateAttributes`
+([vendors](python/vendors.md)), Go `cosmian.CertificateAttributes`
 ([vendors](go/vendors.md)) and Node.js `Cosmian.certificateAttributes`
 ([vendors](node/vendors.md)).
 

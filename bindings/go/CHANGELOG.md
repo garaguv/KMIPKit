@@ -188,6 +188,12 @@ its shared library: the notes of each release say which release of
 
 ### Changed
 
+- Breaking: the names of a product are in a package of its own,
+  `github.com/garaguv/KMIPKit/bindings/go/cosmian`: `cosmian.TagCertificateAttributes`,
+  `cosmian.CryptographicAlgorithmCovercrypt` and `cosmian.CertificateAttributes`, where they were
+  `kmipkit.CosmianTagCertificateAttributes`, `kmipkit.CosmianCryptographicAlgorithmCovercrypt` and
+  `kmipkit.CosmianCertificateAttributes`. `cosmian.Product` is the name of the product
+  ([vendors](../../docs/go/vendors.md)).
 - A request of an `AsyncPool` whose context ends is abandoned: it is not sent, or its connection is
   closed. It went on, and only its answer was dropped. `AsyncPool.Retire`, which sends several,
   stops where it is: the object may be left revoked, or deactivated, and not destroyed.

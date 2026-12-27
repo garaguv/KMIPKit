@@ -41,6 +41,7 @@ fn hints_file(
     operations: &[Operation],
     spec: &Spec,
     generated: &[&str],
+    packages: &[(String, String)],
 ) -> Result<String, String> {
     let read =
         |path: &Path| fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()));
@@ -50,20 +51,31 @@ fn hints_file(
     let constants = read(&headers.join("kmipkit_constants.h"))?;
     let directory = root.join("bindings/go");
     let mut sources: Vec<String> = generated.iter().map(ToString::to_string).collect();
-    let mut names: Vec<_> = fs::read_dir(&directory)
-        .map_err(|e| format!("{}: {e}", directory.display()))?
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| {
-            let name = path
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or("");
-            name.ends_with(".go") && !name.ends_with("_test.go") && !name.ends_with("_gen.go")
-        })
-        .collect();
-    names.sort();
-    for path in names {
-        sources.push(read(&path)?);
+    let written = |directory: &Path| -> Result<Vec<String>, String> {
+        let mut names: Vec<_> = fs::read_dir(directory)
+            .map_err(|e| format!("{}: {e}", directory.display()))?
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| {
+                let name = path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .unwrap_or("");
+                name.ends_with(".go") && !name.ends_with("_test.go") && !name.ends_with("_gen.go")
+            })
+            .collect();
+        names.sort();
+        names.iter().map(|path| read(path)).collect()
+    };
+    sources.extend(written(&directory)?);
+    // The packages of the products, with what is written by hand in them.
+    let mut products = Vec::new();
+    for (module, text) in packages {
+        let mut sources = vec![text.clone()];
+        let directory = directory.join(module);
+        if directory.is_dir() {
+            sources.extend(written(&directory)?);
+        }
+        products.push((module.clone(), sources));
     }
     let shim = read(&directory.join("shim.c"))?;
     let methods = operation_names(operations, spec)?
@@ -78,6 +90,7 @@ fn hints_file(
         &methods,
         &sources,
         &shim,
+        &products,
     ))
 }
 
@@ -88,27 +101,37 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let spec = Spec::load(&root.join("spec"))?;
     let names = Names::new(&spec)?;
     let operations = load(root)?;
-    let constants_text = constants(root, &spec, &names)?;
+    let constants_text = constants(&spec)?;
     let operations_text = operations_file(&operations, &spec, &names)?;
     let kmip_types = ffi::load_types(root)?;
     let types_text = types::file(&kmip_types, &names)?;
+    let packages = product_packages(root, &spec, &names)?;
     let hints_text = hints_file(
         root,
         &operations,
         &spec,
         &[&constants_text, &operations_text, &types_text],
+        &packages,
     )?;
-    let files = [
-        (CONSTANTS_OUT, constants_text),
-        (OPERATIONS_OUT, operations_text),
-        (TYPES_OUT, types_text),
-        (ATTRIBUTES_OUT, attributes_file(root, &names)?),
-        (TYPES_TEST_OUT, types::test_file(&kmip_types, &names)),
-        (HINTS_OUT, hints_text),
+    let mut files = vec![
+        (CONSTANTS_OUT.to_string(), constants_text),
+        (OPERATIONS_OUT.to_string(), operations_text),
+        (TYPES_OUT.to_string(), types_text),
+        (ATTRIBUTES_OUT.to_string(), attributes_file(root, &names)?),
+        (
+            TYPES_TEST_OUT.to_string(),
+            types::test_file(&kmip_types, &names),
+        ),
+        (HINTS_OUT.to_string(), hints_text),
     ];
+    for (module, text) in packages {
+        let directory = format!("bindings/go/{module}");
+        fs::create_dir_all(root.join(&directory)).map_err(|e| format!("{directory}: {e}"))?;
+        files.push((format!("{directory}/constants_gen.go"), text));
+    }
     let mut stale = Vec::new();
     for (name, text) in files {
-        let path = root.join(name);
+        let path = root.join(&name);
         if fs::read_to_string(&path).unwrap_or_default() == text {
             continue;
         }
@@ -594,14 +617,14 @@ fn comment(out: &mut String, indent: &str, lines: &[String]) {
     }
 }
 
-fn constants(root: &Path, spec: &Spec, names: &Names) -> Result<String, String> {
+fn constants(spec: &Spec) -> Result<String, String> {
     let mut out = format!(
         "{NOTICE}\n\n\
          package kmipkit\n\n\
          // Every tag, enumeration value and mask bit of KMIP 2.0, 2.1 and 3.0,\n\
-         // from the tables of the specifications (spec/ in the repository), and\n\
-         // what the vendors KMIPKit knows add (vendors/). The name of each\n\
-         // constant is its name in the specification, in Go's case.\n"
+         // from the tables of the specifications (spec/ in the repository). The\n\
+         // name of each constant is its name in the specification, in Go's case.\n\
+         // What a product adds is in the package of the product (cosmian).\n"
     );
     let mut defined = BTreeSet::new();
     let mut define = |name: &str| {
@@ -710,44 +733,70 @@ fn constants(root: &Path, spec: &Spec, names: &Names) -> Result<String, String> 
         out.push_str("\t\t}\n\t\treturn \"\"\n\t})\n}\n");
     }
 
+    Ok(out)
+}
+
+/// The package of each product (`bindings/go/<module>/constants_gen.go`):
+/// its directory and the source with the names it adds.
+fn product_packages(
+    root: &Path,
+    spec: &Spec,
+    names: &Names,
+) -> Result<Vec<(String, String)>, String> {
+    let mut packages = Vec::new();
     for vendor in crate::vendors::constants(root, spec)? {
-        let crate::vendors::Constants {
-            module,
-            product,
-            tags,
-            values,
-        } = vendor;
-        let prefix = go_camel(&module)?;
-        let _ = writeln!(
-            out,
-            "\n// {product} (vendors/{module} in the repository). The values of an\n\
-             // enumeration have the type of the standard enumeration they extend.\n\
-             const ("
+        let (module, product) = (&vendor.module, &vendor.product);
+        let mut out = format!(
+            "{NOTICE}\n\n\
+             // Package {module} has what {product} adds to KMIP, from the tables of\n\
+             // vendors/{module} in the repository: its tags (Tag...), the values it adds\n\
+             // to enumerations of the standard (named as the enumeration they extend,\n\
+             // with its type) and the structures it reads in a form of its own.\n\
+             package {module}\n\n\
+             import kmipkit \"github.com/garaguv/KMIPKit/bindings/go\"\n\n\
+             // Product is the name of the product, as kmipkit.Vendor takes it.\n\
+             const Product = {product:?}\n"
         );
-        for (name, value) in tags {
-            let constant = format!("{prefix}Tag{}", go_camel(&name)?);
+        let mut defined = BTreeSet::new();
+        let mut define = |name: &str| {
+            if defined.insert(name.to_string()) {
+                Ok(())
+            } else {
+                Err(format!("the Go constant {module}.{name} is defined twice"))
+            }
+        };
+        let _ = writeln!(out, "\n// The tags {product} adds.\nconst (");
+        for (name, value) in &vendor.tags {
+            let constant = format!("Tag{}", go_camel(name)?);
             define(&constant)?;
             let _ = writeln!(
                 out,
-                "\t// {constant} is the tag *{name}* of {product}.\n\t{constant} Tag = 0x{value:06X}"
-            );
-        }
-        for (enumeration, name, value) in values {
-            let go = names
-                .by_spec_name
-                .get(&enumeration)
-                .map_or("uint32", String::as_str);
-            let constant = format!("{prefix}{}{}", go_camel(&enumeration)?, go_camel(&name)?);
-            define(&constant)?;
-            let _ = writeln!(
-                out,
-                "\t// {constant} is *{name}*, a value of *{enumeration}* of {product}.\n\
-                 \t{constant} {go} = 0x{value:08X}"
+                "\t// {constant} is the tag *{name}*.\n\t{constant} kmipkit.Tag = 0x{value:06X}"
             );
         }
         out.push_str(")\n");
+        for (enumeration, values) in vendor.enumerations() {
+            let go = names
+                .by_spec_name
+                .get(enumeration)
+                .map_or("uint32".to_string(), |name| format!("kmipkit.{name}"));
+            let _ = writeln!(
+                out,
+                "\n// The values {product} adds to *{enumeration}*.\nconst ("
+            );
+            for (name, value) in values {
+                let constant = format!("{}{}", go_camel(enumeration)?, go_camel(name)?);
+                define(&constant)?;
+                let _ = writeln!(
+                    out,
+                    "\t// {constant} is *{name}*.\n\t{constant} {go} = 0x{value:08X}"
+                );
+            }
+            out.push_str(")\n");
+        }
+        packages.push((vendor.module, out));
     }
-    Ok(out)
+    Ok(packages)
 }
 
 // ---------------------------------------------------------------------------

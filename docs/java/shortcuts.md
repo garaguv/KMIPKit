@@ -115,7 +115,7 @@ attribute in either of two forms, as Rust's take a `Tag` or an
 `AttributeReference`:
 
 - **its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor,
-  `Cosmian.TAG_CERTIFICATE_ATTRIBUTES`), from which they make the
+  `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the
   *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;
 - **the *Attribute Reference* itself**, an `Item`, sent as it is: what
   names a vendor's attribute by its vendor and name

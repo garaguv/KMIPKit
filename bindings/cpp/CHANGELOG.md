@@ -158,6 +158,12 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 
 ### Changed
 
+- Breaking: the names of a product are in its namespace by kind:
+  `vendors::cosmian::Tag::CertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithm::Covercrypt`, where they were
+  `vendors::cosmian::TagCertificateAttributes` and
+  `vendors::cosmian::CryptographicAlgorithmCovercrypt`. `vendors::cosmian::Product` is the name of
+  the product ([vendors](../../docs/cpp/vendors.md)).
 - `InvalidArgumentError` derives from `LibraryError`, and is what every mistake of a
   program throws: half of them threw a plain `LibraryError`. A `catch` of both needs
   that of `InvalidArgumentError` first, as the compiler warns.

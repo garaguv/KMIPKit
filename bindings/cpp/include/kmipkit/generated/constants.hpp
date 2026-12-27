@@ -3523,62 +3523,96 @@ using spec::Tag;
 
 } // namespace kmipkit
 
-/// Cosmian KMS vendor extension constants (`vendors/cosmian`).
+/// What Cosmian KMS adds to KMIP (`vendors/cosmian`).
 namespace kmipkit::vendors::cosmian {
 
-/// Tag *Certificate Attributes* of Cosmian KMS.
-inline constexpr spec::Tag TagCertificateAttributes = spec::tag_from_raw(0x540001u);
-/// *GCM-SIV*, a value of *Block Cipher Mode* for Cosmian KMS.
-inline constexpr spec::BlockCipherMode BlockCipherModeGCMSIV = static_cast<spec::BlockCipherMode>(0x80000002u);
-/// *Legacy NIST Key Wrap*, a value of *Block Cipher Mode* for Cosmian KMS.
-inline constexpr spec::BlockCipherMode BlockCipherModeLegacyNISTKeyWrap = static_cast<spec::BlockCipherMode>(0x8000000Du);
-/// *PKCS#7*, a value of *Certificate Type* for Cosmian KMS.
-inline constexpr spec::CertificateType CertificateTypePKCS7 = static_cast<spec::CertificateType>(0x80000001u);
-/// *FPE-FF1*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmFPEFF1 = static_cast<spec::CryptographicAlgorithm>(0x88800001u);
-/// *Configurable KEM*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmConfigurableKEM = static_cast<spec::CryptographicAlgorithm>(0x88800003u);
-/// *Covercrypt*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmCovercrypt = static_cast<spec::CryptographicAlgorithm>(0x88800004u);
-/// *Covercrypt Bulk*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmCovercryptBulk = static_cast<spec::CryptographicAlgorithm>(0x88800005u);
-/// *X25519 ML-KEM-768*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmX25519MLKEM768 = static_cast<spec::CryptographicAlgorithm>(0x88800006u);
-/// *X448 ML-KEM-1024*, a value of *Cryptographic Algorithm* for Cosmian KMS.
-inline constexpr spec::CryptographicAlgorithm CryptographicAlgorithmX448MLKEM1024 = static_cast<spec::CryptographicAlgorithm>(0x88800007u);
-/// *PKCS#12 Legacy*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypePKCS12Legacy = static_cast<spec::KeyFormatType>(0x88800001u);
-/// *PKCS#7*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypePKCS7 = static_cast<spec::KeyFormatType>(0x88800002u);
-/// *Configurable KEM Secret Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeConfigurableKEMSecretKey = static_cast<spec::KeyFormatType>(0x88800003u);
-/// *Configurable KEM Public Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeConfigurableKEMPublicKey = static_cast<spec::KeyFormatType>(0x88800004u);
-/// *Enclave EC Key Pair*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeEnclaveECKeyPair = static_cast<spec::KeyFormatType>(0x88800005u);
-/// *Enclave EC Shared Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeEnclaveECSharedKey = static_cast<spec::KeyFormatType>(0x88800006u);
-/// *OpenPGP Secret Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeOpenPGPSecretKey = static_cast<spec::KeyFormatType>(0x88800007u);
-/// *OpenPGP Public Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeOpenPGPPublicKey = static_cast<spec::KeyFormatType>(0x88800008u);
-/// *Covercrypt Secret Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeCovercryptSecretKey = static_cast<spec::KeyFormatType>(0x8880000Cu);
-/// *Covercrypt Public Key*, a value of *Key Format Type* for Cosmian KMS.
-inline constexpr spec::KeyFormatType KeyFormatTypeCovercryptPublicKey = static_cast<spec::KeyFormatType>(0x8880000Du);
-/// *Unknown*, a value of *Opaque Data Type* for Cosmian KMS.
-inline constexpr std::uint32_t OpaqueDataTypeUnknown = static_cast<std::uint32_t>(0x80000001u);
-/// *Vendor*, a value of *Opaque Data Type* for Cosmian KMS.
-inline constexpr std::uint32_t OpaqueDataTypeVendor = static_cast<std::uint32_t>(0x80123456u);
-/// *Curve Ed25519*, a value of *Recommended Curve* for Cosmian KMS.
-inline constexpr spec::RecommendedCurve RecommendedCurveCurveEd25519 = static_cast<spec::RecommendedCurve>(0x80000001u);
-/// *Curve Ed448*, a value of *Recommended Curve* for Cosmian KMS.
-inline constexpr spec::RecommendedCurve RecommendedCurveCurveEd448 = static_cast<spec::RecommendedCurve>(0x80000002u);
-/// *Certificate Hold*, a value of *Revocation Reason Code* for Cosmian KMS.
-inline constexpr spec::RevocationReasonCode RevocationReasonCodeCertificateHold = static_cast<spec::RevocationReasonCode>(0x80000001u);
-/// *Remove From CRL*, a value of *Revocation Reason Code* for Cosmian KMS.
-inline constexpr spec::RevocationReasonCode RevocationReasonCodeRemoveFromCRL = static_cast<spec::RevocationReasonCode>(0x80000002u);
-/// *AA Compromise*, a value of *Revocation Reason Code* for Cosmian KMS.
-inline constexpr spec::RevocationReasonCode RevocationReasonCodeAACompromise = static_cast<spec::RevocationReasonCode>(0x80000003u);
+/// The name of the product, as `Vendor` takes it.
+inline constexpr const char* Product = "Cosmian KMS";
+
+/// The tags Cosmian KMS adds.
+namespace Tag {
+/// *Certificate Attributes*.
+inline constexpr spec::Tag CertificateAttributes = spec::tag_from_raw(0x540001u);
+} // namespace Tag
+
+/// The values Cosmian KMS adds to *Block Cipher Mode*.
+namespace BlockCipherMode {
+/// *GCM-SIV*.
+inline constexpr spec::BlockCipherMode GCMSIV = static_cast<spec::BlockCipherMode>(0x80000002u);
+/// *Legacy NIST Key Wrap*.
+inline constexpr spec::BlockCipherMode LegacyNISTKeyWrap = static_cast<spec::BlockCipherMode>(0x8000000Du);
+} // namespace BlockCipherMode
+
+/// The values Cosmian KMS adds to *Certificate Type*.
+namespace CertificateType {
+/// *PKCS#7*.
+inline constexpr spec::CertificateType PKCS7 = static_cast<spec::CertificateType>(0x80000001u);
+} // namespace CertificateType
+
+/// The values Cosmian KMS adds to *Cryptographic Algorithm*.
+namespace CryptographicAlgorithm {
+/// *FPE-FF1*.
+inline constexpr spec::CryptographicAlgorithm FPEFF1 = static_cast<spec::CryptographicAlgorithm>(0x88800001u);
+/// *Configurable KEM*.
+inline constexpr spec::CryptographicAlgorithm ConfigurableKEM = static_cast<spec::CryptographicAlgorithm>(0x88800003u);
+/// *Covercrypt*.
+inline constexpr spec::CryptographicAlgorithm Covercrypt = static_cast<spec::CryptographicAlgorithm>(0x88800004u);
+/// *Covercrypt Bulk*.
+inline constexpr spec::CryptographicAlgorithm CovercryptBulk = static_cast<spec::CryptographicAlgorithm>(0x88800005u);
+/// *X25519 ML-KEM-768*.
+inline constexpr spec::CryptographicAlgorithm X25519MLKEM768 = static_cast<spec::CryptographicAlgorithm>(0x88800006u);
+/// *X448 ML-KEM-1024*.
+inline constexpr spec::CryptographicAlgorithm X448MLKEM1024 = static_cast<spec::CryptographicAlgorithm>(0x88800007u);
+} // namespace CryptographicAlgorithm
+
+/// The values Cosmian KMS adds to *Key Format Type*.
+namespace KeyFormatType {
+/// *PKCS#12 Legacy*.
+inline constexpr spec::KeyFormatType PKCS12Legacy = static_cast<spec::KeyFormatType>(0x88800001u);
+/// *PKCS#7*.
+inline constexpr spec::KeyFormatType PKCS7 = static_cast<spec::KeyFormatType>(0x88800002u);
+/// *Configurable KEM Secret Key*.
+inline constexpr spec::KeyFormatType ConfigurableKEMSecretKey = static_cast<spec::KeyFormatType>(0x88800003u);
+/// *Configurable KEM Public Key*.
+inline constexpr spec::KeyFormatType ConfigurableKEMPublicKey = static_cast<spec::KeyFormatType>(0x88800004u);
+/// *Enclave EC Key Pair*.
+inline constexpr spec::KeyFormatType EnclaveECKeyPair = static_cast<spec::KeyFormatType>(0x88800005u);
+/// *Enclave EC Shared Key*.
+inline constexpr spec::KeyFormatType EnclaveECSharedKey = static_cast<spec::KeyFormatType>(0x88800006u);
+/// *OpenPGP Secret Key*.
+inline constexpr spec::KeyFormatType OpenPGPSecretKey = static_cast<spec::KeyFormatType>(0x88800007u);
+/// *OpenPGP Public Key*.
+inline constexpr spec::KeyFormatType OpenPGPPublicKey = static_cast<spec::KeyFormatType>(0x88800008u);
+/// *Covercrypt Secret Key*.
+inline constexpr spec::KeyFormatType CovercryptSecretKey = static_cast<spec::KeyFormatType>(0x8880000Cu);
+/// *Covercrypt Public Key*.
+inline constexpr spec::KeyFormatType CovercryptPublicKey = static_cast<spec::KeyFormatType>(0x8880000Du);
+} // namespace KeyFormatType
+
+/// The values Cosmian KMS adds to *Opaque Data Type*.
+namespace OpaqueDataType {
+/// *Unknown*.
+inline constexpr std::uint32_t Unknown = static_cast<std::uint32_t>(0x80000001u);
+/// *Vendor*.
+inline constexpr std::uint32_t Vendor = static_cast<std::uint32_t>(0x80123456u);
+} // namespace OpaqueDataType
+
+/// The values Cosmian KMS adds to *Recommended Curve*.
+namespace RecommendedCurve {
+/// *Curve Ed25519*.
+inline constexpr spec::RecommendedCurve CurveEd25519 = static_cast<spec::RecommendedCurve>(0x80000001u);
+/// *Curve Ed448*.
+inline constexpr spec::RecommendedCurve CurveEd448 = static_cast<spec::RecommendedCurve>(0x80000002u);
+} // namespace RecommendedCurve
+
+/// The values Cosmian KMS adds to *Revocation Reason Code*.
+namespace RevocationReasonCode {
+/// *Certificate Hold*.
+inline constexpr spec::RevocationReasonCode CertificateHold = static_cast<spec::RevocationReasonCode>(0x80000001u);
+/// *Remove From CRL*.
+inline constexpr spec::RevocationReasonCode RemoveFromCRL = static_cast<spec::RevocationReasonCode>(0x80000002u);
+/// *AA Compromise*.
+inline constexpr spec::RevocationReasonCode AACompromise = static_cast<spec::RevocationReasonCode>(0x80000003u);
+} // namespace RevocationReasonCode
 
 } // namespace kmipkit::vendors::cosmian

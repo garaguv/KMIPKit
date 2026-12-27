@@ -1952,22 +1952,61 @@ struct ConstantClass {
     docs: Vec<String>,
     /// (C# const name, C screaming suffix, value, doc, hex digits)
     entries: Vec<(String, String, u32, String, usize)>,
+    /// The classes inside it (`Cosmian.Tag`).
+    groups: Vec<ConstantGroup>,
     extra: String,
+}
+
+/// A class inside a class of constants: its name, what its constants start
+/// with in C after the prefix of the class, its documentation and its
+/// constants.
+struct ConstantGroup {
+    class: String,
+    c_name: String,
+    doc: String,
+    entries: Vec<(String, String, u32, String, usize)>,
+}
+
+/// The constants of a class, or of a class inside another.
+fn constant_lines(
+    out: &mut String,
+    indent: &str,
+    entries: &[(String, String, u32, String, usize)],
+) {
+    for (name, _, value, doc, digits) in entries {
+        let _ = writeln!(
+            out,
+            "{indent}/// <summary>{}</summary>\n{indent}public const uint {name} = 0x{value:0digits$X}u;\n",
+            xml_doc_text(doc)
+        );
+    }
 }
 
 impl ConstantClass {
     fn csharp(&self) -> String {
         let mut out = file_start(&[], self.namespace);
         xml_summary(&mut out, "", &self.docs);
-        let _ = writeln!(out, "public static class {}\n{{", self.class);
-        for (name, _, value, doc, digits) in &self.entries {
+        // `partial`: the structures of a product are written by hand
+        // (Vendors/Cosmian.cs), inside its class.
+        let partial = if self.groups.is_empty() {
+            ""
+        } else {
+            "partial "
+        };
+        let _ = writeln!(out, "public static {partial}class {}\n{{", self.class);
+        constant_lines(&mut out, "    ", &self.entries);
+        out.push_str(&self.extra);
+        for group in &self.groups {
             let _ = writeln!(
                 out,
-                "    /// <summary>{}</summary>\n    public const uint {name} = 0x{value:0digits$X}u;\n",
-                xml_doc_text(doc)
+                "\n    /// <summary>{}</summary>\n    public static class {}\n    {{",
+                xml_doc_text(&group.doc),
+                group.class
             );
+            constant_lines(&mut out, "        ", &group.entries);
+            out.truncate(out.trim_end().len());
+            out.push_str("\n    }\n");
         }
-        out.push_str(&self.extra);
         out.push_str("}\n");
         out
     }
@@ -2004,6 +2043,7 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
                 )],
                 class,
                 entries: found,
+                groups: Vec::new(),
                 extra: String::new(),
             });
             Ok(())
@@ -2053,31 +2093,40 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
                 8,
             ),
         ],
+        groups: Vec::new(),
         extra: String::new(),
     });
 
     for vendor in crate::vendors::constants(root, spec)? {
         let class = upper_camel(&vendor.module);
-        let mut entries = Vec::new();
+        let mut tags = Vec::new();
         for (name, value) in &vendor.tags {
-            let cs_name = format!("Tag{}", ident::camel("Tag", name)?);
-            let c_suffix = format!("TAG_{}", screaming(name));
-            entries.push((cs_name, c_suffix, *value, format!("The tag {name}."), 6));
+            let doc = format!("The tag {name}.");
+            tags.push((ident::camel("Tag", name)?, screaming(name), *value, doc, 6));
         }
-        for (enumeration, name, value) in &vendor.values {
-            let cs_name = format!(
-                "{}{}",
-                ident::camel("", enumeration)?,
-                ident::camel(enumeration, name)?
-            );
-            let c_suffix = format!("{}_{}", screaming(enumeration), screaming(name));
-            entries.push((
-                cs_name,
-                c_suffix,
-                *value,
-                format!("{name}, a value of {enumeration}."),
-                8,
-            ));
+        let mut groups = vec![ConstantGroup {
+            class: "Tag".into(),
+            c_name: "TAG".into(),
+            doc: format!("The tags {} adds.", vendor.product),
+            entries: tags,
+        }];
+        for (enumeration, values) in vendor.enumerations() {
+            let mut entries = Vec::new();
+            for (name, value) in values {
+                entries.push((
+                    ident::camel(enumeration, name)?,
+                    screaming(name),
+                    value,
+                    format!("{name}, a value of {enumeration}."),
+                    8,
+                ));
+            }
+            groups.push(ConstantGroup {
+                class: ident::camel("", enumeration)?,
+                c_name: screaming(enumeration),
+                doc: format!("The values {} adds to {enumeration}.", vendor.product),
+                entries,
+            });
         }
         classes.push(ConstantClass {
             sub_dir: "Vendors",
@@ -2093,7 +2142,8 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
                 vendor.product
             ),
             class,
-            entries,
+            entries: Vec::new(),
+            groups,
         });
     }
     Ok(classes)
@@ -2369,7 +2419,24 @@ fn c_names(
     constants: &[ConstantClass],
     c_constants: &str,
 ) -> Result<String, String> {
-    let sources = csharp_sources(root, files)?;
+    let mut sources = csharp_sources(root, files)?;
+    // The structures of a product are classes inside its class: known here
+    // by the whole name (`Cosmian.CertificateAttributes`) and by the one the
+    // C ABI gives them (`kmip_cosmian_certificate_attributes`).
+    let mut inside: BTreeMap<String, String> = BTreeMap::new();
+    for class in constants.iter().filter(|c| c.sub_dir == "Vendors") {
+        let text = sources.get(&class.class).cloned().unwrap_or_default();
+        for part in text.split("\n    public sealed class ").skip(1) {
+            let name: String = part
+                .chars()
+                .take_while(char::is_ascii_alphanumeric)
+                .collect();
+            let body = part.split("\n    }").next().unwrap_or_default();
+            let whole = format!("{}.{name}", class.class);
+            sources.insert(whole.clone(), body.to_string());
+            inside.insert(format!("{}{name}", class.class), whole);
+        }
+    }
     // What has another name in C#, not one the rules below find.
     let mut names: BTreeMap<String, String> = [
         ("kmip_data", "OperationData"),
@@ -2467,8 +2534,10 @@ fn c_names(
         if names.contains_key(&func.name) {
             continue;
         }
-        let class = upper_camel(rest);
-        if let Some(cs) = member(&sources, &class, "ToItem") {
+        let Some(class) = inside.get(&upper_camel(rest)) else {
+            continue;
+        };
+        if let Some(cs) = member(&sources, class, "ToItem") {
             names.insert(func.name.clone(), cs);
         }
     }
@@ -2482,6 +2551,7 @@ fn c_names(
             format!("I{}", upper_camel(rest)),
         ]
         .into_iter()
+        .chain(inside.get(&upper_camel(rest)).cloned())
         // `Data` is the enumeration of that name, not `kmip_data`.
         .find(|class| {
             sources.contains_key(class) && constants.iter().all(|one| one.class != *class)
@@ -2527,6 +2597,18 @@ fn c_names(
             let c = format!("{prefix}_{}", c_suffix.trim_start_matches('_'));
             if defined.contains(c.as_str()) {
                 names.insert(c, format!("{}.{cs_name}", class.class));
+            }
+        }
+        for group in &class.groups {
+            for (cs_name, c_suffix, ..) in &group.entries {
+                let c = format!(
+                    "{prefix}_{}_{}",
+                    group.c_name,
+                    c_suffix.trim_start_matches('_')
+                );
+                if defined.contains(c.as_str()) {
+                    names.insert(c, format!("{}.{}.{cs_name}", class.class, group.class));
+                }
             }
         }
     }

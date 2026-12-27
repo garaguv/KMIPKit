@@ -221,7 +221,7 @@ Exactly what Rust's calls fill, listed in
 - `NewDeleteAttributeRequest(id, attribute)` and
   `WithAttributeReference(attribute)` take a `kmipkit.AttributeReference`,
   as Rust's take a `Tag` or an `AttributeReference`: a `Tag` (`TagState`,
-  or a tag of a vendor, `CosmianTagCertificateAttributes`), of which they
+  or a tag of a vendor, `cosmian.TagCertificateAttributes`), of which they
   write the *Attribute Reference*, or an `*Item`, the *Attribute
   Reference* itself, sent as it is: what names a vendor's attribute by its
   vendor and name ([vendors](vendors.md#vendor-attributes-by-vendor-and-name)).
