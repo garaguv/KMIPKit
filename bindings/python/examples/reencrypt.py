@@ -18,7 +18,7 @@ import sys
 
 from _common import create_aes_key, retire, run, unique_name
 
-from kmipkit import Batch, Client, CryptographicParameters, DataSource
+from kmipkit import Client, CryptographicParameters, DataSource
 from kmipkit.constants import BlockCipherMode, CryptographicUsageMask, Data
 
 
@@ -64,7 +64,7 @@ def reencrypt(client: Client, old: str, new: str) -> None:
     #    The IV and the tag the server chose (AES-GCM has both) go back with
     #    the ciphertext.
     # [batch]
-    batch = Batch(once=True)
+    batch = client.batch()
     decrypted = batch.decrypt(
         old,
         stored.data,

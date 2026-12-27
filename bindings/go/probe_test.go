@@ -223,6 +223,16 @@ func TestProbeNamesWhatItFound(t *testing.T) {
 	server.stateIs(t, options, "untouched 0 1 ")
 }
 
+func TestTheLimitsOfTheConnectionCountInAProbe(t *testing.T) {
+	options := needServer(t).probeServer(t, "cosmian")
+	options.Connection.MaxMessageSize, options.Connection.MaxDepth = 40, 8
+	result, err := kmipkit.Probe(context.Background(), options)
+	// No answer fits.
+	if err != nil || result.Exit != kmipkit.ProbeExitFailed {
+		t.Errorf("%+v, %v", result, err)
+	}
+}
+
 func TestProbeRefusesWhatCannotBe(t *testing.T) {
 	ctx := context.Background()
 	// Nothing listens there: it is refused before anything is sent.

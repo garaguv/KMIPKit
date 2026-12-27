@@ -12,9 +12,12 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"time"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -26,18 +29,42 @@ var (
 	envelopeContext = []byte("table=users;column=iban")
 )
 
+// needsEnvelope is what the server has to have for any of it.
+var needsEnvelope = []string{"Encrypt", "Decrypt"}
+
 func checksEnvelope(s *session) {
-	s.check(areaAgility, "Envelope: seal and open", "an Active AES-256 key",
+	check := func(row, variant, sent string, body checkBody) {
+		s.checkIf(areaEnvelope, row, variant, sent, needsEnvelope, body)
+	}
+	check("Envelope: seal and open", "an Active AES-256 key",
 		"Create; Activate; Encrypt (the data key, AES-GCM); Decrypt", envelopeSealAndOpen)
-	s.check(areaAgility, "Envelope: a changed byte or another context is refused",
+	check("Envelope: a changed byte or another context is refused",
 		"an Active AES-256 key", "Create; Activate; Encrypt; Decrypt (twice)", envelopeChanged)
-	s.check(areaAgility, "Envelope: rewrap to another key", "two Active AES-256 keys",
+	check("Envelope: rewrap to another key", "two Active AES-256 keys",
 		"Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt",
 		envelopeRewrap)
-	s.check(areaAgility, "Envelope: rewrap of files, resumable",
+	check("Envelope: rewrap of files, resumable",
 		"three files sealed with one Active AES-256 key, moved to another",
 		"Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt",
 		envelopeRewrapFiles)
+	check("Envelope: the two suites", "an Active AES-256 key",
+		"Create; Activate; Encrypt and Decrypt (for each suite)", envelopeSuites)
+	check("Envelope: a data key used again", "5 messages with one data key",
+		"Create; Activate; Encrypt (one data key); Decrypt (5 times)", envelopeDataKeyUsedAgain)
+	check("Envelope: streams read in pieces", "the 11 sizes of the common test",
+		"Create; Activate; Encrypt; Decrypt (for each size)", envelopeStreamsInPieces)
+	check("Envelope: a writer that takes a part each time", "100000 bytes, 1000 at most each time",
+		"Create; Activate; Encrypt; Decrypt", envelopeWrittenInParts)
+	check("Envelope: a writer that fails", "after 1000 bytes of 100000",
+		"Create; Activate; Encrypt", envelopeWriterThatFails)
+	check("Envelope: a reader that fails", "after 1000 bytes",
+		"Create; Activate; Encrypt", envelopeReaderThatFails)
+	check("Envelope: data keys forgotten in the middle of a stream", "a writer that forgets them each time",
+		"Create; Activate; Encrypt; Decrypt", envelopeClearedFromAStream)
+	check("Envelope: a large file", "of --file-size bytes",
+		"Create; Activate; Encrypt; Decrypt (twice)", envelopeLargeFile)
+	check("Envelope: the same file twice in a rewrap", "with a file that is no sealed data, twice",
+		"Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key)", envelopeSameFileTwice)
 }
 
 // envelopeOf is an envelope of key, closed when the check ends.
@@ -49,6 +76,28 @@ func (s *session) envelopeOf(key string) (*kmipkit.Envelope, bool) {
 	s.keep(func() { envelope.Close() })
 	return envelope, true
 }
+
+// envelopeOfNewKey is an envelope of a key made for the check.
+func (s *session) envelopeOfNewKey() (*kmipkit.Envelope, bool) {
+	key, ok := s.kmsKey()
+	if !ok {
+		return nil, false
+	}
+	return s.envelopeOf(key)
+}
+
+// folder is a folder for the files of a check, removed when it ends.
+func (s *session) folder() (string, bool) {
+	folder, err := os.MkdirTemp("", "kmipkit-interop-")
+	if err != nil {
+		return "", s.failFile(err)
+	}
+	s.keep(func() { os.RemoveAll(folder) })
+	return folder, true
+}
+
+// failFile is a failure of the disk of this side. Always returns false.
+func (s *session) failFile(err error) bool { return s.failWrong("a file of this program: %v", err) }
 
 // kmsKey is an Active AES-256 key that may Encrypt and Decrypt, destroyed
 // when the check ends.
@@ -88,11 +137,7 @@ func (s *session) refusedOpen(step string, envelope *kmipkit.Envelope, sealed, c
 }
 
 func envelopeSealAndOpen(s *session) bool {
-	key, ok := s.kmsKey()
-	if !ok {
-		return false
-	}
-	envelope, ok := s.envelopeOf(key)
+	envelope, ok := s.envelopeOfNewKey()
 	if !ok {
 		return false
 	}
@@ -101,11 +146,7 @@ func envelopeSealAndOpen(s *session) bool {
 }
 
 func envelopeChanged(s *session) bool {
-	key, ok := s.kmsKey()
-	if !ok {
-		return false
-	}
-	envelope, ok := s.envelopeOf(key)
+	envelope, ok := s.envelopeOfNewKey()
 	if !ok {
 		return false
 	}
@@ -146,11 +187,10 @@ func envelopeRewrap(s *session) bool {
 // envelopeRewrapFiles seals three files with one key, rewraps them to
 // another, and runs the rewrap again.
 func envelopeRewrapFiles(s *session) bool {
-	folder, err := os.MkdirTemp("", "kmipkit-interop-")
-	if err != nil {
-		return s.failWrong("the folder of the files: %v", err)
+	folder, ok := s.folder()
+	if !ok {
+		return false
 	}
-	defer os.RemoveAll(folder)
 	oldKey, ok := s.kmsKey()
 	if !ok {
 		return false
@@ -175,7 +215,7 @@ func envelopeRewrapFiles(s *session) bool {
 			return false
 		}
 		if err := os.WriteFile(file, sealed, 0o600); err != nil {
-			return s.failWrong("a sealed file: %v", err)
+			return s.failFile(err)
 		}
 		files = append(files, file)
 	}
@@ -202,9 +242,379 @@ func envelopeRewrapFiles(s *session) bool {
 	}
 	sealed, err := os.ReadFile(files[0])
 	if err != nil {
-		return s.failWrong("a rewrapped file: %v", err)
+		return s.failFile(err)
 	}
 	onlyNew, ok := s.envelopeOf(newKey)
 	return ok && s.opens("Open with the new key", onlyNew, sealed,
 		"a file opened after the rewrap is not the data sealed")
+}
+
+func envelopeSuites(s *session) bool {
+	key, ok := s.kmsKey()
+	if !ok {
+		return false
+	}
+	for suite, takes := range []uint64{16, 28} {
+		number := uint32(suite + 1)
+		envelope, ok := s.envelopeOf(key)
+		if !ok || !s.settle("Envelope", envelope.SetSuite(number)) {
+			return false
+		}
+		sealed, ok := s.seal(envelope)
+		if !ok {
+			return false
+		}
+		info, err := kmipkit.EnvelopeInfo(sealed)
+		if !s.settle("Read the header", err) {
+			return false
+		}
+		// The tag of its only segment and, in the suite 2, the nonce.
+		more := info.SealedSize - info.HeaderSize - info.PlaintextSize
+		if !s.ensure(more == takes, "the suite %d takes %d bytes in a segment, not %d", number, more, takes) {
+			return false
+		}
+		// Who opens does not say which: the data does.
+		opening, ok := s.envelopeOf(key)
+		if !ok || !s.opens("Open", opening, sealed,
+			fmt.Sprintf("what was sealed with the suite %d is not what was opened", number)) {
+			return false
+		}
+	}
+	return true
+}
+
+func envelopeDataKeyUsedAgain(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok || !s.settle("Envelope", envelope.ReuseDataKey(5, time.Minute)) || s.connection() == nil {
+		return false
+	}
+	encrypts := 0
+	if !s.settle("Set the request hook", s.client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
+		for _, item := range message.Children(kmipkit.TagBatchItem) {
+			if childEnumeration(item, kmipkit.TagOperation) == uint32(kmipkit.OperationEncrypt) {
+				encrypts++
+			}
+		}
+		return kmipkit.Send()
+	})) {
+		return false
+	}
+	var messages [][]byte
+	for range 5 {
+		sealed, ok := s.seal(envelope)
+		if !ok {
+			s.reconnect()
+			return false
+		}
+		messages = append(messages, sealed)
+	}
+	// The connection has the hook: nothing else has to inherit it.
+	s.reconnect()
+	if !s.ensure(encrypts == 1, "5 messages asked the server to encrypt %d data keys, not 1", encrypts) {
+		return false
+	}
+	for _, sealed := range messages {
+		if !s.opens("Open", envelope, sealed, "a message is not what was sealed") {
+			return false
+		}
+	}
+	return true
+}
+
+// envelopeData is size bytes: 0, 1, 2... 255, 0...
+func envelopeData(size int) []byte {
+	data := make([]byte, size)
+	for i := range data {
+		data[i] = byte(i)
+	}
+	return data
+}
+
+// streamCase is a line of the common case envelope_streams_in_pieces
+// (tests/common/cases.txt): the size of a segment and of the data, the most
+// bytes of a read, and the context.
+type streamCase struct {
+	segment uint32
+	size    int
+	most    int
+	context string
+}
+
+// The file is not beside the program when it runs, and Go embeds nothing from
+// out of the module: common_test.go compares them.
+var streamCases = []streamCase{
+	{16, 0, 1, ""},
+	{16, 1, 1, "\x00"},
+	{16, 15, 1, ""},
+	{16, 16, 5, "\xff\x00\xfe"},
+	{16, 17, 16, ""},
+	{16, 32, 17, "ñ"},
+	{16, 100, 7, "a\x00b"},
+	{65536, 65535, 4096, ""},
+	{65536, 65536, 1000, ""},
+	{65536, 65537, 65537, ""},
+	{65536, 200000, 999, "table=users;column=iban"},
+}
+
+// pieces gives at most `most` bytes in each read.
+type pieces struct {
+	from io.Reader
+	most int
+}
+
+func (p pieces) Read(buffer []byte) (int, error) {
+	return p.from.Read(buffer[:min(len(buffer), p.most)])
+}
+
+func envelopeStreamsInPieces(s *session) bool {
+	key, ok := s.kmsKey()
+	if !ok {
+		return false
+	}
+	for _, c := range streamCases {
+		envelope, ok := s.envelopeOf(key)
+		if !ok || !s.settle("Envelope", envelope.SetSegmentSize(c.segment)) {
+			return false
+		}
+		plain, context := envelopeData(c.size), []byte(c.context)
+		var sealed, opened bytes.Buffer
+		if !s.stream("Seal", envelope.SealStream, pieces{bytes.NewReader(plain), c.most}, &sealed, context) ||
+			!s.stream("Open", envelope.OpenStream, pieces{bytes.NewReader(sealed.Bytes()), c.most}, &opened, context) ||
+			!s.ensure(bytes.Equal(opened.Bytes(), plain), "%+v: what was opened is not what was sealed", c) {
+			return false
+		}
+		info, err := kmipkit.EnvelopeInfo(sealed.Bytes())
+		if !s.settle("Read the header", err) ||
+			!s.ensure(info.SegmentSize == c.segment && info.PlaintextSize == uint64(c.size),
+				"%+v: the header says others", c) ||
+			!s.refusedOpen("Open with a byte more of context", envelope, sealed.Bytes(), append(context, 0)) {
+			return false
+		}
+	}
+	return true
+}
+
+// stream seals or opens a stream on the client of the session.
+func (s *session) stream(step string, call func(*kmipkit.Client, io.Reader, io.Writer, []byte) error,
+	reader io.Reader, writer io.Writer, context []byte) bool {
+	return s.connection() != nil && s.settle(step, call(s.client, reader, writer, context))
+}
+
+// parts takes at most 1000 bytes of what it is given.
+type parts struct{ bytes.Buffer }
+
+func (p *parts) Write(data []byte) (int, error) { return p.Buffer.Write(data[:min(len(data), 1000)]) }
+
+func envelopeWrittenInParts(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok {
+		return false
+	}
+	plain := envelopeData(100000)
+	var whole bytes.Buffer
+	if !s.stream("Seal", envelope.SealStream, bytes.NewReader(plain), &whole, nil) {
+		return false
+	}
+	// An io.Writer that takes less than it is given has failed: what cannot be
+	// is that it ends well.
+	return s.fails(envelope.SealStream(s.client, bytes.NewReader(plain), &parts{}, nil), io.ErrShortWrite) &&
+		s.connection() != nil &&
+		s.fails(envelope.OpenStream(s.client, &whole, &parts{}, nil), io.ErrShortWrite)
+}
+
+// failsAfter takes, or gives, so many bytes and then fails.
+type failsAfter struct {
+	left int
+	err  error
+}
+
+func (f *failsAfter) next(wanted int) (int, error) {
+	taken := min(wanted, f.left)
+	f.left -= taken
+	if taken < wanted && taken == 0 {
+		return 0, f.err
+	}
+	return taken, nil
+}
+
+func (f *failsAfter) Read(buffer []byte) (int, error) { return f.next(len(buffer)) }
+
+func (f *failsAfter) Write(data []byte) (int, error) {
+	taken, err := f.next(len(data))
+	if taken < len(data) {
+		err = f.err
+	}
+	return taken, err
+}
+
+// fails: err has to be this failure, or be caused by it.
+func (s *session) fails(err, expected error) bool {
+	if err == nil {
+		return s.failWrong("it did not fail with \"%v\"", expected)
+	}
+	if isTransportFailure(failure(err).Kind) {
+		s.dropClient()
+	}
+	return s.ensure(errors.Is(err, expected), "the error does not say \"%v\": %v", expected, err)
+}
+
+func envelopeWriterThatFails(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok || s.connection() == nil {
+		return false
+	}
+	full := errors.New("the disk is full")
+	return s.fails(envelope.SealStream(s.client, bytes.NewReader(envelopeData(100000)),
+		&failsAfter{1000, full}, nil), full)
+}
+
+func envelopeReaderThatFails(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok || s.connection() == nil {
+		return false
+	}
+	cut := errors.New("the line was cut")
+	return s.fails(envelope.SealStream(s.client, &failsAfter{1000, cut}, io.Discard, nil), cut)
+}
+
+// clears forgets the data keys of the envelope that writes to it.
+type clears struct {
+	bytes.Buffer
+	envelope *kmipkit.Envelope
+}
+
+func (c *clears) Write(data []byte) (int, error) {
+	if err := c.envelope.ClearDataKeys(); err != nil {
+		return 0, err
+	}
+	return c.Buffer.Write(data)
+}
+
+func envelopeClearedFromAStream(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok || !s.settle("Envelope", envelope.ReuseDataKey(10, time.Minute)) {
+		return false
+	}
+	plain := envelopeData(1000)
+	target := &clears{envelope: envelope}
+	if !s.stream("Seal", envelope.SealStream, bytes.NewReader(plain), target, nil) || s.connection() == nil {
+		return false
+	}
+	opened, err := envelope.Open(s.client, target.Bytes(), nil)
+	return s.settle("Open", err) && s.ensure(bytes.Equal(opened, plain), "what was opened is not what was sealed")
+}
+
+func envelopeLargeFile(s *session) bool {
+	envelope, ok := s.envelopeOfNewKey()
+	if !ok {
+		return false
+	}
+	folder, ok := s.folder()
+	if !ok || s.connection() == nil {
+		return false
+	}
+	file := func(name string) string { return filepath.Join(folder, name) }
+	size := numberOption("file-size", 5*1024*1024+1, maxFileSize, "a number")
+	if err := writeEnvelopeData(file("plain"), size); err != nil {
+		return s.failFile(err)
+	}
+	context := []byte("a file")
+	if !s.settle("Seal", envelope.SealFile(s.client, file("plain"), file("sealed"), context)) ||
+		s.connection() == nil ||
+		!s.settle("Open", envelope.OpenFile(s.client, file("sealed"), file("opened"), context)) {
+		return false
+	}
+	same, err := sameFiles(file("plain"), file("opened"))
+	if err != nil {
+		return s.failFile(err)
+	}
+	if !s.ensure(same, "the file that was opened is not the one that was sealed") || s.connection() == nil {
+		return false
+	}
+	err = envelope.OpenFile(s.client, file("sealed"), file("none"), []byte("another"))
+	if err == nil {
+		return s.failWrong("Open with another context was not refused")
+	}
+	if failure(err).Kind != kmipkit.StatusIntegrity {
+		return s.settle("Open with another context", err)
+	}
+	_, err = os.Stat(file("none"))
+	return s.ensure(os.IsNotExist(err), "a file that does not open was left")
+}
+
+// writeEnvelopeData writes size bytes of envelopeData: up to 1 GiB, so not in
+// memory.
+func writeEnvelopeData(path string, size int64) error {
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	piece := envelopeData(1 << 16)
+	for left := size; left > 0 && err == nil; left -= int64(len(piece)) {
+		_, err = file.Write(piece[:min(left, int64(len(piece)))])
+	}
+	return errors.Join(err, file.Close())
+}
+
+func sameFiles(one, other string) (bool, error) {
+	first, err := os.Open(one)
+	if err != nil {
+		return false, err
+	}
+	defer first.Close()
+	second, err := os.Open(other)
+	if err != nil {
+		return false, err
+	}
+	defer second.Close()
+	a, b := make([]byte, 1<<16), make([]byte, 1<<16)
+	for {
+		readA, errA := io.ReadFull(first, a)
+		readB, errB := io.ReadFull(second, b)
+		if !bytes.Equal(a[:readA], b[:readB]) {
+			return false, nil
+		}
+		if errA != nil || errB != nil {
+			// Both files end here, or one of them cannot be read.
+			for _, err := range []error{errA, errB} {
+				if !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+					return false, err
+				}
+			}
+			return true, nil
+		}
+	}
+}
+
+func envelopeSameFileTwice(s *session) bool {
+	oldKey, ok := s.kmsKey()
+	if !ok {
+		return false
+	}
+	moving, ok := s.envelopeOfNewKey()
+	if !ok || !s.settle("Envelope", moving.Accept(oldKey)) {
+		return false
+	}
+	folder, ok := s.folder()
+	if !ok {
+		return false
+	}
+	old, ok := s.envelopeOf(oldKey)
+	if !ok {
+		return false
+	}
+	data, ok := s.seal(old)
+	if !ok || s.connection() == nil {
+		return false
+	}
+	sealed, broken := filepath.Join(folder, "sealed"), filepath.Join(folder, "broken")
+	if err := errors.Join(os.WriteFile(sealed, data, 0o600),
+		os.WriteFile(broken, []byte("no sealed data"), 0o600)); err != nil {
+		return s.failFile(err)
+	}
+	report, err := moving.RewrapFiles(s.client, []string{sealed, broken, sealed, broken})
+	return s.settle("Rewrap the files", err) &&
+		s.ensure(report.Rewrapped == 1 && report.Already == 0 && len(report.Failed) == 1,
+			"rewrapped, already and failed are (%d, %d, %d), not (1, 0, 1)",
+			report.Rewrapped, report.Already, len(report.Failed))
 }

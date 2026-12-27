@@ -214,11 +214,14 @@ func TestNothingPrintsSecrets(t *testing.T) {
 	// Both are secrets in the Rust library (docs/secrets.md).
 	expect(t, string(parameters.InputKeyMaterial) == marker && string(parameters.Random) == marker, "the parameters hold the secrets")
 	values["CryptographicParameters"] = parameters
-	values["a batch"] = func() *kmipkit.Batch {
-		b := kmipkit.NewBatch()
-		b.Add(&kmipkit.RegisterRequest{Object: item}, get)
-		return b
-	}()
+	client, err := kmipkit.ClientOver(&loopBack{handler: &kmipkit.Handler{}}, kmipkit.Version21)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	batch := client.NewBatch()
+	added(batch.Add(kmipkit.NewGetRequest(kmipkit.TextID("a-key")), get))
+	values["a batch"] = batch
 
 	for name, value := range values {
 		mustNotLeak(t, name, value)
@@ -241,8 +244,8 @@ func TestBatchResultsDoNotPrintTheMessages(t *testing.T) {
 		t.Fatalf("client over: %v", err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatch()
-	batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryServerInformation}}, nil)
+	batch := client.NewBatch()
+	added(batch.Add(&kmipkit.QueryRequest{QueryFunctions: []kmipkit.QueryFunction{kmipkit.QueryFunctionQueryServerInformation}}, nil))
 	results, err := client.SendBatch(ctx, batch)
 	if err != nil {
 		t.Fatalf("batch: %v", err)

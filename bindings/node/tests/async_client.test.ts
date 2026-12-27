@@ -10,7 +10,7 @@ import { runInNewContext } from 'node:vm';
 import { closing, Server } from './server.ts';
 import * as k from '../src/index.ts';
 
-const { AsyncPool, Batch, Client, Item, Operation, Tag, Version } = k;
+const { AsyncPool, Client, Item, Operation, Tag, Version } = k;
 const QUERY = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
 const REFUSES: k.RequestHook = () => ({ refuse: 'nothing leaves' });
 
@@ -40,7 +40,7 @@ test('one connection for several requests', async () => {
     client.query({ queryFunctions: QUERY.queryFunctions }),
   ]);
   for (const { operations } of answers) assert.ok(operations!.length > 0);
-  const batch = new Batch();
+  const batch = client.batch();
   const asked = batch.add(QUERY);
   assert.ok((await client.sendBatch(batch)).get(asked).operations!.length > 0);
 
@@ -194,30 +194,28 @@ test('a message already encoded', async () => {
 
 test('a payload of the program for an operation of KMIP', async () => {
   const versions = (answer: k.Item) => assert.ok(answer.child(Tag.PROTOCOL_VERSION) !== null);
-  const options = server.options({ versions: [Version.V2_1] });
+  const options = server.options({ version: Version.V2_1 });
   const client = closing(await Client.connect(options));
   const pool = closing(await AsyncPool.connect(options, 1));
   for (const each of [client, pool]) {
     versions(await each.sendOperation(Operation.DISCOVER_VERSIONS));
-    const batch = new Batch();
+    const batch = each.batch();
     const asked = batch.addOperation(Operation.DISCOVER_VERSIONS);
-    versions((await each.sendBatch(batch)).get(asked));
     // One the version of the connection does not have.
-    batch.addOperation(Operation.DEACTIVATE);
-    await assert.rejects(each.sendBatch(batch), (error) => {
-      assert.ok(error instanceof k.InvalidRequest);
-      assert.ok(error.nothingWasSent);
-      return true;
-    });
+    assert.throws(
+      () => batch.addOperation(Operation.DEACTIVATE),
+      (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
+    );
+    versions((await each.sendBatch(batch)).get(asked));
   }
 });
 
 test('the payload of every answer of a batch, when asked', async () => {
-  const batch = new Batch({ keepPayloads: true });
-  const asked = batch.discoverVersions();
   const client = closing(await Client.connect(server.options()));
   const pool = closing(await AsyncPool.connect(server.options(), 1));
   for (const each of [client, pool]) {
+    const batch = each.batch({ keepPayloads: true });
+    const asked = batch.discoverVersions();
     const results = await each.sendBatch(batch);
     assert.ok(results.get(asked).protocolVersions!.length > 0);
     assert.ok(results.payload(asked).child(Tag.PROTOCOL_VERSION) !== null);

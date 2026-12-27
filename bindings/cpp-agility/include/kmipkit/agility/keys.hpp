@@ -25,10 +25,11 @@ using KeyRequest = std::variant<CreateRequest, CreateKeyPairRequest>;
 
 /// The key `Guard::create_key`, `Guard::rotate` or `Guard::migrate` made.
 struct Created {
-    /// The *Unique Identifier* of the object made; of a pair, of the private key.
-    std::string unique_identifier{};
+    /// The *Unique Identifier* of the object made, as the server wrote it (`Id::reference` if as a
+    /// *Reference* of KMIP 3.0); of a pair, of the private key.
+    Id unique_identifier{};
     /// Of a pair, the public key's.
-    std::optional<std::string> public_key{};
+    std::optional<Id> public_key{};
 
     bool operator==(const Created&) const = default;
 };
@@ -154,7 +155,7 @@ struct InventoryKey {
         NotAsked,
     };
 
-    std::string unique_identifier{};
+    Id unique_identifier{};
     spec::ObjectType object_type{};
     std::vector<std::string> names{};
     /// None if the server does not say it, as the two that follow.
@@ -250,8 +251,9 @@ struct Encrypted {
     }
 
     /// What *Encrypt* answered, with what an answer does not have: the *Authenticated Encryption
-    /// Additional Data* and the *Cryptographic Parameters* of the request. The answer has to name
-    /// the key and have data.
+    /// Additional Data* and the *Cryptographic Parameters* of the request. The answer has to have
+    /// data and name the key with the identifier the server assigned, or a *Reference* of KMIP 3.0
+    /// to it: a *Name* will lead to another key, and is refused.
     [[nodiscard]] static Encrypted of(
         const EncryptResponse& answer,
         std::optional<std::vector<std::uint8_t>> additional_data = std::nullopt,

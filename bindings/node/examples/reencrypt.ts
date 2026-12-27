@@ -13,7 +13,6 @@
 
 import type { Client } from 'kmipkit';
 import {
-  Batch,
   BlockCipherMode,
   cryptographicParameters,
   CryptographicUsageMask,
@@ -40,7 +39,7 @@ async function reencrypt(client: Client, old: string, fresh: string): Promise<vo
   //    output of the last Decrypt of the batch instead of bytes. The IV and the
   //    tag the server chose (AES-GCM has both) go back with the ciphertext.
   // [batch]
-  const batch = new Batch({ once: true });
+  const batch = client.batch();
   const decrypted = batch.decrypt(old, stored.data, {
     cryptographicParameters: gcm,
     ivCounterNonce: stored.ivCounterNonce,

@@ -37,7 +37,7 @@ public sealed class AsyncTest
         AsyncPool pool = await Pool(on, port);
         await using (pool)
         {
-            string old = (await on.Guard.CreateKeyAsync(pool, "dek", "csharp-async")).UniqueIdentifier;
+            Id old = (await on.Guard.CreateKeyAsync(pool, "dek", "csharp-async")).UniqueIdentifier;
             on.Client.Activate(old).Send();
             Assert.Equal(old, await on.Guard.KeyAsync(pool, "csharp-async"));
             Assert.Null(await on.Guard.RotateIfDueAsync(pool, "dek", "csharp-async"));
@@ -47,7 +47,7 @@ public sealed class AsyncTest
             Assert.Equal(old, rotated.Replaced.UniqueIdentifier);
             Assert.Equal(on.Guard.Key(on.Client, "csharp-async"), rotated.Created.UniqueIdentifier);
 
-            string[] Ids(Inventory found) => found.Keys.Select(key => key.UniqueIdentifier).ToArray();
+            Id[] Ids(Inventory found) => found.Keys.Select(key => key.UniqueIdentifier).ToArray();
             Inventory inventory = await on.Guard.InventoryAsync(pool, 1);
             Assert.True(inventory.Complete);
             Assert.Equal(Ids(on.Guard.Inventory(on.Client)), Ids(inventory));
@@ -81,7 +81,7 @@ public sealed class AsyncTest
     {
         using Connected on = MigrationTest.On();
         Encrypted kept = MigrationTest.Kept(on, "csharp-async-data");
-        string old = MigrationTest.Old(on, "dek", "csharp-async-old");
+        Id old = MigrationTest.Old(on, "dek", "csharp-async-old");
         on.Make("signing", "csharp-async-one");
         on.Make("classic", "csharp-async-two");
         await using AsyncPool pool = await Pool(on, TestServer.Get().Pairs);
@@ -115,7 +115,7 @@ public sealed class AsyncTest
         CertificateInventory found = await Certificates.ListAsync(pool, Month);
         Assert.Equal(3, found.Certificates.Count);
         Assert.Equal(Certificates.List(client, Month).Json, found.Json);
-        string old = found.Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
+        Id old = found.Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
         Renewed renewed = await Certificates.RenewAsync(pool, old);
         Assert.Empty(renewed.Problems);
         Assert.Equal(old, renewed.Replaced.UniqueIdentifier);
@@ -147,7 +147,7 @@ public sealed class AsyncTest
         cancelled = new CancellationTokenSource();
         at = Operation.Create;
         Assert.NotEmpty((await on.Guard.CreateKeyAsync(
-            pool, "dek", "csharp-async-cancelled-made", cancelled.Token)).UniqueIdentifier);
+            pool, "dek", "csharp-async-cancelled-made", cancelled.Token)).UniqueIdentifier.Text!);
 
         // Before it is made, and with a task that makes none.
         CancellationToken done = cancelled.Token;
@@ -187,7 +187,7 @@ public sealed class AsyncTest
     {
         ClientOptions options = TestServer.Get().Options(TestServer.Get().Certificates());
         using Client client = Client.Connect(options);
-        string old = Certificates.List(client, Month).Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
+        Id old = Certificates.List(client, Month).Certificates.Single(one => one.Names.Contains("web")).UniqueIdentifier;
         var cancelled = new CancellationTokenSource();
         bool made = false;
         await using AsyncPool pool = await AsyncPool.OpenAsync(

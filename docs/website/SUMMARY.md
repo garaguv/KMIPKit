@@ -1004,6 +1004,8 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [The KMIP client profiles](../client-profiles.md)
 - [Verifying a server](../../verifications/README.md)
   - [Rust](../../verifications/rust/README.md)
+  - [Trying your KMS with KMIPKit](../verifying-your-server.md)
+  - [Cases of your own, without code](../vendor-cases.md)
   - [C](../../verifications/c/README.md)
   - [Java](../../verifications/java/README.md)
   - [C#](../../verifications/csharp/README.md)
@@ -1013,6 +1015,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Node.js](../../verifications/node/README.md)
   - [Cosmian KMS in a container](../../verifications/cosmian/README.md)
   - [The PQCToday KMIP server](../../verifications/pqctoday/README.md)
+  - [A key pair of ML-DSA-65 and one of ML-KEM-768](../../verifications/post-quantum/README.md)
 
 # Tested KMS servers
 
@@ -1163,3 +1166,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0079. The connection of a store is asked for, each time](../decisions/0079-the-connection-of-a-store-is-asked-for.md)
   - [0080. The safe way beside the old one, until the next major version](../decisions/0080-the-safe-way-beside-the-old-one.md)
   - [0081. One list of tests for every language](../decisions/0081-one-list-of-tests-for-every-language.md)
+  - [0082. The verification in suites: every function of KMIPKit against a server](../decisions/0082-the-verification-in-suites.md)
+  - [0083. The verification with the published packages: the program of the same tag](../decisions/0083-the-verification-with-the-published-packages.md)
+  - [0084. One way in the eight languages, and 1.5.0 is the minor version that breaks](../decisions/0084-one-way-in-the-eight-languages.md)
+  - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)

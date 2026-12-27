@@ -449,6 +449,7 @@ dependencies = [
  "kmipkit-probe",
  "log",
  "openssl",
+ "roxmltree",
  "serde_json",
  "tokio",
  "zeroize",
@@ -506,6 +507,7 @@ version = "0.1.0"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
+ "kmipkit-oasis-player",
  "log",
  "openssl",
  "rustls",

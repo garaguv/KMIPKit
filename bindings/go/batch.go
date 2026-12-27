@@ -10,29 +10,29 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"math/bits"
-	"reflect"
-	"sync/atomic"
+	"runtime"
+	"slices"
 	"time"
 )
 
-// Batch is several operations to send in one message. Each request is
-// added with the response it is to fill, and gives a receipt to ask its
-// result with:
+// Batch is several operations to send in one message. Client.NewBatch and
+// AsyncPool.NewBatch make one. Each request is added with the response it is to
+// fill, and gives a receipt to ask its result with:
 //
-//	batch := kmipkit.NewBatchOnce()
+//	batch := client.NewBatch()
 //	var activated kmipkit.ActivateResponse
-//	first := batch.Add(&kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(id)}, &activated)
+//	first, err := batch.Add(&kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(id)}, &activated)
 //	results, err := client.SendBatch(ctx, batch)
 //	if err == nil && results.Err(first) == nil { ... activated ... }
 //
-// A batch is only Go values until it is sent, through any client, and its
-// requests are refused, if they cannot be written, when SendBatch is called.
+// It is sent once: after that, adding to it and sending it again are an error of
+// kind StatusInvalidRequest, and another has to be made. If the error of sending
+// it says that nothing was sent (Error.NothingWasSent: a batch with no request, a
+// request hook that refused, a server that cannot be reached), it stays as it
+// was, and can be sent again.
 //
-// NewBatchOnce makes the one to use: sent once, with its requests as they were
-// when they were added. That of NewBatch reads them when it is sent, so one
-// changed after Add is sent as it is then; and it can be sent again: every
-// request of it is then performed again (a second key, a second destruction).
+// Its fields are read when it is sent, but for ValuesAsGiven. It is for one
+// goroutine at a time.
 type Batch struct {
 	// ErrorContinuation says what the server does with the rest of the
 	// batch when an operation fails. 0: what the server does by default.
@@ -96,164 +96,148 @@ type Batch struct {
 	// then kept twice: without it, only that of a request of AddOperation and of
 	// an answer that could not be read. From 1.5.0 on.
 	KeepPayloads bool
+	// ValuesAsGiven sends the values of enumerations as the numbers given, in
+	// the requests added after it is set: that of CallOptions. From 1.5.0 on.
+	ValuesAsGiven bool
 
-	entries []batchEntry
-	// once is what a batch of NewBatchOnce has besides; nil in one of NewBatch.
-	once *batchOnce
+	held *batchHeld
 }
 
-type batchOnce struct {
-	sent atomic.Bool
-	// number tells its receipts from those of any other batch. Never 0.
-	number int
+// batchHeld is what the copies of a Batch share.
+type batchHeld struct {
+	batch *C.kmip_batch
+	// client is that of the batch; nil if it is of an asynchronous pool.
+	client *Client
+	// err is why there is no batch: the client was closed.
+	err error
+	batchEntries
+}
+
+// batchEntries are the requests of a batch, and the receipts the library gave.
+type batchEntries struct {
+	entries  []batchEntry
+	receipts []Receipt
 }
 
 type batchEntry struct {
-	request    Request
-	response   Response
-	ephemeral  bool
-	extensions []*Item
-	// vendor says it was added with AddOperation, which has no request but
-	// these.
-	vendor    bool
 	operation Operation
-	payload   []*Item
+	response  Response
+	// vendor says it was added with AddOperation: its response is its payload.
+	vendor bool
 }
 
-// Receipt is what a request added to a batch is asked for with. That of a batch
-// of NewBatchOnce says which batch it is of, and any other refuses it. That of
-// a batch of NewBatch is the place of the request: with the results of another
-// batch of NewBatch, it gives those of the request in the same place there, and
-// that is not detected.
-type Receipt int
+// Receipt is what a request added to a batch is asked for with. It says which
+// batch it is of: any other, and its results, refuse it.
+type Receipt uint
 
-// receiptHalf is how many bits of a Receipt are the place of the request; the
-// rest are the number of the batch, or 0.
-const receiptHalf = bits.UintSize / 2
-
-// NewBatch is an empty batch that can be sent more than once, and reads its
-// requests each time. NewBatchOnce is safer.
-func NewBatch() *Batch { return &Batch{} }
-
-var batches atomic.Uint64
-
-// NewBatchOnce is an empty batch that is sent once. Its requests, and the
-// fields of a vendor, are copied when they are added: what is changed in them
-// afterwards is not sent. Only a []byte is not copied, for the program to
-// erase it once the batch was sent. Sending it again, whether the first time
-// worked or not, is an error of kind StatusInvalidArgument, and nothing is
-// sent. A batch that was refused before it was given to a connection (a
-// request that cannot be written, a context that had ended) can still be sent.
-// A receipt of another batch is an error too. From 1.5.0 on.
-func NewBatchOnce() *Batch {
-	// shortcut: the numbers start again after 2^31 batches (2^15 on a 32-bit
-	// system), if a receipt is ever kept that long.
-	number := int(batches.Add(1)%(1<<(receiptHalf-1)-1)) + 1
-	return &Batch{once: &batchOnce{number: number}}
+// NewBatch is an empty batch, for SendBatch. If the client is closed, using the
+// batch says it (ErrClosed).
+func (c *Client) NewBatch() *Batch {
+	held := &batchHeld{client: original(c.self, c)}
+	return held.made(c.with(func(client *C.kmip_client) error {
+		held.batch = C.kmip_batch_new(client)
+		return nil
+	}))
 }
 
-// number is that of the batch in its receipts.
-func (b *Batch) number() int {
-	if b.once == nil {
-		return 0
+// NewBatch is an empty batch, for SendBatch and GoBatch. If the pool is closed,
+// using the batch says it (ErrClosed).
+func (p *AsyncPool) NewBatch() *Batch {
+	held := &batchHeld{}
+	return held.made(p.with(func(pool *C.kmip_async_pool) error {
+		held.batch = C.kmip_async_batch_new(pool)
+		return nil
+	}))
+}
+
+func (h *batchHeld) made(err error) *Batch {
+	h.err = err
+	if err == nil {
+		runtime.AddCleanup(h, func(batch *C.kmip_batch) { C.kmip_batch_free(batch) }, h.batch)
 	}
-	return b.once.number
+	return &Batch{held: h}
 }
 
-// add adds an entry, and gives its receipt.
-func (b *Batch) add(entry batchEntry) Receipt {
-	if b.once != nil {
-		entry.request, entry.payload = copied(entry.request), copied(entry.payload)
+// with calls f with the batch of the library.
+func (b *Batch) with(f func(a *arena, batch *C.kmip_batch) error) error {
+	if b == nil || b.held == nil {
+		return argumentError("no batch: the NewBatch of a client or of an asynchronous pool makes one")
 	}
-	b.entries = append(b.entries, entry)
-	return Receipt(b.number()<<receiptHalf | (len(b.entries) - 1))
-}
-
-// place is that of the request the receipt was given for, in the batch of that
-// number with count requests; false if it is of none.
-func (r Receipt) place(number, count int) (int, bool) {
-	place := int(r) - number<<receiptHalf
-	return place, place >= 0 && place < count
-}
-
-// copied is a request, or the fields of one, that shares nothing with the
-// value but its bytes.
-func copied[T any](value T) T {
-	of := reflect.ValueOf(&value).Elem()
-	of.Set(deepCopy(of, 0))
-	return value
-}
-
-func deepCopy(value reflect.Value, depth int) reflect.Value {
-	// An item that holds itself is refused when it is sent.
-	if depth > 1000 {
-		return value
+	if b.held.err != nil {
+		return b.held.err
 	}
-	switch value.Kind() {
-	case reflect.Pointer, reflect.Interface:
-		if value.IsNil() {
-			return value
-		}
-		if attributes, ok := value.Interface().(*Attributes); ok {
-			out := &Attributes{entries: append([]attribute(nil), attributes.entries...)}
-			for n := range out.entries {
-				out.entries[n].item = copied(out.entries[n].item)
-			}
-			return reflect.ValueOf(out)
-		}
-		inside := deepCopy(value.Elem(), depth+1)
-		if value.Kind() == reflect.Interface {
-			return inside
-		}
-		out := reflect.New(value.Type().Elem())
-		out.Elem().Set(inside)
-		return out
-	case reflect.Slice:
-		if value.IsNil() || value.Type().Elem().Kind() == reflect.Uint8 {
-			return value
-		}
-		out := reflect.MakeSlice(value.Type(), value.Len(), value.Len())
-		for n := range value.Len() {
-			out.Index(n).Set(deepCopy(value.Index(n), depth+1))
-		}
-		return out
-	case reflect.Struct:
-		out := reflect.New(value.Type()).Elem()
-		out.Set(value)
-		for n := range out.NumField() {
-			if field := out.Field(n); field.CanSet() {
-				field.Set(deepCopy(value.Field(n), depth+1))
+	defer runtime.KeepAlive(b.held)
+	a := newArena()
+	defer a.free()
+	return f(a, b.held.batch)
+}
+
+// add has a request added by f, with the settings of the batch that are of each
+// request.
+func (b *Batch) add(entry batchEntry, f func(a *arena, batch *C.kmip_batch, receipt *C.size_t, failure **C.kmip_error) (C.kmip_status, error)) (Receipt, error) {
+	var receipt C.size_t
+	err := b.with(func(a *arena, batch *C.kmip_batch) error {
+		var failure *C.kmip_error
+		if b.ValuesAsGiven {
+			call := (*C.kmip_call)(a.alloc(C.sizeof_kmip_call))
+			call.size = C.sizeof_kmip_call
+			call.values_as_given = true
+			if status := C.kmip_batch_set_call(batch, call, &failure); status != C.KMIP_STATUS_OK {
+				return newError(status, failure)
 			}
 		}
-		return out
-	default:
-		return value
-	}
+		status, err := f(a, batch, &receipt, &failure)
+		if err != nil {
+			return err
+		}
+		if status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		b.held.entries = append(b.held.entries, entry)
+		b.held.receipts = append(b.held.receipts, Receipt(receipt))
+		return nil
+	})
+	return Receipt(receipt), err
 }
 
-// Add adds a request to the batch, with the response it fills when the
-// batch is sent (nil if only its success matters), which must be of the
-// same operation.
-func (b *Batch) Add(request Request, response Response) Receipt {
-	return b.add(batchEntry{request: request, response: response})
+// Add adds a request to the batch, as it is now, with the response it fills when
+// the batch is sent (nil if only its success matters), which must be of the same
+// operation. One that the version of KMIP of the connection does not have, or that
+// cannot be written, is an error here, and the batch keeps the others. What is
+// changed in the request afterwards is not sent, and a []byte of it can be
+// erased at once.
+func (b *Batch) Add(request Request, response Response) (Receipt, error) {
+	if err := check(nil, request, response); err != nil {
+		return 0, err
+	}
+	operation := request.requestOf()
+	return b.add(batchEntry{operation: operation, response: response},
+		func(a *arena, batch *C.kmip_batch, receipt *C.size_t, failure **C.kmip_error) (C.kmip_status, error) {
+			r := request.toC(a)
+			if a.err != nil {
+				return 0, a.err
+			}
+			return C.kmip_batch_add(batch, C.uint32_t(operation), r, receipt, failure), nil
+		})
 }
 
 // AddOperation adds a request of an operation by its number, of a vendor or of
 // KMIP, as Client.SendOperation takes it. The payload of its response is
 // BatchResults.Payload. It fails with StatusInvalidRequest, and nothing is
-// added, if operation is of neither. One the version of the connection does not
-// have fails when the batch is sent, before anything is. From 1.4.0 on; the
-// number of an operation of KMIP, from 1.5.0 on.
+// added, if operation is of neither, or if the version of the connection does
+// not have it. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0 on.
 func (b *Batch) AddOperation(operation Operation, payload []*Item) (Receipt, error) {
-	if operation>>28 != 0x8 && NewResponse(operation) == nil {
-		return -1, &Error{
-			Kind: StatusInvalidRequest,
-			Message: fmt.Sprintf("%s0x%08X is not an operation of KMIP, nor of a vendor, which are 0x80000000 to 0x8FFFFFFF",
-				libraryPrefix, uint32(operation)),
-			NothingWasSent: true,
-		}
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return 0, olderThan140("Batch.AddOperation")
 	}
-	return b.add(batchEntry{vendor: true, operation: operation, payload: payload}), nil
+	return b.add(batchEntry{operation: operation, vendor: true},
+		func(a *arena, batch *C.kmip_batch, receipt *C.size_t, failure **C.kmip_error) (C.kmip_status, error) {
+			items := a.vendorPayload(payload)
+			if a.err != nil {
+				return 0, a.err
+			}
+			return C.kmipkit_go_batch_add_operation(batch, C.uint32_t(operation), items, receipt, failure), nil
+		})
 }
 
 // Ephemeral asks the server not to return the Data output of the request
@@ -265,51 +249,54 @@ func (b *Batch) AddOperation(operation Operation, payload []*Item) (Receipt, err
 // no Data.
 //
 // KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the Ephemeral
-// enumeration Data. It fails if receipt is not of a request of this batch; one
-// of another is not detected if both batches are of NewBatch.
+// enumeration Data. It fails if receipt is not of a request of this batch.
 func (b *Batch) Ephemeral(receipt Receipt) error {
-	place, ok := receipt.place(b.number(), len(b.entries))
-	if !ok {
-		return argumentError("the receipt is not of a request of this batch")
-	}
-	b.entries[place].ephemeral = true
-	return nil
+	return b.with(func(_ *arena, batch *C.kmip_batch) error {
+		var failure *C.kmip_error
+		if status := C.kmip_batch_set_ephemeral(batch, C.size_t(receipt), &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		return nil
+	})
 }
 
 // Extensions adds fields of a vendor to the request receipt was given for,
 // after the fields it has: what CallOptions.Extensions is for a request sent
 // alone. No other request of the batch has them. Called again for the same
 // request, it adds after those of before. It fails if receipt is not of a
-// request of this batch; one of another is not detected if both batches are of
-// NewBatch. From 1.4.0 on.
+// request of this batch. From 1.4.0 on.
 func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
-	place, ok := receipt.place(b.number(), len(b.entries))
-	if !ok {
-		return argumentError("the receipt is not of a request of this batch")
+	if C.kmipkit_go_send_operation_present() == 0 {
+		return olderThan140("Batch.Extensions")
 	}
-	if b.once != nil {
-		fields = copied(fields)
-	}
-	entry := &b.entries[place]
-	entry.extensions = append(entry.extensions, fields...)
-	return nil
+	return b.with(func(a *arena, batch *C.kmip_batch) error {
+		list := a.items(fields)
+		if a.err != nil {
+			return a.err
+		}
+		var failure *C.kmip_error
+		if status := C.kmipkit_go_batch_set_extensions(batch, C.size_t(receipt), list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
+			return newError(status, failure)
+		}
+		return nil
+	})
 }
 
 // Len is how many requests the batch has.
-func (b *Batch) Len() int { return len(b.entries) }
+func (b *Batch) Len() int {
+	if b.held == nil {
+		return 0
+	}
+	return len(b.held.entries)
+}
 
-// String names the operations of the batch. Its requests and responses
-// are not printed: fmt prints what a structure holds without the methods
-// of its values under a verb that does not suit them (%s of a pointer),
-// which would show their secrets.
+// String names the operations of the batch. Its responses are not printed: fmt
+// prints what a structure holds without the methods of its values under a verb
+// that does not suit them (%s of a pointer), which would show their secrets.
 func (b Batch) String() string {
-	operations := make([]string, len(b.entries))
-	for n, entry := range b.entries {
-		if entry.vendor {
-			operations[n] = entry.operation.String()
-			continue
-		}
-		operations[n] = describeOperation(entry.request)
+	operations := make([]string, b.Len())
+	for n := range operations {
+		operations[n] = b.held.entries[n].operation.String()
 	}
 	return fmt.Sprintf("Batch%v", operations)
 }
@@ -320,19 +307,10 @@ func (b Batch) GoString() string { return b.String() }
 // Format writes String whatever the verb.
 func (b Batch) Format(f fmt.State, _ rune) { _, _ = f.Write([]byte(b.String())) }
 
-// describeOperation is the operation of a request, for String.
-func describeOperation(request Request) string {
-	if isNil(request) {
-		return "<nil>"
-	}
-	return request.Op().String()
-}
-
 // BatchResults are the results of a batch that was sent: the responses
 // given to Add are filled, and Err says how each request went.
 type BatchResults struct {
-	// number is that of the batch in its receipts.
-	number   int
+	receipts []Receipt
 	errs     []error
 	payloads []*Item
 	raw      map[Encoding]Secret
@@ -367,9 +345,9 @@ func (r *BatchResults) Len() int { return len(r.errs) }
 // was filled), or how it failed, as it would have alone; a request the
 // server did not perform because an earlier one failed is StatusNotPerformed.
 func (r *BatchResults) Err(receipt Receipt) error {
-	place, ok := receipt.place(r.number, len(r.errs))
-	if !ok {
-		return argumentError("no request of the batch has receipt %d", int(receipt))
+	place := slices.Index(r.receipts, receipt)
+	if place < 0 {
+		return argumentError("the receipt is not of a request of this batch")
 	}
 	return r.errs[place]
 }
@@ -381,8 +359,8 @@ func (r *BatchResults) Err(receipt Receipt) error {
 // response was read, unless the batch said Batch.KeepPayloads. From 1.4.0 on.
 func (r *BatchResults) Payload(receipt Receipt) (*Item, error) {
 	err := r.Err(receipt)
-	place, ok := receipt.place(r.number, len(r.payloads))
-	if !ok {
+	place := slices.Index(r.receipts, receipt)
+	if place < 0 {
 		return nil, err
 	}
 	if payload := r.payloads[place]; payload != nil {
@@ -407,65 +385,31 @@ func (r *BatchResults) Wipe() {
 	wipeItems(r.payloads)
 }
 
-// sentBatch is a batch as it was when it was sent, with the receipts the
-// library gave to its requests.
+// sentBatch is what reads the results of a batch that is sent.
 type sentBatch struct {
-	number       int
-	entries      []batchEntry
-	receipts     []C.size_t
+	batchEntries
 	keepPayloads bool
 }
 
-// mark says of a request just added to a C batch what it was told besides:
-// ephemeral, and the fields of a vendor.
-func (e *batchEntry) mark(a *arena, batch *C.kmip_batch, receipt C.size_t) error {
-	var failure *C.kmip_error
-	if e.ephemeral {
-		if status := C.kmip_batch_set_ephemeral(batch, receipt, &failure); status != C.KMIP_STATUS_OK {
-			return newError(status, failure)
-		}
-	}
-	if len(e.extensions) == 0 {
-		return nil
-	}
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return olderThan140("Batch.Extensions")
-	}
-	list := a.items(e.extensions)
-	if a.err != nil {
-		return a.err
-	}
-	if status := C.kmipkit_go_batch_set_extensions(batch, receipt, list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
-		return newError(status, failure)
-	}
-	return nil
-}
-
-// fill adds the requests of the batch to a C batch.
-func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
-	if len(b.entries) == 0 {
-		return nil, argumentError("the batch is empty")
-	}
-	if b.once != nil && b.once.sent.Load() {
-		return nil, errSentBefore()
-	}
+// toSend writes the fields of the batch, about to be sent.
+func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 	var failure *C.kmip_error
 	if b.ErrorContinuation != 0 {
 		if status := C.kmip_batch_set_error_continuation(batch, C.uint32_t(b.ErrorContinuation), &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
+			return newError(status, failure)
 		}
 	}
 	if b.Asynchronous != 0 {
 		if status := C.kmip_batch_set_asynchronous(batch, C.uint32_t(b.Asynchronous), &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
+			return newError(status, failure)
 		}
 	}
 	if b.AnyOrder {
 		if C.kmipkit_go_send_operation_present() == 0 {
-			return nil, olderThan140("Batch.AnyOrder")
+			return olderThan140("Batch.AnyOrder")
 		}
 		if status := C.kmipkit_go_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
+			return newError(status, failure)
 		}
 	}
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
@@ -477,58 +421,20 @@ func (b *Batch) fill(a *arena, batch *C.kmip_batch) (*sentBatch, error) {
 		call.size = C.sizeof_kmip_call
 		settings.write(a, call)
 		if a.err != nil {
-			return nil, a.err
+			return a.err
 		}
 		if status := C.kmip_batch_set_call(batch, call, &failure); status != C.KMIP_STATUS_OK {
-			return nil, newError(status, failure)
+			return newError(status, failure)
 		}
 	}
-	sent := &sentBatch{number: b.number(), entries: append([]batchEntry{}, b.entries...), keepPayloads: b.KeepPayloads}
-	for n, entry := range sent.entries {
-		var receipt C.size_t
-		if entry.vendor {
-			if C.kmipkit_go_send_operation_present() == 0 {
-				return nil, olderThan140("Batch.AddOperation")
-			}
-			payload := a.vendorPayload(entry.payload)
-			if a.err != nil {
-				return nil, a.err
-			}
-			if status := C.kmipkit_go_batch_add_operation(batch, C.uint32_t(entry.operation), payload, &receipt, &failure); status != C.KMIP_STATUS_OK {
-				return nil, newError(status, failure)
-			}
-		} else {
-			if err := check(nil, entry.request, entry.response); err != nil {
-				return nil, argumentError("request %d of the batch: %s", n, unprefixed(err))
-			}
-			request := entry.request.toC(a)
-			if a.err != nil {
-				return nil, a.err
-			}
-			if status := C.kmip_batch_add(batch, C.uint32_t(entry.request.requestOf()), request, &receipt, &failure); status != C.KMIP_STATUS_OK {
-				return nil, newError(status, failure)
-			}
-		}
-		if err := entry.mark(a, batch, receipt); err != nil {
-			return nil, err
-		}
-		sent.receipts = append(sent.receipts, receipt)
-	}
-	if b.once != nil && b.once.sent.Swap(true) {
-		return nil, errSentBefore()
-	}
-	return sent, nil
-}
-
-func errSentBefore() *Error {
-	return argumentError("the batch was sent already, and is sent once: make another")
+	return nil
 }
 
 // payloadOf is the payload of an answer, or why there is none.
-func payloadOf(results *C.kmip_batch_results, receipt C.size_t) (*Item, error) {
+func payloadOf(results *C.kmip_batch_results, receipt Receipt) (*Item, error) {
 	var payload *C.kmip_item
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_batch_get_payload(results, receipt, &payload, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmipkit_go_batch_get_payload(results, C.size_t(receipt), &payload, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	defer C.kmip_item_free(payload)
@@ -537,8 +443,8 @@ func payloadOf(results *C.kmip_batch_results, receipt C.size_t) (*Item, error) {
 
 // read fills the responses from the results of the library, which it does
 // not free.
-func (s *sentBatch) read(results *C.kmip_batch_results) *BatchResults {
-	out := &BatchResults{number: s.number, errs: make([]error, len(s.entries)), payloads: make([]*Item, len(s.entries)),
+func (s sentBatch) read(results *C.kmip_batch_results) *BatchResults {
+	out := &BatchResults{receipts: s.receipts, errs: make([]error, len(s.entries)), payloads: make([]*Item, len(s.entries)),
 		raw: map[Encoding]Secret{}}
 	a := newArena()
 	defer a.free()
@@ -548,14 +454,13 @@ func (s *sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 			out.payloads[n], out.errs[n] = payloadOf(results, s.receipts[n])
 			continue
 		}
-		operation := entry.request.requestOf()
 		into := entry.response
 		if into == nil {
-			into = NewResponse(operation)
+			into = NewResponse(entry.operation)
 		}
 		c := into.newC(a)
 		var failure *C.kmip_error
-		status := C.kmip_batch_get(results, s.receipts[n], C.uint32_t(operation), c, &failure)
+		status := C.kmip_batch_get(results, C.size_t(s.receipts[n]), C.uint32_t(entry.operation), c, &failure)
 		if status != C.KMIP_STATUS_OK {
 			out.errs[n] = newError(status, failure)
 		}
@@ -578,36 +483,33 @@ func (s *sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 	return out
 }
 
-// SendBatch sends the batch and waits for the answer. The error is the
-// failure of the whole message; the failure of each request is
+// SendBatch sends a batch of this client and waits for the answer. The error is
+// the failure of the whole message; the failure of each request is
 // BatchResults.Err.
 func (c *Client) SendBatch(ctx context.Context, batch *Batch) (*BatchResults, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return nil, err
 		}
 	}
-	if batch == nil {
-		return nil, argumentError("no batch")
-	}
 	var results *BatchResults
-	err := c.run(ctx, func(client *C.kmip_client) error {
-		cBatch := C.kmip_batch_new(client)
-		defer C.kmip_batch_free(cBatch)
-		a := newArena()
-		defer a.free()
-		sent, err := batch.fill(a, cBatch)
-		if err != nil {
-			return err
+	err := batch.with(func(a *arena, cBatch *C.kmip_batch) error {
+		if batch.held.client != original(c.self, c) {
+			return argumentError("the batch was made for another client: send it with that one")
 		}
-		var out *C.kmip_batch_results
-		var failure *C.kmip_error
-		if status := C.kmip_batch_send(cBatch, &out, &failure); status != C.KMIP_STATUS_OK {
-			return newError(status, failure)
-		}
-		defer C.kmip_batch_results_free(out)
-		results = sent.read(out)
-		return nil
+		return c.run(ctx, func(*C.kmip_client) error {
+			if err := batch.toSend(a, cBatch); err != nil {
+				return err
+			}
+			var out *C.kmip_batch_results
+			var failure *C.kmip_error
+			if status := C.kmip_batch_send(cBatch, &out, &failure); status != C.KMIP_STATUS_OK {
+				return newError(status, failure)
+			}
+			defer C.kmip_batch_results_free(out)
+			results = sentBatch{batch.held.batchEntries, batch.KeepPayloads}.read(out)
+			return nil
+		})
 	})
 	return results, err
 }

@@ -17,7 +17,15 @@ from kmipkit.constants import Tag, Version
 from kmipkit.operations import QueryRequest
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, Capability, CheckState, KmsReport, Policy, RecipeCheck
+from kmipkit_agility import (
+    AgilityError,
+    Capability,
+    CheckState,
+    KmsReport,
+    Mode,
+    Policy,
+    RecipeCheck,
+)
 from kmipkit_agility.checks import answers_of, wait_ms
 
 from .conftest import Server
@@ -98,7 +106,7 @@ def test_whether_a_kms_can_make_the_keys(tmp_path: Path, server: Server) -> None
             closed.check(client)
         assert len(sent) == 1
 
-    with central_and_store(tmp_path, server) as (central, store), store.guard():
+    with central_and_store(tmp_path, server) as (central, store), store.guard(Mode.ENFORCE):
         # The program listens a moment after its first guard is made.
         for _ in range(100):
             (answer,) = central.check(ASKED, "client", LONG)

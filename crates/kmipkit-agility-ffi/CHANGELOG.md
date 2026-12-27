@@ -10,8 +10,32 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: `kmip_agility_key` has one more argument, `identifier_kind`, after
+  `unique_identifier`: it receives whether the identifier is a text (`KMIP_ID_TEXT`) or a
+  *Reference* of KMIP 3.0 (`KMIP_ID_REFERENCE`). Write `NULL` there if the server does not
+  name its keys with references. The function is in the header: a program that is not
+  compiled again is not affected.
+- `kmip_agility_created` has `identifier_kind` and `public_key_kind` at its end. Only
+  functions of the header use it, so the number of the ABI is the same.
+- `kmip_agility_store_free` may be called by the own listener of the store: nothing is
+  waited for there. Before, it waited for itself.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: the `kmip_options` of a store follow `kmipkit.h` 1.5.0: a `kmip_retry` of no
+  `attempts` with another field given is refused, and one version in `versions` is asked
+  of the server; `version` fixes one without asking.
+
 ### Added
 
+- What each identifier of a result is, a text or a *Reference* of KMIP 3.0:
+  `kmip_agility_step_public_key_kind`, `kmip_agility_error_named_kind`,
+  `kmip_agility_error_replaced_kind` and `kmip_agility_error_waiting_kind`;
+  `kmip_agility_step_identifier_kind` of a task that is done; and in the JSON of a
+  rotation, a migration, an inventory, the certificates and a renewal, a number next to
+  each identifier, with its name and `_kind`.
 - The connection of a store and of the reading of a server takes
   `kmip_options.header_fields` (kmipkit_c 1.4.0): the fields of the request
   header a program says.

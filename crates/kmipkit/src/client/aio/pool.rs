@@ -2,11 +2,12 @@
 
 use std::fmt;
 use std::ops::{Deref, DerefMut};
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
-use super::Client;
+use super::{Client, Lender, Running};
 use crate::Version;
 use crate::client::core::{self as client_core, Core};
 use crate::client::hook::Hook;
@@ -19,11 +20,12 @@ use crate::protocol::credential::Credential;
 use crate::protocol::message::RequestMessage;
 use crate::protocol::operations::Operation;
 use crate::transport::aio::AsyncTransport;
+use crate::transport::tls::TlsDetails;
 use crate::vendors::Product;
 
-/// Up to a number of asynchronous connections to one server, opened when
-/// they are first needed and shared between tasks: what
-/// [`Pool`](crate::client::Pool) is for threads.
+/// Up to a number of asynchronous connections to one server, shared between
+/// tasks: what [`Pool`](crate::client::Pool) is for threads. The first is
+/// opened when the pool is made, and the others when they are first needed.
 ///
 /// An [`aio::Client`](Client) is one connection and serves one request at a
 /// time. A program that talks to the server from several tasks gives each
@@ -34,7 +36,7 @@ use crate::vendors::Product;
 /// # async fn example() -> Result<(), kmipkit::Error> {
 /// use kmipkit::Client;
 ///
-/// let pool = Client::builder("kms.example.com").pool_async(4);
+/// let pool = Client::builder("kms.example.com").pool_async(4).await?;
 /// let mut tasks = Vec::new();
 /// for _ in 0..8 {
 ///     let pool = pool.clone();
@@ -52,8 +54,8 @@ use crate::vendors::Product;
 /// ```
 ///
 /// Waiting for a connection does not block a thread. The KMIP version is
-/// agreed with the server by the first connection, and the others speak it
-/// without asking. A connection that fails, or whose call was cancelled, is
+/// agreed with the server when the pool is made, and the other connections
+/// speak it without asking. A connection that fails, or whose call was cancelled, is
 /// not thrown away: its client opens another when it is next used.
 ///
 /// What the pool says of its connections can be changed while it is used,
@@ -75,6 +77,8 @@ struct Shared {
     size: usize,
     /// One permit for each client that may be in use at once.
     permits: Arc<Semaphore>,
+    /// What each client lent knows of the pool.
+    lender: Arc<Lender>,
     state: Mutex<State>,
 }
 
@@ -89,6 +93,9 @@ struct State {
     idle: Vec<Client>,
     /// The version the first connection agreed on.
     version: Option<Version>,
+    /// What TLS agreed on for the connection seen last, for when all are in
+    /// use.
+    tls: Option<TlsDetails>,
     /// Who the only client goes back to, in a pool of [`Pool::kept`].
     lent: Option<PooledClient>,
 }
@@ -96,6 +103,9 @@ struct State {
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
+        if self.lender.closed.load(Ordering::SeqCst) {
+            return;
+        }
         let state = self
             .state
             .get_mut()
@@ -106,6 +116,12 @@ impl Drop for Shared {
             return;
         }
         let idle = state.idle.len();
+        self.log_closed(idle);
+    }
+}
+
+impl Shared {
+    fn log_closed(&self, idle: usize) {
         log_line_of!(
             info,
             logging::POOL,
@@ -114,9 +130,7 @@ impl Drop for Shared {
             self.id
         );
     }
-}
 
-impl Shared {
     fn state(&self) -> MutexGuard<'_, State> {
         // The state is consistent even if a task panicked while holding it.
         // It is never held across an await, nor while a function of the
@@ -129,10 +143,14 @@ impl Shared {
 }
 
 impl Pool {
-    /// A pool of at most `size` connections (at least one) made as
-    /// `builder` says. None is opened yet.
-    pub fn new(builder: ClientBuilder, size: usize) -> Pool {
-        let size = size.max(1);
+    /// A pool of at most `size` connections made as `builder` says.
+    ///
+    /// The first is opened now, to agree with the server on the version of
+    /// KMIP: a server that cannot be reached, or a setting that is wrong, is
+    /// known when the program starts and not at its first request. A `size`
+    /// of zero is refused.
+    pub async fn new(builder: ClientBuilder, size: usize) -> Result<Pool, Error> {
+        let size = ClientBuilder::pool_size(size)?;
         let id = logging::next_id();
         log_line_of!(
             info,
@@ -142,7 +160,9 @@ impl Pool {
             builder.host,
             builder.port
         );
-        Pool::made(id, builder, size, None)
+        let pool = Pool::made(id, builder, size, None);
+        drop(pool.get().await?);
+        Ok(pool)
     }
 
     /// A pool of one connection, `transport`, that speaks KMIP `version`
@@ -191,10 +211,12 @@ impl Pool {
         };
         // Waiting for a call of its own is not waiting for a connection.
         builder.pool_wait = None;
+        let tls = client.shared.state().tls.clone();
         let pool = Pool::made(client.shared.id, builder, 1, client.client.take());
         {
             let mut state = pool.shared.state();
             state.text_changed = text_changed;
+            state.tls = tls;
             state.lent = Some(client);
         }
         pool
@@ -206,11 +228,13 @@ impl Pool {
                 id,
                 size,
                 permits: Arc::new(Semaphore::new(size)),
+                lender: Arc::default(),
                 state: Mutex::new(State {
                     builder,
                     text_changed: false,
                     version: open.as_ref().map(Client::version),
                     idle: open.into_iter().collect(),
+                    tls: None,
                     lent: None,
                 }),
             }),
@@ -220,12 +244,14 @@ impl Pool {
     /// A client of the pool, for this task alone until it is dropped.
     ///
     /// If every connection is in use and the pool is at its size, waits for
-    /// one to come back. Fails only if a new connection cannot be opened.
+    /// one to come back. Fails only if a new connection cannot be opened, or
+    /// if the pool was closed ([`close`](Pool::close)).
     ///
     /// It waits for as long as it takes unless the builder said otherwise
     /// ([`ClientBuilder::pool_wait`]); then, after that long, it fails with
     /// [`Error::PoolTimeout`].
     pub async fn get(&self) -> Result<PooledClient, Error> {
+        let _running = Running::of(Some(&self.shared.lender))?;
         // A permit free now is taken without waiting, and without telling
         // the trace.
         if let Ok(permit) = Arc::clone(&self.shared.permits).try_acquire_owned() {
@@ -261,10 +287,10 @@ impl Pool {
                     return Err(Error::PoolTimeout { waited: wait });
                 }
             },
-        }
-        .expect("the pool never closes its semaphore");
+        };
         waited();
-        self.lend_with(permit).await
+        // Closing the pool closes its semaphore.
+        self.lend_with(permit.map_err(|_| Error::PoolClosed)?).await
     }
 
     /// A client of the pool for the one who holds `permit`: an idle
@@ -292,6 +318,12 @@ impl Pool {
                 client
             }
         };
+        if self.is_closed() {
+            return Err(Error::PoolClosed);
+        }
+        // A pool of `kept` lends a client that another pool lent before.
+        let lender = || Arc::clone(&self.shared.lender);
+        client.lent.get_or_insert_with(lender);
         // Read now, and not before the connection was opened: the pool may
         // have been changed meanwhile.
         let (mut builder, text_changed) = {
@@ -308,6 +340,11 @@ impl Pool {
             shared: Arc::clone(&self.shared),
             _permit: permit,
         };
+        if self.shared.state().tls.is_none() {
+            // Not under the lock: a transport of the program may answer it.
+            let details = lent.tls_details();
+            self.shared.state().tls = details;
+        }
         log_line_of!(
             debug,
             logging::POOL,
@@ -318,11 +355,35 @@ impl Pool {
         Ok(lent)
     }
 
+    /// Closes the pool, for every clone of it, and the clients it lent, each
+    /// after the call it is in, which ends as it would have.
+    ///
+    /// Then [`get`](Pool::get), one that waits for a connection too, and
+    /// every call of a client lent before fail with [`Error::PoolClosed`],
+    /// and nothing is sent. The connections nobody uses are closed now, and
+    /// that of each client lent when it is dropped. It does not wait. Closing
+    /// twice does nothing.
+    ///
+    /// Dropping every clone of a pool closes it too, but a client it lent
+    /// goes on working until it is dropped. From 1.5.0 on.
+    pub fn close(&self) {
+        let mut state = self.shared.state();
+        if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let idle = std::mem::take(&mut state.idle);
+        drop(state);
+        self.shared.permits.close();
+        self.shared.log_closed(idle.len());
+    }
+
+    /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
+    pub fn is_closed(&self) -> bool {
+        self.shared.lender.closed.load(Ordering::SeqCst)
+    }
+
     /// The version of KMIP the pool speaks: the one its first connection
-    /// agreed on. Before the pool has opened one, it is the version the
-    /// builder names ([`ClientBuilder::version`]) or, if it allows several,
-    /// the newest of them, which is the one the agreement asks for first.
-    /// From 1.4.0 on.
+    /// agreed on. From 1.4.0 on.
     pub fn version(&self) -> Version {
         self.core().version
     }
@@ -343,17 +404,32 @@ impl Pool {
         self.shared.size - self.shared.permits.available_permits()
     }
 
-    /// What TLS agreed on for the pool's connection used last, of those
-    /// nobody is using now: what
+    /// How many requests are not finished: the calls of the clients lent
+    /// that are running, a batch being one, and the tasks that wait for a
+    /// connection. From 1.5.0 on.
+    pub fn in_flight(&self) -> usize {
+        self.shared.lender.running.load(Ordering::SeqCst)
+    }
+
+    /// What TLS agreed on for the pool's connection used last: what
     /// [`aio::Client::tls_details`](Client::tls_details) says of the one a
-    /// client has. `None` when all are in use, when that one has no
-    /// connection open (none was opened yet, or it failed and no request
-    /// has opened another), or when it is not TLS.
+    /// client has. While all are in use it is that of the last one seen,
+    /// which there is from the moment the pool is made. `None` when it is
+    /// not TLS.
     ///
     /// The connection is taken for the moment this lasts: a
     /// [`get`](Pool::get) at the same time may wait for it, and
     /// [`in_use`](Pool::in_use) counts it.
-    pub fn tls_details(&self) -> Option<crate::transport::tls::TlsDetails> {
+    pub fn tls_details(&self) -> Option<TlsDetails> {
+        let now = self.idle_tls_details();
+        let mut state = self.shared.state();
+        if now.is_some() {
+            state.tls = now;
+        }
+        state.tls.clone()
+    }
+
+    fn idle_tls_details(&self) -> Option<TlsDetails> {
         // Taken out and put back: a transport of the program may answer this,
         // and none of its functions runs with the state locked.
         let permit = Arc::clone(&self.shared.permits).try_acquire_owned().ok()?;
@@ -384,7 +460,7 @@ impl Pool {
             let pool = Pool {
                 shared: shared.upgrade()?,
             };
-            Some([pool.in_use(), pool.idle(), pool.size()])
+            (!pool.is_closed()).then(|| [pool.in_use(), pool.idle(), pool.size()])
         }
     }
 
@@ -491,9 +567,8 @@ impl Pool {
     /// a client of the pool, without taking one: no connection is opened or
     /// waited for, so it does not need to be awaited.
     ///
-    /// The request is checked for the KMIP version the pool speaks, as
-    /// [`client::Pool::validate_request`](crate::client::Pool::validate_request)
-    /// says.
+    /// The request is checked for the KMIP version the pool speaks
+    /// ([`version`](Pool::version)).
     pub fn validate_request<O: Operation>(
         &self,
         request: &O,
@@ -586,7 +661,13 @@ impl Drop for PooledClient {
             client.core.tracer = None;
             client.core.hook = None;
             client.core.credentials.clear();
-            self.shared.state().idle.push(client);
+            let mut state = self.shared.state();
+            if self.shared.lender.closed.load(Ordering::SeqCst) {
+                // `client`, and its connection, end here, after the lock.
+                drop(state);
+                return;
+            }
+            state.idle.push(client);
         }
     }
 }

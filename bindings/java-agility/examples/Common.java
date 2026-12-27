@@ -2,6 +2,7 @@ import io.github.kmipkit.Attributes;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CreateRequest;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.agility.CentralServer;
@@ -92,7 +93,7 @@ final class Common {
     }
 
     /** Removes an object from the server whatever state it is in; null is accepted. */
-    static void retire(Client client, String identifier) {
+    static void retire(Client client, Id identifier) {
         if (identifier == null) {
             return;
         }

@@ -10,8 +10,18 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Changed
+
+- Breaking: a `Store` that is dropped goes on while one of its guards, a clone of it
+  or its hook is in use, and ends with the last of them, as in the other languages.
+  Before, it stopped at once, and its guards kept a policy that nobody read again. To
+  stop it with guards in use, write `store.close()`, which is new; a listener of the
+  store may call it.
+
 ### Added
 
+- The function `identifier_kind` says what an identifier is as the C library does, and the
+  JSON of `Steps` has it next to each identifier (`unique_identifier_kind`).
 - `Inventory::cbom_with` writes the CBOM with the certificates that `certificates` gave,
   each with its subject, issuer, dates, the algorithm of its signature and its public
   key (docs/agility.md, "The certificates in the CBOM"). `Inventory::cbom` is as before.

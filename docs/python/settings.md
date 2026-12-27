@@ -33,6 +33,7 @@ made, before anything is sent ([values](safety.md#values)).
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`). |
 | `port` | `0`: 5696 | Its port (KMIP's). |
 | `ca_file` | `None` | A PEM file of the authorities to trust. With neither this nor `ca_pem`, the system's. |
+| `ca_files` | none | A list of more such files: the authorities of all of them are trusted. It needs `kmipkit_c` 1.5.0. |
 | `ca_pem` | `None` | The same, as `bytes`. |
 | `certificate_file` | `None` | The client's certificate (and its chain), a PEM file. |
 | `key_file` | `None` | Its private key, a PEM file. |
@@ -58,9 +59,10 @@ How to use them: [connecting](connecting.md).
 | Field | Default | Meaning |
 |---|---|---|
 | `https` | `False` | Send the messages in HTTPS POST requests, not straight over TLS. |
-| `https_path` | `None`: `/kmip` | The path of those requests. |
+| `https_path` | `None`: `/kmip` | The path of those requests. It turns `https` on by itself. |
 | `encoding` | `0`: TTLV | `Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`. |
-| `versions` | empty: the one the server prefers | The KMIP versions to accept (`Version`). One: that one, without asking the server. |
+| `versions` | empty: the one the server prefers | The KMIP versions to accept (`Version`). The server is asked also if there is one. |
+| `version` | `None`: one of `versions` is agreed on | The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `username` | `None` | The *Username* of a credential sent with every request. |
 | `password` | `None` | Its *Password*. Not in the `repr`. |
 | `credentials` | empty | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). Not in the `repr`. From 1.4.0 on. |
@@ -70,10 +72,10 @@ How to use them: [connecting](connecting.md).
 
 | Field | Default | Meaning |
 |---|---|---|
-| `timeout_ms` | `0`: 30 seconds | How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. |
-| `connect_timeout_ms` | `0`: `timeout_ms` | How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits. |
-| `exchange_timeout_ms` | `0`: 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`. |
-| `pool_wait_ms` | `0`: forever | How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. |
+| `timeout_ms` | `None`: 30 seconds | How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below. |
+| `connect_timeout_ms` | `None`: `timeout_ms` | How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits. |
+| `exchange_timeout_ms` | `None`: 120 seconds | The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`. |
+| `pool_wait_ms` | `None`: forever | How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. 0: it does not wait (one millisecond at most). |
 | `retry` | `None`: once more, at once, the operations that only read | When to send again after the connection failed ([`Retry`](#retry)). |
 | `connect_retry` | `None`: one attempt | How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](#retry); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](../connections.md#connecting-to-a-server-that-is-not-ready)). |
 | `header_fields` | `None`: none | Fields of the header of every request, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
@@ -98,8 +100,8 @@ from Python ([concurrency](concurrency.md#a-call-cannot-be-interrupted)).
 Where KMIP allows two forms, or a server does not follow KMIP, the default
 is what KMIP says. What a known server needs is its `profile`; a field of
 `Options` comes before the profile, and the same field of a [`Call`](#call)
-or a [`Batch`](#batch) before `Options`. `0` leaves it unset: the next
-level decides. Every point, and the same names in the other languages:
+or a [`Batch`](#batch) before `Options`. `0`, or `None` for `keep_unread_answer`, leaves it
+unset: the next level decides. Every point, and the same names in the other languages:
 [profiles.md](../profiles.md#in-each-language). Which profile a server
 needs, `client.detect_profile()` asks it, and a profile the library does
 not have is loaded from a file, `Profile.from_file(path, version)`
@@ -116,9 +118,9 @@ applied by itself, the program gives the profile here.
 | `json_date_times` | `0`: `JsonDateTimes.TEXT` | In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal. |
 | `structure_types` | `0`: `StructureTypes.OMITTED` | In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`). |
 | `xml_namespace` | `0`: `XmlNamespace.OMITTED` | In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`). |
-| `text_reading` | `0`: `TextReading.LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms. |
+| `text_reading` | `0`: `TextReading.LENIENT` | Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms. |
 | `unreadable_attributes` | `0`: `UnreadableAttributes.FAIL` | An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later. |
-| `keep_unread_answer` | `0`: nothing is kept | The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](#keeping-an-answer-that-cannot-be-read). For diagnosing only; no profile sets it. |
+| `keep_unread_answer` | `None`: nothing is kept | The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](#keeping-an-answer-that-cannot-be-read). For diagnosing only; no profile sets it. |
 | `identifier_check` | `0`: `IdentifierCheck.MATCH` | Whether a response must be about the object its request named: [below](#a-response-about-another-object). `IdentifierCheck.OFF` does not compare. No profile sets it. |
 | `negotiation` | `0`: `Negotiation.UNREADABLE_IS_REFUSAL` | Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it. |
 | `extension_names` | `0`: `ExtensionNames.HEXADECIMAL` | In JSON and XML, whether the items of the `vendors` are written as numbers or (`ExtensionNames.BY_NAME`) by their names. |
@@ -244,17 +246,17 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=0, ca_file=None, ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=0, connect_timeout_ms=0, exchange_timeout_ms=0, max_message_size=0, max_depth=0, pool_wait_ms=0, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=0, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None)
+Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, version=None)
 ```
 
 ## Retry
 
 | Field | Default | Meaning |
 |---|---|---|
-| `attempts` | `0`: never | How many times more, at most. At 0 the other fields do nothing: the [logs](diagnostics.md#the-librarys-logs) warn if one is given. |
+| `attempts` | `0`: never | How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`). |
 | `delay_ms` | `0`: at once | How long to wait before the first, in milliseconds. |
-| `backoff` | `0`: 2 | By how much the wait is multiplied each time. |
-| `max_delay_ms` | `0`: 30 seconds | The longest wait. |
+| `backoff` | `2` | By how much the wait is multiplied each time; 1 waits the same every time. 0 is refused. |
+| `max_delay_ms` | `30_000`: 30 seconds | The longest wait. 0: no wait. |
 | `also` | empty | Operations (`Operation`) sent again besides those that only read. |
 
 `Options(retry=None)`, the default, is one more attempt at once; a `Retry`
@@ -309,15 +311,15 @@ its methods raise the same.
 `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`,
 `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`,
 `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), each `0`
-or the value of the field of `Options` of the same name: for a program that
+(`None` for `keep_unread_answer`) or the value of the field of `Options` of the same name: for a program that
 reads them from its configuration. A frozen dataclass; `negotiation` is not
 in it, since the version is agreed once, when the connection opens. No
 profile sets `keep_unread_answer` or `identifier_check`, so
-`profile.settings()` always has them at `0`.
+`profile.settings()` never says them.
 
 | | Meaning |
 |---|---|
-| `settings.or_(fallback)` | These settings, and those of `fallback` for what these leave at `0`: a call's over a connection's. |
+| `settings.or_(fallback)` | These settings, and those of `fallback` for what these do not say: a call's over a connection's. |
 | `options.with_settings(settings)` | A copy of the `Options` with what `settings` says over its fields. |
 | `call.with_settings(settings)` | The same for a [`Call`](#call). |
 | `batch.set_settings(settings)` | The same for a [`Batch`](#batch), in place. |
@@ -331,8 +333,8 @@ profile sets `keep_unread_answer` or `identifier_check`, so
 | `asynchronous` | `0`: not said (a server takes it as Prohibited) | `AsynchronousIndicator`: whether the server may answer later ([batches](batches.md#asynchronous-operations)). |
 | `extensions` | empty | Items with a vendor's tag, sent after the request's fields. |
 | `values_as_given` | `False` | Send enumeration values as given, without checking that the version has them. |
-| `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
-| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
+| `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`, or `None` for `keep_unread_answer`: what the connection says | This request's own settings, before those of `Options` and its profile: the [fields of `Options`](#server-compatibility) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection. |
+| `exchange_timeout_ms` | `None`: what the connection says | The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it. |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on; an older `kmipkit_c` ignores it. |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([below](#the-fields-of-the-request-header)). From 1.4.0 on. |
 
@@ -350,16 +352,16 @@ A call that keeps it while the connection does not, and what it prints:
 
 ## Batch
 
-It has the fields of a `Call` but `values_as_given` (a request that needs it is
-sent alone) and `extensions`, which the method `batch.extensions(receipt,
-items)` gives to one request.
+It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests
+added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives
+to one request.
 
 | Field | Default | Meaning |
 |---|---|---|
 | `error_continuation` | `0`: not said (KMIP: stop) | `BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails. |
 | `asynchronous` | `0`: not said | `AsynchronousIndicator`, for the whole batch. |
-| `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: what the connection says | The settings of the message of the batch, as those of a [`Call`](#call); keyword arguments of `Batch(...)`, and attributes. |
-| `exchange_timeout_ms` | `0`: what the connection says | The longest the exchange of the batch may take, as that of a [`Call`](#call). |
+| `tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`, or `None` for `keep_unread_answer`: what the connection says | The settings of the message of the batch, as those of a [`Call`](#call); keyword arguments of `Batch(...)`, and attributes. |
+| `exchange_timeout_ms` | `None`: what the connection says | The longest the exchange of the batch may take, as that of a [`Call`](#call). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the header of the batch, as that of a [`Call`](#call). |
 | `header_fields` | `None`: the connection's | The same, for the header of the batch. From 1.4.0 on. |
 | `any_order` | `False` | Lets the server perform the requests in any order ([batches](batches.md)). From 1.4.0 on. |
@@ -370,7 +372,7 @@ items)` gives to one request.
 The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. These fields only the
 program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`)
-or for a batch (`Batch(header_fields=...)`); the nearest that says one is heard, field by
+or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by
 field. From 1.4.0 on. An older kmipkit_c refuses them.
 
 | Field | Not said | What it is |

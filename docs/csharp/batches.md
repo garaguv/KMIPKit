@@ -27,12 +27,15 @@ byte[] bytes = client.KeyBytes(results.Get(fetched).Object!);
 ```
 
 - **`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`).
-  After `Send()`, the batch is emptied and can be populated and sent again.
+  It is sent once: after that `Add`, `Send` and its settings throw, and another batch
+  has to be made. If the exception says that nothing was sent (`NothingWasSent`: a
+  batch with no request, a request hook that refused, a server that cannot be reached),
+  the batch stays as it was, and can be sent again.
 - **`batch.Add(request)`** returns a `Receipt<TResponse>` typed by the
   operation's response. Pass a request directly (`new CreateRequest()...`) or
-  `.Request` from a [shortcut](shortcuts.md#in-a-batch). Requests unsupported by
-  the negotiated KMIP version fail when `Send()` is called, before anything is
-  sent.
+  `.Request` from a [shortcut](shortcuts.md#in-a-batch). A request that the
+  connection's KMIP version does not have, or that cannot be written, is refused:
+  `Add` throws, and the batch keeps the others.
 - **`Id.Placeholder()`** (equivalent to
   `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`) references the *ID
   Placeholder* maintained by the server across items in the same batch.
@@ -129,7 +132,8 @@ server refused is thrown. For a response that was read it is an
 it was sent, from 1.5.0 on: then every answer has its payload, and is kept
 twice.
 
-`results.Succeeded(receipt)` checks without throwing. Control what the server
+`results.Succeeded(receipt)` checks without throwing, and
+`results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server
 does after an item fails with `WithOnError`:
 
 ```csharp
@@ -156,8 +160,8 @@ items; `Undo` asks the server to roll back earlier items where supported.
 - **Per-call `Call` options do not enter `batch.Add`.** `.WithCall(...)`,
   `.WithAsynchronous(...)`, and `.WithExtensionField(...)` on a shortcut are not
   part of `.Request`; configure batch-wide options on the `Batch` itself
-  (`WithAsynchronous`, `WithMaskNames`, etc.). A batch has
-  no `WithValuesAsGiven`: send a request that needs it alone.
+  (`WithAsynchronous`, `WithMaskNames`, etc.). `WithValuesAsGiven()`, from 1.5.0
+  on, sends the enumeration values of every request in it as given.
 - **Vendor fields** are given to one request: `batch.Extensions(receipt, [item])`
   sends them after the fields of that request, and of no other. Called again, it
   adds. From 1.4.0 on ([vendors](vendors.md#sending)).
@@ -240,7 +244,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
         {
             // The answer to Poll is that of the operation polled.
             return CreateResponse.FromPoll(client.Poll(new PollRequest()
-                .WithAsynchronousCorrelationValue(correlation)));
+                .WithAsynchronousCorrelationValue(correlation)), client.Version);
         }
         catch (KmipServerException still) when (still.Kind == ErrorKind.Pending)
         {
@@ -257,7 +261,7 @@ static CreateResponse CreateLater(Client client, CreateRequest request)
 | `Mandatory` | Must execute asynchronously. |
 
 With the correlation value: `client.Poll(...)` retrieves the result, which
-`FromPoll` of the response of the operation reads (from 1.4.0 on),
+`FromPoll` of the response of the operation reads,
 `client.Cancel(...)` requests cancellation, and from KMIP 2.1 onward
 `client.Process(...)` prompts execution and
 `client.QueryAsynchronousRequests(...)` lists pending requests.

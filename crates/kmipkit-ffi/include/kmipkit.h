@@ -251,7 +251,8 @@ typedef struct kmip_attributes kmip_attributes;
 
 /**
  * A connection to a server (or one lent by a pool). Used by one thread at
- * a time.
+ * a time, but for `kmip_client_version` and `kmip_batch_new`, which any thread
+ * may call, also while another uses it.
  */
 typedef struct kmip_client kmip_client;
 
@@ -285,8 +286,18 @@ typedef struct kmip_pool kmip_pool;
 typedef struct kmip_reply kmip_reply;
 
 /**
+ * Where the `tls_details` of a transport of the caller says what TLS agreed
+ * on for its connection. From 1.5.0 on.
+ */
+typedef struct kmip_tls_details kmip_tls_details;
+
+/**
  * A batch being filled. It belongs to the client it was made for, which
  * must outlive it and is not to be used until the batch is sent or freed.
+ *
+ * It is sent once. After that it takes no more requests and is not sent
+ * again: make another. One that failed with nothing sent
+ * (`kmip_error_nothing_was_sent`) stays as it was, and can be sent again.
  */
 typedef struct kmip_batch kmip_batch;
 
@@ -335,10 +346,10 @@ typedef struct kmip_listener kmip_listener;
 
 /**
  * A server that connected. Used by one thread at a time, but for
- * `kmip_connection_close`, `kmip_connection_peer` and
- * `kmip_connection_peer_certificate`, which any thread may call, also while
- * `kmip_connection_serve` runs or in a function of its handler (the last two
- * since 1.3.0).
+ * `kmip_connection_close`, `kmip_connection_peer`,
+ * `kmip_connection_peer_certificate` and `kmip_connection_encoding`, which any
+ * thread may call, also while `kmip_connection_serve` runs or in a function of
+ * its handler (the second and the third since 1.3.0).
  */
 typedef struct kmip_connection kmip_connection;
 
@@ -812,6 +823,13 @@ bool kmip_error_nothing_was_sent(const kmip_error *error);
 bool kmip_error_is_connection_failure(const kmip_error *error);
 
 /**
+ * Whether the connection of a listener ended because the program closed it
+ * (`kmip_connection_close`), and not because it was lost: the end that was
+ * asked for. From 1.5.0 on.
+ */
+bool kmip_error_closed_here(const kmip_error *error);
+
+/**
  * Whether the request was refused by the library because something it
  * uses (a field, an attribute, a value) does not exist in the version of
  * KMIP the connection speaks: a `KMIP_STATUS_INVALID_REQUEST` that another
@@ -1172,8 +1190,9 @@ kmip_item *kmip_item_text_of(uint32_t tag, uint32_t item_type, const char *text,
  * `child` would then be nested deeper than 128 levels, the most an item is
  * read with. (A message is sent with 64 at most: a request with more fails
  * before anything is sent.)
- * `parent` stays as it was, and is sent without `child`: look at the answer.
- * The logs say, as a warning, what was not added and why.
+ * `parent` stays as it was, but the call that uses it fails with
+ * `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added and why, as
+ * the logs do.
  */
 bool kmip_item_add(kmip_item *parent, kmip_item *child);
 
@@ -1391,8 +1410,9 @@ typedef struct kmip_naming {
     bool xml_namespace;
     /**
      * Whether reading accepts only the forms the KMIP Profiles define,
-     * instead of also a name that differs from KMIP's only in underscores
-     * and a hexadecimal number with fewer digits than its width.
+     * instead of also a name that differs from KMIP's only in underscores or
+     * in upper and lower case and a hexadecimal number with fewer digits than
+     * its width.
      */
     bool strict_reading;
 } kmip_naming;
@@ -1501,7 +1521,7 @@ bool kmip_tag_in_version(uint32_t tag, uint32_t version);
  * the bindings refuse a library of another ABI. The rule is
  * docs/decisions/0021-versions-and-releases.md.
  */
-#define KMIP_ABI_VERSION 1u
+#define KMIP_ABI_VERSION 2u
 
 /**
  * The version of the binary interface of the library that is running:
@@ -1661,7 +1681,8 @@ uint32_t kmip_item_object_type(const kmip_item *object);
 /**
  * *Cryptographic Domain Parameters*, what *Create Key Pair* takes for an
  * elliptic curve or a DSA or DH key: a curve (`KMIP_RECOMMENDED_CURVE_*`)
- * and the bit length of Q. 0 leaves either out.
+ * and the bit length of Q. 0 leaves either out: a length that is really 0 is
+ * added with `kmip_item_add` to a structure of the program's own.
  */
 kmip_item *kmip_item_cryptographic_domain_parameters(
     uint32_t recommended_curve,
@@ -1810,8 +1831,9 @@ kmip_item *kmip_item_cryptographic_parameters(const kmip_cryptographic_parameter
  * format `key_format_type` (`KMIP_KEY_FORMAT_TYPE_RAW`, `_OPAQUE`,
  * `_PKCS_8`, `_PKCS_1`, `_X_509`...), with its algorithm
  * (`KMIP_CRYPTOGRAPHIC_ALGORITHM_*`) and its length in bits, each left out
- * with 0. What `kmip_item_symmetric_key` and the others below hold. Null
- * if `key_format_type` is 0 or `key_material` is null.
+ * with 0. A length that is really 0 is added with `kmip_item_add`. What
+ * `kmip_item_symmetric_key` and the others below hold. Null if
+ * `key_format_type` is 0 or `key_material` is null.
  */
 kmip_item *kmip_item_key_block(
     uint32_t key_format_type,
@@ -2078,9 +2100,9 @@ void kmip_attributes_free(kmip_attributes *attributes);
  * Like every `kmip_attributes_add_*`, returns false if it adds nothing:
  * the list is null, `tag` is not a tag, a text is null or not UTF-8, the
  * bytes or an item are null, or an item is nested too deep
- * (`kmip_item_add`). The list stays as it was, and is sent without it: look
- * at the answer, of all of them once (`ok &= ...`). The logs say, as a
- * warning, what was not added and why.
+ * (`kmip_item_add`). The list stays as it was, but the call that uses it
+ * fails with `KMIP_STATUS_INVALID_ARGUMENT`, which says what was not added
+ * and why, as the logs do.
  */
 bool kmip_attributes_add_integer(kmip_attributes *attributes, uint32_t tag, int32_t value);
 
@@ -2204,8 +2226,8 @@ typedef struct kmip_retry {
      */
     size_t size;
     /**
-     * How many times more, at most. 0: never, whatever the other fields say:
-     * if one is given, the log warns of it.
+     * How many times more, at most. 0: never; with any other field given it is
+     * refused, with `KMIP_STATUS_INVALID_ARGUMENT`.
      */
     uint32_t attempts;
     /**
@@ -2549,7 +2571,7 @@ typedef struct kmip_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**
@@ -2557,8 +2579,9 @@ typedef struct kmip_options {
      */
     uint32_t encoding;
     /**
-     * The versions of KMIP to accept (`KMIP_VERSION_*`). One: that one,
-     * without asking the server. None: the one the server prefers.
+     * The versions of KMIP to agree on with the server (`KMIP_VERSION_*`),
+     * which is asked which of them it has, also if there is one. None: every
+     * one of the library. `version` asks nothing.
      */
     kmip_u32_list versions;
     /**
@@ -2588,6 +2611,7 @@ typedef struct kmip_options {
     /**
      * How long a pool makes a caller wait for a connection, in
      * milliseconds. 0, the default, or negative: for as long as it takes.
+     * `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and fails at once.
      */
     int64_t pool_wait_ms;
     /**
@@ -2794,6 +2818,19 @@ typedef struct kmip_options {
      * `insecure_skip_verification` nothing is checked.
      */
     const char *crl_file;
+    /**
+     * The version of KMIP to speak (`KMIP_VERSION_*`), without asking the
+     * server whether it has it: one that does not refuses the first request.
+     * 0: one of `versions` is agreed on. With this, `versions` does nothing.
+     * From 1.5.0 on.
+     */
+    uint32_t version;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are trusted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -2818,6 +2855,13 @@ typedef struct kmip_options {
  * KMIP 3.0.
  */
 #define KMIP_VERSION_3_0 0x0300u
+
+/**
+ * Do not wait: for a wait in milliseconds where 0 is one not given and any
+ * other negative number is for as long as it takes. Only the settings whose
+ * documentation names it take it so. From 1.5.0 on.
+ */
+#define KMIP_NO_WAIT INT64_MIN
 
 /**
  * TLS 1.2.
@@ -2913,8 +2957,8 @@ typedef struct kmip_options {
 
 /**
  * JSON and XML are read with two forms the Profiles do not define: names
- * that differ only in underscores, and short hexadecimal numbers (the
- * default).
+ * that differ only in underscores or in upper and lower case, and short
+ * hexadecimal numbers (the default).
  */
 #define KMIP_TEXT_READING_LENIENT 1u
 
@@ -3393,7 +3437,7 @@ void kmip_client_free(kmip_client *client);
 
 /**
  * The version of KMIP the client speaks (`KMIP_VERSION_*`); 0 if `client`
- * is null.
+ * is null. Any thread may call it, also while another uses the client.
  */
 uint32_t kmip_client_version(kmip_client *client);
 
@@ -3573,15 +3617,18 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * Then `kmip_pool_get`, one that waits for a connection too, and every call
  * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
  * is sent. The connections nobody uses are closed now, and that of each
- * client lent when it is freed. The clients, and after them the pool, are
- * still to be freed. Closing twice does nothing. Null is accepted. From
+ * client lent when it is freed. The clients and the pool are still to be
+ * freed. Closing twice does nothing. Null is accepted. From
  * 1.5.0 on.
  */
 void kmip_pool_close(const kmip_pool *pool_pointer);
 
 /**
- * Closes the pool and frees it. The clients it lent are to be freed first.
- * Null is accepted.
+ * Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
+ * be using the pool: where another thread may be, call `kmip_pool_close` first,
+ * and this once that thread is done. A client it lent may be freed before or
+ * after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`. Null is
+ * accepted.
  */
 void kmip_pool_free(kmip_pool *pool);
 
@@ -3595,9 +3642,32 @@ void kmip_reply_set(kmip_reply *reply, const uint8_t *data, size_t len);
 
 /**
  * Says why there is no answer: the exchange fails, also if an answer was
- * given. `message` is copied, and may be null.
+ * given, with `KMIP_STATUS_CONNECTION`, and the transport is closed.
+ * `message` is copied, and may be null. If nothing was sent and the
+ * connection is as it was, `kmip_reply_fail_unsent`.
  */
 void kmip_reply_fail(kmip_reply *reply, const char *message);
+
+/**
+ * Says that nothing was sent, why, and that the connection is as it was: the
+ * call fails with `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent`
+ * is true, and the transport is not closed, so that the next call uses it.
+ * For what the transport finds wrong before it writes. `message` is copied,
+ * and may be null. From 1.5.0 on.
+ */
+void kmip_reply_fail_unsent(kmip_reply *reply, const char *message);
+
+/**
+ * Gives the details: the version of TLS (`"TLSv1.3"`), its cipher suite and
+ * its key exchange group, as `KMIP_TLS_DETAIL_*` say them. They are copied.
+ * `cipher_suite` and `group` may be null; a null `version` says that there
+ * are none. From 1.5.0 on.
+ */
+void kmip_tls_details_set(
+    kmip_tls_details *details,
+    const char *version,
+    const char *cipher_suite,
+    const char *group);
 
 /**
  * A way of the caller's own to carry messages (a tunnel, a test double...).
@@ -3624,8 +3694,9 @@ typedef struct kmip_transport {
      * function said `kmip_reply_fail`, or gave no answer), since a late
      * answer must not be read as the answer to the next request; an answer
      * given with `kmip_reply_set` keeps the transport even when it cannot
-     * be read; or by `kmip_client_over` itself when it fails after
-     * taking the transport (agreeing on the version, for one). Not called
+     * be read, and so does `kmip_reply_fail_unsent`; or by
+     * `kmip_client_over` itself when it fails after taking the transport
+     * (agreeing on the version, for one). Not called
      * when this structure is refused (a `size` not set, no `exchange`).
      * May be null.
      */
@@ -3643,7 +3714,8 @@ typedef struct kmip_transport {
      * The version of TLS of the connection the messages travel on, for
      * `kmip_client_copy_tls_detail` (`KMIP_TLS_DETAIL_VERSION`), if the
      * program opened one: `"TLSv1.3"`. Copied, as the two that follow.
-     * Null: not TLS, or not said, and those two mean nothing.
+     * Null: not TLS, or not said, and those two mean nothing. For a
+     * connection that changes, `tls_details`.
      */
     const char *tls_version;
     /**
@@ -3678,6 +3750,24 @@ typedef struct kmip_transport {
      * `failure`.
      */
     void (*reply)(void *, const uint8_t *, size_t, kmip_reply *);
+    /**
+     * What TLS agreed on for the connection there is now, given with
+     * `kmip_tls_details_set`: called each time `kmip_client_copy_tls_detail`
+     * asks, on its thread. The three texts above are then not looked at.
+     * Null: they are what is said. From 1.5.0 on, as every field that
+     * follows: an earlier library does not look at them.
+     */
+    void (*tls_details)(void *, kmip_tls_details *);
+    /**
+     * The largest message `receive` may give, in bytes. 0: the default, 16
+     * MiB.
+     */
+    size_t max_message_size;
+    /**
+     * The deepest nesting of such a message. 0: the default, 64 levels. At
+     * most 128: more is taken as 128.
+     */
+    size_t max_depth;
 } kmip_transport;
 
 /** A `kmip_transport` with nothing set. */
@@ -3998,15 +4088,18 @@ kmip_status kmip_send_raw(
  * Reads the answer of a *Poll* as the response of the operation polled:
  * `polled` is the `kmip_poll_response` that `kmip_poll` filled,
  * `operation` the operation that was left pending (`KMIP_OPERATION_*`),
- * and `response` its response structure, filled as if the server had
- * answered at once and freed with `kmip_response_free`. `polled` is only
- * read, and is freed apart. Nothing is sent. An answer that is not one of
- * that operation is a `KMIP_STATUS_INVALID_ARGUMENT`. The typed
- * `kmip_<operation>_from_poll` functions of the header call this.
+ * `version` that of the connection (`kmip_client_version`,
+ * `kmip_async_pool_version`), and `response` its response structure, filled as
+ * if the server had answered at once and freed with `kmip_response_free`.
+ * `polled` is only read, and is freed apart. Nothing is sent. An answer that
+ * is not one of that operation in that version is a
+ * `KMIP_STATUS_INVALID_ARGUMENT`. The typed `kmip_<operation>_from_poll`
+ * functions of the header call this. From 1.5.0 on.
  */
 kmip_status kmip_from_poll(
     const void *polled,
     uint32_t operation,
+    uint32_t version,
     void *response,
     kmip_error **error);
 
@@ -4140,7 +4233,8 @@ void kmip_response_free(void *response);
 
 /**
  * An empty batch for `client`, to free with `kmip_batch_free` (also after
- * sending it). Null if `client` is null.
+ * sending it). Null if `client` is null. Any thread may call it, also while
+ * another uses the client.
  */
 kmip_batch *kmip_batch_new(kmip_client *client);
 
@@ -4179,29 +4273,13 @@ kmip_status kmip_batch_set_any_order(
     kmip_error **error);
 
 /**
- * Whether the receipts of the batch say which batch they are of. Then one of
- * another batch is refused, by the functions of the batch and by those of its
- * results; and so is, in any batch, a receipt of the other kind. Said before
- * the first request is added; what is added once the batch was sent is of
- * another batch.
- *
- * Without it a receipt is the place of its request, 0, 1, 2..., which a
- * program may use as a number of its own, and one of another batch gives the
- * result in the same place. With it a receipt is only to be given back to
- * these functions. From 1.5.0 on.
- */
-kmip_status kmip_batch_set_own_receipts(
-    kmip_batch *batch_pointer,
-    bool own,
-    kmip_error **error);
-
-/**
  * Sends the batch as `call` says (from `KMIP_CALL_INIT`): its
  * `asynchronous`, as `kmip_batch_set_asynchronous`, its settings
  * (`tag_names`, `mask_names`...) and its `header_fields`, which come before
- * those of the connection for the message of the batch. Its `extensions` and
- * `values_as_given` must be empty: fields of a vendor are of one request
- * (`kmip_batch_set_extensions`), and a batch has no values sent as given.
+ * those of the connection for the message of the batch. Its
+ * `values_as_given`, from 1.5.0 on, is for the requests added after; it was
+ * refused before. Its `extensions` must be empty: fields of a vendor are of
+ * one request (`kmip_batch_set_extensions`).
  */
 kmip_status kmip_batch_set_call(
     kmip_batch *batch_pointer,
@@ -4212,6 +4290,11 @@ kmip_status kmip_batch_set_call(
  * Adds the operation `operation` with its request structure; `receipt`
  * receives what to give to `kmip_batch_get`. The typed
  * `kmip_batch_add_<operation>` functions of the header call this.
+ *
+ * A request the KMIP version of the connection does not have, or that cannot
+ * be written, is refused now (`KMIP_STATUS_INVALID_REQUEST`), and the batch
+ * keeps the others. A receipt is only to be given back to the functions of
+ * this batch and of its results: those of any other batch refuse it.
  */
 kmip_status kmip_batch_add(
     kmip_batch *batch_pointer,
@@ -4225,8 +4308,8 @@ kmip_status kmip_batch_add(
  * takes it: `operation` one of a vendor, 0x80000000 to 0x8FFFFFFF, or, from
  * 1.5.0 on, of KMIP, and `payload` a *Request Payload* item, which is copied,
  * or null. `receipt` receives what to give to `kmip_batch_get_payload`. An
- * operation that the version of the connection does not have fails when the
- * batch is sent, before anything is.
+ * operation that the version of the connection does not have is refused, as
+ * `kmip_batch_add` does.
  */
 kmip_status kmip_batch_add_operation(
     kmip_batch *batch_pointer,
@@ -4242,8 +4325,7 @@ kmip_status kmip_batch_add_operation(
  * be changed under encrypted data without the plaintext reaching the
  * program: *Decrypt* with the old key, ephemeral, then *Encrypt* with the
  * new one of the output of that *Decrypt*. Its response then has no data.
- * Fails if `receipt` is beyond the requests of this batch; a receipt of
- * another batch is detected with `kmip_batch_set_own_receipts` only.
+ * Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_ephemeral(
     kmip_batch *batch_pointer,
@@ -4255,9 +4337,7 @@ kmip_status kmip_batch_set_ephemeral(
  * receipt `receipt`, after the fields it has: what `kmip_call.extensions` is
  * for a request sent alone. No other request of the batch has them. The items
  * are copied, and are still the caller's. Called again for the same request,
- * it adds after those of before. Fails if `receipt` is beyond the requests of
- * this batch; a receipt of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * it adds after those of before. Fails if `receipt` is not of this batch.
  */
 kmip_status kmip_batch_set_extensions(
     kmip_batch *batch_pointer,
@@ -4268,7 +4348,9 @@ kmip_status kmip_batch_set_extensions(
 
 /**
  * Sends the batch and waits for the answer. `results` receives the
- * results, to free with `kmip_batch_results_free`; the batch is left empty.
+ * results, to free with `kmip_batch_results_free`. A batch is sent once: then
+ * it is only to be freed. If the error says that nothing was sent
+ * (`kmip_error_nothing_was_sent`), it stays as it was, and can be sent again.
  * `results` null is refused before anything is sent.
  */
 kmip_status kmip_batch_send(
@@ -4280,9 +4362,7 @@ kmip_status kmip_batch_send(
  * The result of the request with receipt `receipt`, which was the
  * operation `operation`: fills its response structure, or fails as the
  * operation alone would have. The typed `kmip_batch_get_<operation>`
- * functions of the header call this. A receipt is the place of the request in
- * its batch: one of another batch is detected with
- * `kmip_batch_set_own_receipts` only.
+ * functions of the header call this.
  */
 kmip_status kmip_batch_get(
     const kmip_batch_results *results_pointer,
@@ -4564,10 +4644,11 @@ kmip_status kmip_async_pool_set_request_hook(
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
  * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
  *
- * It does not wait for the clients taken from the pool
- * (`kmip_async_pool_get`), which go on working: the connection of each, and the
- * thread, end when the last of them is freed. Give them back before, for
- * nothing of the pool to be left when this returns.
+ * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
+ * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
+ * sent. It does not wait for them to be freed: the connection of each, and the
+ * thread, end when the last of them is. Give them back before, for nothing of
+ * the pool to be left when this returns.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
  * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
@@ -4643,9 +4724,19 @@ void kmip_async_reply_set(kmip_async_reply *reply, const uint8_t *data, size_t l
  * Says why there is no answer, and frees `reply`. The call fails with
  * `KMIP_STATUS_CONNECTION` and the pool closes the transport. `message` is
  * copied, and may be null. May be called inside `exchange` itself. Null is
- * accepted as `reply`, and does nothing.
+ * accepted as `reply`, and does nothing. If nothing was sent and the
+ * connection is as it was, `kmip_async_reply_fail_unsent`.
  */
 void kmip_async_reply_fail(kmip_async_reply *reply, const char *message);
+
+/**
+ * Says that nothing was sent, why, and that the connection is as it was, and
+ * frees `reply`: what `kmip_reply_fail_unsent` is for a client. The call fails
+ * with `KMIP_STATUS_CONFIGURATION` and the pool keeps the transport. `message`
+ * is copied, and may be null. May be called inside `exchange` itself. Null is
+ * accepted as `reply`, and does nothing. From 1.5.0 on.
+ */
+void kmip_async_reply_fail_unsent(kmip_async_reply *reply, const char *message);
 
 /**
  * A way of the caller's own to carry the messages of an asynchronous pool
@@ -4684,8 +4775,9 @@ typedef struct kmip_async_transport {
      * the answer to the next request; when the pool is freed (before
      * `kmip_async_pool_free` returns); or by `kmip_async_pool_over` itself
      * when it fails after taking the transport. An answer that cannot be
-     * read keeps the transport. It is called on the thread of the pool or
-     * on the one that frees or makes it. Not called when this structure is
+     * read keeps the transport, and so does `kmip_async_reply_fail_unsent`.
+     * It is called on the thread of the pool or on the one that frees or
+     * makes it. Not called when this structure is
      * refused (a `size` not set, no `exchange`). A reply not given yet is
      * still to be given after it. May be null.
      */
@@ -4710,6 +4802,21 @@ typedef struct kmip_async_transport {
      * As the `tls_group` of `kmip_transport`. May be null.
      */
     const char *tls_group;
+    /**
+     * As the `tls_details` of `kmip_transport`: called each time
+     * `kmip_async_pool_copy_tls_details` asks while no request is under way, on
+     * its thread, and once when the pool is made. From 1.5.0 on, as the field
+     * that follows: an earlier library does not look at them.
+     */
+    void (*tls_details)(void *, kmip_tls_details *);
+    /**
+     * Told, before the `exchange` of a call that has a time limit of its own
+     * (`kmip_call.exchange_timeout_ms`), the milliseconds that exchange may
+     * take; negative is no limit. For a transport that passes it on: the pool
+     * ends the exchange by itself when the time is over. It is called on the
+     * thread of the pool, and must not block. May be null.
+     */
+    void (*limit_next_exchange)(void *, int64_t);
 } kmip_async_transport;
 
 /** A `kmip_async_transport` with nothing set. */
@@ -4908,12 +5015,15 @@ kmip_batch *kmip_async_batch_new(const kmip_async_pool *pool_pointer);
 
 /**
  * Sends a batch without waiting; `completion` is called with its results
- * on the thread of the pool. The batch is left empty and can be freed or
- * filled again at once.
+ * on the thread of the pool. The batch can be freed at once. It is sent once;
+ * if the error says that nothing was sent (`kmip_error_nothing_was_sent`), it is
+ * as it was when `completion` is called, and can be sent again. Until then it
+ * cannot be changed.
  *
  * Fails with `KMIP_STATUS_INVALID_ARGUMENT`, sends nothing and leaves the
  * batch as it was if it was made for a client (`kmip_batch_new`) or for a
- * pool that speaks another version of KMIP.
+ * pool that speaks another version of KMIP; and with
+ * `KMIP_STATUS_INVALID_REQUEST` if it has no request, or was sent already.
  */
 kmip_status kmip_async_batch_send(
     const kmip_async_pool *pool_pointer,
@@ -4981,21 +5091,25 @@ typedef struct kmip_handler {
      */
     void (*on_message)(void *, uint32_t);
     /**
-     * A *Message Extension*, what a vendor adds to a request: called for
-     * each one, before any request of the message is performed. It is
-     * given the operation of the request (`KMIP_OPERATION_*`), the
-     * extension (the item of a `kmip_message_extension`, which
-     * `kmip_message_extension_from_item` reads) and the version of KMIP of the
-     * message. It returns 0 if it understood it, and may leave in the item
-     * pointer, null when it is called, the *Message Extension* to put in
-     * the response: the library frees it. It returns
-     * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
-     * understand it, which ignores it, or refuses the whole message if it
-     * is critical, as KMIP asks. Any other reason refuses the whole
-     * message: nothing of it is performed. Null: none is understood. Since
-     * 1.4.0: an older library does not call it.
+     * The *Message Extensions* of a request, what vendors add to it, all at
+     * once: called for each request that has any, before any request of the
+     * message is performed.
+     * It is given the operation of the request (`KMIP_OPERATION_*`), a
+     * structure whose items are the extensions, in their order
+     * (`kmip_item_count` and `kmip_item_at`, and
+     * `kmip_message_extension_from_item` for each), the version of KMIP of the
+     * message, and an empty structure for the *Message Extensions* to put in
+     * the response, added with `kmip_item_add`. Both structures are the
+     * library's.
+     *
+     * It returns 0 if it understood every one that is critical. It returns
+     * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
+     * understands none: they are ignored if none is critical, and the whole
+     * message is refused if one is, as KMIP asks. Any other reason refuses
+     * the whole message: nothing of it is performed. Null: none is
+     * understood. From 1.5.0 on.
      */
-    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *);
+    uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *);
 } kmip_handler;
 
 /** A `kmip_handler` with nothing set. */
@@ -5037,6 +5151,24 @@ kmip_status kmip_client_serve(
 kmip_status kmip_respond(
     const kmip_handler *handler_pointer,
     kmip_bytes request,
+    kmip_buffer *reply,
+    uint32_t *role,
+    kmip_error **error);
+
+/**
+ * `kmip_respond`, with a time and limits of the caller's own. `time_stamp` is
+ * the *Time Stamp* of the response, in seconds since 1970; null is the time
+ * of the system. `max_message_size`, in bytes, and `max_depth`, in levels, are
+ * the largest request and the deepest nesting read; 0 is the default, 16 MiB
+ * and 64 levels. A request over them is answered with an *Invalid Message*
+ * failure. From 1.5.0 on.
+ */
+kmip_status kmip_respond_with(
+    const kmip_handler *handler_pointer,
+    kmip_bytes request,
+    const int64_t *time_stamp,
+    size_t max_message_size,
+    size_t max_depth,
     kmip_buffer *reply,
     uint32_t *role,
     kmip_error **error);
@@ -5099,7 +5231,7 @@ typedef struct kmip_listener_options {
      */
     bool https;
     /**
-     * The path of those requests; without `https`, nothing. Null: `/kmip`.
+     * The path of those requests: it turns `https` on by itself. Null: `/kmip`.
      */
     const char *https_path;
     /**
@@ -5128,8 +5260,9 @@ typedef struct kmip_listener_options {
      * How long `kmip_listener_accept` waits for a server to connect, in
      * milliseconds, before it returns `KMIP_STATUS_TIMEOUT`, after which
      * the listener is still usable: accept again. 0: the default, 5
-     * minutes; negative: for as long as it takes. `kmip_listener_close`
-     * interrupts the wait either way.
+     * minutes; `KMIP_NO_WAIT`, from 1.5.0 on: it does not wait, and takes who
+     * has already connected; another negative: for as long as it takes.
+     * `kmip_listener_close` interrupts the wait either way.
      */
     int64_t accept_timeout_ms;
     /**
@@ -5179,6 +5312,22 @@ typedef struct kmip_listener_options {
      * (`kmip_library_version`).
      */
     int64_t message_timeout_ms;
+    /**
+     * More files with certificate authorities, in PEM: those of all of them, of
+     * `ca_file` and of `ca_pem` are accepted. None by default. A null text in the
+     * list is refused. From 1.5.0 on.
+     */
+    kmip_text_list ca_files;
+    /**
+     * Whether the program is told of a request over HTTPS whose JSON or XML
+     * cannot be read. False: it is not, and whoever sent it is answered `400
+     * Bad Request`. True: `kmip_connection_receive` fails with
+     * `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and THE
+     * CONNECTION GOES ON: the program answers with `kmip_connection_reply`,
+     * which writes in the encoding of the request, and receives again.
+     * `kmip_connection_serve` ends with that error, unanswered. From 1.5.0 on.
+     */
+    bool hand_over_unreadable;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */
@@ -5306,11 +5455,11 @@ void kmip_listener_free(kmip_listener *listener);
 /**
  * Ends the connection from any thread, without freeing it: a
  * `kmip_connection_serve` under way in another thread returns
- * `KMIP_STATUS_CONNECTION` at once, or within a second on Windows ("the
- * connection was closed by this program"), and so does every one after it.
+ * `KMIP_STATUS_CONNECTION` at once, or within a second on Windows, and so
+ * does every one after it: `kmip_error_closed_here` is true of its error.
  * A function of the handler
  * that is running is not interrupted: its answer is what is no longer
- * sent. It is how a server stops within a limit: close the listener, close
+ * sent. It may call this itself. It is how a server stops within a limit: close the listener, close
  * each connection, wait for the threads that serve them, and free. The
  * connection must not be freed while this runs. Closing twice does
  * nothing; null is accepted.
@@ -5331,13 +5480,57 @@ char *kmip_connection_peer(kmip_connection *connection_pointer);
 void kmip_connection_peer_certificate(kmip_connection *connection_pointer, kmip_buffer *out);
 
 /**
+ * The encoding (`KMIP_ENCODING_*`) of the last request that was received, or
+ * that could not be read: the one its response goes in. Over HTTPS each request
+ * chooses it, and it is TTLV before the first; without HTTPS it is that of the
+ * listener's options. Any thread may ask, as may a function of the handler. TTLV
+ * for null. From 1.5.0 on.
+ */
+uint32_t kmip_connection_encoding(const kmip_connection *connection_pointer);
+
+/**
  * Answers what the server sends until it closes the connection or gives
  * the roles back; `how` (may be null) receives which, a `KMIP_SERVE_END_*`.
+ *
+ * With `hand_over_unreadable` in the listener's options, a request over HTTPS
+ * that cannot be read ends it with `KMIP_STATUS_INVALID_RESPONSE`, unanswered.
+ * The connection goes on: `kmip_connection_reply` answers it, and this can be
+ * called again.
  */
 kmip_status kmip_connection_serve(
     kmip_connection *connection_pointer,
     const kmip_handler *handler_pointer,
     uint32_t *how,
+    kmip_error **error);
+
+/**
+ * Waits for the next request of the server, for a program that answers them
+ * one by one instead of with `kmip_connection_serve`: with `kmip_respond_with`
+ * and `kmip_connection_reply`. `request` (from `KMIP_BUFFER_INIT`, to free with
+ * `kmip_buffer_free`) receives the message, in TTLV whatever the encoding of
+ * the connection; its `data` is null if the server closed the connection.
+ *
+ * The times and the limits are those of the listener's options. After an
+ * error the connection is of no more use, but for a request that cannot be read
+ * with `hand_over_unreadable`: `kmip_connection_reply` answers that one. Over
+ * HTTPS, one whose head cannot be read, or that is too large, is answered `400
+ * Bad Request` or `413 Content Too Large` before this fails with
+ * `KMIP_STATUS_HTTP`; the next call says that the connection ended. From 1.5.0 on.
+ */
+kmip_status kmip_connection_receive(
+    kmip_connection *connection_pointer,
+    kmip_buffer *request,
+    kmip_error **error);
+
+/**
+ * Sends the response to the request `kmip_connection_receive` gave: `response`
+ * is the message in TTLV, written in the encoding of the connection. What
+ * `role` of `kmip_respond_with` says after it is for the program to follow:
+ * with `KMIP_ENDPOINT_ROLE_CLIENT` the server sends no more. From 1.5.0 on.
+ */
+kmip_status kmip_connection_reply(
+    kmip_connection *connection_pointer,
+    kmip_bytes response,
     kmip_error **error);
 
 /**

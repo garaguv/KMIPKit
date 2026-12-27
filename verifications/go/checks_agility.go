@@ -205,12 +205,12 @@ func reKeyNewLength(s *session) bool {
 }
 
 func agilityReKey(s *session) {
-	s.check(areaAgility, "Re-key: the Name moves to the new key", "an Active AES key with a Name",
+	s.check(areaRotation, "Re-key: the Name moves to the new key", "an Active AES key with a Name",
 		"Create (with a Name); Activate; Re-key; Get Attributes (Name) of both", reKeyMovesTheName)
-	s.check(areaAgility, "Re-key: the old key still decrypts", "what it encrypted before",
+	s.check(areaRotation, "Re-key: the old key still decrypts", "what it encrypted before",
 		"Create; Activate; Encrypt; Re-key; Get Attributes (State) of the old key; Decrypt with it",
 		reKeyOldKeyDecrypts)
-	s.check(areaAgility, "Re-key: a new Cryptographic Length", "AES-128 to AES-256",
+	s.check(areaRotation, "Re-key: a new Cryptographic Length", "AES-128 to AES-256",
 		"Create (AES-128); Activate; Re-key (Attributes: Cryptographic Length 256); Get the new key",
 		reKeyNewLength)
 }
@@ -253,9 +253,9 @@ func locateByRotateNameAndLatest(s *session) bool {
 }
 
 func agilityFindingTheKeyInUse(s *session) {
-	s.check(areaAgility, "Locate by Name and State: the key in use after Re-key", "Name and State Active",
+	s.check(areaRotation, "Locate by Name and State: the key in use after Re-key", "Name and State Active",
 		"Create (with a Name); Activate; Re-key; Locate (Name, State Active)", locateByNameAndState)
-	s.check(areaAgility, "Locate by Rotate Name and Rotate Latest", "after Re-key",
+	s.check(areaRotation, "Locate by Rotate Name and Rotate Latest", "after Re-key",
 		"Create (Rotate Name, Rotate Automatic true, no Rotate Interval); Activate; Re-key; Locate (Rotate "+
 			"Name, Rotate Latest true)",
 		locateByRotateNameAndLatest)
@@ -272,21 +272,21 @@ func batchEphemeralReEncrypt(s *session) bool {
 	if !ok {
 		return false
 	}
-	batch := kmipkit.NewBatch()
+	client := s.connection()
+	if client == nil {
+		return false
+	}
+	batch := client.NewBatch()
 	decrypted := &kmipkit.DecryptResponse{}
 	encrypted := &kmipkit.EncryptResponse{}
-	decryptReceipt := batch.Add(ciphertext.decryptRequest(old), decrypted)
-	encryptReceipt := batch.Add(&kmipkit.EncryptRequest{
+	decryptReceipt := s.addTo(batch, ciphertext.decryptRequest(old), decrypted)
+	encryptReceipt := s.addTo(batch, &kmipkit.EncryptRequest{
 		UniqueIdentifier:        kmipkit.TextID(replacement),
 		CryptographicParameters: gcmRandomIV(),
 		Data:                    kmipkit.DataOutputOf(kmipkit.DataDecrypt),
 	}, encrypted)
 	if err := batch.Ephemeral(decryptReceipt); err != nil {
 		return s.failStep("Batch", err)
-	}
-	client := s.connection()
-	if client == nil {
-		return false
 	}
 	// Settled as send settles a request: a failure of the transport makes
 	// the next request open another connection.
@@ -311,7 +311,7 @@ func batchEphemeralReEncrypt(s *session) bool {
 }
 
 func agilityReEncrypting(s *session) {
-	s.check(areaAgility, "Batch: Decrypt with Ephemeral, then Encrypt of its output", "from one AES key to another",
+	s.check(areaRotation, "Batch: Decrypt with Ephemeral, then Encrypt of its output", "from one AES key to another",
 		"Encrypt with a key; one message with Decrypt (Ephemeral) and Encrypt (Data: the output of the "+
 			"Decrypt) with another; Decrypt with that one",
 		batchEphemeralReEncrypt)
@@ -415,11 +415,11 @@ func rotateAutomaticShortInterval(s *session) bool {
 }
 
 func agilityReplacing(s *session) {
-	s.check(areaAgility, "Replacement links written by the client", "Replacement Object and Replaced Object",
+	s.check(areaRotation, "Replacement links written by the client", "Replacement Object and Replaced Object",
 		"Create two AES keys; Add Attribute (Link: Replacement Object) to the first and (Link: Replaced "+
 			"Object) to the second; Get Attributes (Link)",
 		replacementLinksByTheClient)
-	s.check(areaAgility, "Rotate Automatic: a short interval rotates the key",
+	s.check(areaRotation, "Rotate Automatic: a short interval rotates the key",
 		"Rotate Interval of 3 seconds, 4 seconds later",
 		"Create (Rotate Automatic true, Rotate Interval 3); Activate; wait 4 seconds; Get Attributes (Link: "+
 			"Replacement Object, Rotate Generation) of it and of each replacement",
@@ -471,7 +471,7 @@ func quantumSafeRefused(s *session) bool {
 }
 
 func agilityProtection(s *session) {
-	s.check(areaAgility, "Quantum Safe: AES-128 for 13 years is refused (QS-M-2)",
+	s.check(areaRotation, "Quantum Safe: AES-128 for 13 years is refused (QS-M-2)",
 		"Protection Level High, Protection Period 409968000 seconds, Quantum Safe true",
 		"Create (AES-128, Protection Level High, Protection Period 13 years), which must work; the same "+
 			"with Quantum Safe true: the test case QS-M-2 expects Operation Failed",
@@ -547,7 +547,7 @@ func opaqueLastChangeDate(s *session) bool {
 }
 
 func agilityPolicyObjects(s *session) {
-	s.check(areaAgility, "Opaque Object: Last Change Date follows a change", "a Name added",
+	s.check(areaRotation, "Opaque Object: Last Change Date follows a change", "a Name added",
 		"Register (Opaque Object); Get; Get Attributes (Digest, Last Change Date); Add Attribute (Name); "+
 			"Get Attributes (Last Change Date)",
 		opaqueLastChangeDate)
@@ -624,26 +624,24 @@ func setConstraintsRefusesCreate(s *session) bool {
 		kmipkit.Structure(kmipkit.TagObjectTypes,
 			kmipkit.Enumeration(kmipkit.TagObjectType, kmipkit.ObjectTypeSymmetricKey)),
 		kmipkit.Structure(kmipkit.TagAttributes, kmipkit.Integer(kmipkit.TagCryptographicLength, 256))))
-	if !s.setConstraints("Set Constraints", constraints) {
-		return false
-	}
 	// 2.1 §6.1.52 says what the constraints are, not how a server applies
 	// them: this row measures whether it refuses a Create that does not meet
 	// them.
-	outside, connected, outsideErr := s.agilitySendCreate(128)
-	var inside string
-	var insideErr error
-	if connected {
-		inside, connected, insideErr = s.agilitySendCreate(256)
-	}
-	// Whatever happened, the server must not keep the constraints.
-	cleared := s.clearConstraints()
-	for _, id := range []string{outside, inside} {
-		if id != "" {
-			s.track(id)
+	var outsideErr, insideErr error
+	if !s.keeping(serverConstraints, func() bool {
+		if !s.setConstraints(constraints) {
+			return false
 		}
-	}
-	if !cleared || !connected {
+		var id string
+		var connected bool
+		if id, connected, outsideErr = s.agilitySendCreate(128); !connected {
+			return false
+		}
+		s.track(id)
+		id, connected, insideErr = s.agilitySendCreate(256)
+		s.track(id)
+		return connected
+	}) {
 		return false
 	}
 	if insideErr != nil {
@@ -656,13 +654,14 @@ func setConstraintsRefusesCreate(s *session) bool {
 }
 
 func agilityEnforcing(s *session) {
-	s.check(areaAgility, "Protect Stop Date: past it, Encrypt is refused", "5 seconds after Create, 7 seconds later",
+	s.check(areaRotation, "Protect Stop Date: past it, Encrypt is refused", "5 seconds after Create, 7 seconds later",
 		"Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
 		protectStopDateRefusesEncrypt)
-	s.check(areaAgility, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
-		"Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: "+
-			"Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (none, or else empty)",
-		setConstraintsRefusesCreate)
+	s.checkIf(areaRotation, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
+		"Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; "+
+			"Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints "+
+			"(those of before, none or else empty); Get Constraints",
+		needsServerSettings, setConstraintsRefusesCreate)
 }
 
 // ---- Marks ---------------------------------------------------------------------------
@@ -790,17 +789,17 @@ func markReKey(s *session) bool {
 // in a Create the table of attributes measures: what the package
 // kmipkit-agility writes, and where a server may lose it.
 func agilityMarks(s *session) {
-	s.check(areaAgility, "Application Specific Information: two instances in one Create", "two namespaces",
+	s.check(areaRotation, "Application Specific Information: two instances in one Create", "two namespaces",
 		"Create (AES-256, two Application Specific Information); Get Attributes", markTwoInstances)
-	s.check(areaAgility, "Application Specific Information: 1024 characters of Application Data",
+	s.check(areaRotation, "Application Specific Information: 1024 characters of Application Data",
 		"a JSON text of 1024 characters",
 		"Create (AES-256, Application Specific Information); Get Attributes", markLongData)
-	s.check(areaAgility, "Application Specific Information: in the common attributes of Create Key Pair", "RSA-2048",
+	s.check(areaRotation, "Application Specific Information: in the common attributes of Create Key Pair", "RSA-2048",
 		"Create Key Pair (Application Specific Information in the common attributes); Get Attributes of both keys",
 		markKeyPair)
-	s.check(areaAgility, "Application Specific Information: kept by Register", "an AES-256 key",
+	s.check(areaRotation, "Application Specific Information: kept by Register", "an AES-256 key",
 		"Register (Symmetric Key, Application Specific Information); Get Attributes", markRegister)
-	s.check(areaAgility, "Application Specific Information: Re-key gives it to the new key",
+	s.check(areaRotation, "Application Specific Information: Re-key gives it to the new key",
 		"an Active AES key with one",
 		"Create (Application Specific Information); Activate; Re-key; Get Attributes of the new key", markReKey)
 }

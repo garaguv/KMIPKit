@@ -62,7 +62,8 @@ public sealed class ClientTest
     public void ConnectsHttpsKmip30AcrossAllEncodings(Encoding encoding)
     {
         var server = TestServer.Get();
-        using var client = Client.Connect(server.HttpsOptions(encoding));
+        using var client = Client.Connect(
+            server.HttpsOptions(encoding).WithHttps(false).WithHttpsPath("/kmip")); // The path turns it on.
         Assert.Equal(KmipVersion.V3_0, client.Version);
 
         var query = client.Query(new QueryRequest().WithQueryFunctions([QueryFunction.QueryOperations]));
@@ -204,6 +205,39 @@ public sealed class ClientTest
     }
 
     [Fact]
+    public void OneVersionInTheListIsAskedFor()
+    {
+        var server = TestServer.Get();
+        var client = Client.Connect(server.Options().WithVersions(KmipVersion.V2_1));
+        client.Dispose();
+        Assert.Equal(KmipVersion.V2_1, client.Version);
+        // The echo server refuses Discover Versions.
+        ClientOptions echo = server.Options().WithPort(server.EchoPort).WithEncoding(Encoding.Json)
+            .WithVersions(KmipVersion.V2_1);
+        Assert.ThrowsAny<KmipException>(() => Client.Connect(echo));
+        Client.Connect(echo.WithVersion(KmipVersion.V2_1)).Dispose();
+    }
+
+    [Fact]
+    public void ARetryWithoutAttemptsIsRefused()
+    {
+        var options = TestServer.Get().Options();
+        Client.Connect(options.WithRetry(Retry.Never())).Dispose();
+        foreach (var retry in new[]
+        {
+            Retry.Times(0).WithBackoff(3),
+            Retry.Of(0, TimeSpan.FromSeconds(1)),
+            Retry.Times(0).MaxDelay(TimeSpan.FromSeconds(1)),
+        })
+        {
+            Assert.Equal(ErrorKind.InvalidArgument,
+                Assert.ThrowsAny<KmipException>(() => Client.Connect(options.WithRetry(retry))).Kind);
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => new ClientOptions("localhost").WithPort(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Client.Connect(new ClientOptions("localhost") { Port = 0 }));
+    }
+
+    [Fact]
     public void BatchSendsMultipleOperationsAndHandlesPlaceholders()
     {
         var server = TestServer.Get();
@@ -285,6 +319,10 @@ public sealed class ClientTest
         var revoked = Refused(server.Options().WithCrlFile(server.FilePath("revoked.crl")), ErrorKind.Tls);
         Assert.Contains("certificate revoked", revoked.Message);
         Refused(server.Options().WithCrlFile(server.FilePath("no-such.crl")), ErrorKind.Configuration);
+        // The authority may be in any of several files.
+        var authorities = server.Options().WithCaFile(null);
+        Refused(authorities, ErrorKind.Tls);
+        Client.Connect(authorities.WithCaFiles(server.FilePath("client.pem"), server.FilePath("ca.pem"))).Dispose();
     }
 
     /// <summary>An ephemeral Decrypt keeps its output on the server for the Encrypt after it.</summary>
@@ -337,8 +375,8 @@ public sealed class ClientTest
                 Assert.Throws<ArgumentException>(() => other.Ephemeral(decrypted));
             }
             Check(batch.Send(), decrypted, encrypted);
-            // Sent, the batch is empty: its old receipts are not of it any more.
-            Assert.Throws<ArgumentException>(() => batch.Ephemeral(decrypted));
+            // It is sent once.
+            Assert.ThrowsAny<KmipException>(() => batch.Ephemeral(decrypted));
         }
         await using (var pool = AsyncPool.Open(server.Options(), 1))
         {

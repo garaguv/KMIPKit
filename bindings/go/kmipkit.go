@@ -314,6 +314,11 @@ type Error struct {
 	// NotInVersion is true when the request was refused because something
 	// it uses does not exist in the version of KMIP the connection speaks.
 	NotInVersion bool
+	// ClosedHere is true when the Connection of a listener ended because
+	// this program closed it (Connection.Close), and not because it was
+	// lost: the end that was asked for. From 1.5.0 on; false with an older
+	// kmipkit_c.
+	ClosedHere bool
 	// Values is what the error knows as values, apart from its text: the
 	// identifiers of an answer about another object, the versions the server
 	// offered, where a profile is wrong... Nil if it has none of them, or if
@@ -346,7 +351,8 @@ type ErrorValues struct {
 	// server offered, as "1.4".
 	ServerVersions []string
 	// Waited is how long the call waited for a pool whose connections were
-	// all in use (StatusPoolTimeout).
+	// all in use (StatusPoolTimeout), in whole milliseconds: 0 if it was less
+	// than one. -1 for any other failure.
 	Waited time.Duration
 	// ItemName: the version of KMIP (KMIPVersion), or that of the vendor's
 	// product (ProductVersion), lacks something of the request: the name
@@ -472,8 +478,9 @@ func getErrorValues(failure *C.kmip_error) *ErrorValues {
 		ProfileKey:          goText(v.profile_key),
 		Missing:             bool(v.missing),
 		Unexpected:          bool(v.unexpected),
+		Waited:              -1,
 	}
-	if v.waited_ms > 0 {
+	if v.waited_ms >= 0 {
 		values.Waited = time.Duration(v.waited_ms) * time.Millisecond
 	}
 	for _, tag := range unsafe.Slice(v.unreadable_attributes.items, int(v.unreadable_attributes.count)) {
@@ -593,9 +600,9 @@ func (e *Error) Error() string {
 	return messageOf(e.Origin(), e.Kind.String())
 }
 
-// Unwrap is the error of the context that ended, for a call that
-// Options.CancelledError made fail with this one: errors.Is(err,
-// context.Canceled) is true then. Nil for any other. From 1.5.0 on.
+// Unwrap is the error of the context that ended, for a call that it made
+// fail with this one: errors.Is(err, context.Canceled) is true then. Nil for
+// any other. From 1.5.0 on.
 func (e *Error) Unwrap() error { return e.cause }
 
 // Is reports whether target is the Status of the error, or the one of
@@ -670,6 +677,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
+		ClosedHere:        C.kmipkit_go_error_closed_here(failure) != 0,
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),

@@ -6,7 +6,6 @@ from __future__ import annotations
 import base64
 import importlib
 import pickle
-import socket
 import traceback
 from typing import Any
 
@@ -123,10 +122,8 @@ def shown(error: BaseException) -> str:
 
 
 def test_a_failure_to_seal_does_not_show_the_values(servers: Servers) -> None:
-    with socket.socket() as unused:
-        unused.bind(("localhost", 0))
-        nowhere = options(servers)
-        nowhere.port = unused.getsockname()[1]
+    nowhere = options(servers)
+    nowhere.port = 1  # Nobody listens there.
     with (
         Pool(nowhere, 1) as down,
         Pool(options(servers), 1) as up,

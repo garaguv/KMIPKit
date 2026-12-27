@@ -25,7 +25,7 @@ internal static class PolicyExample
             // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
             CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Des, 64));
             Console.Error.WriteLine("the policy did not refuse a DES key");
-            Common.Retire(client, made.UniqueIdentifier!.Text!);
+            Common.Retire(client, made.UniqueIdentifier!);
             return 1;
         }
         catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)

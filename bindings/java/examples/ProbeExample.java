@@ -44,7 +44,7 @@ public final class ProbeExample {
         // Where the server is and who the client is, as for Client.connect. The
         // ports are the probe's own: it uses both, and it tries every setting
         // itself.
-        ClientOptions connection = Common.standardOptions().port(0).trace(null);
+        ClientOptions connection = Common.standardOptions().port(null).trace(null);
         ProbeOptions options = new ProbeOptions()
             .connection(connection)
             .vendor(Common.variable("KMIP_PROBE_VENDOR"))

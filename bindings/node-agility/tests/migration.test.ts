@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
-import type { Client } from 'kmipkit';
+import type { Client, Identifier } from 'kmipkit';
 import {
   BlockCipherMode,
   cryptographicParameters,
@@ -59,7 +59,12 @@ recipes:
 const pairs = () => connected(server, policy(), server.identity[2]);
 
 /** A key made before the policy changed, which it does then. */
-async function oldKey(guard: Guard, client: Client, recipe: string, name: string): Promise<string> {
+async function oldKey(
+  guard: Guard,
+  client: Client,
+  recipe: string,
+  name: string,
+): Promise<Identifier> {
   guard.setPolicy(Policy.fromYaml(policy(128, 'ECDSA')));
   const key = await make(guard, client, recipe, name);
   guard.setPolicy(Policy.fromYaml(policy()));
@@ -129,7 +134,7 @@ for (const recipe of ['dek', 'signing']) {
           replaced: [old],
           waiting: [uniqueIdentifier],
         });
-        assert.ok(why.message.includes(old) && why.checks === null);
+        assert.ok(why.message.includes(String(old)) && why.checks === null);
         unfinished += 1;
         continue;
       }
@@ -264,7 +269,7 @@ test('data without a tag is wrong', async () => {
   const { data } = await client.encrypt(old, ORDER);
   assert.ok(await guard.migrate(client, 'dek', 'node-wrong'));
   const kept = {
-    uniqueIdentifier: old,
+    uniqueIdentifier: String(old),
     data: data!,
     authenticatedEncryptionAdditionalData: SHELF,
   };
@@ -383,7 +388,7 @@ test('what names no key is refused', () => {
       correlationValue: null,
       authenticatedEncryptionTag: null,
     });
-  for (const none of [Id.placeholder(), Id.index(1), Id.reference('k'), '', null]) {
+  for (const none of [Id.placeholder(), Id.index(1), Id.byName('k'), Id.reference(''), '', null]) {
     assert.throws(() => encryptedOf(answer(none)), /does not name the key/);
   }
   assert.throws(() => encryptedOf(answer('k', null)), /has no data/);

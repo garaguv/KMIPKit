@@ -4,8 +4,9 @@
  * C++ binding, and a failure as an exception.
  *
  * What does not use the library is the code of ../c, compiled here too: the
- * options, the claims, the catalogue, the report, the run, the records and
- * the local cryptography. Its header, verify.h, says what each part does.
+ * options (--suite and --list-suites too), the claims, the catalogue, the
+ * report, the run, the records and the local cryptography. Its header,
+ * verify.h, says what each part does.
  *
  * HOW A CHECK IS WRITTEN
  *
@@ -54,6 +55,8 @@ public:
     [[nodiscard]] static Fail wrong(const std::string& what);
     /// What the check sends does not exist in the KMIP version of the session.
     [[nodiscard]] static Fail not_in_version(const std::string& what);
+    /// Ends the check as one that was not run: what it needs is not there, as `why` says.
+    [[nodiscard]] static Fail not_run(const std::string& why);
     /// A response the check reads itself, and cannot: `what` is why.
     [[nodiscard]] static Fail unreadable(const std::string& step, const std::string& what);
     /// The server refused `step`, for the checks that read the response message themselves.
@@ -65,6 +68,12 @@ public:
     [[nodiscard]] const std::string& step() const noexcept { return step_; }
     /// Whether the server refused a request.
     [[nodiscard]] bool was_refused() const noexcept { return kind_ == OUTCOME_REFUSED; }
+    /// Whether everything was exchanged and the result is not what it must be.
+    [[nodiscard]] bool was_wrong() const noexcept { return kind_ == OUTCOME_WRONG; }
+    /// Whether the version of KMIP does not have it.
+    [[nodiscard]] bool was_not_in_version() const noexcept {
+        return kind_ == OUTCOME_NOT_IN_VERSION;
+    }
     /// Whether the library failed, not the server.
     [[nodiscard]] bool was_library_error() const noexcept { return kind_ == OUTCOME_LIBRARY; }
     /// The name of the Result Reason of a refusal a check expected; throws this failure if it
@@ -120,6 +129,10 @@ public:
 
     /// The client, connecting first if there is no connection.
     Client& client();
+    /// Another connection, that no check inherits.
+    [[nodiscard]] Client another_client(way behaving) const;
+    /// How this check connects, for one that wants a pool or says more of the connection.
+    [[nodiscard]] ClientOptions options() const;
     /// Forgets the connection, so that the next request opens a clean one.
     void reconnect() { session_reconnect(raw_); }
     /// Reaches the server as `how` says until the check ends.
@@ -169,6 +182,8 @@ public:
     void track(const Id& id) { track(id.text); }
     /// Remembers a user, a group or a credential to remove when the check ends.
     void track_system(const std::string& id) { ::track_system(raw_, id.c_str()); }
+    /// Says that the server was left other than it was.
+    void left_behind(const std::string& what) { strings_add(&raw_->left_behind, what.c_str()); }
     /// Adds a fact to the record of the running check.
     void note(const std::string& fact) { ::note(raw_, "%s", fact.c_str()); }
 
@@ -179,6 +194,23 @@ public:
         const std::string& variant,
         const std::string& sent,
         const Body& body);
+    /// A check that cannot be done without some `needs` (check_if() in verify.h).
+    void check_if(
+        area table,
+        const std::string& row,
+        const std::string& variant,
+        const std::string& sent,
+        const char* const* needs,
+        const Body& body);
+    /// Records that a check was not run, and why.
+    void not_run(
+        area table,
+        const std::string& row,
+        const std::string& variant,
+        const std::string& sent,
+        const std::string& why) {
+        ::not_run(raw_, table, row.c_str(), variant.c_str(), sent.c_str(), why.c_str());
+    }
     /// Records, for another row, the outcome the last check had.
     void also(area table, const std::string& row) { ::also(raw_, table, row.c_str()); }
 

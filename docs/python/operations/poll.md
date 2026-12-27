@@ -41,11 +41,11 @@ except Pending as pending:
             break
         except Pending:
             print("not yet")
-    pair = CreateKeyPairResponse.from_poll(done)
+    pair = CreateKeyPairResponse.from_poll(done, client.version)
     print("private key:", pair.private_key_unique_identifier)
 ```
 
-`from_poll`, which every response has (from 1.4.0 on), reads the answer as
+`from_poll`, which every response has, reads the answer as
 that of the operation polled. `done.fields` has the same, as items.
 
 ## Advanced example
@@ -82,7 +82,8 @@ try:
     pair = client.create_key_pair(CryptographicAlgorithm.RSA, 4096, call=later)
     print("at once:", pair.private_key_unique_identifier)
 except Pending as pending:
-    pair = CreateKeyPairResponse.from_poll(wait(pending.correlation_value, limit=60))
+    done = wait(pending.correlation_value, limit=60)
+    pair = CreateKeyPairResponse.from_poll(done, client.version)
     print("private key:", pair.private_key_unique_identifier)
 ```
 
@@ -90,9 +91,9 @@ If the operation failed, *Poll* raises its `ServerError`. The server may
 finish before it reads the *Cancel*: [Cancel](cancel.md) says what to do
 then.
 
-The answer of *Poll* does not say in which version it was written, so it is read
-in the first of KMIP 2.1, 2.0 and 3.0 that it fits. The fields of a vendor that
-came with it are in the response (`extensions`).
+The answer of *Poll* does not say in which version it was written, so the program does: that of
+the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it
+are in the response (`extensions`).
 
 <!-- generated: reference -->
 

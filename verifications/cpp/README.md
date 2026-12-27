@@ -13,6 +13,9 @@ servers: every request a check makes goes through it, never through the C API.
 
 ## Building
 
+With the published package, and no source of KMIPKit nor Rust: [the page of the
+eight](../README.md#with-the-published-packages). With the sources of this repository:
+
 ```sh
 cargo build -p kmipkit-ffi -p kmipkit-agility-ffi --locked
 cmake -S verifications/cpp -B verifications/cpp/build
@@ -35,15 +38,17 @@ compiler, CMake 3.21+, the KMIPKit C libraries (`kmipkit_c` and
 
 > [!WARNING]
 > Run it against a test server, never against the one with your keys. It creates,
-> revokes and destroys objects, and it changes what is of the whole server:
+> revokes and destroys objects.
 >
-> - A server that has *Set Constraints* or *Set Defaults* ends the run **with none, also
->   if it had its own**. While the run lasts, every client gets those of the checks. If
->   the server has any, write them down first: *Get Constraints*, and *Query* with
->   *Query Defaults Information*.
-> - Constraints or defaults that were there before the run also change its results: a
->   check may fail because the server refuses or fills in what it sends.
-> - One that does *Re-Provision* may refuse the credential of the run from then on.
+> - **Constraints or defaults that the server has of its own change the results**: it may
+>   refuse or fill in what a check sends, so a failure may be theirs. The program asks for
+>   them before the first check, and warns on the screen and at the top of the report.
+> - **`--server-settings` changes them for every client** while some checks run. They are
+>   put back after each check, but not if the run is stopped (Ctrl-C). Without the option
+>   they are not touched.
+> - If at the end they are not those of before, the program says which there were, and ends
+>   with 1. It does not show a value that may say something of somebody: write yours down
+>   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
 
 ```sh
 C=/path/to/certs
@@ -57,7 +62,21 @@ verifications/cpp/build/kmipkit-verify-cpp \
 
 `--help` lists every option; each one can also be passed via the environment
 (`KMIPKIT_INTEROP_<OPTION>`). The report is written to
-`<output>/<name>-results.md`.
+`<output>/<name>-results.md`. The program ends with 0 when the
+battery ran, whatever the server answered, and with 1 when it could not
+run (wrong options, no connection), it left objects on the server, or the constraints or
+the defaults of the server are not those of before.
+
+`--suite` says what is tried, and `--list-suites` what there is: `kmip`, what the
+standard defines, is the default. Each suite has its own result, and a check that needs an
+option or an operation that is not there is *not run*, which is no failure. The suites
+`oasis`, `security`, `load` and `tools` are only in the program of Rust
+([why](../../docs/decisions/0082-the-verification-in-suites.md)).
+
+```sh
+verifications/cpp/build/kmipkit-verify-cpp --host kms.example.com \
+    --ca ca.pem --cert client-cert.pem --key client-key.pem --suite data,client
+```
 
 ## Sources
 
@@ -70,8 +89,11 @@ options, the records and the report are the same by construction.
 | `main.c` | Entry point, transport and version loop, writing the report |
 | `options.c` | Command-line flags and `KMIPKIT_INTEROP_*` environment variables |
 | `claims.c` | Claims file parser (`verifications/claims/*.claims`) |
-| `catalogue.c` | The tables of the report and all their rows |
+| `catalogue.c` | The suites, the tables of the report and all their rows |
 | `harness.c` | Standard and flexible ways, outcomes, records, clean-up |
+| `settings.c` | The constraints and the defaults of the server, before the checks and after |
+| `relay.c` | The relay on this machine that cuts a connection, for the checks of what is sent again |
+| `tls.c` | The TLS server on this machine whose key is in the KMS, with the PKCS#11 module (`--pkcs11-module`) as a provider of OpenSSL |
 | `local.c` | Local OpenSSL 3 cryptography, to check what the server answers |
 | `report.c`, `util.c` | The Markdown report, and texts |
 
@@ -79,8 +101,9 @@ options, the records and the report are the same by construction.
 |---|---|
 | `harness.hpp`, `harness.cpp` | `Session` and `Fail`, and the connection: the functions `connection_*` that `../c/verify.h` asks of each program |
 | `kit.hpp`, `kit.cpp` | Steps many checks share: create, activate, register, read, compare |
+| `settings.cpp` | Reading the constraints and the defaults, and putting them back |
 | `checks.hpp` | What the files of checks use of each other |
-| `checks_*.cpp` | The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](../README.md#the-package-of-crypto-agility)), and envelope encryption (`checks_envelope.cpp`: [what its rows are](../README.md#envelope-encryption)). Each is the counterpart of the C file of the same name, with the same checks in the same order |
+| `checks_*.cpp` | The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](../README.md#the-package-of-crypto-agility)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](../README.md#envelope-encryption)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), keys moved to another server or wrapped for a cloud (`checks_transfer.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`), and what a product adds to KMIP (`checks_vendor.cpp`; the cases in files are only in Rust). Each is the counterpart of the C file of the same name, with the same checks in the same order |
 
 A check is a function `void body(Session&)` given to `Session::check()`. It
 passes if it returns; a step that fails throws `Fail`, which says why.

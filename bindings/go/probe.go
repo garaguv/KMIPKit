@@ -310,7 +310,7 @@ func Probe(ctx context.Context, options *ProbeOptions) (*ProbeResult, error) {
 // started: ctx is only looked at before.
 func ProbeCleanup(ctx context.Context, options *ProbeOptions) (*ProbeResult, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil {
+		if err := ended(ctx); err != nil {
 			return nil, err
 		}
 	}

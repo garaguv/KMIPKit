@@ -5,6 +5,7 @@
 //
 //     node policy-tag.ts
 
+import type { Identifier } from 'kmipkit';
 import { Attributes, Client, Item, Tag, UnreadableAttributes } from 'kmipkit';
 import { Guard, Mode, Policy, TAG_NAMESPACE } from 'kmipkit-agility';
 
@@ -13,7 +14,7 @@ import { options, retire, SAMPLE, uniqueName } from './_common.ts';
 // [read]
 /** The mark of a key, as the server keeps it; null if it has none. A key may have several Application
  * Specific Information, each of a namespace: the guard's is one. */
-async function markOf(client: Client, key: string): Promise<string | null> {
+async function markOf(client: Client, key: Identifier): Promise<string | null> {
   const { attributes } = await client.getAttributes(key, {
     attributeReferences: [Tag.APPLICATION_SPECIFIC_INFORMATION],
   });
@@ -26,10 +27,10 @@ async function markOf(client: Client, key: string): Promise<string | null> {
 }
 // [/read]
 
-async function example(client: Client, key: string): Promise<void> {
+async function example(client: Client, key: Identifier): Promise<void> {
   const mark = await markOf(client, key);
   if (mark === null) throw new Error('the key has no mark');
-  console.log(`${key} was made under ${mark}`);
+  console.log(`${String(key)} was made under ${mark}`);
   // [locate]
   // Every key made under the same versions, by recipe.
   const information = Item.structure(
@@ -41,7 +42,7 @@ async function example(client: Client, key: string): Promise<void> {
   const found = (located.uniqueIdentifiers ?? []).map(String);
   console.log(
     `a Locate by it finds ${String(found.length)} key(s), ` +
-      `${key} among them: ${String(found.includes(key))}`,
+      `${String(key)} among them: ${String(found.includes(String(key)))}`,
   );
   // [/locate]
 }

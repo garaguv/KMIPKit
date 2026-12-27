@@ -2,6 +2,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.EncryptRequest;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.agility.AgilityException;
 import io.github.kmipkit.agility.Created;
@@ -60,7 +61,7 @@ public final class PolicyMigrateExample {
     }
 
     /** An Active key, or a pair, by recipe. {@code mine} receives each key made, for {@code main} to destroy. */
-    private static String make(Client client, Guard guard, String recipe, String name, List<String> mine) {
+    private static Id make(Client client, Guard guard, String recipe, String name, List<Id> mine) {
         Created made = guard.createKey(client, recipe, name);
         mine.add(made.uniqueIdentifier());
         if (made.publicKey() != null) {
@@ -73,8 +74,8 @@ public final class PolicyMigrateExample {
         return made.uniqueIdentifier();
     }
 
-    private static void data(Client client, Guard guard, String name, List<String> mine) {
-        String old = make(client, guard, "archive-dek", name, mine);
+    private static void data(Client client, Guard guard, String name, List<Id> mine) {
+        Id old = make(client, guard, "archive-dek", name, mine);
         byte[] letter = bytes("letter 1: dear all");
         byte[] shelf = bytes("shelf 7");
         Item gcm = new CryptographicParameters()
@@ -175,7 +176,7 @@ public final class PolicyMigrateExample {
     }
 
     public static void main(String[] args) {
-        List<String> mine = new ArrayList<>();
+        List<Id> mine = new ArrayList<>();
         try (Policy policy = Policy.fromYaml(ARCHIVE);
              Guard guard = Guard.of(policy, Mode.ENFORCE);
              Client client = Client.connect(Common.options().requestHook(guard.hook()))) {

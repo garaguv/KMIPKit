@@ -222,10 +222,10 @@ A batch has the same methods: each adds the request it builds and gives
 the receipt its result is read with ([batches](batches.md)).
 
 ```python
-from kmipkit import Batch, Id
+from kmipkit import Id
 from kmipkit.constants import CryptographicUsageMask
 
-batch = Batch(once=True)
+batch = client.batch()
 created = batch.create_aes_key(256, name="backups", usage=CryptographicUsageMask.ENCRYPT)
 activated = batch.activate(Id.placeholder())   # the key the request before made
 results = client.send_batch(batch)
@@ -249,7 +249,7 @@ async def rotate(name: str) -> str:
 Rust's `.asynchronous(indicator)` is a field of `Call`, which every method
 of the client and of the asynchronous pool takes as `call=`; an answer left
 pending raises `Pending` ([batches](batches.md#asynchronous-operations)).
-A batch says it for all its requests (`Batch(asynchronous=...)`).
+A batch says it for all its requests (`Batch(client, asynchronous=...)`).
 
 ```python
 from kmipkit import Call, Pending
@@ -304,7 +304,7 @@ response = client.send(request)    # an EncryptResponse
 | `call.validate()`, `call.preview()` | `client.validate_request(request)`, `client.preview_request(request)`; on the asynchronous pool, `await pool.validate_request(request)` |
 
 A batch keeps the same request in the receipt its method gives:
-`Batch().create_aes_key(256).request`.
+`client.batch().create_aes_key(256).request`.
 
 ## A field no shortcut has
 

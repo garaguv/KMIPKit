@@ -183,7 +183,7 @@ public static class Abi
     /// the bindings refuse a library of another ABI. The rule is
     /// docs/decisions/0021-versions-and-releases.md.
     /// </summary>
-    public const uint AbiVersion = 1u;
+    public const uint AbiVersion = 2u;
 
     /// <summary>
     /// The header has no *Time Stamp*.
@@ -309,8 +309,8 @@ public static class Abi
 
     /// <summary>
     /// JSON and XML are read with two forms the Profiles do not define: names
-    /// that differ only in underscores, and short hexadecimal numbers (the
-    /// default).
+    /// that differ only in underscores or in upper and lower case, and short
+    /// hexadecimal numbers (the default).
     /// </summary>
     public const uint TextReadingLenient = 1u;
 

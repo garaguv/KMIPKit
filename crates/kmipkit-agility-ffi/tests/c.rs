@@ -110,6 +110,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
     let certificates = Certificates::new();
     let server = match source {
         "certificates" => servers::serve_certificates(&certificates),
+        "references" => servers::serve_references(&certificates),
         _ => servers::serve(&certificates, 0),
     };
     let references = servers::serve_references(&certificates);
@@ -265,6 +266,13 @@ fn a_migration_with_the_client_of_the_other_library() {
         assert!(message.chunks(2).all(|items| items == pair), "{message:?}");
     }
     counted("migration", "migration-forgets");
+}
+
+/// `tests/c/references.c`: what a server of KMIP 3.0 names by a reference.
+#[test]
+fn a_reference_is_given_as_one() {
+    let (printed, _) = run("references", "references", &shared(&library_dir()));
+    assert_eq!(printed, "references: ok\n");
 }
 
 /// `tests/c/certificates.c`: those that expire, and their renewal, without a

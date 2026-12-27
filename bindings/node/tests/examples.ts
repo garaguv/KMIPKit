@@ -3,8 +3,6 @@
 
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createServer } from 'node:net';
-import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { text } from 'node:stream/consumers';
@@ -49,16 +47,11 @@ export async function run(
 /** Runs examples/listener.ts, sends it a *Put* and a *Notify* as a server would (with this package's own
  * client), and gives what it printed. */
 export async function runListener(server: Server): Promise<string> {
-  const free = createServer().listen(0, '127.0.0.1');
-  await once(free, 'listening');
-  const { port } = free.address() as AddressInfo;
-  free.close();
-  await once(free, 'close');
   const listener = spawn(process.execPath, ['examples/listener.ts'], {
     cwd: PACKAGE,
     env: {
       ...process.env,
-      KMIP_LISTEN: `127.0.0.1:${String(port)}`,
+      KMIP_LISTEN: '127.0.0.1:0',
       // The certificate of the tests that is for `localhost`.
       KMIP_CERT: server.file('server.pem'),
       KMIP_KEY: server.file('server.key'),
@@ -71,7 +64,8 @@ export async function runListener(server: Server): Promise<string> {
   try {
     for await (const line of createInterface({ input: listener.stdout })) {
       printed.push(line);
-      if (printed.length === 1) await push(server, port);
+      // The system gives it a port, which it says.
+      if (printed.length === 1) await push(server, Number(/\(port (\d+)\)/.exec(line)![1]));
       if (line.startsWith('the connection ended')) break;
     }
   } finally {
@@ -84,7 +78,7 @@ export async function runListener(server: Server): Promise<string> {
 
 async function push(server: Server, port: number): Promise<void> {
   const client = await k.Client.connect(
-    server.options({ port, versions: [k.Version.V2_1], timeoutMs: 10_000 }),
+    server.options({ port, version: k.Version.V2_1, timeoutMs: 10_000 }),
   );
   try {
     await client.put({

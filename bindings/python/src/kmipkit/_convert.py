@@ -35,7 +35,7 @@ from typing import Any, ClassVar, TypeVar
 
 from . import _ffi, _library
 from ._core import CALL_SETTINGS, Call, DataSource, HeaderFields, Id, Request, Response
-from ._values import buffer, flag, number, set_field, text, wipe
+from ._values import buffer, flag, kept, limit, number, set_field, text, wipe
 from .attributes import Attributes
 from .constants import DataKind, IdKind, Tag
 from .errors import InvalidArgument, InvalidRequest, check
@@ -226,19 +226,12 @@ def to_c_field(c: Any, name: str, kind: str, value: Any, keep: Keep, *, what: st
             setattr(c, name, pointer(mask))
     elif kind.startswith("value:"):
         setattr(c, name, _number(value, _NUMBERS[kind.split(":", 1)[1]], what))
-    elif kind.startswith(("optional:", "positive:")):
-        if value is not None and (value != 0 or kind.startswith("optional:")):
+    elif kind.startswith("optional:"):
+        if value is not None:
             ctype = _NUMBERS[kind.split(":", 1)[1]]
             given_number = ctype(_number(value, ctype, what))
             keep.alive.append(given_number)
             setattr(c, name, pointer(given_number))
-    elif kind.startswith("is_zero:"):
-        # After the number it is about, which is left out if 0.
-        about = kind.split(":", 1)[1]
-        if flag(value, what) and not getattr(c, about):
-            zero = c_int32(0)
-            keep.alive.append(zero)
-            setattr(c, about, pointer(zero))
     elif kind.startswith(("nested:", "optional_nested:")):
         if value is not None:
             setattr(c, name, pointer(_nested_to_c(value, kind, keep, what)))
@@ -330,6 +323,15 @@ def header_fields_to_c(fields: HeaderFields, keep: Keep, what: str) -> Any:
     return pointer(c)
 
 
+def correlation_known() -> None:
+    if not _library.has_release("1.2.0"):
+        # It passes over what it does not know, and says nothing.
+        raise NotImplementedError(
+            "the kmipkit_c library is older than client_correlation_value, and would not "
+            "send it: use kmipkit_c 1.2.0 or later"
+        )
+
+
 def call_to_c(call: Call | None, keep: Keep) -> Any:
     """A `kmip_call`, or None."""
     if call is None:
@@ -341,9 +343,12 @@ def call_to_c(call: Call | None, keep: Keep) -> Any:
     set_field(c, "asynchronous", call.asynchronous, "Call.asynchronous")
     set_field(c, "values_as_given", call.values_as_given, "Call.values_as_given")
     for name in CALL_SETTINGS:
-        set_field(c, name, getattr(call, name), f"Call.{name}")
-    set_field(c, "exchange_timeout_ms", call.exchange_timeout_ms, "Call.exchange_timeout_ms")
+        if name != "keep_unread_answer":
+            set_field(c, name, getattr(call, name), f"Call.{name}")
+    c.keep_unread_answer = kept(call.keep_unread_answer, "Call.keep_unread_answer")
+    c.exchange_timeout_ms = limit(call.exchange_timeout_ms, "Call.exchange_timeout_ms")
     if call.client_correlation_value is not None:
+        correlation_known()
         c.client_correlation_value = keep.text(
             call.client_correlation_value, "Call.client_correlation_value"
         )
@@ -392,9 +397,6 @@ def _items(value: Any) -> tuple[Item, ...]:
 def from_c_field(c: Any, name: str, kind: str) -> Any:
     """The Python value of the field `name` of a C structure. What it points
     to is copied: nothing returned points into the structure."""
-    if kind.startswith("is_zero:"):
-        number_of = getattr(c, kind.split(":", 1)[1])
-        return bool(number_of) and number_of[0] == 0
     value = getattr(c, name)
     if kind in ("id", "optional_id"):
         found = _read_id(value)
@@ -440,8 +442,6 @@ def from_c_field(c: Any, name: str, kind: str) -> Any:
         return tuple(value.items[i] for i in range(value.count))
     if kind == "optional_mask" or kind.startswith("optional:"):
         return value[0] if value else None
-    if kind.startswith("positive:"):
-        return value[0] if value else 0
     if kind.startswith(("nested:", "optional_nested:")):
         return _nested_from_c(value[0], kind) if value else None
     if kind.startswith("nested_list:"):
@@ -600,8 +600,7 @@ def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
         if each.kw_only and getattr(value, each.name) != each.default
     ]
     known = owner in ("CryptographicParameters", "CryptographicDomainParameters")
-    zero_told = any(name.endswith("_is_zero") for name in set_later)
-    if owner not in _BEFORE_1_4_0 or (set_later and not known) or zero_told:
+    if owner not in _BEFORE_1_4_0 or (set_later and not known):
         _library.lib_since("1.4.0")
     function, names = _BEFORE_1_4_0[owner]
     arguments: list[Any] = [] if names else [byref(c)]
@@ -612,6 +611,8 @@ def _made_before_1_4_0(value: Structure, c: Any) -> int | None:
         elif isinstance(given, _ffi.kmip_bytes):
             arguments += [given.data, given.len]
         elif name in ("qlength", "cryptographic_length"):
+            if given and given[0] == 0:
+                _library.lib_since("1.4.0")  # an older one leaves a 0 out
             arguments.append(given[0] if given else 0)
         else:
             arguments.append(given)
@@ -659,8 +660,8 @@ def payload_from_c(
     return cls(**values)
 
 
-def response_from_poll(cls: type[_P], polled: Response) -> _P:
-    """The answer of a *Poll*, read as the response `cls`."""
+def response_from_poll(cls: type[_P], polled: Response, version: int) -> _P:
+    """The answer of a *Poll*, read as the response `cls`, in `version`."""
     from .operations import REQUESTS, PollResponse
 
     if not isinstance(polled, PollResponse):
@@ -668,7 +669,8 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
     operation = next((of for of, request in REQUESTS.items() if request._RESPONSE is cls), None)
     if operation is None:
         raise TypeError(f"{cls.__name__} is not the response of an operation")
-    lib = _library.lib_since("1.4.0")
+    number(version, c_uint32, "version")
+    lib = _library.lib_since("1.5.0")
     given, c, error, keep = polled._C(), cls._C(), c_void_p(), Keep()  # type: ignore[attr-defined]
     given.size, c.size = sizeof(given), sizeof(c)
     try:
@@ -681,7 +683,8 @@ def response_from_poll(cls: type[_P], polled: Response) -> _P:
             keep,
             what="PollResponse.unread_attributes",
         )
-        check(lib.kmip_from_poll(byref(given), operation, byref(c), byref(error)), error)
+        status = lib.kmip_from_poll(byref(given), operation, version, byref(c), byref(error))
+        check(status, error)
     finally:
         keep.wipe()
     try:

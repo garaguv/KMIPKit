@@ -37,9 +37,6 @@ KMIP 3.0 tries to create users, groups and credentials.
 > - If at the end they are not those of before, the program says which there were, and ends
 >   with 1. It does not show a value that may say something of somebody: write yours down
 >   first, with *Get Constraints*, and *Query* with *Query Defaults Information*.
-> - The program of a language that does not know `--list-suites` yet **leaves the server
->   with none**, also if it had its own, and may lose its credential with *Re-Provision*. Its
->   README says so.
 
 What it needs, whatever the product calls it:
 
@@ -99,6 +96,10 @@ cargo run -p kmipkit-verify -- --host kms.example.com \
     --profile probe/acme-kms-8.5.0-profile.yaml \
     --name acme-kms-8.5.0 --output reports/
 ```
+
+That builds the library of this repository. With the published packages, in the language you
+have and without Rust, the options are the same: [how, language by
+language](../verifications/README.md#with-the-published-packages).
 
 Give `--transports` those the probe found. It takes a few minutes for each
 version and transport.

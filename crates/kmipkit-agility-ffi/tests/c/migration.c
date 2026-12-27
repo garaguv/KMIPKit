@@ -123,7 +123,7 @@ static void refused(kmip_status status, kmip_status expected, kmip_agility_error
 static bool leads(const char *name, const char *id)
 {
     char *key = NULL;
-    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL);
+    const kmip_status status = kmip_agility_key(client, guard, name, &key, NULL, NULL, NULL);
     const bool it = status == KMIP_STATUS_OK && strcmp(key, id) == 0;
     kmip_agility_string_free(key);
     return it;
@@ -175,6 +175,7 @@ static void stopped(const char *recipe)
                 CHECK(strcmp(kmip_agility_error_named(why), old.unique_identifier) == 0);
                 CHECK(strcmp(kmip_agility_error_replaced(why, 0), old.unique_identifier) == 0);
                 CHECK(kmip_agility_error_replaced(why, 1) == NULL);
+                CHECK(kmip_agility_error_replaced_kind(why, 0) == KMIP_ID_TEXT);
                 CHECK(strcmp(kmip_agility_error_waiting(why, 0), migrated.unique_identifier) == 0);
                 CHECK(kmip_agility_error_waiting(why, 1) == NULL);
                 CHECK(kmip_agility_error_check(why, 0) == 0);

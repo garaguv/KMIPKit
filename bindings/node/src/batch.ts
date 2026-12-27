@@ -2,9 +2,8 @@
 
 import { inspect } from 'node:util';
 
-import { Attributes } from './attributes.ts';
 import type { AsynchronousIndicator, BatchErrorContinuationOption } from './constants.ts';
-import { Encoding, Operation } from './constants.ts';
+import { Encoding } from './constants.ts';
 import type { Call, ResponseValues, Settings } from './core.ts';
 import { Receipt, Request, Response, VendorRequest, withSettings } from './core.ts';
 import type { Keep, Raw } from './convert.ts';
@@ -18,8 +17,9 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, errorFrom, InvalidArgument, InvalidRequest, KmipError } from './errors.ts';
+import { attempt, errorFrom, InvalidArgument, KmipError } from './errors.ts';
 import { Item } from './item.ts';
+import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
 import { lib, library, readValue } from './native.ts';
 import { Operations } from './operations.ts';
@@ -43,11 +43,10 @@ export interface BatchOptions extends Omit<Call, 'extensions' | 'valuesAsGiven' 
    * reads too. Off by default, as each is then kept twice: without it, only that of a request of
    * `addOperation` and of an answer that could not be read. From 1.5.0 on. */
   keepPayloads?: boolean | undefined;
-  /** Refuses to send the batch a second time, whether the first one worked or not: `sendBatch`
-   * rejects with an `InvalidArgument` and nothing is sent. One that was refused before it reached a
-   * connection (a request the library cannot write) can still be sent. False if not given: sent
-   * again, every request of it is performed again. From 1.5.0 on. */
-  once?: boolean | undefined;
+  /** Sends the values of enumerations as the numbers given, in the requests added after it is set,
+   * without checking that the KMIP version in use defines them, as `Call.valuesAsGiven` does. From
+   * 1.5.0 on. */
+  valuesAsGiven?: boolean | undefined;
 }
 
 const OWN: ReadonlySet<string> = new Set([
@@ -55,7 +54,6 @@ const OWN: ReadonlySet<string> = new Set([
   'asynchronous',
   'anyOrder',
   'keepPayloads',
-  'once',
   'exchangeTimeoutMs',
   'clientCorrelationValue',
   'headerFields',
@@ -71,25 +69,28 @@ const OWN: ReadonlySet<string> = new Set([
   'unreadableAttributes',
   'keepUnreadAnswer',
   'identifierCheck',
+  'valuesAsGiven',
 ]);
-
-const OPERATIONS: ReadonlySet<number> = new Set(Object.values(Operation));
 
 /**
  * Requests to send in one message. Every operation is a method that adds its request
  * (`batch.create(...)`) and returns its receipt; `add` adds a request object:
  *
- *     const batch = new Batch({ once: true });
+ *     const batch = client.batch();
  *     batch.activate(id);
  *     // The object of the previous operation of the batch.
  *     const second = batch.getAttributes(Id.placeholder());
  *     const results = await client.sendBatch(batch);
  *     results.get(second).attributes;
  *
- * A batch is only a list of requests until it is sent, by a client or by a pool. With `once` it is
- * sent once; without it, it can be sent again, and every request of it is then performed again (a
- * second key, a second destruction). A request that the library cannot write is an error of
- * `sendBatch`, before anything is sent.
+ * `Client.batch` and `AsyncPool.batch` make one. A request is read when it is added: one that the
+ * KMIP version of the connection does not have, or that cannot be written, is an error there, and the
+ * batch keeps the others.
+ *
+ * It is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another
+ * has to be made. If the error of `sendBatch` says that nothing was sent (`KmipError.nothingWasSent`:
+ * a batch with no request, a request hook that refused, a server that cannot be reached), it stays as
+ * it was, and can be sent again.
  */
 export class Batch extends Operations<'batch'> {
   /** What it is sent with: can be changed until it is sent. `keepUnreadAnswer` keeps the start of an
@@ -98,15 +99,18 @@ export class Batch extends Operations<'batch'> {
    * to a request by `Id.placeholder()` or `Id.index(n)` must name an object an earlier request of
    * the batch returned. */
   options: BatchOptions;
-  /** Whether it was given to a connection.
-   * @internal */
-  sent = false;
+  readonly #c: Owned;
+  /** The client it is of; null if it is of an asynchronous pool. */
+  readonly #client: object | null;
   readonly #requests: Request<Response>[] = [];
+  readonly #sent: Added[] = [];
   readonly #ephemeral = new Set<number>();
-  readonly #extensions = new Map<number, readonly Item[]>();
 
-  constructor(options: BatchOptions = {}) {
+  /** @internal */
+  constructor(handle: Pointer, client: object | null, options: BatchOptions = {}) {
     super();
+    this.#c = new Owned(this, handle, (freed) => lib().kmip_batch_free(freed), 'batch');
+    this.#client = client;
     this.options = { ...fields(options, OWN, 'the options of a batch') };
   }
 
@@ -120,12 +124,6 @@ export class Batch extends Operations<'batch'> {
     return new Set(this.#ephemeral);
   }
 
-  /** The fields of a vendor `extensions` gave to the request at `index`.
-   * @internal */
-  extensionsOf(index: number): readonly Item[] {
-    return this.#extensions.get(index) ?? [];
-  }
-
   /** How many requests it has. */
   get length(): number {
     return this.#requests.length;
@@ -137,38 +135,61 @@ export class Batch extends Operations<'batch'> {
     this.options = withSettings(this.options, settings);
   }
 
-  /** Adds a request; returns what its result is asked for with. The batch has a copy,
-   * `Receipt.request`: what is changed in the request afterwards (a field, its attributes, an item, a
-   * list) is not sent. Only a `Buffer` is not copied, for the program to erase it once the batch has
-   * been sent. */
+  /** Adds a request, as it is now; returns what its result is asked for with. One that the KMIP
+   * version of the connection does not have, or that cannot be written, is an error here, and the
+   * batch keeps the others. What is changed in the request afterwards is not sent, and a `Buffer` of
+   * it can be erased at once. */
   add<R extends Response>(request: Request<R>): Receipt<R> {
-    const now = request as unknown as Record<string, unknown>;
-    const own = new (request.constructor as new (fields: object) => Request<R>)(
-      Object.fromEntries(specificationOf(request).fields.map(([name]) => [name, taken(now[name])])),
+    const { operation, response } = specificationOf(request);
+    return this.#add(request, operation, response(), (keep, receipt, error) =>
+      lib().kmip_batch_add(
+        this.#c.handle,
+        operation,
+        requestToC(request, keep).address,
+        receipt,
+        error,
+      ),
     );
-    this.#requests.push(own);
-    return new Receipt(this.#requests.length - 1, own, this);
   }
 
   /** Adds a request of an operation by its number, of a vendor or of KMIP, with the fields of its
    * payload, as `Client.sendOperation` takes them. Its result is the payload of the response, an
-   * `Item`. A number of neither is an `InvalidRequest`; an operation the version of the connection
-   * does not have is one when the batch is sent, before anything is. It needs kmipkit_c 1.4.0, and
-   * for an operation of KMIP 1.5.0. */
+   * `Item`. A number of neither, or an operation the version of the connection does not have, is an
+   * `InvalidRequest`, and nothing is added. It needs kmipkit_c 1.4.0, and for an operation of KMIP
+   * 1.5.0. */
   addOperation(operation: number, payload: readonly Item[] = []): Receipt<Item> {
     const code = number(operation, 'uint32_t', 'operation');
-    if (code >>> 28 !== 0x8 && !OPERATIONS.has(code)) {
-      const shown = `0x${code.toString(16).toUpperCase().padStart(8, '0')}`;
-      throw new InvalidRequest(
-        `KMIPKit: ${shown} is not an operation of KMIP, nor of a vendor, which are 0x80000000 to ` +
-          '0x8FFFFFFF',
-        { nothingWasSent: true },
-      );
-    }
-    const request = new VendorRequest(code, vendorPayload(payload).map(taken));
-    // Among the others, which `fillBatch` tells it from.
+    needs('1.4.0', 'Batch.addOperation');
+    const request = new VendorRequest(code, vendorPayload(payload));
+    return this.#add(request, code, null, (keep, receipt, error) =>
+      lib().kmip_batch_add_operation(
+        this.#c.handle,
+        code,
+        vendorPayloadToC(request.payload, keep),
+        receipt,
+        error,
+      ),
+    );
+  }
+
+  #add<R extends Response | Item>(
+    request: Request<R>,
+    operation: number,
+    response: Added['response'],
+    add: (keep: Keep, receipt: Pointer, error: Pointer) => number,
+  ): Receipt<R> {
+    keepingNow((keep) => {
+      const { valuesAsGiven } = this.options;
+      if (present(valuesAsGiven) && flag(valuesAsGiven, 'BatchOptions.valuesAsGiven')) {
+        const call = callToC({ valuesAsGiven }, keep);
+        attempt(keep, (error) => lib().kmip_batch_set_call(this.#c.handle, call, error));
+      }
+      const receipt = keep.cell('z');
+      attempt(keep, (error) => add(keep, receipt.address, error));
+      this.#sent.push({ receipt: receipt.get('value'), operation, response });
+    });
     this.#requests.push(request as unknown as Request<Response>);
-    return new Receipt<Item>(this.#requests.length - 1, request, this);
+    return new Receipt(this.#requests.length - 1, request, this);
   }
 
   /** Adds the request of a method. */
@@ -186,6 +207,11 @@ export class Batch extends Operations<'batch'> {
    * `RangeError` if `receipt` is not of a request of this batch. */
   ephemeral(receipt: Receipt<Response | Item>): void {
     ofThisBatch(receipt, this);
+    keepingNow((keep) => {
+      attempt(keep, (error) =>
+        lib().kmip_batch_set_ephemeral(this.#c.handle, this.#sent[receipt.index]!.receipt, error),
+      );
+    });
     this.#ephemeral.add(receipt.index);
   }
 
@@ -195,20 +221,45 @@ export class Batch extends Operations<'batch'> {
    * a request of this batch. It needs kmipkit_c 1.4.0. */
   extensions(receipt: Receipt<Response | Item>, fields: readonly Item[]): void {
     ofThisBatch(receipt, this);
-    const { index } = receipt;
-    this.#extensions.set(index, [
-      ...this.extensionsOf(index),
-      ...vendorPayload(fields, 'extensions').map(taken),
-    ]);
+    needs('1.4.0', 'Batch.extensions');
+    const given = vendorPayload(fields, 'extensions');
+    if (given.length === 0) return;
+    keepingNow((keep) => {
+      const items = keep.array(
+        'p',
+        given.map((each) => keep.item(each)),
+      );
+      attempt(keep, (error) =>
+        lib().kmip_batch_set_extensions(
+          this.#c.handle,
+          this.#sent[receipt.index]!.receipt,
+          items,
+          given.length,
+          error,
+        ),
+      );
+    });
   }
-}
 
-/** A field of a request as it is now: a copy of what can change, but for the buffers, which are the
- * program's to erase. */
-function taken<T>(value: T): T {
-  if (value instanceof Item || value instanceof Attributes) return value.clone() as T;
-  if (Array.isArray(value)) return value.map(taken) as T;
-  return value;
+  /** Writes its options, about to be sent by `client`, or by a pool if it is null, with `send`, which
+   * is given the C batch.
+   * @internal */
+  static async send<T>(
+    batch: Batch,
+    client: object | null,
+    send: (handle: Pointer, given: Given) => Promise<T>,
+  ): Promise<T> {
+    if (client !== null && batch.#client !== client) {
+      throw new InvalidArgument(
+        'KMIPKit: the batch was made for another client: send it with that one',
+        { nothingWasSent: true },
+      );
+    }
+    const handle = batch.#c.handle;
+    const keepPayloads = writeOptions(batch.options, handle);
+    // Until it ends, `batch` is not collected: it is what `Given` has.
+    return await send(handle, { batch, keepPayloads, sent: [...batch.#sent] });
+  }
 }
 
 function ofThisBatch(receipt: unknown, batch: object): asserts receipt is Receipt<Response | Item> {
@@ -253,7 +304,7 @@ export class BatchResults {
     ofThisBatch(receipt, this.#batch);
     const result = this.#results[receipt.index];
     if (result === undefined) {
-      throw new RangeError('the request was added to the batch after it was sent');
+      throw new RangeError('the request is not of what was sent');
     }
     return result;
   }
@@ -304,33 +355,28 @@ export class BatchResults {
 }
 
 /** A request that was given to C: its number there, and how its response is read. */
+interface Added {
+  readonly receipt: number;
+  readonly operation: number;
+  /** Null for an operation of a vendor, whose payload is given as it is. */
+  readonly response: (new (values: ResponseValues) => Response) | null;
+}
+
+/** A batch that is sent. */
 export interface Given {
   readonly batch: Batch;
   readonly keepPayloads: boolean;
-  readonly sent: readonly {
-    receipt: number;
-    operation: number;
-    /** Null for an operation of a vendor, whose payload is given as it is. */
-    response: (new (values: ResponseValues) => Response) | null;
-  }[];
+  readonly sent: readonly Added[];
 }
 
-/** Adds the requests of `batch` to the C batch `handle`. */
-export function fillBatch(batch: Batch, handle: Pointer): Given {
-  const { errorContinuation, asynchronous, anyOrder, keepPayloads, once, ...call } = fields(
-    batch.options,
+/** Writes what a batch is sent with in the C batch `handle`; returns whether it keeps the payloads. */
+function writeOptions(options: BatchOptions, handle: Pointer): boolean {
+  const { errorContinuation, asynchronous, anyOrder, keepPayloads, ...call } = fields(
+    options,
     OWN,
     'the options of a batch',
   );
-  const keepsPayloads = present(keepPayloads) && flag(keepPayloads, 'BatchOptions.keepPayloads');
-  if (present(once) && flag(once, 'BatchOptions.once') && batch.sent) {
-    throw new InvalidArgument(
-      'KMIPKit: the batch was sent already, and is sent once: make another',
-      { nothingWasSent: true },
-    );
-  }
-  const ephemeral = batch.ephemeralRequests;
-  return keepingNow((keep) => {
+  keepingNow((keep) => {
     // 0 is what is not said, as in the settings.
     if (present(errorContinuation) && errorContinuation !== 0) {
       const option = number(errorContinuation, 'uint32_t', 'BatchOptions.errorContinuation');
@@ -348,45 +394,8 @@ export function fillBatch(batch: Batch, handle: Pointer): Given {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
     }
-    const mark = (index: number, receipt: number) => {
-      if (ephemeral.has(index)) {
-        attempt(keep, (error) => lib().kmip_batch_set_ephemeral(handle, receipt, error));
-      }
-      const extensions = batch.extensionsOf(index);
-      if (extensions.length > 0) {
-        needs('1.4.0', 'Batch.extensions');
-        const items = keep.array(
-          'p',
-          extensions.map((each) => keep.item(each)),
-        );
-        attempt(keep, (error) =>
-          lib().kmip_batch_set_extensions(handle, receipt, items, extensions.length, error),
-        );
-      }
-    };
-    const sent = batch.requests.map((request, index) => {
-      const receipt = keep.cell('z');
-      if (request instanceof VendorRequest) {
-        needs('1.4.0', 'Batch.addOperation');
-        const { operation } = request;
-        const payload = vendorPayloadToC(request.payload, keep);
-        attempt(keep, (error) =>
-          lib().kmip_batch_add_operation(handle, operation, payload, receipt.address, error),
-        );
-        mark(index, receipt.get('value'));
-        return { receipt: receipt.get('value'), operation, response: null };
-      }
-      const { operation, response } = specificationOf(request);
-      const c = requestToC(request, keep);
-      attempt(keep, (error) =>
-        lib().kmip_batch_add(handle, operation, c.address, receipt.address, error),
-      );
-      mark(index, receipt.get('value'));
-      return { receipt: receipt.get('value'), operation, response: response() };
-    });
-    batch.sent = true;
-    return { batch, keepPayloads: keepsPayloads, sent };
   });
+  return present(keepPayloads) && flag(keepPayloads, 'BatchOptions.keepPayloads');
 }
 
 /** The payload of an answer, as an item. */

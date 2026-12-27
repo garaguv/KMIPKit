@@ -276,8 +276,8 @@ pub struct FakeServer {
     pub hides: Vec<Tag>,
     /// Attributes it says with a value of a type they do not have.
     pub garbles: Vec<Tag>,
-    /// Whether *Locate* writes its identifiers as references, as KMIP 3.0
-    /// lets it, and *Get Attributes* wants them back so. False by default.
+    /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
+    /// wants it back so. False by default.
     pub refers: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
@@ -327,6 +327,13 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it gives an *Alternative Name* to who asks only for that. True by
+    /// default.
+    pub gives_names_alone: bool,
+    /// The objects whose answer to *Get Attributes* is not KMIP.
+    pub unreadable: Vec<String>,
+    /// The same, when all their attributes are asked for.
+    pub unreadable_whole: Vec<String>,
     /// Whether *Register* refuses a date that is past, as KMIP lets it.
     pub refuses_past_dates: bool,
     /// The attributes it does not let a client add.
@@ -541,6 +548,9 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            gives_names_alone: true,
+            unreadable: Vec::new(),
+            unreadable_whole: Vec::new(),
             refuses_past_dates: false,
             refuses_attributes: Vec::new(),
             archived: Vec::new(),
@@ -689,6 +699,22 @@ impl FakeServer {
     }
 
     fn result(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if !self.refers {
+            return self.answer_to(item, version);
+        }
+        let mut item = item.clone();
+        let asked: Result<Vec<_>, _> = item.payload.into_iter().map(dereferred).collect();
+        item.payload = match asked {
+            Ok(asked) => asked,
+            Err(why) => return failure(item.operation.known(), why),
+        };
+        let mut result = self.answer_to(&item, version);
+        let payload = result.payload.take();
+        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result
+    }
+
+    fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
@@ -748,15 +774,7 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) if self.refers => {
-                let asked = fields.iter().cloned().map(dereferred).collect();
-                let asked: Result<Vec<_>, _> = asked;
-                asked.and_then(|fields| self.get_attributes(&fields, version))
-            }
             Some(Operation::GetAttributes) => self.get_attributes(fields, version),
-            Some(Operation::Locate) if self.refers => self
-                .locate(fields, version)
-                .map(|found| found.into_iter().map(referred).collect()),
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -1187,6 +1205,13 @@ impl FakeServer {
         let request = GetAttributesRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
         let stored = self.object(&id)?;
+        let whole = request.attribute_references.is_empty();
+        if self.unreadable.contains(&id) || whole && self.unreadable_whole.contains(&id) {
+            return Ok(vec![Ttlv::new(
+                Tag::UniqueIdentifier,
+                Value::LongInteger(0),
+            )]);
+        }
         let name = AttributeReference::Standard(Tag::Name.into());
         if self.refuses_names && request.attribute_references.contains(&name) {
             return Err((
@@ -1240,6 +1265,9 @@ impl FakeServer {
                 .iter()
                 .filter(|attribute| refers_to(reference, attribute));
             attributes.extend(asked.cloned());
+        }
+        if !whole && !self.gives_names_alone {
+            attributes.retain(|attribute| !matches!(attribute, Attribute::AlternativeName(_)));
         }
         if self.sends_names && !request.attribute_references.contains(&name) {
             attributes.extend(all.iter().filter(|one| has_name(one)).cloned());

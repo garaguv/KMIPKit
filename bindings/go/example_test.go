@@ -228,10 +228,16 @@ func ExampleBatch() {
 		log.Fatal(err)
 	}
 	defer client.Close()
-	batch := kmipkit.NewBatchOnce()
+	batch := client.NewBatch()
 	var created kmipkit.CreateResponse
-	create := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
-	activate := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	create, err := batch.Add(kmipkit.NewAESKeyRequest(256), &created)
+	if err != nil {
+		log.Fatal(err)
+	}
+	activate, err := batch.Add(kmipkit.NewActivateRequest(kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)), nil)
+	if err != nil {
+		log.Fatal(err)
+	}
 	results, err := client.SendBatch(context.Background(), batch)
 	if err != nil {
 		log.Fatal(err)
@@ -325,11 +331,12 @@ func ExampleCryptographicParameters() {
 
 // The object Register takes for a key the program has.
 func ExampleSymmetricKey() {
+	bits := int32(256)
 	key := kmipkit.SymmetricKey{KeyBlock: kmipkit.KeyBlock{
 		KeyFormatType:          kmipkit.KeyFormatTypeRaw,
 		KeyMaterial:            make(kmipkit.Secret, 32),
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		CryptographicLength:    256,
+		CryptographicLength:    &bits,
 	}}.Item()
 	fmt.Println(key)
 	// Output:

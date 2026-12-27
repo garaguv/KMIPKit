@@ -446,7 +446,7 @@ int main() {
             KMIP_CHECK(key_part(first) == key_part(second));
             KMIP_CHECK(key_part(first) != key_part(third));
             (void)envelope.open(client, first, kContext);
-            (void)client.retire(key);
+            (void)client.retire(key, no_longer_used());
             // The window docs/envelope.md warns of: until it is cleared.
             KMIP_CHECK(same(envelope.open(client, second, kContext), bytes(10)));
             envelope.clear_data_keys();

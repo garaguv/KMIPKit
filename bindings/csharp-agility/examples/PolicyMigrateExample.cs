@@ -40,7 +40,7 @@ internal static class PolicyMigrateExample
     /// <summary>
     /// An Active key, or a pair, by recipe. <paramref name="mine"/> receives each key made, for <see cref="Run"/> to destroy.
     /// </summary>
-    private static string Make(Client client, Guard guard, string recipe, string name, List<string> mine)
+    private static Id Make(Client client, Guard guard, string recipe, string name, List<Id> mine)
     {
         Created made = guard.CreateKey(client, recipe, name);
         mine.Add(made.UniqueIdentifier);
@@ -53,9 +53,9 @@ internal static class PolicyMigrateExample
         return made.UniqueIdentifier;
     }
 
-    private static void Data(Client client, Guard guard, string name, List<string> mine)
+    private static void Data(Client client, Guard guard, string name, List<Id> mine)
     {
-        string old = Make(client, guard, "archive-dek", name, mine);
+        Id old = Make(client, guard, "archive-dek", name, mine);
         byte[] letter = "letter 1: dear all"u8.ToArray();
         byte[] shelf = "shelf 7"u8.ToArray();
         Item gcm = new CryptographicParameters()
@@ -165,7 +165,7 @@ internal static class PolicyMigrateExample
 
     internal static int Run(string[] args)
     {
-        var mine = new List<string>();
+        var mine = new List<Id>();
         using Policy policy = Policy.FromYaml(Archive);
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(Common.Options().WithRequestHook(guard.Hook));

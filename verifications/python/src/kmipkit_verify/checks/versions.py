@@ -37,6 +37,7 @@ from kmipkit.constants import (
     CryptographicUsageMask,
     DeactivationReasonCode,
     HashingAlgorithm,
+    ItemType,
     KemAlgorithm,
     KeyFormatType,
     LinkType,
@@ -55,6 +56,7 @@ from kmipkit.constants import (
 from kmipkit.operations import (
     CreateCredentialRequest,
     CreateGroupRequest,
+    CreateKeyPairRequest,
     CreateRequest,
     CreateUserRequest,
     DeactivateRequest,
@@ -76,8 +78,17 @@ from .. import kit, local
 from ..catalogue import Area
 from ..harness import Session, version_label
 from ..kit import CIPHER_USAGE
-from .algorithms import validity_text
-from .operations import create_aes, expect_invalid, expect_link, gcm, query, set_defaults
+from .algorithms import SPKI, server_signature, validity_text
+from .operations import (
+    OF_THE_SERVER,
+    create_aes,
+    expect_invalid,
+    expect_link,
+    gcm,
+    keeping_defaults,
+    query,
+    set_defaults,
+)
 
 AREA = Area.VERSION
 OP = Area.OPERATION
@@ -429,12 +440,15 @@ def defaults_are_returned(s: Session, argument: Any) -> bool:
             Item.structure(Tag.ATTRIBUTES, length),
         ),
     )
-    if not set_defaults(s, "Set Defaults", defaults):
-        return False
-    answer = query(s, "Query", [QueryFunction.QUERY_DEFAULTS_INFORMATION])
-    # Whatever happened, the server must not keep the defaults.
-    cleared = set_defaults(s, "Set Defaults (none)", None)
-    if answer is None or not cleared:
+    answer = keeping_defaults(
+        s,
+        lambda: (
+            query(s, "Query", [QueryFunction.QUERY_DEFAULTS_INFORMATION])
+            if set_defaults(s, "Set Defaults", defaults)
+            else None
+        ),
+    )
+    if answer is None:
         return False
     information = answer.defaults_information
     found = False
@@ -503,9 +517,11 @@ def since_2_1(s: Session) -> None:
         OP,
         "Set Defaults",
         "Query Defaults Information returns them",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Query (Query "
-        "Defaults Information); Set Defaults (none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Query (Query Defaults Information); Set Defaults (those of "
+        "before, or none); Query (Query Defaults Information)",
         defaults_are_returned,
+        needs=OF_THE_SERVER,
     )
     s.check(
         Area.ATTRIBUTE,
@@ -1017,16 +1033,34 @@ def certify_counter_starts_at_0(s: Session, argument: Any) -> bool:
 def security_category_of_ml_dsa(s: Session, argument: Any) -> bool:
     if not since(s, Version.V3_0, "NIST Security Category"):
         return False
-    pair = kit.create_key_pair(s, CryptographicAlgorithm.ML_DSA_65, 0, 0, SIGN, VERIFY)
+    # The client says it: KMIP 3.0, 4.39 lets a server that was not told have
+    # none.
+    pair = s.go(
+        "Create Key Pair",
+        CreateKeyPairRequest(
+            common_attributes=Attributes().add_enumeration(
+                Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.ML_DSA_65
+            ),
+            private_key_attributes=Attributes()
+            .add_name(s.new_name())
+            .add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, SIGN)
+            .add_integer(Tag.NIST_SECURITY_CATEGORY, 3),
+            public_key_attributes=Attributes()
+            .add_name(s.new_name())
+            .add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, VERIFY),
+        ),
+    )
     if pair is None:
         return False
-    found = kit.attribute(s, pair[0], Tag.NIST_SECURITY_CATEGORY)
+    s.track(pair.public_key_unique_identifier)
+    s.track(pair.private_key_unique_identifier)
+    private = str(pair.private_key_unique_identifier)
+    found = kit.attribute(s, private, Tag.NIST_SECURITY_CATEGORY)
     if isinstance(found, kit.Failed):
         return False
-    return s.ensure(
-        found is not None and found.get_integer() == 3,
-        "Get Attributes does not return the category 3",
-    )
+    category = found.get_integer() if found is not None else None
+    came = "None" if category is None else f"Some(NistSecurityCategory({category}))"
+    return s.ensure(category == 3, f"Get Attributes returns {came}, not the category 3")
 
 
 def attributes(s: Session) -> None:
@@ -1079,7 +1113,8 @@ def attributes(s: Session) -> None:
         Area.ATTRIBUTE,
         "NIST Security Category",
         "3, for ML-DSA-65",
-        "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+        "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes "
+        "(NIST Security Category) of the private key",
         security_category_of_ml_dsa,
     )
 
@@ -1163,8 +1198,12 @@ def decapsulate_the_same_secret(s: Session, mechanism: Mechanism) -> bool:
     pair = kem_pair(s, mechanism.algorithm, mechanism.bits)
     if pair is None:
         return False
-    private, public = pair
-    made = encapsulate(s, public, mechanism.kem)
+    return decapsulates(s, *pair, mechanism.kem)
+
+
+def decapsulates(s: Session, private: str, public: str, kem: int) -> bool:
+    """Encapsulate and Decapsulate with the keys of a pair: the same secret."""
+    made = encapsulate(s, public, kem)
     if made is None:
         return False
     identifier, data = made
@@ -1172,7 +1211,7 @@ def decapsulate_the_same_secret(s: Session, mechanism: Mechanism) -> bool:
         "Decapsulate",
         DecapsulateRequest(
             unique_identifier=private,
-            cryptographic_parameters=kem_parameters(mechanism.kem),
+            cryptographic_parameters=kem_parameters(kem),
             data=data,
         ),
     )
@@ -1184,28 +1223,201 @@ def decapsulate_the_same_secret(s: Session, mechanism: Mechanism) -> bool:
         identifier != recovered, "Decapsulate answers with the object Encapsulate made"
     ):
         return False
-    sent = shared_secret(s, identifier, mechanism.kem)
+    sent = shared_secret(s, identifier, kem)
     if sent is None:
         return False
-    received = shared_secret(s, recovered, mechanism.kem)
+    received = shared_secret(s, recovered, kem)
     return received is not None and s.ensure(
         sent == received, "Decapsulate recovers another secret than Encapsulate made"
     )
 
 
-def seed_private_key(s: Session, argument: Any) -> bool:
-    if not since(s, Version.V3_0, "Seed Private Key"):
+# The bytes of a SubjectPublicKeyInfo of these before the key.
+PUBLIC_HEADER = 22
+
+
+@dataclass(frozen=True)
+class Known:
+    """A key pair that everybody has, for Register
+    (verifications/post-quantum/README.md). FIPS 203 and 204 say how long the
+    seed is."""
+
+    name: str
+    algorithm: CryptographicAlgorithm
+    seed_length: int
+    usage: tuple[int, int]
+
+    def info(self, private: bool) -> bytes:
+        """PKCS#8, with the seed and the key; or SubjectPublicKeyInfo."""
+        return local.post_quantum(f"{self.name.lower()}.{'key' if private else 'pub'}.der")
+
+    def seed(self) -> bytes:
+        return self.info(True)[30 : 30 + self.seed_length]
+
+    def key(self) -> bytes:
+        return self.info(True)[30 + self.seed_length + 4 :]
+
+    def bits(self, private: bool) -> int:
+        """The sizes of FIPS 203 and 204, in bits."""
+        return 8 * (len(self.key()) if private else len(self.info(False)) - PUBLIC_HEADER)
+
+    def block(self, format_type: int, private: bool) -> Item:
+        if format_type == KeyFormatType.SEED_PRIVATE_KEY:
+            # KMIP 3.0, 3.4: with both, more servers take it.
+            material = Item.structure(
+                Tag.KEY_MATERIAL,
+                Item.bytes(Tag.SEED, self.seed()),
+                Item.bytes(Tag.KEY, self.key()),
+            )
+            return kit.make_transparent_block(
+                format_type, material, self.algorithm, self.bits(private)
+            )
+        data = self.info(private)
+        if format_type == KeyFormatType.RAW:
+            data = data[PUBLIC_HEADER:]
+        return kit.make_key_block(format_type, data, self.algorithm, self.bits(private))
+
+    def is_in(self, block: Item, private: bool) -> bool:
+        """Whether what came back is this key: a server may write it in another
+        of the ways its format has, with the seed, the key or both."""
+        material = kit.key_material(block)
+        if material is None:
+            return False
+        if material.type == ItemType.BYTE_STRING:
+            der = material.get_bytes() or b""
+            if not private:
+                return der == self.info(False)
+            return self.seed() in der or self.key() in der
+        seed, key = kit.child_bytes(material, Tag.SEED), kit.child_bytes(material, Tag.KEY)
+        return seed in (None, self.seed()) and key in (None, self.key())
+
+
+@dataclass(frozen=True)
+class PostQuantumFormat:
+    """A key of a post-quantum pair in a format of KMIP 3.0."""
+
+    row: str
+    known: Known
+    private: bool
+    format_type: int
+    title: str
+
+
+_KEM = Known("ML-KEM-768", CryptographicAlgorithm.ML_KEM_768, 64, kit.KEM_USAGE)
+_DSA = Known("ML-DSA-65", CryptographicAlgorithm.ML_DSA_65, 32, (SIGN, VERIFY))
+_F = KeyFormatType
+
+POST_QUANTUM_FORMATS = (
+    PostQuantumFormat(
+        "ML-KEM Private Key: Seed Private Key", _KEM, True, _F.SEED_PRIVATE_KEY, "Seed Private Key"
+    ),
+    PostQuantumFormat("ML-KEM Private Key: PKCS#8", _KEM, True, _F.PKCS_8, "PKCS#8"),
+    PostQuantumFormat("ML-KEM Public Key: X.509", _KEM, False, _F.X_509, "X.509"),
+    PostQuantumFormat(
+        "ML-DSA Private Key: Seed Private Key", _DSA, True, _F.SEED_PRIVATE_KEY, "Seed Private Key"
+    ),
+    PostQuantumFormat("ML-DSA Private Key: PKCS#8", _DSA, True, _F.PKCS_8, "PKCS#8"),
+    PostQuantumFormat("ML-DSA Public Key: X.509", _DSA, False, _F.X_509, "X.509"),
+)
+
+
+def _expect_format(s: Session, block: Item, format_type: int) -> bool:
+    came = kit.child_enumeration(block, Tag.KEY_FORMAT_TYPE)
+    return s.ensure(
+        came == format_type, f"the key came as {s.enum_name(Tag.KEY_FORMAT_TYPE, came)}"
+    )
+
+
+def _is_that_key(s: Session, block: Item, wanted: PostQuantumFormat) -> bool:
+    """Whether a key block has a key of this kind: the Seed or the Key of a Seed
+    Private Key, a PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo."""
+    material = kit.key_material(block)
+    seeded = wanted.format_type == KeyFormatType.SEED_PRIVATE_KEY
+    if seeded and material is not None and material.type == ItemType.STRUCTURE:
+        seed = kit.child_bytes(material, Tag.SEED)
+        return s.ensure(
+            bool(kit.child_bytes(material, Tag.KEY))
+            if seed is None
+            else len(seed) == wanted.known.seed_length,
+            "the Seed Private Key has neither a Seed as long as the standard says nor a Key",
+        )
+    der = kit.block_bytes(s, block)
+    if der is None:
         return False
-    pair = kem_pair(s, CryptographicAlgorithm.ML_KEM_768, 0)
+    start, length = SPKI[wanted.known.algorithm]
+    if not wanted.private:
+        return s.ensure(
+            der.startswith(start) and len(der) == len(start) + length,
+            "it is not a SubjectPublicKeyInfo of the algorithm",
+        )
+    # SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in
+    # the public key.
+    return s.ensure(
+        der.startswith(b"0") and start[4:17] in der[:28],
+        "it is not a PrivateKeyInfo of the algorithm",
+    )
+
+
+def key_in_format(s: Session, wanted: PostQuantumFormat) -> bool:
+    known = wanted.known
+    if not since(s, Version.V3_0, known.name):
+        return False
+    pair = kit.key_pair(s, known.algorithm, 0, 0, *known.usage)
     if pair is None:
         return False
-    block = kit.get_block(s, pair[0], KeyFormatType.SEED_PRIVATE_KEY)
-    if block is None:
+    block = kit.get_block(s, pair[0 if wanted.private else 1], wanted.format_type)
+    return (
+        block is not None
+        and _expect_format(s, block, wanted.format_type)
+        and _is_that_key(s, block, wanted)
+    )
+
+
+def register_known(s: Session, known: Known, format_type: int, private: bool) -> str | None:
+    """Registers one key of a known pair, for what it is for."""
+    tag = Tag.PRIVATE_KEY if private else Tag.PUBLIC_KEY
+    return kit.register(
+        s,
+        kit.make_key(tag, known.block(format_type, private)),
+        kit.key_attributes(known.algorithm, known.bits(private), known.usage[0 if private else 1]),
+    )
+
+
+def used(s: Session, known: Known, private: str) -> bool:
+    """Uses a registered private key of a known pair with its public key, which
+    is registered apart: only the right one fits."""
+    public = register_known(s, known, KeyFormatType.X_509, False)
+    if public is None and s.was_refused():
+        s.forgive()
+        public = register_known(s, known, KeyFormatType.RAW, False)
+    if public is None or not kit.activate(s, private) or not kit.activate(s, public):
         return False
-    format_type = kit.child_enumeration(block, Tag.KEY_FORMAT_TYPE)
-    return s.ensure(
-        format_type == KeyFormatType.SEED_PRIVATE_KEY,
-        f"the key came as {s.enum_name(Tag.KEY_FORMAT_TYPE, format_type)}",
+    if known is _KEM:
+        return decapsulates(s, private, public, KemAlgorithm.MLKEM)
+    return server_signature(s, private, public, None, False)
+
+
+def registered_in_format(s: Session, wanted: PostQuantumFormat) -> bool:
+    known = wanted.known
+    if not since(s, Version.V3_0, known.name):
+        return False
+    identifier = register_known(s, known, wanted.format_type, wanted.private)
+    if identifier is None:
+        return False
+    block = kit.get_block(s, identifier, wanted.format_type)
+    if block is None:
+        # What a server may do, and says nothing of the format: that it read
+        # the key is told by using it.
+        if not wanted.private or s.refusal_reason() != "Not Extractable":
+            return False
+        s.forgive()
+        if not used(s, known, identifier):
+            return False
+        s.note("the key does not leave the server: proved by its use")
+        return True
+    return _expect_format(s, block, wanted.format_type) and s.ensure(
+        known.is_in(block, wanted.private),
+        "Get returned another key than the one registered",
     )
 
 
@@ -1258,13 +1470,30 @@ def encapsulation(s: Session) -> None:
             decapsulate_the_same_secret,
             mechanism,
         )
-    s.check(
-        Area.KEY_FORMAT,
-        "ML-KEM Private Key: Seed Private Key",
-        "generated by the server",
-        "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-        seed_private_key,
-    )
+    for wanted in POST_QUANTUM_FORMATS:
+        name, of = wanted.known.name, "private" if wanted.private else "public"
+        s.check(
+            Area.KEY_FORMAT,
+            wanted.row,
+            "generated by the server",
+            f"Create Key Pair ({name}); Get the {of} key (Key Format Type: {wanted.title})",
+            key_in_format,
+            wanted,
+        )
+        proof = (
+            "Encapsulate with its public key and Decapsulate with it"
+            if wanted.known is _KEM
+            else "Sign with it and Signature Verify with its public key"
+        )
+        otherwise = f"; if it does not leave the server, {proof}" if wanted.private else ""
+        s.check(
+            Area.KEY_FORMAT,
+            wanted.row,
+            "registered",
+            f"Register (a {of} key of {name}, {wanted.title}); Get (the same){otherwise}",
+            registered_in_format,
+            wanted,
+        )
     s.check(
         Area.SIGNATURE,
         "ML-DSA-65",

@@ -45,7 +45,7 @@ static const char* shown(std::optional<bool> answer) {
 /// `mine` receives each key made, for `main` to destroy.
 static void example(
     Client& client, const agility::Guard& guard, const std::string& name,
-    std::vector<std::string>& mine) {
+    std::vector<Id>& mine) {
     std::cout << std::boolalpha;
     // [rotate]
     // A key is made Pre-Active: the program activates it, once.
@@ -54,7 +54,7 @@ static void example(
 
     // The key in use, by its name. What is kept is the identifier of the key with the data, not
     // the name: the name will lead to another key.
-    const std::string key = guard.key(client, name);
+    const Id key = guard.key(client, name);
     const Secret order("order 1: 3 pens");
     CryptographicParameters gcm{};
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
@@ -75,7 +75,7 @@ static void example(
 
     // New material now, whatever its age.
     const auto rotated = guard.rotate(client, "orders-dek", name);
-    const std::string& made = rotated.created.unique_identifier;
+    const Id& made = rotated.created.unique_identifier;
     mine.push_back(made);
     std::cout << "rotated: the new key is " << shown(rotated.state) << ", the old one "
               << shown(rotated.replaced_state) << '\n';
@@ -129,7 +129,7 @@ int main() {
         auto options = examples::options();
         options.request_hook = guard.hook();
         auto client = Client::connect(options);
-        std::vector<std::string> mine;
+        std::vector<Id> mine;
         const int outcome = examples::run([&] {
             example(client, guard, examples::unique_name("orders"), mine);
             return 0;

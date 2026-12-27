@@ -9,16 +9,16 @@ order, with the same rows, variants and texts.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import dataclass
-from typing import Any
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from typing import Any, TypeVar
 
 from cryptography import x509
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
-from kmipkit import Attributes, Id, Item, mask_describe, tag_name, vendor_tag
+from kmipkit import Attributes, Client, Id, Item, KmipError, mask_describe, tag_name, vendor_tag
 from kmipkit.constants import (
     AdjustmentType,
     AlternativeNameType,
@@ -94,7 +94,6 @@ from kmipkit.operations import (
     ReCertifyRequest,
     RecoverRequest,
     ReKeyKeyPairRequest,
-    ReProvisionRequest,
     RevokeRequest,
     RngRetrieveRequest,
     RngSeedRequest,
@@ -107,12 +106,14 @@ from kmipkit.operations import (
     ValidateRequest,
 )
 
-from .. import kit, local
+from .. import kit, local, settings
 from ..catalogue import Area
-from ..harness import ALL_VERSIONS, Reach, Session, version_label
+from ..harness import ALL_VERSIONS, Kind, Reach, Session, Way, classify, version_label
 from ..kit import CIPHER_USAGE, MAC_USAGE
 
 OP = Area.OPERATION
+
+_T = TypeVar("_T")
 
 # ---- What the checks of this file share ------------------------------------
 
@@ -177,11 +178,7 @@ def gcm_random_iv() -> Item:
     """AES-GCM with an IV the server chooses: some servers refuse to choose
     the parameters, or the IV, without being asked."""
     return kit.make_parameters(
-        kit.CryptoParameters(
-            block_cipher_mode=BlockCipherMode.GCM,
-            cryptographic_algorithm=CryptographicAlgorithm.AES,
-            random_iv=True,
-        )
+        replace(kit.mode_fields(CryptographicAlgorithm.AES, BlockCipherMode.GCM), random_iv=True)
     )
 
 
@@ -358,7 +355,10 @@ def query_base_object(s: Session, asked: QueryFunctionAsked) -> bool:
         found = answer.profile_information
     else:
         found = answer.capability_information
-    return s.ensure(len(found or ()) > 0, f"the response has no {asked.base_object}")
+    if not found:
+        # It has none to tell of, which is an answer.
+        return s.fail_not_run(f"the server offers no {asked.base_object}")
+    return True
 
 
 def ping_plain(s: Session, argument: Any) -> bool:
@@ -1520,18 +1520,11 @@ def encrypt_gcm(s: Session, argument: Any) -> bool:
     identifier = kit.register_symmetric(s, CryptographicAlgorithm.AES, material, CIPHER_USAGE)
     if identifier is None:
         return False
-    plaintext = b"interoperability with Cosmian KMS"
+    plaintext = b"a message for one reader"
     # Random IV is how a client asks the server for the IV (KMIP 2.1, section
     # 4.16): without it a server may refuse.
-    parameters = kit.make_parameters(
-        kit.CryptoParameters(
-            block_cipher_mode=BlockCipherMode.GCM,
-            cryptographic_algorithm=CryptographicAlgorithm.AES,
-            random_iv=True,
-        )
-    )
     request = EncryptRequest(
-        unique_identifier=identifier, cryptographic_parameters=parameters, data=plaintext
+        unique_identifier=identifier, cryptographic_parameters=gcm_random_iv(), data=plaintext
     )
     encrypted = s.go("Encrypt", request)
     if encrypted is None:
@@ -1559,7 +1552,7 @@ def decrypt_gcm(s: Session, argument: Any) -> bool:
     identifier = kit.register_symmetric(s, CryptographicAlgorithm.AES, material, CIPHER_USAGE)
     if identifier is None:
         return False
-    plaintext = b"interoperability with Cosmian KMS"
+    plaintext = b"a message for one reader"
     iv = kit.kit_bytes(8, 12)
     sealed = local.ok(s, local.seal(local.aes_gcm(material), material, iv, b"", plaintext))
     if sealed is None:
@@ -1607,10 +1600,7 @@ def sign_pss(s: Session, argument: Any) -> bool:
         return False
     if signed_data.signature_data is None:
         return s.fail_wrong("no Signature Data")
-    block = kit.get_block(s, public_id, KeyFormatType.PKCS_8)
-    if block is None:
-        return False
-    spki = kit.block_bytes(s, block)
+    spki = kit.public_key_info(s, public_id)
     if spki is None:
         return False
     key = local.ok(s, local.public_key_from_der(spki))
@@ -2228,12 +2218,24 @@ def certify(
 def self_signed(s: Session, common_name: str) -> tuple[str, str, str] | None:
     """Certify a new RSA public key, self-signed: (certificate, private key,
     public key)."""
+    # INTEROP (2026-12-27, Cosmian KMS 5.31.0)
+    # Change: the subject in the structure of the product, only the flexible way.
+    # Reason: it does not read the subject from the attributes of KMIP.
+    # Standard: KMIP 2.1, 4.9 (Certificate Attributes).
+    if s.way is Way.FLEXIBLE and s.server_is("cosmian"):
+        s.note("the subject is in the structure of the vendor")
+        return certified_with(s, common_name, True)
+    return certified_with(s, common_name, False)
+
+
+def certified_with(s: Session, common_name: str, of_cosmian: bool) -> tuple[str, str, str] | None:
+    """The same, with the subject as KMIP says or as Cosmian KMS does."""
     pair = certifying_pair(s)
     if pair is None:
         return None
     private_id, public_id = pair
     attributes = Attributes().add_enumeration(Tag.CERTIFICATE_TYPE, CertificateType.X_509)
-    if s.server_is("cosmian"):
+    if of_cosmian:
         subject = cosmian_subject(common_name)
         if subject is None:
             s.fail_wrong("the library has no tag for Cosmian's Certificate Attributes")
@@ -2351,7 +2353,7 @@ def certify_kmip_subject(s: Session, argument: Any) -> bool:
 
 def certify_cosmian_subject(s: Session, argument: Any) -> bool:
     common_name = s.new_name()
-    made = self_signed(s, common_name)
+    made = certified_with(s, common_name, True)
     if made is None:
         return False
     certificate, _private_id, public_id = made
@@ -2362,7 +2364,7 @@ def certify_cosmian_subject(s: Session, argument: Any) -> bool:
     )
 
 
-def _signed_by(issued: x509.Certificate, issuer: x509.Certificate) -> bool | None:
+def signed_by(issued: x509.Certificate, issuer: x509.Certificate) -> bool | None:
     """What X509_verify says: True if the signature of `issued` is the
     issuer's; False if it is not; None if it could not be checked."""
     try:
@@ -2417,7 +2419,7 @@ def certify_request(s: Session, argument: Any) -> bool:
         return False
     # True: the signature is the issuer's; False: it is not; None: it could
     # not be checked.
-    verified = local.ok(s, _signed_by(issued, issuer))
+    verified = local.ok(s, signed_by(issued, issuer))
     if verified is None:
         return False
     return s.ensure(verified, "the certificate is not signed by the issuer")
@@ -2612,17 +2614,15 @@ def certificates(s: Session) -> None:
         "and the key",
         certify_kmip_subject,
     )
-    # What Cosmian KMS adds to KMIP: only against it (`--vendor cosmian`).
-    if s.server_is("cosmian"):
-        s.check(
-            OP,
-            "Certify",
-            "a public key, subject in Cosmian's Certificate Attributes structure",
-            "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
-            "Cosmian's extension tag); Get of the certificate and of the public key; compare "
-            "the subject and the key",
-            certify_cosmian_subject,
-        )
+    s.check(
+        Area.VENDOR_COSMIAN,
+        "Certify: the subject in its Certificate Attributes",
+        "a public key",
+        "Create Key Pair (RSA 2048); Certify (public key; subject inside a structure with "
+        "Cosmian's extension tag); Get of the certificate and of the public key; compare "
+        "the subject and the key",
+        certify_cosmian_subject,
+    )
     s.check(
         OP,
         "Certify",
@@ -2927,20 +2927,99 @@ def set_constraints(s: Session, step: str, constraints: Item | None) -> bool:
     return s.go(step, SetConstraintsRequest(constraints=constraints)) is not None
 
 
-def clear_constraints(s: Session) -> bool:
-    """Set Constraints with none, so that the server does not keep those of a
-    check: as the test cases TC-MD-22 to 24 do (no Constraints), and, if a
-    server refuses that, with an empty Constraints (2.1 Table 325 has the
-    field REQUIRED). A failure the attempt had before is the one that counts."""
-    earlier = s.set_aside()
-    cleared = set_constraints(s, "Set Constraints (none)", None)
-    if not cleared:
-        s.forgive()
-        cleared = set_constraints(s, "Set Constraints (empty)", Item.structure(Tag.CONSTRAINTS))
-    if earlier is not None:
-        s.forgive()
-        s.put_back(earlier)
-    return cleared
+# What a check that changes the settings of the whole server needs: nobody runs it
+# by accident where there are other clients.
+OF_THE_SERVER = ("--server-settings",)
+
+
+def _keeping(
+    s: Session,
+    what: str,
+    read: Callable[[Client], Item | None],
+    write: Callable[[Client, Item | None], object],
+    body: Callable[[], _T],
+) -> _T | None:
+    """Runs `body`, which changes a setting of the whole server, and leaves the
+    server with the one it had, whatever happened in between. What `body`
+    gives, or None if the check failed.
+
+    It is read and compared the standard way, always: the flexible one reads an
+    answer without what it does not understand, and that would be put back
+    without it. What cannot be read cannot be put back, and then nothing is
+    changed. It is put back on a connection of its own, since the one of the
+    check may be what failed."""
+
+    def now() -> Item | None:
+        with s.another_client(Way.STANDARD) as client:
+            return read(client)
+
+    try:
+        had = now()
+    except (KmipError, settings.Unread) as error:
+        if isinstance(error, KmipError):
+            outcome = classify(f"read the {what}", error)
+            if outcome.kind is Kind.NOT_IN_VERSION:
+                s.fail_step(f"read the {what}", error)
+                return None
+            why = outcome.text
+        else:
+            why = str(error)
+        s.fail_not_run(
+            f"the {what} of the server cannot be read, so they could not be put back ({why})"
+        )
+        return None
+    left = ""
+    try:
+        done = body()
+    finally:
+        # The second time, in case the server takes only that.
+        for way in (Way.STANDARD, Way.FLEXIBLE):
+            left = ""
+            try:
+                with s.another_client(way) as client:
+                    write(client, had)
+            except KmipError as error:
+                left = error.message or "no details"
+            try:
+                if kit.item_equal(now(), had):
+                    left = ""
+                    break
+                left = left or "the server says others"
+            except (KmipError, settings.Unread) as error:
+                left = left or str(error)
+        if left:
+            # Said even if the body failed: somebody has to look at the server.
+            s.left_behind.append(f"the {what} of before, not put back ({left})")
+            s.fail_wrong(f"the {what} of before were not put back: {left}")
+    return None if s.failed else done
+
+
+def keeping_constraints(s: Session, body: Callable[[], _T]) -> _T | None:
+    """Runs `body` and puts the constraints back. With none, they are taken away
+    as the test cases TC-MD-22 to 24 do (no Constraints) and, if a server
+    refuses that, with an empty Constraints (2.1 Table 325 has the field
+    REQUIRED)."""
+
+    def write(client: Client, had: Item | None) -> None:
+        try:
+            client.set_constraints(constraints=had)
+        except KmipError:
+            if had is not None:
+                raise
+            client.set_constraints(constraints=Item.structure(Tag.CONSTRAINTS))
+
+    return _keeping(s, "constraints", settings.constraints, write, body)
+
+
+def keeping_defaults(s: Session, body: Callable[[], _T]) -> _T | None:
+    """The same with the defaults, which Query says."""
+    return _keeping(
+        s,
+        "defaults",
+        settings.defaults,
+        lambda client, had: client.set_defaults(defaults_information=had),
+        body,
+    )
 
 
 class _Failed:
@@ -2958,12 +3037,7 @@ def get_constraints(s: Session) -> Item | _Failed | None:
     return answer.constraints
 
 
-def no_constraints(constraints: Item | None) -> bool:
-    """Whether a server with these Constraints has none."""
-    return constraints is None or len(constraints) == 0
-
-
-def set_constraints_and_clear(s: Session, argument: Any) -> bool:
+def set_constraints_of_before(s: Session, argument: Any) -> bool:
     object_types = (
         ObjectType.CERTIFICATE,
         ObjectType.SYMMETRIC_KEY,
@@ -2980,23 +3054,16 @@ def set_constraints_and_clear(s: Session, argument: Any) -> bool:
         types.add(Item.enumeration(Tag.OBJECT_TYPE, one))
     constraints = Item.structure(Tag.CONSTRAINTS, Item.structure(Tag.CONSTRAINT, types))
 
-    if not set_constraints(s, "Set Constraints", constraints):
-        return False
-    were_set = get_constraints(s)
-    # Whatever happened, the server must not keep the constraints.
-    cleared = clear_constraints(s)
-    if isinstance(were_set, _Failed) or not cleared:
-        # The first of the two failures is the one the session recorded.
-        return False
-    if not s.ensure(
-        kit.item_equal(were_set, constraints), f"Get Constraints returned {maybe_line(were_set)}"
-    ):
-        return False
-    none = get_constraints(s)
-    if isinstance(none, _Failed):
+    def body() -> Item | _Failed | None:
+        if not set_constraints(s, "Set Constraints", constraints):
+            return _FAILED
+        return get_constraints(s)
+
+    were_set = keeping_constraints(s, body)
+    if s.failed or isinstance(were_set, _Failed):
         return False
     return s.ensure(
-        no_constraints(none), f"after clearing, Get Constraints returned {maybe_line(none)}"
+        kit.item_equal(were_set, constraints), f"Get Constraints returned {maybe_line(were_set)}"
     )
 
 
@@ -3025,10 +3092,7 @@ def set_default_length(s: Session, argument: Any) -> bool:
             Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)),
         ),
     )
-    if not set_defaults(s, "Set Defaults", defaults):
-        return False
-    # Back to the server's own.
-    return set_defaults(s, "Set Defaults (none)", None)
+    return keeping_defaults(s, lambda: set_defaults(s, "Set Defaults", defaults)) is True
 
 
 def sessions(s: Session) -> None:
@@ -3060,11 +3124,11 @@ def sessions(s: Session) -> None:
     s.check(
         OP,
         "Set Constraints",
-        "a constraint every object of this suite satisfies, then none",
-        "Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; Set Constraints "
-        "(none, or else empty); "
-        "Get Constraints",
-        set_constraints_and_clear,
+        "a constraint every object of this suite satisfies, then those of before",
+        "Get Constraints; Set Constraints (Object Types: the nine of KMIP 2.1); Get Constraints; "
+        "Set Constraints (those of before, none or else empty); Get Constraints",
+        set_constraints_of_before,
+        needs=OF_THE_SERVER,
     )
     s.check(
         OP,
@@ -3078,9 +3142,11 @@ def sessions(s: Session) -> None:
         OP,
         "Set Defaults",
         "a default Cryptographic Length for symmetric keys",
-        "Set Defaults (Object Defaults: Symmetric Key, Cryptographic Length 256); Set Defaults "
-        "(none)",
+        "Query (Query Defaults Information); Set Defaults (Object Defaults: Symmetric Key, "
+        "Cryptographic Length 256); Set Defaults (those of before, or none); Query (Query "
+        "Defaults Information)",
         set_default_length,
+        needs=OF_THE_SERVER,
     )
 
 
@@ -3205,19 +3271,6 @@ def interop_begin(s: Session, argument: Any) -> bool:
     return s.go("Interop", request) is not None
 
 
-def re_provision(s: Session, argument: Any) -> bool:
-    der = local.ok(s, local.certificate_request(local.rsa_key(), "kmipkit-interop-client"))
-    if der is None:
-        return False
-    certificate_request = Item.structure(
-        Tag.CERTIFICATE_REQUEST,
-        Item.enumeration(Tag.CERTIFICATE_REQUEST_TYPE, CertificateRequestType.PKCS_10),
-        Item.bytes(Tag.CERTIFICATE_REQUEST_VALUE, der),
-    )
-    request = ReProvisionRequest(certificate_request=certificate_request)
-    return s.go("Re-Provision", request) is not None
-
-
 def unsupported(s: Session) -> None:
     s.check(OP, "Archive", "a key", "Create; Archive", archive)
     s.check(OP, "Recover", "a key", "Create; Archive; Recover; Get", recover_key)
@@ -3283,12 +3336,14 @@ def unsupported(s: Session) -> None:
     )
     s.check(OP, "PKCS#11", "C_Initialize", "PKCS#11 (Function 1, C_Initialize)", pkcs11_initialize)
     s.check(OP, "Interop", "Begin", "Interop (Begin, an identifier)", interop_begin)
-    s.check(
+    # Never sent, whatever the options: the server that does it makes invalid the
+    # credential of whoever asks (KMIP 2.1, section 6.1.48; 3.0 the same).
+    s.not_run(
         OP,
         "Re-Provision",
-        "with a certificate request",
-        "Re-Provision (Certificate Request: PKCS#10)",
-        re_provision,
+        "never sent",
+        "nothing",
+        "it would make the credential of this run invalid",
     )
 
 

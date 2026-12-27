@@ -217,7 +217,8 @@ fn a_pool_checks_and_previews_a_request_without_a_connection() {
     let pool = Client::builder("127.0.0.1")
         .port(port)
         .version(Version::V2_1)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let shared = Shared::new(&[Version::V2_1]);
     let request = Client::over(shared, Version::V2_1)
         .get("an-id")
@@ -261,7 +262,7 @@ async fn the_asynchronous_client_and_pool_do_the_same() {
         .unwrap();
 
     // The pool checks a request without taking its one connection.
-    let pool = builder().pool_async(1);
+    let pool = builder().pool_async(1).await.unwrap();
     let mut held = pool.get().await.unwrap();
     let request = held.get(id.as_str()).into_request();
     pool.validate_request(&request, &CallOptions::new())

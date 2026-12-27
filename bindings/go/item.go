@@ -619,8 +619,8 @@ type Naming struct {
 	// XMLNamespace, in XML only, puts the root element in KMIP's namespace.
 	XMLNamespace bool
 	// StrictReading reads only the forms the KMIP Profiles define, instead
-	// of also a name that differs from KMIP's only in underscores and a
-	// hexadecimal number with fewer digits than its width.
+	// of also a name that differs from KMIP's only in underscores or in upper
+	// and lower case and a hexadecimal number with fewer digits than its width.
 	StrictReading bool
 }
 

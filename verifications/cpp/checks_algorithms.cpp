@@ -145,21 +145,36 @@ enum class PairKind {
     Spki,
 };
 
-/// How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the key.
-struct Spki {
-    Bytes start;
-    std::size_t key_bytes;
+/// FIPS 203, 204 and 205, with the object identifiers NIST gives them: the places in SPKIS.
+enum SpkiPlace {
+    SPKI_ML_KEM_512,
+    SPKI_ML_KEM_768,
+    SPKI_ML_KEM_1024,
+    SPKI_ML_DSA_44,
+    SPKI_ML_DSA_65,
+    SPKI_ML_DSA_87,
+    SPKI_SLH_DSA_SHA2_128S
 };
 
-/// FIPS 203, 204 and 205, with the object identifiers NIST gives them.
-enum SpkiPlace { SPKI_ML_KEM_768, SPKI_ML_DSA_65, SPKI_SLH_DSA_SHA2_128S };
 const std::vector<Spki> SPKIS = {
+    {{0x30, 0x82, 0x03, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x04, 0x01, 0x03, 0x82, 0x03, 0x21, 0x00},
+     800},
     {{0x30, 0x82, 0x04, 0xB2, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x04, 0x02, 0x03, 0x82, 0x04, 0xA1, 0x00},
      1184},
+    {{0x30, 0x82, 0x06, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x04, 0x03, 0x03, 0x82, 0x06, 0x21, 0x00},
+     1568},
+    {{0x30, 0x82, 0x05, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x03, 0x11, 0x03, 0x82, 0x05, 0x21, 0x00},
+     1312},
     {{0x30, 0x82, 0x07, 0xB2, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x03, 0x12, 0x03, 0x82, 0x07, 0xA1, 0x00},
      1952},
+    {{0x30, 0x82, 0x0A, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x03, 0x13, 0x03, 0x82, 0x0A, 0x21, 0x00},
+     2592},
     {{0x30, 0x30, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x03, 0x14, 0x03, 0x21, 0x00},
      32}};
@@ -239,6 +254,22 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      EVP_PKEY_ED448},
     {"DSA-2048", "DSA", CryptographicAlgorithm::DSA, false, 2048, {}, PairKind::Dsa, 2048},
     {"DH-2048", "DH", CryptographicAlgorithm::DH, false, 2048, {}, PairKind::Dh, 2048},
+    {"ML-KEM-512",
+     "by name",
+     CryptographicAlgorithm::MLKEM512,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-512",
+     BY_VALUE,
+     CryptographicAlgorithm::MLKEM512,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_512},
     {"ML-KEM-768",
      "by name",
      CryptographicAlgorithm::MLKEM768,
@@ -255,6 +286,38 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      {},
      PairKind::Spki,
      SPKI_ML_KEM_768},
+    {"ML-KEM-1024",
+     "by name",
+     CryptographicAlgorithm::MLKEM1024,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_1024},
+    {"ML-KEM-1024",
+     BY_VALUE,
+     CryptographicAlgorithm::MLKEM1024,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_1024},
+    {"ML-DSA-44",
+     "by name",
+     CryptographicAlgorithm::MLDSA44,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_44},
+    {"ML-DSA-44",
+     BY_VALUE,
+     CryptographicAlgorithm::MLDSA44,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_44},
     {"ML-DSA-65",
      "by name",
      CryptographicAlgorithm::MLDSA65,
@@ -271,6 +334,22 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      {},
      PairKind::Spki,
      SPKI_ML_DSA_65},
+    {"ML-DSA-87",
+     "by name",
+     CryptographicAlgorithm::MLDSA87,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_87},
+    {"ML-DSA-87",
+     BY_VALUE,
+     CryptographicAlgorithm::MLDSA87,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_87},
     {"SLH-DSA-SHA2-128s",
      "by name",
      CryptographicAlgorithm::SLHDSASHA2_128s,
@@ -297,7 +376,7 @@ void create_key_pair(Session& s, const KeyPairCase& pair) {
         public_usage = CryptographicUsageMask::Encrypt;
     } else if (pair.kind == PairKind::Dh) {
         private_usage = public_usage = CryptographicUsageMask::KeyAgreement;
-    } else if (pair.kind == PairKind::Spki && pair.expected == SPKI_ML_KEM_768) {
+    } else if (pair.kind == PairKind::Spki && pair.expected <= SPKI_ML_KEM_1024) {
         private_usage = kem_private_usage;
         public_usage = kem_public_usage;
     }
@@ -311,7 +390,7 @@ void create_key_pair(Session& s, const KeyPairCase& pair) {
          .by_value = pair.by_value});
     expect_link(s, created.private_id, LinkType::PublicKeyLink, created.public_id);
     expect_link(s, created.public_id, LinkType::PrivateKeyLink, created.private_id);
-    const Bytes der = kit::block_bytes(kit::get_block(s, created.public_id, KeyFormatType::PKCS8));
+    const Bytes der = kit::public_key_info(s, created.public_id);
     if (pair.kind == PairKind::Spki) {
         const Spki& wanted = SPKIS[static_cast<std::size_t>(pair.expected)];
         ensure(
@@ -406,11 +485,7 @@ struct Symmetric {
     bool aead;
 
     [[nodiscard]] Item parameters() const {
-        return CryptographicParameters{
-            .block_cipher_mode = kit::given(mode),
-            .padding_method = kit::given(padding),
-            .cryptographic_algorithm = kit::given(algorithm)}
-            .to_item();
+        return kit::mode(algorithm, mode, padding);
     }
 };
 
@@ -725,13 +800,40 @@ void symmetric_cipher(Session& s, const Symmetric& cipher) {
     ensure(same(decrypted.data, plaintext), "Decrypt returned other data");
 }
 
+void gcm_without_tag_length(Session& s) {
+    const Bytes material = kit::bytes(50, 32);
+    const std::string id = kit::register_symmetric(s, AES, material, kit::cipher_usage);
+    const Bytes plaintext = kit::bytes(51, 45);
+    const Bytes iv = kit::bytes(52, 12);
+    EncryptResponse encrypted;
+    try {
+        encrypted = s.go(
+            "Encrypt",
+            EncryptRequest{
+                .unique_identifier = Id::of(id),
+                .cryptographic_parameters =
+                    CryptographicParameters{
+                        .block_cipher_mode = BlockCipherMode::GCM, .cryptographic_algorithm = AES}
+                        .to_item(),
+                .data = OperationData::of(plaintext),
+                .iv_counter_nonce = iv});
+    } catch (const Fail& fail) {
+        s.note(std::format(
+            "refused with {}: KMIP 2.1 (4.16) says that it SHALL be provided", fail.refusal()));
+        return;
+    }
+    const Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
+    const Bytes tag = encrypted.authenticated_encryption_tag.value_or(Bytes{});
+    s.note(std::format("the server takes it, with a tag of {} bytes", tag.size()));
+    ensure(tag.size() >= 4 && tag.size() <= expected.tag.size() &&
+               std::equal(tag.begin(), tag.end(), expected.tag.begin()),
+           "the tag is not the one OpenSSL computes");
+}
+
 void symmetric_encryption(Session& s) {
     for (const Symmetric& cipher : SYMMETRIC) {
-        // KMIP has no Block Cipher Mode for GCM-SIV: the value is one
-        // Cosmian KMS adds, tried only against it (--vendor cosmian).
-        if (cipher.row == "AES-GCM-SIV" && !s.server_is("cosmian")) {
-            continue;
-        }
+        // KMIP has no Block Cipher Mode for GCM-SIV.
+        const ::area area = cipher.row == "AES-GCM-SIV" ? AREA_VENDOR_COSMIAN : AREA_ENCRYPTION;
         std::string sent;
         sent += "Register (";
         sent += to_string(cipher.key_algorithm);
@@ -753,10 +855,16 @@ void symmetric_encryption(Session& s) {
         sent += " bytes, ";
         sent += std::to_string(cipher.plaintext_bytes);
         sent += " bytes of data) compared with OpenSSL; Decrypt of OpenSSL's ciphertext";
-        s.check(AREA_ENCRYPTION, cipher.row, cipher.variant, sent, [&](Session& x) {
+        s.check(area, cipher.row, cipher.variant, sent, [&](Session& x) {
             symmetric_cipher(x, cipher);
         });
     }
+    // What a server does then says something of it, and is no failure.
+    s.check(
+        AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
+        "Length): it is refused, or the tag is the one OpenSSL computes",
+        gcm_without_tag_length);
 }
 
 /// Encrypts with one key and decrypts with the other, on the server.
@@ -793,25 +901,38 @@ void round_trip(
     ensure(same(decrypted.data, plaintext), "Decrypt returned other data");
 }
 
-/// RSA parameters: OAEP with `hash`, and MGF1 with it too if `mgf1`.
-CryptographicParameters oaep(HashingAlgorithm hash, bool mgf1 = false) {
-    CryptographicParameters parameters{
-        .padding_method = PaddingMethod::OAEP,
-        .hashing_algorithm = hash,
-        .cryptographic_algorithm = CryptographicAlgorithm::RSA};
-    if (mgf1) {
-        parameters.mask_generator = MaskGenerator::MGF1;
-        parameters.mask_generator_hashing_algorithm = hash;
-    }
+/// RSA parameters with a padding and a hash (zero: none).
+CryptographicParameters rsa_padded(PaddingMethod padding, HashingAlgorithm hash) {
+    return kit::padded_parameters(CryptographicAlgorithm::RSA, padding, hash);
+}
+
+CryptographicParameters oaep(HashingAlgorithm hash) {
+    return rsa_padded(PaddingMethod::OAEP, hash);
+}
+
+/// The same parameters with nothing of the mask.
+CryptographicParameters maskless(CryptographicParameters parameters) {
+    parameters.mask_generator.reset();
+    parameters.mask_generator_hashing_algorithm.reset();
     return parameters;
 }
 
-/// RSA parameters with a padding and a hash (zero: none).
-CryptographicParameters rsa_padded(PaddingMethod padding, HashingAlgorithm hash) {
-    return {
-        .padding_method = padding,
-        .hashing_algorithm = kit::given(hash),
-        .cryptographic_algorithm = CryptographicAlgorithm::RSA};
+/// A check whose request leaves out the Mask Generator Hashing Algorithm, with SHA-256 for the
+/// message. The standard says two things of it: SHA-1 (KMIP 2.1, 4.16), and SHA-256 in the test
+/// case CS-AC-M-2. Either is right, and a note says which it is.
+void with_either_mask(Session& s, const std::function<void(HashingAlgorithm)>& body) {
+    auto hash = HashingAlgorithm::SHA1;
+    try {
+        body(hash);
+    } catch (const Fail& fail) {
+        if (!fail.was_wrong()) {
+            throw;
+        }
+        hash = HashingAlgorithm::SHA256;
+        body(hash);
+    }
+    s.note(std::format(
+        "without a Mask Generator Hashing Algorithm this server takes {}", to_string(hash)));
 }
 
 /// A way of encrypting with RSA; `hash` is what OAEP uses locally, or zero for PKCS#1 v1.5.
@@ -830,11 +951,10 @@ const std::vector<RsaEncryption> RSA_ENCRYPTION = {
      HashingAlgorithm::SHA384},
     {"RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm::SHA512),
      HashingAlgorithm::SHA512},
-    {"RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-     oaep(HashingAlgorithm::SHA256, true), HashingAlgorithm::SHA256},
     {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsa_padded(PaddingMethod::PKCS1V1_5, {}), {}}};
 
-void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme) {
+/// RSA between the server and OpenSSL, in the two directions; `mask` is the hash of the mask here.
+void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme, HashingAlgorithm mask) {
     const kit::Pair pair = register_rsa(s);
     const auto plaintext = kit::bytes(54, 32);
     const EncryptResponse encrypted = s.go(
@@ -848,10 +968,11 @@ void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme) {
     }
     ensure(
         same(
-            attempt(s, local_rsa_decrypt, local_rsa(), scheme.hash, encrypted.data->span()),
+            attempt(s, local_rsa_decrypt_masked, local_rsa(), scheme.hash, mask, encrypted.data->span()),
             plaintext),
         "OpenSSL cannot decrypt what the server encrypted with these parameters");
-    const auto ciphertext = local(s, local_rsa_encrypt, local_rsa(), scheme.hash, plaintext);
+    const auto ciphertext = local(
+        s, local_rsa_encrypt_masked, local_rsa(), scheme.hash, mask, plaintext);
     const DecryptResponse decrypted = s.go(
         "Decrypt",
         DecryptRequest{
@@ -899,29 +1020,35 @@ void asymmetric_encryption(Session& s) {
             AREA_ENCRYPTION, scheme.row, scheme.variant,
             "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and "
             "decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
-            [&](Session& x) { rsa_encrypt_both_ways(x, scheme); });
+            [&](Session& x) { rsa_encrypt_both_ways(x, scheme, scheme.hash); });
     }
+    s.check(
+        AREA_ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        [](Session& x) {
+            with_either_mask(x, [&](HashingAlgorithm mask) {
+                rsa_encrypt_both_ways(
+                    x, {{}, {}, maskless(oaep(HashingAlgorithm::SHA256)), HashingAlgorithm::SHA256},
+                    mask);
+            });
+        });
 
-    // KMIP has no hybrid encryption with an RSA key: the scheme is one
-    // Cosmian KMS adds, tried only against it (--vendor cosmian).
-    if (s.server_is("cosmian")) {
-        s.check(
-            AREA_ENCRYPTION, "RSA-OAEP with AES-128-GCM (hybrid)",
-            "an RSA key, Cryptographic Algorithm AES",
-            "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
-            "Algorithm AES); Decrypt with the private key",
-            rsa_hybrid);
-    }
-
+    // KMIP does not say how data is encrypted with these keys: each product has its own way.
+    s.check(
+        AREA_VENDOR_COSMIAN, "RSA-OAEP with AES-128-GCM (hybrid)",
+        "an RSA key, Cryptographic Algorithm AES",
+        "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm "
+        "AES); Decrypt with the private key",
+        rsa_hybrid);
     for (const EncryptionPair& pair : ECIES_PAIRS) {
         s.check(
-            AREA_ENCRYPTION, "ECIES (NIST curves)", pair.variant,
+            AREA_VENDOR_COSMIAN, "ECIES (NIST curves)", pair.variant,
             "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the public "
             "key, no Cryptographic Parameters; Decrypt with the private key",
             [&](Session& x) { pair_round_trip(x, pair); });
     }
     s.check(
-        AREA_ENCRYPTION, "Salsa sealed box (X25519)", X25519_PAIR.variant,
+        AREA_VENDOR_COSMIAN, "Salsa sealed box (X25519)", X25519_PAIR.variant,
         "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the public "
         "key, no Cryptographic Parameters; Decrypt with the private key",
         [&](Session& x) { pair_round_trip(x, X25519_PAIR); });
@@ -1029,9 +1156,8 @@ void sign_both_ways(
         "a signature of other data");
 }
 
-/// Signs and verifies on the server with a key it generated; with
-/// `here`, OpenSSL verifies the signature too, with the public
-/// key the server returns.
+} // namespace
+
 void server_signature(
     Session& s, const kit::Pair& pair, const std::optional<Item>& parameters, bool here) {
     const auto data = kit::text_bytes("the message the server signs");
@@ -1043,7 +1169,7 @@ void server_signature(
             .data = OperationData::of(data)});
     s.note(std::format("a signature of {} bytes", signature.size()));
     if (here) {
-        const auto spki = kit::block_bytes(kit::get_block(s, pair.public_id, KeyFormatType::PKCS8));
+        const auto spki = kit::public_key_info(s, pair.public_id);
         EVP_PKEY* key = made(s, local_public_key_from_der(s.raw(), local_argument(spki)));
         bool valid = false;
         if (!local_ok(
@@ -1069,6 +1195,8 @@ void server_signature(
         },
         "a signature of other data");
 }
+
+namespace {
 
 /// Signs and verifies the digest of a message instead of the message.
 void digested(
@@ -1101,6 +1229,15 @@ CryptographicParameters by_signature_algorithm(DigitalSignatureAlgorithm algorit
     return {.digital_signature_algorithm = algorithm};
 }
 
+CryptographicParameters pss_by_signature_algorithm() {
+    CryptographicParameters parameters =
+        rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256);
+    parameters.padding_method.reset();
+    parameters.cryptographic_algorithm.reset();
+    parameters.digital_signature_algorithm = DigitalSignatureAlgorithm::RSASSAPSS;
+    return parameters;
+}
+
 CryptographicParameters ecdsa(HashingAlgorithm hash) {
     return {.hashing_algorithm = hash, .cryptographic_algorithm = CryptographicAlgorithm::ECDSA};
 }
@@ -1123,9 +1260,7 @@ const std::vector<SignatureCase> RSA_SIGNATURES = {
      rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256), HashingAlgorithm::SHA256,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", 0,
-     CryptographicParameters{
-         .hashing_algorithm = HashingAlgorithm::SHA256,
-         .digital_signature_algorithm = DigitalSignatureAlgorithm::RSASSAPSS},
+     pss_by_signature_algorithm(),
      HashingAlgorithm::SHA256, LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-384", PSS_AND_HASH, 0,
      rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA384), HashingAlgorithm::SHA384,
@@ -1269,6 +1404,18 @@ void signatures(Session& s) {
             "with OpenSSL and Signature Verify; Signature Verify of other data",
             [&](Session& x) { sign_with_local_key(x, wanted); });
     }
+    s.check(
+        AREA_SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        [](Session& x) {
+            with_either_mask(x, [&](HashingAlgorithm mask) {
+                sign_both_ways(
+                    x, register_rsa(x), local_rsa(),
+                    maskless(rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256)).to_item(),
+                    HashingAlgorithm::SHA256,
+                    mask == HashingAlgorithm::SHA1 ? LOCAL_RSA_PSS_SHA1_MASK : LOCAL_RSA_PSS);
+            });
+        });
     for (const SignatureCase& wanted : EC_SIGNATURES) {
         s.check(
             AREA_SIGNATURE, wanted.row, wanted.variant,
@@ -1306,14 +1453,18 @@ void signatures(Session& s) {
         "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
         digested_ec);
 
-    const std::vector<ServerSigner> ml_dsa = {
+    const std::vector<ServerSigner> post_quantum = {
         {"ML-DSA-65", "by name", CryptographicAlgorithm::MLDSA65, 0, false, false},
-        {"ML-DSA-65", BY_VALUE, CryptographicAlgorithm::MLDSA65, 0, false, true}};
-    for (const ServerSigner& signer : ml_dsa) {
+        {"ML-DSA-65", BY_VALUE, CryptographicAlgorithm::MLDSA65, 0, false, true},
+        {"SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm::SLHDSASHA2_128s, 0, false, false},
+        {"SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm::SLHDSASHA2_128s, 0, false, true}};
+    for (const ServerSigner& signer : post_quantum) {
         s.check(
             AREA_SIGNATURE, signer.row, signer.variant,
-            "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
-            "Signature Verify (valid, then other data)",
+            std::format(
+                "Create Key Pair ({}); Activate; Sign with no Cryptographic Parameters; "
+                "Signature Verify (valid, then other data)",
+                signer.row),
             [&](Session& x) { sign_with_server_key(x, signer); });
     }
 
@@ -1324,7 +1475,7 @@ void signatures(Session& s) {
         {"JWS: EdDSA (Ed25519)", "EdDSA", CryptographicAlgorithm::Ed25519, 256, {}}};
     for (const JwsSigner& signer : jws) {
         s.check(
-            AREA_SIGNATURE, signer.row, "a pair the server generates",
+            AREA_TOKENS, signer.row, "a pair the server generates",
             "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
             "gives); verify with OpenSSL the signature as JWS writes it",
             [&](Session& x) { sign_token(x, signer); });
@@ -1479,8 +1630,9 @@ void macs(Session& s) {
             [&](Session& x) { cmac_both_ways(x, bytes); });
     }
 
+    // The answer of MAC has no place for an IV: where it goes is its own.
     s.check(
-        AREA_MAC, "AES-GMAC", "AES-256",
+        AREA_VENDOR_COSMIAN, "AES-GMAC, the IV before the tag", "AES-256",
         "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher Mode "
         "GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
         gmac);
@@ -1854,14 +2006,26 @@ void expect_encoding(const Item& data, EncodingOption expected) {
 }
 
 /// A symmetric wrapping scheme to check against OpenSSL.
-enum class WrapScheme { KeyWrap, KeyWrapPadded, Gcm };
+enum class WrapScheme {
+    KeyWrap,
+    KeyWrapPadded,
+    /// The IV in Key Wrapping Data, "if required by the wrapping method" (KMIP 2.1, 3.3), and the
+    /// tag after the ciphertext.
+    Gcm,
+    /// The IV before the ciphertext, and nothing in Key Wrapping Data.
+    GcmIvInside
+};
 
 CryptographicParameters scheme_parameters(WrapScheme scheme) {
-    return {
+    CryptographicParameters parameters{
         .block_cipher_mode = scheme == WrapScheme::KeyWrap ? BlockCipherMode::NISTKeyWrap
             : scheme == WrapScheme::KeyWrapPadded          ? BlockCipherMode::AESKeyWrapPadding
                                                            : BlockCipherMode::GCM,
         .cryptographic_algorithm = CryptographicAlgorithm::AES};
+    if (parameters.block_cipher_mode == BlockCipherMode::GCM) {
+        parameters.tag_length = 16; // as kit::mode()
+    }
+    return parameters;
 }
 
 /// `result`, or the failure of the check if OpenSSL could not.
@@ -1885,11 +2049,9 @@ Bytes scheme_unwrap(
             attempt(s, local_aes_unwrap, kek, wrapped, true),
             "OpenSSL cannot unwrap the key with AES Key Wrap with Padding (RFC 5649)");
     }
-    // KMIP has the IV in Key Wrapping Data; without it, the layout is the
-    // server's own.
-    const auto iv = kit::child_bytes(data, Tag::IVCounterNonce);
-    if (iv) {
-        s.note("the IV is in Key Wrapping Data");
+    if (scheme == WrapScheme::Gcm) {
+        const auto iv = kit::child_bytes(data, Tag::IVCounterNonce);
+        ensure(iv.has_value(), "no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it");
         const std::size_t body = wrapped.size() > 16 ? wrapped.size() - 16 : 0;
         return unwrapped_or(
             attempt(
@@ -1898,7 +2060,6 @@ Bytes scheme_unwrap(
             "OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data");
     }
     ensure(wrapped.size() > 28, "the wrapped key is too short");
-    s.note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || tag");
     return unwrapped_or(
         attempt(
             s, local_open, EVP_aes_256_gcm(), kek, slice(wrapped, 0, 12), Bytes{},
@@ -1906,16 +2067,24 @@ Bytes scheme_unwrap(
         "OpenSSL cannot open the wrapped key as IV || ciphertext || tag");
 }
 
+/// A key wrapped here, and the IV for Key Wrapping Data, if it has one.
+struct WrappedHere {
+    Bytes bytes;
+    std::optional<Bytes> iv;
+};
+
 /// Wraps with OpenSSL, the way the server is expected to unwrap.
-Bytes scheme_wrap(Session& s, WrapScheme scheme, const Bytes& kek, const Bytes& key) {
-    if (scheme != WrapScheme::Gcm) {
-        return local(s, local_aes_wrap, kek, key, scheme == WrapScheme::KeyWrapPadded);
+WrappedHere scheme_wrap(Session& s, WrapScheme scheme, const Bytes& kek, const Bytes& key) {
+    if (scheme == WrapScheme::KeyWrap || scheme == WrapScheme::KeyWrapPadded) {
+        return {local(s, local_aes_wrap, kek, key, scheme == WrapScheme::KeyWrapPadded), {}};
     }
-    Bytes all = kit::bytes(80, 12);
-    const Sealed sealed = seal(s, EVP_aes_256_gcm(), kek, all, {}, key);
+    const Bytes iv = kit::bytes(80, 12);
+    const Sealed sealed = seal(s, EVP_aes_256_gcm(), kek, iv, {}, key);
+    const bool inside = scheme == WrapScheme::GcmIvInside;
+    Bytes all = inside ? iv : Bytes{};
     all.insert(all.end(), sealed.ciphertext.begin(), sealed.ciphertext.end());
     all.insert(all.end(), sealed.tag.begin(), sealed.tag.end());
-    return all;
+    return {std::move(all), inside ? std::nullopt : std::optional(iv)};
 }
 
 /// The key encryption key and the key to wrap, both known here.
@@ -1940,12 +2109,15 @@ WrappingPair wrapping_pair(Session& s) {
 /// A Symmetric Key whose key block holds a wrapped key and says how it was wrapped.
 Item wrapped_key(
     Session& s, const std::string& kek, const CryptographicParameters& parameters,
-    const Bytes& wrapped) {
-    const Item data = Item::structure(
-        Tag::KeyWrappingData,
-        {Item::enumeration(Tag::WrappingMethod, WrappingMethod::Encrypt),
-         key_information(s, Tag::EncryptionKeyInformation, kek, parameters),
-         Item::enumeration(Tag::EncodingOption, EncodingOption::NoEncoding)});
+    const Bytes& wrapped, const std::optional<Bytes>& iv = {}) {
+    std::vector<Item> fields = {
+        Item::enumeration(Tag::WrappingMethod, WrappingMethod::Encrypt),
+        key_information(s, Tag::EncryptionKeyInformation, kek, parameters)};
+    if (iv) {
+        fields.push_back(Item::bytes(Tag::IVCounterNonce, *iv));
+    }
+    fields.push_back(Item::enumeration(Tag::EncodingOption, EncodingOption::NoEncoding));
+    const Item data = Item::structure(Tag::KeyWrappingData, fields);
     const Item block = Item::structure(
         Tag::KeyBlock,
         {Item::enumeration(Tag::KeyFormatType, KeyFormatType::Raw),
@@ -2010,7 +2182,7 @@ void register_wrapped(Session& s, WrapScheme scheme) {
         kit::register_symmetric(s, CryptographicAlgorithm::AES, kek_material, kit::wrap_usage);
     const auto key_material = kit::bytes(84, 32);
     const auto wrapped = scheme_wrap(s, scheme, kek_material, key_material);
-    const Item object = wrapped_key(s, kek, scheme_parameters(scheme), wrapped);
+    const Item object = wrapped_key(s, kek, scheme_parameters(scheme), wrapped.bytes, wrapped.iv);
     const std::string id = kit::register_object(
         s, object, kit::key_attributes(CryptographicAlgorithm::AES, 256, kit::cipher_usage));
     const Item plain = get_as(s, "Get (Not Wrapped)", id, KeyWrapType::NotWrapped);
@@ -2020,7 +2192,7 @@ void register_wrapped(Session& s, WrapScheme scheme) {
     });
     const Item registered = get_as(s, "Get (As Registered)", id, KeyWrapType::AsRegistered);
     ensure(
-        same(wrapped_bytes(registered).bytes, wrapped),
+        same(wrapped_bytes(registered).bytes, wrapped.bytes),
         "Get (As Registered) returned other bytes than the ones registered");
 }
 
@@ -2030,7 +2202,7 @@ void import_wrapped(Session& s, WrapScheme scheme) {
         kit::register_symmetric(s, CryptographicAlgorithm::AES, kek_material, kit::wrap_usage);
     const auto key_material = kit::bytes(86, 32);
     const auto wrapped = scheme_wrap(s, scheme, kek_material, key_material);
-    import_unwrapping(s, wrapped_key(s, kek, scheme_parameters(scheme), wrapped), key_material);
+    import_unwrapping(s, wrapped_key(s, kek, scheme_parameters(scheme), wrapped.bytes, wrapped.iv), key_material);
 }
 
 /// An Encoding Option of a response as the Rust verifier prints it.
@@ -2121,6 +2293,7 @@ void ttlv_encoding_by_default(Session& s) {
 
 /// A way of wrapping with an RSA key.
 struct RsaWrapping {
+    ::area area;
     std::string row;
     std::string variant;
     HashingAlgorithm hash;
@@ -2128,10 +2301,13 @@ struct RsaWrapping {
 };
 
 const std::vector<RsaWrapping> RSA_WRAPPING = {
-    {"RSA-OAEP", "SHA-256", HashingAlgorithm::SHA256, oaep(HashingAlgorithm::SHA256)},
-    {"RSA-OAEP", "SHA-1", HashingAlgorithm::SHA1, oaep(HashingAlgorithm::SHA1)},
-    {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", {}, rsa_padded(PaddingMethod::PKCS1V1_5, {})},
-    {"RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)", "Padding Method None, SHA-256",
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-256", HashingAlgorithm::SHA256,
+     oaep(HashingAlgorithm::SHA256)},
+    {AREA_WRAPPING, "RSA-OAEP", "SHA-1", HashingAlgorithm::SHA1, oaep(HashingAlgorithm::SHA1)},
+    {AREA_WRAPPING, "RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", {},
+     rsa_padded(PaddingMethod::PKCS1V1_5, {})},
+    {AREA_VENDOR_COSMIAN, "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+     "Padding Method None, SHA-256",
      HashingAlgorithm::SHA256, rsa_padded(PaddingMethod::None, HashingAlgorithm::SHA256)}};
 
 void rsa_get_wrapped(Session& s, const RsaWrapping& wanted) {
@@ -2299,17 +2475,20 @@ void get_with_mac(Session& s) {
 
 void wrapping(Session& s) {
     struct SymmetricWrapping {
+        ::area area;
         std::string row;
         WrapScheme scheme;
     };
     const std::vector<SymmetricWrapping> symmetric_wrapping = {
-        {"AES Key Wrap (RFC 3394)", WrapScheme::KeyWrap},
-        {"AES Key Wrap with Padding (RFC 5649)", WrapScheme::KeyWrapPadded},
-        {"AES-GCM", WrapScheme::Gcm}};
+        {AREA_WRAPPING, "AES Key Wrap (RFC 3394)", WrapScheme::KeyWrap},
+        {AREA_WRAPPING, "AES Key Wrap with Padding (RFC 5649)", WrapScheme::KeyWrapPadded},
+        {AREA_WRAPPING, "AES-GCM", WrapScheme::Gcm},
+        {AREA_VENDOR_COSMIAN, "Key wrapping: AES-GCM, the IV inside the wrapped key",
+         WrapScheme::GcmIvInside}};
     for (const SymmetricWrapping& wanted : symmetric_wrapping) {
         const WrapScheme scheme = wanted.scheme;
         s.check(
-            AREA_WRAPPING, wanted.row,
+            wanted.area, wanted.row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
@@ -2319,20 +2498,20 @@ void wrapping(Session& s) {
             s.also(AREA_BASE_OBJECT, "Key Wrapping Specification");
         }
         s.check(
-            AREA_WRAPPING, wanted.row,
+            wanted.area, wanted.row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
             "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
             [&](Session& x) { export_wrapped_and_unwrap(x, scheme); });
         s.check(
-            AREA_WRAPPING, wanted.row,
+            wanted.area, wanted.row,
             "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
             "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the wrapped "
             "bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No Encoding); Get (Key "
             "Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
             [&](Session& x) { register_wrapped(x, scheme); });
         s.check(
-            AREA_WRAPPING, wanted.row,
+            wanted.area, wanted.row,
             "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
             "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not Wrapped; "
             "the wrapped key block); Get",
@@ -2354,7 +2533,7 @@ void wrapping(Session& s) {
 
     for (const RsaWrapping& wanted : RSA_WRAPPING) {
         s.check(
-            AREA_WRAPPING, wanted.row,
+            wanted.area, wanted.row,
             std::format("Get wrapped ({}); unwrap with OpenSSL", wanted.variant),
             "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
             "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap "
@@ -2382,7 +2561,7 @@ void wrapping(Session& s) {
          RecommendedCurve::CURVE25519}};
     for (const WrappingPairRow& wanted : pairs) {
         s.check(
-            AREA_WRAPPING, wanted.row,
+            AREA_VENDOR_COSMIAN, wanted.row,
             std::format(
                 "Get wrapped with a {} public key; Import it back with the private key",
                 wanted.variant),
@@ -2401,6 +2580,26 @@ void wrapping(Session& s) {
 }
 
 } // namespace
+
+Bytes post_quantum_info(const Bytes& raw) {
+    for (const Spki& spki : SPKIS) {
+        if (spki.key_bytes == raw.size()) {
+            Bytes info = spki.start;
+            info.insert(info.end(), raw.begin(), raw.end());
+            return info;
+        }
+    }
+    throw Fail::wrong(std::format(
+        "the public key came as {} bytes, of no known algorithm", raw.size()));
+}
+
+const Spki& ml_kem_768_spki() {
+    return SPKIS[SPKI_ML_KEM_768];
+}
+
+const Spki& ml_dsa_65_spki() {
+    return SPKIS[SPKI_ML_DSA_65];
+}
 
 } // namespace kmipkit::verify
 

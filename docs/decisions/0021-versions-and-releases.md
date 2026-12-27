@@ -37,7 +37,8 @@ interface, and it changes far less often than the library.
   that uses the package has to change (its API or its behaviour); MINOR
   when something is added: an operation, a setting, **the support of
   another KMIP version** (that is a MINOR, never a MAJOR); PATCH for a
-  fix. While a package is 0.x, a MINOR may break and a PATCH does not. The
+  fix. While a package is 0.x, a MINOR may break and a PATCH does not. 1.5.0 is
+  the one other MINOR that breaks ([0084](0084-one-way-in-the-eight-languages.md)). The
   KMIP versions a release supports are in a compatibility table of the
   documentation ([releases](../releases.md)), not in its number.
 - **One version line per published package**, each with its own tag:

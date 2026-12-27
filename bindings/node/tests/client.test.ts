@@ -32,7 +32,7 @@ const echo = (more: Partial<k.Options> = {}) =>
   server.options({
     port: server.echo,
     encoding: Encoding.JSON,
-    versions: [Version.V2_1],
+    version: Version.V2_1,
     ...more,
   });
 
@@ -96,7 +96,13 @@ test('a list can be used after an attribute was refused', async () => {
 test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
   for (const encoding of [Encoding.JSON, Encoding.XML]) {
     const other = await Client.connect(
-      server.options({ port: server.https, https: true, encoding, versions: [Version.V3_0] }),
+      // The path turns `https` on.
+      server.options({
+        port: server.https,
+        httpsPath: '/kmip',
+        encoding,
+        version: Version.V3_0,
+      }),
     );
     assert.equal(other.version, Version.V3_0);
     const { uniqueIdentifier } = await other.createAesKey(128);
@@ -107,7 +113,7 @@ test('KMIP 3.0 over HTTPS, in JSON and in XML', async () => {
 });
 
 test('a batch: its receipts, and an error of one request', async () => {
-  const batch = new Batch();
+  const batch = client.batch();
   const created = batch.createAesKey(128, { name: 'batched' });
   const got = batch.get(k.Id.placeholder());
   const missing = batch.get('no-such-object');
@@ -117,20 +123,20 @@ test('a batch: its receipts, and an error of one request', async () => {
   assert.equal(results.error(created), null);
   assert.ok(results.error(missing) instanceof k.ServerError);
   assert.throws(() => results.get(missing), k.ServerError);
-  const other = new Batch();
-  assert.throws(() => results.get(other.discoverVersions()), /batch/);
+  const other = client.batch();
+  const foreign = other.discoverVersions();
+  assert.throws(() => results.get(foreign), RangeError);
+  assert.throws(() => other.ephemeral(got), RangeError);
   await assert.rejects(client.sendBatch(other.requests as never), TypeError);
-  // A batch may be added to after it was sent: what was sent has no result of it.
-  const later = batch.get('no-such-object');
-  for (const ask of ['get', 'error'] as const) {
-    assert.throws(() => results[ask](later), /added to the batch after it was sent/);
-  }
+  assert.throws(() => new Batch({} as never, null), TypeError);
   // A setting that is null says nothing, as in the options.
-  const set = new Batch({ tagNames: k.TagNames.HEXADECIMAL });
+  const set = client.batch({ tagNames: k.TagNames.HEXADECIMAL });
   set.setSettings({ tagNames: null } as never);
   assert.equal(set.options.tagNames, k.TagNames.HEXADECIMAL);
   for (const wrong of [{ errorContinuation: '' }, { asynchronous: false }]) {
-    await assert.rejects(client.sendBatch(new Batch(wrong as never)), TypeError);
+    const batch = client.batch(wrong as never);
+    batch.discoverVersions();
+    await assert.rejects(client.sendBatch(batch), TypeError);
   }
 });
 
@@ -223,9 +229,7 @@ test('every setting reaches the wire, of a call and of the connection', async ()
 
 test('an answer about another object is refused, unless told', async () => {
   const other = closing(
-    await Client.connect(
-      server.options({ port: server.otherIdentifier, versions: [Version.V2_1] }),
-    ),
+    await Client.connect(server.options({ port: server.otherIdentifier, version: Version.V2_1 })),
   );
   const { uniqueIdentifier } = await other.createAesKey(256);
   const id = String(uniqueIdentifier);
@@ -290,7 +294,7 @@ test('an answer that cannot be read is kept only when asked for', async () => {
     server.options({
       port: server.unreadable,
       encoding: Encoding.JSON,
-      versions: [Version.V2_1],
+      version: Version.V2_1,
       ...more,
     });
   const failure = async (from: k.Client, call: k.Call = {}) => {
@@ -325,7 +329,7 @@ test('an answer that cannot be read is kept only when asked for', async () => {
   ]) {
     assert.ok(!shown!.includes('hunter2'), shown);
   }
-  assert.equal((await failure(keeping, { keepUnreadAnswer: -1 })).unreadAnswer, null);
+  assert.equal((await failure(keeping, { keepUnreadAnswer: 0 })).unreadAnswer, null);
 });
 
 test('the server says what it is, and a profile is only suggested', async () => {
@@ -599,6 +603,59 @@ test('a pool lends its clients', async () => {
   await assert.rejects(pool.get(), { code: 'ERR_KMIP_CLOSED' });
 });
 
+test('a wait of 0 for a connection does not wait', async () => {
+  const pool = closing(await Pool.connect(server.options({ poolWaitMs: 0 }), 1));
+  const lent = await pool.get();
+  const started = performance.now();
+  await assert.rejects(pool.get(), k.PoolTimeout);
+  assert.ok(performance.now() - started < 1000);
+  await lent.close();
+  await (await pool.get()).close();
+  const free = closing(await k.AsyncPool.connect(server.options({ poolWaitMs: 0 }), 1));
+  const taken = await free.acquire();
+  await assert.rejects(free.discoverVersions(), k.PoolTimeout);
+  await taken.close();
+  // Longer than a timer of Node.js takes.
+  const long = closing(await Pool.connect(server.options({ poolWaitMs: 2 ** 31 }), 1));
+  const only = await long.get();
+  const waiting = long.get();
+  await sleep(20);
+  await only.close();
+  await (await waiting).close();
+});
+
+test('one version in the list is asked for, and a version is not', async () => {
+  const client = await Client.connect(server.options({ versions: [Version.V2_1] }));
+  await client.close();
+  assert.equal(client.version, Version.V2_1);
+  // The echo server refuses Discover Versions.
+  const echo = (options: Partial<k.Options>) =>
+    Client.connect(server.options({ port: server.echo, encoding: k.Encoding.JSON, ...options }));
+  await assert.rejects(echo({ versions: [Version.V2_1] }), k.KmipError);
+  await (await echo({ version: Version.V2_1, versions: [Version.V2_0] })).close();
+});
+
+test('a zero that can mean nothing is refused', async () => {
+  for (const [wrong, says] of [
+    [{ port: 0 }, /Options\.port cannot be 0/],
+    [{ version: 0 }, /Options\.version is a Version/],
+    [{ timeoutMs: 0 }, /Options\.timeoutMs cannot be 0/],
+    [{ connectTimeoutMs: 0n }, /Options\.connectTimeoutMs cannot be 0/],
+    [{ exchangeTimeoutMs: 0 }, /Options\.exchangeTimeoutMs cannot be 0/],
+    [{ keepUnreadAnswer: -1 }, /Options\.keepUnreadAnswer cannot be negative/],
+    [{ retry: { delayMs: 10 } }, /Options\.retry without attempts/],
+    [{ retry: { attempts: 1, backoff: 0 } }, /Retry\.backoff cannot be 0/],
+  ] as const) {
+    await assert.rejects(Client.connect({ ...server.options(), ...wrong }), {
+      name: 'RangeError',
+      message: says,
+    });
+  }
+  const client = closing(await Client.connect(server.options({ retry: { attempts: 0 } })));
+  await assert.rejects(client.discoverVersions({ call: { exchangeTimeoutMs: 0 } }), RangeError);
+  await assert.rejects(Client.over({ exchange: () => new Uint8Array() }, 0), RangeError);
+});
+
 test('closing waits for the calls in progress, and ends for whoever asks', async () => {
   const other = await Client.connect(server.options());
   const calls = [other.createAesKey(128), other.discoverVersions()];
@@ -609,6 +666,10 @@ test('closing waits for the calls in progress, and ends for whoever asks', async
 });
 
 test('what cannot be connected to says why', async () => {
+  await assert.rejects(Client.connect(server.options({ caFile: null })), k.TlsError);
+  // The authority may be in any of several files.
+  const caFiles = [server.file('client.pem'), server.file('ca.pem')];
+  await (await Client.connect(server.options({ caFile: null, caFiles }))).close();
   await assert.rejects(
     Client.connect({ host: 'localhost', caFile: '/nowhere/ca.pem' }),
     (error) => {
@@ -671,10 +732,17 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   const tooLarge = refused(k.ResultReason.RESPONSE_TOO_LARGE);
   await assert.rejects(client.sendOperation(ECHO, hello, { headerFields }), tooLarge);
 
-  const batch = new Batch({ errorContinuation: k.BatchErrorContinuationOption.CONTINUE });
+  const batch = client.batch({ errorContinuation: k.BatchErrorContinuationOption.CONTINUE });
   const first = batch.addOperation(ECHO, hello);
   const unknown = batch.addOperation(UNKNOWN);
   const query = batch.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  for (const neither of [0x7fffffff, 0x90000000]) {
+    assert.throws(
+      () => batch.addOperation(neither),
+      (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
+    );
+  }
+  assert.equal(batch.length, 3);
   const results = await client.sendBatch(batch);
   said(results.get(first));
   assert.ok(unsupported(results.error(unknown)));
@@ -683,14 +751,7 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   assert.throws(() => results.payload(query), /get gives it/);
   said(results.payload(first));
   assert.throws(() => results.payload(unknown), unsupported);
-  assert.throws(() => results.payload(new Batch().addOperation(ECHO)), RangeError);
-  for (const neither of [0x7fffffff, 0x90000000]) {
-    assert.throws(
-      () => batch.addOperation(neither),
-      (error) => error instanceof k.InvalidRequest && error.nothingWasSent,
-    );
-  }
-  assert.equal(batch.length, 3);
+  assert.throws(() => results.payload(client.batch().addOperation(ECHO)), RangeError);
 
   // What the connection says, a call says over it.
   const careful = await Client.connect(server.options({ headerFields }));
@@ -702,7 +763,9 @@ test('an operation of a vendor, alone, in a batch and through a pool', async () 
   const pool = await AsyncPool.connect(server.options(), 2);
   said(await pool.sendOperation(ECHO, hello));
   await assert.rejects(pool.sendOperation(UNKNOWN), unsupported);
-  said((await pool.sendBatch(batch)).get(first));
+  const through = pool.batch();
+  const echoed = through.addOperation(ECHO, hello);
+  said((await pool.sendBatch(through)).get(echoed));
   await pool.close();
 });
 
@@ -722,7 +785,8 @@ test('the fields of a vendor go in one request of a batch', async () => {
     },
   };
   const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
-  const batch = new Batch();
+  const over = await Client.over(transport, Version.V2_1);
+  const batch = over.batch();
   const first = batch.add(query);
   const second = batch.add(query);
   const asked = batch.addOperation(0x80000001, [Item.text(Tag.COMMENT, 'hello')]);
@@ -730,10 +794,9 @@ test('the fields of a vendor go in one request of a batch', async () => {
   batch.extensions(second, [field(3)]); // Added after those of before.
   batch.extensions(asked, [field(4)]);
   batch.ephemeral(asked);
-  assert.throws(() => batch.extensions(new Batch().add(query), [field(5)]), RangeError);
+  assert.throws(() => batch.extensions(over.batch().add(query), [field(5)]), RangeError);
   assert.throws(() => batch.extensions(first, null as never), TypeError);
   assert.throws(() => batch.extensions(first, [null] as never), TypeError);
-  const over = await Client.over(transport, Version.V2_1);
   const results = await over.sendBatch(batch);
   await over.close();
   // Those of a response are read there too.
@@ -759,16 +822,25 @@ test('a batch is sent once', async () => {
     },
   };
   const over = await Client.over(transport, Version.V2_1);
-  const batch = new Batch({ once: true, errorContinuation: 'x' as never });
+  const batch = over.batch({ errorContinuation: 'x' as never });
+  const invalid = (error: unknown) => error instanceof k.InvalidRequest && error.nothingWasSent;
+  await assert.rejects(over.sendBatch(over.batch()), invalid);
   const receipt = batch.discoverVersions();
+  // KMIP 2.1 does not have it: the batch keeps the others.
+  assert.throws(() => batch.deactivate({ uniqueIdentifier: 'a-key' }), invalid);
+  assert.equal(batch.length, 1);
   await assert.rejects(over.sendBatch(batch), TypeError);
-  // Nothing reached a connection: it can still be sent.
+  // Nothing was sent: it can still be.
   batch.options.errorContinuation = 0;
+  await over.setRequestHook(() => ({ refuse: 'not now' }));
+  await assert.rejects(over.sendBatch(batch), k.Refused);
+  await over.setRequestHook(null);
+  const another = await Client.over(transport, Version.V2_1);
+  await assert.rejects(another.sendBatch(batch), k.InvalidArgument);
+  await another.close();
   assert.equal((await over.sendBatch(batch)).error(receipt), null);
-  await assert.rejects(
-    over.sendBatch(batch),
-    (error) => error instanceof k.InvalidArgument && error.nothingWasSent,
-  );
+  await assert.rejects(over.sendBatch(batch), invalid);
+  assert.throws(() => batch.discoverVersions(), invalid);
   await over.close();
 });
 
@@ -783,10 +855,10 @@ test('the payload of a response that cannot be read', async () => {
       return response;
     },
   };
-  const batch = new Batch();
+  const over = await Client.over(transport, Version.V2_1);
+  const batch = over.batch();
   const query = batch.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
   const read = batch.discoverVersions();
-  const over = await Client.over(transport, Version.V2_1);
   const results = await over.sendBatch(batch);
   await over.close();
   assert.throws(() => results.get(query), k.InvalidResponse);
@@ -794,7 +866,7 @@ test('the payload of a response that cannot be read', async () => {
   assert.throws(() => results.payload(read), /get gives it/);
 });
 
-test('a batch has a copy of what is added', async () => {
+test('a batch reads what is added at once', async () => {
   const sent: k.Item[] = [];
   const transport: k.Transport = {
     async exchange(request) {
@@ -806,19 +878,20 @@ test('a batch has a copy of what is added', async () => {
   const queryFunctions: k.QueryFunction[] = [k.QueryFunction.QUERY_OPERATIONS];
   const secret = Buffer.from('secret');
   const field = Item.structure(0x54ffff, Item.integer(0x54fffe, 1));
-  const batch = new Batch();
+  const over = await Client.over(transport, Version.V2_1);
+  const batch = over.batch();
   const destroy = new k.DestroyRequest({ uniqueIdentifier: 'k1' });
   const destroyed = batch.add(destroy);
   batch.create(k.ObjectType.SYMMETRIC_KEY, { attributes });
   batch.query({ queryFunctions });
-  const encrypted = batch.add(new k.EncryptRequest({ uniqueIdentifier: 'k1', data: secret }));
+  batch.add(new k.EncryptRequest({ uniqueIdentifier: 'k1', data: secret }));
   batch.extensions(destroyed, [field]);
   batch.addOperation(0x80000001, [field]);
   destroy.uniqueIdentifier = null;
   attributes.addContactInformation('later');
   queryFunctions.push(k.QueryFunction.QUERY_OBJECTS);
   field.add(Item.integer(0x54fffe, 2));
-  const over = await Client.over(transport, Version.V2_1);
+  secret.fill(0);
   await over.sendBatch(batch);
   await over.close();
   const payloads = sent[0]!
@@ -829,11 +902,10 @@ test('a batch has a copy of what is added', async () => {
   assert.equal(payloads[1]!.child(Tag.ATTRIBUTES)!.length, 1);
   assert.equal(payloads[2]!.length, 1);
   assert.equal(payloads[4]!.child(0x54ffff)!.length, 1);
-  // But for a buffer, which is the program's to erase.
-  assert.equal((encrypted.request as unknown as { data: unknown }).data, secret);
+  assert.equal(String(payloads[3]!.child(Tag.DATA)!.value), 'secret');
   // Its signal is the one of `AsyncPool.sendBatch`.
   // @ts-expect-error It is not one of its options.
-  assert.throws(() => new Batch({ signal: AbortSignal.abort() }), TypeError);
+  assert.throws(() => client.batch({ signal: AbortSignal.abort() }), TypeError);
 });
 
 test('the fields of the header a program says arrive', async () => {
@@ -856,9 +928,12 @@ test('the fields of the header a program says arrive', async () => {
   const older = await Client.over(transport, Version.V2_1);
   await older.send(query);
   await older.send(query, { headerFields });
-  const batch = new Batch({ headerFields, anyOrder: true });
-  batch.add(query);
-  await older.sendBatch(batch);
+  const anyOrder = (of: k.Client) => {
+    const batch = of.batch({ headerFields, anyOrder: true });
+    batch.add(query);
+    return batch;
+  };
+  await older.sendBatch(anyOrder(older));
   await older.close();
   assert.equal(sent[0]!.child(Tag.MAXIMUM_RESPONSE_SIZE), null);
   assert.equal(sent[0]!.child(Tag.TIME_STAMP), null);
@@ -874,13 +949,41 @@ test('the fields of the header a program says arrive', async () => {
 
   // KMIP 3.0 has no Batch Order Option.
   const newer = await Client.over(transport, Version.V3_0);
-  await assert.rejects(newer.sendBatch(batch), k.InvalidRequest);
+  await assert.rejects(newer.sendBatch(anyOrder(newer)), k.InvalidRequest);
   await assert.rejects(newer.send(query, { headerFields: { nothing: 1 } as never }), TypeError);
   for (const maximumResponseSize of [0, -1]) {
     await assert.rejects(newer.send(query, { headerFields: { maximumResponseSize } }), RangeError);
   }
   assert.equal(sent.length, 3);
   await newer.close();
+});
+
+test('a batch sends the values of a later version as given when asked', async () => {
+  let sent = 0;
+  const transport: k.Transport = {
+    async exchange(request) {
+      sent += 1;
+      return (await k.respond({}, request)).response;
+    },
+  };
+  const client = await Client.over(transport, Version.V2_1);
+  // ML-KEM is of KMIP 3.0.
+  const attributes = new k.Attributes().addEnumeration(
+    Tag.CRYPTOGRAPHIC_ALGORITHM,
+    k.CryptographicAlgorithm.ML_KEM_768,
+  );
+  const batch = client.batch();
+  const locate = new k.LocateRequest({ attributes });
+  assert.throws(
+    () => batch.add(locate),
+    (error) => error instanceof k.InvalidRequest && error.isNotInVersion,
+  );
+  batch.options.valuesAsGiven = true;
+  batch.add(locate);
+  assert.equal(sent, 0);
+  await client.sendBatch(batch);
+  assert.equal(sent, 1);
+  await client.close();
 });
 
 test('the calls that wait for a client of a pool wait without a thread, in their order', async () => {
@@ -1000,48 +1103,31 @@ test('what is dropped without being closed is freed, and keeps nothing', () => {
   assert.equal(said, '3\n0\n');
 });
 
-test('an identifier or data left out is sent as before, and is deprecated', async (t) => {
-  const said: string[] = [];
-  t.mock.method(
-    process,
-    'emitWarning',
-    (what: string, { type, code }: { type: string; code: string }) => {
-      assert.equal(type, 'DeprecationWarning');
-      said.push(`${code} ${what}`);
-    },
-  );
-  const batch = new Batch();
-  const none = undefined as unknown as null;
+test('an identifier or data left out is an error', async () => {
+  const batch = client.batch();
+  const none = undefined as unknown as string;
+  const nothing = null as unknown as string;
   const [text, bytes] = ['key', Buffer.from('data')];
   for (const add of [
-    () => batch.activate(null),
+    () => batch.activate(nothing),
     () => batch.destroy(none),
-    () => batch.get(null),
+    () => batch.get(nothing),
     () => batch.certify(null),
-    () => batch.encrypt(null, bytes),
+    () => batch.encrypt(nothing, bytes),
   ]) {
-    add();
-    assert.match(
-      said.splice(0).join('\n'),
-      /^KMIPKIT_DEP0001 null as the identifier.*Id\.placeholder\(\)$/,
-    );
+    assert.throws(add, { name: 'TypeError', message: /the identifier is .*Id\.placeholder\(\)$/ });
   }
   for (const add of [
     () => batch.encrypt(text, null),
-    () => batch.sign(text, none),
+    () => batch.sign(text, undefined as unknown as null),
     () => batch.signatureVerify(text, null, bytes),
   ]) {
-    add();
-    assert.match(
-      said.splice(0).join('\n'),
-      /^KMIPKIT_DEP0002 null as the data.*an empty Uint8Array/,
-    );
+    assert.throws(add, { name: 'TypeError', message: /the data is .*an empty Uint8Array/ });
   }
-  assert.equal(batch.length, 8);
-  // It is left out of the message, as in 1.3.0; an empty text is sent as it is, and the server answers.
+  assert.equal(batch.length, 0);
+  // An empty text is sent as it is, and the server answers.
   const told = closing(await Client.connect(echo()));
-  assert.doesNotMatch(await echoed(told.activate(null)), /UniqueIdentifier/);
-  assert.equal(said.splice(0).length, 1);
+  await assert.rejects(async () => told.activate(nothing), TypeError);
   assert.match(await echoed(told.get('')), /"UniqueIdentifier".*""/s);
   // What the call says is another thing.
   batch.activate(k.Id.placeholder());
@@ -1049,7 +1135,7 @@ test('an identifier or data left out is sent as before, and is deprecated', asyn
   batch.encrypt(text, Buffer.alloc(0));
   batch.encrypt(text, null, { correlationValue: bytes, finalIndicator: true });
   batch.sign(text, null, { digestedData: bytes });
-  assert.deepEqual(said, []);
+  assert.equal(batch.length, 5);
 });
 
 test('a trace that throws is told in the words of every language', async () => {

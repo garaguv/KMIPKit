@@ -21,7 +21,7 @@ from __future__ import annotations
 import os
 import sys
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -45,6 +45,7 @@ from kmipkit.constants import (
     EnumerationNames,
     ExtensionNames,
     MaskNames,
+    QueryFunction,
     ResultReason,
     RevocationReasonCode,
     State,
@@ -54,8 +55,8 @@ from kmipkit.constants import (
     Version,
 )
 
-from .catalogue import Area
-from .options import PROGRAM, option, profile
+from .catalogue import SUITES, Area, table_of
+from .options import PROGRAM, asks, asks_in, option, profile, vendor_is
 
 _R = TypeVar("_R", bound=Response)
 
@@ -103,11 +104,17 @@ class Transport(Enum):
         """The name of the transport in --transports."""
         return self.value[1]
 
+    def port(self) -> int:
+        """The port the transport uses in this run."""
+        if self is Transport.TTLV_TLS:
+            return _port_option("tls-port", 5696)
+        return _port_option("https-port", 5696)
+
     def address(self) -> str:
         """The port and, over HTTPS, the path the transport uses in this run."""
         if self is Transport.TTLV_TLS:
-            return f"port {_port_option('tls-port', 5696)}"
-        return f"port {_port_option('https-port', 5696)}, path `{_https_path()}`"
+            return f"port {self.port()}"
+        return f"port {self.port()}, path `{_https_path()}`"
 
 
 def _number_option(name: str, fallback: int, maximum: int, what: str) -> int:
@@ -175,18 +182,20 @@ class Reach:
     # Another address of the server. Its certificate is still checked
     # against --server-name or --host.
     address: str | None = None
+    # Another port; None: that of the transport.
+    port: int | None = None
     # No credential in the requests, even if --username gives one.
     no_credential: bool = False
     # The TLS key exchange groups to offer, in OpenSSL's syntax; None: as the run.
     groups: str | None = None
 
 
-def transport_connect(
+def transport_options(
     transport: Transport, version: int, way: Way, reach: Reach | None = None
-) -> Client:
-    """Connects as the options say, changed as `reach` says, over
-    `transport`, in `version` (0: the one the library negotiates), with the
-    library behaving the `way` asked."""
+) -> Options:
+    """How to connect as the options of the run say, changed as `reach` says,
+    over `transport`, in `version` (0: the one the library negotiates), with
+    the library behaving the `way` asked."""
     reach = reach or Reach()
     settings = Options(host=option("host") or "")
     settings.minimum_tls_version = reach.minimum_tls
@@ -216,11 +225,9 @@ def transport_connect(
         settings.timeout_ms = 1000 * _number_option("timeout", 30, 86400, "a number of seconds")
     settings.connection = _connection_option()
     if version != 0:
-        settings.versions = [version]
-    if transport is Transport.TTLV_TLS:
-        settings.port = _port_option("tls-port", 5696)
-    else:
-        settings.port = _port_option("https-port", 5696)
+        settings.version = version
+    settings.port = reach.port or transport.port()
+    if transport is not Transport.TTLV_TLS:
         settings.https = True
         settings.https_path = _https_path()
     if transport is Transport.JSON_HTTPS:
@@ -244,7 +251,14 @@ def transport_connect(
     if option("username") is not None and not reach.no_credential:
         settings.username = option("username")
         settings.password = option("password")
-    return Client(settings)
+    return settings
+
+
+def transport_connect(
+    transport: Transport, version: int, way: Way, reach: Reach | None = None
+) -> Client:
+    """Connects as `transport_options` says."""
+    return Client(transport_options(transport, version, way, reach))
 
 
 # ---- Outcomes and records -------------------------------------------------
@@ -268,6 +282,9 @@ class Kind(Enum):
     # The check passes only the flexible way; `text` keeps the outcome of
     # the standard way.
     FLEXIBLE = "pass, flexible only"
+    # Nothing was tried, and why: an option of the run, or something of the
+    # server, that the check needs and is not there. It is no failure.
+    NOT_RUN = "not run"
 
 
 @dataclass(frozen=True)
@@ -288,6 +305,11 @@ class Outcome:
         """The check passes with the library as it is by default."""
         return self.kind is Kind.PASS
 
+    def counts(self) -> bool:
+        """Whether it says something of the server: neither what was not run nor
+        what the version of KMIP does not have is in a total."""
+        return self.kind not in (Kind.NOT_RUN, Kind.NOT_IN_VERSION)
+
 
 _PASS = Outcome(Kind.PASS, "pass")
 
@@ -300,6 +322,10 @@ def _at(kind: Kind, step: str, what: str, error: str) -> Outcome:
     return Outcome(kind, f"{what} at {step}: {error}", step=step)
 
 
+# The one reason that says whose it is (KMIP 2.1, 11.48.2).
+_OF_A_CONSTRAINT = " (a constraint set in the server, and not a fault of it)"
+
+
 def _refused(step: str, reason: int, said: str | None) -> Outcome:
     """The server refused `step`: `reason` is its Result Reason (0: none) and
     `said` its Result Message."""
@@ -307,9 +333,10 @@ def _refused(step: str, reason: int, said: str | None) -> Outcome:
         name = "no Result Reason"
     else:
         name = value_name(Tag.RESULT_REASON, reason) or f"0x{reason:08X}"
-    return Outcome(
-        Kind.REFUSED, f"server refuses {step}: {name}: {said or ''}", step=step, reason=name
-    )
+    text = f"server refuses {step}: {name}: {said or ''}"
+    if name == "Constraint Violation":
+        text += _OF_A_CONSTRAINT
+    return Outcome(Kind.REFUSED, text, step=step, reason=name)
 
 
 _TRANSPORT_FAILURES = (
@@ -327,7 +354,7 @@ def is_transport_failure(status: int) -> bool:
     return status in _TRANSPORT_FAILURES
 
 
-def _classify(step: str, error: KmipError) -> Outcome:
+def classify(step: str, error: KmipError) -> Outcome:
     """What a failed call means for the check that made it."""
     message = error.message or "no details"
     if error.kind == Status.SERVER:
@@ -393,6 +420,35 @@ def _exists(client: Client, identifier: str) -> bool:
     )
 
 
+def destroy_all(client: Client, made: Sequence[str]) -> tuple[list[str], bool]:
+    """Destroys what a check made in the server of `client`, the last one first
+    and whatever state it is in. What it still has, and whether the connection
+    was lost before the end."""
+    left: list[str] = []
+    reason = Item.structure(
+        Tag.REVOCATION_REASON,
+        Item.enumeration(Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION),
+    )
+    for i, identifier in reversed(list(enumerate(made))):
+        # Only an active object needs revoking; the result does not matter.
+        try:
+            client.revoke(unique_identifier=identifier, revocation_reason=reason)
+        except KmipError:
+            pass
+        try:
+            _destroy(client, identifier)
+        except KmipError as error:
+            if error.kind != Status.SERVER:
+                # Nor were the ones before it destroyed.
+                return left + list(made[: i + 1]), True
+            # Destroyed already, with its key pair or by the check, or refused
+            # and still there. Some servers still answer for the record of what
+            # they destroyed.
+            if error.result_reason != ResultReason.ITEM_NOT_FOUND and _exists(client, identifier):
+                left.append(identifier)
+    return left, False
+
+
 Body = Callable[["Session", Any], bool]
 
 
@@ -411,7 +467,10 @@ class Session:
         self._system: list[str] = []
         self._notes: list[str] = []  # of the running check
         self._counter = 0  # for names
-        self._ran = False  # whether the last check ran (--only skips some)
+        self._ran = False  # whether the last check ran (--suite and --only skip some)
+        # The operations the server lists in Query, once asked; empty if it
+        # does not say.
+        self._operations: list[str] | None = None
         self.left_behind: list[str] = []  # objects that could not be destroyed
         self._failure: Outcome | None = None  # of the running attempt
 
@@ -425,10 +484,8 @@ class Session:
         return self.config.version
 
     def server_is(self, product: str) -> bool:
-        """Whether --vendor says the server is this product ("cosmian"): the
-        checks of what a product adds to KMIP run only against it."""
-        vendor = option("vendor")
-        return vendor is not None and vendor.lower() == product.lower()
+        """Whether --vendor says the server is this product ("cosmian")."""
+        return vendor_is(product)
 
     # ---- The connection ---------------------------------------------------
 
@@ -453,6 +510,15 @@ class Session:
                     _at(Kind.TRANSPORT, step, "transport error", error.message or "no details")
                 )
         return self._client
+
+    def another_client(self, way: Way) -> Client:
+        """Another connection, that no check inherits."""
+        return transport_connect(self.config.transport, self.config.version, way)
+
+    def options(self) -> Options:
+        """How this check connects, for one that wants a pool or says more of the
+        connection."""
+        return transport_options(self.config.transport, self.config.version, self.way)
 
     def reconnect(self) -> None:
         """Forgets the connection, so that the next request opens a clean one."""
@@ -513,7 +579,7 @@ class Session:
     def fail_step(self, step: str, error: KmipError) -> bool:
         """Records what a failed call means, for the checks that talk to the
         client themselves (batches). Always returns False."""
-        self._set_failure(_classify(step, error))
+        self._set_failure(classify(step, error))
         return False
 
     def fail_refused(self, step: str, reason: int, message: str | None) -> bool:
@@ -541,6 +607,12 @@ class Session:
         self._set_failure(Outcome(Kind.NOT_IN_VERSION, f"not in this version: {what}"))
         return False
 
+    def fail_not_run(self, why: str) -> bool:
+        """Ends a check that finds, once it began, that it cannot be done.
+        Always returns False."""
+        self._set_failure(Outcome(Kind.NOT_RUN, f"not run: {why}"))
+        return False
+
     def ensure(self, condition: bool, what: str) -> bool:
         """Fails the check with fail_wrong() unless `condition` holds; returns
         `condition`."""
@@ -557,6 +629,10 @@ class Session:
         """Whether the running attempt failed because the server refused a
         request."""
         return self._failure is not None and self._failure.kind is Kind.REFUSED
+
+    def was_not_in_version(self) -> bool:
+        """Whether it failed because its KMIP version does not have what it asks."""
+        return self._failure is not None and self._failure.kind is Kind.NOT_IN_VERSION
 
     def refusal_step(self) -> str:
         """The step of that refusal."""
@@ -577,7 +653,7 @@ class Session:
             return ""
         # The text of a refusal is "server refuses <step>: <reason>: <message>".
         before = len(f"server refuses {failure.step}: {failure.reason}: ")
-        return failure.text[before:] if len(failure.text) >= before else ""
+        return failure.text[before:].removesuffix(_OF_A_CONSTRAINT)
 
     def was_library_error(self) -> bool:
         """Whether the running attempt failed in the library, not at the server."""
@@ -646,35 +722,12 @@ class Session:
                 self.left_behind.extend(created + system)
                 return
         client = self._client
-        reason = Item.structure(
-            Tag.REVOCATION_REASON,
-            Item.enumeration(
-                Tag.REVOCATION_REASON_CODE, RevocationReasonCode.CESSATION_OF_OPERATION
-            ),
-        )
-        for i, identifier in reversed(list(enumerate(created))):
-            # Only an active object needs revoking; the result does not matter.
-            try:
-                client.revoke(unique_identifier=identifier, revocation_reason=reason)
-            except KmipError:
-                pass
-            try:
-                _destroy(client, identifier)
-            except KmipError as error:
-                if error.kind == Status.SERVER:
-                    # Destroyed already, with its key pair or by the check, or
-                    # refused and still there. Some servers still answer for
-                    # the record of what they destroyed.
-                    if error.result_reason != ResultReason.ITEM_NOT_FOUND and _exists(
-                        client, identifier
-                    ):
-                        self.left_behind.append(identifier)
-                else:
-                    # Nor were the ones before it destroyed.
-                    self.left_behind.extend(created[: i + 1])
-                    self.left_behind.extend(system)
-                    self._drop_client()
-                    return
+        left, lost = destroy_all(client, created)
+        self.left_behind.extend(left)
+        if lost:
+            self.left_behind.extend(system)
+            self._drop_client()
+            return
         # The last one made first: a user before its credential.
         for identifier in reversed(system):
             try:
@@ -710,9 +763,14 @@ class Session:
         sent: str,
         body: Body,
         argument: Any = None,
+        needs: Sequence[str] = (),
     ) -> None:
         """Runs one check and records its outcome; whatever it created is
         destroyed afterwards.
+
+        It cannot be done without its `needs`, each an option of the run
+        (`--to-host`) or an operation of the server (`Re-key`): if one is not
+        there it is not run, and the record says which.
 
         The check is tried the standard way. If it does not pass, it is
         tried again the flexible way, from the start and on a new
@@ -720,14 +778,20 @@ class Session:
         and only failing both is failing. Then the record is the flexible
         way's, the furthest the check got (the server could read what it was
         sent), and the standard way's failure is a note if it was another."""
-        only = option("only")
-        self._ran = only is None or only in row
+        self._ran = asks(area, row)
         if not self._ran:
             return
+        why = self._lacks(needs)
+        if why is not None:
+            self.not_run(area, row, variant, sent, why)
+            return
         self._notes = []
+        left = len(self.left_behind)
         result = self._attempt(body, argument)
-        # What the standard does not have in this version, no option adds.
-        if not result.is_pass() and result.kind is not Kind.NOT_IN_VERSION:
+        # What the standard does not have in this version, no option adds; nor
+        # what the server lacks. Nor what was left other than it was: a second
+        # time would take it for what there was.
+        if not result.is_pass() and result.counts() and len(self.left_behind) == left:
             self._clean_up()
             self._notes = []
             self.way = Way.FLEXIBLE
@@ -754,10 +818,46 @@ class Session:
         self._notes = []
         self._clean_up()
 
+    def not_run(self, area: Area, row: str, variant: str, sent: str, why: str) -> None:
+        """Records that a check was not run, and why."""
+        self._ran = asks(area, row)
+        if not self._ran:
+            return
+        outcome = Outcome(Kind.NOT_RUN, f"not run: {why}")
+        print(f"[{self.config.label}] {row} / {variant}: {outcome.text}", flush=True)
+        self.records.append(Record(area, row, variant, sent, self.config, outcome))
+
+    def _lacks(self, needs: Sequence[str]) -> str | None:
+        """What is not there of what a check needs, as a sentence: the options
+        first, since whoever runs this can give them."""
+        options = [n for n in needs if n.startswith("--") and option(n[2:]) is None]
+        if options:
+            return f"needs {' and '.join(options)}"
+        operations = [n for n in needs if not n.startswith("--")]
+        listed = self._listed_operations() if operations else []
+        # Nobody knows, and then everything is tried.
+        missing = [n for n in operations if n not in listed] if listed else []
+        return f"the server has no {', no '.join(missing)}, as Query says" if missing else None
+
+    def _listed_operations(self) -> list[str]:
+        """The operations of Query, by their names in KMIP; empty if the server
+        does not say."""
+        if self._operations is None:
+            try:
+                with self.another_client(Way.FLEXIBLE) as client:
+                    answer = client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])
+                self._operations = [
+                    self.enum_name(Tag.OPERATION, one) for one in answer.operations or ()
+                ]
+            except KmipError:
+                self._operations = []
+        return self._operations
+
     def also(self, area: Area, row: str) -> None:
         """Records, for another row, the outcome the last check had: one
         exchange can be the evidence for two tables."""
-        if not self._ran or not self.records:
+        table = table_of(area)
+        if not self._ran or not any(asks_in(suite.key, table, row) for suite in SUITES):
             return
         last = self.records[-1]
         self.records.append(

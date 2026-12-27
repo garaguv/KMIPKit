@@ -43,7 +43,7 @@ internal static class PolicyRotateExample
     };
 
     /// <summary><paramref name="mine"/> receives each key made, for <see cref="Run"/> to destroy.</summary>
-    private static void Example(Client client, Guard guard, string name, List<string> mine)
+    private static void Example(Client client, Guard guard, string name, List<Id> mine)
     {
         // [rotate]
         // A key is made Pre-Active: the program activates it, once.
@@ -52,7 +52,7 @@ internal static class PolicyRotateExample
 
         // The key in use, by its name. What is kept is the identifier of the
         // key with the data, not the name: the name will lead to another key.
-        string key = guard.Key(client, name);
+        Id key = guard.Key(client, name);
         byte[] order = "order 1: 3 pens"u8.ToArray();
         CryptographicParameters gcm = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
@@ -76,7 +76,7 @@ internal static class PolicyRotateExample
 
         // New material now, whatever its age.
         Rotated rotated = guard.Rotate(client, "orders-dek", name);
-        string made = rotated.Created.UniqueIdentifier;
+        Id made = rotated.Created.UniqueIdentifier;
         mine.Add(made);
         Console.WriteLine($"rotated: the new key is {Shown(rotated.State)}, the old one {Shown(rotated.ReplacedState)}");
         // The new key was made all the same: whether the program can go on
@@ -118,7 +118,7 @@ internal static class PolicyRotateExample
 
     internal static int Run(string[] args)
     {
-        var mine = new List<string>();
+        var mine = new List<Id>();
         using Policy policy = Policy.FromYaml(Orders);
         using var guard = new Guard(policy, Mode.Enforce);
         using Client client = Client.Connect(Common.Options().WithRequestHook(guard.Hook));

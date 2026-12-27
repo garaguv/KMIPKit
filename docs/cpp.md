@@ -257,10 +257,10 @@ auto created2 = client.create(req);
   `kmipkit::Secret` (zeroed on destruction); every request and response also
   exposes `.wipe() noexcept`.
 - **Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with
-  a typed subclass for every `ErrorKind` (`ServerError`, `PendingError`,
-  `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`,
-  `InvalidRequestError`, `InvalidResponseError`, `RefusedError`, `IntegrityError`, ...) and
-  `LibraryError` for those of the binding itself
+  two families: `ServerError`, the server answered and refused, and
+  `LibraryError`, every other. Under them there is a class for each
+  `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`,
+  `TlsError`, `TimeoutError`, `InvalidRequestError`, ...)
   ([errors](cpp/errors.md)).
 - **Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`,
   `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`,

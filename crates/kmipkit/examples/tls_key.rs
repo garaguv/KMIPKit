@@ -151,7 +151,7 @@ fn example(client: &mut Client, made: &mut Vec<Identifier>) -> Result<(), Error>
     let key = Arc::new(SigningKey::read(client, &private, &public)?);
     let certificate = certificate(key.public_key_der());
     let key = Arc::new(KmsKey {
-        pool: common::builder().pool(4),
+        pool: common::builder().pool(4)?,
         key,
         kind: SignatureAlgorithm::ECDSA,
         schemes: P256,

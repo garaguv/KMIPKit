@@ -14,6 +14,7 @@ import io.github.kmipkit.spec.QueryFunction;
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.State;
 import io.github.kmipkit.spec.Tag;
+import io.github.kmipkit.types.MessageExtension;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -168,7 +169,7 @@ class ServeTest {
         ListenerOptions options = new ListenerOptions("127.0.0.1:0")
             .certificateFile(test.file("server.pem"))
             .keyFile(test.file("server.key"))
-            .caFile(test.file("ca.pem"))
+            .caFiles(test.file("ca.pem"))
             .timeout(java.time.Duration.ofSeconds(10));
         try (Listener listener = Listener.bind(options)) {
             int port = listener.port();
@@ -182,7 +183,7 @@ class ServeTest {
                 }
             });
             // The server's side: it connects to the client's listener.
-            try (Client server = Client.connect(test.options().port(port).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(port).version(KmipVersion.V2_1))) {
                 sendAsServer(server, received);
             }
             assertEquals(ServeEnd.CLOSED, served.get(30, TimeUnit.SECONDS));
@@ -216,7 +217,7 @@ class ServeTest {
             Client server = null;
             // One version of KMIP: connecting is the TLS handshake and no more.
             try {
-                server = Client.connect(client.port(listener.port()).versions(KmipVersion.V2_1));
+                server = Client.connect(client.port(listener.port()).version(KmipVersion.V2_1));
             } catch (KmipException refused) {
                 connecting = refused;
             }
@@ -306,8 +307,8 @@ class ServeTest {
     private static Client connected(TestServer test, Listener listener, int port, AtomicReference<Connection> accepted)
         throws Exception {
         CompletableFuture<Connection> accepting = CompletableFuture.supplyAsync(listener::accept);
-        Client client = Client.connect(test.options().port(port).versions(KmipVersion.V2_1).retry(Retry.of(0,
-            java.time.Duration.ofMillis(1))));
+        Client client = Client.connect(test.options().port(port).version(KmipVersion.V2_1).retry(Retry.of(0,
+            java.time.Duration.ZERO)));
         accepted.set(accepting.get(30, TimeUnit.SECONDS));
         return client;
     }
@@ -379,11 +380,120 @@ class ServeTest {
             KmipException closed = serving.get(15, TimeUnit.SECONDS);
             assertTrue(System.nanoTime() - closing < 15_000_000_000L);
             assertEquals(ErrorKind.CONNECTION, closed.kind());
+            assertTrue(closed.closedHere());
             assertTrue(closed.getMessage().contains("closed by this program"), closed.getMessage());
             assertTrue(closed.hint().contains("Connection.close()"), closed.hint());
             connection.close();
             assertTrue(connection.peer().startsWith("127.0.0.1:"), connection.peer());
         }
+    }
+
+    /** A program that answers one by one: receive, respond and reply. */
+    @Test
+    void receiveAndReplyOneByOne() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(listening(test))) {
+            Client client = connected(test, listener, listener.port(), accepted);
+            Connection connection = accepted.get();
+            CompletableFuture<Integer> answering = CompletableFuture.supplyAsync(() -> {
+                int answered = 0;
+                for (byte[] request; (request = connection.receive()) != null; answered++) {
+                    connection.reply(Kmip.respond(new Received().handler(), request).reply());
+                }
+                return answered;
+            });
+            QueryRequest query = new QueryRequest().queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION));
+            assertEquals("java", client.query(query).vendorIdentification());
+            assertEquals("java", client.query(query).vendorIdentification());
+            client.close();
+            assertEquals(2, answering.get(30, TimeUnit.SECONDS));
+            assertEquals(null, connection.receive());
+            connection.close();
+        }
+    }
+
+    /** What a listener over HTTPS answers to requests that cannot be read, and what the program is told. */
+    @Test
+    void whatCannotBeReadOverHttps() throws Exception {
+        TestServer test = TestServer.get();
+        String[][] cases = {
+            {"unreadable", "200:application/json 200:text/xml 200:application/octet-stream", "handed over"},
+            {"unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", ""},
+            {"head", "400:text/plain", ""},
+            {"large", "413:text/plain", ""},
+        };
+        for (String[] each : cases) {
+            ListenerOptions options = listening(test).https(null).handOverUnreadable(!each[2].isEmpty());
+            try (Listener listener = Listener.bind(options)) {
+                String command = "posts " + listener.port() + " " + each[0];
+                CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
+                Connection connection = listener.accept();
+                assertEquals(Encoding.TTLV, connection.encoding());
+                AtomicReference<Encoding> inside = new AtomicReference<>();
+                Handler handler = new Handler().onMessage(version -> inside.set(connection.encoding()));
+                if (!each[2].isEmpty()) {
+                    // What cannot be read is answered as what is not KMIP.
+                    byte[] failure = Kmip.respond(handler, new byte[1]).reply();
+                    KmipException json = assertThrows(KmipException.class, () -> connection.serve(handler));
+                    assertEquals(ErrorKind.INVALID_RESPONSE, json.kind());
+                    assertFalse(json.toString().contains("\"secret\""));
+                    assertEquals(Encoding.JSON, connection.encoding());
+                    connection.reply(failure);
+                    KmipException xml = assertThrows(KmipException.class, connection::receive);
+                    assertEquals(ErrorKind.INVALID_RESPONSE, xml.kind());
+                    assertEquals(Encoding.XML, connection.encoding());
+                    connection.reply(failure);
+                }
+                if (each[0].equals("unreadable")) {
+                    assertEquals(ServeEnd.CLOSED, connection.serve(handler));
+                    assertEquals(Encoding.TTLV, inside.get());
+                } else {
+                    KmipException refused = assertThrows(KmipException.class, connection::receive);
+                    assertEquals(ErrorKind.HTTP, refused.kind());
+                    assertEquals(null, connection.receive());
+                }
+                assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
+                connection.close();
+                assertThrows(IllegalStateException.class, connection::encoding);
+            }
+        }
+    }
+
+    /** A handler's function closes the connection it is called for: serve ends when it returns. */
+    @Test
+    void aHandlerClosesItsConnection() throws Exception {
+        TestServer test = TestServer.get();
+        AtomicReference<Connection> accepted = new AtomicReference<>();
+        try (Listener listener = Listener.bind(listening(test));
+             Client client = connected(test, listener, listener.port(), accepted)) {
+            Connection connection = accepted.get();
+            CompletableFuture<KmipException> serving = CompletableFuture.supplyAsync(
+                () -> assertThrows(KmipException.class, () -> connection.serve(new Handler().onMessage(version -> {
+                    assertThrows(IllegalStateException.class, connection::receive);
+                    connection.close();
+                    assertTrue(connection.isClosed());
+                }))));
+            assertThrows(KmipException.class, () -> client.query(new QueryRequest()
+                .queryFunctions(List.of(QueryFunction.QUERY_OPERATIONS))));
+            assertTrue(serving.get(30, TimeUnit.SECONDS).closedHere());
+            assertThrows(IllegalStateException.class, connection::receive);
+            connection.close();
+        }
+    }
+
+    /** The time and the limits of respond. */
+    @Test
+    void respondWithATimeAndLimits() {
+        byte[] request = extended("acme", false);
+        java.time.Instant time = java.time.Instant.ofEpochSecond(1_700_000_000L);
+        Item header = Item.decode(Encoding.TTLV, Kmip.respond(new Handler(), request, time, 0, 0).reply())
+            .child(Tag.RESPONSE_HEADER);
+        assertEquals(1_700_000_000L, header.child(Tag.TIME_STAMP).dateTimeValue());
+        Item small = Item.decode(Encoding.TTLV, Kmip.respond(new Handler(), request, null, 40, 0).reply());
+        assertRefused(ResultReason.INVALID_MESSAGE, small.child(Tag.BATCH_ITEM));
+        assertThrows(IllegalArgumentException.class, () -> Kmip.respond(new Handler(), request, null, -1, 0));
+        assertThrows(IllegalArgumentException.class, () -> Kmip.respond(new Handler(), request, null, 0, -1));
     }
 
     /** The Client Correlation Value of a call, and of a batch, is in what is sent. */
@@ -441,7 +551,7 @@ class ServeTest {
                 Thread.sleep(10);
             }
             assertTrue(timeouts.get() >= 3, "timeouts: " + timeouts.get());
-            try (Client server = Client.connect(test.options().port(listener.port()).versions(KmipVersion.V2_1))) {
+            try (Client server = Client.connect(test.options().port(listener.port()).version(KmipVersion.V2_1))) {
                 sendAsServer(server, received);
             }
             int before = timeouts.get();
@@ -468,8 +578,13 @@ class ServeTest {
         KmipException locked = assertThrows(KmipException.class, () -> Listener.bind(options));
         assertEquals(ErrorKind.CONFIGURATION, locked.kind());
         assertTrue(locked.hint().contains("ListenerOptions.keyPassphrase"), locked.hint());
-        assertThrows(IllegalArgumentException.class, () -> options.acceptTimeout(java.time.Duration.ZERO));
-        options.keyPassphrase("kmipkit test passphrase").acceptTimeout(java.time.Duration.ofMillis(100));
+        options.keyPassphrase("kmipkit test passphrase").acceptTimeout(java.time.Duration.ZERO);
+        try (Listener listener = Listener.bind(options)) {
+            long started = System.nanoTime();
+            assertEquals(ErrorKind.TIMEOUT, assertThrows(KmipException.class, listener::accept).kind());
+            assertTrue(System.nanoTime() - started < 5_000_000_000L);
+        }
+        options.acceptTimeout(java.time.Duration.ofMillis(100));
         assertTrue(!options.toString().contains("kmipkit test passphrase"), options.toString());
         try (Listener listener = Listener.bind(options)) {
             for (int attempt = 0; attempt < 2; attempt++) {
@@ -517,21 +632,23 @@ class ServeTest {
     @Test
     void messageExtensionsOfTheServer() {
         AtomicInteger asked = new AtomicInteger();
-        Handler acme = new Handler().onMessageExtension((operation, extension, version) -> {
+        Handler acme = new Handler().onMessageExtensions((operation, extensions, version) -> {
             assertEquals(Operation.DISCOVER_VERSIONS, operation);
             assertEquals(KmipVersion.V2_1, version);
+            assertEquals(2, extensions.size());
             asked.incrementAndGet();
-            String vendor = extension.vendorIdentification();
-            if ("broken".equals(vendor)) {
+            MessageExtension last = extensions.get(1);
+            if ("broken".equals(last.vendorIdentification())) {
                 throw new IllegalStateException("a secret of the program");
             }
-            if (!"acme".equals(vendor)) {
+            if (last.criticalityIndicator()) {
                 throw new KmipRefusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION, "not ours");
             }
-            return extension;
+            return extensions.subList(0, 1);
         });
         Item answer = answered(acme, "other", false);
-        assertEquals(2, asked.get());
+        // Once for the request, with both.
+        assertEquals(1, asked.get());
         assertEquals(null, answer.child(Tag.RESULT_REASON));
         assertEquals(List.of(extension("acme", true)), answer.childrenWith(Tag.MESSAGE_EXTENSION));
         // One it does not understand and is critical refuses the message; so does a failure.

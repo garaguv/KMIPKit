@@ -104,7 +104,7 @@ func run(ctx context.Context, folder string) error {
 	var made kmipkit.CreateResponse
 	err = client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmChaCha20, 256), &made)
 	if err == nil {
-		common.Retire(ctx, client, made.UniqueIdentifier.Text)
+		common.Retire(ctx, client, made.UniqueIdentifier)
 		return fmt.Errorf("the new version did not refuse ChaCha20")
 	}
 	refused := common.Refused(err)

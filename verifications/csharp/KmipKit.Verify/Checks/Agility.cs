@@ -24,7 +24,7 @@ namespace KmipKit.Verify.Checks;
 /// </summary>
 public static class Agility
 {
-    private const Area TableArea = Area.Agility;
+    private const Area TableArea = Area.Rotation;
 
     /// <summary>The plaintext the checks encrypt.</summary>
     private static readonly byte[] Plaintext = Kit.Text("kmipkit crypto-agility");
@@ -57,7 +57,7 @@ public static class Agility
         public DecryptRequest Decrypt(string id)
         {
             DecryptRequest request = new DecryptRequest().WithUniqueIdentifier(id).WithData(Data)
-                .WithCryptographicParameters(Operations.GcmRandomIv());
+                .WithCryptographicParameters(Kit.Gcm());
             if (Iv is not null)
             {
                 request.WithIvCounterNonce(Iv);
@@ -71,7 +71,7 @@ public static class Agility
     }
 
     private static EncryptRequest EncryptOf(string id) => new EncryptRequest().WithUniqueIdentifier(id)
-        .WithCryptographicParameters(Operations.GcmRandomIv()).WithData(Plaintext);
+        .WithCryptographicParameters(Kit.Gcm()).WithData(Plaintext);
 
     /// <summary>An Active AES key and what it encrypted.</summary>
     private static (string Id, Sealed Sealed) KeyWithCiphertext(Session s, int bits)
@@ -229,7 +229,7 @@ public static class Agility
             {
                 decrypted = batch.Add(what.Decrypt(old));
                 encrypted = batch.Add(new EncryptRequest().WithUniqueIdentifier(created)
-                    .WithCryptographicParameters(Operations.GcmRandomIv())
+                    .WithCryptographicParameters(Kit.Gcm())
                     .WithData(OperationData.OutputOf(Data.Decrypt)));
                 batch.Ephemeral(decrypted);
                 results = batch.Send();
@@ -428,11 +428,11 @@ public static class Agility
         s.Check(TableArea, "Protect Stop Date: past it, Encrypt is refused", "5 seconds after Create, 7 seconds later",
             "Create (Protect Stop Date: 5 seconds later); Activate; Encrypt; wait 7 seconds; Encrypt",
             ProtectStopDate);
-        s.Check(TableArea, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
-            "Create (AES-128), which must work; Set Constraints (Object Types: Symmetric Key; Attributes: "
-                + "Cryptographic Length 256); Create (AES-128); "
-                + "Create (AES-256); Set Constraints (none, or else empty)",
-            CreateOutsideConstraints);
+        s.CheckIf(TableArea, "Set Constraints: a Create outside them is refused", "symmetric keys of 256 bits only",
+            "Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: Symmetric Key; "
+                + "Attributes: Cryptographic Length 256); Create (AES-128); Create (AES-256); Set Constraints (those of "
+                + "before, none or else empty); Get Constraints",
+            Operations.OfTheServer, CreateOutsideConstraints);
     }
 
     private static void ProtectStopDate(Session s)
@@ -481,36 +481,14 @@ public static class Agility
         Item constraints = Item.Structure(Tag.Constraints, Item.Structure(Tag.Constraint,
             Item.Structure(Tag.ObjectTypes, Item.Enumeration(Tag.ObjectType, ObjectType.SymmetricKey)),
             Item.Structure(Tag.Attributes, Item.Integer(Tag.CryptographicLength, 256))));
-        Operations.SetConstraints(s, "Set Constraints", constraints);
         // 2.1 §6.1.52 says what the constraints are, not how a server applies
         // them: this row measures whether it refuses a Create that does not
         // meet them.
-        KmipException? outside = null;
-        KmipException? inside = null;
-        Fail? first = null;
-        try
+        (KmipException? outside, KmipException? inside) = Setting.Constraints.Keeping(s, () =>
         {
-            outside = SendCreate(s, 128);
-            inside = SendCreate(s, 256);
-        }
-        catch (Fail f)
-        {
-            first = f;
-        }
-        // Whatever happened, the server must not keep the constraints.
-        try
-        {
-            Operations.ClearConstraints(s);
-        }
-        catch (Fail f)
-        {
-            first ??= f;
-        }
-        if (first is not null)
-        {
-            // The first of the failures is the one that counts.
-            throw first;
-        }
+            Operations.SetConstraints(s, constraints);
+            return (SendCreate(s, 128), SendCreate(s, 256));
+        });
         if (inside is not null)
         {
             throw Session.FailFrom("Create (AES-256)", inside);

@@ -22,6 +22,7 @@ import type {
   RevocationReasonCode,
   SecretDataType,
 } from './constants.ts';
+import { Tag } from './constants.ts';
 import { withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
@@ -74,11 +75,15 @@ const DOMAIN_FIELDS: ReadonlySet<string> = new Set(['recommendedCurve', 'qlength
 export function cryptographicDomainParameters(given: CryptographicDomainParametersFields): Item {
   const what = 'cryptographicDomainParameters';
   const of = fields(given, DOMAIN_FIELDS, what);
+  const curve = enumeration(of.recommendedCurve, `${what}: recommendedCurve`);
+  const length = number(of.qlength ?? 0, 'int32_t', `${what}: qlength`);
+  if (of.qlength === 0) {
+    // For C it is one not given.
+    const said = Item.structure(Tag.CRYPTOGRAPHIC_DOMAIN_PARAMETERS, Item.integer(Tag.QLENGTH, 0));
+    return curve === 0 ? said : said.add(Item.enumeration(Tag.RECOMMENDED_CURVE, curve));
+  }
   return made(
-    lib().kmip_item_cryptographic_domain_parameters(
-      enumeration(of.recommendedCurve, `${what}: recommendedCurve`),
-      number(of.qlength ?? 0, 'int32_t', `${what}: qlength`),
-    ),
+    lib().kmip_item_cryptographic_domain_parameters(curve, length),
     'Cryptographic Domain Parameters',
   );
 }
@@ -230,6 +235,10 @@ function keyBlockHandle(given: KeyBlockFields): Pointer {
   );
   if (handle === null) {
     throw new RangeError('the Key Block could not be made from the fields given');
+  }
+  // For C it is one not given.
+  if (of.cryptographicLength === 0) {
+    lib().kmip_item_add(handle, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 0).copied());
   }
   return handle;
 }

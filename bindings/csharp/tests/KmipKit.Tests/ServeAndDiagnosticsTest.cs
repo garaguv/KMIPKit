@@ -69,7 +69,7 @@ public sealed class ServeAndDiagnosticsTest
         // One version of KMIP: connecting is the TLS handshake and no more.
         Client? server = null;
         Exception? connecting = Record.Exception(
-            () => server = Client.Connect(client.WithPort(listener.Port).WithVersions(KmipVersion.V2_1)));
+            () => server = Client.Connect(client.WithPort(listener.Port).WithVersion(KmipVersion.V2_1)));
         // The client stays until the listener has accepted. In TLS 1.3 its handshake ends first, and a listener
         // whose peer hangs up before it has written its session tickets says, on Windows, that the handshake
         // failed.
@@ -103,7 +103,7 @@ public sealed class ServeAndDiagnosticsTest
         ListenerOptions Listening() => new ListenerOptions("127.0.0.1:0")
             .WithCertificateFile(server.FilePath("server.pem"))
             .WithKeyFile(server.FilePath("server.key"))
-            .WithCaFile(server.FilePath("ca.pem"))
+            .WithCaFiles(server.FilePath("ca.pem"))
             .WithTimeout(TimeSpan.FromSeconds(10));
         ClientOptions AtMost12() => server.Options().WithMaximumTlsVersion(TlsVersion.Tls1_2);
         ClientOptions Only13() => server.Options().WithMinimumTlsVersion(TlsVersion.Tls1_3);
@@ -140,8 +140,8 @@ public sealed class ServeAndDiagnosticsTest
     private static async Task<(Client Client, Connection Connection)> Connected(TestServer server, Listener listener, int port)
     {
         var accepting = Task.Run(listener.Accept);
-        Client client = Client.Connect(server.Options().WithPort(port).WithVersions(KmipVersion.V2_1)
-            .WithRetry(Retry.Of(0, TimeSpan.FromMilliseconds(1))));
+        Client client = Client.Connect(server.Options().WithPort(port).WithVersion(KmipVersion.V2_1)
+            .WithRetry(Retry.Never()));
         return (client, await accepting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
@@ -213,6 +213,7 @@ public sealed class ServeAndDiagnosticsTest
             var closed = await Assert.ThrowsAsync<KmipLibraryException>(
                 () => serving.WaitAsync(TimeSpan.FromSeconds(15)));
             Assert.Equal(ErrorKind.Connection, closed.Kind);
+            Assert.True(closed.ClosedHere);
             Assert.Contains("closed by this program", closed.Message);
             Assert.Contains("Connection.Dispose()", closed.Hint);
             await disposing.WaitAsync(TimeSpan.FromSeconds(15));
@@ -221,6 +222,116 @@ public sealed class ServeAndDiagnosticsTest
             Assert.Equal(peer, connection.Peer);
             Assert.Equal(certificate, connection.PeerCertificate());
         }
+    }
+
+    /// <summary>A program that answers one by one: Receive, Respond and Reply.</summary>
+    [Fact]
+    public async Task ReceiveAndReplyOneByOne()
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, 10, 10));
+        var (client, connection) = await Connected(server, listener, listener.Port);
+        using (connection)
+        {
+            var answering = Task.Run(() =>
+            {
+                int answered = 0;
+                for (; connection.Receive() is { } request; answered++)
+                {
+                    connection.Reply(Kmip.Respond(new Handler(), request).Bytes);
+                }
+                return answered;
+            });
+            using (client)
+            {
+                await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
+                await Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30));
+            }
+            Assert.Equal(2, await answering.WaitAsync(TimeSpan.FromSeconds(30)));
+        }
+    }
+
+    /// <summary>What a listener over HTTPS answers to requests that cannot be read, and what the program is told.</summary>
+    [Theory]
+    [InlineData("unreadable", "200:application/json 200:text/xml 200:application/octet-stream", true)]
+    [InlineData("unreadable", "400:text/plain 400:text/plain 200:application/octet-stream", false)]
+    [InlineData("head", "400:text/plain", false)]
+    [InlineData("large", "413:text/plain", false)]
+    public async Task WhatCannotBeReadOverHttps(string what, string answers, bool handOver)
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, 10, 10).WithHttps().WithHandOverUnreadable(handOver));
+        string command = $"posts {listener.Port} {what}";
+        var posting = Task.Run(() => server.Ask(command));
+        using var connection = listener.Accept();
+        Assert.Equal(Encoding.Ttlv, connection.Encoding);
+        Encoding? inside = null;
+        var handler = new Handler().OnMessage(_ => inside = connection.Encoding);
+        if (handOver)
+        {
+            // What cannot be read is answered as what is not KMIP.
+            byte[] failure = Kmip.Respond(handler, new byte[1]).Bytes;
+            var json = Assert.ThrowsAny<KmipException>(() => connection.Serve(handler));
+            Assert.Equal(ErrorKind.InvalidResponse, json.Kind);
+            Assert.DoesNotContain("\"secret\"", json.ToString());
+            Assert.Equal(Encoding.Json, connection.Encoding);
+            connection.Reply(failure);
+            var xml = Assert.ThrowsAny<KmipException>(connection.Receive);
+            Assert.Equal(ErrorKind.InvalidResponse, xml.Kind);
+            Assert.Equal(Encoding.Xml, connection.Encoding);
+            connection.Reply(failure);
+        }
+        if (what == "unreadable")
+        {
+            Assert.Equal(ServeEnd.Closed, connection.Serve(handler));
+            Assert.Equal(Encoding.Ttlv, inside);
+        }
+        else
+        {
+            Assert.Equal(ErrorKind.Http, Assert.ThrowsAny<KmipException>(connection.Receive).Kind);
+            Assert.Null(connection.Receive());
+        }
+        Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
+        connection.Dispose();
+        Assert.Throws<ObjectDisposedException>(() => connection.Encoding);
+    }
+
+    /// <summary>A handler's function closes the connection it is called for: Serve ends when it returns.</summary>
+    [Fact]
+    public async Task AHandlerClosesItsConnection()
+    {
+        var server = TestServer.Get();
+        using var listener = Listener.Bind(Listening(server, 10, 10));
+        var (client, connection) = await Connected(server, listener, listener.Port);
+        using (client)
+        {
+            bool closedInside = false;
+            var handler = new Handler().OnMessage(_ =>
+            {
+                Assert.Throws<InvalidOperationException>(connection.Receive);
+                connection.Dispose();
+                closedInside = connection.IsClosed;
+            });
+            var serving = Task.Run(() => connection.Serve(handler));
+            await Assert.ThrowsAnyAsync<KmipException>(
+                () => Task.Run(() => client.Query(new QueryRequest())).WaitAsync(TimeSpan.FromSeconds(30)));
+            var ended = await Assert.ThrowsAsync<KmipLibraryException>(
+                () => serving.WaitAsync(TimeSpan.FromSeconds(30)));
+            Assert.True(ended.ClosedHere);
+            Assert.True(closedInside);
+            Assert.Throws<ObjectDisposedException>(connection.Receive);
+            connection.Dispose();
+        }
+    }
+
+    /// <summary>An Accept that does not wait: at once Timeout if nobody has connected.</summary>
+    [Fact]
+    public void AcceptWithoutWaiting()
+    {
+        using var listener = Listener.Bind(Listening(TestServer.Get(), 10, 10).WithAcceptTimeout(TimeSpan.Zero));
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(ErrorKind.Timeout, Assert.Throws<KmipLibraryException>(listener.Accept).Kind);
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(5));
     }
 
     /// <summary>
@@ -654,6 +765,26 @@ public sealed class ServeAndDiagnosticsTest
         return Item.Decode(Encoding.Ttlv, Kmip.Respond(handler, request).Bytes).Child(Tag.BatchItem)!;
     }
 
+    /// <summary>The time and the limits of Respond.</summary>
+    [Fact]
+    public void RespondWithATimeAndLimits()
+    {
+        byte[] request = Item.Structure(Tag.RequestMessage,
+            Item.Structure(Tag.RequestHeader,
+                Item.Structure(Tag.ProtocolVersion,
+                    Item.Integer(Tag.ProtocolVersionMajor, 2), Item.Integer(Tag.ProtocolVersionMinor, 1)),
+                Item.Integer(Tag.BatchCount, 1)),
+            Item.Structure(Tag.BatchItem,
+                Item.Enumeration(Tag.Operation, Operation.DiscoverVersions),
+                Item.Structure(Tag.RequestPayload))).Encode(Encoding.Ttlv);
+        var time = DateTimeOffset.FromUnixTimeSeconds(1_700_000_000);
+        Item header = Item.Decode(Encoding.Ttlv, Kmip.Respond(new Handler(), request, time).Bytes)
+            .Child(Tag.ResponseHeader)!;
+        Assert.Equal(1_700_000_000, header.Child(Tag.TimeStamp)!.DateTimeValue);
+        Item small = Item.Decode(Encoding.Ttlv, Kmip.Respond(new Handler(), request, maxMessageSize: 40).Bytes);
+        AssertRefused(ResultReason.InvalidMessage, small.Child(Tag.BatchItem)!);
+    }
+
     private static void AssertRefused(uint reason, Item answer)
     {
         Assert.Equal(reason, answer.Child(Tag.ResultReason)!.EnumerationValue);
@@ -664,19 +795,20 @@ public sealed class ServeAndDiagnosticsTest
     public void MessageExtensionsOfTheServer()
     {
         var asked = new List<(uint, KmipVersion)>();
-        var acme = new Handler().OnMessageExtension((operation, extension, version) =>
+        var acme = new Handler().OnMessageExtensions((operation, extensions, version) =>
         {
             asked.Add((operation, version));
-            return extension.VendorIdentification switch
+            Assert.Equal(2, extensions.Count);
+            return extensions[1] switch
             {
-                "acme" => extension,
-                "broken" => throw new InvalidOperationException("a secret of the program"),
-                _ => throw new KmipRefusal(ResultReason.UnknownMessageExtension),
+                { VendorIdentification: "broken" } => throw new InvalidOperationException("a secret of the program"),
+                { CriticalityIndicator: true } => throw new KmipRefusal(ResultReason.UnknownMessageExtension),
+                _ => [extensions[0]],
             };
         });
         Item answer = Extended(acme, "other", false);
-        Assert.Equal(
-            [(Operation.DiscoverVersions, KmipVersion.V2_1), (Operation.DiscoverVersions, KmipVersion.V2_1)], asked);
+        // Once for the request, with both.
+        Assert.Equal([(Operation.DiscoverVersions, KmipVersion.V2_1)], asked);
         Assert.Null(answer.Child(Tag.ResultReason));
         Assert.Equal([Extension("acme", true)], answer.ChildrenWith(Tag.MessageExtension));
         // One it does not understand and is critical refuses the message; so does a failure.

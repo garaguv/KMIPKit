@@ -391,9 +391,15 @@ var arguments = strings.NewReplacer(
 	"`Options.CertificateFile`", "`cert`", "`Options.CertificatePEM`", "`cert`",
 	"`Options.KeyFile`", "`key`", "`Options.KeyPEM`", "`key`", "`Options.KeyPassphrase`", "`key_passphrase`",
 	"`Options.Host`", "`host`", "`Options.Port`", "`port`", "`Options.ServerName`", "`server_name`",
+	"`Options.CipherList`", "`cipher_list`", "`Options.CipherSuites`", "`cipher_suites`", "`Options.Groups`", "`groups`",
+	"`Options.SignatureAlgorithms`", "`signature_algorithms`", "`Options.CRLFile`", "`crl_file`",
+	"`Options.MinimumTLSVersion`", "`minimum_tls_version`", "`Options.MaximumTLSVersion`", "`maximum_tls_version`",
 	"`Options.HTTPS`", "`transport`", "`Options.Encoding`", "`transport`",
 	"`Options.Versions`", "`kmip_version`", "`Options.Vendors`", "`vendors`", "`Options.Profile`", "`profile`",
 	"`Options.Username`", "`username`", "`Options.Password`", "`password`",
+	"`Options.PKCS12`", "`pkcs12`", "`Options.PKCS12Password`", "`pkcs12_password`",
+	"`Options.HTTPSPath`", "`https_path`", "`Options.Connection`", "`connection`",
+	"`Options.ConnectTimeout`", "`connect_timeout`", "`Options.ExchangeTimeout`", "`exchange_timeout`",
 	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
 )
 

@@ -667,6 +667,8 @@ struct Ground {
     other_identifier: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
+    /// The one that posts to the listener of the program what cannot be read.
+    posting_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
     identified: [servers::Server; 3],
@@ -696,6 +698,20 @@ impl Ground {
             let server = servers::serve(&certificates, 0);
             server.state.lock().unwrap().identity(vendor, name, version);
             server
+        });
+        // `<port> <what>` on a connection, and what `servers::post_to` gives back.
+        let asked = TcpListener::bind("127.0.0.1:0").unwrap();
+        let posting_port = asked.local_addr().unwrap().port();
+        let its = certificates.clone();
+        std::thread::spawn(move || {
+            for stream in asked.incoming() {
+                let mut stream = BufReader::new(stream.unwrap());
+                let mut line = String::new();
+                stream.read_line(&mut line).unwrap();
+                let (port, what) = line.trim_end().split_once(' ').unwrap();
+                let answers = servers::post_to(&its, port.parse().unwrap(), what);
+                stream.get_mut().write_all(answers.as_bytes()).unwrap();
+            }
         });
         let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
         fs::create_dir_all(&directory).unwrap();
@@ -728,6 +744,7 @@ impl Ground {
             unreadable_port,
             other_identifier,
             trickling_port,
+            posting_port,
             identified,
             certificates,
             directory,
@@ -778,6 +795,7 @@ impl Ground {
                 self.other_identifier.port.to_string(),
             )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
+            .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
             .env(
                 "KMIP_TEST_COSMIAN_PORT",
                 self.identified[0].port.to_string(),
@@ -873,13 +891,8 @@ impl Ground {
     /// Runs the listener of the examples, sends it a *Put* and a *Notify*
     /// as a server would, and gives what it printed.
     fn run_listener(&self) -> String {
-        // A port that is free now; the listener says the one it has.
-        let port = TcpListener::bind("127.0.0.1:0")
-            .and_then(|socket| socket.local_addr())
-            .unwrap()
-            .port();
         let mut listener = Command::new(self.example("listener"))
-            .env("KMIP_LISTEN", format!("127.0.0.1:{port}"))
+            .env("KMIP_LISTEN", "127.0.0.1:0")
             // The certificate of the tests that is for `localhost`.
             .env("KMIP_CERT", self.file("server.pem"))
             .env("KMIP_KEY", self.file("server.key"))
@@ -895,7 +908,13 @@ impl Ground {
             printed.push('\n');
             line
         };
-        assert!(next(&mut printed).starts_with("listening on "));
+        // The system gives it a port, which it says.
+        let first = next(&mut printed);
+        let port = first
+            .strip_prefix("listening on 127.0.0.1:0 (port ")
+            .and_then(|rest| rest.strip_suffix(')'))
+            .and_then(|port| port.parse().ok())
+            .unwrap_or_else(|| panic!("{first}"));
 
         // The server's side: this library's own client, which is what a
         // server that sends requests is for as long as it does.
@@ -1329,6 +1348,37 @@ fn the_parts_of_a_document_are_found() {
     assert_eq!(
         without_numbers("port 40312, 32 bytes, KMIP 2.1, pid 12345"),
         "port #, 32 bytes, KMIP 2.1, pid #"
+    );
+}
+
+/// The function that a program copies to read a secret of its configuration
+/// (`examples/config_secret.h`), from `tests/c/config_secret.c` and in its
+/// example.
+#[test]
+fn a_secret_of_the_configuration_is_read_from_c() {
+    let ground = Ground::new("c-config-secret");
+    let profile = [("KMIP_PROFILE", "Cosmian KMS 5.30.0".to_string())];
+    assert_eq!(
+        ground.run_example_with("config_secret", &profile),
+        "a password of 13 characters\nwithout the secret, the program would not start\n"
+    );
+    assert_eq!(ground.stored(), 0);
+    ground.server.state.lock().unwrap().repeats_names = true; // for "two"
+    assert_eq!(
+        ground.run_test_program("config_secret"),
+        "contraseña\n\
+         name=empty: it is empty\n\
+         name=binary: it is not text in UTF-8\n\
+         name=two: the KMS has 2 objects with that name\n\
+         name=none: the KMS has 0 objects with that name\n\
+         name=revoked: it was revoked or destroyed\n\
+         name=key: it is not a Secret Data\n"
+    );
+    ground.server.state.lock().unwrap().garbles = vec![Tag::State];
+    let garbled = [("KMIP_TEST_GARBLED", "1".to_string())];
+    assert_eq!(
+        ground.run_test_program_with("config_secret", &garbled),
+        "name=good: its state cannot be read\n"
     );
 }
 

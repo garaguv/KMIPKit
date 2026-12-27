@@ -97,6 +97,10 @@ provider "fips" loaded: yes, OpenSSL FIPS Provider 3.6.3
 | `provider_loaded` | Whether a provider with the name `fips` is loaded and active |
 | `provider_name`, `provider_version` | What that provider says of itself. Its version, not that of OpenSSL, is the one a certificate names |
 
+The [PKCS#11 module](pkcs11.md#safety) writes it in its log when it starts, and the health of
+[Spring Boot](java/spring-boot.md#health) and [ASP.NET Core](csharp/aspnetcore.md#health) has `openssl`
+and `fips`, the first two.
+
 It gives facts of OpenSSL, and **it does not say that the module is validated nor that
 the program complies**: no program can know it. A provider that you compiled gives
 the same name and version as the one of a certificate. Compare the version with

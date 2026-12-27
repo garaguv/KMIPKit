@@ -291,7 +291,8 @@ fn every_client_of_a_pool_asks_the_hook_of_its_builder() {
     let server = serve(&certificates, 0);
     let pool = builder(&certificates, &server)
         .request_hook(no_destroy)
-        .pool(2);
+        .pool(2)
+        .unwrap();
     let workers: Vec<_> = (0..4)
         .map(|_| {
             let pool = pool.clone();

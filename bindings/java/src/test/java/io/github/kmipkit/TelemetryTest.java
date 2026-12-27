@@ -67,6 +67,8 @@ class TelemetryTest {
                 assertThrows(KmipException.class,
                     () -> client.get(new GetRequest().uniqueIdentifier("no-such-object")));
                 Collection<MetricData> metrics = reader.collectAllMetrics();
+                assertEquals(Kmip.libraryVersion(),
+                    metrics.iterator().next().getInstrumentationScopeInfo().getVersion());
                 List<String> used = new ArrayList<>();
                 for (LongPointData point : metric(metrics, "kmip.client.connection.count")
                         .getLongSumData().getPoints()) {
@@ -106,6 +108,7 @@ class TelemetryTest {
 
         List<String> names = new ArrayList<>();
         for (SpanData span : spans.getFinishedSpanItems()) {
+            assertEquals(Kmip.libraryVersion(), span.getInstrumentationScopeInfo().getVersion());
             names.add(span.getName() + " " + span.getStatus().getStatusCode());
         }
         names.sort(null);
@@ -316,10 +319,6 @@ class TelemetryTest {
             Receipt<QueryResponse> receipt = batch.add(QUERY);
             assertNotNull(batch.sendAsync().get(30, TimeUnit.SECONDS).get(receipt));
             assertEquals(3, refused.size());
-            // It is of the program again.
-            pool.setTrace(null);
-            batch.add(QUERY);
-            batch.sendAsync().get(30, TimeUnit.SECONDS);
         }
     }
 

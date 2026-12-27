@@ -173,6 +173,67 @@ test('a transport in each encoding, with its TLS, limits and the requests of the
   }
 });
 
+test('a transport that sent nothing is kept', async () => {
+  const query = new k.QueryRequest({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  const agreed = { version: 'TLSv1.3', cipherSuite: null, group: null };
+  for (const make of [Client, k.AsyncPool]) {
+    let down = true;
+    let closed = false;
+    let tlsDetails: k.TlsDetails | null = null;
+    const limits: number[] = [];
+    const over = closing(
+      await make.over(
+        {
+          get tlsDetails() {
+            return tlsDetails;
+          },
+          async exchange(request) {
+            if (down) throw new k.ConfigurationError('the tunnel is not up yet');
+            return (await k.respond({}, request)).response;
+          },
+          limitNextExchange: (timeoutMs) => limits.push(timeoutMs) > 0,
+          close: () => {
+            closed = true;
+          },
+        },
+        Version.V2_1,
+      ),
+    );
+    await assert.rejects(over.send(query), (error) => {
+      assert.ok(error instanceof k.ConfigurationError, String(error));
+      assert.match(error.message, /the tunnel is not up yet/);
+      return error.nothingWasSent;
+    });
+    assert.ok(!closed);
+    down = false;
+    await over.send(query, { exchangeTimeoutMs: 1500 });
+    assert.deepEqual(limits, [1500]);
+    // Asked each time what TLS agreed on.
+    assert.equal(await over.tlsDetails(), null);
+    tlsDetails = agreed;
+    assert.deepEqual(await over.tlsDetails(), agreed);
+  }
+});
+
+test('a transport says the largest message it receives', async () => {
+  let last: Buffer | null = null;
+  let replies = 0;
+  const small: k.Transport = {
+    maxMessageSize: 40,
+    async exchange(request) {
+      last = request;
+      return (await k.respond({}, request)).response;
+    },
+    receive: () => last,
+    reply: () => void (replies += 1),
+  };
+  const client = closing(await Client.over(small, Version.V2_1));
+  await client.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  await assert.rejects(client.serve({}), k.KmipError);
+  assert.equal(replies, 0);
+  await assert.rejects(Client.over({ ...small, maxDepth: -1 }, Version.V2_1), RangeError);
+});
+
 test('a transport that fails, or answers something else', async () => {
   const cases: [(request: Buffer) => unknown, RegExp][] = [
     [() => Promise.reject(new Error('the tunnel is down')), /the tunnel is down/],
@@ -233,7 +294,7 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   const others = [
     pool.locate({ call: { signal: waiting.signal } }),
     pool.detectProfile({ signal: waiting.signal }),
-    pool.sendBatch(batchOfOne(), { signal: waiting.signal }),
+    pool.sendBatch(batchOfOne(pool), { signal: waiting.signal }),
     pool.retire('a-key', k.revocationReason(k.RevocationReasonCode.CESSATION_OF_OPERATION), null, {
       signal: waiting.signal,
     }),
@@ -263,9 +324,10 @@ test('a signal cancels a request of an AsyncPool', { timeout: 30_000 }, async ()
   }
   // Before anything else is looked at: also in a pool that is closed.
   const shut = await k.AsyncPool.over({ exchange: () => new Uint8Array() }, Version.V2_1);
+  const left = batchOfOne(shut);
   await shut.close();
   for (const ended of [
-    shut.sendBatch(batchOfOne(), { signal: underWay.signal }),
+    shut.sendBatch(left, { signal: underWay.signal }),
     shut.detectProfile({ signal: underWay.signal }),
   ]) {
     await assert.rejects(ended, cancelled(underWay, true));
@@ -369,7 +431,7 @@ test('the settings of a call are read the same with a signal', async () => {
   }
   const options = server.options({
     port: server.otherIdentifier,
-    versions: [Version.V2_1],
+    version: Version.V2_1,
     identifierCheck: k.IdentifierCheck.OFF,
   });
   const pool = closing(await k.AsyncPool.connect(options, 1));
@@ -401,8 +463,8 @@ test('a handshake that does not start frees its connection', async () => {
   await once(socket, 'close', { signal: AbortSignal.timeout(10_000) });
 });
 
-const batchOfOne = () => {
-  const batch = new k.Batch();
+const batchOfOne = (pool: k.AsyncPool) => {
+  const batch = pool.batch();
   batch.add(new k.LocateRequest());
   return batch;
 };
@@ -418,10 +480,12 @@ const listening = (more: Partial<k.ListenerOptions> = {}): k.ListenerOptions => 
 
 test('a listener', async () => {
   const { puts, received } = handler();
-  const listener = closing(await Listener.bind(listening()));
+  const listener = closing(
+    await Listener.bind(listening({ caFile: null, caFiles: [server.file('ca.pem')] })),
+  );
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   const connection = closing(await accepting);
   assert.match(connection.peer!, /^127\.0\.0\.1:/);
@@ -439,9 +503,7 @@ test('a silent server holds no other: the handshakes are apart', async () => {
   await once(silent, 'connect');
   const first = await listener.incoming();
   assert.equal(first.peer, `127.0.0.1:${silent.localPort}`);
-  const connecting = Client.connect(
-    server.options({ port: listener.port, versions: [Version.V2_1] }),
-  );
+  const connecting = Client.connect(server.options({ port: listener.port, version: Version.V2_1 }));
   const second = await listener.incoming();
   assert.equal(second.closed, false);
   const connection = closing(await second.handshake());
@@ -462,7 +524,7 @@ test('what a connection says of its server is read before it is served', async (
   const listener = closing(await Listener.bind(listening()));
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   const connection = closing(await accepting);
   // A thread of the library has the connection until `serve` ends: it is for one at a time.
@@ -485,11 +547,14 @@ test('closing interrupts an accept and a serve that wait', async () => {
   const listener = await Listener.bind(listening());
   const accepting = listener.accept();
   const client = closing(
-    await Client.connect(server.options({ port: listener.port, versions: [Version.V2_1] })),
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
   );
   assert.ok(!client.closed);
   const connection = await accepting;
-  const serving = assert.rejects(connection.serve({}), k.ConnectionFailure);
+  const serving = assert.rejects(
+    connection.serve({}),
+    (error) => error instanceof k.ConnectionFailure && error.closedHere,
+  );
   await sleep(30);
   await connection.close();
   await serving;
@@ -502,7 +567,129 @@ test('closing interrupts an accept and a serve that wait', async () => {
   await assert.rejects(listener.accept(), k.ListenerClosed);
 });
 
+test('an accept that does not wait', { timeout: 20_000 }, async () => {
+  for (const acceptTimeoutMs of [0, 0n]) {
+    const listener = closing(await Listener.bind(listening({ acceptTimeoutMs })));
+    await assert.rejects(listener.accept(), k.TimeoutFailure);
+  }
+});
+
+/** A connection of a listener, and the client at its other side. */
+async function connected() {
+  const listener = closing(await Listener.bind(listening()));
+  const accepting = listener.accept();
+  const client = closing(
+    await Client.connect(server.options({ port: listener.port, version: Version.V2_1 })),
+  );
+  return { listener, client, connection: closing(await accepting) };
+}
+
+test('receive and reply, one by one', { timeout: 30_000 }, async () => {
+  const { client, connection } = await connected();
+  const serving = (async () => {
+    let answered = 0;
+    for (let request; (request = await connection.receive()) !== null; answered += 1) {
+      await connection.reply((await k.respond({}, request)).response);
+    }
+    return answered;
+  })();
+  for (const _ of [1, 2])
+    await client.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] });
+  await client.close();
+  assert.equal(await serving, 2);
+});
+
+test('what cannot be read over HTTPS', { timeout: 60_000 }, async () => {
+  const refused = '400:text/plain 400:text/plain 200:application/octet-stream';
+  for (const [what, answers, handOverUnreadable] of [
+    ['unreadable', '200:application/json 200:text/xml 200:application/octet-stream', true],
+    ['unreadable', refused, false],
+    ['head', '400:text/plain', false],
+    ['large', '413:text/plain', false],
+  ] as const) {
+    const listener = closing(await Listener.bind(listening({ https: true, handOverUnreadable })));
+    const posting = server.say(`posts ${listener.port} ${what}`, 'posts');
+    const connection = closing(await listener.accept());
+    assert.equal(connection.encoding, k.Encoding.TTLV);
+    const inside: k.Encoding[] = [];
+    const asks: k.Handler = { onMessage: () => void inside.push(connection.encoding) };
+    if (handOverUnreadable) {
+      // What cannot be read is answered as what is not KMIP.
+      const { response } = await k.respond({}, Buffer.alloc(1));
+      await assert.rejects(
+        connection.serve(asks),
+        (error) => error instanceof k.InvalidResponse && !error.message.includes('secret'),
+      );
+      assert.equal(connection.encoding, k.Encoding.JSON);
+      await connection.reply(response);
+      await assert.rejects(connection.receive(), k.InvalidResponse);
+      assert.equal(connection.encoding, k.Encoding.XML);
+      await connection.reply(response);
+    }
+    if (what === 'unreadable') {
+      assert.equal(await connection.serve(asks), k.ServeEnd.CLOSED);
+      assert.deepEqual(inside, [k.Encoding.TTLV]);
+    } else {
+      await assert.rejects(connection.receive(), k.HttpError);
+      assert.equal(await connection.receive(), null);
+    }
+    assert.equal(await posting, answers);
+    await connection.close();
+    assert.throws(() => connection.encoding, k.StateError);
+  }
+});
+
+test('a function of the handler closes its connection', { timeout: 30_000 }, async () => {
+  const { listener, client, connection } = await connected();
+  await listener.close(); // the client cannot connect again
+  const serving = connection.serve({
+    async onQuery() {
+      await assert.rejects(connection.receive(), k.StateError);
+      await connection.close();
+      await connection.close();
+    },
+  });
+  const asking = assert.rejects(client.query(), k.KmipError);
+  await assert.rejects(
+    serving,
+    (error) => error instanceof k.ConnectionFailure && error.closedHere,
+  );
+  await asking;
+  assert.ok(connection.closed);
+  await assert.rejects(connection.receive(), k.StateError);
+  await connection.close();
+});
+
+test('respond with a time and limits', async () => {
+  const request = k.Item.structure(
+    Tag.REQUEST_MESSAGE,
+    k.Item.structure(
+      Tag.REQUEST_HEADER,
+      k.Item.protocolVersion(Version.V2_1),
+      k.Item.integer(Tag.BATCH_COUNT, 1),
+    ),
+    k.Item.structure(
+      Tag.BATCH_ITEM,
+      k.Item.enumeration(Tag.OPERATION, k.Operation.DISCOVER_VERSIONS),
+      k.Item.structure(Tag.REQUEST_PAYLOAD),
+    ),
+  ).encode();
+  const answer = async (options: k.RespondOptions) =>
+    k.Item.decode((await k.respond({}, request, options)).response);
+  const stamped = await answer({ timeStamp: 1_700_000_000 });
+  assert.equal(Number(stamped.find(Tag.TIME_STAMP)!.getDateTime()), 1_700_000_000);
+  for (const small of [{ maxMessageSize: 40 }, { maxDepth: 1 }]) {
+    const reason = (await answer(small)).find(Tag.RESULT_REASON)!.getEnumeration();
+    assert.equal(reason, k.ResultReason.INVALID_MESSAGE);
+  }
+  await assert.rejects(answer({ maxDepth: -1 }), RangeError);
+});
+
 test('an accept gives up when told, and the listener is still good', async () => {
+  await assert.rejects(Listener.bind(listening({ timeoutMs: 0 })), RangeError);
+  const shut = await Listener.bind(listening());
+  await shut.close();
+  assert.equal(shut.address, `127.0.0.1:${shut.port}`);
   const listener = closing(await Listener.bind(listening({ acceptTimeoutMs: 30 })));
   await assert.rejects(listener.accept(), k.TimeoutFailure);
   await assert.rejects(listener.accept(), k.TimeoutFailure);
@@ -554,20 +741,23 @@ test('the message extensions of the server', async () => {
   };
   const asked: unknown[] = [];
   const acme: k.Handler = {
-    async onMessageExtension(operation, extension, version) {
+    async onMessageExtensions(operation, extensions, version) {
       asked.push([operation, version]);
       await sleep(1);
-      const vendor = extension.vendorIdentification;
-      if (vendor === 'broken') throw new Error('a secret of the program');
-      if (vendor !== 'acme') throw new k.Refusal(k.ResultReason.UNKNOWN_MESSAGE_EXTENSION);
-      return extension;
+      const [first, other] = extensions;
+      if (other!.vendorIdentification === 'broken') throw new Error('a secret of the program');
+      if (other!.criticalityIndicator) {
+        throw new k.Refusal(k.ResultReason.UNKNOWN_MESSAGE_EXTENSION);
+      }
+      return [first!];
     },
   };
   assert.deepEqual(await answered(acme, 'other', false), {
     reason: undefined,
     extensions: [String(extension('acme', true))],
   });
-  assert.deepEqual(asked, Array(2).fill([k.Operation.DISCOVER_VERSIONS, Version.V2_1]));
+  // Once for the request, with both.
+  assert.deepEqual(asked, [[k.Operation.DISCOVER_VERSIONS, Version.V2_1]]);
   // One it does not understand and is critical refuses the message; so does a failure.
   const unknown = { reason: k.ResultReason.UNKNOWN_MESSAGE_EXTENSION, extensions: [] };
   assert.deepEqual(await answered(acme, 'other', true), unknown);

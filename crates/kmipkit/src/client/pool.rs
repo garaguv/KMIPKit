@@ -23,7 +23,7 @@ use crate::protocol::operations::Operation;
 /// ```no_run
 /// use kmipkit::Client;
 ///
-/// let pool = Client::builder("kms.example.com").pool(4);
+/// let pool = Client::builder("kms.example.com").pool(4)?;
 /// let workers: Vec<_> = (0..8)
 ///     .map(|_| {
 ///         let pool = pool.clone();
@@ -70,24 +70,27 @@ struct State {
 }
 
 impl Pool {
-    /// A pool of at most `size` connections (at least one) made as
-    /// `builder` says. None is opened yet.
-    pub fn new(builder: ClientBuilder, size: usize) -> Pool {
+    /// A pool of at most `size` connections made as `builder` says. None is
+    /// opened yet: this fails only if `size` is zero, or a setting cannot be
+    /// used ([`ErrorKind::Configuration`](super::ErrorKind::Configuration)).
+    pub fn new(builder: ClientBuilder, size: usize) -> Result<Pool, Error> {
+        let size = ClientBuilder::pool_size(size)?;
+        builder.usable()?;
         let id = logging::next_id();
         log_line_of!(
             info,
             logging::POOL,
             Ids::NONE,
             "pool={id} made: up to {} connections to {}:{}",
-            size.max(1),
+            size,
             builder.host,
             builder.port
         );
-        Pool {
+        Ok(Pool {
             shared: Arc::new(Shared {
                 id,
                 builder,
-                size: size.max(1),
+                size,
                 state: Mutex::new(State {
                     idle: Vec::new(),
                     open: 0,
@@ -96,7 +99,7 @@ impl Pool {
                 returned: Condvar::new(),
                 closed: Arc::new(AtomicBool::new(false)),
             }),
-        }
+        })
     }
 
     /// A client of the pool, for this thread alone until it is dropped.
@@ -232,7 +235,7 @@ impl Pool {
     }
 
     /// A function that reads, while the pool lives, its connections in use,
-    /// idle, and its size; `None` once it is dropped. It does not keep the
+    /// idle, and its size; `None` once it is closed or dropped. It does not keep the
     /// pool alive: for gauges that outlive it.
     #[cfg(feature = "opentelemetry")]
     pub(crate) fn usage(&self) -> impl Fn() -> Option<[usize; 3]> + Send + Sync + 'static {
@@ -241,7 +244,7 @@ impl Pool {
             let pool = Pool {
                 shared: shared.upgrade()?,
             };
-            Some([pool.in_use(), pool.idle(), pool.size()])
+            (!pool.is_closed()).then(|| [pool.in_use(), pool.idle(), pool.size()])
         }
     }
 

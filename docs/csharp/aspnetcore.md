@@ -86,20 +86,37 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Port` | 5696, also over HTTPS, which Cosmian KMS has on 9998 | Its port. |
 | `KmipKit:Ca` | the system's | The CA certificates (PEM) the server is verified with. |
 | `KmipKit:Cert`, `KmipKit:Key` | none | The client certificate and its key (PEM), together. |
+| `KmipKit:KeyPassphrase` | none | The passphrase of the key, when it is encrypted. From 1.5.0 on. |
+| `KmipKit:Pkcs12`, `KmipKit:Pkcs12Password` | none | The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on. |
 | `KmipKit:ServerName` | the host | The name the server's certificate is checked against. |
+| `KmipKit:MinimumTlsVersion`, `KmipKit:MaximumTlsVersion` | 1.2; the newest there is | `1.2` or `1.3`: the oldest TLS accepted and the newest offered. From 1.5.0 on. |
+| `KmipKit:CipherList`, `KmipKit:CipherSuites` | OpenSSL's | The cipher suites of TLS 1.2 and those of TLS 1.3, separated by colons ([lists of a policy](../tls-recipes.md)). From 1.5.0 on. |
+| `KmipKit:Groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
+| `KmipKit:SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
+| `KmipKit:CrlFile` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
 | `KmipKit:KmipVersion` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `KmipKit:Profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
 | `KmipKit:ProfileFile` | none | A [profile file](../profiles/format.md) to load first; `Profile` then names it. |
 | `KmipKit:Transport` | `ttlv-tls` | `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. |
-| `KmipKit:Timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is [`ExchangeTimeout`](settings.md#timeouts), 120 seconds unless `Client` changes it, as below. |
+| `KmipKit:HttpsPath` | `/kmip` | The path of the requests over HTTPS. From 1.5.0 on. |
+| `KmipKit:Timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`. |
 | `KmipKit:ConnectTimeout` | `KmipKit:Timeout` | How long opening the TCP connection may take, for each address of the host. |
+| `KmipKit:ExchangeTimeout` | the library's, 120 seconds | The longest that a request and its whole answer may take. From 1.5.0 on. |
+| `KmipKit:Connection` | `persistent` | `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
+| `KmipKit:DeviceSerialNumber`, `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`, `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |
 | `KmipKit:PoolSize` | 4 | The most connections at once. |
+| `KmipKit:PoolWait` | for as long as it takes | The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on. |
 | `KmipKit:Telemetry` | `false` | `true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](telemetry.md)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on. |
 | `KmipKit:ConnectAtStart` | `false` | Connect when the host starts, and fail the start if that fails. |
 | `KmipKit:Secrets:...` | none | The settings of the program that take their value [from the KMS](#secrets-from-the-kms), with `AddKmipSecrets`. From 1.3.0 on. |
 | `KmipKit:Envelope:Key` | none | The KMS key of the `Envelope` and of Data Protection. |
 | `KmipKit:Envelope:Accept` | none | Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`). |
+| `KmipKit:Envelope:Suite` | 1 | The [suite](../envelope.md#the-two-suites) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it. |
+
+Not to verify the server's certificate is only in code (`InsecureSkipVerification`), on purpose: a setting of a
+test environment reaches production in a file or a variable, and then whoever answers gets your credentials and
+your keys. For a server with a certificate of its own, name its authority in `KmipKit:Ca`.
 
 The overload with a delegate gives them in code, and `Client` changes any
 other setting of [`ClientOptions`](settings.md):
@@ -114,7 +131,9 @@ builder.Services.AddKmipKit(builder.Configuration.GetSection("KmipKit"), setting
 ```
 
 A program that adds its own `ClientOptions`, `Pool` or `Envelope` before
-`AddKmipKit` gets it instead. `KmipKitOptions.ToString()` never shows the
+`AddKmipKit` gets it instead. The certificates and the key are read at the first connection and kept; with
+`KmipKit:CrlFile`, every file is read again for each connection. The names of the lists of TLS are OpenSSL's to know:
+a wrong one fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. `KmipKitOptions.ToString()` never shows the
 password.
 
 ## Secrets from the KMS
@@ -175,10 +194,20 @@ have: that was not tried. Do not print `GetDebugView()` in one.
 ## Health
 
 `AddHealthChecks().AddKmip(name: "kmip", timeout: ..., failureStatus: ..., tags: ...)`
-takes a connection of the pool and asks the server a Discover Versions:
-healthy, with the versions in its data, when the answer comes within the
-timeout (5 seconds by default); the failure status otherwise, with the error
-as its description. It never shows the password or a key. A check still
+takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that
+the KMS answered this client within the timeout (5 seconds by default):
+
+| What the server answers | Status | What it says |
+|---|---|---|
+| The *Query* | Healthy | In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
+| *Permission Denied* or *Operation Not Supported* | Healthy: it took the client | The same, and `query`, which of the two |
+| *Authentication Not Successful* | The failure status | Its description, without the words of the server |
+| Anything else, or nothing in time | The failure status | The error, as its description |
+
+Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag
+(`tags: ["ready"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`).
+
+It never shows the password or a key. A check still
 waiting for the server when the next one comes is not doubled: the next one
 waits for it.
 
@@ -269,5 +298,6 @@ key ring on disk
 | `KmipKit:Secrets: ... could not connect to ...` | The KMS does not answer, and the secrets are not `optional`. |
 | `KmipKit:Envelope:Key: not set` | The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key. |
 | Data Protection cannot read a key after a change of the KMS key | The former key is not in `KmipKit:Envelope:Accept`. |
+| Unhealthy: `the server refused who the client is` | The server does not take the certificate, the user name, the password or the device of the settings. |
 | Unhealthy: a timeout | The server is slow or does not answer; the pool may also be busy (`PoolSize`). |
 | `DllNotFoundException` | No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](install.md)). |

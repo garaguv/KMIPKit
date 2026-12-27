@@ -80,9 +80,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   1.4.0.
 - An item that was read with a zero character in a text can be written again. It was refused,
   as C text cannot hold it. The text fields of a request still refuse one.
+- In JSON and XML, `TextReading::Lenient`, the default, also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. `Strict` still refuses it, and what is written does not
+  change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
+- `Error::unread_answer()` has the answer when it is empty, 0 bytes, and was to be kept.
+  It said that there was none.
+- A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413
+  Content Too Large` to a body over the limit, before it closes the connection: it was
+  closed with no answer.
 
 ### Added
 
+- `BatchResults::error(receipt)`: the error of one request as a
+  `std::optional<Error>`, without throwing it.
 - `BatchResults::payload` gives the payload of an answer of the batch that could not
   be read, as the server sent it, and not only of an operation of a vendor
   ([batches](../../docs/cpp/batches.md)).
@@ -105,7 +126,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   batch after it was sent.
 What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 ([the list](../../docs/cpp/stability.md)).
-
 - `CreateResponse::from_poll(polled)`, and of every response: the answer of *Poll*, read as the response
   of the operation polled, in place of a list of items
   ([docs/cpp/operations/poll.md](../../docs/cpp/operations/poll.md#basic-example)).
@@ -165,6 +185,28 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - `Pool::validate_request` and `Pool::preview_request`: a request is checked, and shown, without a
   client of the pool and without a connection, as an `AsyncPool` does
   ([concurrency](../../docs/cpp/concurrency.md)).
+- `Batch::call_options` takes `values_as_given`, for the requests added after. It was
+  refused before.
+- `ClientOptions::version`: the KMIP version to speak, without asking the server.
+- `ClientOptions::ca_files` and `ListenerOptions::ca_files`: more files of authorities,
+  beside `ca_file` ([settings](../../docs/cpp/settings.md)). They need `kmipkit_c`
+  1.5.0.
+- `ListenerOptions::accept_timeout` of zero: `accept()` does not wait. It was refused.
+- `Connection::receive()` and `reply(response)`: answering the requests of a server one
+  by one. `RespondOptions`, for `respond`: the time of the response and the limits of
+  the request.
+- A function of a handler can close its own `Connection`, and `closed_here()` of an
+  error says that the program closed the connection, and that it was not lost.
+- A transport of the program says the limits of what it receives (`max_message_size()`
+  and `max_depth()` of `Responder`), and an asynchronous one is told the limit of a call
+  (`limit_next_exchange`).
+- The probe takes `max_message_size` and `max_depth` of its connection.
+- The meter and the tracer of the adapter for OpenTelemetry have the version of the
+  library.
+- `Connection::encoding()`: the encoding of the last request of a connection, which over
+  HTTPS each request chooses. `ListenerOptions::hand_over_unreadable`: the program is
+  told of a request over HTTPS whose JSON or XML cannot be read, and answers it with
+  `reply`. Both need `kmipkit_c` 1.5.0.
 
 ### Changed
 
@@ -185,6 +227,79 @@ What needs `kmipkit_c` 1.4.0 throws `LibraryError` with an older one
 - The option of CMake that downloads the C library looks for it in the release of KMIPKit that
   has it, `KMIPKIT_C_RELEASE_TAG` in `CMakeLists.txt`: from 1.4.0 on, GitHub has
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
+- Breaking: a batch of which nothing was sent (`Error::nothing_was_sent`) stays as it
+  was, and can be sent again: do not make it again. It was spent. Adding to one that was
+  sent, or sending it again, is an `InvalidRequestError`, and not a `ClosedError`, which
+  is now of one that was moved.
+- Breaking: a request that the KMIP version of the connection does not have, or that
+  cannot be written, is refused by `Batch::add` and `Batch::add_operation`, and the
+  batch keeps the others. It was refused by `send`. Catch it where the request is added.
+- Breaking: a `Receipt` is made only by adding a request to a batch.
+  `Receipt<Response>(index)` made one of any batch: keep what `Batch::add` returns.
+- Breaking: `LibraryError` is the class of every error of the library, and `ServerError`
+  of every one of the server (`PendingError` and `NotPerformedError` too). A `catch` of
+  either now goes after those of its classes.
+- Breaking: `CancelledError` is not a `TimeoutError`: catch it, or `LibraryError`, where
+  a stop is expected.
+- Breaking: `ClientOptions::port` is a `std::optional`, and a port 0 is refused. A
+  program that reads it writes `options.port.value_or(5696)`.
+- Breaking: `ca_pem`, `certificate_pem`, `key_pem` and `pkcs12` of `ClientOptions` and
+  `ListenerOptions` are `std::optional`, and empty bytes are an error: they were one not
+  set, and a file that could not be read left the client with the authorities of the
+  system. Giving them is written as before; `options.ca_pem.empty()` is now
+  `!options.ca_pem`.
+- Breaking: `p_source`, `context_string`, `input_key_material` and `random` of
+  `CryptographicParameters` are `std::optional`: an empty one is sent, and read, as KMIP
+  has it, and `std::nullopt` is absent.
+- Breaking: a list of one version in `ClientOptions::versions` asks the server whether
+  it has it, as a longer one does. To speak a version without asking, write
+  `options.version = Version::V2_1`.
+- Breaking: `Client::over` and `AsyncPool::over` without a version ask the server which
+  to speak, as in the other languages: they spoke 2.1. Write `over(transport,
+  Version::V2_1)` for a transport that does not answer *Discover Versions*.
+- Breaking: `retire` needs the reason: write `client.retire(id,
+  Structures::revocation_reason(spec::RevocationReasonCode::CessationOfOperation))` for
+  what it said without one.
+- Breaking: `RetryPolicy` has the defaults it documents: `backoff` is 2 and `max_delay`
+  30 seconds. A `backoff` of 0 is refused, a `max_delay` of zero is no wait, and a
+  `RetryPolicy` without `attempts` that says anything else is refused
+  (`InvalidArgumentError`).
+- Breaking: `ListenerOptions::address` has no value of its own: write `options.address =
+  "127.0.0.1:0"` for the one it had.
+- Breaking: a negative `keep_unread_answer` is refused; zero keeps nothing.
+- Breaking: a `client_correlation_value` with a `kmipkit_c` older than 1.2.0, which
+  would not send it, is a `LibraryError`.
+- `version` of a client and of an asynchronous pool, and `port` and `address` of a
+  listener, are given after it is closed too.
+- Breaking: `from_poll` of a response takes the version of the connection too, and reads
+  the answer of a *Poll* in that version and in no other: write
+  `CreateResponse::from_poll(client.poll(request), client.version())`. It needs
+  `kmipkit_c` 1.5.0.
+- Breaking: it needs `kmipkit_c` 1.5.0 or newer, whose ABI is 2, and refuses an earlier
+  one when it loads it. Take the library of the same release, or a newer one.
+- Breaking: `Id::of("")`, an empty text, is sent in every request, for the server to
+  refuse, and is not equal to `Id{}`, which is no identifier. Before, *Deactivate*,
+  *Decapsulate*, *Encapsulate*, *Import*, *Notify*, *Obliterate*, *Put*, and the lists of
+  *Derive Key*, *Join Split Key* and *Validate*, failed with `InvalidArgumentError`
+  before sending it. A program that counted on that error looks at `id.empty()`.
+- Breaking: `https_path` turns HTTPS on by itself, as in Rust, in a client and in a listener.
+  A path without `https` was ignored, and the messages went as TTLV over TLS. A
+  program that sets it and wants TLS takes it out.
+- Breaking: `on_message_extension` of the handler is `on_message_extensions`, called
+  once for each request with all its *Message Extensions*, and gives a vector of those
+  to answer with. Rename it, look at each of what it is given, and refuse with
+  `ResultReason::UnknownMessageExtension` only if one it does not understand is
+  critical. It needs `kmipkit_c` 1.5.0.
+- Breaking: an error of the kind `ErrorKind::Configuration` that a transport of the
+  program throws says that nothing was sent: the call fails with a `ConfigurationError`
+  whose `nothing_was_sent()` is true, and the transport stays open for the next one. For
+  a transport whose connection is lost, throw any other exception.
+- Breaking: `tls_details()` of a transport of the program is asked each time the client
+  or the pool is asked, and not once. It has to be ready to answer at any time.
+- Breaking: a pool observed twice by `Telemetry` is reported once, under its last name,
+  and one that was closed reports nothing. For two names, use two pools.
+- Breaking: a length of 0 given to `Structures::key_block` is written as a 0. It was one
+  not given: give `std::nullopt`.
 
 ## [1.3.0] - 2026-12-24
 

@@ -11,10 +11,10 @@ from __future__ import annotations
 import sys
 
 from _common import options, retire, unique_name
-from kmipkit import Client, CryptographicParameters
+from kmipkit import Client, CryptographicParameters, Id
 from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, State
 
-from kmipkit_agility import Guard, Policy, Rules
+from kmipkit_agility import Guard, Mode, Policy, Rules
 
 ORDERS = """\
 format: 1
@@ -40,7 +40,7 @@ def shown(state: State | int | None) -> str:
     return state.name if isinstance(state, State) else f"not known ({state})"
 
 
-def example(client: Client, guard: Guard, name: str, mine: list[str]) -> None:
+def example(client: Client, guard: Guard, name: str, mine: list[str | Id]) -> None:
     """`mine` receives each key made, for `main` to destroy."""
     # [rotate]
     # A key is made Pre-Active: the program activates it, once.
@@ -116,10 +116,10 @@ def example(client: Client, guard: Guard, name: str, mine: list[str]) -> None:
 
 
 def main() -> int:
-    mine: list[str] = []
+    mine: list[str | Id] = []
     with (
         Policy.from_yaml(ORDERS) as policy,
-        Guard(policy) as guard,
+        Guard(policy, Mode.ENFORCE) as guard,
         Client(options(guard.hook)) as client,
     ):
         try:

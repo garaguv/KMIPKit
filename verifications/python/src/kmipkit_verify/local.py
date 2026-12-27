@@ -22,8 +22,10 @@ from __future__ import annotations
 import datetime
 import hashlib
 import hmac as std_hmac
+import ipaddress
 import warnings
 from enum import Enum
+from pathlib import Path
 from typing import Any, TypeVar
 
 from cryptography import x509
@@ -422,13 +424,35 @@ def rsa_public(modulus: bytes, exponent: bytes) -> rsa.RSAPublicKey | None:
         return None
 
 
+def first_tag(der: bytes, version: int) -> int | None:
+    """The tag of what comes first inside the SEQUENCE a key in DER is, after
+    `version` bytes: what tells one structure of a key from another, which
+    the readers of `cryptography` take all alike."""
+    inside = 2 + (der[1] & 0x7F if len(der) > 1 and der[1] & 0x80 else 0) + version
+    return der[inside] if len(der) > inside else None
+
+
 def public_key_from_der(der: bytes) -> PublicKey | None:
     """A public key from its SubjectPublicKeyInfo in DER."""
     try:
+        # `cryptography` takes a PKCS#1 RSAPublicKey here too.
+        if first_tag(der, 0) != 0x30:
+            raise ValueError("it is not a SubjectPublicKeyInfo")
         return serialization.load_der_public_key(der)
     except (ValueError, TypeError, UnsupportedAlgorithm) as error:
         _failed(error)
         return None
+
+
+def read_public_key(s: Session, der: bytes) -> PublicKey | None:
+    """The key in a SubjectPublicKeyInfo of the server, or the failure of the
+    check."""
+    global _last_error
+    key = public_key_from_der(der)
+    if key is None:
+        s.fail_wrong(f"OpenSSL cannot read the public key: {_last_error}")
+        _last_error = "no error was recorded"
+    return key
 
 
 def public_key_to_der(key: PrivateKey | PublicKey) -> bytes | None:
@@ -525,10 +549,12 @@ def verify(
     scheme: RsaScheme,
     data: bytes,
     signature: bytes,
+    mask: int = 0,
 ) -> bool | None:
     """Whether `signature` is good for `data` hashed with `hashing_algorithm`
-    (0: none, as EdDSA wants). For ECDSA the signature is DER. None if this
-    side could not tell."""
+    (0: none, as EdDSA wants). For ECDSA the signature is DER. `mask` is the
+    hash of the mask of PSS (0: that of the message). None if this side could
+    not tell."""
     public = public_of(key)
     try:
         if hashing_algorithm != 0 and hash_of(hashing_algorithm) is None:
@@ -537,7 +563,7 @@ def verify(
             if isinstance(public, rsa.RSAPublicKey):
                 digest = _hash_or_default(hashing_algorithm)
                 padding: Any = (
-                    rsa_padding.PSS(rsa_padding.MGF1(digest), rsa_padding.PSS.AUTO)
+                    rsa_padding.PSS(rsa_padding.MGF1(hash_of(mask) or digest), rsa_padding.PSS.AUTO)
                     if scheme is RsaScheme.PSS
                     else rsa_padding.PKCS1v15()
                 )
@@ -559,15 +585,20 @@ def verify(
         return None
 
 
-def sign(key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes) -> bytes | None:
-    """Signs `data` hashed with `hashing_algorithm` (0: none)."""
+def sign(
+    key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes, mask: int = 0
+) -> bytes | None:
+    """Signs `data` hashed with `hashing_algorithm` (0: none), with `mask` as in
+    `verify`."""
     try:
         if hashing_algorithm != 0 and hash_of(hashing_algorithm) is None:
             raise ValueError(f"no digest for hashing algorithm {hashing_algorithm}")
         if isinstance(key, rsa.RSAPrivateKey):
             digest = _hash_or_default(hashing_algorithm)
             padding: Any = (
-                rsa_padding.PSS(rsa_padding.MGF1(digest), rsa_padding.PSS.DIGEST_LENGTH)
+                rsa_padding.PSS(
+                    rsa_padding.MGF1(hash_of(mask) or digest), rsa_padding.PSS.DIGEST_LENGTH
+                )
                 if scheme is RsaScheme.PSS
                 else rsa_padding.PKCS1v15()
             )
@@ -584,28 +615,33 @@ def sign(key: PrivateKey, hashing_algorithm: int, scheme: RsaScheme, data: bytes
         return None
 
 
-def _rsa_padding(hashing_algorithm: int) -> Any:
+def _rsa_padding(hashing_algorithm: int, mask: int) -> Any:
     digest = hash_of(hashing_algorithm) if hashing_algorithm != 0 else None
     if hashing_algorithm != 0 and digest is None:
         raise ValueError(f"no digest for hashing algorithm {hashing_algorithm}")
     if digest is not None:
-        return rsa_padding.OAEP(rsa_padding.MGF1(digest), digest, None)
+        return rsa_padding.OAEP(rsa_padding.MGF1(hash_of(mask) or digest), digest, None)
     return rsa_padding.PKCS1v15()
 
 
-def rsa_encrypt(key: PrivateKey | PublicKey, hashing_algorithm: int, data: bytes) -> bytes | None:
-    """RSA encryption with OAEP (`hashing_algorithm` given) or PKCS#1 v1.5 (0)."""
+def rsa_encrypt(
+    key: PrivateKey | PublicKey, hashing_algorithm: int, data: bytes, mask: int = 0
+) -> bytes | None:
+    """RSA encryption with OAEP (`hashing_algorithm` given, that of the mask too
+    unless `mask` says another) or PKCS#1 v1.5 (0)."""
     try:
-        return bytes(public_of(key).encrypt(data, _rsa_padding(hashing_algorithm)))
+        return bytes(public_of(key).encrypt(data, _rsa_padding(hashing_algorithm, mask)))
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
 
 
-def rsa_decrypt(key: PrivateKey, hashing_algorithm: int, data: bytes) -> bytes | None:
-    """RSA decryption with OAEP (`hashing_algorithm` given) or PKCS#1 v1.5 (0)."""
+def rsa_decrypt(
+    key: PrivateKey, hashing_algorithm: int, data: bytes, mask: int = 0
+) -> bytes | None:
+    """RSA decryption, padded as in `rsa_encrypt`."""
     try:
-        return bytes(key.decrypt(data, _rsa_padding(hashing_algorithm)))
+        return bytes(key.decrypt(data, _rsa_padding(hashing_algorithm, mask)))
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
@@ -668,6 +704,51 @@ def certificate_request(key: PrivateKey, common_name: str) -> bytes | None:
     except (ValueError, TypeError) as error:
         _failed(error)
         return None
+
+
+def of_this_machine() -> tuple[bytes, bytes]:
+    """A certificate of this machine alone (`127.0.0.1`) and its key, in PEM: its
+    own authority, for a server and a client that this program starts."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    name = _subject("127.0.0.1")
+    address = x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))])
+    certificate_ = (
+        _for_a_day(key.public_key(), name)
+        .subject_name(name)
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+        .add_extension(address, critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    return certificate_.public_bytes(serialization.Encoding.PEM), key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+
+
+def certificate_for(public: Any, host: str) -> bytes:
+    """A certificate for `public`, whose private key is not here, in PEM: its
+    authority is a key of this run."""
+    names = x509.SubjectAlternativeName([x509.DNSName(host)])
+    certificate_ = (
+        _for_a_day(public, _subject("kmipkit-interop authority"))
+        .subject_name(x509.Name([]))
+        .add_extension(names, critical=True)
+        .sign(ec.generate_private_key(ec.SECP256R1()), hashes.SHA256())
+    )
+    return certificate_.public_bytes(serialization.Encoding.PEM)
+
+
+def _for_a_day(public: Any, issuer: x509.Name) -> x509.CertificateBuilder:
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return (
+        x509.CertificateBuilder()
+        .issuer_name(issuer)
+        .public_key(public)
+        .serial_number(1)
+        .not_valid_before(now)
+        .not_valid_after(now + datetime.timedelta(days=1))
+    )
 
 
 def pkcs12_archive(key: PrivateKey, password: str) -> bytes | None:
@@ -745,3 +826,28 @@ def _name_of(name: x509.Name) -> str:
         value = attribute.value if isinstance(attribute.value, str) else ""
         parts.append(f'{field} = "{value}"')
     return "[" + ", ".join(parts) + "]"
+
+
+def post_quantum(name: str) -> bytes:
+    """A file of verifications/post-quantum, the keys that everybody has."""
+    return (Path(__file__).parents[3] / "post-quantum" / name).read_bytes()
+
+
+def common_data(case: str) -> list[list[str]]:
+    """The fields of each `data` line of a case of tests/common/cases.txt, which
+    is read where the repository has it: this program is run from there."""
+    path = Path(__file__).parents[4] / "tests" / "common" / "cases.txt"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    found = []
+    for line in lines[lines.index(f"case {case}") + 1 :]:
+        if line.startswith("case "):
+            break
+        if line.startswith("data "):
+            found.append(line.split(" ")[1:])
+    assert found, f"no data of {case}"
+    return found
+
+
+def unhex(text: str) -> bytes:
+    """The bytes a line has in hexadecimal; `-` is none."""
+    return bytes.fromhex("" if text == "-" else text)

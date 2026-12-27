@@ -5,6 +5,10 @@
 
 #pragma once
 
+#include <filesystem>
+
+#include <kmipkit/agility/agility.hpp>
+
 #include "kit.hpp"
 
 namespace kmipkit::verify {
@@ -43,14 +47,12 @@ std::string re_key(
     const std::string& old,
     std::optional<std::uint32_t> offset = {},
     const std::optional<Attributes>& attributes = {});
-/// Set Constraints; nothing clears them.
-void set_constraints(Session& s, const std::string& step, const std::optional<Item>& constraints);
-/// Set Constraints with none, so that the server does not keep those of a check: as the test
-/// cases TC-MD-22 to 24 do (no Constraints), and, if a server refuses that, with an empty
-/// Constraints (2.1 Table 325 has the field REQUIRED).
-void clear_constraints(Session& s);
-/// Set Defaults; nothing returns the server to its own.
-void set_defaults(Session& s, const std::string& step, const std::optional<Item>& defaults);
+/// What a check that changes the settings of the whole server needs: nobody runs it by accident
+/// where there are other clients.
+inline constexpr const char* OF_THE_SERVER[] = {"--server-settings", nullptr};
+/// Runs `body`, which changes a setting of the whole server, and leaves the server with the one it
+/// had, whatever happened in between.
+void keeping(Session& s, setting what, const std::function<void()>& body);
 /// Defaults Information with a Cryptographic Length of 256 for symmetric keys.
 [[nodiscard]] Item length_defaults();
 /// Registers and activates a password as Secret Data to derive keys from.
@@ -82,7 +84,7 @@ struct Certified {
 };
 
 /// Certify a new RSA public key, self-signed. The subject is given as the attributes KMIP
-/// defines, or, against Cosmian KMS (--vendor cosmian), the way it reads it.
+/// defines, or, the flexible way against Cosmian KMS, in the structure it reads.
 Certified self_signed(Session& s, const std::string& common_name);
 /// A certificate the server issued, for a check that needs one and does not care how it was
 /// asked for: self_signed(), and if the server refuses to certify a public key from attributes,
@@ -97,6 +99,72 @@ struct StoredCertificate {
 
 /// Get of a certificate.
 StoredCertificate get_certificate(Session& s, const std::string& id);
+
+// ---- settings.cpp ----
+
+/// The constraints or the defaults of the server, if it has some. It throws if a part of the answer
+/// could not be read: then this is not all there is.
+[[nodiscard]] std::optional<Item> read_setting(Client& client, setting what);
+/// Gives the server these, or none. A server may refuse to have no Constraints as the test cases
+/// TC-MD-22 to 24 say it, and is then given an empty one (2.1 Table 325 has the field REQUIRED).
+void write_setting(Client& client, setting what, const std::optional<Item>& had);
+
+// ---- checks_envelope.cpp ----
+
+/// What the server has to have for any of the envelope.
+inline constexpr const char* ENVELOPE_NEEDS[] = {"Encrypt", "Decrypt", nullptr};
+/// An Active AES-256 key that may Encrypt and Decrypt, destroyed when the check ends.
+std::string kms_key(Session& s);
+/// Fails unless `call` is refused as not authentic, and not for another reason.
+template <std::invocable Call>
+void refused(Session& s, const std::string& step, const Call& call) {
+    try {
+        call();
+    } catch (const Error& error) {
+        if (error.kind() == ErrorKind::Integrity) {
+            return;
+        }
+        throw s.failed(step, error);
+    }
+    throw Fail::wrong(std::format("{} was not refused", step));
+}
+
+/// A folder for the files of a check, removed when it ends.
+class Folder {
+public:
+    explicit Folder(Session& s);
+    Folder(const Folder&) = delete;
+    Folder& operator=(const Folder&) = delete;
+    ~Folder();
+    [[nodiscard]] std::string file(const std::string& name) const {
+        return (path_ / name).string();
+    }
+    [[nodiscard]] std::string path() const { return path_.string(); }
+    /// Its name, which no other check of any run has.
+    [[nodiscard]] std::string name() const { return path_.filename().string(); }
+
+private:
+    std::filesystem::path path_;
+};
+/// Writes a file of the check.
+void write_file(const std::string& path, std::span<const std::uint8_t> bytes);
+
+// ---- checks_algorithms.cpp ----
+
+/// How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the key.
+struct Spki {
+    Bytes start;
+    std::size_t key_bytes;
+};
+[[nodiscard]] const Spki& ml_kem_768_spki();
+[[nodiscard]] const Spki& ml_dsa_65_spki();
+/// The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how many
+/// there are.
+[[nodiscard]] Bytes post_quantum_info(const Bytes& raw);
+/// Signs and verifies on the server with a key pair; with `here`, OpenSSL verifies the signature
+/// too, with the public key the server returns.
+void server_signature(
+    Session& s, const kit::Pair& pair, const std::optional<Item>& parameters, bool here);
 
 // ---- checks_objects.cpp ----
 
@@ -113,7 +181,33 @@ kit::Pair register_rsa(Session& s);
 /// takes).
 kit::Pair register_ec(Session& s, int curve);
 
+// ---- checks_policies.cpp ----
+
+/// The policy of the checks, with the length of its data keys.
+[[nodiscard]] std::string policy_text(std::int32_t length);
+/// What a check does under a guard.
+using Guarded = std::function<void(Session&, agility::Guard&)>;
+/// Runs `body` with every request of the connection under `guard`. The connection is dropped
+/// afterwards, so that no other check has the guard.
+void guarded(Session& s, agility::Guard& guard, const Guarded& body);
+/// A key made by a recipe.
+agility::Created make(
+    Session& s, const agility::Guard& guard, const std::string& recipe, const std::string& name);
+void expect_length(Session& s, const std::string& key, std::int32_t length);
+/// A check that needs the rules of this program: with policies of the user (--policy) it is not
+/// run, since theirs may say anything else.
+void ours(
+    Session& s,
+    area table,
+    const std::string& row,
+    const std::string& variant,
+    const std::string& sent,
+    const Session::Body& body);
+
 // ---- checks_versions.cpp ----
+
+/// Ends the check in a version before `first`, which does not have `what`.
+void since(Session& s, Version first, const std::string& what);
 
 /// A Create the server left pending: the name of its key and its Asynchronous Correlation Value.
 struct Pending {

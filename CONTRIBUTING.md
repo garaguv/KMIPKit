@@ -275,7 +275,8 @@ GitHub release, then publishes to the registries
 
 1. For each package to release, bump its version by SemVer: MAJOR when a
    user must change, MINOR when something is added (an operation, a
-   setting, a KMIP version), PATCH for a fix. The file with the version of each
+   setting, a KMIP version), PATCH for a fix (1.5.0 was the one MINOR that broke:
+   [decision 0084](docs/decisions/0084-one-way-in-the-eight-languages.md)). The file with the version of each
    package is in [this table](docs/releases.md#each-package-has-its-own-version).
    A new version of a package of the core is
    also the one that what depends on it asks for

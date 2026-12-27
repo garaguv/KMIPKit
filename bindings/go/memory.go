@@ -8,7 +8,6 @@ import "C"
 
 import (
 	"fmt"
-	"log/slog"
 	"strconv"
 	"strings"
 	"unsafe"
@@ -96,10 +95,19 @@ func (a *arena) cTextUnchecked(text string) *C.char {
 	return (*C.char)(pointer)
 }
 
-// cTextOrNil is nil for "", which the library takes as "not given".
+// EmptyText is an empty text that is given, for a field where "" means "not
+// given": with ClientCorrelationValue: kmipkit.EmptyText the header has a
+// Client Correlation Value, and it is empty. From 1.5.0 on.
+const EmptyText = "\x00"
+
+// cTextOrNil is nil for "", which the library takes as "not given", and
+// an empty text for EmptyText.
 func (a *arena) cTextOrNil(text string) *C.char {
-	if text == "" {
+	switch text {
+	case "":
 		return nil
+	case EmptyText:
+		text = ""
 	}
 	return a.cText(text)
 }
@@ -158,9 +166,8 @@ func (a *arena) secrets(list []Secret) C.kmip_bytes_list {
 
 func (a *arena) id(id ID) C.kmip_id {
 	if id.Kind == idMissing {
-		slog.Warn("no identifier (ID{}) is deprecated, and the next major version refuses it: "+
-			"for the object of an earlier request of the batch, write PlaceholderID(UniqueIdentifierIDPlaceholder)",
-			"package", "kmipkit")
+		a.fail(argumentError("there is no identifier (ID{}): for the object of an earlier request of the batch, " +
+			"write PlaceholderID(UniqueIdentifierIDPlaceholder)"))
 		return C.kmip_id{}
 	}
 	out := C.kmip_id{kind: C.uint32_t(id.Kind), number: C.int32_t(id.Number)}
@@ -469,8 +476,8 @@ const (
 	IDIndex IDKind = C.KMIP_ID_INDEX
 
 	// idMissing is what a constructor was given no identifier for. The
-	// library has no such form: it is left out, with a warning in the log,
-	// unless the program puts an identifier in its place first.
+	// library has no such form: the request is an error, unless the program
+	// puts an identifier in its place first.
 	idMissing IDKind = 1 << 31
 )
 
@@ -519,7 +526,7 @@ func (id ID) IsZero() bool { return id == ID{} || id.Kind == idMissing }
 
 // given is id for the request of a constructor. Left out, a server would take
 // the object an earlier request of the batch left: that has to be asked for,
-// with PlaceholderID, and the next MAJOR refuses the rest.
+// with PlaceholderID, and the rest is an error.
 func given(id ID) ID {
 	if id.IsZero() {
 		return ID{Kind: idMissing}

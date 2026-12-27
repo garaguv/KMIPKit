@@ -69,7 +69,7 @@ def pending_creations() -> tuple[list[bytes], list[bytes]]:
 finished, running = pending_creations()
 for correlation_value in finished:
     polled = client.poll(asynchronous_correlation_value=correlation_value)
-    print("ready:", CreateResponse.from_poll(polled).unique_identifier)
+    print("ready:", CreateResponse.from_poll(polled, client.version).unique_identifier)
 print(len(running), "still running")
 ```
 

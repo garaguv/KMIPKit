@@ -163,6 +163,188 @@ async fn a_connection() {
 }
 
 #[tokio::test]
+async fn ready_is_that_the_server_takes_the_client() {
+    let lab = Lab::new();
+    let tried = async |password: &str, version: Value| {
+        let mut values = lab.identity();
+        values.push(("username", b"operator".to_vec()));
+        values.push(("password", password.into()));
+        lab.secret("team", "kms-client", &values);
+        let spec = json!({"spec": {"kmipVersion": version}});
+        lab.apply("kmipconnections", "team", "kms", spec);
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap();
+        lab.ready("kmipconnections", "kms")
+    };
+    lab.kms.state.lock().unwrap().password = Some(("operator".into(), "hunter2".into()));
+    // With the version said nothing is asked to connect, and without it only
+    // what the server answers to anybody.
+    for version in [json!("2.1"), Value::Null] {
+        let (ready, reason, _) = tried("hunter2", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (true, "Connected"), "{version}");
+        let (ready, reason, message) = tried("not-this-one", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (false, "AuthenticationFailed"));
+        assert!(!message.contains("not-this-one"), "{message}");
+        assert!(lab.status("kmipconnections", "kms")["kmipVersion"].is_null());
+        // The server knows the client, and does not let it ask.
+        lab.kms.state.lock().unwrap().refuses = vec![Operation::Query];
+        let (ready, reason, message) = tried("hunter2", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (true, "Connected"), "{message}");
+        assert!(message.contains("Permission Denied"), "{message}");
+        let (ready, reason, _) = tried("not-this-one", version).await;
+        assert_eq!((ready, reason.as_str()), (false, "AuthenticationFailed"));
+        lab.kms.state.lock().unwrap().refuses.clear();
+    }
+}
+
+#[tokio::test]
+async fn the_rest_of_a_connection_reaches_the_server() {
+    let lab = Lab::new();
+    let look = async || {
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap();
+        lab.ready("kmipconnections", "kms")
+    };
+    assert!(look().await.0);
+    // Two requests, with what the Secret has.
+    let twice = |spec: Value, values: Vec<(&str, Vec<u8>)>| {
+        lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+        let one: KmipConnection = lab.get("kmipconnections", "team", "kms").unwrap();
+        let values = values.into_iter();
+        let values = values.map(|(key, value)| (key.to_string(), value));
+        let who = kms::Credentials::new(values.collect()).unwrap();
+        kms::with(&one.spec, who, |client| {
+            client.locate().send()?;
+            client.locate().send()?;
+            Ok(())
+        })
+    };
+    // In one connection, or in one each.
+    let made = |spec: Value| {
+        let connections = || {
+            lab.kms
+                .connections
+                .load(std::sync::atomic::Ordering::SeqCst)
+        };
+        let before = connections();
+        twice(spec, lab.identity()).unwrap();
+        connections() - before
+    };
+    let one = made(json!({"kmipVersion": "2.1"}));
+    let each = made(json!({"connection": "per-request"}));
+    assert!(one == 1 && each > 1, "{one} {each}");
+    let spec = json!({"spec": {"httpsPath": "/kms"}});
+    lab.apply("kmipconnections", "team", "kms", spec);
+    let (_, reason, message) = look().await;
+    assert_eq!(reason, "InvalidSpec");
+    assert!(message.contains("httpsPath"), "{message}");
+
+    // What a server receives over HTTPS: the path, and the credential.
+    let tls = lab.certificates.acceptor(openssl::ssl::SslVersion::TLS1_3);
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (send, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let stream = tls.build().accept(listener.accept().unwrap().0).unwrap();
+        let request = servers::read_request(&mut std::io::BufReader::new(stream));
+        send.send(request.unwrap()).unwrap();
+    });
+    let device = [
+        ("device-serial-number", "serial-1"),
+        ("device-password", "hunter2"),
+        ("device-identifier", "device-1"),
+        ("network-identifier", "network-1"),
+        ("machine-identifier", "machine-1"),
+        ("media-identifier", "media-1"),
+    ];
+    let mut values = lab.identity();
+    values.extend(device.map(|(key, value)| (key, value.into())));
+    let spec = json!({"port": port, "connection": "persistent", "transport": "json-https", "kmipVersion": "2.1"});
+    let failure = twice(spec, values).unwrap_err();
+    assert!(!failure.message.contains("hunter2"), "{failure}");
+    let received = received.recv_timeout(Duration::from_secs(10));
+    let received = received.unwrap_or_else(|_| panic!("{failure}"));
+    assert!(received.line.contains(" /kms "), "{}", received.line);
+    let body = String::from_utf8(received.body).unwrap();
+    for (key, value) in device {
+        assert!(body.contains(value), "{key}: {body}");
+    }
+    // Of nobody.
+    let nobody = std::collections::BTreeMap::from([("device-password".into(), vec![b'x'])]);
+    let refused = kms::Credentials::new(nobody).err().unwrap();
+    assert!(
+        refused.message.contains("device-serial-number"),
+        "{refused}"
+    );
+}
+
+/// Each setting of TLS as what the connection is: the fake server has a key of
+/// a curve and TLS 1.3 alone.
+#[tokio::test]
+async fn the_settings_of_tls_reach_the_connection() {
+    let lab = Lab::new();
+    let of = &lab.certificates;
+    let list = |revoked: &[_]| of.authority.revocation_list(revoked, 7);
+    let text = |list: Vec<u8>| String::from_utf8(list).unwrap();
+    let revoked = list(&[&of.server]);
+    let tried = async |spec: Value, reason: &str, says: &str| {
+        lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap();
+        let (_, said, message) = lab.ready("kmipconnections", "kms");
+        assert_eq!(said, reason, "{spec}: {message}");
+        assert!(message.contains(says), "{spec}: {message}");
+    };
+    let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",
+        "signatureAlgorithms": "ecdsa_secp256r1_sha256", "crl": text(list(&[]))});
+    tried(good, "Connected", "").await;
+    tried(json!({"crl": text(revoked.clone())}), "KmipTls", "revoked").await;
+    // That of the Secret, if the connection has none.
+    let mut values = lab.identity();
+    values.push(("ca.crl", revoked));
+    lab.secret("team", "kms-client", &values);
+    tried(json!({"crl": null}), "KmipTls", "revoked").await;
+    let none = json!({"data": {"ca.crl": null}});
+    lab.apply("secrets", "team", "kms-client", none);
+    tried(json!({}), "Connected", "").await;
+    let other = json!({"signatureAlgorithms": "rsa_pss_rsae_sha256"});
+    tried(other, "KmipTls", "").await;
+    let old =
+        json!({"signatureAlgorithms": null, "minimumTlsVersion": null, "maximumTlsVersion": "1.2"});
+    tried(old, "KmipTls", "").await;
+    // One that OpenSSL does not have is said by what it is.
+    for (setting, says) in [
+        ("cipherList", "cipher list"),
+        ("cipherSuites", "cipher suites"),
+        ("groups", "groups"),
+        ("signatureAlgorithms", "signature algorithm"),
+    ] {
+        tried(
+            json!({(setting): "NO-SUCH-NAME"}),
+            "KmipConfiguration",
+            says,
+        )
+        .await;
+        tried(
+            json!({(setting): null, "maximumTlsVersion": null}),
+            "Connected",
+            "",
+        )
+        .await;
+    }
+    tried(
+        json!({"minimumTlsVersion": "1.1"}),
+        "InvalidSpec",
+        "minimumTlsVersion",
+    )
+    .await;
+    let mine = format!("kmipkit-{}-", std::process::id());
+    let left = std::fs::read_dir(std::env::temp_dir()).unwrap().flatten();
+    let left = left.filter(|file| file.file_name().to_string_lossy().starts_with(&mine));
+    assert_eq!(left.count(), 0, "the lists are not left behind");
+}
+
+#[tokio::test]
 async fn a_key_is_made_once_and_kept() {
     let lab = Lab::new();
     lab.declare(json!({}));
@@ -789,7 +971,7 @@ fn the_manifests() {
         "manifests/crds.yaml is old: cargo run -- crds > manifests/crds.yaml"
     );
     assert!(!crds.contains("format: uint"), "kubectl warns of it");
-    // What `kms::connect` refuses, the API server refuses first.
+    // What `kms::with` refuses, the API server refuses first.
     assert!(crds.contains("                enum:\n                - \"2.0\"\n                - \"2.1\"\n                - \"3.0\"\n"));
     let version = format!(
         "ghcr.io/garaguv/kmipkit-kubernetes:{}\n",

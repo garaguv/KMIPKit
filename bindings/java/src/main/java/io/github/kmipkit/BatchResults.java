@@ -61,7 +61,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment payload = marshal.pointer();
             MemorySegment error = marshal.pointer();
-            KmipException.check(Native.kmip_batch_get_payload(results, receipt.number(), payload, error), error);
+            KmipException.check(Native.kmip_batch_get_payload(results, receipt.given(), payload, error), error);
             return Item.owned(payload.get(ADDRESS, 0), "the payload");
         } catch (KmipException failure) {
             return failure;
@@ -73,7 +73,7 @@ public final class BatchResults {
         try (Marshal marshal = new Marshal()) {
             MemorySegment response = marshal.sized(request.responseLayout());
             MemorySegment error = marshal.pointer();
-            int status = Native.kmip_batch_get(results, receipt.number(), request.operation(), response, error);
+            int status = Native.kmip_batch_get(results, receipt.given(), request.operation(), response, error);
             try {
                 KmipException.check(status, error);
                 return request.read(response);
@@ -150,6 +150,22 @@ public final class BatchResults {
     public boolean succeeded(Receipt<?> receipt) {
         Object outcome = outcomes.get(receipt);
         return outcome != null && !(outcome instanceof KmipException);
+    }
+
+    /**
+     * The error of one request: what {@link #get} would throw, without throwing it. From 1.5.0 on.
+     *
+     * @param receipt what adding it gave
+     * @return its error, or null if it has a response
+     * @throws IllegalArgumentException if the receipt is not of this batch
+     */
+    public KmipException error(Receipt<?> receipt) {
+        try {
+            answered(outcomes, receipt);
+            return null;
+        } catch (KmipException failure) {
+            return failure;
+        }
     }
 
     /**

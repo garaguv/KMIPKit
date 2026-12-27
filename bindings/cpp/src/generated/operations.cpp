@@ -1750,7 +1750,8 @@ ValidateRequest from_c(const kmip_validate_request& c) {
 
 /// The answer of a *Poll*, read as the response `C` of `operation`.
 template <typename C>
-auto from_poll(const PollResponse& polled, std::uint32_t operation) {
+auto from_poll(
+    const PollResponse& polled, std::uint32_t operation, Version version) {
     Arena arena;
     kmip_poll_response given{};
     given.size = sizeof(given);
@@ -1761,7 +1762,8 @@ auto from_poll(const PollResponse& polled, std::uint32_t operation) {
     response.size = sizeof(response);
     const ResponseGuard guard(&response);
     kmip_error* error = nullptr;
-    const kmip_status status = KMIPKIT_C(kmip_from_poll)(&given, operation, &response, &error);
+    const kmip_status status = KMIPKIT_C(kmip_from_poll)(
+        &given, operation, static_cast<std::uint32_t>(version), &response, &error);
     if (status != KMIP_STATUS_OK) {
         throw_error(status, error);
     }
@@ -1781,9 +1783,9 @@ void ActivateResponse::wipe() noexcept {
     info.wipe();
 }
 
-ActivateResponse ActivateResponse::from_poll(const PollResponse& polled) {
+ActivateResponse ActivateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_activate_response>(
-        polled, spec::to_raw(spec::Operation::Activate));
+        polled, spec::to_raw(spec::Operation::Activate), version);
 }
 
 ActivateResponse Client::activate(const ActivateRequest& request, const CallOptions& call) {
@@ -1938,7 +1940,7 @@ Receipt<ActivateResponse> Batch::add_activate(const ActivateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ActivateResponse>{index, number_};
+    return Receipt<ActivateResponse>{index, number()};
 }
 
 template <>
@@ -1954,9 +1956,9 @@ void AddAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
-AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled) {
+AddAttributeResponse AddAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_add_attribute_response>(
-        polled, spec::to_raw(spec::Operation::AddAttribute));
+        polled, spec::to_raw(spec::Operation::AddAttribute), version);
 }
 
 AddAttributeResponse Client::add_attribute(const AddAttributeRequest& request, const CallOptions& call) {
@@ -2111,7 +2113,7 @@ Receipt<AddAttributeResponse> Batch::add_add_attribute(const AddAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AddAttributeResponse>{index, number_};
+    return Receipt<AddAttributeResponse>{index, number()};
 }
 
 template <>
@@ -2130,9 +2132,9 @@ void AdjustAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
-AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& polled) {
+AdjustAttributeResponse AdjustAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_adjust_attribute_response>(
-        polled, spec::to_raw(spec::Operation::AdjustAttribute));
+        polled, spec::to_raw(spec::Operation::AdjustAttribute), version);
 }
 
 AdjustAttributeResponse Client::adjust_attribute(const AdjustAttributeRequest& request, const CallOptions& call) {
@@ -2287,7 +2289,7 @@ Receipt<AdjustAttributeResponse> Batch::add_adjust_attribute(const AdjustAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<AdjustAttributeResponse>{index, number_};
+    return Receipt<AdjustAttributeResponse>{index, number()};
 }
 
 template <>
@@ -2302,9 +2304,9 @@ void ArchiveResponse::wipe() noexcept {
     info.wipe();
 }
 
-ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled) {
+ArchiveResponse ArchiveResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_archive_response>(
-        polled, spec::to_raw(spec::Operation::Archive));
+        polled, spec::to_raw(spec::Operation::Archive), version);
 }
 
 ArchiveResponse Client::archive(const ArchiveRequest& request, const CallOptions& call) {
@@ -2459,7 +2461,7 @@ Receipt<ArchiveResponse> Batch::add_archive(const ArchiveRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ArchiveResponse>{index, number_};
+    return Receipt<ArchiveResponse>{index, number()};
 }
 
 template <>
@@ -2474,9 +2476,9 @@ void CancelResponse::wipe() noexcept {
     info.wipe();
 }
 
-CancelResponse CancelResponse::from_poll(const PollResponse& polled) {
+CancelResponse CancelResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_cancel_response>(
-        polled, spec::to_raw(spec::Operation::Cancel));
+        polled, spec::to_raw(spec::Operation::Cancel), version);
 }
 
 CancelResponse Client::cancel(const CancelRequest& request, const CallOptions& call) {
@@ -2631,7 +2633,7 @@ Receipt<CancelResponse> Batch::add_cancel(const CancelRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CancelResponse>{index, number_};
+    return Receipt<CancelResponse>{index, number()};
 }
 
 template <>
@@ -2649,9 +2651,9 @@ void CertifyResponse::wipe() noexcept {
     info.wipe();
 }
 
-CertifyResponse CertifyResponse::from_poll(const PollResponse& polled) {
+CertifyResponse CertifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_certify_response>(
-        polled, spec::to_raw(spec::Operation::Certify));
+        polled, spec::to_raw(spec::Operation::Certify), version);
 }
 
 CertifyResponse Client::certify(const CertifyRequest& request, const CallOptions& call) {
@@ -2806,7 +2808,7 @@ Receipt<CertifyResponse> Batch::add_certify(const CertifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CertifyResponse>{index, number_};
+    return Receipt<CertifyResponse>{index, number()};
 }
 
 template <>
@@ -2821,9 +2823,9 @@ void CheckResponse::wipe() noexcept {
     info.wipe();
 }
 
-CheckResponse CheckResponse::from_poll(const PollResponse& polled) {
+CheckResponse CheckResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_check_response>(
-        polled, spec::to_raw(spec::Operation::Check));
+        polled, spec::to_raw(spec::Operation::Check), version);
 }
 
 CheckResponse Client::check(const CheckRequest& request, const CallOptions& call) {
@@ -2978,7 +2980,7 @@ Receipt<CheckResponse> Batch::add_check(const CheckRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CheckResponse>{index, number_};
+    return Receipt<CheckResponse>{index, number()};
 }
 
 template <>
@@ -2994,9 +2996,9 @@ void CreateResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateResponse CreateResponse::from_poll(const PollResponse& polled) {
+CreateResponse CreateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_response>(
-        polled, spec::to_raw(spec::Operation::Create));
+        polled, spec::to_raw(spec::Operation::Create), version);
 }
 
 CreateResponse Client::create(const CreateRequest& request, const CallOptions& call) {
@@ -3151,7 +3153,7 @@ Receipt<CreateResponse> Batch::add_create(const CreateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateResponse>{index, number_};
+    return Receipt<CreateResponse>{index, number()};
 }
 
 template <>
@@ -3168,9 +3170,9 @@ void CreateCredentialResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse& polled) {
+CreateCredentialResponse CreateCredentialResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_credential_response>(
-        polled, spec::to_raw(spec::Operation::CreateCredential));
+        polled, spec::to_raw(spec::Operation::CreateCredential), version);
 }
 
 CreateCredentialResponse Client::create_credential(const CreateCredentialRequest& request, const CallOptions& call) {
@@ -3325,7 +3327,7 @@ Receipt<CreateCredentialResponse> Batch::add_create_credential(const CreateCrede
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateCredentialResponse>{index, number_};
+    return Receipt<CreateCredentialResponse>{index, number()};
 }
 
 template <>
@@ -3341,9 +3343,9 @@ void CreateGroupResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled) {
+CreateGroupResponse CreateGroupResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_group_response>(
-        polled, spec::to_raw(spec::Operation::CreateGroup));
+        polled, spec::to_raw(spec::Operation::CreateGroup), version);
 }
 
 CreateGroupResponse Client::create_group(const CreateGroupRequest& request, const CallOptions& call) {
@@ -3498,7 +3500,7 @@ Receipt<CreateGroupResponse> Batch::add_create_group(const CreateGroupRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateGroupResponse>{index, number_};
+    return Receipt<CreateGroupResponse>{index, number()};
 }
 
 template <>
@@ -3525,9 +3527,9 @@ void CreateKeyPairResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polled) {
+CreateKeyPairResponse CreateKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_key_pair_response>(
-        polled, spec::to_raw(spec::Operation::CreateKeyPair));
+        polled, spec::to_raw(spec::Operation::CreateKeyPair), version);
 }
 
 CreateKeyPairResponse Client::create_key_pair(const CreateKeyPairRequest& request, const CallOptions& call) {
@@ -3682,7 +3684,7 @@ Receipt<CreateKeyPairResponse> Batch::add_create_key_pair(const CreateKeyPairReq
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateKeyPairResponse>{index, number_};
+    return Receipt<CreateKeyPairResponse>{index, number()};
 }
 
 template <>
@@ -3698,9 +3700,9 @@ void CreateSplitKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled) {
+CreateSplitKeyResponse CreateSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_split_key_response>(
-        polled, spec::to_raw(spec::Operation::CreateSplitKey));
+        polled, spec::to_raw(spec::Operation::CreateSplitKey), version);
 }
 
 CreateSplitKeyResponse Client::create_split_key(const CreateSplitKeyRequest& request, const CallOptions& call) {
@@ -3855,7 +3857,7 @@ Receipt<CreateSplitKeyResponse> Batch::add_create_split_key(const CreateSplitKey
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateSplitKeyResponse>{index, number_};
+    return Receipt<CreateSplitKeyResponse>{index, number()};
 }
 
 template <>
@@ -3871,9 +3873,9 @@ void CreateUserResponse::wipe() noexcept {
     info.wipe();
 }
 
-CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled) {
+CreateUserResponse CreateUserResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_create_user_response>(
-        polled, spec::to_raw(spec::Operation::CreateUser));
+        polled, spec::to_raw(spec::Operation::CreateUser), version);
 }
 
 CreateUserResponse Client::create_user(const CreateUserRequest& request, const CallOptions& call) {
@@ -4028,7 +4030,7 @@ Receipt<CreateUserResponse> Batch::add_create_user(const CreateUserRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<CreateUserResponse>{index, number_};
+    return Receipt<CreateUserResponse>{index, number()};
 }
 
 template <>
@@ -4046,9 +4048,9 @@ void DeactivateResponse::wipe() noexcept {
     info.wipe();
 }
 
-DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled) {
+DeactivateResponse DeactivateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_deactivate_response>(
-        polled, spec::to_raw(spec::Operation::Deactivate));
+        polled, spec::to_raw(spec::Operation::Deactivate), version);
 }
 
 DeactivateResponse Client::deactivate(const DeactivateRequest& request, const CallOptions& call) {
@@ -4203,7 +4205,7 @@ Receipt<DeactivateResponse> Batch::add_deactivate(const DeactivateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeactivateResponse>{index, number_};
+    return Receipt<DeactivateResponse>{index, number()};
 }
 
 template <>
@@ -4225,9 +4227,9 @@ void DecapsulateResponse::wipe() noexcept {
     info.wipe();
 }
 
-DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled) {
+DecapsulateResponse DecapsulateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_decapsulate_response>(
-        polled, spec::to_raw(spec::Operation::Decapsulate));
+        polled, spec::to_raw(spec::Operation::Decapsulate), version);
 }
 
 DecapsulateResponse Client::decapsulate(const DecapsulateRequest& request, const CallOptions& call) {
@@ -4382,7 +4384,7 @@ Receipt<DecapsulateResponse> Batch::add_decapsulate(const DecapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecapsulateResponse>{index, number_};
+    return Receipt<DecapsulateResponse>{index, number()};
 }
 
 template <>
@@ -4406,9 +4408,9 @@ void DecryptResponse::wipe() noexcept {
     info.wipe();
 }
 
-DecryptResponse DecryptResponse::from_poll(const PollResponse& polled) {
+DecryptResponse DecryptResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_decrypt_response>(
-        polled, spec::to_raw(spec::Operation::Decrypt));
+        polled, spec::to_raw(spec::Operation::Decrypt), version);
 }
 
 DecryptResponse Client::decrypt(const DecryptRequest& request, const CallOptions& call) {
@@ -4563,7 +4565,7 @@ Receipt<DecryptResponse> Batch::add_decrypt(const DecryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DecryptResponse>{index, number_};
+    return Receipt<DecryptResponse>{index, number()};
 }
 
 template <>
@@ -4586,9 +4588,9 @@ void DelegatedLoginResponse::wipe() noexcept {
     info.wipe();
 }
 
-DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& polled) {
+DelegatedLoginResponse DelegatedLoginResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_delegated_login_response>(
-        polled, spec::to_raw(spec::Operation::DelegatedLogin));
+        polled, spec::to_raw(spec::Operation::DelegatedLogin), version);
 }
 
 DelegatedLoginResponse Client::delegated_login(const DelegatedLoginRequest& request, const CallOptions& call) {
@@ -4743,7 +4745,7 @@ Receipt<DelegatedLoginResponse> Batch::add_delegated_login(const DelegatedLoginR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DelegatedLoginResponse>{index, number_};
+    return Receipt<DelegatedLoginResponse>{index, number()};
 }
 
 template <>
@@ -4764,9 +4766,9 @@ void DeleteAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
-DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& polled) {
+DeleteAttributeResponse DeleteAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_delete_attribute_response>(
-        polled, spec::to_raw(spec::Operation::DeleteAttribute));
+        polled, spec::to_raw(spec::Operation::DeleteAttribute), version);
 }
 
 DeleteAttributeResponse Client::delete_attribute(const DeleteAttributeRequest& request, const CallOptions& call) {
@@ -4921,7 +4923,7 @@ Receipt<DeleteAttributeResponse> Batch::add_delete_attribute(const DeleteAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeleteAttributeResponse>{index, number_};
+    return Receipt<DeleteAttributeResponse>{index, number()};
 }
 
 template <>
@@ -4938,9 +4940,9 @@ void DeriveKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
-DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled) {
+DeriveKeyResponse DeriveKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_derive_key_response>(
-        polled, spec::to_raw(spec::Operation::DeriveKey));
+        polled, spec::to_raw(spec::Operation::DeriveKey), version);
 }
 
 DeriveKeyResponse Client::derive_key(const DeriveKeyRequest& request, const CallOptions& call) {
@@ -5095,7 +5097,7 @@ Receipt<DeriveKeyResponse> Batch::add_derive_key(const DeriveKeyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DeriveKeyResponse>{index, number_};
+    return Receipt<DeriveKeyResponse>{index, number()};
 }
 
 template <>
@@ -5110,9 +5112,9 @@ void DestroyResponse::wipe() noexcept {
     info.wipe();
 }
 
-DestroyResponse DestroyResponse::from_poll(const PollResponse& polled) {
+DestroyResponse DestroyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_destroy_response>(
-        polled, spec::to_raw(spec::Operation::Destroy));
+        polled, spec::to_raw(spec::Operation::Destroy), version);
 }
 
 DestroyResponse Client::destroy(const DestroyRequest& request, const CallOptions& call) {
@@ -5267,7 +5269,7 @@ Receipt<DestroyResponse> Batch::add_destroy(const DestroyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DestroyResponse>{index, number_};
+    return Receipt<DestroyResponse>{index, number()};
 }
 
 template <>
@@ -5288,9 +5290,9 @@ void DiscoverVersionsResponse::wipe() noexcept {
     info.wipe();
 }
 
-DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse& polled) {
+DiscoverVersionsResponse DiscoverVersionsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_discover_versions_response>(
-        polled, spec::to_raw(spec::Operation::DiscoverVersions));
+        polled, spec::to_raw(spec::Operation::DiscoverVersions), version);
 }
 
 DiscoverVersionsResponse Client::discover_versions(const DiscoverVersionsRequest& request, const CallOptions& call) {
@@ -5445,7 +5447,7 @@ Receipt<DiscoverVersionsResponse> Batch::add_discover_versions(const DiscoverVer
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<DiscoverVersionsResponse>{index, number_};
+    return Receipt<DiscoverVersionsResponse>{index, number()};
 }
 
 template <>
@@ -5467,9 +5469,9 @@ void EncapsulateResponse::wipe() noexcept {
     info.wipe();
 }
 
-EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled) {
+EncapsulateResponse EncapsulateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_encapsulate_response>(
-        polled, spec::to_raw(spec::Operation::Encapsulate));
+        polled, spec::to_raw(spec::Operation::Encapsulate), version);
 }
 
 EncapsulateResponse Client::encapsulate(const EncapsulateRequest& request, const CallOptions& call) {
@@ -5624,7 +5626,7 @@ Receipt<EncapsulateResponse> Batch::add_encapsulate(const EncapsulateRequest& re
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncapsulateResponse>{index, number_};
+    return Receipt<EncapsulateResponse>{index, number()};
 }
 
 template <>
@@ -5648,9 +5650,9 @@ void EncryptResponse::wipe() noexcept {
     info.wipe();
 }
 
-EncryptResponse EncryptResponse::from_poll(const PollResponse& polled) {
+EncryptResponse EncryptResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_encrypt_response>(
-        polled, spec::to_raw(spec::Operation::Encrypt));
+        polled, spec::to_raw(spec::Operation::Encrypt), version);
 }
 
 EncryptResponse Client::encrypt(const EncryptRequest& request, const CallOptions& call) {
@@ -5805,7 +5807,7 @@ Receipt<EncryptResponse> Batch::add_encrypt(const EncryptRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<EncryptResponse>{index, number_};
+    return Receipt<EncryptResponse>{index, number()};
 }
 
 template <>
@@ -5825,9 +5827,9 @@ void ExportResponse::wipe() noexcept {
     info.wipe();
 }
 
-ExportResponse ExportResponse::from_poll(const PollResponse& polled) {
+ExportResponse ExportResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_export_response>(
-        polled, spec::to_raw(spec::Operation::Export));
+        polled, spec::to_raw(spec::Operation::Export), version);
 }
 
 ExportResponse Client::export_object(const ExportRequest& request, const CallOptions& call) {
@@ -5982,7 +5984,7 @@ Receipt<ExportResponse> Batch::add_export_object(const ExportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ExportResponse>{index, number_};
+    return Receipt<ExportResponse>{index, number()};
 }
 
 template <>
@@ -6001,9 +6003,9 @@ void GetResponse::wipe() noexcept {
     info.wipe();
 }
 
-GetResponse GetResponse::from_poll(const PollResponse& polled) {
+GetResponse GetResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_response>(
-        polled, spec::to_raw(spec::Operation::Get));
+        polled, spec::to_raw(spec::Operation::Get), version);
 }
 
 GetResponse Client::get(const GetRequest& request, const CallOptions& call) {
@@ -6158,7 +6160,7 @@ Receipt<GetResponse> Batch::add_get(const GetRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetResponse>{index, number_};
+    return Receipt<GetResponse>{index, number()};
 }
 
 template <>
@@ -6176,9 +6178,9 @@ void GetAttributeListResponse::wipe() noexcept {
     info.wipe();
 }
 
-GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled) {
+GetAttributeListResponse GetAttributeListResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_attribute_list_response>(
-        polled, spec::to_raw(spec::Operation::GetAttributeList));
+        polled, spec::to_raw(spec::Operation::GetAttributeList), version);
 }
 
 GetAttributeListResponse Client::get_attribute_list(const GetAttributeListRequest& request, const CallOptions& call) {
@@ -6333,7 +6335,7 @@ Receipt<GetAttributeListResponse> Batch::add_get_attribute_list(const GetAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributeListResponse>{index, number_};
+    return Receipt<GetAttributeListResponse>{index, number()};
 }
 
 template <>
@@ -6352,9 +6354,9 @@ void GetAttributesResponse::wipe() noexcept {
     info.wipe();
 }
 
-GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polled) {
+GetAttributesResponse GetAttributesResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_attributes_response>(
-        polled, spec::to_raw(spec::Operation::GetAttributes));
+        polled, spec::to_raw(spec::Operation::GetAttributes), version);
 }
 
 GetAttributesResponse Client::get_attributes(const GetAttributesRequest& request, const CallOptions& call) {
@@ -6509,7 +6511,7 @@ Receipt<GetAttributesResponse> Batch::add_get_attributes(const GetAttributesRequ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetAttributesResponse>{index, number_};
+    return Receipt<GetAttributesResponse>{index, number()};
 }
 
 template <>
@@ -6527,9 +6529,9 @@ void GetConstraintsResponse::wipe() noexcept {
     info.wipe();
 }
 
-GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& polled) {
+GetConstraintsResponse GetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_constraints_response>(
-        polled, spec::to_raw(spec::Operation::GetConstraints));
+        polled, spec::to_raw(spec::Operation::GetConstraints), version);
 }
 
 GetConstraintsResponse Client::get_constraints(const GetConstraintsRequest& request, const CallOptions& call) {
@@ -6684,7 +6686,7 @@ Receipt<GetConstraintsResponse> Batch::add_get_constraints(const GetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetConstraintsResponse>{index, number_};
+    return Receipt<GetConstraintsResponse>{index, number()};
 }
 
 template <>
@@ -6699,9 +6701,9 @@ void GetUsageAllocationResponse::wipe() noexcept {
     info.wipe();
 }
 
-GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled) {
+GetUsageAllocationResponse GetUsageAllocationResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_get_usage_allocation_response>(
-        polled, spec::to_raw(spec::Operation::GetUsageAllocation));
+        polled, spec::to_raw(spec::Operation::GetUsageAllocation), version);
 }
 
 GetUsageAllocationResponse Client::get_usage_allocation(const GetUsageAllocationRequest& request, const CallOptions& call) {
@@ -6856,7 +6858,7 @@ Receipt<GetUsageAllocationResponse> Batch::add_get_usage_allocation(const GetUsa
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<GetUsageAllocationResponse>{index, number_};
+    return Receipt<GetUsageAllocationResponse>{index, number()};
 }
 
 template <>
@@ -6878,9 +6880,9 @@ void HashResponse::wipe() noexcept {
     info.wipe();
 }
 
-HashResponse HashResponse::from_poll(const PollResponse& polled) {
+HashResponse HashResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_hash_response>(
-        polled, spec::to_raw(spec::Operation::Hash));
+        polled, spec::to_raw(spec::Operation::Hash), version);
 }
 
 HashResponse Client::hash(const HashRequest& request, const CallOptions& call) {
@@ -7035,7 +7037,7 @@ Receipt<HashResponse> Batch::add_hash(const HashRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<HashResponse>{index, number_};
+    return Receipt<HashResponse>{index, number()};
 }
 
 template <>
@@ -7052,9 +7054,9 @@ void ImportResponse::wipe() noexcept {
     info.wipe();
 }
 
-ImportResponse ImportResponse::from_poll(const PollResponse& polled) {
+ImportResponse ImportResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_import_response>(
-        polled, spec::to_raw(spec::Operation::Import));
+        polled, spec::to_raw(spec::Operation::Import), version);
 }
 
 ImportResponse Client::import_object(const ImportRequest& request, const CallOptions& call) {
@@ -7209,7 +7211,7 @@ Receipt<ImportResponse> Batch::add_import_object(const ImportRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ImportResponse>{index, number_};
+    return Receipt<ImportResponse>{index, number()};
 }
 
 template <>
@@ -7224,9 +7226,9 @@ void InteropResponse::wipe() noexcept {
     info.wipe();
 }
 
-InteropResponse InteropResponse::from_poll(const PollResponse& polled) {
+InteropResponse InteropResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_interop_response>(
-        polled, spec::to_raw(spec::Operation::Interop));
+        polled, spec::to_raw(spec::Operation::Interop), version);
 }
 
 InteropResponse Client::interop(const InteropRequest& request, const CallOptions& call) {
@@ -7381,7 +7383,7 @@ Receipt<InteropResponse> Batch::add_interop(const InteropRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<InteropResponse>{index, number_};
+    return Receipt<InteropResponse>{index, number()};
 }
 
 template <>
@@ -7399,9 +7401,9 @@ void JoinSplitKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
-JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled) {
+JoinSplitKeyResponse JoinSplitKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_join_split_key_response>(
-        polled, spec::to_raw(spec::Operation::JoinSplitKey));
+        polled, spec::to_raw(spec::Operation::JoinSplitKey), version);
 }
 
 JoinSplitKeyResponse Client::join_split_key(const JoinSplitKeyRequest& request, const CallOptions& call) {
@@ -7556,7 +7558,7 @@ Receipt<JoinSplitKeyResponse> Batch::add_join_split_key(const JoinSplitKeyReques
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<JoinSplitKeyResponse>{index, number_};
+    return Receipt<JoinSplitKeyResponse>{index, number()};
 }
 
 template <>
@@ -7572,9 +7574,9 @@ void LocateResponse::wipe() noexcept {
     info.wipe();
 }
 
-LocateResponse LocateResponse::from_poll(const PollResponse& polled) {
+LocateResponse LocateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_locate_response>(
-        polled, spec::to_raw(spec::Operation::Locate));
+        polled, spec::to_raw(spec::Operation::Locate), version);
 }
 
 LocateResponse Client::locate(const LocateRequest& request, const CallOptions& call) {
@@ -7729,7 +7731,7 @@ Receipt<LocateResponse> Batch::add_locate(const LocateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LocateResponse>{index, number_};
+    return Receipt<LocateResponse>{index, number()};
 }
 
 template <>
@@ -7744,9 +7746,9 @@ void LogResponse::wipe() noexcept {
     info.wipe();
 }
 
-LogResponse LogResponse::from_poll(const PollResponse& polled) {
+LogResponse LogResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_log_response>(
-        polled, spec::to_raw(spec::Operation::Log));
+        polled, spec::to_raw(spec::Operation::Log), version);
 }
 
 LogResponse Client::log(const LogRequest& request, const CallOptions& call) {
@@ -7901,7 +7903,7 @@ Receipt<LogResponse> Batch::add_log(const LogRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogResponse>{index, number_};
+    return Receipt<LogResponse>{index, number()};
 }
 
 template <>
@@ -7923,9 +7925,9 @@ void LoginResponse::wipe() noexcept {
     info.wipe();
 }
 
-LoginResponse LoginResponse::from_poll(const PollResponse& polled) {
+LoginResponse LoginResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_login_response>(
-        polled, spec::to_raw(spec::Operation::Login));
+        polled, spec::to_raw(spec::Operation::Login), version);
 }
 
 LoginResponse Client::login(const LoginRequest& request, const CallOptions& call) {
@@ -8080,7 +8082,7 @@ Receipt<LoginResponse> Batch::add_login(const LoginRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LoginResponse>{index, number_};
+    return Receipt<LoginResponse>{index, number()};
 }
 
 template <>
@@ -8096,9 +8098,9 @@ void LogoutResponse::wipe() noexcept {
     info.wipe();
 }
 
-LogoutResponse LogoutResponse::from_poll(const PollResponse& polled) {
+LogoutResponse LogoutResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_logout_response>(
-        polled, spec::to_raw(spec::Operation::Logout));
+        polled, spec::to_raw(spec::Operation::Logout), version);
 }
 
 LogoutResponse Client::logout(const LogoutRequest& request, const CallOptions& call) {
@@ -8253,7 +8255,7 @@ Receipt<LogoutResponse> Batch::add_logout(const LogoutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<LogoutResponse>{index, number_};
+    return Receipt<LogoutResponse>{index, number()};
 }
 
 template <>
@@ -8274,9 +8276,9 @@ void MACResponse::wipe() noexcept {
     info.wipe();
 }
 
-MACResponse MACResponse::from_poll(const PollResponse& polled) {
+MACResponse MACResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_mac_response>(
-        polled, spec::to_raw(spec::Operation::MAC));
+        polled, spec::to_raw(spec::Operation::MAC), version);
 }
 
 MACResponse Client::mac(const MACRequest& request, const CallOptions& call) {
@@ -8431,7 +8433,7 @@ Receipt<MACResponse> Batch::add_mac(const MACRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACResponse>{index, number_};
+    return Receipt<MACResponse>{index, number()};
 }
 
 template <>
@@ -8452,9 +8454,9 @@ void MACVerifyResponse::wipe() noexcept {
     info.wipe();
 }
 
-MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled) {
+MACVerifyResponse MACVerifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_mac_verify_response>(
-        polled, spec::to_raw(spec::Operation::MACVerify));
+        polled, spec::to_raw(spec::Operation::MACVerify), version);
 }
 
 MACVerifyResponse Client::mac_verify(const MACVerifyRequest& request, const CallOptions& call) {
@@ -8609,7 +8611,7 @@ Receipt<MACVerifyResponse> Batch::add_mac_verify(const MACVerifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<MACVerifyResponse>{index, number_};
+    return Receipt<MACVerifyResponse>{index, number()};
 }
 
 template <>
@@ -8628,9 +8630,9 @@ void ModifyAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
-ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled) {
+ModifyAttributeResponse ModifyAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_modify_attribute_response>(
-        polled, spec::to_raw(spec::Operation::ModifyAttribute));
+        polled, spec::to_raw(spec::Operation::ModifyAttribute), version);
 }
 
 ModifyAttributeResponse Client::modify_attribute(const ModifyAttributeRequest& request, const CallOptions& call) {
@@ -8785,7 +8787,7 @@ Receipt<ModifyAttributeResponse> Batch::add_modify_attribute(const ModifyAttribu
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ModifyAttributeResponse>{index, number_};
+    return Receipt<ModifyAttributeResponse>{index, number()};
 }
 
 template <>
@@ -8806,9 +8808,9 @@ void NotifyResponse::wipe() noexcept {
     info.wipe();
 }
 
-NotifyResponse NotifyResponse::from_poll(const PollResponse& polled) {
+NotifyResponse NotifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_notify_response>(
-        polled, spec::to_raw(spec::Operation::Notify));
+        polled, spec::to_raw(spec::Operation::Notify), version);
 }
 
 NotifyResponse Client::notify(const NotifyRequest& request, const CallOptions& call) {
@@ -8963,7 +8965,7 @@ Receipt<NotifyResponse> Batch::add_notify(const NotifyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<NotifyResponse>{index, number_};
+    return Receipt<NotifyResponse>{index, number()};
 }
 
 template <>
@@ -8978,9 +8980,9 @@ void ObliterateResponse::wipe() noexcept {
     info.wipe();
 }
 
-ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled) {
+ObliterateResponse ObliterateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_obliterate_response>(
-        polled, spec::to_raw(spec::Operation::Obliterate));
+        polled, spec::to_raw(spec::Operation::Obliterate), version);
 }
 
 ObliterateResponse Client::obliterate(const ObliterateRequest& request, const CallOptions& call) {
@@ -9135,7 +9137,7 @@ Receipt<ObliterateResponse> Batch::add_obliterate(const ObliterateRequest& reque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObliterateResponse>{index, number_};
+    return Receipt<ObliterateResponse>{index, number()};
 }
 
 template <>
@@ -9150,9 +9152,9 @@ void ObtainLeaseResponse::wipe() noexcept {
     info.wipe();
 }
 
-ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled) {
+ObtainLeaseResponse ObtainLeaseResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_obtain_lease_response>(
-        polled, spec::to_raw(spec::Operation::ObtainLease));
+        polled, spec::to_raw(spec::Operation::ObtainLease), version);
 }
 
 ObtainLeaseResponse Client::obtain_lease(const ObtainLeaseRequest& request, const CallOptions& call) {
@@ -9307,7 +9309,7 @@ Receipt<ObtainLeaseResponse> Batch::add_obtain_lease(const ObtainLeaseRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ObtainLeaseResponse>{index, number_};
+    return Receipt<ObtainLeaseResponse>{index, number()};
 }
 
 template <>
@@ -9322,9 +9324,9 @@ void PingResponse::wipe() noexcept {
     info.wipe();
 }
 
-PingResponse PingResponse::from_poll(const PollResponse& polled) {
+PingResponse PingResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_ping_response>(
-        polled, spec::to_raw(spec::Operation::Ping));
+        polled, spec::to_raw(spec::Operation::Ping), version);
 }
 
 PingResponse Client::ping(const PingRequest& request, const CallOptions& call) {
@@ -9479,7 +9481,7 @@ Receipt<PingResponse> Batch::add_ping(const PingRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PingResponse>{index, number_};
+    return Receipt<PingResponse>{index, number()};
 }
 
 template <>
@@ -9500,9 +9502,9 @@ void PKCS11Response::wipe() noexcept {
     info.wipe();
 }
 
-PKCS11Response PKCS11Response::from_poll(const PollResponse& polled) {
+PKCS11Response PKCS11Response::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_pkcs11_response>(
-        polled, spec::to_raw(spec::Operation::PKCS11));
+        polled, spec::to_raw(spec::Operation::PKCS11), version);
 }
 
 PKCS11Response Client::pkcs11(const PKCS11Request& request, const CallOptions& call) {
@@ -9657,7 +9659,7 @@ Receipt<PKCS11Response> Batch::add_pkcs11(const PKCS11Request& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PKCS11Response>{index, number_};
+    return Receipt<PKCS11Response>{index, number()};
 }
 
 template <>
@@ -9827,7 +9829,7 @@ Receipt<PollResponse> Batch::add_poll(const PollRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PollResponse>{index, number_};
+    return Receipt<PollResponse>{index, number()};
 }
 
 template <>
@@ -9842,9 +9844,9 @@ void ProcessResponse::wipe() noexcept {
     info.wipe();
 }
 
-ProcessResponse ProcessResponse::from_poll(const PollResponse& polled) {
+ProcessResponse ProcessResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_process_response>(
-        polled, spec::to_raw(spec::Operation::Process));
+        polled, spec::to_raw(spec::Operation::Process), version);
 }
 
 ProcessResponse Client::process(const ProcessRequest& request, const CallOptions& call) {
@@ -9999,7 +10001,7 @@ Receipt<ProcessResponse> Batch::add_process(const ProcessRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ProcessResponse>{index, number_};
+    return Receipt<ProcessResponse>{index, number()};
 }
 
 template <>
@@ -10018,9 +10020,9 @@ void PutResponse::wipe() noexcept {
     info.wipe();
 }
 
-PutResponse PutResponse::from_poll(const PollResponse& polled) {
+PutResponse PutResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_put_response>(
-        polled, spec::to_raw(spec::Operation::Put));
+        polled, spec::to_raw(spec::Operation::Put), version);
 }
 
 PutResponse Client::put(const PutRequest& request, const CallOptions& call) {
@@ -10175,7 +10177,7 @@ Receipt<PutResponse> Batch::add_put(const PutRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<PutResponse>{index, number_};
+    return Receipt<PutResponse>{index, number()};
 }
 
 template <>
@@ -10217,9 +10219,9 @@ void QueryResponse::wipe() noexcept {
     info.wipe();
 }
 
-QueryResponse QueryResponse::from_poll(const PollResponse& polled) {
+QueryResponse QueryResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_query_response>(
-        polled, spec::to_raw(spec::Operation::Query));
+        polled, spec::to_raw(spec::Operation::Query), version);
 }
 
 QueryResponse Client::query(const QueryRequest& request, const CallOptions& call) {
@@ -10374,7 +10376,7 @@ Receipt<QueryResponse> Batch::add_query(const QueryRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryResponse>{index, number_};
+    return Receipt<QueryResponse>{index, number()};
 }
 
 template <>
@@ -10398,9 +10400,9 @@ void QueryAsynchronousRequestsResponse::wipe() noexcept {
     info.wipe();
 }
 
-QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(const PollResponse& polled) {
+QueryAsynchronousRequestsResponse QueryAsynchronousRequestsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_query_asynchronous_requests_response>(
-        polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests));
+        polled, spec::to_raw(spec::Operation::QueryAsynchronousRequests), version);
 }
 
 QueryAsynchronousRequestsResponse Client::query_asynchronous_requests(const QueryAsynchronousRequestsRequest& request, const CallOptions& call) {
@@ -10555,7 +10557,7 @@ Receipt<QueryAsynchronousRequestsResponse> Batch::add_query_asynchronous_request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<QueryAsynchronousRequestsResponse>{index, number_};
+    return Receipt<QueryAsynchronousRequestsResponse>{index, number()};
 }
 
 template <>
@@ -10573,9 +10575,9 @@ void ReCertifyResponse::wipe() noexcept {
     info.wipe();
 }
 
-ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled) {
+ReCertifyResponse ReCertifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_certify_response>(
-        polled, spec::to_raw(spec::Operation::ReCertify));
+        polled, spec::to_raw(spec::Operation::ReCertify), version);
 }
 
 ReCertifyResponse Client::re_certify(const ReCertifyRequest& request, const CallOptions& call) {
@@ -10730,7 +10732,7 @@ Receipt<ReCertifyResponse> Batch::add_re_certify(const ReCertifyRequest& request
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReCertifyResponse>{index, number_};
+    return Receipt<ReCertifyResponse>{index, number()};
 }
 
 template <>
@@ -10748,9 +10750,9 @@ void ReKeyResponse::wipe() noexcept {
     info.wipe();
 }
 
-ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled) {
+ReKeyResponse ReKeyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_key_response>(
-        polled, spec::to_raw(spec::Operation::ReKey));
+        polled, spec::to_raw(spec::Operation::ReKey), version);
 }
 
 ReKeyResponse Client::re_key(const ReKeyRequest& request, const CallOptions& call) {
@@ -10905,7 +10907,7 @@ Receipt<ReKeyResponse> Batch::add_re_key(const ReKeyRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyResponse>{index, number_};
+    return Receipt<ReKeyResponse>{index, number()};
 }
 
 template <>
@@ -10929,9 +10931,9 @@ void ReKeyKeyPairResponse::wipe() noexcept {
     info.wipe();
 }
 
-ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled) {
+ReKeyKeyPairResponse ReKeyKeyPairResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_key_key_pair_response>(
-        polled, spec::to_raw(spec::Operation::ReKeyKeyPair));
+        polled, spec::to_raw(spec::Operation::ReKeyKeyPair), version);
 }
 
 ReKeyKeyPairResponse Client::re_key_key_pair(const ReKeyKeyPairRequest& request, const CallOptions& call) {
@@ -11086,7 +11088,7 @@ Receipt<ReKeyKeyPairResponse> Batch::add_re_key_key_pair(const ReKeyKeyPairReque
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReKeyKeyPairResponse>{index, number_};
+    return Receipt<ReKeyKeyPairResponse>{index, number()};
 }
 
 template <>
@@ -11107,9 +11109,9 @@ void ReProvisionResponse::wipe() noexcept {
     info.wipe();
 }
 
-ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled) {
+ReProvisionResponse ReProvisionResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_re_provision_response>(
-        polled, spec::to_raw(spec::Operation::ReProvision));
+        polled, spec::to_raw(spec::Operation::ReProvision), version);
 }
 
 ReProvisionResponse Client::re_provision(const ReProvisionRequest& request, const CallOptions& call) {
@@ -11264,7 +11266,7 @@ Receipt<ReProvisionResponse> Batch::add_re_provision(const ReProvisionRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ReProvisionResponse>{index, number_};
+    return Receipt<ReProvisionResponse>{index, number()};
 }
 
 template <>
@@ -11279,9 +11281,9 @@ void RecoverResponse::wipe() noexcept {
     info.wipe();
 }
 
-RecoverResponse RecoverResponse::from_poll(const PollResponse& polled) {
+RecoverResponse RecoverResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_recover_response>(
-        polled, spec::to_raw(spec::Operation::Recover));
+        polled, spec::to_raw(spec::Operation::Recover), version);
 }
 
 RecoverResponse Client::recover(const RecoverRequest& request, const CallOptions& call) {
@@ -11436,7 +11438,7 @@ Receipt<RecoverResponse> Batch::add_recover(const RecoverRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RecoverResponse>{index, number_};
+    return Receipt<RecoverResponse>{index, number()};
 }
 
 template <>
@@ -11453,9 +11455,9 @@ void RegisterResponse::wipe() noexcept {
     info.wipe();
 }
 
-RegisterResponse RegisterResponse::from_poll(const PollResponse& polled) {
+RegisterResponse RegisterResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_register_response>(
-        polled, spec::to_raw(spec::Operation::Register));
+        polled, spec::to_raw(spec::Operation::Register), version);
 }
 
 RegisterResponse Client::register_object(const RegisterRequest& request, const CallOptions& call) {
@@ -11610,7 +11612,7 @@ Receipt<RegisterResponse> Batch::add_register_object(const RegisterRequest& requ
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RegisterResponse>{index, number_};
+    return Receipt<RegisterResponse>{index, number()};
 }
 
 template <>
@@ -11628,9 +11630,9 @@ void RevokeResponse::wipe() noexcept {
     info.wipe();
 }
 
-RevokeResponse RevokeResponse::from_poll(const PollResponse& polled) {
+RevokeResponse RevokeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_revoke_response>(
-        polled, spec::to_raw(spec::Operation::Revoke));
+        polled, spec::to_raw(spec::Operation::Revoke), version);
 }
 
 RevokeResponse Client::revoke(const RevokeRequest& request, const CallOptions& call) {
@@ -11785,7 +11787,7 @@ Receipt<RevokeResponse> Batch::add_revoke(const RevokeRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RevokeResponse>{index, number_};
+    return Receipt<RevokeResponse>{index, number()};
 }
 
 template <>
@@ -11801,9 +11803,9 @@ void RNGRetrieveResponse::wipe() noexcept {
     info.wipe();
 }
 
-RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled) {
+RNGRetrieveResponse RNGRetrieveResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_rng_retrieve_response>(
-        polled, spec::to_raw(spec::Operation::RNGRetrieve));
+        polled, spec::to_raw(spec::Operation::RNGRetrieve), version);
 }
 
 RNGRetrieveResponse Client::rng_retrieve(const RNGRetrieveRequest& request, const CallOptions& call) {
@@ -11958,7 +11960,7 @@ Receipt<RNGRetrieveResponse> Batch::add_rng_retrieve(const RNGRetrieveRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGRetrieveResponse>{index, number_};
+    return Receipt<RNGRetrieveResponse>{index, number()};
 }
 
 template <>
@@ -11974,9 +11976,9 @@ void RNGSeedResponse::wipe() noexcept {
     info.wipe();
 }
 
-RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled) {
+RNGSeedResponse RNGSeedResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_rng_seed_response>(
-        polled, spec::to_raw(spec::Operation::RNGSeed));
+        polled, spec::to_raw(spec::Operation::RNGSeed), version);
 }
 
 RNGSeedResponse Client::rng_seed(const RNGSeedRequest& request, const CallOptions& call) {
@@ -12131,7 +12133,7 @@ Receipt<RNGSeedResponse> Batch::add_rng_seed(const RNGSeedRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<RNGSeedResponse>{index, number_};
+    return Receipt<RNGSeedResponse>{index, number()};
 }
 
 template <>
@@ -12147,9 +12149,9 @@ void SetAttributeResponse::wipe() noexcept {
     info.wipe();
 }
 
-SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled) {
+SetAttributeResponse SetAttributeResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_attribute_response>(
-        polled, spec::to_raw(spec::Operation::SetAttribute));
+        polled, spec::to_raw(spec::Operation::SetAttribute), version);
 }
 
 SetAttributeResponse Client::set_attribute(const SetAttributeRequest& request, const CallOptions& call) {
@@ -12304,7 +12306,7 @@ Receipt<SetAttributeResponse> Batch::add_set_attribute(const SetAttributeRequest
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetAttributeResponse>{index, number_};
+    return Receipt<SetAttributeResponse>{index, number()};
 }
 
 template <>
@@ -12322,9 +12324,9 @@ void SetConstraintsResponse::wipe() noexcept {
     info.wipe();
 }
 
-SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& polled) {
+SetConstraintsResponse SetConstraintsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_constraints_response>(
-        polled, spec::to_raw(spec::Operation::SetConstraints));
+        polled, spec::to_raw(spec::Operation::SetConstraints), version);
 }
 
 SetConstraintsResponse Client::set_constraints(const SetConstraintsRequest& request, const CallOptions& call) {
@@ -12479,7 +12481,7 @@ Receipt<SetConstraintsResponse> Batch::add_set_constraints(const SetConstraintsR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetConstraintsResponse>{index, number_};
+    return Receipt<SetConstraintsResponse>{index, number()};
 }
 
 template <>
@@ -12497,9 +12499,9 @@ void SetDefaultsResponse::wipe() noexcept {
     info.wipe();
 }
 
-SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled) {
+SetDefaultsResponse SetDefaultsResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_defaults_response>(
-        polled, spec::to_raw(spec::Operation::SetDefaults));
+        polled, spec::to_raw(spec::Operation::SetDefaults), version);
 }
 
 SetDefaultsResponse Client::set_defaults(const SetDefaultsRequest& request, const CallOptions& call) {
@@ -12654,7 +12656,7 @@ Receipt<SetDefaultsResponse> Batch::add_set_defaults(const SetDefaultsRequest& r
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetDefaultsResponse>{index, number_};
+    return Receipt<SetDefaultsResponse>{index, number()};
 }
 
 template <>
@@ -12669,9 +12671,9 @@ void SetEndpointRoleResponse::wipe() noexcept {
     info.wipe();
 }
 
-SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled) {
+SetEndpointRoleResponse SetEndpointRoleResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_set_endpoint_role_response>(
-        polled, spec::to_raw(spec::Operation::SetEndpointRole));
+        polled, spec::to_raw(spec::Operation::SetEndpointRole), version);
 }
 
 SetEndpointRoleResponse Client::set_endpoint_role(const SetEndpointRoleRequest& request, const CallOptions& call) {
@@ -12826,7 +12828,7 @@ Receipt<SetEndpointRoleResponse> Batch::add_set_endpoint_role(const SetEndpointR
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SetEndpointRoleResponse>{index, number_};
+    return Receipt<SetEndpointRoleResponse>{index, number()};
 }
 
 template <>
@@ -12847,9 +12849,9 @@ void SignResponse::wipe() noexcept {
     info.wipe();
 }
 
-SignResponse SignResponse::from_poll(const PollResponse& polled) {
+SignResponse SignResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_sign_response>(
-        polled, spec::to_raw(spec::Operation::Sign));
+        polled, spec::to_raw(spec::Operation::Sign), version);
 }
 
 SignResponse Client::sign(const SignRequest& request, const CallOptions& call) {
@@ -13004,7 +13006,7 @@ Receipt<SignResponse> Batch::add_sign(const SignRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignResponse>{index, number_};
+    return Receipt<SignResponse>{index, number()};
 }
 
 template <>
@@ -13028,9 +13030,9 @@ void SignatureVerifyResponse::wipe() noexcept {
     info.wipe();
 }
 
-SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& polled) {
+SignatureVerifyResponse SignatureVerifyResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_signature_verify_response>(
-        polled, spec::to_raw(spec::Operation::SignatureVerify));
+        polled, spec::to_raw(spec::Operation::SignatureVerify), version);
 }
 
 SignatureVerifyResponse Client::signature_verify(const SignatureVerifyRequest& request, const CallOptions& call) {
@@ -13185,7 +13187,7 @@ Receipt<SignatureVerifyResponse> Batch::add_signature_verify(const SignatureVeri
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<SignatureVerifyResponse>{index, number_};
+    return Receipt<SignatureVerifyResponse>{index, number()};
 }
 
 template <>
@@ -13203,9 +13205,9 @@ void ValidateResponse::wipe() noexcept {
     info.wipe();
 }
 
-ValidateResponse ValidateResponse::from_poll(const PollResponse& polled) {
+ValidateResponse ValidateResponse::from_poll(const PollResponse& polled, Version version) {
     return detail::from_poll<kmip_validate_response>(
-        polled, spec::to_raw(spec::Operation::Validate));
+        polled, spec::to_raw(spec::Operation::Validate), version);
 }
 
 ValidateResponse Client::validate(const ValidateRequest& request, const CallOptions& call) {
@@ -13360,7 +13362,7 @@ Receipt<ValidateResponse> Batch::add_validate(const ValidateRequest& request) {
             }
             return std::any(detail::from_c(c_res));
         });
-    return Receipt<ValidateResponse>{index, number_};
+    return Receipt<ValidateResponse>{index, number()};
 }
 
 template <>

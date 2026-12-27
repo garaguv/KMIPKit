@@ -81,7 +81,7 @@ refuses, or warns of, a program that asks for another `KmipKit`.
 | `Mode` | `Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it). |
 | `PolicyTag` | Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default; its namespace is `Guard.TagNamespace`), `VendorAttribute` (of the vendor `Guard.TagVendor`, named `Guard.TagAttribute`), `Description`, `Off` ([the mark](../agility.md#which-policies-each-object-was-made-under)); `Other`, as for `Mode`. |
 | `Finding` | What a rule did or found: the policy, the rule, its `FindingKind` (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked; `Other`, a kind of a later library), the operation, a message, and whether it was applied. |
-| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. The name of the public key of a pair is that of the private one and `Guard.PublicSuffix`. |
+| `Created`, `KeyRequest` | The key `CreateKey` made; the request it sends, a `KeyRequest.Key` or a `KeyRequest.Pair`, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id.Reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `Text` is its text. The name of the public key of a pair is that of the private one and `Guard.PublicSuffix`. |
 | `Rotated`, `Inventory` | What a [rotation](#keys-by-name-rotation-and-the-inventory) did, and the keys a client sees, also [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on). |
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `ServerConnection`, `Store`, `StoreOptions`, `Change` (its `ChangeKind`; `Other` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
@@ -137,7 +137,7 @@ private static int Example(Client client, Guard guard)
         // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
         CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Des, 64));
         Console.Error.WriteLine("the policy did not refuse a DES key");
-        Common.Retire(client, made.UniqueIdentifier!.Text!);
+        Common.Retire(client, made.UniqueIdentifier!);
         return 1;
     }
     catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -212,7 +212,7 @@ client.Activate(mine[0]).Send();
 
 // The key in use, by its name. What is kept is the identifier of the
 // key with the data, not the name: the name will lead to another key.
-string key = guard.Key(client, name);
+Id key = guard.Key(client, name);
 byte[] order = "order 1: 3 pens"u8.ToArray();
 CryptographicParameters gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
@@ -236,7 +236,7 @@ if (due is not null)
 
 // New material now, whatever its age.
 Rotated rotated = guard.Rotate(client, "orders-dek", name);
-string made = rotated.Created.UniqueIdentifier;
+Id made = rotated.Created.UniqueIdentifier;
 mine.Add(made);
 Console.WriteLine($"rotated: the new key is {Shown(rotated.State)}, the old one {Shown(rotated.ReplacedState)}");
 // The new key was made all the same: whether the program can go on
@@ -362,7 +362,7 @@ private static void Expiring(Client client)
     }
     foreach (InventoryCertificate one in found.Certificates)
     {
-        string id = Common.Escaped(one.UniqueIdentifier);
+        string id = Common.Escaped(one.UniqueIdentifier.ToString());
         if (one.Expiring is null)
         {
             // Not a no: somebody has to look at it.
@@ -382,7 +382,7 @@ private static void Renew(Client client, string id)
 {
     // Of a new key: new RenewOptions { PublicKey = ... }, or CertificateRequest.
     Renewed renewed = Certificates.Renew(client, id);
-    Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier)} replaces {id}");
+    Console.WriteLine($"renewed: {Common.Escaped(renewed.Created.UniqueIdentifier.ToString())} replaces {id}");
     foreach (RotationProblem problem in renewed.Problems)
     {
         Console.WriteLine($"look at it before you install it: {problem.Kind}: {Common.Escaped(problem.Message)}");
@@ -419,7 +419,7 @@ private static string Cbom(Client client)
     {
         if (key.Error is not null)
         {
-            Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier)}: {Common.Escaped(key.Error)}");
+            Console.Error.WriteLine($"not read: {Common.Escaped(key.UniqueIdentifier.ToString())}: {Common.Escaped(key.Error)}");
         }
     }
     // The time is for Expiring, which a CBOM does not say.
@@ -438,7 +438,7 @@ What each does, and what to be careful with, in every language:
 | `guard.Reencrypt(client, recipe, name, data, options)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or null if that key had encrypted it already. |
 | `guard.SignDual(client, keys, data)` | Two signatures of `data`, with the keys of a list of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). `data` may be empty, and not null. |
 | `guard.VerifyDual(client, data, signatures, options)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
-| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IvCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `Item`). `Encrypted.Of(answer, additionalData, parameters)` takes those an *Encrypt* answered. Store all of it, and the old one until then. |
+| `Encrypted` | All that *Decrypt* needs: `UniqueIdentifier` of the key, `Data`, `IvCounterNonce`, `AuthenticatedEncryptionTag`, `AuthenticatedEncryptionAdditionalData` and `CryptographicParameters` (an `Item`). `Encrypted.Of(answer, additionalData, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
 | `SignWith` | A `Recipe`, a `Name`, and `CryptographicParameters` if needed. |
 | `KeySignature` | `PublicKey`, `Signature` and `CryptographicParameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `Reference` says so, `Id` is the key as a request takes it, and `new KeySignature(Id.Reference(key), signature, parameters)` makes one. An `Encrypted` has the same three. |
 | `SignatureCheck` | The `State` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `Why`. What a later library says and this package does not know is `Unknown`. |
@@ -586,7 +586,7 @@ version ([`PolicyRolloutExample.cs`](../../bindings/csharp-agility/examples/Poli
 // 1. Warn mode: the key is made, and the finding says what would be
 //    refused.
 guard.OnFinding(Report);
-string first = ShortKey(client);
+Id first = ShortKey(client);
 Console.WriteLine($"warn mode: made {first}");
 Common.Retire(client, first);
 
@@ -594,7 +594,7 @@ Common.Retire(client, first);
 guard.Mode = Mode.Enforce;
 try
 {
-    string made = ShortKey(client);
+    Id made = ShortKey(client);
     Console.Error.WriteLine("the enforced policy did not refuse a 128-bit key");
     Common.Retire(client, made);
     return 1;
@@ -610,7 +610,7 @@ using (Policy relaxed = Policy.FromYaml(Relaxed))
 {
     guard.SetPolicy(relaxed);
 }
-string last = ShortKey(client);
+Id last = ShortKey(client);
 Console.WriteLine($"policy relaxed: made {last}");
 Common.Retire(client, last);
 return 0;
@@ -675,7 +675,7 @@ Reading the mark:
 /// The mark of a key, as the server keeps it; null if it has none. A key may have several <em>Application Specific
 /// Information</em>, each of a namespace: the guard's is one.
 /// </summary>
-private static string? Mark(Client client, string key) =>
+private static string? Mark(Client client, Id key) =>
     client.GetAttributes(key).WithAttribute(Tag.ApplicationSpecificInformation).Send()
         .Attributes!.All(Tag.ApplicationSpecificInformation)
         .FirstOrDefault(information =>
@@ -694,7 +694,7 @@ LocateResponse found = client.Locate()
         Item.Text(Tag.ApplicationNamespace, Guard.TagNamespace),
         Item.Text(Tag.ApplicationData, mark)))
     .Send();
-string[] keys = (found.UniqueIdentifiers ?? []).Select(id => id.Text!).ToArray();
+Id[] keys = [.. found.UniqueIdentifiers ?? []];
 string among = keys.Contains(key) ? "true" : "false";
 Console.WriteLine($"a Locate by it finds {keys.Length} key(s), {key} among them: {among}");
 ```
@@ -904,10 +904,10 @@ the `Fingerprint` of the text it was read from.
 The listener of `OnChange` is called on the thread that read the policy:
 the store's, the program's (`Refresh`, the first `Guard`), or the
 connection to a central server, maybe two at once. It may use its store
-(a refresh tells its changes on the same thread), but not change any
-listener (`InvalidArgument`) nor dispose the store
-(`InvalidOperationException`). Disposing the store stops its thread; its
-guards keep the policies they have.
+(a refresh tells its changes on the same thread) and, from 1.5.0 on, dispose it,
+but not change any listener (`InvalidArgument`). Disposing the store stops its
+thread; its guards keep the policies they have. Until then the store goes on,
+while the program has one of its guards.
 
 ### From a KMIP server, and replacing it
 
@@ -941,18 +941,18 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- csharp-example: bindings/csharp-agility/examples/PolicyFromKmipExample.cs#publish -->
 ```csharp
 /// <summary>Keeps <paramref name="text"/> on the server as an <em>Opaque Object</em> named <paramref name="name"/>.</summary>
-private static string Publish(Client admin, string name, string text) =>
+private static Id Publish(Client admin, string name, string text) =>
     admin.Register(Item.Structure(
             Tag.OpaqueObject,
             Item.Enumeration(Tag.OpaqueDataType, PolicyDataType),
             Item.Bytes(Tag.OpaqueDataValue, System.Text.Encoding.UTF8.GetBytes(text))))
-        .WithName(name).Send().UniqueIdentifier!.Text!;
+        .WithName(name).Send().UniqueIdentifier!;
 
 /// <summary>
 /// Removes the object <paramref name="id"/>, once its <em>Get Attributes</em> says it is named <paramref name="name"/>:
 /// never an object of someone else's.
 /// </summary>
-private static void RetirePolicy(Client admin, string id, string name)
+private static void RetirePolicy(Client admin, Id id, string name)
 {
     if (admin.GetAttributes(id).WithAttribute(Tag.Name).Send().Attributes!.Name() == name)
     {
@@ -975,7 +975,7 @@ names are unique on a server:
 // A refresh in between finds no policy, and keeps the version in force
 // (or refuses, with WhenUnavailable.Refuse) until the next.
 string second = first.Replace("[DES, 3DES, RC4]", "[DES, 3DES, RC4, ChaCha20]");
-string old = kept;
+Id old = kept;
 kept = null;
 RetirePolicy(admin, old, name);
 kept = Publish(admin, name, second);
@@ -987,7 +987,7 @@ try
 {
     CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.ChaCha20, 256));
     Console.Error.WriteLine("the new version did not refuse ChaCha20");
-    Common.Retire(client, made.UniqueIdentifier!.Text!);
+    Common.Retire(client, made.UniqueIdentifier!);
     return 1;
 }
 catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)
@@ -1046,7 +1046,7 @@ try
 {
     CreateResponse made = client.Send(Common.SymmetricKey(CryptographicAlgorithm.Aes, 128));
     Console.Error.WriteLine("an unsigned change was put in force");
-    Common.Retire(client, made.UniqueIdentifier!.Text!);
+    Common.Retire(client, made.UniqueIdentifier!);
     return 1;
 }
 catch (KmipException refused) when (refused.Kind == ErrorKind.Refused)

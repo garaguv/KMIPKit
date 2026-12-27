@@ -18,6 +18,10 @@
 // A check that passes either way passes, and the report says which; only one
 // that fails both ways fails.
 //
+// --suite says what is tried (--list-suites): what KMIP defines, by default.
+// Each suite has its own result. A check that needs an option or an operation
+// that is not there is not run, which is no failure.
+//
 // A check never stops the run: its outcome is recorded (pass, the server
 // refuses, the library fails, the result is wrong) and the next one starts.
 // Every object a check creates has a name starting with `kmipkit-interop-`
@@ -30,7 +34,8 @@
 //
 // The process ends with 0 when the verification was done, whatever the
 // server supports; with 1 when it could not be done (the server cannot be
-// reached, an option is wrong) or left objects on the server.
+// reached, an option is wrong), left objects on the server, or the
+// constraints or the defaults of the server are not those of before.
 //
 // This is the Go counterpart of verifications/rust and verifications/c: the
 // same options, the same checks and the same report, so that they can be
@@ -164,10 +169,13 @@ func fileName(server serverIdentity) string {
 func command() string {
 	var parts []string
 	for _, name := range []string{"host", "transports", "versions", "tls-port", "https-port",
-		"https-path", "connection", "vendor", "name"} {
+		"https-path", "connection", "vendor", "name", "suite", "file-size", "concurrency"} {
 		if value := option(name); value != "" {
 			parts = append(parts, "--"+name+" "+value)
 		}
+	}
+	if option("server-settings") != "" {
+		parts = append(parts, "--server-settings")
 	}
 	for _, name := range []string{"profile", "claims"} {
 		path := option(name)
@@ -190,6 +198,10 @@ func runVerification() (int, error) {
 		fmt.Print(usage())
 		return 0, nil
 	}
+	if option("list-suites") != "" {
+		fmt.Print(suitesText())
+		return 0, nil
+	}
 	if option("host") == "" {
 		return 1, errors.New("--host is required (--help lists the options)")
 	}
@@ -204,6 +216,9 @@ func runVerification() (int, error) {
 	}
 	profile, err := serverProfile()
 	if err != nil {
+		return 1, err
+	}
+	if _, err := secondProfile(); err != nil {
 		return 1, err
 	}
 	var documented *claims
@@ -254,6 +269,17 @@ func runVerification() (int, error) {
 			configs = append(configs, config{v, t})
 		}
 	}
+
+	// Before anything else is asked, whatever the suites.
+	had := lookAtSettings(configs)
+	settings := had.before()
+	for _, note := range settings.notes {
+		fmt.Println(note)
+	}
+	for _, warning := range settings.warnings {
+		fmt.Printf("WARNING: %s\n", warning)
+	}
+
 	var all []record
 	var leftBehind []string
 	for _, c := range configs {
@@ -269,23 +295,31 @@ func runVerification() (int, error) {
 		checksAgility(s)
 		checksPolicies(s)
 		checksEnvelope(s)
-		passed, flexible := 0, 0
-		for _, r := range s.records {
-			if r.outcome.isPass() {
-				passed++
-				if !r.outcome.isStandardPass() {
-					flexible++
-				}
-			}
+		checksData(s)
+		checksClient(s)
+		checksSigning(s)
+		checksTransfer(s)
+		checksVendor(s)
+		for _, of := range askedSuites() {
+			fmt.Printf("%s, %s: %s\n", of.key, c.label(), tallyOf(s.records, of, &c))
 		}
-		fmt.Printf("%s: %d of %d checks pass, %d of them only the flexible way\n", c.label(), passed,
-			len(s.records), flexible)
 		all = append(all, s.records...)
 		leftBehind = append(leftBehind, s.leftBehind...)
 		s.close()
 	}
 
-	r := &run{records: all, configs: configs, server: server, leftBehind: leftBehind,
+	changed := had.changed(lookAtSettings(configs))
+	settings.warnings = append(settings.warnings, changed...)
+	fmt.Println("--- result of each suite ---")
+	for _, of := range askedSuites() {
+		t := tallyOf(all, of, nil)
+		fmt.Printf("%s: %s%s\n", of.key, t, settings.doubt(t))
+	}
+	for _, warning := range changed {
+		fmt.Printf("WARNING: %s\n", warning)
+	}
+
+	r := &run{records: all, configs: configs, server: server, leftBehind: leftBehind, settings: settings,
 		claims: documented, vendor: product, profile: profile, command: command()}
 	document := r.render()
 	if option("only") != "" {
@@ -306,6 +340,9 @@ func runVerification() (int, error) {
 	}
 
 	result := 0
+	if len(changed) > 0 {
+		result = 1
+	}
 	if len(leftBehind) > 0 {
 		fmt.Fprintf(os.Stderr, "objects left on the server: %s\n", strings.Join(leftBehind, ", "))
 		result = 1

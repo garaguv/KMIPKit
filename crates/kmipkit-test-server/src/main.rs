@@ -72,16 +72,22 @@
 //! encoding of the request (`servers::serve_deep`), and is answered with
 //! `deep <port>`: what the tests of the stack of the caller's thread ask.
 //!
-//! The line `garbles <tag>...` has the servers of `--identity` answer *Get
-//! Attributes* with a value of another type in those attributes, by their
-//! names in XML (`ObjectType`), until the next such line (none after the space: as
-//! they were), and is answered with `garbles`: what the tests of the secrets in
-//! the configuration ask.
+//! The line `garbles <tag>...` has the servers of `--identity` and
+//! `--forgets-output` answer *Get Attributes* with a value of another type in
+//! those attributes, by their names in XML (`ObjectType`), until the next such
+//! line (none after the space: as they were), and is answered with `garbles`:
+//! what the tests of the secrets in the configuration ask.
 //!
 //! The line `refuses <operation>...` has the server of `signing`, which it starts
 //! if it was not, refuse those operations (*Permission Denied*), by their names in
 //! XML (`Deactivate`), until the next such line, and is answered with
 //! `refuses <port>`: what the tests of the Terraform provider ask.
+//!
+//! The line `asks <user> <password> <operation>...` starts, each time, a server like
+//! the first that asks for that user and password (*Authentication Not Successful*
+//! otherwise, but to *Discover Versions*, which it answers to anybody) and refuses
+//! those operations (*Permission Denied*), if any, and is answered with `asks <port>`:
+//! what the tests of the health checks ask.
 //!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
@@ -142,7 +148,7 @@
 //! `envelope <port>`: what every language opens those vectors through.
 //!
 //! The line `references` starts a new server each time, of KMIP 3.0, that names
-//! by *Reference* what a *Locate* finds and wants it back so
+//! every object by a *Reference* and wants it back so
 //! (`servers::serve_references`). It is answered with `references <port>`: what
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
@@ -157,6 +163,11 @@
 //! answered with `settings-of <changes> kept`, or `changed`: how many times
 //! they were changed, and whether they are now those of the start. It is what
 //! `verifications/check-settings.sh` runs every verification program against.
+//!
+//! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
+//! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
+//! `large`, `servers::post_to`), and is answered, once the listener has answered
+//! or closed the connection, with `posts <status>:<Content-Type>...`.
 //!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
@@ -323,7 +334,7 @@ fn main() {
                         Tag::from_wire_name(name).unwrap_or_else(|| panic!("not a tag: {name}"))
                     })
                     .collect();
-                for server in &identified {
+                for server in identified.iter().chain(&forgetful) {
                     server.state.lock().unwrap().garbles.clone_from(&garbled);
                 }
                 "garbles".to_string()
@@ -338,9 +349,30 @@ fn main() {
                 server.state.lock().unwrap().refuses = refused.collect();
                 format!("refuses {}", server.port)
             }
+            Some(("asks", words)) => {
+                let mut words = words.split_whitespace();
+                let mut word = || words.next().expect("a user and a password").to_string();
+                let password = Some((word(), word()));
+                let refused = words.map(|name| {
+                    Operation::from_wire_name(name)
+                        .unwrap_or_else(|| panic!("not an operation: {name}"))
+                });
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                (state.password, state.refuses) = (password, refused.collect());
+                drop(state);
+                let answer = format!("asks {}", server.port);
+                authorities.push(server);
+                answer
+            }
             Some(("replay", directory)) => {
                 replay(Path::new(directory));
                 "replayed".to_string()
+            }
+            Some(("posts", given)) => {
+                let (port, what) = given.split_once(' ').expect("posts <port> <what>");
+                let port = port.parse().expect("posts <port> <what>");
+                format!("posts {}", servers::post_to(&certificates, port, what))
             }
             Some(("deep", levels)) => {
                 let levels = levels

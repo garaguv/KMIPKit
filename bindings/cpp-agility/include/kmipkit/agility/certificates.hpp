@@ -29,7 +29,7 @@ inline constexpr std::string_view kRenewingSuffix = "-renewing";
 /// A certificate of a server: its attributes, and what its X.509 value says. Its texts come from
 /// the server: escape their control characters before a terminal sees them.
 struct InventoryCertificate {
-    std::string unique_identifier{};
+    Id unique_identifier{};
     /// Its names; one that was renewed has none.
     std::vector<std::string> names{};
     /// None if the server does not say it, or if it cannot be read, which `error` says.
@@ -48,9 +48,9 @@ struct InventoryCertificate {
     /// object.
     std::optional<std::chrono::sys_seconds> not_after{};
     /// The identifier of its public key in the server.
-    std::optional<std::string> public_key{};
+    std::optional<Id> public_key{};
     /// The identifier of the certificate that replaces it.
-    std::optional<std::string> replaced_by{};
+    std::optional<Id> replaced_by{};
     /// Whether it ends within the time asked, or has ended; false if it is not in use; none if it
     /// is not known, which is not a no.
     std::optional<bool> expiring{};

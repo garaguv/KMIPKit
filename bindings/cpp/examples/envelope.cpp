@@ -87,7 +87,7 @@ void rotate_files(kmipkit::Client& client, const std::string& old, const std::st
 /// Revokes and destroys the key; a refusal is told, and does not end the example.
 void retire(kmipkit::Client& client, const std::string& key) {
     try {
-        client.retire(key);
+        client.retire(key, examples::revocation_reason());
     } catch (const kmipkit::Error& error) {
         std::cerr << "could not destroy " << key << ": " << error.what() << "\n";
     }

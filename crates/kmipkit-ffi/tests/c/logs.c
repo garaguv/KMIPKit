@@ -83,7 +83,6 @@ struct lines {
     int not_the_library;
     int secrets;
     int refusals;
-    int retries_off;
     int not_added;
 };
 
@@ -106,9 +105,6 @@ static void on_line(void *context, uint32_t level, const char *target, const cha
     }
     if (level == KMIP_LOG_ERROR && strstr(text, "KMIP server: Get refused") != NULL) {
         lines->refusals++;
-    }
-    if (level == KMIP_LOG_WARN && strstr(text, "retry: attempts is 0") != NULL) {
-        lines->retries_off++;
     }
     if (level == KMIP_LOG_WARN &&
         (strstr(text, "Object Group was not added to a list of attributes: the text is not UTF-8") ||
@@ -246,21 +242,17 @@ int main(void)
     CHECK(fewer.count > 0);
     CHECK(fewer.at[KMIP_LOG_DEBUG] == 0 && fewer.at[KMIP_LOG_TRACE] == 0);
 
-    /* A retry that says how to wait and not how many times never retries: the
-     * log says it, once for each client, and it connects as always. One that
-     * says nothing is a plain "never". */
-    CHECK(fewer.retries_off == 0);
+    /* A retry that says how to wait and not how many times is refused. One
+     * that says nothing is a plain "never". */
     kmip_retry retry = KMIP_RETRY_INIT;
     opts.retry = &retry;
     client = NULL;
     OK(kmip_connect(&opts, &client, &error));
     kmip_client_free(client);
-    CHECK(fewer.retries_off == 0);
     retry.delay_ms = 100;
     client = NULL;
-    OK(kmip_connect(&opts, &client, &error));
-    kmip_client_free(client);
-    CHECK(fewer.retries_off == 1);
+    CHECK(kmip_connect(&opts, &client, NULL) == KMIP_STATUS_INVALID_ARGUMENT && client == NULL);
+    opts.retry = NULL;
     opts.retry = NULL;
 
     /* What a list or a structure refuses is said, and never its value. */

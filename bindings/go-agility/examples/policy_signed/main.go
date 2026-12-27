@@ -91,7 +91,7 @@ func run(ctx context.Context, folder, first string, signing *agility.SigningKey,
 	var made kmipkit.CreateResponse
 	err = client.Send(ctx, common.SymmetricKey(kmipkit.CryptographicAlgorithmAES, 128), &made)
 	if err == nil {
-		common.Retire(ctx, client, made.UniqueIdentifier.Text)
+		common.Retire(ctx, client, made.UniqueIdentifier)
 		return fmt.Errorf("an unsigned change was put in force")
 	}
 	if common.Refused(err) == "" {

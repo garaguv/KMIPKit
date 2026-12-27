@@ -32,9 +32,8 @@ func TestAsyncPoolUnderGCPressure(t *testing.T) {
 			_, err := pool.DiscoverVersions(ctx, serverCall)
 			return err
 		default:
-			batch := kmipkit.NewBatch()
-			batch.Add(serverCall, nil)
-			batch.Add(serverCall, nil)
+			batch := pool.NewBatch()
+			first, second := added(batch.Add(serverCall, nil)), added(batch.Add(serverCall, nil))
 			pending, err := pool.GoBatch(batch, nil)
 			if err != nil {
 				return err
@@ -43,7 +42,7 @@ func TestAsyncPoolUnderGCPressure(t *testing.T) {
 			if answered.Err != nil {
 				return answered.Err
 			}
-			return errors.Join(answered.Results.Err(0), answered.Results.Err(1))
+			return errors.Join(answered.Results.Err(first), answered.Results.Err(second))
 		}
 	})
 }

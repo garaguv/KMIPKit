@@ -31,7 +31,7 @@ The message says each file that was tried and why it failed.
 - **A library for another processor** may give `No such file or directory`
   on Linux, although it is there. Compare `file` of the library with
   `node -p process.arch`.
-- **`it has ABI 2 of kmipkit_c, and this package needs ABI 1`**, or
+- **`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or
   `it is not kmipkit_c`: use the library of the same release as the
   package ([releases](../releases.md#the-abi-of-the-c-library)).
 
@@ -182,7 +182,7 @@ servers of several versions looks at `client.version` first
 
 A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what
 the server offers. A server that does not answer *Discover Versions* is given
-one version: `versions: [Version.V2_1]`.
+the version, and is not asked: `version: Version.V2_1`.
 
 ## The server refuses
 

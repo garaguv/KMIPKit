@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { after, before, test } from 'node:test';
 
-import type { Request, Response } from 'kmipkit';
+import type { Identifier, Request, Response } from 'kmipkit';
 import {
   Client,
   CryptographicAlgorithm,
@@ -31,10 +31,13 @@ import type { Rotated } from '../src/index.ts';
 import {
   AgilityError,
   AgilityStatus,
+  certificates,
+  encryptedOf,
   Guard,
   Inventory,
   Policy,
   renewCertificate,
+  Mode,
 } from '../src/index.ts';
 import { lib } from '../src/library.ts';
 import { encryptedFromC, encryptedToC, signatureFromC, signatureToC } from '../src/migration.ts';
@@ -99,7 +102,7 @@ test('a key is rotated, and found by its name', async () => {
   const later = await guard.rotate(client, 'dek', 'node-orders', 3600);
   assert.deepEqual([later.state, later.problems], [State.PRE_ACTIVE, []]);
   const waits = await failed(() => guard.key(client, 'node-orders'), AgilityStatus.NOT_FOUND);
-  assert.ok(waits.message.includes(later.created.uniqueIdentifier));
+  assert.ok(waits.message.includes(String(later.created.uniqueIdentifier)));
   for (const wrong of [-1, 2 ** 32]) {
     await assert.rejects(guard.rotate(client, 'dek', 'node-orders', wrong), RangeError);
   }
@@ -123,7 +126,7 @@ test('a pair is rotated whole, and marked again', async () => {
   assert.ok(publicKey !== null && publicKey !== rotated.replaced.publicKey);
   assert.equal(await guard.key(client, 'node-signer-public'), publicKey);
   const { keys } = await guard.inventory(client);
-  const mark = (identifier: string) =>
+  const mark = (identifier: Identifier) =>
     keys.find((key) => key.uniqueIdentifier === identifier)?.madeUnder;
   assert.equal(mark(publicKey), 'in force');
   assert.equal(mark(rotated.replaced.uniqueIdentifier), 'other');
@@ -248,7 +251,7 @@ test('the inventory', async () => {
   assert.ok(whole.csv().startsWith('unique_identifier,object_type,names,'));
   assert.ok(whole.csv().includes(',node-inventory,Active,AES,256,yes,'));
   assert.ok(whole.cbom().includes('"specVersion": "1.6"'));
-  assert.ok(whole.cbom().includes(`"bom-ref": "key:${mine}"`));
+  assert.ok(whole.cbom().includes(`"bom-ref": "key:${String(mine)}"`));
   // What is written is the keys there are now: those of a server as it said them, and what a program
   // left out or changed.
   const [asCsv, asCbom] = [1, 2].map((form) =>
@@ -441,8 +444,8 @@ test('a request this package does not know is refused, not sent in part', async 
     );
   }
 
-  // Several whose answers cannot all be read: nothing is sent, so there is no client.
-  const none = null as unknown as Client;
+  // Several whose answers cannot all be read: nothing is added to the batch, nor sent.
+  const none = { batch: () => null } as unknown as Client;
   const last = step(Operation.LOCATE, payload());
   const error = await exchange(none, 0n, step(Operation.LOCATE, payload(), last.address));
   assert.ok(error instanceof AgilityError && error.status === AgilityStatus.INTERNAL);
@@ -464,18 +467,32 @@ test('every request of a task is told in the context the task was started in', a
 test('common_agility_reference_stays_one', async () => {
   // A server of KMIP 3.0 that names what it finds by reference wants it back so.
   const read = Policy.fromYaml(POLICY);
-  const guard = new Guard(read);
+  const guard = new Guard(read, Mode.ENFORCE);
   read.dispose();
   const client = closing(
     await Client.connect(
-      options(server, { port: await server.another('references'), versions: [Version.V3_0] }),
+      options(server, { port: await server.another('references'), version: Version.V3_0 }),
     ),
   );
-  const made = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;
-  await client.activate(made);
-  assert.equal(await guard.key(client, 'node-referred'), made);
+  const key = (await guard.createKey(client, 'dek', 'node-referred')).uniqueIdentifier;
+  assert.deepEqual(key, Id.reference(String(key)));
+  await client.activate(key);
+  assert.deepEqual(await guard.key(client, 'node-referred'), key);
+  const kept = encryptedOf(await client.encrypt(key, Buffer.from('data')));
+  assert.deepEqual([kept.uniqueIdentifier, kept.reference], [String(key), true]);
+  const rotated = await guard.rotate(client, 'dek', 'node-referred');
+  assert.deepEqual(rotated.replaced.uniqueIdentifier, key);
+  assert.deepEqual(rotated.created.uniqueIdentifier, await guard.key(client, 'node-referred'));
+  const { keys } = await guard.inventory(client);
+  assert.ok(keys.every(({ uniqueIdentifier }) => uniqueIdentifier instanceof Id));
+  const web = (await certificates(client, 0)).certificates.find(({ names }) => names[0] === 'web')!;
+  const renewed = await renewCertificate(client, web.uniqueIdentifier);
+  assert.deepEqual(renewed.replaced.uniqueIdentifier, web.uniqueIdentifier);
+  assert.ok(renewed.created.uniqueIdentifier instanceof Id);
   // A key the program names so arrives so: the server wants no other.
-  const other = (await guard.createKey(client, 'dek', 'node-referred-too')).uniqueIdentifier;
+  const made = String(key);
+  const too = await guard.createKey(client, 'dek', 'node-referred-too');
+  const other = String(too.uniqueIdentifier);
   const refused = async (reference?: boolean): Promise<string> => {
     const both = [
       { publicKey: made, signature: Buffer.from('one'), reference },

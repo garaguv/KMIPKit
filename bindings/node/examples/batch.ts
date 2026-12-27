@@ -9,7 +9,7 @@
 //     node batch.ts
 
 import type { BatchResults, Client, Receipt, Response } from 'kmipkit';
-import { Batch, BatchErrorContinuationOption, CryptographicUsageMask, Id } from 'kmipkit';
+import { BatchErrorContinuationOption, CryptographicUsageMask, Id } from 'kmipkit';
 
 import { retire, run, uniqueName } from './_common.ts';
 
@@ -24,7 +24,7 @@ async function destroy(client: Client, key: string): Promise<void> {
   //    could not be exchanged; a request the server refuses is an error of that
   //    request alone. By default the server stops at the first failure;
   //    CONTINUE asks it to go on.
-  const batch = new Batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE, once: true });
+  const batch = client.batch({ errorContinuation: BatchErrorContinuationOption.CONTINUE });
   const destroyed = batch.destroy(key);
   const fetchedAgain = batch.get(key);
   const results = await client.sendBatch(batch);
@@ -41,7 +41,7 @@ await run(async (client) => {
   //    its operation and gives a receipt: the methods of the client, the
   //    shortcuts among them. The second names no object: it acts on the one the
   //    first made.
-  const batch = new Batch({ once: true });
+  const batch = client.batch();
   const created = batch.createAesKey(256, {
     name: uniqueName('batch'),
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,

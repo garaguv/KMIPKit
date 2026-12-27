@@ -37,9 +37,9 @@ func TestTheAsynchronousPoolTakesTheSameSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	batch := kmipkit.NewBatch()
+	batch := pool.NewBatch()
 	batch.MaskNames = kmipkit.MaskNamesByName
-	receipt := batch.Add(createRequest(), nil)
+	receipt := added(batch.Add(createRequest(), nil))
 	results, err := pool.SendBatch(ctx, batch)
 	if err != nil {
 		t.Fatal(err)

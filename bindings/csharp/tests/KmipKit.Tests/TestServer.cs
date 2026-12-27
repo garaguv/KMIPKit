@@ -40,6 +40,9 @@ internal sealed class TestServer : IDisposable
     internal int UnreadablePort { get; }
     internal int OtherIdentifierPort { get; }
     internal IReadOnlyList<int> IdentityPorts { get; }
+
+    /// <summary>The port of the server that takes a name that another object has.</summary>
+    internal int RepeatsPort { get; }
     internal string DirectoryPath { get; }
 
     private TestServer(Process process, string directory)
@@ -68,6 +71,7 @@ internal sealed class TestServer : IDisposable
             idPorts.Add(ReadPortLine("identity "));
         }
         IdentityPorts = idPorts.AsReadOnly();
+        RepeatsPort = ReadPortLine("forgets-output ");
     }
 
     private int ReadPortLine(string prefix)
@@ -189,6 +193,7 @@ internal sealed class TestServer : IDisposable
             psi.ArgumentList.Add("--identity");
             psi.ArgumentList.Add(identity);
         }
+        psi.ArgumentList.Add("--forgets-output");
 
         Process process = Process.Start(psi) ?? throw new IOException("failed to start kmipkit-test-server");
         var server = new TestServer(process, tempDir);
@@ -296,16 +301,16 @@ internal sealed class TestServer : IDisposable
     internal ClientOptions EchoOptions(Encoding encoding) => Options()
         .WithPort(EchoPort)
         .WithEncoding(encoding)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions UnreadableOptions(Encoding encoding) => Options()
         .WithPort(UnreadablePort)
         .WithEncoding(encoding)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions OtherIdentifierOptions() => Options()
         .WithPort(OtherIdentifierPort)
-        .WithVersions(KmipVersion.V2_1);
+        .WithVersion(KmipVersion.V2_1);
 
     internal ClientOptions IdentityOptions(string identity)
     {

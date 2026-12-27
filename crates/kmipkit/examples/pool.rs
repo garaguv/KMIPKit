@@ -45,7 +45,7 @@ fn example() -> Result<(), Error> {
     // milliseconds.
     let pool: Pool = common::builder()
         .retry(Retry::times(3).delay(Duration::from_millis(100)))
-        .pool(CONNECTIONS);
+        .pool(CONNECTIONS)?;
 
     let key = {
         let mut client = pool.get()?;

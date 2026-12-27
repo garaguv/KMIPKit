@@ -43,7 +43,7 @@ use std::path::Path;
 
 use serde_json::{Value as Json, json};
 
-use crate::client::{CallOptions, UnreadableAttributes};
+use crate::client::{CallOptions, ErrorKind, UnreadableAttributes};
 use crate::codec::OneLine;
 use crate::envelope::gcm;
 use crate::protocol::attributes::{
@@ -52,8 +52,8 @@ use crate::protocol::attributes::{
 };
 use crate::protocol::objects::{KeyBlock, KeyInformation, KeyValue, ManagedObject};
 use crate::protocol::operations::{
-    DeactivateRequest, ExportRequest, GetAttributesRequest, GetRequest, ImportRequest,
-    KeyWrappingSpecification, LocateRequest, RegisterRequest, RevokeRequest,
+    AttributeReference, DeactivateRequest, ExportRequest, GetAttributesRequest, GetRequest,
+    ImportRequest, KeyWrappingSpecification, LocateRequest, RegisterRequest, RevokeRequest,
 };
 use crate::protocol::{Enumerated, Identifier};
 use crate::signing::{PublicKey, SigningKey};
@@ -1012,9 +1012,18 @@ fn is_uuid(id: &str) -> bool {
 }
 
 fn attributes_of(client: &mut Client, id: &str) -> Result<Described, Error> {
+    ask_attributes(client, id, Vec::new())
+}
+
+/// Those that `references` name, or all of them if there is none.
+fn ask_attributes(
+    client: &mut Client,
+    id: &str,
+    references: Vec<AttributeReference>,
+) -> Result<Described, Error> {
     let request = GetAttributesRequest {
         unique_identifier: Some(id.into()),
-        attribute_references: Vec::new(),
+        attribute_references: references,
     };
     let answer = client.send_with(&request, &keep_unreadable())?;
     Ok(Described {
@@ -1779,9 +1788,8 @@ impl Run<'_> {
             [] => return Ok(None),
             [id] => {
                 let id = id.to_string();
-                if let Ok(described) = asked("target", attributes_of(self.target, &id))?
-                    && described.attributes.contains(&mark)
-                {
+                // One that cannot be read is counted below, among all.
+                if self.has_mark(&id, &mark)? == Ok(true) {
                     self.marks_work = Some(true);
                     return Ok(Some(id));
                 }
@@ -1804,12 +1812,27 @@ impl Run<'_> {
                 error => of("target")(error),
             })?;
             let mut marks = Vec::new();
-            for id in all {
-                if let Ok(described) = asked("target", attributes_of(self.target, &id))? {
-                    let its = described.attributes.into_iter();
-                    let is_name = |its: &Attribute| matches!(its, Attribute::AlternativeName(_));
-                    marks.extend(its.filter(is_name).map(|name| (name, id.clone())));
+            let mut unread: Vec<(&String, String)> = Vec::new();
+            for only_names in [true, false] {
+                unread.clear();
+                for id in &all {
+                    match self.names_of(id, only_names)? {
+                        Ok(names) => marks.extend(names.into_iter().map(|its| (its, id.clone()))),
+                        Err(why) => unread.push((id, why)),
+                    }
                 }
+                // None at all: the target may not give them when only they are asked for.
+                if !marks.is_empty() {
+                    break;
+                }
+            }
+            if let Some((id, why)) = unread.first() {
+                self.report.notes.push(format!(
+                    "the target does not find by Alternative Name, and what it answers about {} of \
+                     its objects cannot be read (the first is `{id}`: {why}): without the journal, \
+                     what an earlier run moved may not be found, and is moved again",
+                    unread.len()
+                ));
             }
             if let Some(why) = &more {
                 self.report.notes.push(format!(
@@ -1817,7 +1840,7 @@ impl Run<'_> {
                      what an earlier run moved may not be found, and is moved again"
                 ));
             }
-            self.marks = Some((marks, more.is_none()));
+            self.marks = Some((marks, more.is_none() && unread.is_empty()));
         }
         let (marks, whole) = self.marks.as_ref().expect("just read");
         let found = (marks.iter()).find_map(|(its, id)| (its == mark).then(|| id.clone()));
@@ -1829,14 +1852,56 @@ impl Run<'_> {
         Ok(found)
     }
 
+    /// The Alternative Names of an object of the target, none if it does not
+    /// give the object, or why its answer cannot be read. `only` asks for
+    /// nothing else: the rest is much more, and may be what cannot be read.
+    fn names_of(&mut self, id: &str, only: bool) -> Step<Result<Vec<Attribute>, String>> {
+        let references = match only {
+            true => vec![Tag::AlternativeName.into()],
+            false => Vec::new(),
+        };
+        let described = match ask_attributes(self.target, id, references) {
+            Err(error) if error.kind() == ErrorKind::InvalidResponse => {
+                return Ok(Err(format!("target: {error}")));
+            }
+            answer => asked("target", answer)?,
+        };
+        let Ok(described) = described else {
+            return Ok(Ok(Vec::new()));
+        };
+        if (described.unread.iter()).any(|tag| *tag == Tag::AlternativeName) {
+            return Ok(Err(
+                "target: its Alternative Name is not as KMIP says".into()
+            ));
+        }
+        let mut names = described.attributes;
+        names.retain(|its| matches!(its, Attribute::AlternativeName(_)));
+        Ok(Ok(names))
+    }
+
+    /// Whether an object of the target has the mark, or why its answer cannot
+    /// be read.
+    fn has_mark(&mut self, id: &str, mark: &Attribute) -> Step<Result<bool, String>> {
+        // The second is for a target that does not give the names alone.
+        for only in [true, false] {
+            match self.names_of(id, only)? {
+                Ok(names) if names.contains(mark) => return Ok(Ok(true)),
+                Err(why) if !only => return Ok(Err(why)),
+                _ => {}
+            }
+        }
+        Ok(Ok(false))
+    }
+
     /// As [`Run::find`], by the identifier, which *Import* keeps: of a target
     /// that has the mark and whose *Locate* does not find by it.
     fn kept(&mut self, id: &str) -> Step<Option<String>> {
         let mark = self.mark(id);
-        let there = asked("target", attributes_of(self.target, id))?;
-        Ok(there
-            .is_ok_and(|there| there.attributes.contains(&mark))
-            .then(|| id.into()))
+        match self.has_mark(id, &mark)? {
+            Ok(has) => Ok(has.then(|| id.into())),
+            // It may be the object itself.
+            Err(why) => Err(Why::No(why)),
+        }
     }
 
     /// As [`Run::find`], of an object a run began to make and was cut at, that

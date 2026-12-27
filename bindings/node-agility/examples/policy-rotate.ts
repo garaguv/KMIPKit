@@ -5,6 +5,7 @@
 //
 //     node policy-rotate.ts
 
+import type { Identifier } from 'kmipkit';
 import {
   BlockCipherMode,
   Client,
@@ -13,7 +14,7 @@ import {
   Tag,
   valueName,
 } from 'kmipkit';
-import { Guard, Policy } from 'kmipkit-agility';
+import { Guard, Mode, Policy } from 'kmipkit-agility';
 
 import { options, retire, uniqueName } from './_common.ts';
 
@@ -39,7 +40,12 @@ const shown = (state: number | null): string =>
   (state !== null && valueName(Tag.STATE, state)) || `not known (${String(state)})`;
 
 /** `mine` receives each key made, to be destroyed at the end. */
-async function example(client: Client, guard: Guard, name: string, mine: string[]): Promise<void> {
+async function example(
+  client: Client,
+  guard: Guard,
+  name: string,
+  mine: Identifier[],
+): Promise<void> {
   // [rotate]
   // A key is made Pre-Active: the program activates it, once.
   const made = await guard.createKey(client, 'orders-dek', name);
@@ -94,7 +100,7 @@ async function example(client: Client, guard: Guard, name: string, mine: string[
   const inventory = await guard.inventory(client);
   console.log(`every page was read: ${String(inventory.complete)}`);
   for (const found of inventory.keys) {
-    if (!mine.includes(found.uniqueIdentifier)) continue;
+    if (!mine.some((key) => String(key) === String(found.uniqueIdentifier))) continue;
     const { rules, rule, why } = found.today;
     console.log(
       `${found.names.length > 0 ? 'the new key' : 'the old key'}, ${shown(found.state)}: ` +
@@ -109,9 +115,9 @@ async function example(client: Client, guard: Guard, name: string, mine: string[
   // [/inventory]
 }
 
-const guard = new Guard(Policy.fromYaml(ORDERS));
+const guard = new Guard(Policy.fromYaml(ORDERS), Mode.ENFORCE);
 const client = await Client.connect(options(guard.hook));
-const mine: string[] = [];
+const mine: Identifier[] = [];
 try {
   await example(client, guard, uniqueName('orders'), mine);
 } finally {

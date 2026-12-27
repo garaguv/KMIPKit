@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import io.github.kmipkit.Id;
 import java.io.Serializable;
 import java.util.List;
 
@@ -12,4 +13,4 @@ import java.util.List;
  *     destroyed</strong>; empty if they are not known
  * @param waiting the new ones, which wait for the name
  */
-public record Unfinished(String named, List<String> replaced, List<String> waiting) implements Serializable {}
+public record Unfinished(Id named, List<Id> replaced, List<Id> waiting) implements Serializable {}

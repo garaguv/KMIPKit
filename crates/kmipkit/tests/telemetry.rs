@@ -87,7 +87,8 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
         .tls(certificates.config())
         .version(Version::V2_1)
         .trace(move |event| recorder.record(event))
-        .pool(2);
+        .pool(2)
+        .unwrap();
     telemetry.observe_pool("kms", &pool);
 
     let mut client = pool.get().unwrap();
@@ -146,7 +147,7 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     );
 
     // One is let go, and the other goes on.
-    let another = Client::builder("localhost").pool(3);
+    let another = Client::builder("localhost").pool(3).unwrap();
     telemetry.observe_pool("another", &another);
     telemetry.stop_observing_pool(&pool);
     metrics.reset();
@@ -161,7 +162,18 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
     telemetry.stop_observing_pool(&another);
     #[cfg(feature = "tokio")]
     {
-        let asynchronous = Client::builder("localhost").pool_async(4);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let asynchronous = runtime
+            .block_on(
+                Client::builder("localhost")
+                    .port(server.port)
+                    .tls(certificates.config())
+                    .pool_async(4),
+            )
+            .unwrap();
         telemetry.observe_async_pool("async", &asynchronous);
         telemetry.stop_observing_async_pool(&asynchronous);
         metrics.reset();
@@ -169,6 +181,14 @@ fn every_call_is_a_measure_and_a_span_and_the_pool_is_counted() {
         let finished = metrics.get_finished_metrics().unwrap();
         assert!(gauge_values(&finished, "kmip.client.connection.max").is_empty());
     }
+    // One that is closed says nothing.
+    let closed = Client::builder("localhost").pool(3).unwrap();
+    telemetry.observe_pool("closed", &closed);
+    closed.close();
+    metrics.reset();
+    meters.force_flush().unwrap();
+    let finished = metrics.get_finished_metrics().unwrap();
+    assert!(gauge_values(&finished, "kmip.client.connection.max").is_empty());
     telemetry.observe_pool("other", &pool);
 
     // The gauges do not keep the pool: once it is gone they say nothing.

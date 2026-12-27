@@ -565,6 +565,10 @@ static int set_scheme(EVP_PKEY_CTX *ctx, int scheme, int salt_length)
     case 2:
         return EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PSS_PADDING) == 1 &&
                EVP_PKEY_CTX_set_rsa_pss_saltlen(ctx, salt_length) == 1;
+    case 3: /* PSS with SHA-1 in the mask */
+    case 4: /* and with SHA-256 */
+        return set_scheme(ctx, 2, salt_length) &&
+               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, scheme == 3 ? EVP_sha1() : EVP_sha256()) == 1;
     default:
         return 1;
     }
@@ -612,7 +616,7 @@ int lc_sign(EVP_PKEY *key, const EVP_MD *md, int scheme, const uint8_t *data, si
     return done;
 }
 
-int lc_rsa_crypt(int encrypt, EVP_PKEY *key, const EVP_MD *md, const uint8_t *data, size_t len,
+int lc_rsa_crypt(int encrypt, EVP_PKEY *key, const EVP_MD *md, const EVP_MD *mask, const uint8_t *data, size_t len,
                  lc_bytes *out)
 {
     EVP_PKEY_CTX *ctx = key != NULL ? EVP_PKEY_CTX_new(key, NULL) : NULL;
@@ -620,7 +624,7 @@ int lc_rsa_crypt(int encrypt, EVP_PKEY *key, const EVP_MD *md, const uint8_t *da
     if (done && md != NULL) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_OAEP_PADDING) == 1 &&
                EVP_PKEY_CTX_set_rsa_oaep_md(ctx, md) == 1 &&
-               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, md) == 1;
+               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, mask) == 1;
     } else if (done) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) == 1;
     }

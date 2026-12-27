@@ -189,9 +189,9 @@ internal static class ChildProgram
             };
         }
         ClientOptions connection = Options(arguments);
-        int port = connection.Port;
+        int port = connection.Port!.Value;
         ProbeResult result = Probe.Run(new ProbeOptions()
-            .WithConnection(connection.WithPort(0))
+            .WithConnection(connection.WithPort(null))
             .WithTlsPort(port)
             .WithTransports(ProbeTransport.TtlvTls)
             .WithProduct("Test Server")

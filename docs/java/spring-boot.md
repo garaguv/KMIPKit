@@ -108,24 +108,41 @@ Spring reads each setting from the environment too: `KMIPKIT_HOST`,
 | `kmipkit.port` | 5696, also over HTTPS, which Cosmian KMS has on 9998 | Its port. |
 | `kmipkit.ca` | the system's | The CA certificates (PEM) the server is verified with. |
 | `kmipkit.cert`, `kmipkit.key` | none | The client certificate and its key (PEM), together. |
+| `kmipkit.key-passphrase` | none | The passphrase of the key, when it is encrypted. From 1.5.0 on. |
+| `kmipkit.pkcs12`, `kmipkit.pkcs12-password` | none | The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`, and its password. From 1.5.0 on. |
 | `kmipkit.server-name` | the host | The name the server's certificate is checked against. |
+| `kmipkit.minimum-tls-version`, `kmipkit.maximum-tls-version` | 1.2; the newest there is | `1.2` or `1.3`: the oldest TLS accepted and the newest offered. From 1.5.0 on. |
+| `kmipkit.cipher-list`, `kmipkit.cipher-suites` | OpenSSL's | The cipher suites of TLS 1.2 and those of TLS 1.3, separated by colons ([lists of a policy](../tls-recipes.md)). From 1.5.0 on. |
+| `kmipkit.groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
+| `kmipkit.signature-algorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
+| `kmipkit.crl-file` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
 | `kmipkit.kmip-version` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `kmipkit.profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
 | `kmipkit.profile-file` | none | A [profile file](../profiles/format.md) to load first; `kmipkit.profile` then names it. |
 | `kmipkit.transport` | `ttlv-tls` | `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. |
-| `kmipkit.timeout` | the library's | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is [`exchangeTimeout`](settings.md#timeouts), 120 seconds unless it is changed in code, as below. |
-| `kmipkit.connect-timeout` | the library's | The time connecting may take. |
+| `kmipkit.https-path` | `/kmip` | The path of the requests over HTTPS. From 1.5.0 on. |
+| `kmipkit.timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`. |
+| `kmipkit.connect-timeout` | `kmipkit.timeout` | The time connecting may take. |
+| `kmipkit.exchange-timeout` | the library's, 120 seconds | The longest that a request and its whole answer may take. From 1.5.0 on. |
+| `kmipkit.connection` | `persistent` | `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `kmipkit.username`, `kmipkit.password` | none | A user name and password sent with every request, together. |
+| `kmipkit.device-serial-number`, `kmipkit.device-password`, `kmipkit.device-identifier`, `kmipkit.network-identifier`, `kmipkit.machine-identifier`, `kmipkit.media-identifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |
 | `kmipkit.pool.size` | 4 | The most connections at once. |
+| `kmipkit.pool.wait` | for as long as it takes | The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on. |
 | `kmipkit.pool.connect-at-start` | `false` | Connect when the application starts, and fail the start if that fails. |
 | `kmipkit.envelope.key` | none | The KMS key of the `Envelope` bean; without it there is none. |
 | `kmipkit.envelope.accept` | none | Other KMS keys whose sealed data is opened too: the former keys. |
+| `kmipkit.envelope.suite` | 1 | The [suite](../envelope.md#the-two-suites) of what is sealed: `2` is for programs that must use approved cryptography, and versions before 1.5.0 do not open it. |
 | `kmipkit.envelope.index-keys` | none | The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](field-encryption.md#finding-a-row-by-its-value) (from 1.3.0 on): one, or two while it is being changed. |
 | `kmipkit.agility.policy` | none | A policy file applied to every request (with `kmipkit-agility`). |
 | `kmipkit.agility.mode` | `enforce` | `enforce`, `warn` or `off`. |
 | `kmipkit.telemetry` | `false` | `true`: [metrics and spans](telemetry.md#spring-boot) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on. |
 | `kmipkit.health.timeout` | `5s` | The time the health check may take. |
 | `management.health.kmipkit.enabled` | `true` | Spring's switch of the health indicator. |
+
+Not to verify the server's certificate is only in code (`insecureSkipVerification`), on purpose: a property
+of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials
+and your keys. For a server with a certificate of its own, name its authority in `kmipkit.ca`.
 
 Any other setting of [`ClientOptions`](settings.md) is given in code:
 
@@ -138,7 +155,11 @@ KmipKitOptionsCustomizer tracing() {
 
 An application that declares its own `ClientOptions`, `Pool` or `Envelope`
 bean gets it instead of the starter's. Spring's SSL bundles are not read:
-the files are given to the library as they are.
+the files are given to the library as they are. The certificates and the key are read at the first connection and kept; with
+`kmipkit.crl-file`, every file is read again for each connection.
+
+The names of the lists of TLS are OpenSSL's to know: a wrong one fails the first connection, which is at the start with
+`kmipkit.pool.connect-at-start`.
 
 ## Secrets from the KMS
 
@@ -200,9 +221,21 @@ value of the KMS is `******`, also with `show-values: always`.
 ## Health
 
 With Actuator, the indicator `kmipkit` takes a connection of the pool and
-asks the server a Discover Versions. Up, with the versions as its detail,
-when the answer comes within `kmipkit.health.timeout`; down otherwise, with
-the error as its detail. It never shows the password or a key. Off with
+asks the server a *Query* with the credential of this client. Up means that the KMS answered this client within
+`kmipkit.health.timeout`:
+
+| What the server answers | Health | Details |
+|---|---|---|
+| The *Query* | Up | `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](../fips.md#asking-the-library) |
+| *Permission Denied* or *Operation Not Supported* | Up: it took the client | The same, and `query`, which of the two |
+| *Authentication Not Successful* | Down | `error`, without the words of the server |
+| Anything else, or nothing in time | Down | `error` |
+
+Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in
+`/actuator/health`, and in the group `readiness` only if you include it
+(`management.endpoint.health.group.readiness.include=readinessState,kmipkit`).
+
+It never shows the password or a key. Off with
 `management.health.kmipkit.enabled=false`. A check still waiting for the
 server when the next one comes is not doubled: the next one waits for it.
 
@@ -289,4 +322,5 @@ tests use `ApplicationContextRunner` against the repository's test server
 | No `Envelope` bean | `kmipkit.envelope.key` is not set. |
 | No `Guard` bean | `kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set. |
 | `kmipkit.telemetry: true` measures nothing | `io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it. |
+| Health down: `the server refused who the client is` | The server does not take the certificate, the user name, the password or the device of the settings. |
 | Health down: `no answer in PT5S` | The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`). |

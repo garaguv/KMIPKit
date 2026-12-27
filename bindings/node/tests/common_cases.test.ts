@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import * as k from '../src/index.ts';
 import { rows, unhex } from './cases.ts';
 
-const { Batch, Client, Item, Operation, Tag, Version } = k;
+const { Client, Item, Operation, Tag, Version } = k;
 
 /** A client over a transport of the program that answers as `handler` says, and keeps the messages. */
 async function inMemory(options: { hook?: k.RequestHook; trace?: k.Trace } = {}) {
@@ -100,7 +100,7 @@ test('common_structure_missing_or_unexpected', () => {
 
 test('common_request_with_an_empty_identifier', async () => {
   const { client, sent } = await inMemory();
-  const batch = new Batch();
+  const batch = client.batch();
   batch.add(new k.DestroyRequest({ uniqueIdentifier: '' }));
   batch.add(new k.DestroyRequest({}));
   await client.sendBatch(batch);
@@ -201,7 +201,7 @@ test('common_batch_answer_that_cannot_be_read', async () => {
     },
   };
   const client = await Client.over(transport, Version.V2_1);
-  const batch = new Batch();
+  const batch = client.batch();
   const [asked, versions] = [batch.add(query()), batch.discoverVersions()];
   const results = await client.sendBatch(batch);
   assert.throws(() => results.get(asked), k.InvalidResponse);
@@ -212,7 +212,7 @@ test('common_batch_answer_that_cannot_be_read', async () => {
 
 test('common_batch_with_the_request_as_it_was_added', async () => {
   const { client, sent } = await inMemory();
-  const batch = new Batch();
+  const batch = client.batch();
   const request = new k.DestroyRequest({ uniqueIdentifier: 'first' });
   batch.add(request);
   request.uniqueIdentifier = 'second';
@@ -224,7 +224,7 @@ test('common_batch_with_the_request_as_it_was_added', async () => {
 
 test('common_batch_with_the_receipt_of_another', async () => {
   const { client } = await inMemory();
-  const [one, other] = [new Batch(), new Batch()];
+  const [one, other] = [client.batch(), client.batch()];
   const receipt = one.discoverVersions();
   other.discoverVersions();
   await client.sendBatch(one);
@@ -235,24 +235,24 @@ test('common_batch_with_the_receipt_of_another', async () => {
 
 test('common_batch_is_sent_once', async () => {
   const { client, sent } = await inMemory();
-  const batch = new Batch({ once: true });
+  const batch = client.batch();
   batch.discoverVersions();
   await client.sendBatch(batch);
-  await assert.rejects(client.sendBatch(batch), k.InvalidArgument);
+  await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
   assert.equal(sent.length, 1);
   await client.close();
 });
 
 test('common_batch_that_is_empty', async () => {
   const { client, sent } = await inMemory();
-  await assert.rejects(client.sendBatch(new Batch()));
+  await assert.rejects(client.sendBatch(client.batch()));
   assert.equal(sent.length, 0);
   await client.close();
 });
 
 // Pools.
 
-const nobody = { host: '127.0.0.1', port: 1, versions: [Version.V2_1] };
+const nobody = { host: '127.0.0.1', port: 1, version: Version.V2_1 };
 
 test('common_pool_of_size_zero', async () => {
   await assert.rejects(k.Pool.connect(nobody, 0), k.InvalidArgument);

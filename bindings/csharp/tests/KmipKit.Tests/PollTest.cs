@@ -18,15 +18,19 @@ public class PollTest
             rawTtlv: message,
             extensions: [Item.Integer(vendor, 7)],
             unreadAttributes: [Item.Integer(Tag.State, 1)]);
-        var created = CreateResponse.FromPoll(polled);
+        var created = CreateResponse.FromPoll(polled, KmipVersion.V2_1);
         Assert.Equal("made-1", created.UniqueIdentifier!.Text);
         Assert.Equal(vendor, Assert.Single(created.Extensions).Tag);
         Assert.Equal(Tag.State, Assert.Single(created.UnreadAttributes).Tag);
         Assert.Equal(message, created.RawTtlv);
         Assert.Null(created.RawJson);
 
-        var other = Assert.ThrowsAny<KmipException>(() => DestroyResponse.FromPoll(polled));
+        var other = Assert.ThrowsAny<KmipException>(() => DestroyResponse.FromPoll(polled, KmipVersion.V2_1));
         Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
         Assert.Contains("Object Type", other.Message);
+
+        // KMIP 3.0 writes an identifier in another way.
+        other = Assert.ThrowsAny<KmipException>(() => CreateResponse.FromPoll(polled, KmipVersion.V3_0));
+        Assert.Equal(ErrorKind.InvalidArgument, other.Kind);
     }
 }

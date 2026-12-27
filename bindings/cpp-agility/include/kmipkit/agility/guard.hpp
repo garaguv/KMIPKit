@@ -188,11 +188,12 @@ public:
     /// `name` + `kPublicSuffix` leads to the public one. It asks the server each time, so it
     /// follows a rotation. `client` sends each request, which its hook sees, as in the functions
     /// that follow. Throws `Status::NotFound` or `Status::Several` if it is not one key;
-    /// `Status::NotKnown` if the server did not look at the name.
-    [[nodiscard]] std::string key(Client& client, std::string_view name) const;
+    /// `Status::NotKnown` if the server did not look at the name. The identifier is as the server
+    /// wrote it: `Id::reference` if as a *Reference* of KMIP 3.0.
+    [[nodiscard]] Id key(Client& client, std::string_view name) const;
 
     /// `key` over `pool`.
-    [[nodiscard]] std::future<std::string> key_async(
+    [[nodiscard]] std::future<Id> key_async(
         AsyncPool& pool, std::string_view name, std::stop_token stop = {}) const;
 
     /// Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*

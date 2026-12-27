@@ -13,6 +13,7 @@ import {
   ObjectType,
   PollResponse,
   Tag,
+  Version,
 } from '../src/index.ts';
 
 test('the answer of Poll is the response of the operation polled', () => {
@@ -26,7 +27,7 @@ test('the answer of Poll is the response of the operation polled', () => {
     extensions: [Item.integer(vendor, 7)],
     unreadAttributes: [Item.integer(Tag.STATE, 1)],
   });
-  const created = CreateResponse.fromPoll(polled);
+  const created = CreateResponse.fromPoll(polled, Version.V2_1);
   assert.ok(created instanceof CreateResponse);
   assert.equal(created.uniqueIdentifier, 'made-1');
   assert.deepEqual(
@@ -40,8 +41,13 @@ test('the answer of Poll is the response of the operation polled', () => {
   assert.deepEqual(created.rawTtlv, Buffer.from([1, 2]));
   assert.equal(created.rawJson, null);
   assert.throws(
-    () => DestroyResponse.fromPoll(polled),
+    () => DestroyResponse.fromPoll(polled, Version.V2_1),
     (error: unknown) => error instanceof InvalidArgument && /Object Type/.test(error.message),
   );
-  assert.throws(() => CreateResponse.fromPoll(created as unknown as PollResponse), TypeError);
+  // KMIP 3.0 writes an identifier in another way.
+  assert.throws(() => CreateResponse.fromPoll(polled, Version.V3_0), InvalidArgument);
+  assert.throws(
+    () => CreateResponse.fromPoll(created as unknown as PollResponse, Version.V2_1),
+    TypeError,
+  );
 });

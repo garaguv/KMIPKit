@@ -9,15 +9,13 @@ mod server;
 pub use server::every_page;
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::path::PathBuf;
 
 use cryptoki_sys::CKR_GENERAL_ERROR;
 use kmipkit::Secret;
 use kmipkit::client::{ClientBuilder, Retry};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
-use zeroize::Zeroizing;
 
 use crate::memory::Rv;
 use crate::process;
@@ -89,13 +87,13 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         Some(hint) => format!("{} ({hint})", problem.message),
         None => problem.message,
     };
-    let number = |setting: &str| match get(setting) {
-        None => Ok(None),
-        Some(text) => match text.parse::<u32>() {
-            Ok(number) if number > 0 => Ok(Some(number)),
-            _ => Err(format!("{setting} {text}: a number, 1 or more")),
-        },
+    let pool = match get("pool") {
+        None => POOL,
+        Some(text) => (text.parse().ok())
+            .filter(|pool| *pool > 0)
+            .ok_or_else(|| format!("pool {text}: a number, 1 or more"))?,
     };
+    let secret = |name: &str| server::secret("", name, get);
     let host = get("host").ok_or("it has no host")?;
     let insecure = get("insecure").is_some_and(|value| value == "true");
     if insecure {
@@ -104,30 +102,27 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     // A signature, or a message encrypted, twice does no harm, and the program
     // that waits for it does not know what a connection is.
     let again = Retry::times(1).also([Operation::Sign, Operation::Encrypt, Operation::Decrypt]);
-    let mut builder = server::builder(&host, "", insecure, true, get)
+    let mut builder = server::builder(&host, "", insecure, true, get, secret)
         .map_err(told)?
-        .retry(again);
-    if let Some(seconds) = number("timeout")? {
-        builder = builder.timeout(Some(Duration::from_secs(seconds.into())));
-    }
+        .retry(again)
+        .pool_wait(server::seconds("", "pool-wait", get).map_err(told)?);
     // The port that is used, so that to write the usual one changes no token.
     let port = server::port("", get).map_err(told)?;
     let mut asks_for = get("username");
     if asks_for.is_none() && get("password-file").is_some() {
         return Err("password-file needs username".into());
     }
-    if let (Some(username), Some(path)) = (&asks_for, get("password-file")) {
-        server::owner_only(Path::new(&path)).map_err(told)?;
-        let text = std::fs::read_to_string(&path).map_err(|why| format!("{path}: {why}"))?;
-        let text = Zeroizing::new(text);
-        builder = builder.credential(user(username, text.trim_end_matches(['\r', '\n'])));
+    if let Some(username) = &asks_for
+        && let Some(password) = secret("password").map_err(told)?
+    {
+        builder = builder.credential(user(username, &password));
         asks_for = None;
     }
     Ok(Server {
         name: name.into(),
         builder,
         asks_for,
-        pool: number("pool")?.map_or(POOL, |pool| pool as usize),
+        pool,
         address: format!("{host}:{port}"),
     })
 }

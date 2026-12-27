@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "kit.h"
+#include "checks.h"
 
 /* ---- Bytes ------------------------------------------------------------------ */
 
@@ -359,6 +359,8 @@ kmip_item *kit_mode(session *s, uint32_t algorithm, uint32_t mode, uint32_t padd
 {
     crypto_parameters parameters = {0};
     parameters.block_cipher_mode = mode;
+    static const int32_t tag_length = 16;
+    parameters.tag_length = mode == KMIP_BLOCK_CIPHER_MODE_GCM ? &tag_length : NULL;
     parameters.padding_method = padding;
     parameters.cryptographic_algorithm = algorithm;
     return kit_parameters(s, &parameters);
@@ -370,6 +372,10 @@ kmip_item *kit_padded(session *s, uint32_t algorithm, uint32_t padding, uint32_t
     parameters.padding_method = padding;
     parameters.hashing_algorithm = hash;
     parameters.cryptographic_algorithm = algorithm;
+    if (hash != 0 && (padding == KMIP_PADDING_METHOD_OAEP || padding == KMIP_PADDING_METHOD_PSS)) {
+        parameters.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+        parameters.mask_generator_hashing_algorithm = hash;
+    }
     return kit_parameters(s, &parameters);
 }
 
@@ -675,6 +681,46 @@ bool kit_get_block(session *s, const char *id, uint32_t format, const kmip_item 
         return fail_wrong(s, "Get returned no key block: %s", kit_describe(s, got.object));
     }
     return true;
+}
+
+bool kit_public_key_info(session *s, const char *id, kmip_bytes *der)
+{
+    const kmip_item *block = NULL;
+    if (kit_get_block(s, id, KMIP_KEY_FORMAT_TYPE_X_509, &block)) {
+        return kit_block_bytes(s, block, der);
+    }
+    if (!was_refused(s)) {
+        return false;
+    }
+    outcome refused = set_aside(s);
+    if (kit_get_block(s, id, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block)) {
+        drop_aside(refused);
+        if (!kit_block_bytes(s, block, der)) {
+            return false;
+        }
+        note(s, "the server refuses the public key in X.509 and gives it as PKCS#8, a name KMIP "
+                "has for private keys only");
+        return true;
+    }
+    if (!was_refused(s)) {
+        drop_aside(refused);
+        return false;
+    }
+    forgive(s);
+    if (!kit_get_block(s, id, 0, &block)) {
+        forgive(s);
+        return fail_again(s, refused);
+    }
+    drop_aside(refused);
+    uint32_t format = child_enumeration(block, KMIP_TAG_KEY_FORMAT_TYPE);
+    note(s, "the server refuses the public key in X.509: read as it gives it, %s",
+         enum_name(s, KMIP_TAG_KEY_FORMAT_TYPE, format));
+    if (format == KMIP_KEY_FORMAT_TYPE_RAW) {
+        kmip_bytes raw;
+        return kit_block_bytes(s, block, &raw) && post_quantum_info(s, raw, der);
+    }
+    EVP_PKEY *key = public_of(s, block);
+    return key != NULL && local_ok(s, local_public_key_to_der(s, key, der));
 }
 
 bool kit_block_bytes(session *s, const kmip_item *block, kmip_bytes *bytes)

@@ -14,6 +14,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptRequest;
 import io.github.kmipkit.EncryptRequest;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Request;
@@ -98,7 +99,7 @@ class MigrationTest {
             }
         }
 
-        String make(String recipe, String name) {
+        Id make(String recipe, String name) {
             Created made = guard.createKey(client, recipe, name);
             client.activate(made.uniqueIdentifier()).send();
             if (made.publicKey() != null) {
@@ -109,9 +110,9 @@ class MigrationTest {
         }
 
         /** A key made before the policy changed, which it does then. */
-        String old(String recipe, String name) {
+        Id old(String recipe, String name) {
             put(policy(128, "ECDSA"));
-            String id = make(recipe, name);
+            Id id = make(recipe, name);
             put(policy(256, "Ed25519"));
             return id;
         }
@@ -122,7 +123,7 @@ class MigrationTest {
 
         /** What the key of before encrypted, with the key migrated since. */
         Encrypted encrypted(String name) {
-            String old = old("dek", name);
+            Id old = old("dek", name);
             Encrypted kept = Encrypted.of(client.send(new EncryptRequest().uniqueIdentifier(old).data(ORDER)
                 .cryptographicParameters(gcm()).authenticatedEncryptionAdditionalData(SHELF)), SHELF, gcm());
             fails(AgilityException.NOT_AS_RECIPE, () -> guard.reencrypt(client, "dek", name, kept));
@@ -162,7 +163,7 @@ class MigrationTest {
     void aKeyIsReplacedAndFoundByItsName(String recipe) {
         try (Connected on = connected()) {
             String name = "java-migrated-" + recipe;
-            String old = on.old(recipe, name);
+            Id old = on.old(recipe, name);
             Rotated migrated = on.migrate(recipe, name);
             assertEquals(List.of(), migrated.problems());
             assertEquals(old, migrated.replaced().uniqueIdentifier());
@@ -188,7 +189,7 @@ class MigrationTest {
         try (Connected on = connected()) {
             for (int number = 0;; number++) {
                 String name = "java-" + recipe + "-" + number;
-                String old = on.old(recipe, name);
+                Id old = on.old(recipe, name);
                 int from = number;
                 // Refused by the hook, or with an Error of the program.
                 AssertionError error = new AssertionError("the program stopped");
@@ -216,7 +217,7 @@ class MigrationTest {
                     on.before = null;
                 }
                 assertTrue(on.sent.contains(makes));
-                String id = migrated.created().uniqueIdentifier();
+                Id id = migrated.created().uniqueIdentifier();
                 if (migrated.problems().isEmpty()) {
                     break;
                 }
@@ -235,7 +236,7 @@ class MigrationTest {
                 } catch (AgilityException why) {
                     assertEquals(AgilityException.UNFINISHED, why.status(), why.getMessage());
                     assertEquals(new Unfinished(old, List.of(old), List.of(id)), why.unfinished());
-                    assertTrue(why.getMessage().contains(old));
+                    assertTrue(why.getMessage().contains(old.text()));
                     assertNull(why.checks());
                     unfinished++;
                 }
@@ -257,7 +258,7 @@ class MigrationTest {
             // Two requests, and four, in one message, which the hook saw once.
             List<Integer> batches = on.items.stream().filter(count -> count > 1).sorted().toList();
             assertEquals(List.of(2, 2, 4), batches);
-            assertEquals(on.guard.key(on.client, "java-inside"), moved.uniqueIdentifier());
+            assertEquals(on.guard.key(on.client, "java-inside"), moved.id());
             assertArrayEquals(SHELF, moved.authenticatedEncryptionAdditionalData());
             assertEquals(gcm(), moved.cryptographicParameters());
             assertNotEquals(kept, moved);
@@ -304,7 +305,7 @@ class MigrationTest {
     @Test
     void twoSignatures() {
         try (Connected on = connected()) {
-            String privateKey = on.make("signing", "java-one");
+            Id privateKey = on.make("signing", "java-one");
             on.make("classic", "java-two");
             Item sha256 = new CryptographicParameters().hashingAlgorithm(HashingAlgorithm.SHA_256).item();
             SignWith one = new SignWith("signing", "java-one");
@@ -313,7 +314,7 @@ class MigrationTest {
             assertThrows(IllegalArgumentException.class, () -> on.guard.signDual(on.client, List.of(one), ORDER));
             List<KeySignature> signed = on.guard.signDual(on.client, List.of(one, two), ORDER);
             KeySignature first = signed.get(0);
-            assertEquals(on.guard.key(on.client, "java-one" + Guard.PUBLIC_SUFFIX), first.publicKey());
+            assertEquals(on.guard.key(on.client, "java-one" + Guard.PUBLIC_SUFFIX), first.id());
             assertNull(first.cryptographicParameters());
             assertEquals(sha256, signed.get(1).cryptographicParameters());
             List<State> good = List.of(State.VALID, State.VALID);

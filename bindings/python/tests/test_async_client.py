@@ -54,7 +54,7 @@ def test_one_connection_for_several_requests(servers: Servers) -> None:
                     client.send(QUERY), client.query(query_functions=QUERY.query_functions)
                 )
                 assert all(each.operations for each in answers)
-                batch = Batch()
+                batch = client.batch()
                 asked = batch.add(QUERY)
                 assert (await client.send_batch(batch)).get(asked).operations
                 assert traced
@@ -221,16 +221,15 @@ def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> 
     def versions(answer: Item) -> bool:
         return answer.child(Tag.PROTOCOL_VERSION) is not None
 
-    with Client(options(servers, versions=[Version.V2_1])) as client:
+    with Client(options(servers, version=Version.V2_1)) as client:
         assert versions(client.send_operation(Operation.DISCOVER_VERSIONS))
-        batch = Batch()
+        batch = client.batch()
         asked = batch.add_operation(Operation.DISCOVER_VERSIONS)
         assert versions(client.send_batch(batch).get(asked))
         # One the version of the connection does not have.
-        batch.add_operation(Operation.DEACTIVATE)
         with pytest.raises(kmipkit.InvalidRequest) as refused:
-            client.send_batch(batch)
-        assert refused.value.nothing_was_sent
+            client.batch().add_operation(Operation.DEACTIVATE)
+        assert refused.value.nothing_was_sent and refused.value.is_not_in_version
 
     async def main() -> None:
         async with await AsyncPool.connect(options(servers), 1) as pool:
@@ -241,9 +240,9 @@ def test_a_payload_of_the_program_for_an_operation_of_kmip(servers: Servers) -> 
 
 def test_the_payload_of_every_answer_when_asked(servers: Servers) -> None:
     async def main() -> None:
-        batch = Batch(keep_payloads=True)
-        asked = batch.discover_versions()
         async with await AsyncPool.connect(options(servers), 1) as pool:
+            batch = Batch(pool, keep_payloads=True)
+            asked = batch.discover_versions()
             results = await pool.send_batch(batch)
         assert results.get(asked).protocol_versions
         assert results.payload(asked).child(Tag.PROTOCOL_VERSION) is not None

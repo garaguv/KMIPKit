@@ -34,13 +34,14 @@ public final class Report {
      * @param configs the configurations the checks ran in
      * @param server what the server said about itself
      * @param leftBehind objects the suite could not destroy
+     * @param settings of the constraints and the defaults of the server
      * @param claims null without --claims
      * @param vendor the product --vendor named, or null
      * @param profile the profile --profile gave, which is what the flexible way was; or null
      * @param command the options that say what was verified
      */
     public record Run(List<Record> records, List<Config> configs, Server server, List<String> leftBehind,
-            Claims claims, String vendor, Profile profile, String command) {}
+            Settings.Told settings, Claims claims, String vendor, Profile profile, String command) {}
 
     /** The mark of a table cell. */
     private enum Mark {
@@ -50,7 +51,7 @@ public final class Report {
         NO("❌"),
         PARTIAL("⚠️"),
         NOT_APPLICABLE("N/A"),
-        /** No check ran. */
+        /** No check ran, or none could: the report says why. */
         NOTHING("·");
 
         final String symbol;
@@ -218,12 +219,16 @@ public final class Report {
         return found;
     }
 
-    /** What the checks of a row say for a version. */
-    private record Tally(int run, int applicable, int passed, int standard) {}
+    /**
+     * What the checks of a row say for a version: those that ran or could not,
+     * those that could not, those the version has, and those that passed.
+     */
+    private record RowTally(int run, int notRun, int applicable, int passed, int standard) {}
 
     /** Over one transport, or every transport when {@code transport} is null. */
-    private static Tally count(Map<String, List<Record>> found, KmipVersion version, Transport transport) {
+    private static RowTally count(Map<String, List<Record>> found, KmipVersion version, Transport transport) {
         int run = 0;
+        int notRun = 0;
         int applicable = 0;
         int passed = 0;
         int standard = 0;
@@ -233,7 +238,8 @@ public final class Report {
                     continue;
                 }
                 run++;
-                if (r.outcome().kind() == Outcome.Kind.NOT_IN_VERSION) {
+                notRun += r.outcome().kind() == Outcome.Kind.NOT_RUN ? 1 : 0;
+                if (!r.outcome().counts()) {
                     continue;
                 }
                 applicable++;
@@ -241,11 +247,11 @@ public final class Report {
                 standard += r.outcome().isStandardPass() ? 1 : 0;
             }
         }
-        return new Tally(run, applicable, passed, standard);
+        return new RowTally(run, notRun, applicable, passed, standard);
     }
 
-    private static Mark markOf(Tally tally) {
-        if (tally.run == 0) {
+    private static Mark markOf(RowTally tally) {
+        if (tally.run == 0 || tally.applicable == 0 && tally.notRun > 0) {
             return Mark.NOTHING;
         }
         if (tally.applicable == 0) {
@@ -262,7 +268,7 @@ public final class Report {
 
     /** "3/3", or "3/3 (1 🔧)". */
     private static String passedOf(Map<String, List<Record>> found, KmipVersion version) {
-        Tally tally = count(found, version, null);
+        RowTally tally = count(found, version, null);
         if (tally.applicable == 0) {
             return "–";
         }
@@ -354,33 +360,67 @@ public final class Report {
         }
     }
 
-    /** Whether some check of the row did not pass the standard way. */
+    /** Whether some check of the row that was run did not pass the standard way. */
     private static boolean rowFails(List<Record> all, Area area, String row) {
         for (Record r : all) {
-            if (r.area() == area && r.row().equals(row) && !r.outcome().isStandardPass()) {
+            if (r.area() == area && r.row().equals(row) && r.outcome().kind() != Outcome.Kind.NOT_RUN
+                    && !r.outcome().isStandardPass()) {
                 return true;
             }
         }
         return false;
     }
 
-    /** One line of the summary table: the counts by kind of outcome. */
-    private static void summaryLine(StringBuilder w, List<Record> all, Config only) {
-        String[] kinds = {"", "pass", "pass, flexible only", "server refuses", "library error", "wrong result",
-            "not in this version", "transport error"};
-        for (int k = 0; k < kinds.length; k++) {
-            int count = 0;
-            for (Record r : all) {
-                if (only != null && !r.config().equals(only)) {
-                    continue;
-                }
-                if (kinds[k].isEmpty() || r.outcome().kind().label().equals(kinds[k])) {
-                    count++;
-                }
-            }
-            w.append(k > 0 ? " | " : "").append(count);
+    /** What a suite came to: never added to that of another. {@code pass} has the flexible ones too. */
+    record Tally(int pass, int flexible, int fail, int notRun) {
+        /** How many were tried. */
+        int tried() {
+            return pass + fail;
         }
-        w.append(" |\n");
+
+        /** The result of a suite in a line. */
+        @Override
+        public String toString() {
+            return pass + " of " + tried() + " checks pass, " + flexible + " of them only the flexible way; " + notRun
+                + " not run";
+        }
+    }
+
+    /**
+     * The records that count in a suite, in one configuration or in all
+     * (null): post-quantum has those of others.
+     */
+    private static List<Record> recordsOf(List<Record> all, Catalogue.Suite suite, Config only) {
+        return all.stream().filter(r -> (only == null || r.config().equals(only))
+            && Options.asksIn(suite.key(), Catalogue.tableOf(r.area()), r.row())).toList();
+    }
+
+    static Tally tallyOf(List<Record> all, Catalogue.Suite suite, Config only) {
+        int pass = 0;
+        int flexible = 0;
+        int fail = 0;
+        int notRun = 0;
+        for (Record r : recordsOf(all, suite, only)) {
+            if (!r.outcome().counts()) {
+                notRun++;
+            } else if (r.outcome().isPass()) {
+                pass++;
+                flexible += r.outcome().isStandardPass() ? 0 : 1;
+            } else {
+                fail++;
+            }
+        }
+        return new Tally(pass, flexible, fail, notRun);
+    }
+
+    /** The suites the run was asked for, in their order. */
+    static List<Catalogue.Suite> askedSuites() {
+        return Catalogue.SUITES.stream().filter(suite -> Options.asksSuite(suite.key())).toList();
+    }
+
+    /** The rows of a table that count in a suite the run was asked for. */
+    private static List<String> askedRows(Catalogue.Table table) {
+        return table.rows().stream().filter(row -> Options.asksRow(table, row)).toList();
     }
 
     /** What the flexible way of the run was. */
@@ -442,6 +482,14 @@ public final class Report {
         w.append("> **Generated file.** Written by `").append(Options.PROGRAM)
             .append("` (`verifications/java`), with KMIPKit ").append(Kmip.libraryVersion()).append(", on ")
             .append(now).append(" UTC. Do not edit it: run the verification again.\n\n");
+        if (!r.settings().warnings().isEmpty()) {
+            w.append("> [!WARNING]\n> ")
+                .append(String.join("\n>\n> ", r.settings().warnings().stream().map(Report::cell).toList()))
+                .append("\n\n");
+        }
+        for (String note : r.settings().notes()) {
+            w.append(cell(note)).append("\n\n");
+        }
         w.append("| | |\n|---|---|\n");
         w.append("| Server (from *Query*) | ").append(cell(server.name())).append(' ').append(cell(server.version()))
             .append(", vendor identification ").append(codeSpan(server.vendor()))
@@ -475,23 +523,45 @@ public final class Report {
             + "**server refuses** (a *Result Status* other than *Success*); **library error** (KMIPKit "
             + "could not write the request or read the response); **wrong result** (everything was "
             + "exchanged, and the result is not what it must be); **not in this version** (KMIPKit says "
-            + "the request does not exist in that KMIP version, so nothing was sent); **transport error**.\n\n");
+            + "the request does not exist in that KMIP version, so nothing was sent); **transport error**; "
+            + "**not run** (it needs an option of the run or an operation of the server that is not "
+            + "there, and the report says which).\n\n"
+            + "Each suite has its own result, of the checks that were tried: what was not run, or is "
+            + "not in a version of KMIP, is no failure and is in no total. The results of the suites "
+            + "are not added: each says something else.\n\n");
         w.append("Every check is tried **the standard way** first. If it does not pass, it is tried again, "
             + "from the start, **the flexible way**: ").append(flexibleWay(r)).append(". Passing either way counts as "
             + "compatible, and the outcome says which; a check fails only if both ways fail, and then "
             + "the outcome shown is that of the flexible way, the furthest the check got, with the "
             + "standard way's failure as a note (\"the standard way: ...\") when it was another.\n\n");
-        w.append("| Configuration | Checks | Pass | Pass, flexible only | Server refuses | Library "
-            + "error | Wrong result | Not in this version | Transport error |\n"
-            + "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
-        for (Config c : r.configs()) {
-            w.append("| ").append(c.label()).append(" | ");
-            summaryLine(w, all, c);
+        w.append("| Suite | Result | Pass | Flexible only | Fail | Not run |\n|---|---:|---:|---:|---:|---:|\n");
+        for (Catalogue.Suite suite : askedSuites()) {
+            Tally tally = tallyOf(all, suite, null);
+            w.append("| `").append(suite.key()).append("` | ").append(tally.pass()).append(" of ")
+                .append(tally.tried()).append(r.settings().doubt(tally)).append(" | ").append(tally.pass() - tally.flexible()).append(" | ")
+                .append(tally.flexible()).append(" | ").append(tally.fail()).append(" | ").append(tally.notRun())
+                .append(" |\n");
         }
-        w.append("| **Total** | ");
-        summaryLine(w, all, null);
+        for (Catalogue.Suite suite : askedSuites()) {
+            w.append("\n### `").append(suite.key()).append("` in each configuration\n\n").append(suite.tries())
+                .append("\n\n| Configuration | Pass | Pass, flexible only | Server refuses | Library error | "
+                    + "Wrong result | Transport error | Not in this version | Not run |\n"
+                    + "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+            for (Config c : r.configs()) {
+                w.append("| ").append(c.label()).append(" |");
+                List<Record> found = recordsOf(all, suite, c);
+                for (Outcome.Kind kind : List.of(Outcome.Kind.PASS, Outcome.Kind.FLEXIBLE, Outcome.Kind.REFUSED,
+                        Outcome.Kind.LIBRARY, Outcome.Kind.WRONG, Outcome.Kind.TRANSPORT,
+                        Outcome.Kind.NOT_IN_VERSION, Outcome.Kind.NOT_RUN)) {
+                    w.append(' ').append(found.stream().filter(one -> one.outcome().kind() == kind).count())
+                        .append(" |");
+                }
+                w.append('\n');
+            }
+        }
         w.append("\nA check that is the evidence for two tables (for example, *Query Server Information* "
-            + "for the operation *Query* and for the base object *Server Information*) is counted in both.\n\n");
+            + "for the operation *Query* and for the base object *Server Information*) is counted in "
+            + "both, and one of `post-quantum` also in the suite it is of.\n\n");
         if (!r.leftBehind().isEmpty()) {
             w.append("**Objects the verification could not destroy:** ").append(String.join(", ", r.leftBehind()))
                 .append("\n\n");
@@ -507,7 +577,7 @@ public final class Report {
         w.append("- **Measured**: ✅ every check of the row passed the standard way; 🔧 every check passed, "
             + "some of them only the flexible way; ❌ none passed either way; ⚠️ some passed and some did "
             + "not; N/A KMIPKit does not send it in that version because the standard does not define it "
-            + "there; · nothing was tried. When the transports disagree the cell lists them.\n"
+            + "there; · nothing was tried, or it was not run and the list at the end says why. When the transports disagree the cell lists them.\n"
             + "- **Passed**: checks passed / checks run for that version, over every transport; in "
             + "brackets, how many of them only the flexible way.\n");
         if (claims != null) {
@@ -524,6 +594,10 @@ public final class Report {
         List<Mismatch> mismatches = new ArrayList<>();
         for (int t = 0; t < Catalogue.TABLES.size(); t++) {
             Catalogue.Table tb = Catalogue.TABLES.get(t);
+            List<String> rows = askedRows(tb);
+            if (rows.isEmpty()) {
+                continue;
+            }
             number++;
             w.append("## ").append(number).append(". ").append(tb.title()).append("\n\n");
             String source = claims != null ? claims.sourceOf(tb.area()) : null;
@@ -543,7 +617,7 @@ public final class Report {
             }
             w.append('\n');
             boolean anyRemark = false;
-            for (String row : tb.rows()) {
+            for (String row : rows) {
                 Map<String, List<Record>> found = collect(all, tb.area(), row);
                 boolean differs = false;
                 w.append("| ").append(row).append(" |");
@@ -589,7 +663,7 @@ public final class Report {
             }
             if (anyRemark) {
                 w.append('\n');
-                for (String row : tb.rows()) {
+                for (String row : rows) {
                     String remark = claims.remark(tb.area(), row);
                     if (!remark.isEmpty()) {
                         w.append("- **").append(row).append("**: ").append(remark).append('\n');
@@ -653,13 +727,36 @@ public final class Report {
         }
 
         number++;
+        w.append("## ").append(number).append(". Other checks: those not run, and why\n\n");
+        Map<String, List<String>> reasons = new LinkedHashMap<>();
+        for (Record x : all) {
+            if (x.outcome().kind() == Outcome.Kind.NOT_RUN) {
+                List<String> rows =
+                    reasons.computeIfAbsent(x.outcome().text().substring("not run: ".length()), k -> new ArrayList<>());
+                if (!rows.contains(x.row())) {
+                    rows.add(x.row());
+                }
+            }
+        }
+        reasons.forEach((why, rows) ->
+            w.append("- ").append(cell(why)).append(": ").append(String.join("; ", rows)).append(".\n"));
+        if (reasons.isEmpty()) {
+            w.append("None.\n");
+        }
+        w.append('\n');
+
+        number++;
         w.append("## ").append(number).append(". Every check\n\n"
             + "One line per check: what was sent and, when the check noted something, what the "
             + "server answered. \"pass\" without more means every configuration passed the "
             + "standard way.\n\n");
         for (Catalogue.Table tb : Catalogue.TABLES) {
+            List<String> rows = askedRows(tb);
+            if (rows.isEmpty()) {
+                continue;
+            }
             w.append("### ").append(tb.title()).append("\n\n");
-            for (String row : tb.rows()) {
+            for (String row : rows) {
                 detail(w, r, tb.area(), row, true);
             }
         }

@@ -95,4 +95,4 @@ the package carries ([finding the native library](https://github.com/garaguv/KMI
 
 Licence: Apache-2.0 ([stability](https://github.com/garaguv/KMIPKit/blob/main/docs/csharp/stability.md),
 [changelog](https://github.com/garaguv/KMIPKit/blob/main/bindings/csharp/CHANGELOG.md)). The package requires a native `kmipkit_c` matching
-the ABI it was generated for (`Abi.AbiVersion`, 1).
+the ABI it was generated for (`Abi.AbiVersion`, 2).

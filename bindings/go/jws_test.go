@@ -179,9 +179,10 @@ func TestCommonJwtVectors(t *testing.T) {
 		}
 		kind := map[string]kmipkit.CryptographicAlgorithm{"RS": kmipkit.CryptographicAlgorithmRSA,
 			"ES": kmipkit.CryptographicAlgorithmECDSA, "Ed": kmipkit.CryptographicAlgorithmEd25519}[words[1][:2]]
+		bits := int32(256)
 		block := func(format kmipkit.KeyFormatType, key string) kmipkit.KeyBlock {
 			return kmipkit.KeyBlock{KeyFormatType: format, KeyMaterial: must(hex.DecodeString(key)),
-				CryptographicAlgorithm: kind, CryptographicLength: 256}
+				CryptographicAlgorithm: kind, CryptographicLength: &bits}
 		}
 		register := func(object kmipkit.ObjectType, item *kmipkit.Item, use kmipkit.CryptographicUsageMask) string {
 			made := must(client.Register(t.Context(), &kmipkit.RegisterRequest{ObjectType: object, Object: item,

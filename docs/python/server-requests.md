@@ -18,14 +18,15 @@ request. Unless the program reads them, the library ignores them, or, if one
 is marked critical, refuses the whole message with *Unknown Message
 Extension*, as KMIP asks, and nothing of it is performed.
 
-To read them (from 1.4.0 on), set `on_message_extension` of the `Handler`. It
-is called for each extension, before any request of the message is performed,
-with the operation of its request, the extension (a
+To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`.
+It is called once for each request that has any, before any request of the
+message is performed, with the operation, the list of its extensions (each a
 `MessageExtension` of `kmipkit.structures`: *Vendor Identification*,
-*Criticality Indicator* and *Vendor Extension*) and the KMIP version. If it
-understands it, it returns the extension to put in the response, or `None`. If
-not, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: that
-extension is ignored, or the message refused if it is critical. Any other
+*Criticality Indicator* and *Vendor Extension*) and the KMIP version. It
+returns the extensions to put in the response, or `None`. If it does not
+understand one that is critical, it raises `Refusal` with
+`ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the
+same refusal when none is critical means that they are ignored. Any other
 refusal refuses the whole message.
 
 ```python
@@ -34,10 +35,12 @@ from kmipkit.constants import ResultReason
 
 
 class Acme(kmipkit.Handler):
-    def on_message_extension(self, operation, extension, version):
-        if extension.vendor_identification != "acme":
-            raise kmipkit.Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
-        print(extension.vendor_extension)
+    def on_message_extensions(self, operation, extensions, version):
+        for extension in extensions:
+            if extension.vendor_identification == "acme":
+                print(extension.vendor_extension)
+            elif extension.criticality_indicator:
+                raise kmipkit.Refusal(ResultReason.UNKNOWN_MESSAGE_EXTENSION)
         return None  # no extension in the response
 ```
 
@@ -189,7 +192,7 @@ ones of that run):
 
 <!-- python-output: listener -->
 ```text
-listening on 127.0.0.1:51989 (port 51989)
+listening on 127.0.0.1:0 (port 51989)
 connection from 127.0.0.1:57854
 put: key-1 (New, Symmetric Key, 32 bytes of key)
 notify: key-1 (1 attributes changed, 1 deleted)
@@ -216,7 +219,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `on_notify(request)` | a `NotifyRequest`: `unique_identifier`, `attributes` (the changed ones, with their new values), `deleted_attributes` | return | raise `Refusal` |
 | `on_query(request, version, response)` | a `QueryRequest`, the KMIP version (a `Version`), and the library's answer | return `None`, or another `QueryResponse` ([below](#customising-the-query-answer)) | raise `Refusal` |
 | `on_message(version)` | the KMIP version (a `Version`) of each message the server sends, before the methods above are called for its requests | return | nothing to refuse: an exception is logged, and the serving goes on |
-| `on_message_extension(operation, extension, version)` | the operation, the extension (a `MessageExtension`) and the version, for each *Message Extension*, before the requests of the message | return `None`, or the *Message Extension* to answer with | raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if it is critical |
+| `on_message_extensions(operation, extensions, version)` | the operation, the list of its *Message Extensions* (each a `MessageExtension`) and the version, before the requests of the message | return `None`, or the *Message Extensions* to answer with | raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if one is critical |
 
 - The methods are functions, not coroutines (`async def`): a `TypeError`
   when the handler is given. One that returns an awaitable refuses the
@@ -237,9 +240,11 @@ A `Handler` is subclassed with the methods of the operations to answer:
   `kmipkit` at `ERROR` (`a handler failed; the request is refused`).
   Whatever the handler does, the library gets a defined answer and the
   connection goes on.
-- A method runs on the thread that called `serve`, and cannot use or close
-  the `Connection` or `Client` that is serving (`RuntimeError`). It can read
-  `connection.peer` and `connection.peer_certificate`.
+- A method runs on the thread that called `serve`, and cannot use the
+  `Connection` or `Client` that is serving, nor close the `Client`
+  (`RuntimeError`). It can read `connection.peer` and
+  `connection.peer_certificate`, and [close the
+  connection](#more-than-one-server-and-stopping).
 
 ## What the listener accepts
 
@@ -250,12 +255,12 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `address` | required | Where to listen: `"0.0.0.0:5697"`, `"127.0.0.1:0"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on). |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | required | The certificate the listener presents, as for a client ([connecting](connecting.md#client-certificates-mutual-tls)). |
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
-| `ca_file` or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
+| `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
-| `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. |
+| `https`, `https_path` | `False`, `/kmip` | Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself. |
 | `timeout_ms` | the library's (30 s) | How long to wait for a server to speak; negative: forever. |
-| `accept_timeout_ms` | `0`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
+| `accept_timeout_ms` | `None`: 5 minutes | How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way. |
 | `handshake_timeout_ms` | `0`: `timeout_ms` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write. |
 | `message_timeout_ms` | `0`: 120 seconds, or `timeout_ms` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on. With an older `kmipkit_c`, `Listener(options)` raises `NotImplementedError` if it is set. |
 | `minimum_tls_version` | `0`: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on. With an older `kmipkit_c`, `Listener(options)` raises `NotImplementedError` if it is set. |
@@ -263,7 +268,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `max_message_size`, `max_depth` | the library's (16 MiB, 64) | The largest and most deeply nested message accepted. The depth is at most 128. |
 | `naming` | `None`: the standard's forms, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](settings.md#naming) ([below](#how-the-answers-are-written)). |
 
-In the four times a 0 is one not given: its default.
+In the other three times a 0 is one not given: its default.
 
 `listener.closed` says whether `close` was called: nothing is accepted any
 more.
@@ -397,7 +402,10 @@ A handshake under way when the listener is closed is finished first; it has
 
 `Connection.close()`, from another thread, ends a `serve` in progress: it
 raises `ConnectionFailure` at once, or when the handler's method it is in
-returns, and `close` waits for that. With a `kmipkit_c` older than 1.2.0 it
+returns, and `close` waits for that. A method of the handler may call it for
+its own connection: it returns at once, and `serve` raises when that method has
+returned. `closed_here` of the exception is true in both cases: the program
+closed the connection, it was not lost. With a `kmipkit_c` older than 1.2.0 it
 waits for the server to close the connection, or for `timeout_ms` without a
 request.
 
@@ -491,6 +499,44 @@ print(list(handler.received))
 Permission Denied keys are not replaced here
 ['key-1']
 ```
+
+`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds
+since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the
+request is read with (0: 16 MiB and 64 levels). A request over them is answered
+with *Invalid Message*.
+
+On a connection of a listener, `receive()` and `reply(response)` do what `serve`
+does, one message at a time: for a program that does something between two of
+them. `receive()` returns `None` when the server closed the connection. The times
+and the limits are those of the listener.
+
+```python
+from kmipkit import Connection, Handler, respond
+
+def serve_by_hand(connection: Connection, handler: Handler) -> None:
+    while (request := connection.receive()) is not None:
+        response, _role = respond(handler, request)
+        connection.reply(response)
+```
+
+Over HTTPS each request chooses its encoding: `encoding` says that of the last
+one received, which its answer goes in, also in a function of the handler. It
+is TTLV before the first.
+
+A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad
+Request`, and the program does not hear of it. With
+`ListenerOptions.hand_over_unreadable`, `receive()` raises `InvalidResponse`,
+as it does without HTTPS, and the connection goes on: answer with `reply`, and
+receive again. `serve` ends with that error, unanswered; after `reply` it can
+be called again. The answer to give is that of `respond` to what is not KMIP,
+*Invalid Message*.
+
+A request whose HTTP head cannot be read is answered `400 Bad Request`, and
+one over the largest size `413 Content Too Large`. Then `receive()` and
+`serve` fail with `HttpError`, and the connection is over: the next
+`receive()` gives `None`.
+
+All of it is from 1.5.0 on.
 
 ## Limits
 

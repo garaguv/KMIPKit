@@ -11,7 +11,6 @@
 
 import {
   Attributes,
-  Batch,
   CreateKeyPairRequest,
   CreateRequest,
   CryptographicAlgorithm,
@@ -43,18 +42,19 @@ import { CIPHER_USAGE } from '../kit.ts';
 import { OPAQUE_DATA_TYPE } from './attributes.ts';
 import {
   addAttribute,
-  clearConstraints,
   createAes,
   expectLink,
   gcmRandomIv,
   idsLine,
   onlyId,
   quoted,
+  keepingConstraints,
+  OF_THE_SERVER,
   setConstraints,
 } from './operations.ts';
 import { since } from './versions.ts';
 
-const AREA = Area.AGILITY;
+const AREA = Area.ROTATION;
 
 // The plaintext the checks encrypt.
 const PLAINTEXT = Buffer.from('kmipkit crypto-agility');
@@ -359,7 +359,11 @@ async function ephemeralBatch(s: Session): Promise<boolean> {
   if (fresh === null) {
     return false;
   }
-  const batch = new Batch();
+  const client = await s.client();
+  if (client === null) {
+    return false;
+  }
+  const batch = client.batch();
   const decrypted = batch.add(decryptOf(ciphertext, old));
   const encrypted = batch.add(
     new EncryptRequest({
@@ -369,10 +373,6 @@ async function ephemeralBatch(s: Session): Promise<boolean> {
     }),
   );
   batch.ephemeral(decrypted);
-  const client = await s.client();
-  if (client === null) {
-    return false;
-  }
   try {
     results = await client.sendBatch(batch);
   } catch (error) {
@@ -773,6 +773,7 @@ async function sendCreate(s: Session, bits: number): Promise<string | KmipError 
     }
     return error;
   }
+  s.track(created.uniqueIdentifier);
   return String(created.uniqueIdentifier);
 }
 
@@ -789,22 +790,18 @@ async function createOutsideConstraints(s: Session): Promise<boolean> {
       Item.structure(Tag.ATTRIBUTES, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 256)),
     ),
   );
-  if (!(await setConstraints(s, 'Set Constraints', constraints))) {
+  const sent = await keepingConstraints(s, async () => {
+    if (!(await setConstraints(s, 'Set Constraints', constraints))) return null;
+    // 2.1 §6.1.52 says what the constraints are, not how a server applies
+    // them: this row measures whether it refuses a Create that does not meet
+    // them.
+    return [await sendCreate(s, 128), await sendCreate(s, 256)] as const;
+  });
+  if (sent === null) {
     return false;
   }
-  // 2.1 §6.1.52 says what the constraints are, not how a server applies
-  // them: this row measures whether it refuses a Create that does not meet
-  // them.
-  const outside = await sendCreate(s, 128);
-  const inside = outside !== null ? await sendCreate(s, 256) : null;
-  // Whatever happened, the server must not keep the constraints.
-  const cleared = await clearConstraints(s);
-  for (const created of [outside, inside]) {
-    if (typeof created === 'string') {
-      s.track(created);
-    }
-  }
-  if (!cleared || outside === null || inside === null) {
+  const [outside, inside] = sent;
+  if (outside === null || inside === null) {
     return false;
   }
   if (inside instanceof KmipError) {
@@ -828,10 +825,12 @@ async function enforcing(s: Session): Promise<void> {
     AREA,
     'Set Constraints: a Create outside them is refused',
     'symmetric keys of 256 bits only',
-    'Create (AES-128), which must work; Set Constraints (Object Types: Symmetric ' +
-      'Key; Attributes: Cryptographic Length 256); Create (AES-128); Create ' +
-      '(AES-256); Set Constraints (none, or else empty)',
+    'Create (AES-128), which must work; Get Constraints; Set Constraints (Object Types: ' +
+      'Symmetric Key; Attributes: Cryptographic Length 256); Create (AES-128); Create ' +
+      '(AES-256); Set Constraints (those of before, none or else empty); Get Constraints',
     createOutsideConstraints,
+    undefined,
+    OF_THE_SERVER,
   );
 }
 

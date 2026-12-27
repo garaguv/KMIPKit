@@ -83,7 +83,7 @@ public enum Transport {
      * the run cannot say anything true about a server it did not reach as
      * asked.
      */
-    static long numberOption(String name, long fallback, long maximum, String what) {
+    public static long numberOption(String name, long fallback, long maximum, String what) {
         String value = Options.option(name);
         if (value == null) {
             return fallback;
@@ -124,12 +124,17 @@ public enum Transport {
         return path != null ? path : "/kmip";
     }
 
+    /** The port of the server the transport uses in this run. */
+    public int port() {
+        return this == TTLV_TLS ? port("tls-port", 5696) : port("https-port", 5696);
+    }
+
     /** The port and, over HTTPS, the path the transport uses in this run. */
     public String address() {
         if (this == TTLV_TLS) {
-            return "port " + port("tls-port", 5696);
+            return "port " + port();
         }
-        return "port " + port("https-port", 5696) + ", path `" + httpsPath() + "`";
+        return "port " + port() + ", path `" + httpsPath() + "`";
     }
 
     /**
@@ -140,6 +145,11 @@ public enum Transport {
      * @throws io.github.kmipkit.KmipException if it cannot connect
      */
     public Client connect(KmipVersion version, Way way, Reach reach) {
+        return Client.connect(options(version, way, reach));
+    }
+
+    /** The options {@link #connect} connects with. */
+    ClientOptions options(KmipVersion version, Way way, Reach reach) {
         String host = Options.option("host");
         ClientOptions options = new ClientOptions().host(reach.address() != null ? reach.address() : host);
         if (reach.minimumTls() != null) {
@@ -185,12 +195,10 @@ public enum Transport {
         }
         options.connection(connection());
         if (version != null) {
-            options.versions(version);
+            options.version(version);
         }
-        if (this == TTLV_TLS) {
-            options.port(port("tls-port", 5696));
-        } else {
-            options.port(port("https-port", 5696));
+        options.port(reach.port() != null ? reach.port() : port());
+        if (this != TTLV_TLS) {
             options.https(true);
             options.httpsPath(httpsPath());
         }
@@ -216,6 +224,6 @@ public enum Transport {
         if (Options.option("username") != null && !reach.noCredential()) {
             options.credential(Options.option("username"), Options.option("password"));
         }
-        return Client.connect(options);
+        return options;
     }
 }

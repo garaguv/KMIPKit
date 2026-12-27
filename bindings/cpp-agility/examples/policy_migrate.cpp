@@ -32,9 +32,9 @@ recipes:
 )";
 
 /// An Active key, or a pair, by recipe. `mine` receives each key made, for `main` to destroy.
-static std::string make(
+static Id make(
     Client& client, const agility::Guard& guard, const std::string& recipe,
-    const std::string& name, std::vector<std::string>& mine) {
+    const std::string& name, std::vector<Id>& mine) {
     const auto made = guard.create_key(client, recipe, name);
     mine.push_back(made.unique_identifier);
     if (made.public_key) {
@@ -49,8 +49,8 @@ static std::string make(
 
 static void data(
     Client& client, agility::Guard& guard, const std::string& name,
-    std::vector<std::string>& mine) {
-    const std::string old = make(client, guard, "archive-dek", name, mine);
+    std::vector<Id>& mine) {
+    const Id old = make(client, guard, "archive-dek", name, mine);
     const Secret letter("letter 1: dear all");
     const std::vector<std::uint8_t> shelf{'s', 'h', 'e', 'l', 'f', ' ', '7'};
     CryptographicParameters with{};
@@ -62,7 +62,7 @@ static void data(
     with.random_iv = true;
     const Item gcm_random_iv = with.to_item();
     EncryptRequest encrypt{};
-    encrypt.unique_identifier = Id::of(old);
+    encrypt.unique_identifier = old;
     encrypt.data = OperationData::of(letter);
     encrypt.cryptographic_parameters = gcm_random_iv;
     encrypt.authenticated_encryption_additional_data = shelf;
@@ -163,7 +163,7 @@ int main() {
         auto options = examples::options();
         options.request_hook = guard.hook();
         auto client = Client::connect(options);
-        std::vector<std::string> mine;
+        std::vector<Id> mine;
         const int outcome = examples::run([&] {
             data(client, guard, examples::unique_name("archive"), mine);
             const std::string rsa = examples::unique_name("rsa");

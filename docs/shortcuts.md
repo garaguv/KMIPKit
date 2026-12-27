@@ -64,10 +64,7 @@ the Rust client and says which the bindings have.
 
 A batch is the same thing everywhere: requests added one by one, each
 giving a receipt; one message; each result asked for with its receipt.
-Rust, Java, C# and C++ start it from the client, which it then belongs to; Python, Go
-and Node.js make it on its own and give it to whatever sends it (a client, a
-pool, an asynchronous pool), since it holds only requests; C starts it from
-the client, as Rust does.
+It starts from the client, or the asynchronous pool, that sends it.
 
 | Language | Start | Add | Send | A result |
 |---|---|---|---|---|
@@ -75,9 +72,9 @@ the client, as Rust does.
 | Java | `client.batch()` | `batch.add(call.request())` | `batch.send()` | `results.get(receipt)` |
 | C# | `client.Batch()` | `batch.Add(call.Request)` | `batch.Send()` | `results.Get(receipt)` |
 | C++ | `client.batch()` | `batch.add(request)`, or `batch.add_<operation>(request)` | `batch.send()` | `results.get(receipt)` |
-| Python | `Batch(once=True)` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
-| Go | `kmipkit.NewBatchOnce()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
-| Node.js | `new Batch({ once: true })` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
+| Python | `client.batch()` | `batch.create_aes_key(...)`, one method per operation | `client.send_batch(batch)` | `results.get(receipt)` |
+| Go | `client.NewBatch()` | `batch.Add(kmipkit.New...Request(...), &response)` | `client.SendBatch(ctx, batch)` | `results.Err(receipt)`, the response already filled |
+| Node.js | `client.batch()` | `batch.createAesKey(...)`, one method per operation | `await client.sendBatch(batch)` | `results.get(receipt)` |
 | C | `kmip_batch_new(client)` | `kmip_batch_add_<operation>(batch, &request, &receipt, &error)` | `kmip_batch_send(batch, &results, &error)` | `kmip_batch_get_<operation>(results, receipt, &response, &error)` |
 
 Each guide's batches page has the whole of it:

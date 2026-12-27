@@ -71,7 +71,7 @@ fn pools(s: &mut Session) {
         "Create; Get; Destroy (each thread, 3 times)",
         KEYS,
         |s| {
-            let pool = s.builder().pool(2);
+            let pool = s.builder().pool(2).map_err(failed("make the pool"))?;
             let threads = concurrency();
             // Destroyed by its thread, and by the check if that failed.
             let made = Mutex::new(Vec::new());
@@ -114,7 +114,7 @@ fn pools(s: &mut Session) {
         "a pool of 2 connections",
         "Discover Versions, which must not be sent",
         |s| {
-            let pool = s.builder().pool(2);
+            let pool = s.builder().pool(2).map_err(failed("make the pool"))?;
             let mut client = pool.get().map_err(failed("connect"))?;
             pool.close();
             let sent = client.discover_versions().send();
@@ -191,9 +191,10 @@ fn asynchronous(s: &mut Session) {
         "Create (all at once); Get (all at once); Destroy (all at once)",
         KEYS,
         |s| {
-            let pool = s.builder().pool_async(2);
+            let builder = s.builder();
             let mut made = Vec::new();
             let done = wait_for(async {
+                let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
                 let creates = (0..concurrency()).map(|_| {
                     let pool = pool.clone();
                     async move { pool.get().await?.create_aes_key(256).send().await }
@@ -235,9 +236,10 @@ fn asynchronous(s: &mut Session) {
         "Create; Get; Destroy",
         KEYS,
         |s| {
-            let pool = s.builder().pool_async(2);
+            let builder = s.builder();
             let mut made = None;
             let done = wait_for(async {
+                let pool = builder.pool_async(2).await.map_err(failed("connect"))?;
                 let mut client = pool.get().await.map_err(failed("connect"))?;
                 let created = client.create_aes_key(256).send().await;
                 let id = created.map_err(failed("Create"))?.unique_identifier;
@@ -270,12 +272,13 @@ fn asynchronous(s: &mut Session) {
         "3 of 6 requests over 1 connection",
         "Discover Versions (6 at once, 3 of them cancelled); Discover Versions",
         |s| {
-            let pool = s.builder().pool_async(1);
+            let builder = s.builder();
             let ask = |pool: aio::Pool| async move {
                 let request = DiscoverVersionsRequest::default();
                 pool.get().await?.send(&request).await
             };
             wait_for(async {
+                let pool = builder.pool_async(1).await.map_err(failed("connect"))?;
                 let tasks: Vec<_> = (0..6).map(|_| tokio::spawn(ask(pool.clone()))).collect();
                 for task in tasks.iter().step_by(2) {
                     task.abort();
@@ -772,7 +775,7 @@ fn errors(s: &mut Session) {
         },
     );
     // What is closed is moved or dropped, and a call of it does not compile
-    // (docs/languages.md, note 43). A pool that is closed is in `Pool`.
+    // (docs/languages.md, note 19). A pool that is closed is in `Pool`.
     s.not_run(
         Area::Errors,
         "Error: what was closed",

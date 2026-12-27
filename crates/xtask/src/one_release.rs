@@ -32,7 +32,7 @@ use crate::release::{
 };
 
 /// GitHub refuses a text of more than 125 000 characters.
-const LIMIT: usize = 120_000;
+const LIMIT: usize = 124_000;
 
 /// A file of a release of GitHub.
 #[derive(Clone, Debug, PartialEq)]
@@ -576,6 +576,8 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
         let text = (input.show)(&revision(part.package, version), part.package.changelog)?;
         // One `#` more: they are under the title of the package.
         let its = section(&text, version, input.dry_run)?;
+        let at = format!("{github}/blob/{}", part.package.tag(version));
+        let its = absolute(&its, &at, part.package.changelog);
         let its = its.lines().map(|line| match line.strip_prefix("###") {
             Some(rest) => format!("####{rest}\n"),
             None => format!("{line}\n"),
@@ -642,6 +644,27 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
         "{head}\n## Updates\n{updates}\n## What changed\n{}{tail}",
         joined(first)
     )
+}
+
+/// The text of a changelog with its links to other files of the repository
+/// whole: from the page of a release they would lead nowhere.
+fn absolute(text: &str, at: &str, changelog: &str) -> String {
+    let folder = changelog.rsplit_once('/').map_or("", |(folder, _)| folder);
+    let mut out = String::new();
+    for (count, piece) in text.split("](").enumerate() {
+        if count > 0 {
+            out.push_str("](");
+        }
+        let end = piece.find([')', '#']).unwrap_or(piece.len());
+        let (target, rest) = piece.split_at(end);
+        match crate::site::resolve(folder, target) {
+            Some(path) if count > 0 && target.starts_with("../") => {
+                write!(out, "{at}/{path}{rest}").expect("a string takes any text");
+            }
+            _ => out.push_str(piece),
+        }
+    }
+    out
 }
 
 fn its_library(package: &str) -> &'static str {
@@ -1502,6 +1525,18 @@ mod tests {
              (https://github.com/o/r/blob/java-v1.4.0/bindings/java/CHANGELOG.md).\n"
         ));
         assert!(text.contains("### Go 1.4.0\n\n#### Added\n\n- what changed\n"));
+    }
+
+    /// A link that is right in the changelog is right in the release.
+    #[test]
+    fn the_links_of_a_changelog_are_whole() {
+        let text = "- `a[0](..)` and [one](../../docs/a.md#b),\n  [two](https://x.y/../z) \
+                    and [the\n  last](../c.md).\n";
+        let whole = absolute(text, "https://h/blob/t", "crates/k/CHANGELOG.md");
+        let expected = "- `a[0](..)` and [one](https://h/blob/t/docs/a.md#b),\n  \
+                        [two](https://x.y/../z) and [the\n  \
+                        last](https://h/blob/t/crates/c.md).\n";
+        assert_eq!(whole, expected);
     }
 
     /// What Go and CMake download is where they look for it.

@@ -30,6 +30,11 @@ public sealed class Outcome : IEquatable<Outcome>
         Transport,
         /// <summary>The check passes only the flexible way; <see cref="Standard"/> is the outcome of the standard way.</summary>
         Flexible,
+        /// <summary>
+        /// Nothing was tried, and why: an option of the run, or something of the server, that the
+        /// check needs and is not there. It is no failure.
+        /// </summary>
+        NotRun,
     }
 
     private static readonly Outcome PassInstance = new(OutcomeKind.Pass, null, null, null, null, "pass");
@@ -53,6 +58,7 @@ public sealed class Outcome : IEquatable<Outcome>
         OutcomeKind.NotInVersion => "not in this version",
         OutcomeKind.Transport => "transport error",
         OutcomeKind.Flexible => "pass, flexible only",
+        OutcomeKind.NotRun => "not run",
         _ => string.Empty,
     };
 
@@ -65,7 +71,9 @@ public sealed class Outcome : IEquatable<Outcome>
     /// </summary>
     public static Outcome Refused(string step, string reason, string message) =>
         new(OutcomeKind.Refused, step, reason, message, null,
-            $"server refuses {step}: {reason}: {message}");
+            $"server refuses {step}: {reason}: {message}"
+                // The one reason that says whose it is (KMIP 2.1, 11.48.2).
+                + (reason == "Constraint Violation" ? " (a constraint set in the server, and not a fault of it)" : ""));
 
     /// <summary>The server refused <paramref name="step"/> with this Result Reason (0: none) and Result Message (may be null).</summary>
     public static Outcome Refused(string step, uint reason, string? message) =>
@@ -80,6 +88,9 @@ public sealed class Outcome : IEquatable<Outcome>
 
     public static Outcome NotInVersion(string what) =>
         new(OutcomeKind.NotInVersion, null, null, null, null, $"not in this version: {what}");
+
+    public static Outcome NotRun(string why) =>
+        new(OutcomeKind.NotRun, null, null, null, null, $"not run: {why}");
 
     public static Outcome Transport(string step, string error) =>
         new(OutcomeKind.Transport, step, null, null, null, $"transport error at {step}: {error}");
@@ -154,6 +165,12 @@ public sealed class Outcome : IEquatable<Outcome>
 
     /// <summary>The check passes with the library as it is by default.</summary>
     public bool IsStandardPass => Kind == OutcomeKind.Pass;
+
+    /// <summary>
+    /// Whether it says something of the server: neither what was not run nor what the
+    /// version of KMIP does not have is in a total.
+    /// </summary>
+    public bool Counts => Kind is not (OutcomeKind.NotRun or OutcomeKind.NotInVersion);
 
     /// <summary>The server refused a request.</summary>
     public bool IsRefused => Kind == OutcomeKind.Refused;

@@ -113,6 +113,9 @@ pub struct Options {
     pub tls: TlsConfig,
     /// A credential for every request, if the server wants one.
     pub credential: Option<Credential>,
+    /// Open a connection for each request, for a server that closes it after
+    /// its answer: with one kept, the next request would be measured as failed.
+    pub per_request: bool,
     /// The vendor tables of the product, by the name of their directory in
     /// `vendors/` (`cosmian`): its items are declared on every connection,
     /// `extension_names` is measured with them when the probe knows how,
@@ -165,6 +168,7 @@ impl Options {
             https_path: "/kmip".into(),
             tls: TlsConfig::new().timeout(Some(Duration::from_secs(30))),
             credential: None,
+            per_request: false,
             vendor: None,
             read_only: false,
             product: None,
@@ -415,6 +419,7 @@ pub fn run(options: &Options) -> Probe {
         options.stop.clone(),
         options.progress.clone(),
     );
+    session.per_request = options.per_request;
     let server = server_text(&address(options)).unwrap_or_else(|problem| {
         problems.push(format!("nothing was measured: {problem}"));
         String::new()
@@ -1198,6 +1203,7 @@ pub fn cleanup(options: &Options, ledger: &LedgerFile) -> Cleanup {
         None,
         None,
     );
+    session.per_request = options.per_request;
     let mut tried = Vec::new();
     // Each place of the ledger as it is reached now.
     let mut places: Vec<(Option<Place>, Option<Place>)> = Vec::new();

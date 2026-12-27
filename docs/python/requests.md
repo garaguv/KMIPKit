@@ -67,16 +67,14 @@ as a `str`. The other forms the specification allows are made by `Id`:
 | Name | `Id.name(text)` | KMIP 3.0: the object whose *Name* is the text. |
 
 `None` as the identifier of a [shortcut](shortcuts.md) (`client.destroy(None)`,
-`batch.get(None)`) leaves it out, and in a batch the server then uses the
-placeholder: the object of the request before is destroyed. It is a
-`DeprecationWarning`, and the next MAJOR version refuses it: look at an
-identifier that may be `None` before giving it, and write `Id.placeholder()`
-when it is what you mean. An empty text is sent as
+`batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server
+takes the object of the request before. Write `Id.placeholder()` when it is what you
+mean. An empty text is sent as
 it is, and the server says that there is no such object. `certify` takes `None`
 with a `certificate_request_value`, which has the key in it. A request object
 is sent as written, and so is an operation whose fields are all optional
 (`client.archive()`): without an identifier, the server uses the placeholder.
-`None` as the data is a `DeprecationWarning` too, and `b""` is no data. It is
+`None` as the data is a `TypeError` too, and `b""` is no data. It is
 right where the call gives a digest (`digested_data`) or says that it is a part
 of a longer operation (`correlation_value`, `init_indicator`,
 `final_indicator`).
@@ -269,7 +267,7 @@ keyword arguments; `to_item()` gives the item a request takes, the same
 | `CryptographicDomainParameters(recommended_curve=..., qlength=...)` | *Cryptographic Domain Parameters* | an attribute of Create Key Pair |
 | `RevocationReason(code, message=None)` | *Revocation Reason* | `revocation_reason` of Revoke |
 | `Name(value)` | *Name* (Uninterpreted Text String), in the form of the connection's version | Add Attribute, Modify Attribute |
-| `KeyBlock(key_format_type, key_material, cryptographic_algorithm=0, cryptographic_length=0)` | *Key Block* in the clear | inside the objects below |
+| `KeyBlock(key_format_type, key_material, cryptographic_algorithm=0, cryptographic_length=None)` | *Key Block* in the clear | inside the objects below |
 | `SymmetricKey(block)`, `PrivateKey(block)`, `PublicKey(block)`, `SecretData(secret_data_type, block)`, `Certificate(certificate_type, value)` | the objects | `object` of Register ([keys](keys.md#importing-and-exporting-keys)) |
 | `Item.protocol_version(version)`, `item.get_protocol_version()` | *Protocol Version*, as a `Version` | `protocol_versions` of Discover Versions |
 
@@ -402,10 +400,8 @@ What to know of them
   `InvalidArgument` of `from_item` that names it, and the item can still be
   read by tag. In `to_item` a mistake is a `TypeError` or a `ValueError`.
 - **What is absent** is `None`, 0 for an enumeration and an empty tuple for
-  several values; an absent `cryptographic_length` or `qlength` is 0 too, and
-  one given as 0 is left out, as before 1.4.0. `cryptographic_length_is_zero=True`
-  and `qlength_is_zero=True` (from 1.5.0 on) send that 0, and are `True` in what
-  was read with it.
+  several values. A number that is absent is `None`, and 0 is a 0:
+  `cryptographic_length=0` is sent.
 - **The key of a `KeyBlock` is one of three**: `key_material`, the bytes of
   most formats; `key_material_structure`, an item that
   `TransparentRsaPrivateKey` and the other transparent formats make and read
@@ -610,7 +606,7 @@ def destroy_later(vendor_field: Item) -> None:
 | `asynchronous` | `0`: nothing, which a server takes as Prohibited | Whether the server may answer later (`AsynchronousIndicator`); an answer left pending raises `Pending` ([batches](batches.md#asynchronous-operations)). |
 | `extensions` | none | Items with a vendor's tag, sent after the fields of the request ([vendors](vendors.md)). |
 | `values_as_given` | `False` | Send enumeration values as the numbers given, without checking that the KMIP version in use defines them. |
-| `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0`: the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
+| `tag_names` ... `unreadable_attributes`, `keep_unread_answer`, `identifier_check` | `0` (`None` for `keep_unread_answer`): the connection's | How this request is written and read in JSON and XML; and, in every encoding, what is done with an attribute that cannot be read, how much of an answer that cannot be read is kept, and whether the response must name the object the request named. Before what `Options` and its profile say ([settings](settings.md#call)): `Call(mask_names=MaskNames.NUMBER)`. |
 | `exchange_timeout_ms` | `0`: the connection's | The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](settings.md#call)). |
 | `client_correlation_value` | `None`: none is sent | The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](settings.md#call)). |
 | `header_fields` | `None`: the connection's | Other fields of the request header, such as the *Maximum Response Size* ([settings](settings.md#the-fields-of-the-request-header)). |

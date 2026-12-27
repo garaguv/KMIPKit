@@ -15,7 +15,7 @@ from kmipkit import Client
 from kmipkit.constants import CryptographicAlgorithm
 
 import kmipkit_agility as agility
-from kmipkit_agility import AgilityError, Guard, Inventory, Mode, Policy, status_has_trouble
+from kmipkit_agility import AgilityError, CentralStatus, Guard, Inventory, Mode, Policy
 
 from .conftest import Server
 from .test_agility import options
@@ -40,10 +40,10 @@ def test_common_agility_status_that_needs_a_person() -> None:
     for said, json in rows("agility_status_that_needs_a_person"):
         if said == "refused":
             with pytest.raises(AgilityError) as refused:
-                status_has_trouble(unhex(json).decode())
+                CentralStatus.of(unhex(json).decode())
             assert refused.value.status == agility.INVALID_ARGUMENT
         else:
-            assert status_has_trouble(unhex(json).decode()) == (said == "true"), json
+            assert CentralStatus.of(unhex(json).decode()).has_trouble == (said == "true"), json
 
 
 def test_common_agility_interval_of_a_recipe() -> None:

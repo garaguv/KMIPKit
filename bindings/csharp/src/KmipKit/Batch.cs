@@ -11,14 +11,18 @@ namespace KmipKit;
 public abstract class Receipt
 {
     /// <summary>It does not refer to the request, which may have secrets, nor to the batch: results are kept for long.</summary>
-    internal Receipt(nuint number, uint operation)
+    internal Receipt(int number, nuint given, uint operation)
     {
-        Number = number;
+        Number = (nuint)number;
+        Given = given;
         Operation = operation;
     }
 
     /// <summary>Zero-based position of this request in the batch.</summary>
     public nuint Number { get; }
+
+    /// <summary>What the library is given back: it says which batch it is of.</summary>
+    internal nuint Given { get; }
 
     /// <summary>The KMIP Operation code (<see cref="Spec.Operation"/>).</summary>
     public uint Operation { get; }
@@ -33,7 +37,7 @@ public abstract class Receipt
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_batch_get_payload(resultsPtr, Number, outPtr, errPtr), errPtr);
+            KmipException.Check(Native.kmip_batch_get_payload(resultsPtr, Given, outPtr, errPtr), errPtr);
             nint itemPtr = *(nint*)outPtr;
             try
             {
@@ -60,8 +64,8 @@ public sealed class Receipt<TResponse> : Receipt where TResponse : Response
     private readonly nuint _size;
     private readonly Func<nint, TResponse> _read;
 
-    internal Receipt(nuint number, Request<TResponse> request)
-        : base(number, request.Operation)
+    internal Receipt(int number, nuint given, Request<TResponse> request)
+        : base(number, given, request.Operation)
     {
         _size = request.ResponseSize;
         _read = request.ReadResponse;
@@ -75,7 +79,7 @@ public sealed class Receipt<TResponse> : Receipt where TResponse : Response
             nint respPtr = arena.Alloc(_size);
             *(nuint*)respPtr = _size;
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_batch_get(resultsPtr, Number, Operation, respPtr, errPtr);
+            uint status = Native.kmip_batch_get(resultsPtr, Given, Operation, respPtr, errPtr);
             try
             {
                 KmipException.Check(status, errPtr);
@@ -96,8 +100,8 @@ public sealed class Receipt<TResponse> : Receipt where TResponse : Response
 /// <summary>The receipt of an operation added by its number (<see cref="Batch.AddOperation"/>): its answer is read with <see cref="BatchResults.Payload"/>.</summary>
 public sealed class OperationReceipt : Receipt
 {
-    internal OperationReceipt(nuint number, uint operation)
-        : base(number, operation)
+    internal OperationReceipt(int number, nuint given, uint operation)
+        : base(number, given, operation)
     {
     }
 
@@ -109,12 +113,17 @@ public sealed class OperationReceipt : Receipt
 /// Each <see cref="Add{TResponse}"/> returns a <see cref="Receipt{TResponse}"/> used to retrieve
 /// its outcome from <see cref="BatchResults"/> after sending.
 /// </summary>
+/// <remarks>
+/// It is sent once: after that, adding to it, changing it and sending it again throw, and another has to be made. If the
+/// exception says that nothing was sent (<see cref="KmipException.NothingWasSent"/>), it stays as it was, and can be
+/// sent again.
+/// </remarks>
 public sealed class Batch : IDisposable
 {
     private readonly HandleLock _lock;
     private readonly Client? _client;
     private readonly AsyncPool? _pool;
-    private readonly List<Receipt> _waiting = new();
+    private readonly List<Receipt> _added = new();
     private bool _keepPayloads;
 
     internal Batch(nint handle, Client? client, AsyncPool? pool)
@@ -233,6 +242,12 @@ public sealed class Batch : IDisposable
     }
 
     /// <summary>
+    /// Sends the values of enumerations as the numbers given, without checking that the version of KMIP in use defines
+    /// them, in the requests added after (<see cref="Call.ValuesAsGiven"/>). From 1.5.0 on.
+    /// </summary>
+    public Batch WithValuesAsGiven() => ApplyCall(new Call().WithValuesAsGiven());
+
+    /// <summary>
     /// Whether <see cref="BatchResults.Payload"/> gives the payload of every answer of the batch, those
     /// <see cref="BatchResults.Get"/> reads too. Off by default, as each is then kept twice: without it, only that of an
     /// operation given by its number and of an answer that could not be read. From 1.5.0 on.
@@ -246,7 +261,10 @@ public sealed class Batch : IDisposable
     /// <summary>Applies all non-null settings from <paramref name="settings"/> to this batch message.</summary>
     public Batch WithSettings(Settings settings) => ApplyCall(new Call().WithSettings(settings));
 
-    /// <summary>Adds a request to the batch and returns a <see cref="Receipt{TResponse}"/> for its result.</summary>
+    /// <summary>
+    /// Adds a request to the batch and returns a <see cref="Receipt{TResponse}"/> for its result. One that the version of
+    /// the connection does not have, or that cannot be written, is refused, and the batch keeps the others.
+    /// </summary>
     public unsafe Receipt<TResponse> Add<TResponse>(Request<TResponse> request) where TResponse : Response
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -258,8 +276,8 @@ public sealed class Batch : IDisposable
             KmipException.Check(
                 Native.kmip_batch_add(h, request.Operation, request.Write(arena), receiptPtr, errPtr),
                 errPtr);
-            var added = new Receipt<TResponse>(*(nuint*)receiptPtr, request);
-            _waiting.Add(added);
+            var added = new Receipt<TResponse>(_added.Count, *(nuint*)receiptPtr, request);
+            _added.Add(added);
             return added;
         });
     }
@@ -267,8 +285,7 @@ public sealed class Batch : IDisposable
     /// <summary>
     /// Adds a request of an operation by its number, of a vendor or of KMIP, with the fields of its payload, as
     /// <see cref="Client.SendOperation"/> takes it. Its answer is read with <see cref="BatchResults.Payload"/>. An
-    /// operation the version of the connection does not have fails when the batch is sent, before anything is. From 1.4.0
-    /// on; the number of an operation of KMIP, from 1.5.0 on.
+    /// operation the version of the connection does not have is refused, as <see cref="Add"/> does. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0 on.
     /// </summary>
     public unsafe OperationReceipt AddOperation(uint operation, IReadOnlyList<Item> payload)
     {
@@ -281,8 +298,8 @@ public sealed class Batch : IDisposable
             KmipException.Check(
                 Native.kmip_batch_add_operation(h, operation, arena.WriteVendorPayload(payload), receiptPtr, errPtr),
                 errPtr);
-            var added = new OperationReceipt(*(nuint*)receiptPtr, operation);
-            _waiting.Add(added);
+            var added = new OperationReceipt(_added.Count, *(nuint*)receiptPtr, operation);
+            _added.Add(added);
             return added;
         });
     }
@@ -293,16 +310,16 @@ public sealed class Batch : IDisposable
     /// (<see cref="OperationData.OutputOf"/>). So a key can be changed under encrypted data without the plaintext
     /// reaching the program. The response of that request then has no data.
     /// </summary>
-    /// <exception cref="ArgumentException">The receipt is not of a request waiting in this batch.</exception>
+    /// <exception cref="ArgumentException">The receipt is not of a request of this batch.</exception>
     public Batch Ephemeral(Receipt receipt)
     {
         ArgumentNullException.ThrowIfNull(receipt);
         _lock.Use(h =>
         {
-            RequireWaiting(receipt);
+            RequireOwn(receipt);
             using var arena = new MarshalArena();
             nint errPtr = arena.AllocPointer();
-            KmipException.Check(Native.kmip_batch_set_ephemeral(h, receipt.Number, errPtr), errPtr);
+            KmipException.Check(Native.kmip_batch_set_ephemeral(h, receipt.Given, errPtr), errPtr);
         });
         return this;
     }
@@ -312,7 +329,7 @@ public sealed class Batch : IDisposable
     /// <see cref="Call.WithExtension"/> is for a request sent alone. No other request of the batch has them. Called
     /// again for the same request, it adds after those of before. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="ArgumentException">The receipt is not of a request waiting in this batch.</exception>
+    /// <exception cref="ArgumentException">The receipt is not of a request of this batch.</exception>
     public Batch Extensions(Receipt receipt, IReadOnlyList<Item> fields)
     {
         ArgumentNullException.ThrowIfNull(receipt);
@@ -322,24 +339,23 @@ public sealed class Batch : IDisposable
         {
             using var arena = new MarshalArena();
             nint errPtr = arena.AllocPointer();
-            // Before the receipt: a list of the program's, read here, could send the batch.
             var given = arena.WriteItems(fields);
-            RequireWaiting(receipt);
+            RequireOwn(receipt);
             KmipException.Check(
-                Native.kmip_batch_set_extensions(h, receipt.Number, given.Items, given.Count, errPtr), errPtr);
+                Native.kmip_batch_set_extensions(h, receipt.Given, given.Items, given.Count, errPtr), errPtr);
         });
         return this;
     }
 
-    private void RequireWaiting(Receipt receipt)
+    private void RequireOwn(Receipt receipt)
     {
-        if (!_waiting.Contains(receipt))
+        if (!_added.Contains(receipt))
         {
             throw new ArgumentException("the receipt is not of a request of this batch", nameof(receipt));
         }
     }
 
-    /// <summary>Sends the batch synchronously on its <see cref="Client"/> and empties the batch.</summary>
+    /// <summary>Sends the batch synchronously on its <see cref="Client"/>.</summary>
     public unsafe BatchResults Send()
     {
         if (_client is null)
@@ -351,14 +367,11 @@ public sealed class Batch : IDisposable
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
-            uint status = Native.kmip_batch_send(h, outPtr, errPtr);
-            var sent = new List<Receipt>(_waiting);
-            _waiting.Clear();
-            KmipException.Check(status, errPtr);
+            KmipException.Check(Native.kmip_batch_send(h, outPtr, errPtr), errPtr);
             nint resultsPtr = *(nint*)outPtr;
             try
             {
-                return BatchResults.Read(resultsPtr, sent, _keepPayloads);
+                return BatchResults.Read(resultsPtr, _added, _keepPayloads);
             }
             finally
             {
@@ -367,7 +380,10 @@ public sealed class Batch : IDisposable
         }));
     }
 
-    /// <summary>Sends the batch asynchronously on its <see cref="AsyncPool"/> and empties the batch once accepted.</summary>
+    /// <summary>
+    /// Sends the batch asynchronously on its <see cref="AsyncPool"/>. It can be disposed at once; until the task ends it
+    /// cannot be changed.
+    /// </summary>
     public Task<BatchResults> SendAsync() => SendAsync(CancellationToken.None);
 
     /// <summary>
@@ -381,11 +397,7 @@ public sealed class Batch : IDisposable
         {
             throw new InvalidOperationException("a batch of a client is sent with Send");
         }
-        return _lock.Use(h =>
-        {
-            var sent = new List<Receipt>(_waiting);
-            return _pool.SendBatchAsync(h, sent, _keepPayloads, () => _waiting.Clear(), cancellationToken);
-        });
+        return _lock.Use(h => _pool.SendBatchAsync(h, _added, _keepPayloads, cancellationToken));
     }
 
     /// <summary>Frees the native batch resources.</summary>
@@ -396,7 +408,7 @@ public sealed class Batch : IDisposable
     }
 
     /// <inheritdoc />
-    public override string ToString() => $"Batch[{_waiting.Count} requests]";
+    public override string ToString() => $"Batch[{_added.Count} requests]";
 }
 
 /// <summary>
@@ -493,6 +505,19 @@ public sealed class BatchResults
             throw failure;
         }
         return outcome;
+    }
+
+    /// <summary>
+    /// The error of the request of <paramref name="receipt"/>, which <see cref="Get"/> would throw, or null if it has a
+    /// response. From 1.5.0 on.
+    /// </summary>
+    /// <exception cref="ArgumentException">The receipt is of another batch.</exception>
+    public KmipException? Error(Receipt receipt)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        return _outcomes.TryGetValue(receipt, out object? outcome)
+            ? outcome as KmipException
+            : throw new ArgumentException($"{receipt} is not of these results", nameof(receipt));
     }
 
     /// <summary>Whether the operation for <paramref name="receipt"/> succeeded.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -71,7 +72,11 @@ public static class KmipKitServiceCollectionExtensions
             {
                 throw Wrong("Envelope:Key", "not set: the envelope and Data Protection need the KMS key");
             }
-            var envelope = new Envelope(settings.Key);
+            if (settings.Suite is not (1 or 2))
+            {
+                throw Wrong("Envelope:Suite", $"{settings.Suite} is not 1 or 2");
+            }
+            Envelope envelope = new Envelope(settings.Key).WithSuite((uint)settings.Suite);
             foreach (string former in settings.Accept)
             {
                 envelope.Accept(former);
@@ -116,6 +121,18 @@ public static class KmipKitServiceCollectionExtensions
             throw Wrong("Port", $"{port} is not a port");
         }
         options.Port = (ushort)port;
+        if (settings.HttpsPath is { } path)
+        {
+            if (!options.Https)
+            {
+                throw Wrong("HttpsPath", "it needs KmipKit:Transport to be ttlv-https, json-https or xml-https");
+            }
+            if (!path.StartsWith('/'))
+            {
+                throw Wrong("HttpsPath", "it has to begin with /");
+            }
+            options.HttpsPath = path;
+        }
         options.CaFile = settings.Ca;
         if (settings.Cert is null != settings.Key is null)
         {
@@ -123,7 +140,42 @@ public static class KmipKitServiceCollectionExtensions
         }
         options.CertificateFile = settings.Cert;
         options.KeyFile = settings.Key;
+        if (settings.KeyPassphrase is not null && settings.Key is null)
+        {
+            throw Wrong("KeyPassphrase", "it needs KmipKit:Key, which it opens");
+        }
+        options.KeyPassphrase = settings.KeyPassphrase;
+        if (settings.Pkcs12 is { } archive)
+        {
+            if (settings.Cert is not null)
+            {
+                throw Wrong("Pkcs12", "it has the certificate and the key: it goes without KmipKit:Cert and KmipKit:Key");
+            }
+            try
+            {
+                options.WithPkcs12(File.ReadAllBytes(archive), settings.Pkcs12Password);
+            }
+            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
+            {
+                throw Wrong("Pkcs12", $"{archive} cannot be read", failure);
+            }
+        }
+        else if (settings.Pkcs12Password is not null)
+        {
+            throw Wrong("Pkcs12Password", "it needs KmipKit:Pkcs12, which it opens");
+        }
         options.ServerName = settings.ServerName;
+        options.MinimumTlsVersion = TlsVersionOf("MinimumTlsVersion", settings.MinimumTlsVersion);
+        options.MaximumTlsVersion = TlsVersionOf("MaximumTlsVersion", settings.MaximumTlsVersion);
+        options.CipherList = settings.CipherList;
+        options.CipherSuites = settings.CipherSuites;
+        options.Groups = settings.Groups;
+        options.SignatureAlgorithms = settings.SignatureAlgorithms;
+        if (settings.CrlFile is { } lists && !File.Exists(lists))
+        {
+            throw Wrong("CrlFile", $"{lists} cannot be read");
+        }
+        options.CrlFile = settings.CrlFile;
         if (settings.KmipVersion is { } version)
         {
             KmipVersion[] known = Enum.GetValues<KmipVersion>();
@@ -132,7 +184,7 @@ public static class KmipKitServiceCollectionExtensions
             {
                 throw Wrong("KmipVersion", $"{version} is not one of 2.0, 2.1, 3.0");
             }
-            options.WithVersions(chosen);
+            options.WithVersion(chosen);
         }
         if (settings.ProfileFile is not null)
         {
@@ -161,16 +213,53 @@ public static class KmipKitServiceCollectionExtensions
                 throw Wrong("Profile", failure.Message, failure);
             }
         }
-        options.Timeout = settings.Timeout;
-        options.ConnectTimeout = settings.ConnectTimeout;
+        options.Timeout = Limit("Timeout", settings.Timeout);
+        options.ConnectTimeout = Limit("ConnectTimeout", settings.ConnectTimeout);
+        options.ExchangeTimeout = Limit("ExchangeTimeout", settings.ExchangeTimeout);
+        options.PoolWait = settings.PoolWait;
+        options.Connection = settings.Connection switch
+        {
+            "persistent" => null,
+            "per-request" => ConnectionMode.PerRequest,
+            _ => throw Wrong("Connection", $"{settings.Connection} is not one of persistent, per-request"),
+        };
         if (settings.Username is null != settings.Password is null)
         {
             throw Wrong(settings.Username is null ? "Username" : "Password", "not set: Username and Password go together");
         }
         options.Username = settings.Username;
         options.Password = settings.Password;
+        if (settings.DeviceSerialNumber is not null || settings.DeviceIdentifier is not null
+            || settings.NetworkIdentifier is not null || settings.MachineIdentifier is not null
+            || settings.MediaIdentifier is not null)
+        {
+            options.WithCredential(new Types.CredentialDevice
+            {
+                DeviceSerialNumber = settings.DeviceSerialNumber,
+                Password = settings.DevicePassword,
+                DeviceIdentifier = settings.DeviceIdentifier,
+                NetworkIdentifier = settings.NetworkIdentifier,
+                MachineIdentifier = settings.MachineIdentifier,
+                MediaIdentifier = settings.MediaIdentifier,
+            }.ToItem());
+        }
+        else if (settings.DevicePassword is not null)
+        {
+            throw Wrong("DevicePassword", "it needs KmipKit:DeviceSerialNumber or another field of the device");
+        }
         return options;
     }
+
+    private static TimeSpan? Limit(string setting, TimeSpan? limit) =>
+        limit == TimeSpan.Zero ? throw Wrong(setting, "zero is not a time to wait") : limit;
+
+    private static TlsVersion? TlsVersionOf(string setting, string? version) => version switch
+    {
+        null => null,
+        "1.2" => TlsVersion.Tls1_2,
+        "1.3" => TlsVersion.Tls1_3,
+        _ => throw Wrong(setting, $"{version} is not 1.2 or 1.3"),
+    };
 
     private static string Name(KmipVersion version) => $"{(uint)version >> 8}.{(uint)version & 0xFF}";
 

@@ -1,8 +1,7 @@
 # 0080. The safe way beside the old one, until the next major version
 
-**Status:** Accepted · 2026-12-26, from KMIPKit 1.5.0 on. Follows
-[0070](0070-the-same-failure-in-every-language.md), and keeps what
-[0021](0021-versions-and-releases.md) says of a minor version.
+**Status:** Superseded by [0084](0084-one-way-in-the-eight-languages.md) · 2026-12-27.
+It was accepted on 2026-12-26 and no release followed it.
 
 ## Context
 
@@ -26,25 +25,8 @@ a guide says stays true.
 - **What a guide does not say can be put right.** A longest wait of
   `Duration.ZERO` was 1 ms in Java, which no page said: it is no wait now.
 
-## For 2.0
-
-- Go: `NewBatch` is what `NewBatchOnce` is, and `NewBatchOnce` goes. A batch of
-  Python and Node.js is sent once without asking.
-- C: a receipt always says which batch it is of.
-- Go: `Pool.Close` closes the clients the pool lent, and `CloseAll` goes.
-- Go: `ValidateRequest` and `PreviewRequest` of a `Pool` need no connection, and
-  the error of an ended context is always an `*Error`.
-- Python and Go: a length that is not there is `None` or `nil`, and a 0 is a 0.
-- Rust: `Pool::new` and `ClientBuilder::pool` refuse a size of zero.
-- C, C++, C#, Python, Go and Node.js: a longest wait of zero is no wait, and one
-  that is not given is null.
-
-Two marks stay in 2.0 too. In Rust, whoever cancels a request drops its future,
-and there is nobody left to tell whether it had been sent. In Java, a
-`CompletableFuture` is complete when `cancel` returns, before the library knows.
-
 ## Consequences
 
 - A program of 1.3.0 does the same with 1.5.0, but for the wait in Java above.
-- Until 2.0 there are two ways in some languages, and a reader may meet the old
+- Until the next major version there are two ways in some languages, and a reader may meet the old
   one in a program: its documentation says which is safer.

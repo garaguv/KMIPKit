@@ -2,20 +2,25 @@
 
 Part of the [C++ guide](../cpp.md). See also [error kinds](../diagnostics.md#error-kinds).
 
-Every failure in `kmipkit::cpp` throws `kmipkit::Error` (which derives from
-`std::runtime_error`), as the subclass of its `ErrorKind`. `LibraryError` is the
-only one without a kind of its own: its `kind()` is `InvalidArgument`,
-`Configuration` or `Internal`.
+Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from
+`std::runtime_error`, of one of two families:
+
+- `ServerError`: the server answered, and it was not a success. Under it are
+  `PendingError` and `NotPerformedError`.
+- `LibraryError`: every other, with no KMIP answer to act on. Under it is every
+  other class below, one for each `ErrorKind`.
+
+A `catch` of a class goes before that of its family.
 
 | Exception class | When thrown |
 |---|---|
-| `ServerError` | The KMIP server responded with a non-Success `Result Status`. |
+| `ServerError` | The KMIP server responded with a non-Success `Result Status`. The family of the next two. |
 | `PendingError` | The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`. |
 | `NotPerformedError` | A batch item was not performed because an earlier item failed. |
 | `ConfigurationError` | Invalid client, TLS, or profile configuration before connecting. |
 | `ConnectionError` | TCP connection failed or dropped unexpectedly. |
 | `TimeoutError` | Connect or exchange timed out. |
-| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. It derives from `TimeoutError`, which was thrown before 1.4.0 and whose handlers still catch it: catch this one first to tell it from a time that ran out. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
+| `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
 | `TlsError` | TLS handshake or certificate verification failed. |
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |
@@ -25,24 +30,24 @@ only one without a kind of its own: its `kind()` is `InvalidArgument`,
 | `ListenerClosedError` | `Listener::accept()` or `Listener::incoming()` returned because `close()` was called. |
 | `RefusedError` | The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](request-hook.md)). |
 | `IntegrityError` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. One message for all, which does not say which (`ErrorKind::Integrity`, from 1.1.0 on). |
-| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. From 1.4.0 on it is a `LibraryError` too, so a `catch` of it goes before that of `LibraryError`. |
-| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on; before, a `LibraryError`, which it still is. |
+| `InvalidArgumentError` | A mistake of the program: a value that cannot be, or an object misused. Nothing was sent. |
+| `ClosedError` | An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on. |
 | `InternalError` | Unexpected internal error. |
-| `LibraryError` | An error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
+| `LibraryError` | The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](stability.md#c-abi-compatibility)). |
 
 ## Catching and inspecting errors
 
 ```cpp
 try {
     auto res = client.get(key).send();
+} catch (const kmipkit::PendingError& err) {
+    // Poll later using err.correlation_value()
 } catch (const kmipkit::ServerError& err) {
     std::cerr << "Server refused: " << err.message() << '\n';
     if (!err.hint().empty()) {
         std::cerr << "Hint: " << err.hint() << '\n';
     }
-} catch (const kmipkit::PendingError& err) {
-    // Poll later using err.correlation_value()
-} catch (const kmipkit::Error& err) {
+} catch (const kmipkit::LibraryError& err) {
     std::cerr << "KMIP error: " << err.message() << '\n';
     if (!err.hint().empty()) {
         std::cerr << "Hint: " << err.hint() << '\n';
@@ -61,7 +66,8 @@ try {
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
 - `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
-- `values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them, or if the library is older than 1.4.0 or linked statically.
+- `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
+- `values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `"1.4"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them, or if the library is older than 1.4.0 or linked statically.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
 
 ## Was anything sent?
@@ -113,7 +119,7 @@ std::optional<kmipkit::GetResponse> find(kmipkit::Client& client, const std::str
 
 The error of a request is thrown by the `get()` of its future, not by the call that
 made it. So is the `ClosedError` of a request to a closed pool, and the
-`TimeoutError` of a stopped `std::stop_token`.
+`CancelledError` of a stopped `std::stop_token`.
 
 ## What is not an error
 

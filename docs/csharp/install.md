@@ -227,7 +227,7 @@ release, as 1.0.0 needed: [from a release's files](#from-a-releases-files).
 ### The library and the package
 
 The assembly is generated for one binary interface of the C library, its ABI
-(`Abi.AbiVersion`, `1` today). When the library is loaded, `KmipKit` calls
+(`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls
 `kmip_abi_version()` and refuses a library of another ABI, or without that
 function. One that the program or `KMIPKIT_LIBRARY` names, and the
 package's own, are refused with `InvalidOperationException` naming the file

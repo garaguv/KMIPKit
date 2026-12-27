@@ -42,25 +42,25 @@ recipes:
 
 // newKey makes an Active key, or a pair, by recipe. mine receives each key
 // made, for main to destroy.
-func newKey(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, recipe, name string, mine *[]string) (string, error) {
+func newKey(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, recipe, name string, mine *[]kmipkit.ID) (kmipkit.ID, error) {
 	made, err := guard.CreateKey(ctx, client, recipe, name)
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
-	keys := []string{made.UniqueIdentifier}
-	if made.PublicKey != "" {
+	keys := []kmipkit.ID{made.UniqueIdentifier}
+	if !made.PublicKey.IsZero() {
 		keys = append(keys, made.PublicKey) // It is a pair.
 	}
 	*mine = append(*mine, keys...)
 	for _, key := range keys {
-		if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: kmipkit.TextID(key)}); err != nil {
-			return "", err
+		if _, err := client.Activate(ctx, &kmipkit.ActivateRequest{UniqueIdentifier: key}); err != nil {
+			return kmipkit.ID{}, err
 		}
 	}
 	return made.UniqueIdentifier, nil
 }
 
-func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, name string, mine *[]string) error {
+func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, name string, mine *[]kmipkit.ID) error {
 	old, err := newKey(ctx, client, guard, "archive-dek", name, mine)
 	if err != nil {
 		return err
@@ -80,7 +80,7 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 		TagLength:              &tagLength,
 		RandomIV:               &random,
 	}.Item()
-	request := kmipkit.NewEncryptRequest(kmipkit.TextID(old), letter, kmipkit.WithParameters(gcmRandomIV))
+	request := kmipkit.NewEncryptRequest(old, letter, kmipkit.WithParameters(gcmRandomIV))
 	request.AuthenticatedEncryptionAdditionalData = []byte("shelf 7")
 	answer, err := client.Encrypt(ctx, request)
 	if err != nil {
@@ -141,7 +141,7 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 	}
 	if moved != nil {
 		// Here a program stores all of moved, and only then drops kept.
-		decrypt := kmipkit.NewDecryptRequest(kmipkit.TextID(moved.UniqueIdentifier), moved.Data,
+		decrypt := kmipkit.NewDecryptRequest(moved.ID(), moved.Data,
 			kmipkit.WithParameters(gcm),
 			kmipkit.WithIV(moved.IVCounterNonce), kmipkit.WithTag(moved.AuthenticatedEncryptionTag))
 		decrypt.AuthenticatedEncryptionAdditionalData = moved.AuthenticatedEncryptionAdditionalData
@@ -192,7 +192,7 @@ func signatures(ctx context.Context, client *kmipkit.Client, guard *agility.Guar
 	return nil
 }
 
-func example(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, mine *[]string) error {
+func example(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, mine *[]kmipkit.ID) error {
 	if err := data(ctx, client, guard, common.UniqueName("archive"), mine); err != nil {
 		return err
 	}
@@ -217,7 +217,7 @@ func main() {
 	client, err := kmipkit.Connect(common.Options(guard.Hook()))
 	common.Exit(err)
 	defer client.Close()
-	var mine []string
+	var mine []kmipkit.ID
 	err = example(ctx, client, guard, &mine)
 	// Before Exit, which runs nothing deferred.
 	for _, key := range mine {

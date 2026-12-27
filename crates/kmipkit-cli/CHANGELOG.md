@@ -20,13 +20,27 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `kmipkit policy inventory`: the CBOM has the certificates of the server too (docs/cli.md).
 - The JSON of `kmipkit certificate expiring` has the `signature_algorithm`,
   `key_algorithm` and `key_length` of each certificate.
+- What TLS offers and accepts can be set: `--minimum-tls-version`, `--maximum-tls-version`,
+  `--cipher-list`, `--cipher-suites`, `--groups`, `--signature-algorithms`, and `--crl-file`, the
+  revocation lists of the server's certificate; with their `KMIP_` variables and in the
+  configuration file (docs/cli.md).
+- `kmipkit config check` says the version, the cipher suite and the group TLS agreed on; `tls`
+  with `--json`.
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`): as flags, as `KMIP_` variables
+  and in the configuration file. `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`
+  have the secrets themselves (docs/cli.md).
 
 ### Changed
 
+- `timeout` of the configuration file, which was for the PKCS#11 module alone, is of the command line
+  too: in a file that both read, what was written for the module now bounds the command line.
 - Breaking: over HTTPS the port is 5696 if it is not said, as over TLS. It was 9998: for
   Cosmian KMS write `--port 9998`, `KMIP_PORT=9998` or `port: 9998`.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
-
 
 ### Fixed
 
@@ -36,6 +50,15 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - Envelope encryption tells the server the *Tag Length* and the *IV Length* of
   AES-GCM each time it wraps or unwraps a data key, as KMIP 2.1 §4.16 says. A server that
   held to it refused the request. What was sealed before opens as before.
+- In JSON and XML, the program also reads the name of a tag that differs from
+  KMIP's only in underscores or in upper and lower case, and the name of a value in any case.
+  Cosmian KMS writes `CertificateSubjectCn` for `CertificateSubjectCN`, and the whole answer
+  about a certificate was refused. What is written does not change ([docs/profiles.md](../../docs/profiles.md#how-a-response-is-read)).
+- A transfer of keys to a server that does not find by *Alternative Name* asks each object
+  of the target only for that attribute, and asks for all of them only if no object gives one.
+  An object whose answer cannot be read no longer stops the transfer of the others: a note of
+  the report says how many there are
+  ([docs/transfer.md](../../docs/transfer.md#stopping-and-going-on)).
 - `kmipkit rewrap-all` with the same PATH twice moves, and counts, each of its files once.
 - `kmipkit decrypt --show --json`, without `--out`, is wrong usage (exit status 2): it
   printed the plaintext as it is, which is not JSON. And with both `--show` and `--out`,

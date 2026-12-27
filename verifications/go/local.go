@@ -49,7 +49,9 @@ type rsaScheme int
 const (
 	noScheme rsaScheme = iota // the key is not RSA
 	rsaPKCS1
-	rsaPSS
+	rsaPSS     // the hash of the mask is that of the message
+	rsaPSSSHA1 // it is this one: see set_scheme in local.c
+	rsaPSSSHA256
 )
 
 // cptr is the address of the bytes for C, which only reads them during the
@@ -257,6 +259,11 @@ func forTheRun(name string, make func() pkey, what string) pkey {
 	}
 	runKeys[name] = key
 	return key
+}
+
+// localCloudKey is the RSA pair of a cloud, made here (3072 bits).
+func localCloudKey() pkey {
+	return forTheRun("cloud", func() pkey { return C.lc_rsa_gen(3072) }, "an RSA key")
 }
 
 // localRSA is the RSA key pair of the run (2048 bits).
@@ -495,23 +502,25 @@ func localSign(key pkey, h kmipkit.HashingAlgorithm, scheme rsaScheme, data []by
 	return take(&out, C.lc_sign(key, md, C.int(scheme), cptr(data), clen(data), &out))
 }
 
-// localRSAEncrypt encrypts with OAEP (h given) or PKCS#1 v1.5 (0).
+// localRSAEncrypt encrypts with OAEP (h given, that of the mask too) or
+// PKCS#1 v1.5 (0).
 func localRSAEncrypt(key pkey, h kmipkit.HashingAlgorithm, data []byte) ([]byte, bool) {
-	return rsaCrypt(true, key, h, data)
+	return rsaCrypt(true, key, h, h, data)
 }
 
-// localRSADecrypt decrypts with OAEP (h given) or PKCS#1 v1.5 (0).
+// localRSADecrypt decrypts with OAEP (h given, that of the mask too) or
+// PKCS#1 v1.5 (0).
 func localRSADecrypt(key pkey, h kmipkit.HashingAlgorithm, data []byte) ([]byte, bool) {
-	return rsaCrypt(false, key, h, data)
+	return rsaCrypt(false, key, h, h, data)
 }
 
-func rsaCrypt(encrypt bool, key pkey, h kmipkit.HashingAlgorithm, data []byte) ([]byte, bool) {
-	var md *C.EVP_MD
+func rsaCrypt(encrypt bool, key pkey, h, mask kmipkit.HashingAlgorithm, data []byte) ([]byte, bool) {
+	var md, maskMD *C.EVP_MD
 	if h != 0 {
-		md = localDigest(h)
+		md, maskMD = localDigest(h), localDigest(mask)
 	}
 	var out C.lc_bytes
-	return take(&out, C.lc_rsa_crypt(cbool(encrypt), key, md, cptr(data), clen(data), &out))
+	return take(&out, C.lc_rsa_crypt(cbool(encrypt), key, md, maskMD, cptr(data), clen(data), &out))
 }
 
 // localDerive is the shared secret of key and peer (X25519, ECDH, DH).

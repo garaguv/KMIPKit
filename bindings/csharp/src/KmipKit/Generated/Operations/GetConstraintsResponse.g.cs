@@ -52,10 +52,11 @@ public sealed class GetConstraintsResponse : Response, IEquatable<GetConstraints
     /// The answer of a <em>Poll</em>, read as this response: that of the operation polled.
     /// </summary>
     /// <param name="polled">The answer, from <c>Client.Poll</c>.</param>
+    /// <param name="version">That of the connection, <c>Client.Version</c>.</param>
     /// <returns>The response the server would have given at once.</returns>
-    /// <exception cref="KmipException">It is the answer of another operation.</exception>
-    public static unsafe GetConstraintsResponse FromPoll(PollResponse polled) =>
-        FromPoll(polled, Spec.Operation.GetConstraints, (nuint)sizeof(NativeStruct), Read);
+    /// <exception cref="KmipException">It is of another operation, or not as that version writes it.</exception>
+    public static unsafe GetConstraintsResponse FromPoll(PollResponse polled, KmipVersion version) =>
+        FromPoll(polled, Spec.Operation.GetConstraints, version, (nuint)sizeof(NativeStruct), Read);
 
     internal static unsafe GetConstraintsResponse Read(nint pointer)
     {

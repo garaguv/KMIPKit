@@ -11,7 +11,7 @@ import { setTimeout } from 'node:timers/promises';
 
 import { Client } from 'kmipkit';
 import type { CentralServer, CheckAnswer, Connection, KmsReport } from 'kmipkit-agility';
-import { Policy, Store } from 'kmipkit-agility';
+import { Policy, Store, Mode } from 'kmipkit-agility';
 
 import {
   centralFolder,
@@ -52,7 +52,7 @@ async function ask(central: CentralServer, store: Store, kms: Connection): Promi
   // The program says which of its KMSs may be checked: here two names for one
   // KMS.
   for (const name of ['main', 'backup']) await store.checkWith(name, kms);
-  const guard = await store.guard();
+  const guard = await store.guard(Mode.ENFORCE);
   // The server asks every program, for 30 seconds at most. Just started, the
   // program may not listen yet: asked again, for 10 seconds.
   let answers: CheckAnswer[] = [];

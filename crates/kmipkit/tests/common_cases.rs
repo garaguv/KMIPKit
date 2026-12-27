@@ -7,7 +7,7 @@ use std::fs;
 use std::io;
 
 use fake::Shared;
-use kmipkit::client::{Batch, BatchResults, CallOptions};
+use kmipkit::client::CallOptions;
 use kmipkit::envelope::{self, Envelope};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Name;
@@ -20,7 +20,7 @@ use kmipkit::protocol::{self, Item, message::RequestMessage};
 use kmipkit::spec::{CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
-use kmipkit::{Client, Error, ErrorKind, Version};
+use kmipkit::{Client, ErrorKind, Version};
 use std::time::Duration;
 
 /// The fields of each `data` line of the case `name`.
@@ -184,6 +184,7 @@ fn common_secrets_are_not_shown() {
     let shown: String = builder
         .version(Version::V2_1)
         .pool(1)
+        .unwrap()
         .preview_request::<RegisterRequest>(&request, &CallOptions::default())
         .unwrap();
     let printed = format!(
@@ -321,10 +322,14 @@ fn common_batch_with_the_receipt_of_another() {
     assert!(batch.send().unwrap().get(&receipt).is_err());
 }
 
-/// `Batch::send` takes the batch: a second time does not compile.
 #[test]
 fn common_batch_is_sent_once() {
-    let _: fn(Batch<'static>) -> Result<BatchResults, Error> = Batch::<'static, Client>::send;
+    let (mut client, shared) = in_memory();
+    let mut batch = client.batch();
+    batch.add(&DiscoverVersionsRequest::default()).unwrap();
+    batch.send().unwrap();
+    batch.send().unwrap_err();
+    assert_eq!(received(&shared).len(), 1);
 }
 
 #[test]
@@ -336,12 +341,23 @@ fn common_batch_that_is_empty() {
 
 // Pools.
 
+#[cfg(feature = "tokio")]
+#[tokio::test]
+async fn common_pool_of_size_zero() {
+    let builder = || Client::builder("127.0.0.1").port(1).version(Version::V2_1);
+    let refused = builder().pool(0).unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Configuration);
+    let refused = builder().pool_async(0).await.unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Configuration);
+}
+
 #[test]
 fn common_pool_checks_without_a_connection() {
     let pool = Client::builder("127.0.0.1")
         .port(1)
         .version(Version::V2_1)
-        .pool(1);
+        .pool(1)
+        .unwrap();
     let get = GetRequest {
         unique_identifier: Some("a-key".into()),
         ..GetRequest::default()

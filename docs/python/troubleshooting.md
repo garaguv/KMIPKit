@@ -87,14 +87,14 @@ OpenSSL DLL beside it is `[WinError 126] The specified module could not be
 found` ([install](install.md#building-the-library)).
 
 **A library of another binary interface** is refused. The package is
-generated for one ABI of the library (`1` today), and a library of another
-gives `OSError: <file>: it has ABI 2 of the KMIPKit library, and this
-package needs ABI 1: use a release of kmipkit_c with ABI 1
+generated for one ABI of the library (`2` today), and a library of another
+gives `OSError: <file>: it has ABI 1 of the KMIPKit library, and this
+package needs ABI 2: use a release of kmipkit_c with ABI 2
 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
 anyway`. A file that is not the KMIPKit library, or one too old to have an
 ABI, gives `OSError: <file>: it has no function kmip_abi_version: it is not
 the KMIPKit library, or one older than this package can use (it needs ABI
-1)`.
+2)`.
 
 **A library of the package's ABI but older than it** (an older release)
 works: what was added after it raises `NotImplementedError` when it is
@@ -311,7 +311,7 @@ hint: this library speaks KMIP 2.0, 2.1 and 3.0, or those of them the client was
 A KMIP 1.x server cannot be used with this library. If `Options.versions`
 was limited to versions the server lacks, widen it. A server that does not
 answer *Discover Versions* is given one version, which asks nothing:
-`Options(versions=[Version.V2_1])` ([connecting](connecting.md#the-kmip-version)).
+`Options(version=Version.V2_1)` ([connecting](connecting.md#the-kmip-version)).
 
 ## The server refuses
 

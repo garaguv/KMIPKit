@@ -170,7 +170,7 @@ func TestServeUnderGCPressure(t *testing.T) {
 	}
 	options := s.options()
 	options.Port = listener.Port()
-	options.Versions = []kmipkit.Version{kmipkit.Version21}
+	options.Version = kmipkit.Version21
 	servers := make([]*kmipkit.Client, goroutines)
 	for n := range servers {
 		if servers[n], err = kmipkit.Connect(options); err != nil {

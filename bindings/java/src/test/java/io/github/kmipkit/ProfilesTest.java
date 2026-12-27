@@ -549,7 +549,7 @@ class ProfilesTest {
                 }
             });
             try (Client server = Client.connect(test.options().port(listener.port())
-                    .encoding(Encoding.JSON).versions(KmipVersion.V2_1))) {
+                    .encoding(Encoding.JSON).version(KmipVersion.V2_1))) {
                 QueryResponse answer = server.query(new QueryRequest()
                     .queryFunctions(List.of(QueryFunction.QUERY_SERVER_INFORMATION)));
                 String raw = new String(answer.rawJson(), StandardCharsets.UTF_8);

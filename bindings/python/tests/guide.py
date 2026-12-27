@@ -36,7 +36,6 @@ from pathlib import Path
 from kmipkit import (
     AsyncPool,
     Attributes,
-    Batch,
     Call,
     Client,
     ClosedError,
@@ -85,7 +84,7 @@ from kmipkit.constants import (
     Tag,
     Version,
 )
-from kmipkit.operations import DestroyRequest, PutRequest
+from kmipkit.operations import PutRequest
 
 PARTS: list[tuple[str, Callable[[], None]]] = []
 
@@ -778,7 +777,7 @@ def _unread_answer() -> None:
         return
     # A server whose answers, in JSON, are not KMIP.
     settings = dataclasses.replace(
-        options, port=unreadable_port, encoding=Encoding.JSON, versions=(Version.V2_1,)
+        options, port=unreadable_port, encoding=Encoding.JSON, version=Version.V2_1
     )
     with Client(settings) as client:
         # [unread-answer]
@@ -1075,7 +1074,7 @@ def _pool_timeout() -> None:
 def _batch_placeholder() -> None:
     with Client(options) as client:
         # [batch]
-        batch = Batch(once=True)
+        batch = client.batch()
         created = batch.create_aes_key(256, name="backups")  # adds the request, gives a receipt
         destroyed = batch.destroy(Id.placeholder())  # the key just made
         results = client.send_batch(batch)
@@ -1086,18 +1085,13 @@ def _batch_placeholder() -> None:
 
 @part
 def _batch_loop() -> None:
-    # [batch-loop]
-    batch = Batch(once=True)
-    request = DestroyRequest()
-    for key in ["key-1", "key-2", "key-3"]:
-        request.unique_identifier = key
-        batch.add(request)  # or batch.destroy(key)
-    # [/batch-loop]
-    assert [getattr(each, "unique_identifier", None) for each in batch.requests] == [
-        "key-1",
-        "key-2",
-        "key-3",
-    ]
+    with Client(options) as client:
+        # [batch-loop]
+        batch = client.batch()
+        for key in ["key-1", "key-2", "key-3"]:
+            batch.destroy(key)
+        # [/batch-loop]
+        assert len(batch) == 3
 
 
 def main() -> None:

@@ -5,8 +5,8 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import type { State, UnreadableAttributes } from './constants.ts';
 import { EventKind, Status, Version } from './constants.ts';
-import type { Batch, BatchResults } from './batch.ts';
-import { batchOf, fillBatch, readBatch } from './batch.ts';
+import type { BatchOptions, BatchResults } from './batch.ts';
+import { Batch, batchOf, readBatch } from './batch.ts';
 import type { TlsDetails, Transport } from './client.ts';
 import {
   Client,
@@ -16,6 +16,7 @@ import {
   sayCarried,
   settingsStruct,
   tlsDetailsOf,
+  tlsOf,
   transportOf,
 } from './client.ts';
 import type { Call, Request, Response, Settings } from './core.ts';
@@ -61,7 +62,7 @@ import { DestroyResponse, Operations } from './operations.ts';
 import type { Event, Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
 import { DetectedProfile, settingsFromC } from './profiles.ts';
-import { bytes, callable, checkSignal, number, whenAborted } from './values.ts';
+import { bytes, callable, checkSignal, number, spoken, whenAborted } from './values.ts';
 
 /** Gives a request to the library, which says whether it took it. */
 type Give = (pool: Pointer, completion: Pointer, user: Pointer, error: Pointer) => number;
@@ -114,7 +115,7 @@ export class Pool {
     const count = number(size, 'size_t', 'size');
     return await keeping(async (keep) => {
       const { address, callbacks } = optionsToC(options, keep);
-      const waitMs = Number(options.poolWaitMs ?? 0);
+      const waitMs = Number(options.poolWaitMs ?? -1);
       const trace = options.trace ?? undefined;
       const out = keep.cell('p');
       try {
@@ -190,8 +191,14 @@ export class Pool {
         }),
       );
     };
-    // The most a timer of Node.js takes: 24 days.
-    const timer = this.#waitMs > 0 ? setTimeout(late, Math.min(this.#waitMs, 2 ** 31 - 1)) : null;
+    let timer: NodeJS.Timeout | null = null;
+    const wait = (left: number) => {
+      // The most a timer of Node.js takes: 24 days.
+      const most = 2 ** 31 - 1;
+      timer = setTimeout(() => (left > most ? wait(left - most) : late()), Math.min(left, most));
+    };
+    if (this.#waitMs === 0) late();
+    else if (this.#waitMs > 0) wait(this.#waitMs);
     const drop = hold();
     try {
       await waiter.promise;
@@ -363,6 +370,7 @@ interface Taken {
   readonly requests: Pointer;
   readonly of: Life;
   readonly giveBack: () => void;
+  readonly tls: (() => TlsDetails | null) | undefined;
 }
 
 /** Checks the signal of a call before anything is made for it: one already aborted ends it here. */
@@ -400,6 +408,8 @@ export class AsyncPool extends Operations<'client'> {
   /** The pool C cancels the requests of this one in: itself, or the one a client was taken from. */
   readonly #requests: Pointer;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
+  /** What the transport of the program says, if it has one. */
+  readonly #tls: (() => TlsDetails | null) | undefined;
 
   /** @internal */
   constructor(
@@ -408,8 +418,10 @@ export class AsyncPool extends Operations<'client'> {
     life: { current?: Life | undefined },
     traced = false,
     taken?: Taken,
+    tls = taken?.tls,
   ) {
     super();
+    this.#tls = tls;
     this.#traced = traced;
     this.#requests = taken?.requests ?? handle;
     const releases = new Map<'trace' | 'hook', () => void>();
@@ -462,16 +474,16 @@ export class AsyncPool extends Operations<'client'> {
   }
 
   /** A pool that carries its messages through `transport` instead of TLS. `version` is the KMIP
-   * version to speak, or 0 to ask the server which.
+   * version to speak; not given, the server is asked which.
    *
    * It has one connection: its requests go one after the other. The pool cannot open the transport
    * again and sends nothing twice: once an exchange has failed, the transport is closed (its `close`,
    * if it has one) and every later request fails with `ConnectionFailure` without sending anything.
    * Make a new pool over a new transport then. */
-  static async over(transport: Transport, version: Version = 0): Promise<AsyncPool> {
+  static async over(transport: Transport, version?: Version | null): Promise<AsyncPool> {
     AsyncPool.#needed();
     transportOf(transport);
-    const of = number(version, 'uint32_t', 'version');
+    const of = spoken(version, 'version');
     const life: { current?: Life } = {};
     const closed = new AbortController();
     const called = callbacksOf({
@@ -484,9 +496,13 @@ export class AsyncPool extends Operations<'client'> {
             exchangeWith(transport, request, closed.signal, answer, {
               set: (at, size) => lib().kmip_async_reply_set(reply, at, size),
               fail: (reason) => lib().kmip_async_reply_fail(reply, reason),
+              failUnsent: (reason) => lib().kmip_async_reply_fail_unsent(reply, reason),
             }),
           );
         void (life.current === undefined ? exchange() : life.current.during(exchange));
+      },
+      'kmip_async_transport.limit_next_exchange': (timeoutMs: bigint) => {
+        tell('Transport.limitNextExchange', () => transport.limitNextExchange?.(Number(timeoutMs)));
       },
       'kmip_async_transport.close': () => {
         closed.abort();
@@ -499,9 +515,12 @@ export class AsyncPool extends Operations<'client'> {
         .set('user', called.user)
         .set('exchange', called.function('kmip_async_transport.exchange'))
         .set('close', called.function('kmip_async_transport.close'));
+      if (transport.limitNextExchange !== undefined) {
+        c.set('limit_next_exchange', called.function('kmip_async_transport.limit_next_exchange'));
+      }
       const out = keep.cell('p');
       try {
-        sayCarried(transport, keep, loose(c));
+        sayCarried(transport, loose(c));
         await attemptOff(keep, (error) =>
           off().kmip_async_pool_over(c.address, of, out.address, error),
         );
@@ -509,7 +528,8 @@ export class AsyncPool extends Operations<'client'> {
         called.release();
         throw error;
       }
-      return new AsyncPool(out.get('value')!, [called], life);
+      const tls = tlsOf(transport, closed.signal);
+      return new AsyncPool(out.get('value')!, [called], life, false, undefined, tls);
     });
   }
 
@@ -534,7 +554,8 @@ export class AsyncPool extends Operations<'client'> {
     return this.#life.closed;
   }
 
-  /** The KMIP version the pool speaks: `versionName` writes it as people do (`'2.1'`). */
+  /** The KMIP version the pool speaks: `versionName` writes it as people do (`'2.1'`).
+   * Also after the pool is closed. */
   get version(): Version {
     return this.#version;
   }
@@ -542,14 +563,11 @@ export class AsyncPool extends Operations<'client'> {
   /** What TLS agreed on for the pool's connections: that of the one used last, known from the moment
    * the pool is made. Null when the transport is not TLS. It needs kmipkit_c 1.4.0. */
   tlsDetails(): TlsDetails | null {
+    const { handle } = this.#life;
+    if (this.#tls !== undefined) return this.#tls();
     return keepingNow((keep) => {
       const [version, suite, group] = [keep.cell('p'), keep.cell('p'), keep.cell('p')];
-      lib().kmip_async_pool_copy_tls_details(
-        this.#life.handle,
-        version.address,
-        suite.address,
-        group.address,
-      );
+      lib().kmip_async_pool_copy_tls_details(handle, version.address, suite.address, group.address);
       return tlsDetailsOf([version.get('value'), suite.get('value'), group.get('value')]);
     });
   }
@@ -899,7 +917,7 @@ export class AsyncPool extends Operations<'client'> {
             returned();
           };
           const handle = lib().kmip_async_client_pool(taken)!;
-          const of = { requests: this.#requests, of: this.#life, giveBack };
+          const of = { requests: this.#requests, of: this.#life, giveBack, tls: this.#tls };
           return new AsyncClient(handle, [], {}, this.#traced, of);
         },
         signal,
@@ -941,25 +959,26 @@ export class AsyncPool extends Operations<'client'> {
     );
   }
 
+  /** An empty batch, for `sendBatch`: several requests in one message. */
+  batch(options?: BatchOptions): Batch {
+    const c = lib().kmip_async_batch_new(this.#life.handle);
+    if (c === null) throw new Error('no batch could be made for the pool');
+    return new Batch(c, null, options);
+  }
+
   /** Sends the requests of a batch in one message. `signal` cancels it, as that of a `Call`. */
   async sendBatch(batch: Batch, { signal }: Pick<Call, 'signal'> = {}): Promise<BatchResults> {
     batchOf(batch);
     heed(signal);
-    // It has nothing of the pool but how messages are written.
-    const c = lib().kmip_async_batch_new(this.#life.handle);
-    if (c === null) throw new Error('no batch could be made for the pool');
-    try {
-      const given = fillBatch(batch, c);
-      return await this.#submit(
+    return await Batch.send(batch, null, (c, given) =>
+      this.#submit(
         'kmip_batch_completion',
         () => (pool, completion, user, error) =>
           lib().kmip_async_batch_send(pool, c, completion, user, error),
         (results) => readBatch(results, given),
         signal,
-      );
-    } finally {
-      lib().kmip_batch_free(c);
-    }
+      ),
+    );
   }
 
   /** Asks the server what it is and which profile there is for it, as `Client.detectProfile`.

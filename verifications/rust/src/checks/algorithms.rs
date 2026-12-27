@@ -559,6 +559,7 @@ fn key_pairs(s: &mut Session) {
 
 /// A symmetric cipher to check against OpenSSL.
 struct Symmetric {
+    area: Area,
     row: &'static str,
     variant: &'static str,
     key_algorithm: CryptographicAlgorithm,
@@ -578,6 +579,7 @@ fn symmetric_encryption(s: &mut Session) {
     let plain = |algorithm: A| kit::padded(algorithm, None, None);
     let ciphers = vec![
         Symmetric {
+            area: Area::Encryption,
             row: "AES-GCM",
             variant: "AES-128",
             key_algorithm: A::Aes,
@@ -589,6 +591,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-GCM",
             variant: "AES-192",
             key_algorithm: A::Aes,
@@ -600,6 +603,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-GCM",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -611,6 +615,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CBC (PKCS#5 padding)",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -622,6 +627,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CBC (PKCS#5 padding)",
             variant: "AES-128",
             key_algorithm: A::Aes,
@@ -633,6 +639,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CBC (no padding)",
             variant: "AES-256, Padding Method None",
             key_algorithm: A::Aes,
@@ -644,6 +651,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CBC (PKCS#5 padding)",
             variant: "AES-256, no Padding Method: the server pads (the standard gives no default)",
             key_algorithm: A::Aes,
@@ -655,6 +663,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-ECB",
             variant: "AES-256, Padding Method None",
             key_algorithm: A::Aes,
@@ -666,6 +675,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-ECB",
             variant: "AES-256, PKCS5",
             key_algorithm: A::Aes,
@@ -677,6 +687,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CTR",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -688,6 +699,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CFB",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -699,6 +711,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-OFB",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -710,6 +723,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-CCM",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -721,6 +735,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-XTS",
             variant: "a 512-bit key",
             key_algorithm: A::Aes,
@@ -732,6 +747,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES-XTS",
             variant: "a 256-bit key",
             key_algorithm: A::Aes,
@@ -742,7 +758,9 @@ fn symmetric_encryption(s: &mut Session) {
             local: Some((Cipher::aes_128_xts(), false)),
             aead: false,
         },
+        // KMIP has no Block Cipher Mode for GCM-SIV.
         Symmetric {
+            area: Area::VendorCosmian,
             row: "AES-GCM-SIV",
             variant: "AES-256, Cosmian's Block Cipher Mode 0x80000002",
             key_algorithm: A::Aes,
@@ -754,6 +772,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES Key Wrap (RFC 3394) as a mode of Encrypt",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -765,6 +784,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
             variant: "AES-256",
             key_algorithm: A::Aes,
@@ -776,6 +796,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "ChaCha20-Poly1305",
             variant: "a ChaCha20-Poly1305 key",
             key_algorithm: A::ChaCha20Poly1305,
@@ -787,6 +808,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "ChaCha20-Poly1305",
             variant: "a ChaCha20 key, Cryptographic Algorithm ChaCha20Poly1305",
             key_algorithm: A::ChaCha20,
@@ -798,6 +820,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: true,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "ChaCha20",
             variant: "a 12-byte nonce (RFC 8439)",
             key_algorithm: A::ChaCha20,
@@ -809,6 +832,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "ChaCha20",
             variant: "an 8-byte nonce (the original ChaCha20)",
             key_algorithm: A::ChaCha20,
@@ -820,6 +844,7 @@ fn symmetric_encryption(s: &mut Session) {
             aead: false,
         },
         Symmetric {
+            area: Area::Encryption,
             row: "3DES-CBC",
             variant: "a 192-bit key, PKCS5",
             key_algorithm: A::TripleDes,
@@ -832,11 +857,6 @@ fn symmetric_encryption(s: &mut Session) {
         },
     ];
     for cipher in ciphers {
-        // KMIP has no Block Cipher Mode for GCM-SIV: the value is one Cosmian
-        // KMS adds, tried only against it (`--vendor cosmian`).
-        if cipher.row == "AES-GCM-SIV" && !s.server_is("cosmian") {
-            continue;
-        }
         symmetric(s, &cipher);
     }
     // What a server does then says something of it, and is no failure.
@@ -916,7 +936,7 @@ fn symmetric(s: &mut Session, cipher: &Symmetric) {
         cipher.iv_bytes,
         cipher.plaintext_bytes
     );
-    s.check(Area::Encryption, cipher.row, cipher.variant, &sent, |s| {
+    s.check(cipher.area, cipher.row, cipher.variant, &sent, |s| {
         let material = kit::bytes(50, cipher.key_bytes);
         let id = kit::register_symmetric(s, cipher.key_algorithm, &material, cipher_usage())?;
         let plaintext = kit::bytes(51, cipher.plaintext_bytes);
@@ -1192,22 +1212,19 @@ fn asymmetric_encryption(s: &mut Session) {
         },
     );
 
-    // KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
-    // KMS adds, tried only against it (`--vendor cosmian`).
-    if s.server_is("cosmian") {
-        s.check(
-            Area::Encryption,
-            "RSA-OAEP with AES-128-GCM (hybrid)",
-            "an RSA key, Cryptographic Algorithm AES",
-            "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); Decrypt with the private key",
-            |s| {
-                let (private, public) = register_rsa(s)?;
-                let parameters = kit::padded(CryptographicAlgorithm::Aes, None, None);
-                round_trip(s, &public, &private, Some(parameters))
-            },
-        );
-    }
-
+    // KMIP does not say how data is encrypted with these keys: each product
+    // has its own way.
+    s.check(
+        Area::VendorCosmian,
+        "RSA-OAEP with AES-128-GCM (hybrid)",
+        "an RSA key, Cryptographic Algorithm AES",
+        "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic Algorithm AES); Decrypt with the private key",
+        |s| {
+            let (private, public) = register_rsa(s)?;
+            let parameters = kit::padded(CryptographicAlgorithm::Aes, None, None);
+            round_trip(s, &public, &private, Some(parameters))
+        },
+    );
     for (variant, curve) in [
         ("P-256", RecommendedCurve::P256),
         ("P-384", RecommendedCurve::P384),
@@ -1221,7 +1238,7 @@ fn asymmetric_encryption(s: &mut Session) {
             256
         };
         s.check(
-            Area::Encryption,
+            Area::VendorCosmian,
             "ECIES (NIST curves)",
             variant,
             "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the public key, no Cryptographic Parameters; Decrypt with the private key",
@@ -1239,7 +1256,7 @@ fn asymmetric_encryption(s: &mut Session) {
         );
     }
     s.check(
-        Area::Encryption,
+        Area::VendorCosmian,
         "Salsa sealed box (X25519)",
         "an X25519 pair",
         "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the public key, no Cryptographic Parameters; Decrypt with the private key",
@@ -1919,8 +1936,9 @@ fn macs(s: &mut Session) {
     }
 
     s.check(
-        Area::Mac,
-        "AES-GMAC",
+        // The answer of MAC has no place for an IV: where it goes is its own.
+        Area::VendorCosmian,
+        "AES-GMAC, the IV before the tag",
         "AES-256",
         "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
         |s| {
@@ -2372,7 +2390,11 @@ fn expect_encoding(data: &KeyWrappingData, expected: EncodingOption) -> Checked 
 enum Scheme {
     KeyWrap,
     KeyWrapPadded,
+    /// The IV in *Key Wrapping Data*, "if required by the wrapping method"
+    /// (KMIP 2.1, 3.3), and the tag after the ciphertext.
     Gcm,
+    /// The IV before the ciphertext, and nothing in *Key Wrapping Data*.
+    GcmIvInside,
 }
 
 impl Scheme {
@@ -2380,18 +2402,12 @@ impl Scheme {
         let mode = match self {
             Scheme::KeyWrap => BlockCipherMode::NISTKeyWrap,
             Scheme::KeyWrapPadded => BlockCipherMode::AESKeyWrapPadding,
-            Scheme::Gcm => BlockCipherMode::Gcm,
+            Scheme::Gcm | Scheme::GcmIvInside => BlockCipherMode::Gcm,
         };
         kit::mode(CryptographicAlgorithm::Aes, mode, None)
     }
 
-    fn unwrap(
-        self,
-        s: &mut Session,
-        kek: &[u8],
-        wrapped: &[u8],
-        data: &KeyWrappingData,
-    ) -> Checked<Vec<u8>> {
+    fn unwrap(self, kek: &[u8], wrapped: &[u8], data: &KeyWrappingData) -> Checked<Vec<u8>> {
         match self {
             Scheme::KeyWrap => local::aes_unwrap(kek, wrapped, false).map_err(|_| {
                 Fail::wrong("OpenSSL cannot unwrap the key with AES Key Wrap (RFC 3394)")
@@ -2402,18 +2418,20 @@ impl Scheme {
                 )
             }),
             Scheme::Gcm => {
-                // KMIP has the IV in Key Wrapping Data; without it, the
-                // layout is the server's own.
-                if let Some(iv) = &data.iv_counter_nonce {
-                    s.note("the IV is in Key Wrapping Data");
-                    let (ciphertext, tag) = wrapped.split_at(wrapped.len().saturating_sub(16));
-                    return local::open(Cipher::aes_256_gcm(), kek, iv, &[], ciphertext, tag)
-                        .map_err(|_| Fail::wrong("OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data"));
-                }
+                let iv = data.iv_counter_nonce.as_ref().ok_or_else(|| {
+                    Fail::wrong("no IV/Counter/Nonce in Key Wrapping Data: nobody can unwrap it")
+                })?;
+                let (ciphertext, tag) = wrapped.split_at(wrapped.len().saturating_sub(16));
+                local::open(Cipher::aes_256_gcm(), kek, iv, &[], ciphertext, tag).map_err(|_| {
+                    Fail::wrong(
+                        "OpenSSL cannot open the wrapped key with the IV of Key Wrapping Data",
+                    )
+                })
+            }
+            Scheme::GcmIvInside => {
                 ensure(wrapped.len() > 28, || "the wrapped key is too short".into())?;
                 let (iv, rest) = wrapped.split_at(12);
                 let (ciphertext, tag) = rest.split_at(rest.len() - 16);
-                s.note("no IV/Counter/Nonce in Key Wrapping Data: the wrapped key is IV || ciphertext || tag");
                 local::open(Cipher::aes_256_gcm(), kek, iv, &[], ciphertext, tag).map_err(|_| {
                     Fail::wrong("OpenSSL cannot open the wrapped key as IV || ciphertext || tag")
                 })
@@ -2425,11 +2443,14 @@ impl Scheme {
         match self {
             Scheme::KeyWrap => Ok((local::ok(local::aes_wrap(kek, key, false))?, None)),
             Scheme::KeyWrapPadded => Ok((local::ok(local::aes_wrap(kek, key, true))?, None)),
-            Scheme::Gcm => {
+            Scheme::Gcm | Scheme::GcmIvInside => {
                 let iv = kit::bytes(80, 12);
                 let (ciphertext, tag) =
                     local::ok(local::seal(Cipher::aes_256_gcm(), kek, &iv, &[], key))?;
-                Ok(([iv, ciphertext, tag].concat(), None))
+                Ok(match self {
+                    Scheme::Gcm => ([ciphertext, tag].concat(), Some(iv)),
+                    _ => ([iv, ciphertext, tag].concat(), None),
+                })
             }
         }
     }
@@ -2452,16 +2473,22 @@ fn wrapping_pair(s: &mut Session) -> Checked<(Identifier, Vec<u8>, Identifier, V
 fn wrapping(s: &mut Session) {
     const AREA: Area = Area::Wrapping;
     let symmetric = [
-        ("AES Key Wrap (RFC 3394)", Scheme::KeyWrap),
+        (AREA, "AES Key Wrap (RFC 3394)", Scheme::KeyWrap),
         (
+            AREA,
             "AES Key Wrap with Padding (RFC 5649)",
             Scheme::KeyWrapPadded,
         ),
-        ("AES-GCM", Scheme::Gcm),
+        (AREA, "AES-GCM", Scheme::Gcm),
+        (
+            Area::VendorCosmian,
+            "Key wrapping: AES-GCM, the IV inside the wrapped key",
+            Scheme::GcmIvInside,
+        ),
     ];
-    for (row, scheme) in symmetric {
+    for (area, row, scheme) in symmetric {
         s.check(
-            AREA,
+            area,
             row,
             "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
@@ -2474,7 +2501,7 @@ fn wrapping(s: &mut Session) {
                     format!("the Wrapping Method is {}", data.wrapping_method)
                 })?;
                 expect_encoding(&data, EncodingOption::NoEncoding)?;
-                let unwrapped = scheme.unwrap(s, &kek_material, &wrapped, &data)?;
+                let unwrapped = scheme.unwrap(&kek_material, &wrapped, &data)?;
                 ensure(unwrapped == key_material, || {
                     format!(
                         "what OpenSSL unwraps ({} bytes) is not the key",
@@ -2488,7 +2515,7 @@ fn wrapping(s: &mut Session) {
             s.also(Area::BaseObject, "Key Wrapping Specification");
         }
         s.check(
-            AREA,
+            area,
             row,
             "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
             "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with OpenSSL",
@@ -2498,12 +2525,12 @@ fn wrapping(s: &mut Session) {
                 let exported = kit::export(s, &key, |r| r.key_wrapping_specification = Some(spec))?;
                 let (wrapped, data) = wrapped_bytes(&exported.object)?;
                 expect_encoding(&data, EncodingOption::NoEncoding)?;
-                let unwrapped = scheme.unwrap(s, &kek_material, &wrapped, &data)?;
+                let unwrapped = scheme.unwrap(&kek_material, &wrapped, &data)?;
                 ensure(unwrapped == key_material, || "what OpenSSL unwraps is not the key".into())
             },
         );
         s.check(
-            AREA,
+            area,
             row,
             "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
             "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the wrapped bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No Encoding); Get (Key Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
@@ -2532,7 +2559,7 @@ fn wrapping(s: &mut Session) {
             },
         );
         s.check(
-            AREA,
+            area,
             row,
             "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
             "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not Wrapped; the wrapped key block); Get",
@@ -2574,7 +2601,7 @@ fn wrapping(s: &mut Session) {
             );
             let got = s.go("Get", |c| c.get(&key).wrapped_with(spec))?;
             let (wrapped, data) = wrapped_bytes(&got.object)?;
-            let unwrapped = Scheme::KeyWrapPadded.unwrap(s, &kek_material, &wrapped, &data)?;
+            let unwrapped = Scheme::KeyWrapPadded.unwrap(&kek_material, &wrapped, &data)?;
             expect_encoding(&data, EncodingOption::TtlvEncoding)?;
             expect_ttlv_key_value(s, &unwrapped, &key_material)
         },
@@ -2590,7 +2617,7 @@ fn wrapping(s: &mut Session) {
             let got = s.go("Get", |c| c.get(&key).wrapped_with(spec))?;
             let (wrapped, data) = wrapped_bytes(&got.object)?;
             s.note(format!("Encoding Option in the response: {:?}", data.encoding_option));
-            let unwrapped = Scheme::KeyWrapPadded.unwrap(s, &kek_material, &wrapped, &data)?;
+            let unwrapped = Scheme::KeyWrapPadded.unwrap(&kek_material, &wrapped, &data)?;
             if unwrapped == key_material {
                 expect_encoding(&data, EncodingOption::NoEncoding)?;
                 s.note("the server chose No Encoding and said so");
@@ -2601,10 +2628,11 @@ fn wrapping(s: &mut Session) {
         },
     );
 
-    let rsa_schemes: [(&str, &str, CryptographicParameters); 4] = [
-        ("RSA-OAEP", "SHA-256", oaep(HashingAlgorithm::Sha256)),
-        ("RSA-OAEP", "SHA-1", oaep(HashingAlgorithm::Sha1)),
+    let rsa_schemes: [(Area, &str, &str, CryptographicParameters); 4] = [
+        (AREA, "RSA-OAEP", "SHA-256", oaep(HashingAlgorithm::Sha256)),
+        (AREA, "RSA-OAEP", "SHA-1", oaep(HashingAlgorithm::Sha1)),
         (
+            AREA,
             "RSA PKCS#1 v1.5",
             "Padding Method PKCS1 v1.5",
             kit::padded(
@@ -2614,7 +2642,8 @@ fn wrapping(s: &mut Session) {
             ),
         ),
         (
-            "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
+            Area::VendorCosmian,
+            "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
             "Padding Method None, SHA-256",
             kit::padded(
                 CryptographicAlgorithm::Rsa,
@@ -2623,9 +2652,9 @@ fn wrapping(s: &mut Session) {
             ),
         ),
     ];
-    for (row, variant, parameters) in rsa_schemes {
+    for (area, row, variant, parameters) in rsa_schemes {
         s.check(
-            AREA,
+            area,
             row,
             &format!("Get wrapped ({variant}); unwrap with OpenSSL"),
             "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); unwrap with OpenSSL",
@@ -2719,7 +2748,7 @@ fn wrapping(s: &mut Session) {
     ];
     for (row, variant, algorithm, curve) in pairs {
         s.check(
-            AREA,
+            Area::VendorCosmian,
             row,
             &format!("Get wrapped with a {variant} public key; Import it back with the private key"),
             "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not Wrapped; the wrapped block naming the private key); Get",
