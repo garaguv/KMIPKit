@@ -22,6 +22,16 @@ necesite una palabra que no está aquí la añade en el mismo cambio.
   «debería». No se cambia uno por otro: en un aviso, la diferencia protege
   claves.
 
+Lo que hubo que corregir más veces al comparar con el inglés:
+
+- «Esperar» o «esperar a que», nunca «esperar por».
+- *a test holds it* es «lo garantiza» o «lo cubre una prueba», no «lo sujeta».
+- *it asks first* es «el comando pide confirmación antes»: «pregunta antes»
+  parece una orden al lector.
+- El *Tag* de KMIP y el *target* de una línea de registro son «tag» y «target».
+  «Etiqueta» es la de autenticación de GCM, y la de git.
+- *source-generated* es «generado al compilar».
+
 ## Lo que se queda en inglés
 
 | Término | Por qué |
