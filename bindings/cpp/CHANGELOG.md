@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

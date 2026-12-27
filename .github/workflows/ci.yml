@@ -204,6 +204,9 @@ jobs:
         run: |
           cargo test -p kmipkit --locked
           cargo test -p kmipkit --features opentelemetry,tokio --locked
+      # A program whose other crates turn it on gives the numbers of JSON in another way.
+      - name: Test the reader of JSON with serde_json's arbitrary_precision
+        run: cargo test -p kmipkit --lib --features serde_json/arbitrary_precision --locked codec
       - name: Test crypto-agility with the asynchronous client
         run: cargo test -p kmipkit-agility --features tokio --locked
       # The verification of a server, against the test server: what it says of

@@ -7,6 +7,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+### Fixed
+
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
