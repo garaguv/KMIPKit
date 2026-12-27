@@ -2795,7 +2795,7 @@ msgstr "Eine Antwort, die nicht gelesen werden kann"
 
 #: docs/rust/errors.md
 msgid "Gives"
-msgstr "Ergibt"
+msgstr "Liefert"
 
 #: docs/rust/errors.md
 msgid "The length of the whole answer."
@@ -2803,1203 +2803,1203 @@ msgstr "Die Länge der gesamten Antwort."
 
 #: docs/rust/errors.md
 msgid "Hints"
-msgstr ""
+msgstr "Hinweise"
 
 #: docs/rust/errors.md
 msgid "What is not an error"
-msgstr ""
+msgstr "Was kein Fehler ist"
 
 #: docs/rust/troubleshooting.md
 msgid "Troubleshooting"
-msgstr ""
+msgstr "Fehlerbehebung"
 
 #: docs/rust/troubleshooting.md
 msgid "What is seen"
-msgstr ""
+msgstr "Was zu sehen ist"
 
 #: docs/rust/troubleshooting.md
 msgid "Go to"
-msgstr ""
+msgstr "Weiter zu"
 
 #: docs/rust/troubleshooting.md
 msgid "[The build does not find OpenSSL](1)"
-msgstr ""
+msgstr "[Der Build findet OpenSSL nicht](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [The name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[Dem Zertifikat des Servers wird nicht vertraut](1), [Der Name im Zertifikat ist nicht der Host](2)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server does not accept the client](1)"
-msgstr ""
+msgstr "[Der Server akzeptiert den Client nicht](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The certificate or key files cannot be read](1)"
-msgstr ""
+msgstr "[Die Zertifikats- oder Schlüsseldateien können nicht gelesen werden](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The host is refused](1)"
-msgstr ""
+msgstr "[Der Host wird abgelehnt](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[Nothing answers](1)"
-msgstr ""
+msgstr "[Niemand antwortet](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The first request hangs, or the server closes the connection](1)"
-msgstr ""
+msgstr "[Die erste Anfrage hängt, oder der Server schließt die Verbindung](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[No KMIP version in common](1)"
-msgstr ""
+msgstr "[Keine gemeinsame KMIP-Version](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The request is not of the connection's version](1)"
-msgstr ""
+msgstr "[Die Anfrage gehört nicht zur Version der Verbindung](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server refuses](1)"
-msgstr ""
+msgstr "[Der Server lehnt ab](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The server answers something the library does not read](1)"
-msgstr ""
+msgstr "[Der Server antwortet etwas, das die Bibliothek nicht liest](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The response is about another object](1)"
-msgstr ""
+msgstr "[Die Antwort betrifft ein anderes Objekt](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "Not a failure: [accept again](1)"
-msgstr ""
+msgstr "Kein Fehler: [erneut Verbindungen annehmen](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "[The pool has no free connection](1)"
-msgstr ""
+msgstr "[Der Pool hat keine freie Verbindung](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build does not find OpenSSL"
-msgstr ""
+msgstr "Der Build findet OpenSSL nicht"
 
 #: docs/rust/troubleshooting.md
 msgid "System"
-msgstr ""
+msgstr "System"
 
 #: docs/rust/troubleshooting.md
 msgid "The server's certificate is not trusted"
-msgstr ""
+msgstr "Dem Zertifikat des Servers wird nicht vertraut"
 
 #: docs/rust/troubleshooting.md
 msgid "The name in the certificate is not the host"
-msgstr ""
+msgstr "Der Name im Zertifikat ist nicht der Host"
 
 #: docs/rust/troubleshooting.md
 msgid "The server does not accept the client"
-msgstr ""
+msgstr "Der Server akzeptiert den Client nicht"
 
 #: docs/rust/troubleshooting.md
 msgid "The certificate or key files cannot be read"
-msgstr ""
+msgstr "Die Zertifikats- oder Schlüsseldateien können nicht gelesen werden"
 
 #: docs/rust/troubleshooting.md
 msgid "Seen"
-msgstr ""
+msgstr "Zu sehen"
 
 #: docs/rust/troubleshooting.md
 msgid "Cause"
-msgstr ""
+msgstr "Ursache"
 
 #: docs/rust/troubleshooting.md
 msgid "The passphrase is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "Die Passphrase ist nicht die des Schlüssels, oder die Schlüsseldatei ist nicht die gemeinte."
 
 #: docs/rust/troubleshooting.md
 msgid "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have`, or `the encrypted private key is ...`"
-msgstr ""
+msgstr "`the PKCS#12 archive is protected with an algorithm that the OpenSSL in use does not have` oder `the encrypted private key is ...`"
 
 #: docs/rust/troubleshooting.md
 msgid "With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
-msgstr ""
+msgstr "Mit dem FIPS-Provider von OpenSSL: ein Archiv ohne PBMAC1 oder ein Schlüssel mit `Proc-Type: 4,ENCRYPTED`. Ohne ihn: ein altes Archiv oder ein alter Schlüssel, mit RC2 oder DES. [Wie sie neu geschrieben werden](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The host is refused"
-msgstr ""
+msgstr "Der Host wird abgelehnt"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing answers"
-msgstr ""
+msgstr "Niemand antwortet"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request hangs, or the server closes the connection"
-msgstr ""
+msgstr "Die erste Anfrage hängt, oder der Server schließt die Verbindung"
 
 #: docs/rust/troubleshooting.md
 msgid "The client"
-msgstr ""
+msgstr "Der Client"
 
 #: docs/rust/troubleshooting.md
 msgid "The port"
-msgstr ""
+msgstr "Der Port"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends straight over TLS (the default)"
-msgstr ""
+msgstr "Sendet direkt über TLS (die Voreinstellung)"
 
 #: docs/rust/troubleshooting.md
 msgid "Is the server's HTTPS port"
-msgstr ""
+msgstr "Ist der HTTPS-Port des Servers"
 
 #: docs/rust/troubleshooting.md
 msgid "Is the server's KMIP port"
-msgstr ""
+msgstr "Ist der KMIP-Port des Servers"
 
 #: docs/rust/troubleshooting.md
 msgid "Reads only TTLV"
-msgstr ""
+msgstr "Liest nur TTLV"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS to a path the server does not have"
-msgstr ""
+msgstr "Sendet HTTPS an einen Pfad, den der Server nicht hat"
 
 #: docs/rust/troubleshooting.md
 msgid "Is HTTPS"
-msgstr ""
+msgstr "Ist HTTPS"
 
 #: docs/rust/troubleshooting.md
 msgid "No KMIP version in common"
-msgstr ""
+msgstr "Keine gemeinsame KMIP-Version"
 
 #: docs/rust/troubleshooting.md
 msgid "The request is not of the connection's version"
-msgstr ""
+msgstr "Die Anfrage gehört nicht zur Version der Verbindung"
 
 #: docs/rust/troubleshooting.md
 msgid "The server refuses"
-msgstr ""
+msgstr "Der Server lehnt ab"
 
 #: docs/rust/troubleshooting.md
 msgid "Reason"
-msgstr ""
+msgstr "Grund"
 
 #: docs/rust/troubleshooting.md
 msgid "Usually"
-msgstr ""
+msgstr "Meistens"
 
 #: docs/rust/troubleshooting.md
 msgid "*Operation Not Supported*"
-msgstr ""
+msgstr "*Operation Not Supported*"
 
 #: docs/rust/troubleshooting.md
 msgid "*Item Not Found*, *Object Not Found*"
-msgstr ""
+msgstr "*Item Not Found*, *Object Not Found*"
 
 #: docs/rust/troubleshooting.md
 msgid "No such identifier, or the object belongs to another user: a server may answer the same to both."
-msgstr ""
+msgstr "Diese Kennung gibt es nicht, oder das Objekt gehört einem anderen Benutzer: Ein Server kann in beiden Fällen dasselbe antworten."
 
 #: docs/rust/troubleshooting.md
 msgid "*Wrong Key Lifecycle State*"
-msgstr ""
+msgstr "*Wrong Key Lifecycle State*"
 
 #: docs/rust/troubleshooting.md
 msgid "The object's state does not allow it: a key that is not *Active* does not encrypt; an *Active* key is not destroyed before it is revoked. Revoke it first, or `client.retire(id, reason)`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "Der Zustand des Objekts lässt es nicht zu: Ein Schlüssel, der nicht *Active* ist, verschlüsselt nicht; ein Schlüssel im Zustand *Active* wird nicht vernichtet, bevor er widerrufen ist. Widerrufen Sie ihn zuerst, oder verwenden Sie `client.retire(id, reason)`: Das widerruft ihn nur, wenn er Active ist, und vernichtet ihn dann ([der Lebenszyklus eines Schlüssels](1)). Der Hinweis sagt, was jeder Zustand zulässt."
 
 #: docs/rust/troubleshooting.md
 msgid "*Permission Denied*"
-msgstr ""
+msgstr "*Permission Denied*"
 
 #: docs/rust/troubleshooting.md
 msgid "*Invalid Field*, \"Certify from Subject: the subject name is not found\""
-msgstr ""
+msgstr "*Invalid Field*, \"Certify from Subject: the subject name is not found\""
 
 #: docs/rust/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*, *Feature Not Supported*"
-msgstr ""
+msgstr "*Invalid Field*, *Invalid Message*, *Feature Not Supported*"
 
 #: docs/rust/troubleshooting.md
 msgid "The server does not take something the request has: an attribute, a parameter, a key format. [A preview](1) shows what is sent."
-msgstr ""
+msgstr "Der Server nimmt etwas nicht an, das die Anfrage enthält: ein Attribut, einen Parameter, ein Schlüsselformat. [Eine Vorschau](1) zeigt, was gesendet wird."
 
 #: docs/rust/troubleshooting.md
 msgid "The server answers something the library does not read"
-msgstr ""
+msgstr "Der Server antwortet etwas, das die Bibliothek nicht liest"
 
 #: docs/rust/troubleshooting.md
 msgid "If the server is a product with items of its own, see [vendor extensions](1)."
-msgstr ""
+msgstr "Ist der Server ein Produkt mit eigenen Items, siehe [Herstellererweiterungen](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The response is about another object"
-msgstr ""
+msgstr "Die Antwort betrifft ein anderes Objekt"
 
 #: docs/rust/troubleshooting.md
 msgid "The pool has no free connection"
-msgstr ""
+msgstr "Der Pool hat keine freie Verbindung"
 
 #: docs/rust/troubleshooting.md
 msgid "Still stuck"
-msgstr ""
+msgstr "Immer noch ungelöst"
 
 #: docs/rust/operations.md
 msgid "Operation"
-msgstr ""
+msgstr "Operation"
 
 #: docs/rust/operations.md
 msgid "Call"
-msgstr ""
+msgstr "Aufruf"
 
 #: docs/rust/operations.md
 msgid "How"
-msgstr ""
+msgstr "Wie"
 
 #: docs/rust/operations.md
 msgid "Several requests in one message"
-msgstr ""
+msgstr "Mehrere Anfragen in einer Nachricht"
 
 #: docs/rust/operations/create.md
 msgid "Request"
-msgstr ""
+msgstr "Anfrage"
 
 #: docs/rust/operations/create.md
 msgid "Response"
-msgstr ""
+msgstr "Antwort"
 
 #: docs/rust/operations/create.md
 msgid "What can go wrong"
-msgstr ""
+msgstr "Was schiefgehen kann"
 
 #: docs/rust/settings.md
 msgid "Settings"
-msgstr ""
+msgstr "Einstellungen"
 
 #: docs/rust/settings.md
 msgid "Given to"
-msgstr ""
+msgstr "Wird übergeben an"
 
 #: docs/rust/settings.md
 msgid "How names and numbers are written and read in JSON and XML, as flags."
-msgstr ""
+msgstr "Wie Namen und Zahlen in JSON und XML geschrieben und gelesen werden, als Flags."
 
 #: docs/rust/settings.md
 msgid "Limits"
-msgstr ""
+msgstr "Grenzen"
 
 #: docs/rust/settings.md
 msgid "The fields of the request header"
-msgstr ""
+msgstr "Die Felder des Anfrage-Headers"
 
 #: docs/rust/settings.md
 msgid "Not said"
-msgstr ""
+msgstr "Ohne Angabe"
 
 #: docs/rust/settings.md
 msgid "none is sent"
-msgstr ""
+msgstr "wird nicht gesendet"
 
 #: docs/rust/settings.md
 msgid "*Attestation Capable Indicator*: whether the client is able to produce an attestation if the server asks for one."
-msgstr ""
+msgstr "*Attestation Capable Indicator*: ob der Client eine Attestierung liefern kann, wenn der Server eine verlangt."
 
 #: docs/rust/settings.md
 msgid "*Attestation Type*: the kinds of attestation the client supports."
-msgstr ""
+msgstr "*Attestation Type*: die Arten von Attestierung, die der Client unterstützt."
 
 #: docs/rust/settings.md
 msgid "*Server Correlation Value*: the text a server gave for its logs, in a request that goes with an earlier answer of it."
-msgstr ""
+msgstr "*Server Correlation Value*: der Text, den ein Server für seine Logs vergeben hat, in einer Anfrage, die zu einer früheren Antwort von ihm gehört."
 
 #: docs/rust/settings.md
 msgid "only in a *Put* and a *Notify*, which must have one"
-msgstr ""
+msgstr "nur in einem *Put* und einem *Notify*, die einen haben müssen"
 
 #: docs/rust/settings.md
 msgid "Changing a connected client"
-msgstr ""
+msgstr "Einen verbundenen Client ändern"
 
 #: docs/rust/settings.md
 msgid "Method"
-msgstr ""
+msgstr "Methode"
 
 #: docs/rust/settings.md
 msgid "Environment variables"
-msgstr ""
+msgstr "Umgebungsvariablen"
 
 #: docs/rust/batches.md
 msgid "Batches and asynchronous operations"
-msgstr ""
+msgstr "Batches und asynchrone Operationen"
 
 #: docs/rust/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on the object of the request before it without the client knowing its identifier yet."
-msgstr ""
+msgstr "Eine KMIP-Nachricht enthält eine oder mehrere Anfragen, die der Server der Reihe nach ausführt und in einer Nachricht beantwortet. Das spart Roundtrips, und eine Anfrage kann damit auf das Objekt der vorigen wirken, ohne dass der Client dessen Kennung schon kennt."
 
 #: docs/rust/batches.md
 msgid "Each request has its own outcome"
-msgstr ""
+msgstr "Jede Anfrage hat ihr eigenes Ergebnis"
 
 #: docs/rust/batches.md
 msgid "The server performed it."
-msgstr ""
+msgstr "Der Server hat sie ausgeführt."
 
 #: docs/rust/batches.md
 msgid "The server refused or failed this request."
-msgstr ""
+msgstr "Der Server hat diese Anfrage abgelehnt, oder sie ist bei ihm fehlgeschlagen."
 
 #: docs/rust/batches.md
 msgid "The server never got to it: an earlier request failed and the batch stopped there."
-msgstr ""
+msgstr "Der Server ist nicht bis zu ihr gekommen: Eine frühere Anfrage ist fehlgeschlagen, und der Batch hat dort angehalten."
 
 #: docs/rust/batches.md
 msgid "The server will perform it later ([below](1))."
-msgstr ""
+msgstr "Der Server führt sie später aus ([siehe unten](1))."
 
 #: docs/rust/batches.md
 msgid "Caveats"
-msgstr ""
+msgstr "Einschränkungen"
 
 #: docs/rust/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`also`) ([connections.md](1))."
-msgstr ""
+msgstr "**Wiederholungen.** Nach einer verlorenen Verbindung wird ein Batch nur dann erneut gesendet, wenn jede seiner Anfragen nur liest oder zu einer Operation gehört, die `Retry` nennt (`also`) ([connections.md](1))."
 
 #: docs/rust/batches.md
 msgid "**Credentials** of the client are sent with the batch as with any request."
-msgstr ""
+msgstr "**Zugangsdaten** des Clients werden mit dem Batch gesendet wie mit jeder Anfrage."
 
 #: docs/rust/batches.md
 msgid "Keeping an output on the server (Ephemeral)"
-msgstr ""
+msgstr "Eine Ausgabe auf dem Server behalten (Ephemeral)"
 
 #: docs/rust/batches.md
 msgid "**Whether a server does it** is its own matter: one that ignores *Ephemeral* returns the plaintext anyway, one that does not keep outputs may refuse the *Encrypt*, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1)). Try it once against each server with a test key before relying on it. The [verification of a server](2) measures all three, in its table *Crypto-agility*."
-msgstr ""
+msgstr "**Ob ein Server das tut**, ist seine Sache: Einer, der *Ephemeral* ignoriert, gibt den Klartext trotzdem zurück; einer, der Ausgaben nicht behält, kann das *Encrypt* ablehnen; und einer kann etwas anderes verschlüsseln, wie es Cosmian KMS 5.30.0 tut ([D27](1)). Probieren Sie es mit einem Testschlüssel einmal gegen jeden Server aus, bevor Sie sich darauf verlassen. Die [Verifikation eines Servers](2) misst alle drei Fälle, in ihrer Tabelle *Crypto-agility*."
 
 #: docs/rust/batches.md
 msgid "Requests that do not depend on one another"
-msgstr ""
+msgstr "Anfragen, die nicht voneinander abhängen"
 
 #: docs/rust/batches.md
 msgid "Asynchronous operations"
-msgstr ""
+msgstr "Asynchrone Operationen"
 
 #: docs/rust/batches.md
 msgid "must answer now."
-msgstr ""
+msgstr "muss sofort antworten."
 
 #: docs/rust/batches.md
 msgid "must perform it asynchronously."
-msgstr ""
+msgstr "muss sie asynchron ausführen."
 
 #: docs/rust/concurrency.md
 msgid "While a request waits"
-msgstr ""
+msgstr "Während eine Anfrage wartet"
 
 #: docs/rust/concurrency.md
 msgid "One connection"
-msgstr ""
+msgstr "Eine Verbindung"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections, lent one at a time"
-msgstr ""
+msgstr "Bis zu *n* Verbindungen, jeweils einzeln ausgeliehen"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once"
-msgstr ""
+msgstr "ja: bis zu *n* gleichzeitig"
 
 #: docs/rust/concurrency.md
 msgid "One client, one connection"
-msgstr ""
+msgstr "Ein Client, eine Verbindung"
 
 #: docs/rust/concurrency.md
 msgid "A pool for several threads"
-msgstr ""
+msgstr "Ein Pool für mehrere Threads"
 
 #: docs/rust/concurrency.md
 msgid "Pool"
-msgstr ""
+msgstr "Pool"
 
 #: docs/rust/concurrency.md
 msgid "A transport of your own"
-msgstr ""
+msgstr "Ein eigener Transport"
 
 #: docs/rust/concurrency.md
 msgid "Changing the pool"
-msgstr ""
+msgstr "Den Pool ändern"
 
 #: docs/rust/server-requests.md
 msgid "Answering the server: Put, Notify, Query"
-msgstr ""
+msgstr "Dem Server antworten: Put, Notify, Query"
 
 #: docs/rust/server-requests.md
 msgid "Who answers"
-msgstr ""
+msgstr "Wer antwortet"
 
 #: docs/rust/server-requests.md
 msgid "pushes an object to the client, new or replacing another."
-msgstr ""
+msgstr "sendet dem Client ein Objekt, ein neues oder den Ersatz für ein anderes."
 
 #: docs/rust/server-requests.md
 msgid "says attributes of an object changed or were deleted."
-msgstr ""
+msgstr "meldet, dass Attribute eines Objekts geändert oder gelöscht wurden."
 
 #: docs/rust/server-requests.md
 msgid "asks what the client supports."
-msgstr ""
+msgstr "fragt, was der Client unterstützt."
 
 #: docs/rust/server-requests.md
 msgid "asks which KMIP versions the client speaks."
-msgstr ""
+msgstr "fragt, welche KMIP-Versionen der Client spricht."
 
 #: docs/rust/server-requests.md
 msgid "The library: 3.0, 2.1 and 2.0."
-msgstr ""
+msgstr "Die Bibliothek: 3.0, 2.1 und 2.0."
 
 #: docs/rust/server-requests.md
 msgid "exchanges the roles of the two ends of a connection."
-msgstr ""
+msgstr "vertauscht die Rollen der beiden Enden einer Verbindung."
 
 #: docs/rust/server-requests.md
 msgid "The library."
-msgstr ""
+msgstr "Die Bibliothek."
 
 #: docs/rust/server-requests.md
 msgid "A batch of the server stops at the first request that fails, as KMIP says, unless it asks to continue (*Batch Error Continuation Option*); one that asks to undo is refused whole (*Feature Not Supported*), because what a handler did cannot be undone."
-msgstr ""
+msgstr "Ein Batch des Servers hält bei der ersten fehlgeschlagenen Anfrage an, wie KMIP es sagt, es sei denn, er verlangt, dass es weitergeht (*Batch Error Continuation Option*); einer, der das Rückgängigmachen verlangt, wird als Ganzes abgelehnt (*Feature Not Supported*), denn was ein Handler getan hat, lässt sich nicht rückgängig machen."
 
 #: docs/rust/server-requests.md
 msgid "Running a listener"
-msgstr ""
+msgstr "Einen Listener betreiben"
 
 #: docs/rust/server-requests.md
 msgid "and accepts the connections the server opens:"
-msgstr ""
+msgstr "und nimmt die Verbindungen an, die der Server öffnet:"
 
 #: docs/rust/server-requests.md
 msgid "What the listener accepts"
-msgstr ""
+msgstr "Was der Listener akzeptiert"
 
 #: docs/rust/server-requests.md
 msgid "What it decides"
-msgstr ""
+msgstr "Was sie bestimmt"
 
 #: docs/rust/server-requests.md
 msgid "none: required"
-msgstr ""
+msgstr "keiner: erforderlich"
 
 #: docs/rust/server-requests.md
 msgid "The certificate and private key this end presents."
-msgstr ""
+msgstr "Das Zertifikat und der private Schlüssel, die dieses Ende vorlegt."
 
 #: docs/rust/server-requests.md
 msgid "none: an encrypted PEM key is an error of `bind`"
-msgstr ""
+msgstr "keiner: Ein verschlüsselter PEM-Schlüssel ist ein Fehler von `bind`"
 
 #: docs/rust/server-requests.md
 msgid "The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "Die Passphrase des privaten Schlüssels, wenn er verschlüsselt ist. Auf dem Terminal wird nicht danach gefragt."
 
 #: docs/rust/server-requests.md
 msgid "TTLV"
-msgstr ""
+msgstr "TTLV"
 
 #: docs/rust/server-requests.md
 msgid "The encoding of the messages, straight over TLS."
-msgstr ""
+msgstr "Die Kodierung der Nachrichten, direkt über TLS."
 
 #: docs/rust/server-requests.md
 msgid "straight over TLS"
-msgstr ""
+msgstr "direkt über TLS"
 
 #: docs/rust/server-requests.md
 msgid "30 seconds"
-msgstr ""
+msgstr "30 Sekunden"
 
 #: docs/rust/server-requests.md
 msgid "the `timeout`"
-msgstr ""
+msgstr "der Wert von `timeout`"
 
 #: docs/rust/server-requests.md
 msgid "TLS 1.2"
-msgstr ""
+msgstr "TLS 1.2"
 
 #: docs/rust/server-requests.md
 msgid "16 MiB, 64 levels"
-msgstr ""
+msgstr "16 MiB, 64 Ebenen"
 
 #: docs/rust/server-requests.md
 msgid "the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "die Formen des Standards, nur die Namen von KMIP"
 
 #: docs/rust/server-requests.md
 msgid "More than one server at a time"
-msgstr ""
+msgstr "Mehr als ein Server gleichzeitig"
 
 #: docs/rust/server-requests.md
 msgid "Behind a balancer"
-msgstr ""
+msgstr "Hinter einem Load-Balancer"
 
 #: docs/rust/server-requests.md
 msgid "**Ask for no byte that is not of the header: one too many, and the handshake fails.** Version 2 of the protocol takes two reads. The first is of 16 bytes: 12 that are always the same, 2 that say what follows, and the length of the rest in the last 2. The second is of the rest. That length comes from outside, so the program puts a bound on it before it asks for that many:"
-msgstr ""
+msgstr "**Verlangen Sie kein Byte, das nicht zum Header gehört: eines zu viel, und der Handshake schlägt fehl.** Version 2 des Protokolls braucht zwei Lesevorgänge. Der erste umfasst 16 Bytes: 12, die immer gleich sind, 2, die sagen, was folgt, und die Länge des Rests in den letzten 2. Der zweite umfasst den Rest. Diese Länge kommt von außen, deshalb setzt das Programm ihr eine Grenze, bevor es so viele Bytes verlangt:"
 
 #: docs/rust/server-requests.md
 msgid "Believe that header only if nobody but the balancer can reach the port: whoever can reach it writes there the address they want."
-msgstr ""
+msgstr "Glauben Sie diesem Header nur, wenn niemand außer dem Load-Balancer den Port erreichen kann: Wer ihn erreicht, schreibt dort die Adresse hinein, die er will."
 
 #: docs/rust/server-requests.md
 msgid "Stopping"
-msgstr ""
+msgstr "Anhalten"
 
 #: docs/rust/server-requests.md
 msgid "Answering on the client's connection"
-msgstr ""
+msgstr "Auf der Verbindung des Clients antworten"
 
 #: docs/rust/server-requests.md
 msgid "Customising the Query answer"
-msgstr ""
+msgstr "Die Antwort auf Query anpassen"
 
 #: docs/rust/server-requests.md
 msgid "**Credentials in the server's requests are not looked at.** The server is authenticated by TLS when the connection is opened."
-msgstr ""
+msgstr "**Zugangsdaten in den Anfragen des Servers werden nicht beachtet.** Der Server wird durch TLS authentifiziert, wenn die Verbindung geöffnet wird."
 
 #: docs/rust/server-requests.md
 msgid "**Vendor fields in a request the server sends are not kept** ([vendors.md](1))."
-msgstr ""
+msgstr "**Herstellerfelder in einer Anfrage, die der Server sendet, werden nicht behalten** ([vendors.md](1))."
 
 #: docs/rust/probe.md
 msgid "The command"
-msgstr ""
+msgstr "Der Befehl"
 
 #: docs/rust/probe.md
 msgid "Ctrl-C and SIGTERM, as many times as they come, stop the measuring: the command destroys what it had made and ends with 1 ([the rule](1)). If it has to be killed, `--cleanup` [finishes](2)."
-msgstr ""
+msgstr "Strg-C und SIGTERM, so oft sie auch kommen, halten die Messung an: Der Befehl vernichtet, was er erzeugt hatte, und endet mit 1 ([die Regel](1)). Muss er hart beendet werden, [räumt `--cleanup` zu Ende auf](2)."
 
 #: docs/rust/probe.md
 msgid "A run"
-msgstr ""
+msgstr "Ein Lauf"
 
 #: docs/rust/probe.md
 msgid "The server."
-msgstr ""
+msgstr "Der Server."
 
 #: docs/rust/probe.md
 msgid "Required."
-msgstr ""
+msgstr "Erforderlich."
 
 #: docs/rust/probe.md
 msgid "None."
-msgstr ""
+msgstr "Keiner."
 
 #: docs/rust/probe.md
 msgid "The four."
-msgstr ""
+msgstr "Die vier."
 
 #: docs/rust/probe.md
 msgid "The [vendor tables](1) of the product, `\"cosmian\"`."
-msgstr ""
+msgstr "Die [Herstellertabellen](1) des Produkts, `\"cosmian\"`."
 
 #: docs/rust/probe.md
 msgid "None, and `extension_names` is not measured."
-msgstr ""
+msgstr "Keine, und `extension_names` wird nicht gemessen."
 
 #: docs/rust/probe.md
 msgid "What the profile says the product is, its version and who makes it."
-msgstr ""
+msgstr "Was laut Profil das Produkt ist, seine Version und wer es herstellt."
 
 #: docs/rust/probe.md
 msgid "The identifier of the run, in the names of its objects: letters and digits, at most 32."
-msgstr ""
+msgstr "Die Kennung des Laufs, in den Namen seiner Objekte: Buchstaben und Ziffern, höchstens 32."
 
 #: docs/rust/probe.md
 msgid "A new one."
-msgstr ""
+msgstr "Eine neue."
 
 #: docs/rust/probe.md
 msgid "The date of the notes of the profile, `YYYY-MM-DD`."
-msgstr ""
+msgstr "Das Datum der Anmerkungen des Profils, `YYYY-MM-DD`."
 
 #: docs/rust/probe.md
 msgid "Today, in UTC."
-msgstr ""
+msgstr "Heute, in UTC."
 
 #: docs/rust/probe.md
 msgid "The file that lists the run's objects as it goes ([below](1))."
-msgstr ""
+msgstr "Die Datei, die die Objekte des Laufs fortlaufend auflistet ([siehe unten](1))."
 
 #: docs/rust/probe.md
 msgid "Send nothing that creates or changes anything."
-msgstr ""
+msgstr "Nichts senden, was etwas erzeugt oder ändert."
 
 #: docs/rust/probe.md
 msgid "Objects are made where a setting needs one, and destroyed."
-msgstr ""
+msgstr "Objekte werden erzeugt, wo eine Einstellung eines braucht, und wieder vernichtet."
 
 #: docs/rust/probe.md
 msgid "Not kept."
-msgstr ""
+msgstr "Wird nicht behalten."
 
 #: docs/rust/probe.md
 msgid "Talk to the server."
-msgstr ""
+msgstr "Mit dem Server sprechen."
 
 #: docs/rust/probe.md
 msgid "Nobody is told."
-msgstr ""
+msgstr "Niemand wird benachrichtigt."
 
 #: docs/rust/probe.md
 msgid "Nothing stops it."
-msgstr ""
+msgstr "Nichts hält ihn an."
 
 #: docs/rust/probe.md
 msgid "Whether it was stopped while it measured or cleaned up ([below](1))."
-msgstr ""
+msgstr "Ob er beim Messen oder beim Aufräumen angehalten wurde ([siehe unten](1))."
 
 #: docs/rust/probe.md
 msgid "The identifier of the run."
-msgstr ""
+msgstr "Die Kennung des Laufs."
 
 #: docs/rust/probe.md
 msgid "The profile, as text; `None` if it could not be written."
-msgstr ""
+msgstr "Das Profil, als Text; `None`, wenn es nicht geschrieben werden konnte."
 
 #: docs/rust/probe.md
 msgid "The report, in Markdown."
-msgstr ""
+msgstr "Der Bericht, in Markdown."
 
 #: docs/rust/probe.md
 msgid "Where a run played back differed from its transcript."
-msgstr ""
+msgstr "Wo ein wiedergegebener Lauf von seinem Mitschnitt abwich."
 
 #: docs/rust/probe.md
 msgid "Means"
-msgstr ""
+msgstr "Bedeutung"
 
 #: docs/rust/probe.md
 msgid "The form of the standard works."
-msgstr ""
+msgstr "Die Form des Standards funktioniert."
 
 #: docs/rust/probe.md
 msgid "None does: for a person."
-msgstr ""
+msgstr "Keiner funktioniert: Das muss sich ein Mensch ansehen."
 
 #: docs/rust/probe.md
 msgid "No answer needed the setting."
-msgstr ""
+msgstr "Keine Antwort hat die Einstellung gebraucht."
 
 #: docs/rust/probe.md
 msgid "The server knows nothing of it."
-msgstr ""
+msgstr "Der Server weiß nichts davon."
 
 #: docs/rust/probe.md
 msgid "A record in the state *Destroyed*, [which KMIP cannot erase](1)."
-msgstr ""
+msgstr "Ein Eintrag im Zustand *Destroyed*, [den KMIP nicht löschen kann](1)."
 
 #: docs/rust/probe.md
 msgid "Nothing that can be used; the server does not say more."
-msgstr ""
+msgstr "Nichts, was verwendet werden kann; mehr sagt der Server nicht."
 
 #: docs/rust/probe.md
 msgid "It may still be usable: [clean up](1)."
-msgstr ""
+msgstr "Es ist möglicherweise noch verwendbar: [aufräumen](1)."
 
 #: docs/rust/probe.md
 msgid "Stopping it"
-msgstr ""
+msgstr "Den Lauf anhalten"
 
 #: docs/rust/probe.md
 msgid "If the process ends in the middle"
-msgstr ""
+msgstr "Wenn der Prozess mittendrin endet"
 
 #: docs/rust/vendors.md
 msgid "Vendor extensions"
-msgstr ""
+msgstr "Herstellererweiterungen"
 
 #: docs/rust/vendors.md
 msgid "Sending"
-msgstr ""
+msgstr "Senden"
 
 #: docs/rust/vendors.md
 msgid "Vendor attributes by vendor and name"
-msgstr ""
+msgstr "Herstellerattribute nach Hersteller und Name"
 
 #: docs/rust/vendors.md
 msgid "Value"
-msgstr ""
+msgstr "Wert"
 
 #: docs/rust/vendors.md
 msgid "Type of KMIP"
-msgstr ""
+msgstr "KMIP-Typ"
 
 #: docs/rust/vendors.md
 msgid "Text String"
-msgstr ""
+msgstr "Text String"
 
 #: docs/rust/vendors.md
 msgid "Integer"
-msgstr ""
+msgstr "Integer"
 
 #: docs/rust/vendors.md
 msgid "Long Integer"
-msgstr ""
+msgstr "Long Integer"
 
 #: docs/rust/vendors.md
 msgid "Boolean"
-msgstr ""
+msgstr "Boolean"
 
 #: docs/rust/vendors.md
 msgid "Date Time, to the second"
-msgstr ""
+msgstr "Date Time, auf die Sekunde genau"
 
 #: docs/rust/vendors.md
 msgid "Byte String"
-msgstr ""
+msgstr "Byte String"
 
 #: docs/rust/vendors.md
 msgid "Cosmian KMS: the subject of a certificate"
-msgstr ""
+msgstr "Cosmian KMS: das Subject eines Zertifikats"
 
 #: docs/rust/vendors.md
 msgid "Receiving"
-msgstr ""
+msgstr "Empfangen"
 
 #: docs/rust/vendors.md
 msgid "Declaring the server's product"
-msgstr ""
+msgstr "Das Produkt des Servers angeben"
 
 #: docs/rust/vendors.md
 msgid "JSON and XML"
-msgstr ""
+msgstr "JSON und XML"
 
 #: docs/rust/vendors.md
 msgid "Defining your own vendor"
-msgstr ""
+msgstr "Einen eigenen Hersteller definieren"
 
 #: docs/rust/vendors.md
 msgid "Operations of a vendor"
-msgstr ""
+msgstr "Operationen eines Herstellers"
 
 #: docs/rust/vendors.md
 msgid "Message Extensions"
-msgstr ""
+msgstr "Message Extensions"
 
 #: docs/rust/vendors.md
 msgid "A *Message Extension* is what a vendor lets a client say of a request beside its payload: its *Vendor Identification*, whether it is critical, and its fields. A server that does not know a critical one refuses the whole message, and may go on without one that is not critical."
-msgstr ""
+msgstr "Eine *Message Extension* ist das, was ein Hersteller einen Client über eine Anfrage neben ihrem Payload sagen lässt: ihre *Vendor Identification*, ob sie kritisch ist, und ihre Felder. Ein Server, der eine kritische nicht kennt, lehnt die ganze Nachricht ab; ohne eine, die nicht kritisch ist, darf er weitermachen."
 
 #: docs/rust/diagnostics.md
 msgid "Error kinds"
-msgstr ""
+msgstr "Fehlerarten"
 
 #: docs/rust/diagnostics.md
 msgid "Checking and previewing a request"
-msgstr ""
+msgstr "Eine Anfrage prüfen und vorab ansehen"
 
 #: docs/rust/diagnostics.md
 msgid "Tracing every exchange"
-msgstr ""
+msgstr "Jeden Austausch als Trace sehen"
 
 #: docs/rust/diagnostics.md
 msgid "The library's logs"
-msgstr ""
+msgstr "Die Logs der Bibliothek"
 
 #: docs/rust/diagnostics.md
 msgid "The raw message"
-msgstr ""
+msgstr "Die Rohnachricht"
 
 #: docs/rust/diagnostics.md
 msgid "Whether the FIPS module is in use"
-msgstr ""
+msgstr "Ob das FIPS-Modul verwendet wird"
 
 #: docs/rust/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "Ab 1.5.0 fragt `kmipkit::fips_state()` das OpenSSL, mit dem die Bibliothek läuft: für das Log eines Programms beim Start oder um ohne das Modul nicht zu starten."
 
 #: docs/rust/diagnostics.md
 msgid "It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
-msgstr ""
+msgstr "Es sagt nicht, dass das Programm FIPS 140 erfüllt. Was jedes Feld bedeutet und um welches OpenSSL es geht, steht in [FIPS 140](1)."
 
 #: docs/rust/telemetry.md
 msgid "What is measured, and the names, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "Was gemessen wird und wie die Namen lauten, steht auf der [Seite für alle Sprachen](1). Ab 1.2.0."
 
 #: docs/rust/telemetry.md
 msgid "The events"
-msgstr ""
+msgstr "Die Ereignisse"
 
 #: docs/rust/telemetry.md
 msgid "OpenTelemetry"
-msgstr ""
+msgstr "OpenTelemetry"
 
 #: docs/rust/post-quantum.md
 msgid "What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](1). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "Was ML-DSA und ML-KEM tun, was ein Server haben muss und worauf zu achten ist, steht auf der [Seite für alle Sprachen](1). **Benötigt wird ein Server mit KMIP 3.0**: Mit 2.0 oder 2.1 lehnt die Bibliothek die Anfrage ab und sendet nichts."
 
 #: docs/rust/post-quantum.md
 msgid "A key pair"
-msgstr ""
+msgstr "Ein Schlüsselpaar"
 
 #: docs/rust/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.create_key_pair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "Der Algorithmus legt die Größen fest, deshalb hat die Anfrage keine Länge, und `client.create_key_pair(algorithm, length)` wird nicht verwendet:"
 
 #: docs/rust/post-quantum.md
 msgid "For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "Geben Sie für ML-KEM den Algorithmus ML-KEM-768 und beiden Schlüsseln die Verwendung *Key Agreement* an."
 
 #: docs/rust/post-quantum.md
 msgid "Sign and verify with ML-DSA"
-msgstr ""
+msgstr "Mit ML-DSA signieren und verifizieren"
 
 #: docs/rust/post-quantum.md
 msgid "An altered document is an answer, not an error: anything but *Valid* is a refusal."
-msgstr ""
+msgstr "Ein verändertes Dokument ist eine Antwort, kein Fehler: Alles außer *Valid* ist eine Ablehnung."
 
 #: docs/rust/post-quantum.md
 msgid "Share a secret with ML-KEM"
-msgstr ""
+msgstr "Mit ML-KEM ein Geheimnis teilen"
 
 #: docs/rust/post-quantum.md
 msgid "Then each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "Dann leitet jede Seite mit [Derive Key](1) aus ihrem Geheimnis einen Schlüssel ab, mit derselben Methode und denselben *Derivation Data*. Unterwegs veränderte Bytes ergeben ein anderes Geheimnis und keinen Fehler: Verwenden Sie den Schlüssel mit AES-GCM oder einem MAC, die es bemerken."
 
 #: docs/rust/post-quantum.md
 msgid "The whole of it"
-msgstr ""
+msgstr "Das ganze Programm"
 
 #: docs/rust/jwt.md
 msgid "From 1.3.0 on. The algorithms, how a key is changed, how long the JWKS may be cached and what each token costs are on the [page for every language](1)."
-msgstr ""
+msgstr "Ab 1.3.0. Die Algorithmen, wie ein Schlüssel gewechselt wird, wie lange das JWKS zwischengespeichert werden darf und was jedes Token kostet, steht auf der [Seite für alle Sprachen](1)."
 
 #: docs/rust/jwt.md
 msgid "The key"
-msgstr ""
+msgstr "Der Schlüssel"
 
 #: docs/rust/jwt.md
 msgid "A `JwsKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens:"
-msgstr ""
+msgstr "Ein `JwsKey` ist der öffentliche Schlüssel, einmal mit einem *Get* gelesen. Er liefert, was in den Header der Tokens gehört:"
 
 #: docs/rust/jwt.md
 msgid "Sign"
-msgstr ""
+msgstr "Signieren"
 
 #: docs/rust/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`sign` nimmt, was JWS signiert, `base64url(header) + \".\" + base64url(claims)`, und den *Unique Identifier* des privaten Schlüssels. Die Antwort ist der dritte Teil des Tokens, vor base64url:"
 
 #: docs/rust/jwt.md
 msgid "The JWK Set"
-msgstr ""
+msgstr "Das JWK Set"
 
 #: docs/rust/platform-keys.md
 msgid "From 1.3.0 on. What it signs with, who hashes and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "Ab 1.3.0. Womit er signiert, wer den Hash berechnet und was nicht funktioniert, steht auf der [Seite für alle Sprachen](1)."
 
 #: docs/rust/platform-keys.md
 msgid "Decrypting"
-msgstr ""
+msgstr "Entschlüsseln"
 
 #: docs/rust/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1):"
-msgstr ""
+msgstr "Ein RSA-Schlüssel entschlüsselt ab 1.4.0 auch, [nur mit OAEP](1):"
 
 #: docs/rust/byok.md
 msgid "From 1.3.0 on. What each cloud takes, its commands before and after, what a KMS has to support and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "Ab 1.3.0. Was jede Cloud annimmt, ihre Befehle davor und danach, was ein KMS unterstützen muss und was nicht funktioniert, steht auf der [Seite für alle Sprachen](1)."
 
 #: docs/rust/byok.md
 msgid "What it gives"
-msgstr ""
+msgstr "Was es liefert"
 
 #: docs/rust/byok.md
 msgid "The encrypted key material, for `aws kms import-key-material`"
-msgstr ""
+msgstr "Das verschlüsselte Schlüsselmaterial, für `aws kms import-key-material`"
 
 #: docs/rust/byok.md
 msgid "The wrapped key, for `gcloud kms keys versions import`"
-msgstr ""
+msgstr "Der verpackte Schlüssel, für `gcloud kms keys versions import`"
 
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "Ab 1.3.0. Was übertragen wird, was auf jedem Weg verloren geht, der Schlüssel, der die anderen verpackt, und was nicht funktioniert, steht auf der [Seite für alle Sprachen](1)."
 
 #: docs/rust/transfer.md
 msgid "Option"
-msgstr ""
+msgstr "Option"
 
 #: docs/rust/transfer.md
 msgid "A rehearsal: nothing is written in either server, nor in the journal"
-msgstr ""
+msgstr "Ein Probelauf: Es wird nichts geschrieben, weder auf einem der Server noch im Journal"
 
 #: docs/rust/transfer.md
 msgid "All the client can see"
-msgstr ""
+msgstr "Alle, die der Client sehen kann"
 
 #: docs/rust/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty list moves none"
-msgstr ""
+msgstr "Nur diese Objekte, nach ihrer Kennung in der Quelle. Eine leere Liste überträgt keines"
 
 #: docs/rust/transfer.md
 msgid "None"
-msgstr ""
+msgstr "Keiner"
 
 #: docs/rust/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way"
-msgstr ""
+msgstr "Der AES-Schlüssel, auf beiden Servern, der die anderen unterwegs verpackt"
 
 #: docs/rust/transfer.md
 msgid "*Register* also where the target has *Import*"
-msgstr ""
+msgstr "*Register* auch dann, wenn das Ziel *Import* hat"
 
 #: docs/rust/transfer.md
 msgid "Uses each key: the target encrypts or signs, the key of the source decrypts or verifies"
-msgstr ""
+msgstr "Verwendet jeden Schlüssel: Das Ziel verschlüsselt oder signiert, der Schlüssel der Quelle entschlüsselt oder verifiziert"
 
 #: docs/rust/request-hook.md
 msgid "Checking requests before they leave"
-msgstr ""
+msgstr "Anfragen vor dem Senden prüfen"
 
 #: docs/rust/request-hook.md
 msgid "The function"
-msgstr ""
+msgstr "Die Funktion"
 
 #: docs/rust/request-hook.md
 msgid "What happens"
-msgstr ""
+msgstr "Was geschieht"
 
 #: docs/rust/request-hook.md
 msgid "The message is sent as it is."
-msgstr ""
+msgstr "Die Nachricht wird gesendet, wie sie ist."
 
 #: docs/rust/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))."
-msgstr ""
+msgstr "Stattdessen wird diese Nachricht gesendet: dieselbe mit ergänzten Feldern ([die Regeln](1))."
 
 #: docs/rust/request-hook.md
 msgid "Giving it to a client"
-msgstr ""
+msgstr "Ihn einem Client übergeben"
 
 #: docs/rust/request-hook.md
 msgid "The error"
-msgstr ""
+msgstr "Der Fehler"
 
 #: docs/rust/request-hook.md
 msgid "A whole program"
-msgstr ""
+msgstr "Ein ganzes Programm"
 
 #: docs/rust/request-hook.md
 msgid "A rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. It runs against any server, and against the [test server](1):"
-msgstr ""
+msgstr "Eine Regel für die Schlüssel, um deren Erzeugung das Programm den Server bittet: *Create* nur mit AES und in einer Gruppe; *Create Key Pair* nie. **Es ist keine Regel für jeden Schlüssel**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* und *Join Split Key* erzeugen ebenfalls Schlüssel, und dieser Hook lässt sie durch. Eine Regel, die vollständig sein muss, prüft auch sie. Das Programm läuft gegen jeden Server und gegen den [Testserver](1):"
 
 #: docs/rust/agility.md
 msgid "Item"
-msgstr ""
+msgstr "Element"
 
 #: docs/rust/agility.md
 msgid "The default"
-msgstr ""
+msgstr "Voreinstellung"
 
 #: docs/rust/envelope.md
 msgid "Sealing and opening bytes"
-msgstr ""
+msgstr "Bytes versiegeln und öffnen"
 
 #: docs/rust/envelope.md
 msgid "A column of a database"
-msgstr ""
+msgstr "Eine Spalte einer Datenbank"
 
 #: docs/rust/envelope.md
 msgid "Finding a row by its value"
-msgstr ""
+msgstr "Eine Zeile über ihren Wert finden"
 
 #: docs/rust/envelope.md
 msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "Ab 1.3.0. Eine zweite Spalte enthält einen Fingerabdruck des Werts, den die Abfragen vergleichen. **Sie zeigt, welche Zeilen gleiche Werte haben**: Lesen Sie vor allem anderen, [was sie verrät](1) und für welche Spalten sie nicht verwendet werden darf."
 
 #: docs/rust/envelope.md
 msgid "Error"
-msgstr ""
+msgstr "Fehler"
 
 #: docs/rust/envelope.md
 msgid "Any other"
-msgstr ""
+msgstr "Jeder andere"
 
 #: docs/rust/envelope.md
 msgid "Only the envelope's key."
-msgstr ""
+msgstr "Nur der Schlüssel des Envelopes."
 
 #: docs/rust/envelope.md
 msgid "Opens data sealed with any key the client may use."
-msgstr ""
+msgstr "Öffnet Daten, die mit einem beliebigen Schlüssel versiegelt sind, den der Client verwenden darf."
 
 #: docs/rust/envelope.md
 msgid "Off."
-msgstr ""
+msgstr "Aus."
 
 #: docs/rust/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on."
-msgstr ""
+msgstr "Wie er verschlüsselt, was er versiegelt, 1 oder 2 ([die zwei Suiten](1)). Lesen kann er beide. Ab 1.5.0."
 
 #: docs/rust/envelope.md
 msgid "Rotating the KMS key: rewrap"
-msgstr ""
+msgstr "Den KMS-Schlüssel rotieren: rewrap"
 
 #: docs/rust/envelope.md
 msgid "Many files, and a run that can stop"
-msgstr ""
+msgstr "Viele Dateien, und ein Lauf, der angehalten werden kann"
 
 #: docs/rust/envelope.md
 msgid "What sealed data says of itself"
-msgstr ""
+msgstr "Was versiegelte Daten über sich sagen"
 
 #: docs/rust/safety.md
 msgid "Threads"
-msgstr ""
+msgstr "Threads"
 
 #: docs/rust/safety.md
 msgid "Use from threads"
-msgstr ""
+msgstr "Verwendung aus Threads"
 
 #: docs/rust/safety.md
 msgid "Blocking and timeouts"
-msgstr ""
+msgstr "Blockieren und Timeouts"
 
 #: docs/rust/safety.md
 msgid "What a faulty or malicious server can do"
-msgstr ""
+msgstr "Was ein fehlerhafter oder böswilliger Server tun kann"
 
 #: docs/rust/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off."
-msgstr ""
+msgstr "Das Zertifikat des Servers wird geprüft, und auch sein Name, es sei denn, das Programm schaltet das aus."
 
 #: docs/rust/safety.md
 msgid "**In logs.**"
-msgstr ""
+msgstr "**In Logs.**"
 
 #: docs/rust/safety.md
 msgid "Printing"
-msgstr ""
+msgstr "Ausgeben"
 
 #: docs/rust/safety.md
 msgid "Shows"
-msgstr ""
+msgstr "Zeigt"
 
 #: docs/rust/safety.md
 msgid "**Everything**: the message as it arrived."
-msgstr ""
+msgstr "**Alles**: die Nachricht, wie sie eintraf."
 
 #: docs/rust/stability.md
 msgid "Current status"
-msgstr ""
+msgstr "Aktueller Stand"
 
 #: docs/rust/stability.md
 msgid "Today"
-msgstr ""
+msgstr "Heute"
 
 #: docs/rust/stability.md
 msgid "Releases"
-msgstr ""
+msgstr "Releases"
 
 #: docs/rust/stability.md
 msgid "Changelog"
-msgstr ""
+msgstr "Changelog"
 
 #: docs/rust/stability.md
 msgid "Compatibility promise"
-msgstr ""
+msgstr "Kompatibilitätsversprechen"
 
 #: docs/rust/stability.md
 msgid "What does not change"
-msgstr ""
+msgstr "Was sich nicht ändert"
 
 #: docs/rust/stability.md
 msgid "These are fixed, and a test or a generator holds each:"
-msgstr ""
+msgstr "Das Folgende steht fest, und jeden Punkt sichert ein Test oder ein Generator ab:"
 
 #: docs/rust/stability.md
 msgid "Why it can be relied on"
-msgstr ""
+msgstr "Warum man sich darauf verlassen kann"
 
 #: docs/rust/stability.md
 msgid "What is sent by default"
-msgstr ""
+msgstr "Was standardmäßig gesendet wird"
 
 #: docs/rust/stability.md
 msgid "What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](1))."
-msgstr ""
+msgstr "Was KMIP sagt. Was ein bestimmter Server braucht, ist eine Einstellung, die standardmäßig ausgeschaltet ist, nie eine neue Voreinstellung ([Entscheidung 0013](1))."
 
 #: docs/rust/stability.md
 msgid "The oldest Rust that builds it"
-msgstr ""
+msgstr "Das älteste Rust, das sie baut"
 
 #: docs/rust/stability.md
 msgid "What can change"
-msgstr ""
+msgstr "Was sich ändern kann"
 
 #: docs/rust/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes."
-msgstr ""
+msgstr "KMIP 3.0 ist bei OASIS noch ein Entwurf. Was die Bibliothek davon hat, folgt dem Entwurf und wird dem Standard folgen, wenn er sich ändert."
 
 #: docs/rust/stability.md
 msgid "The format of a server profile file is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "Das Format einer Serverprofildatei steht fest: Eine Datei mit `format: 1` wird von jeder späteren Version genauso gelesen ([Format](1))."
 
 #: docs/rust/stability.md
 msgid "How the interface grows without breaking"
-msgstr ""
+msgstr "Wie die Schnittstelle wächst, ohne zu brechen"
 
 #: docs/rust/stability.md
 msgid "What may be added"
-msgstr ""
+msgstr "Was hinzukommen kann"
 
 #: docs/rust/stability.md
 msgid "What it adds"
-msgstr ""
+msgstr "Was es hinzufügt"
 
 #: docs/rust/stability.md
 msgid "Upgrading from one version to another"
-msgstr ""
+msgstr "Von einer Version auf eine andere aktualisieren"
 
 #: docs/rust/stability.md
 msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
-msgstr ""
+msgstr "Führen Sie das Programm gegen Ihren Server aus, bevor Sie sich darauf verlassen. Die Bibliothek ist gegen drei echte Server getestet ([was getestet wurde](1)); Ihrer kann ein anderer sein."
 
 #: docs/rust/stability.md
 msgid "Known gaps"
-msgstr ""
+msgstr "Bekannte Lücken"
 
 #: docs/rust/stability.md
 msgid "A long-term-support branch or backports."
-msgstr ""
+msgstr "Ein Branch mit Langzeitunterstützung oder Backports."
 
 #: docs/c-abi.md
 msgid "From source"
-msgstr ""
+msgstr "Aus dem Quellcode"
 
 #: docs/c-abi.md
 msgid "It writes a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, prints `ready` and two ports (the first is KMIP over TLS, the second HTTPS), and serves until its standard input is closed. In another terminal, with the first port:"
-msgstr ""
+msgstr "Er schreibt eine Zertifizierungsstelle, ein Serverzertifikat und ein Client-Zertifikat nach `/tmp/kmipkit-certs`, gibt `ready` und zwei Ports aus (der erste ist KMIP über TLS, der zweite HTTPS) und läuft, bis seine Standardeingabe geschlossen wird. In einem anderen Terminal, mit dem ersten Port:"
 
 #: docs/c-abi.md
 msgid "There is one pattern, and the sixty-six operations follow it:"
-msgstr ""
+msgstr "Es gibt ein Muster, und die sechsundsechzig Operationen folgen ihm:"
 
 #: docs/c-abi.md
 msgid "A list of attributes."
-msgstr ""
+msgstr "Eine Liste von Attributen."
 
 #: docs/c-abi.md
 msgid "An item of a message: a value with its tag, or a structure of items."
-msgstr ""
+msgstr "Ein Item einer Nachricht: ein Wert mit seinem Tag oder eine Struktur aus Items."
 
 #: docs/c-abi.md
 msgid "Create a key, find it, activate it, rotate it, retire it; attributes and *Locate*"
-msgstr ""
+msgstr "Einen Schlüssel erzeugen, finden, aktivieren, rotieren und außer Betrieb nehmen; Attribute und *Locate*"
 
 #: docs/c-abi.md
 msgid "Find out why something fails"
-msgstr ""
+msgstr "Herausfinden, warum etwas fehlschlägt"
 
 #: docs/c-abi.md
 msgid "Measure what a server needs beyond the standard, and write its profile"
-msgstr ""
+msgstr "Messen, was ein Server über den Standard hinaus braucht, und sein Profil schreiben"
 
 #: docs/c-abi.md
 msgid "Give a TLS library a private key that stays in the KMS (from 1.3.0 on)"
