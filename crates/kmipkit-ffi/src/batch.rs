@@ -258,6 +258,7 @@ impl kmip_batch {
     }
 
     /// Fails if it cannot be sent: it was, or it has no request.
+    #[cfg(feature = "async")]
     pub(crate) fn can_be_sent(&self) -> Result<(), Failure> {
         let contents = locked(&self.contents);
         Ok(contents

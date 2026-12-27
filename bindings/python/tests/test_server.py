@@ -1608,7 +1608,7 @@ def test_async_loop_closed_with_requests_in_flight(servers: Servers) -> None:
     assert reported.count("Task was destroyed but it is pending!") == 8
     assert set(reported) <= {
         "Task was destroyed but it is pending!",
-        "Future exception was never retrieved",
+        "_Answer exception was never retrieved",
     }, reported
 
 
