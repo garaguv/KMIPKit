@@ -96,6 +96,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: `Attributes::custom(vendor, name, text)` is
   `Attributes::vendor_attribute({vendor, name}, value)`,
   `GetAttributesCall::custom_attribute(vendor, name)` is `attribute({vendor, name})`, and

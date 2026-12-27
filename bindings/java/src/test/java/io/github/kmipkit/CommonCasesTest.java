@@ -10,11 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
+import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
 import io.github.kmipkit.types.CredentialUsernameAndPassword;
@@ -39,6 +41,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -50,7 +54,15 @@ class CommonCasesTest {
     /** A client over a transport of the program, which keeps the messages it is given. */
     private static final class InMemory implements AutoCloseable {
         final List<Item> sent = new ArrayList<>();
-        final Client client = Client.over(this::exchange, KmipVersion.V2_1);
+        final Client client;
+
+        InMemory() {
+            this(KmipVersion.V2_1);
+        }
+
+        InMemory(KmipVersion version) {
+            client = Client.over(this::exchange, version);
+        }
 
         private byte[] exchange(byte[] request) {
             sent.add(Item.decode(Encoding.TTLV, request));
@@ -295,6 +307,36 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonRequestOfReProvision() {
+        try (InMemory on = new InMemory()) {
+            Item certificate = Structures.certificate(CertificateType.X_509, "der".getBytes(StandardCharsets.UTF_8));
+            fails(ErrorKind.SERVER, () -> on.client.reProvision(new ReProvisionRequest().certificate(certificate)));
+            assertEquals(Operation.RE_PROVISION, on.sent.get(0).find(Tag.OPERATION).enumerationValue());
+            assertEquals(certificate, on.sent.get(0).find(Tag.CERTIFICATE));
+        }
+    }
+
+    @Test
+    void commonHelpersTakeAReference() {
+        byte[] wrappingKey = unhex(rows("helpers_take_a_reference").get(0)[0]);
+        Id key = Id.reference("k1");
+        Envelope envelope = new Envelope(key);
+        assertEquals(key, envelope.key());
+        Item reason = Structures.revocationReason(RevocationReasonCode.SUPERSEDED);
+        List<Consumer<Client>> helpers = List.of(client -> client.retire(key, reason).send(),
+            client -> Byok.wrap(client, key, Cloud.AWS, wrappingKey, null),
+            client -> JwsKey.read(client, key),
+            client -> envelope.seal(client, new byte[] {1}, new byte[] {2}));
+        for (Consumer<Client> helper : helpers) {
+            try (InMemory on = new InMemory(KmipVersion.V3_0)) {
+                fails(ErrorKind.SERVER, () -> helper.accept(on.client));
+                assertEquals(Item.reference(Tag.UNIQUE_IDENTIFIER, "k1"), on.sent.get(0).find(Tag.UNIQUE_IDENTIFIER));
+            }
+        }
+        envelope.close();
+    }
+
+    @Test
     void commonStructureWithAZero() {
         for (Integer length : new Integer[] {0, null}) {
             Item block = new KeyBlock().keyFormatType(KeyFormatType.RAW).keyMaterial(new byte[] {1})
@@ -372,6 +414,31 @@ class CommonCasesTest {
             failed.printStackTrace(new PrintWriter(all));
             assertTrue(all.toString().contains("the tunnel is gone"), all.toString());
         }
+    }
+
+    @Test
+    void commonRetryWithoutAWait() {
+        AtomicInteger retries = new AtomicInteger();
+        Retry retry = new Retry(3, Duration.ofMinutes(1), 2, Duration.ZERO, List.of());
+        ClientOptions options = new ClientOptions().host("127.0.0.1").port(1).connectRetry(retry).trace(event -> {
+            if (event.kind() == EventKind.RETRYING) {
+                retries.incrementAndGet();
+            }
+        });
+        Instant started = Instant.now();
+        fails(ErrorKind.CONNECTION, () -> Client.connect(options));
+        assertEquals(3, retries.get());
+        assertTrue(Duration.between(started, Instant.now()).toSeconds() < 30);
+    }
+
+    @Test
+    void commonTlsSuiteThatOpensslDoesNotHave() {
+        String good = "TLS_AES_256_GCM_SHA384";
+        KmipException refused = fails(ErrorKind.CONFIGURATION,
+            () -> new ClientOptions().cipherSuites(good + ":TLS_AES_256_GCM_SHA348").checkTls());
+        assertEquals("cipher_suites", refused.values().orElseThrow().setting());
+        assertTrue(refused.getMessage().contains("TLS_AES_256_GCM_SHA348"), refused.getMessage());
+        new ClientOptions().cipherSuites(good).checkTls();
     }
 
     @Test

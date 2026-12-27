@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "cases.h"
 #include "kmipkit.h"
@@ -1048,29 +1049,117 @@ static void common_jwt_vectors(void)
     kmip_client_free(client);
 }
 
-/* Of no case: that C gives a *Reference* of KMIP 3.0 to the helpers as it is. */
-static void helpers_take_a_reference(void)
+/* The first message named the object by the Reference k1. */
+static void named_by_reference(struct in_memory *on)
+{
+    const kmip_item *sent = kmip_item_find(on->first, KMIP_TAG_UNIQUE_IDENTIFIER);
+    const kmip_bytes text = kmip_item_get_text(sent);
+    CHECK(sent != NULL && kmip_item_type(sent) == KMIP_ITEM_TYPE_REFERENCE);
+    CHECK(text.len == 2 && memcmp(text.data, "k1", 2) == 0);
+    close_in_memory(on);
+}
+
+static void give_a_reference(const row *row)
 {
     const kmip_id key = {.text = "k1", .kind = KMIP_ID_REFERENCE};
-    struct in_memory on = {0};
-    open_in(&on, KMIP_VERSION_3_0);
+    struct in_memory retired = {0}, wrapped = {0}, read = {0}, sealed = {0};
+
+    open_in(&retired, KMIP_VERSION_3_0);
     kmip_item *reason = kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, NULL);
     kmip_destroy_response response = KMIP_DESTROY_RESPONSE_INIT;
-    CHECK(kmip_retire(on.client, &key, reason, KMIP_STATE_DEACTIVATED, &response, NULL) != KMIP_STATUS_OK);
-    const kmip_item *sent = kmip_item_find(on.first, KMIP_TAG_UNIQUE_IDENTIFIER);
-    CHECK(sent != NULL && kmip_item_type(sent) == KMIP_ITEM_TYPE_REFERENCE);
+    CHECK(kmip_retire(retired.client, &key, reason, 0, &response, NULL) == KMIP_STATUS_SERVER);
     kmip_item_free(reason);
-    close_in_memory(&on);
+    named_by_reference(&retired);
 
+    open_in(&wrapped, KMIP_VERSION_3_0);
+    uint8_t wrapping[FIELD];
+    const size_t len = unhex(row->field[0], wrapping);
+    kmip_buffer out = KMIP_BUFFER_INIT;
+    CHECK(kmip_byok_wrap(wrapped.client, &key, KMIP_CLOUD_AWS, wrapping, len, NULL, &out, NULL) ==
+          KMIP_STATUS_SERVER);
+    named_by_reference(&wrapped);
+
+    open_in(&read, KMIP_VERSION_3_0);
+    kmip_jws_key *signer = NULL;
+    CHECK(kmip_jws_key_read(read.client, &key, NULL, &signer, NULL) == KMIP_STATUS_SERVER);
+    named_by_reference(&read);
+
+    open_in(&sealed, KMIP_VERSION_3_0);
     kmip_envelope *envelope = NULL;
     OK(kmip_envelope_new(&key, &envelope, &error));
     CHECK(kmip_envelope_key(envelope)->kind == KMIP_ID_REFERENCE);
+    CHECK(kmip_envelope_seal(envelope, sealed.client, (const uint8_t *)"data", 4,
+                             (const uint8_t *)"context", 7, &out, NULL) == KMIP_STATUS_SERVER);
     kmip_envelope_free(envelope);
+    named_by_reference(&sealed);
+}
+
+static void common_helpers_take_a_reference(void)
+{
+    rows("helpers_take_a_reference", give_a_reference);
+}
+
+static void common_request_of_re_provision(void)
+{
+    struct in_memory on = {0};
+    open_in_memory(&on);
+    kmip_item *certificate =
+        kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, (const uint8_t *)"der", 3);
+    kmip_re_provision_request request = KMIP_RE_PROVISION_REQUEST_INIT;
+    request.certificate = certificate;
+    kmip_re_provision_response response = KMIP_RE_PROVISION_RESPONSE_INIT;
+    CHECK(kmip_re_provision(on.client, &request, &response, NULL) == KMIP_STATUS_SERVER);
+    kmip_item_free(certificate);
+    uint32_t operation = 0;
+    CHECK(kmip_item_get_enumeration(kmip_item_find(on.first, KMIP_TAG_OPERATION), &operation) &&
+          operation == KMIP_OPERATION_RE_PROVISION);
+    const kmip_bytes value =
+        kmip_item_get_bytes(kmip_item_find(on.first, KMIP_TAG_CERTIFICATE_VALUE));
+    CHECK(value.len == 3 && memcmp(value.data, "der", 3) == 0);
+    close_in_memory(&on);
+}
+
+/* Without a delay: a longest wait of zero is one not given here. */
+static void count_retries(void *user, const kmip_event *event)
+{
+    *(int *)user += event->kind == KMIP_EVENT_RETRYING;
+}
+
+static void common_retry_without_a_wait(void)
+{
+    kmip_retry retry = KMIP_RETRY_INIT;
+    retry.attempts = 3;
+    int retries = 0;
+    kmip_options options = nobody();
+    options.connect_retry = &retry;
+    options.trace = count_retries;
+    options.trace_user = &retries;
+    kmip_client *client = NULL;
+    const time_t started = time(NULL);
+    CHECK(kmip_connect(&options, &client, NULL) == KMIP_STATUS_CONNECTION);
+    CHECK(retries == 3 && difftime(time(NULL), started) < 30);
+}
+
+/* The settings of TLS are checked without a server. */
+static void common_tls_suite_that_openssl_does_not_have(void)
+{
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.cipher_suites = "TLS_AES_256_GCM_SHA384:TLS_AES_256_GCM_SHA348";
+    kmip_error *refused = NULL;
+    CHECK(kmip_options_check_tls(&options, &refused) == KMIP_STATUS_CONFIGURATION);
+    CHECK(strstr(kmip_error_message(refused), "TLS_AES_256_GCM_SHA348") != NULL);
+    CHECK(strcmp(kmip_error_get_values(refused)->setting, "cipher_suites") == 0);
+    kmip_error_free(refused);
+    options.cipher_suites = "TLS_AES_256_GCM_SHA384";
+    OK(kmip_options_check_tls(&options, &error));
 }
 
 int main(void)
 {
-    helpers_take_a_reference();
+    common_tls_suite_that_openssl_does_not_have();
+    common_retry_without_a_wait();
+    common_request_of_re_provision();
+    common_helpers_take_a_reference();
     common_item_written_and_read();
     common_item_read_within_limits();
     common_item_text_that_is_no_text();

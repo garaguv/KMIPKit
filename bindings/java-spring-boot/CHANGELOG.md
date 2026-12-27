@@ -16,7 +16,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set: `kmipkit.minimum-tls-version`,
   `kmipkit.maximum-tls-version`, `kmipkit.cipher-list`, `kmipkit.cipher-suites`, `kmipkit.groups`,
   `kmipkit.signature-algorithms`, and `kmipkit.crl-file`, the revocation lists of the server's
-  certificate, read again for each connection.
+  certificate, read again for each connection. A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
 - `kmipkit.envelope.suite`: `2` seals for programs that must use approved cryptography.
 - The health `kmipkit` says the OpenSSL of the library and whether its FIPS module is in use.
 - An encrypted key (`kmipkit.key-passphrase`), a PKCS#12 archive (`kmipkit.pkcs12`,

@@ -24,6 +24,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: a `Store` that is dropped goes on while one of its guards, a clone of it
   or its hook is in use, and ends with the last of them, as in the other languages.
   Before, it stopped at once, and its guards kept a policy that nobody read again. To

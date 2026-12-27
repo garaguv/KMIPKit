@@ -322,7 +322,7 @@ for (const over of ['client', 'pool'] as const) {
   });
 }
 
-test('a signal does not wait for the answer of what only reads', async () => {
+test('common_agility_cancelled_check_ends_its_request', async () => {
   const policy = Policy.fromYaml(POLICY);
   const guard = new Guard(policy, Mode.ENFORCE);
   const why = new Error('the program stops');

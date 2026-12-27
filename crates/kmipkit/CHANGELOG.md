@@ -100,6 +100,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - A transfer that goes on says that an object it had moved is destroyed in the target, and
   does not make it again, also if the target keeps the record of what is destroyed, as KMIP
   2.1 §6.1.15 says. It read that record as an object that is there.

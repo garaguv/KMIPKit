@@ -182,7 +182,7 @@ void an_answer_the_program_has() {
 }
 
 /// The Query names no key: it is not waited for.
-void a_stopped_check_is_abandoned() {
+void common_agility_cancelled_check_ends_its_request() {
     std::promise<void> asked;
     std::promise<void> release;
     auto pool = AsyncPool::open(
@@ -378,7 +378,7 @@ int main() {
         "check",
         {{"whether_a_kms_can_make_the_keys", whether_a_kms_can_make_the_keys},
          {"an_answer_the_program_has", an_answer_the_program_has},
-         {"a_stopped_check_is_abandoned", a_stopped_check_is_abandoned},
+         {"common_agility_cancelled_check_ends_its_request", common_agility_cancelled_check_ends_its_request},
          {"what_a_newer_library_answers_is_not_lost", what_a_newer_library_answers_is_not_lost},
          {"every_word_of_the_library_is_known", every_word_of_the_library_is_known},
          {"a_moved_policy_asks_nothing", a_moved_policy_asks_nothing},

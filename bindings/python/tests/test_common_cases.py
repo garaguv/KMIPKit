@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextlib
+import time
 import traceback
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -23,10 +24,12 @@ from kmipkit import (
     ConnectionFailure,
     Envelope,
     HeaderFields,
+    Id,
     InvalidArgument,
     InvalidRequest,
     InvalidResponse,
     Item,
+    JwsKey,
     KeyBlock,
     KmipError,
     KmipServerError,
@@ -34,21 +37,37 @@ from kmipkit import (
     Options,
     Pool,
     Refused,
+    Retry,
     SecretData,
+    byok,
 )
 from kmipkit.constants import (
+    CertificateType,
+    Cloud,
     CryptographicAlgorithm,
     Encoding,
+    EventKind,
     KeyFormatType,
     ObjectType,
     Operation,
     QueryFunction,
+    RevocationReasonCode,
     SecretDataType,
     Tag,
     Version,
 )
-from kmipkit.operations import DestroyRequest, GetRequest, QueryRequest, RegisterRequest
-from kmipkit.structures import CredentialUsernameAndPassword, MessageExtension
+from kmipkit.operations import (
+    DestroyRequest,
+    GetRequest,
+    QueryRequest,
+    RegisterRequest,
+)
+from kmipkit.structures import (
+    Certificate,
+    CredentialUsernameAndPassword,
+    MessageExtension,
+    RevocationReason,
+)
 
 from .cases import LIST, rows, unhex
 
@@ -64,9 +83,9 @@ class InMemory:
         return kmipkit.respond(kmipkit.Handler(), request)[0]
 
 
-def in_memory() -> tuple[Client, list[Item]]:
+def in_memory(version: Version = Version.V2_1) -> tuple[Client, list[Item]]:
     transport = InMemory()
-    return Client.over(transport, Version.V2_1), transport.sent
+    return Client.over(transport, version), transport.sent
 
 
 def identifiers(message: Item) -> list[object]:
@@ -286,6 +305,35 @@ def test_common_request_with_limits_of_zero() -> None:
     assert not sent
 
 
+def test_common_request_of_re_provision() -> None:
+    client, sent = in_memory()
+    certificate = Certificate(CertificateType.X_509, b"der").to_item()
+    with client, pytest.raises(KmipServerError):
+        client.re_provision(certificate=certificate)
+    operation = sent[0].find(Tag.OPERATION)
+    assert operation is not None and operation.value == Operation.RE_PROVISION
+    assert sent[0].find(Tag.CERTIFICATE) == certificate
+
+
+def test_common_helpers_take_a_reference() -> None:
+    wrapping_key = unhex(rows("helpers_take_a_reference")[0][0])
+    key = Id.reference("k1")
+    reason = RevocationReason(RevocationReasonCode.SUPERSEDED).to_item()
+    envelope = Envelope(key)
+    assert envelope.key == key
+    helpers: list[Callable[[Client], object]] = [
+        lambda client: client.retire(key, reason),
+        lambda client: byok.wrap(client, key, Cloud.AWS, wrapping_key),
+        lambda client: JwsKey(client, key),
+        lambda client: envelope.seal(client, b"data", b"context"),
+    ]
+    for helper in helpers:
+        client, sent = in_memory(Version.V3_0)
+        with client, pytest.raises(KmipServerError):
+            helper(client)
+        assert sent[0].find(Tag.UNIQUE_IDENTIFIER) == Item.reference(Tag.UNIQUE_IDENTIFIER, "k1")
+
+
 def test_common_request_with_a_zero_in_a_text() -> None:
     client, sent = in_memory()
     with client, pytest.raises(ValueError):
@@ -356,6 +404,32 @@ def test_common_transport_that_throws() -> None:
     with client, pytest.raises(ConnectionFailure) as failed:
         client.discover_versions()
     assert "the tunnel is gone" in "".join(traceback.format_exception(None, failed.value, None))
+
+
+def test_common_retry_without_a_wait() -> None:
+    kinds: list[int] = []
+    retry = Retry(attempts=3, delay_ms=60_000, max_delay_ms=0)
+    started = time.monotonic()
+    with pytest.raises(ConnectionFailure):
+        Client(
+            Options(
+                host="127.0.0.1",
+                port=1,
+                connect_retry=retry,
+                trace=lambda event: kinds.append(event.kind),
+            )
+        )
+    assert kinds.count(EventKind.RETRYING) == 3
+    assert time.monotonic() - started < 30
+
+
+def test_common_tls_suite_that_openssl_does_not_have() -> None:
+    good = "TLS_AES_256_GCM_SHA384"
+    with pytest.raises(kmipkit.ConfigurationError, match="TLS_AES_256_GCM_SHA348") as refused:
+        Options(host="h", cipher_suites=f"{good}:TLS_AES_256_GCM_SHA348").check_tls()
+    assert refused.value.values is not None
+    assert refused.value.values.setting == "cipher_suites"
+    Options(host="h", cipher_suites=good).check_tls()
 
 
 def test_common_nobody_listens() -> None:

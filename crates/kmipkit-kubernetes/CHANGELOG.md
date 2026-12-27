@@ -20,6 +20,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set in a `KmipConnection`: `minimumTlsVersion`,
   `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups`, `signatureAlgorithms`, and `crl`, the
   revocation lists of the server's certificate, or `ca.crl` in the Secret (docs/kubernetes.md).
+  A suite of TLS 1.3 that this OpenSSL does not have is refused by its name.
 - A `KmipConnection` has the path of HTTPS (`httpsPath`), the time limits (`timeoutSeconds`,
   `connectTimeoutSeconds`, `exchangeTimeoutSeconds`) and `connection: per-request`; and its Secret can have the
   *Device* credential (`device-serial-number`, `device-password`...).

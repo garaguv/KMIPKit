@@ -315,7 +315,7 @@ async fn the_settings_of_tls_reach_the_connection() {
     // One that OpenSSL does not have is said by what it is.
     for (setting, says) in [
         ("cipherList", "cipher list"),
-        ("cipherSuites", "cipher suites"),
+        ("cipherSuites", "cipher suite"),
         ("groups", "groups"),
         ("signatureAlgorithms", "signature algorithm"),
     ] {

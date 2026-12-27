@@ -7,23 +7,27 @@ use std::fs;
 use std::io;
 
 use fake::Shared;
-use kmipkit::client::{CallOptions, HeaderFields};
+use kmipkit::byok::{self, Cloud};
+use kmipkit::client::{CallOptions, Event, HeaderFields, Retry};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::{Naming, json};
 use kmipkit::envelope::{self, Envelope};
+use kmipkit::jws::JwsKey;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{
-    Attribute, CryptographicDomainParameters, Name, VendorAttribute, WithAttributes,
+    Attribute, CryptographicDomainParameters, Name, RevocationReason, VendorAttribute,
+    WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::{MessageExtension, RequestMessage};
-use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
+use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     DestroyRequest, DiscoverVersionsRequest, GetRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction, SecretDataType, Tag,
+    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Operation, QueryFunction,
+    RevocationReasonCode, SecretDataType, Tag,
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Limits, TagId, Ttlv, Value};
@@ -321,6 +325,56 @@ fn common_request_with_limits_of_zero() {
 }
 
 #[test]
+fn common_request_of_re_provision() {
+    let (mut client, shared) = in_memory();
+    let certificate = Certificate {
+        certificate_type: CertificateType::X509.into(),
+        certificate_value: b"der".to_vec(),
+    };
+    let refused = client
+        .re_provision()
+        .with(|request| request.certificate = Some(certificate.clone()))
+        .send()
+        .unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::Server);
+    let sent = &received(&shared)[0].batch_items[0];
+    assert_eq!(sent.operation, Operation::ReProvision);
+    let item = certificate.encode(Tag::Certificate, Version::V2_1).unwrap();
+    assert_eq!(sent.payload, [item]);
+}
+
+#[test]
+fn common_helpers_take_a_reference() {
+    let row = &rows("helpers_take_a_reference")[0];
+    let key = Identifier::Reference("k1".into());
+    let first = |ask: &dyn Fn(&mut Client)| {
+        let shared = Shared::new(&[Version::V3_0]);
+        ask(&mut Client::over(shared.clone(), Version::V3_0));
+        received(&shared)[0].batch_items[0].payload[0].value.clone()
+    };
+    let asked = [
+        first(&|client| {
+            let reason = RevocationReason::new(RevocationReasonCode::Superseded);
+            client.retire(key.clone(), reason).send().unwrap_err();
+        }),
+        first(&|client| {
+            byok::wrap(client, key.clone(), Cloud::Aws, &hex(row[0])).unwrap_err();
+        }),
+        first(&|client| {
+            JwsKey::read(client, key.clone(), None).unwrap_err();
+        }),
+        first(&|client| {
+            let envelope = Envelope::new(key.clone());
+            assert_eq!(envelope.key(), &key);
+            envelope.seal(client, b"data", b"context").unwrap_err();
+        }),
+    ];
+    for named in asked {
+        assert_eq!(named, Value::Reference("k1".into()));
+    }
+}
+
+#[test]
 fn common_structure_with_a_zero() {
     for length in [Some(0), None] {
         let mut block = KeyBlock::opaque(vec![1]);
@@ -436,6 +490,27 @@ fn common_transport_that_throws() {
     assert_eq!(error.kind(), ErrorKind::Connection);
     let said = all_it_says(&error);
     assert!(said.contains("the tunnel is gone"), "{said}");
+}
+
+#[test]
+fn common_retry_without_a_wait() {
+    let retries = Arc::new(Mutex::new(0));
+    let count = Arc::clone(&retries);
+    let minute = Retry::times(3).delay(Duration::from_secs(60));
+    let started = Instant::now();
+    let error = Client::builder("127.0.0.1")
+        .port(1)
+        .connect_retry(minute.max_delay(Duration::ZERO))
+        .trace(move |event| {
+            if matches!(event, Event::Retrying { .. }) {
+                *count.lock().unwrap() += 1;
+            }
+        })
+        .connect()
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Connection);
+    assert_eq!(*retries.lock().unwrap(), 3);
+    assert!(started.elapsed() < Duration::from_secs(30));
 }
 
 #[test]

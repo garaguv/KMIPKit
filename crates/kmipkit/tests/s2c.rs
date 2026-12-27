@@ -990,7 +990,7 @@ fn a_listener_with_tls_1_3_cipher_suites_refuses_a_client_that_shares_none() {
             .cipher_suites(suites)
     };
     let config = listener_config(&certificates)
-        .cipher_suites("TLS_CHACHA20_POLY1305_SHA256:TLS_AES_256_GCM_SHA384");
+        .cipher_suites("TLS_AES_128_CCM_SHA256:TLS_AES_256_GCM_SHA384");
     refused(&config, &client("TLS_AES_128_GCM_SHA256"));
     agreed(
         &config,

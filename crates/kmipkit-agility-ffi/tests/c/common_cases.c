@@ -320,13 +320,145 @@ static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected
     kmip_agility_created_free(&old);
 }
 
+/* What the pool called the function of a request with. */
+struct answered {
+    size_t receipt;
+    kmip_status status;
+    kmip_item *payload;
+    kmip_error *error;
+    _Atomic bool done;
+};
+
+static void on_answer(void *user, kmip_status status, const kmip_batch_results *results,
+                      const kmip_error *error)
+{
+    struct answered *to = user;
+    to->status = status;
+    if (status == KMIP_STATUS_OK) {
+        to->status = kmip_batch_get_payload(results, to->receipt, &to->payload, &to->error);
+    } else {
+        to->error = kmip_error_clone(error);
+    }
+    to->done = true;
+}
+
+/* A transport that never answers: it keeps what it was asked. */
+static void keep(void *user, const uint8_t *request, size_t len, kmip_async_reply *reply)
+{
+    (void)request, (void)len;
+    *(kmip_async_reply *_Atomic *)user = reply;
+}
+
+/* Goes on with `steps` to its end, each request over the pool, as a program does
+ * that cannot wait in a call; `step` is the last. With `kept`, cancels the first
+ * once the transport has it. Gives the status of the end, and in `sent` how many
+ * there were. */
+static kmip_status over_the_pool(const kmip_async_pool *pool, kmip_agility_steps *steps,
+                                 kmip_async_reply *_Atomic *kept, kmip_agility_step *step, int *sent)
+{
+    kmip_status status = kmip_agility_steps_next(steps, step, NULL);
+    for (*sent = 0; status == KMIP_STATUS_OK && step->operation != 0; ++*sent) {
+        CHECK(step->next == NULL);
+        kmip_item *items = NULL, *fields = NULL;
+        CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, step->items, step->items_len, &items, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, step->fields, step->fields_len, &fields, NULL)
+              == KMIP_STATUS_OK);
+        kmip_agility_way_ way = {NULL, kmip_async_batch_new(pool), 0, NULL};
+        CHECK(kmip_agility_send_(&way, step, items, fields, NULL) == KMIP_STATUS_OK);
+        kmip_item_free(fields);
+        kmip_item_free(items);
+        struct answered to = {.receipt = way.receipt};
+        CHECK(kmip_async_batch_send(pool, way.batch, on_answer, &to, NULL) == KMIP_STATUS_OK);
+        kmip_batch_free(way.batch);
+        while (kept != NULL && *kept == NULL) {
+        }
+        CHECK(kmip_async_pool_cancel(kept != NULL ? pool : NULL, &to) == (kept != NULL));
+        while (!to.done) {
+        }
+        CHECK(to.status == (kept != NULL ? KMIP_STATUS_CANCELLED : KMIP_STATUS_OK));
+        kmip_agility_answer_(steps, to.status, to.payload, &to.error);
+        kmip_error_free(to.error);
+        kmip_agility_step_free(step);
+        status = kmip_agility_steps_next(steps, step, NULL);
+    }
+    return status;
+}
+
+/* Of no case, as in the others one call does it: an inventory and a rotation
+ * over the asynchronous pool say the same as with the client. */
+static void tasks_over_the_asynchronous_pool(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-pool");
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = "localhost";
+    options.port = (uint16_t)atoi(getenv("KMIP_TEST_PORT"));
+    options.version = KMIP_VERSION_2_1;
+    options.ca_file = getenv("KMIP_TEST_CA");
+    options.certificate_file = getenv("KMIP_TEST_CERT");
+    options.key_file = getenv("KMIP_TEST_KEY");
+    kmip_async_pool *pool = NULL;
+    CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    int sent = 0;
+    char *json = NULL;
+    CHECK(kmip_agility_inventory_without_policies(on.client, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(over_the_pool(pool, steps, NULL, &step, &sent) == KMIP_STATUS_OK);
+    CHECK(sent > 1 && step.json != NULL && json != NULL && strcmp(step.json, json) == 0);
+    kmip_agility_string_free(json);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = "c-common-pool";
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(over_the_pool(pool, steps, NULL, &step, &sent) == KMIP_STATUS_OK);
+    CHECK(sent > 1 && step.problems == 0 && step.unique_identifier.text != NULL &&
+          strcmp(step.unique_identifier.text, old.unique_identifier.text) != 0);
+    kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(on.client, on.guard, "c-common-pool", &found, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(strcmp(found.unique_identifier.text, step.unique_identifier.text) == 0);
+    kmip_agility_step_free(&found);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    kmip_agility_created_free(&old);
+    kmip_async_pool_free(pool);
+}
+
+static void common_agility_cancelled_check_ends_its_request(void)
+{
+    kmip_async_reply *_Atomic kept = NULL;
+    kmip_async_transport transport = KMIP_ASYNC_TRANSPORT_INIT;
+    transport.user = &kept;
+    transport.exchange = keep;
+    kmip_async_pool *pool = NULL;
+    CHECK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, NULL) == KMIP_STATUS_OK);
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    int sent = 0;
+    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(over_the_pool(pool, steps, &kept, &step, &sent) == KMIP_AGILITY_STATUS_SENDING);
+    CHECK(sent == 1);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+    kmip_async_pool_free(pool);
+    kmip_async_reply_fail(kept, "too late");
+}
+
 int main(void)
 {
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
     common_agility_inventory_as_it_is_now(on); /* first: its key is the only one */
     common_agility_page_of_size_zero(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
+    tasks_over_the_asynchronous_pool(on);
     disconnect(on);
+    common_agility_cancelled_check_ends_its_request();
     common_agility_status_that_needs_a_person();
     common_agility_name_with_a_zero();
     common_agility_interval_of_a_recipe();

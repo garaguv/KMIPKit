@@ -1,10 +1,10 @@
 //! What OpenSSL does and the crate `openssl` has no function for: which FIPS
 //! module is loaded (`docs/decisions/0072-the-state-of-the-fips-module.md`),
 //! AES-GCM with a nonce of the module's own, which has to be read
-//! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), and a
+//! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
-//! (`docs/decisions/0085-revocation-lists-from-memory.md`). It is
-//! the only file of the library with `unsafe`, which `cargo xtask check`
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`), and the ciphers
+//! a TLS context was left with. It is the only file of the library with `unsafe`, which `cargo xtask check`
 //! looks after. Every function called here is a public one of OpenSSL 3.0
 //! and later.
 #![allow(unsafe_code)]
@@ -16,6 +16,7 @@ use foreign_types::{ForeignType, ForeignTypeRef};
 use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
+use openssl::ssl::SslContextBuilder;
 use openssl::x509::X509CrlRef;
 use openssl::x509::store::X509StoreBuilderRef;
 use openssl_sys as ffi;
@@ -55,6 +56,7 @@ unsafe extern "C" {
         size: usize,
     ) -> ffi::OSSL_PARAM;
     fn OSSL_PARAM_construct_end() -> ffi::OSSL_PARAM;
+    fn SSL_CTX_get_ciphers(context: *const ffi::SSL_CTX) -> *const ffi::OPENSSL_STACK;
     fn X509_STORE_add_crl(store: *mut ffi::X509_STORE, list: *mut ffi::X509_CRL) -> c_int;
 }
 
@@ -124,6 +126,24 @@ unsafe fn text(text: *const c_char) -> Option<String> {
             .to_string_lossy()
             .into_owned()
     })
+}
+
+/// The names of the ciphers a TLS context has, those of TLS 1.3 too.
+pub(crate) fn ciphers(context: &SslContextBuilder) -> Vec<String> {
+    // SAFETY: the context is alive during the call. The list is its own, is
+    // only read, and nothing changes it meanwhile: the context is borrowed.
+    // Of a null list the length is -1. Each cipher is of the tables of
+    // OpenSSL, as is its name, which is copied here.
+    unsafe {
+        let list = SSL_CTX_get_ciphers(context.as_ptr());
+        (0..ffi::OPENSSL_sk_num(list))
+            .filter_map(|at| {
+                text(ffi::SSL_CIPHER_get_name(
+                    ffi::OPENSSL_sk_value(list, at).cast(),
+                ))
+            })
+            .collect()
+    }
 }
 
 /// Adds a revocation list to a store of certificates, beside those it has.

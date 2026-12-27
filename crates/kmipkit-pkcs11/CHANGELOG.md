@@ -16,7 +16,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - What TLS offers and accepts can be set in the configuration file: `minimum-tls-version`,
   `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms`, and
   `crl-file`, the revocation lists of the server's certificate, read again for each connection
-  (docs/pkcs11.md).
+  (docs/pkcs11.md). A suite of TLS 1.3 that this
+  OpenSSL does not have is refused by its name.
 - The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
   `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
   `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the

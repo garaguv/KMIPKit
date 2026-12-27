@@ -32,6 +32,9 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: a cipher suite of TLS 1.3 that this OpenSSL does not have, misspelt or of an algorithm that its
+  FIPS provider lacks, is refused by its name before connecting. Beside another that it had, it was
+  passed over without a word: correct it, or take it out of the list.
 - Breaking: the ABI is number 2 (`KMIP_AGILITY_ABI_VERSION`), and the library
   `libkmipkit_agility_c.so.2` (macOS `libkmipkit_agility_c.2.dylib`): compile the program
   again with the headers of this release and of `kmipkit_c` 1.5.0.

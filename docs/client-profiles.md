@@ -92,6 +92,9 @@ let tls = TlsConfig::new()
 let client = Client::builder("kms.example.com").tls(tls).connect()?;
 ```
 
+With [OpenSSL's FIPS provider](fips.md), which has no ChaCha20, give only the first suite: one
+that OpenSSL does not have is refused.
+
 ### Their names in each language
 
 | Language | Oldest TLS | Suites of TLS 1.3 | Suites of TLS 1.2 | Groups | Signature algorithms |

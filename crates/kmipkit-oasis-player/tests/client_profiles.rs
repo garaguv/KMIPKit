@@ -11,7 +11,7 @@ mod fips;
 use std::io::Read;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::thread;
 
 use kmipkit::client::HeaderFields;
@@ -29,7 +29,13 @@ use kmipkit_oasis_player::{Case, case_files, play, replay};
 use certificates::Certificates;
 
 /// The suites of TLS 1.3 that KMIP Profiles 3.1.2 lists, and no other.
-const TLS_1_3: &str = "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256";
+static TLS_1_3: LazyLock<&str> =
+    LazyLock::new(
+        || match fips::refuses("the suite of TLS 1.3 with ChaCha20") {
+            true => "TLS_AES_256_GCM_SHA384",
+            false => "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256",
+        },
+    );
 /// The two suites of TLS 1.2 that 3.1.2 makes mandatory.
 const TLS_1_2: &str = "AES256-SHA256:AES128-SHA256";
 /// The groups that KMIP Profiles 3.0, 3.3.2, lists, and no other.
@@ -38,12 +44,12 @@ const HYBRID: &str = "X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024";
 /// The Basic Authentication Suite (3.1) with TLS 1.3 only.
 fn basic(tls: TlsConfig) -> TlsConfig {
     tls.minimum_version(TlsVersion::Tls13)
-        .cipher_suites(TLS_1_3)
+        .cipher_suites(*TLS_1_3)
 }
 
 /// The Basic Authentication Suite (3.1) with TLS 1.2 too.
 fn basic_with_1_2(tls: TlsConfig) -> TlsConfig {
-    tls.cipher_suites(TLS_1_3).cipher_list(TLS_1_2)
+    tls.cipher_suites(*TLS_1_3).cipher_list(TLS_1_2)
 }
 
 /// The Quantum Safe Authentication Suite (3.3 of KMIP Profiles 3.0).
