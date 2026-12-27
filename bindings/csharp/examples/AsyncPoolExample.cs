@@ -41,7 +41,8 @@ internal static class AsyncPoolExample
     {
         CryptographicParameters parameters = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
-            .WithTagLength(16) // in bytes: GCM needs it
+            .WithIvLength(96) // in bits
+            .WithTagLength(16) // in bytes: GCM needs both
             .WithRandomIv(true) // the server makes the IV
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
         for (int message = 0; message < Messages; message++)

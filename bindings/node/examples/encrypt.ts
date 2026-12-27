@@ -21,7 +21,8 @@ async function example(client: Client, key: Identifier): Promise<void> {
   // How to encrypt: AES in GCM mode, which also authenticates the data.
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
     randomIv: true, // the server makes the IV
   });

@@ -14,6 +14,8 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 - The snippet that encrypts in C takes the whole `kmip_id` of the key, and not its text: a server
   of KMIP 3.0 may name it by a *Reference*, and take nothing else back.
+- The snippet that encrypts says the *IV Length* too, which KMIP asks for with GCM as it does the
+  *Tag Length*.
 
 ## [1.5.0] - 2026-12-27
 

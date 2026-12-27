@@ -594,7 +594,8 @@ way with Cosmian KMS 5.30.0.
   is an error.
 - GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a
   key. If the server does not give the one it used, it is an error: ask for *Random IV*
-  in the parameters, and with GCM say the *Tag Length* too, which KMIP demands.
+  in the parameters, and with GCM say the *IV Length*, in bits, and the *Tag Length*, in
+  bytes, too, which KMIP demands.
 - New data shorter than the old allows is an error.
 - A mode that does not authenticate (CBC, CTR) decrypts to something also
   with a wrong IV, and nobody can tell. Give the data whole.

@@ -553,7 +553,8 @@ fn example(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16), // in bytes: GCM needs it
+        iv_length: Some(96),  // in bits
+        tag_length: Some(16), // in bytes: GCM needs both
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.
@@ -965,7 +966,8 @@ fn data(
     let gcm = CryptographicParameters {
         cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
         block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-        tag_length: Some(16), // in bytes: GCM needs it
+        iv_length: Some(96),  // in bits
+        tag_length: Some(16), // in bytes: GCM needs both
         ..CryptographicParameters::default()
     };
     // To encrypt, the server makes the IV, and returns it.

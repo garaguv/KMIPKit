@@ -164,7 +164,8 @@ from kmipkit.constants import BlockCipherMode
 
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     random_iv=True,  # the server makes the IV
 ).to_item()
 # Rust: client.encrypt(&key, data).parameters(gcm).additional_data(b"customer 42")

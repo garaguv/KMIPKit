@@ -297,6 +297,7 @@ func gcmParameters() *kmipkit.Item {
 	return kmipkit.Structure(kmipkit.TagCryptographicParameters,
 		kmipkit.Enumeration(kmipkit.TagBlockCipherMode, kmipkit.BlockCipherModeGCM),
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES),
+		kmipkit.Integer(kmipkit.TagIVLength, 96))
 		kmipkit.Integer(kmipkit.TagTagLength, 16))
 }
 ```
@@ -329,10 +330,12 @@ Version*:
 
 ```go
 func typedStructures(ctx context.Context, client *kmipkit.Client) error {
+	ivLength := int32(96)
 	tagLength := int32(16)
 	parameters := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:              &ivLength,
 		TagLength:              &tagLength,
 	}.Item()
 	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()
@@ -422,6 +425,7 @@ and never the bytes of a byte string, a big integer or a password:
 CryptographicParameters
   BlockCipherMode: GCM
   CryptographicAlgorithm: AES
+  IVLength: 96
   TagLength: 16
 ```
 
@@ -447,7 +451,7 @@ with what is of the products in `naming.Vendors` by its name instead of its
 number. Both from 1.4.0 on. In JSON the structure above is:
 
 ```text
-{"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"TagLength","type":"Integer","value":16}]}
+{"tag":"CryptographicParameters","value":[{"tag":"BlockCipherMode","type":"Enumeration","value":"GCM"},{"tag":"CryptographicAlgorithm","type":"Enumeration","value":"AES"},{"tag":"IVLength","type":"Integer","value":96},{"tag":"TagLength","type":"Integer","value":16}]}
 ```
 
 `ObjectKeyBytes(object, version)` takes the key material out of a managed

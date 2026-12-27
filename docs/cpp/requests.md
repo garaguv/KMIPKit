@@ -136,6 +136,7 @@ auto item = kmipkit::Item::structure(
         kmipkit::Item::enumeration(
             kmipkit::spec::Tag::BlockCipherMode,
             static_cast<std::uint32_t>(kmipkit::spec::BlockCipherMode::GCM)),
+        kmipkit::Item::integer(kmipkit::spec::Tag::IVLength, 96),
         kmipkit::Item::integer(kmipkit::spec::Tag::TagLength, 16),
     });
 ```

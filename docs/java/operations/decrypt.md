@@ -27,6 +27,7 @@ static byte[] decrypt(Client client, String key, byte[] ciphertext, byte[] iv, b
     Item gcm = new CryptographicParameters()
         .blockCipherMode(BlockCipherMode.GCM)
         .cryptographicAlgorithm(CryptographicAlgorithm.AES)
+        .ivLength(96)
         .tagLength(16)
         .item();
     return client.decrypt(key, ciphertext)
@@ -50,6 +51,7 @@ static Optional<byte[]> open(Client client, String key, String customer,
     Item gcm = new CryptographicParameters()
         .blockCipherMode(BlockCipherMode.GCM)
         .cryptographicAlgorithm(CryptographicAlgorithm.AES)
+        .ivLength(96)
         .tagLength(16)
         .item();
     try {

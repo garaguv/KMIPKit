@@ -64,7 +64,8 @@ read-only properties, value equality (`IEquatable<T>`), and non-mutating
 ```csharp
 Item parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16) // in bytes: GCM needs it
+    .WithIvLength(96) // in bits
+    .WithTagLength(16) // in bytes: GCM needs both
     .WithRandomIv(true) // the server makes the IV
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .ToItem();
@@ -250,7 +251,7 @@ tags by hand:
 
 | Structure | In C# |
 |---|---|
-| *Cryptographic Parameters* | `new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields. |
+| *Cryptographic Parameters* | `new CryptographicParameters().WithBlockCipherMode(...).WithIvLength(96).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields. |
 | *Revocation Reason* | `Structures.RevocationReason(code, message)` |
 | *Name* | `Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`) |
 | *Attribute Reference* | `Structures.AttributeReference(attributeTag)` |
@@ -262,6 +263,7 @@ tags by hand:
 ```csharp
 Item gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
+    .WithIvLength(96)
     .WithTagLength(16)
     .ToItem();
 Item reason = Structures.RevocationReason(RevocationReasonCode.KeyCompromise, "laptop lost");

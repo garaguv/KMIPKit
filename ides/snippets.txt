@@ -32,7 +32,8 @@ from: crates/kmipkit/examples/encrypt.rs, crates/kmipkit/examples/common/mod.rs
 let gcm = || CryptographicParameters {
     cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
     block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-    tag_length: Some(16), // in bytes: GCM needs it
+    iv_length: Some(96), // in bits
+    tag_length: Some(16), // in bytes: GCM needs both
     ..CryptographicParameters::default()
 };
 let encrypted = client
@@ -108,7 +109,9 @@ $0
 from: crates/kmipkit-ffi/examples/encrypt.c
 kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-const int32_t tag_length = 16; /* in bytes: GCM needs it */
+const int32_t iv_length = 96; /* in bits */
+const int32_t tag_length = 16; /* in bytes: GCM needs both */
+fields.iv_length = &iv_length;
 fields.tag_length = &tag_length;
 fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
 const bool random_iv = true;
@@ -187,7 +190,8 @@ $0
 from: bindings/cpp/examples/encrypt.cpp
 CryptographicParameters parameters{};
 parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
-parameters.tag_length = 16; // in bytes: GCM needs it
+parameters.iv_length = 96; // in bits
+parameters.tag_length = 16; // in bytes: GCM needs both
 parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
 parameters.random_iv = true; // the server makes the IV
 const auto encrypted = client.encrypt(${1:key}, ${2:plaintext})
@@ -243,7 +247,8 @@ $0
 from: bindings/java/examples/Encrypt.java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .randomIv(true)
     .item();
@@ -298,7 +303,8 @@ $0
 from: bindings/csharp/examples/Encrypt.cs
 CryptographicParameters parameters = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16) // in bytes: GCM needs it
+    .WithIvLength(96) // in bits
+    .WithTagLength(16) // in bytes: GCM needs both
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .WithRandomIv(true); // the server makes the IV
 EncryptResponse encrypted = client.Encrypt(${1:key}, ${2:plaintext})
@@ -352,7 +358,8 @@ $0
 from: bindings/python/examples/encrypt.py
 parameters = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,
 ).to_item()
@@ -409,12 +416,14 @@ $0
 === go kmip-encrypt | KMIPKit: encrypt and decrypt with AES-GCM on the server
 from: bindings/go/examples/encrypt/main.go
 var (
-	tagLength int32 = 16   // in bytes: GCM needs it
+	ivLength  int32 = 96   // in bits
+	tagLength int32 = 16   // in bytes: GCM needs both
 	randomIV        = true // the server makes the IV
 )
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	IVLength:               &ivLength,
 	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
 }.Item())
@@ -470,7 +479,8 @@ $0
 from: bindings/node/examples/encrypt.ts
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
   randomIv: true,
 });

@@ -168,7 +168,8 @@
 //!
 //! The line `refers <port>` has the server at `<port>`, one of those this program
 //! started, be of KMIP 3.0 alone and name every object by a *Reference* from then
-//! on, as that of `references`. It is answered with `refers <n>`: how many objects
+//! on, as that of `references`, and ask AES-GCM for its *IV Length*, as KMIP 2.1
+//! §4.16 does. It is answered with `refers <n>`: how many objects
 //! it holds. It is what `verifications/check-examples.sh` runs the examples of every
 //! language against.
 //!
@@ -469,7 +470,7 @@ fn main() {
                 let found = found.unwrap_or_else(|| panic!("no server at {port}"));
                 let mut state = found.state.lock().unwrap();
                 state.versions = vec![Version::V3_0];
-                state.refers = true;
+                (state.refers, state.needs_iv_length) = (true, true);
                 format!("refers {}", state.stored())
             }
             Some(("settings", what)) => {

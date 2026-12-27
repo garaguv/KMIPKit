@@ -42,10 +42,11 @@ func (t *task) request(key kmipkit.ID, gcm kmipkit.CryptographicOption) *kmipkit
 }
 
 func encryptAll(pool *kmipkit.AsyncPool, key kmipkit.ID) error {
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
 	}.Item())

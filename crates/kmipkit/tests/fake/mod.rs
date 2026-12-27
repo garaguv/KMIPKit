@@ -34,7 +34,8 @@
 //!   its record: its attributes, and nothing to get (*Object Destroyed*);
 //! - two objects do not have the same *Name* (§4.32), nor do the two keys of a
 //!   pair;
-//! - GCM has a *Tag Length* (§4.16), and a mode with an IV has one, or *Random
+//! - GCM has a *Tag Length* (§4.16; its *IV Length* is asked for only by
+//!   [`FakeServer::needs_iv_length`]), and a mode with an IV has one, or *Random
 //!   IV* (§6.1.17), in the request or in the attributes of the key;
 //! - a wrapped key is given in the format it has, if it is asked for (§4.26).
 //!
@@ -249,6 +250,9 @@ pub struct FakeServer {
     /// Whether the *Tag Length* that KMIP 2.1 §4.16 asks of GCM may be left
     /// out, and is 16, as in Cosmian KMS 5.30.0.
     pub assumes_tag_length: bool,
+    /// Whether GCM needs its *IV Length* too, as KMIP 2.1 §4.16 says. Not by
+    /// default: the cases of OASIS leave it out.
+    pub needs_iv_length: bool,
     /// Whether *Encrypt* makes the IV of a request that neither gives one nor
     /// asks for *Random IV* (KMIP 2.1 §6.1.17), as Cosmian KMS 5.30.0 does.
     pub makes_ivs: bool,
@@ -525,6 +529,7 @@ impl FakeServer {
             makes_length: None,
             repeats_names: false,
             assumes_tag_length: false,
+            needs_iv_length: false,
             makes_ivs: false,
             refuses_wrapped_raw: false,
             empty_names: false,
@@ -1865,8 +1870,6 @@ impl FakeServer {
 
     /// The *Cryptographic Parameters* of a request, or else those of the key
     /// `id` (KMIP 2.1 §6.1.17), if they say what KMIP asks of their mode.
-    // shortcut: not the IV Length that KMIP 2.1 alone asks for as well: the
-    // cases of OASIS leave it out; when a server refuses that.
     fn parameters(
         &self,
         id: &str,
@@ -1880,7 +1883,12 @@ impl FakeServer {
             })
         };
         let mut parameters = asked.or_else(its).unwrap_or_default();
-        if mode(&parameters) == Some(BlockCipherMode::Gcm) && parameters.tag_length.is_none() {
+        let gcm = mode(&parameters) == Some(BlockCipherMode::Gcm);
+        if gcm && self.needs_iv_length && parameters.iv_length.is_none() {
+            let why = "GCM needs an IV Length (KMIP 2.1, 4.16)";
+            return Err((ResultReason::InvalidField, why.into()));
+        }
+        if gcm && parameters.tag_length.is_none() {
             if !self.assumes_tag_length {
                 let why = "GCM needs a Tag Length (KMIP 2.1, 4.16)";
                 return Err((ResultReason::InvalidField, why.into()));

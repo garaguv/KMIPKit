@@ -83,13 +83,15 @@ public final class PolicyMigrateExample {
         byte[] shelf = bytes("shelf 7");
         Item gcm = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
-            .tagLength(16) // in bytes: GCM needs it
+            .ivLength(96) // in bits
+            .tagLength(16) // in bytes: GCM needs both
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .item();
         // To encrypt, the server makes the IV, and returns it.
         Item gcmRandomIv = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
-            .tagLength(16) // in bytes: GCM needs it
+            .ivLength(96) // in bits
+            .tagLength(16) // in bytes: GCM needs both
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .randomIv(true)
             .item();

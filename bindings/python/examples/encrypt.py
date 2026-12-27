@@ -27,7 +27,8 @@ def gcm() -> Item:
     the request takes."""
     return CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         cryptographic_algorithm=CryptographicAlgorithm.AES,
         random_iv=True,  # the server makes the IV
     ).to_item()

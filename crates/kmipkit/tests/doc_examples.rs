@@ -68,7 +68,8 @@ mod readme_1 {
 
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
@@ -108,7 +109,8 @@ mod crates_kmipkit_readme_1 {
         // The server encrypts with it.
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
@@ -458,7 +460,8 @@ mod docs_rust_batches_3 {
 
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(spec::BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         // The ciphertext, and the IV and the tag its Encrypt returned.
         let decrypt = client
@@ -1061,7 +1064,8 @@ mod docs_rust_cryptography_1 {
         let gcm = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-            tag_length: Some(16), // in bytes: GCM needs it
+            iv_length: Some(96), // in bits
+            tag_length: Some(16), // in bytes: GCM needs both
             ..CryptographicParameters::default()
         };
 
@@ -3042,6 +3046,7 @@ mod docs_rust_operations_decrypt_1 {
         let gcm = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
+            .iv_length(96)
             .tag_length(16);
         let decrypted = client
             .decrypt(&key, ciphertext)
@@ -3077,6 +3082,7 @@ mod docs_rust_operations_decrypt_2 {
         let gcm = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
+            .iv_length(96)
             .tag_length(16);
         let answer = client
             .decrypt(&key, ciphertext)
@@ -3504,6 +3510,7 @@ mod docs_rust_operations_encrypt_1 {
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
             .random_iv(true)
+            .iv_length(96)
             .tag_length(16);
         let encrypted = client.encrypt(&key, b"the invoice of March").parameters(gcm).send()?;
 
@@ -3538,6 +3545,7 @@ mod docs_rust_operations_encrypt_2 {
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
             .random_iv(true)
+            .iv_length(96)
             .tag_length(16);
         let mut input = File::open("backup.tar")?;
         let mut output = File::create("backup.tar.encrypted")?;
@@ -7723,7 +7731,8 @@ mod docs_rust_1 {
         client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
         Ok(())

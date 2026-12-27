@@ -62,7 +62,8 @@ public final class ReencryptExample {
         byte[] plaintext = "the payroll of December".getBytes(StandardCharsets.UTF_8);
         Item gcm = new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
-            .tagLength(16) // in bytes: GCM needs it
+            .ivLength(96) // in bits
+            .tagLength(16) // in bytes: GCM needs both
             .randomIv(true) // the server makes the IV
             .item();
         EncryptResponse stored = client.encrypt(oldKey, plaintext).parameters(gcm).send();

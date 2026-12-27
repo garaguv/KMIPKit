@@ -160,7 +160,9 @@ static kmip_status example(struct progress *progress, kmip_error **error)
     kmip_item *reason = common_revocation_reason(NULL);
     kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    gcm.iv_length = &iv_length;
     gcm.tag_length = &tag_length;
     const bool random_iv = true; /* the server makes the IV */
     gcm.random_iv = &random_iv;

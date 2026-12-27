@@ -256,7 +256,8 @@ every object by a *Reference* and wants it back so. That of `links-by-name` is t
 its links say the *Name* of the object they lead to. They are for the tests of
 [crypto-agility](agility.md) of every language. To `refers <port>` it answers `refers <n>`: the
 server at that port, one of those it started, does as that of `references` from then on, and
-holds `n` objects. It is what `verifications/check-examples.sh` runs the examples of every
+holds `n` objects. It also asks AES-GCM for its *IV Length*. It is what
+`verifications/check-examples.sh` runs the examples of every
 language against: each has to end well, and to leave nothing.
 
 With `--identity 'VENDOR|NAME|VERSION'` (with or without the others, as
@@ -297,6 +298,7 @@ of the eight languages, before a user finds it:
 | What it refuses | KMIP 2.1 |
 |---|---|
 | AES-GCM without a *Tag Length*, in the request or in the key's own *Cryptographic Parameters* | §4.16 |
+| The same without an *IV Length*, once told so by `refers <port>`: the cases of OASIS leave it out | §4.16 |
 | *Encrypt* in a mode that needs an IV, without one and without *Random IV* | §6.1.17 |
 | CBC without a *Padding Method*: some servers pad then and some do not | §4.16, which gives no default |
 | A signature with PSS whose mask is not of SHA-1, if the request does not say its hash | §4.16 |

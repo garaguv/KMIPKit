@@ -178,7 +178,8 @@ const key = await guard.key(client, name);
 const order = Buffer.from('order 1: 3 pens');
 const gcm = {
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
 };
 // To encrypt, the server makes the IV, and returns it.

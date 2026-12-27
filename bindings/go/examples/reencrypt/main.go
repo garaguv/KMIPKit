@@ -23,10 +23,12 @@ import (
 )
 
 var (
-	tagLength int32 = 16   // in bytes: GCM needs it
+	ivLength  int32 = 96   // in bits
+	tagLength int32 = 16   // in bytes: GCM needs both
 	randomIV        = true // the server makes the IV
 	gcm             = kmipkit.CryptographicParameters{
 		BlockCipherMode: kmipkit.BlockCipherModeGCM,
+		IVLength:        &ivLength,
 		TagLength:       &tagLength,
 		RandomIV:        &randomIV,
 	}.Item()

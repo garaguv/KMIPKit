@@ -122,7 +122,8 @@ import { BlockCipherMode, cryptographicParameters, Data, DataSource } from 'kmip
 const newKey = wrappingKey;
 const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   randomIv: true, // the server makes the IV
 });
 const stored = await client.encrypt(key, data, { cryptographicParameters: gcm });

@@ -90,7 +90,7 @@ static EncryptResponse Reencrypt(Client client, Item gcm, Id oldKey, Id newKey, 
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`batch.Ephemeral(receipt)`** marks a request already added and returns the

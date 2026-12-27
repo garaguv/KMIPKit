@@ -31,6 +31,7 @@ Id new_key(Client& client) {
 Item gcm() {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.iv_length = 96;
     parameters.tag_length = 16;
     parameters.random_iv = true;
     return parameters.to_item();

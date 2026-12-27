@@ -48,8 +48,9 @@ meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of
 *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*).
 
 No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request
-needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too
-(§4.16). Some servers assume both, and others refuse the request.
+needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs an *IV Length*, in
+bits (96), and a *Tag Length*, in bytes (16), too (§4.16). Some servers assume them, and others
+refuse the request. The [envelope](envelope.md) says them all for the program.
 
 ## Shortcuts in each language
 

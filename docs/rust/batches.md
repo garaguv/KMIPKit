@@ -138,7 +138,8 @@ use kmipkit::spec;
 
 let gcm = CryptographicParameters::new()
     .block_cipher_mode(spec::BlockCipherMode::Gcm)
-    .tag_length(16) // in bytes: GCM needs it
+    .iv_length(96) // in bits
+    .tag_length(16) // in bytes: GCM needs both
     .random_iv(true); // the server makes the IV
 // The ciphertext, and the IV and the tag its Encrypt returned.
 let decrypt = client

@@ -53,7 +53,8 @@ public final class AsyncPoolExample {
         try (AsyncPool pool = AsyncPool.open(options, CONNECTIONS)) {
             Item parameters = new CryptographicParameters()
                 .blockCipherMode(BlockCipherMode.GCM)
-                .tagLength(16) // in bytes: GCM needs it
+                .ivLength(96) // in bits
+                .tagLength(16) // in bytes: GCM needs both
                 .randomIv(true) // the server makes the IV
                 .cryptographicAlgorithm(CryptographicAlgorithm.AES)
                 .item();

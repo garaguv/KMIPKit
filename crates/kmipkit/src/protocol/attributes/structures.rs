@@ -346,6 +346,7 @@ impl CryptographicParameters {
     /// let gcm = CryptographicParameters::new()
     ///     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
     ///     .block_cipher_mode(BlockCipherMode::Gcm)
+    ///     .iv_length(96)
     ///     .tag_length(16);
     /// assert_eq!(gcm.tag_length, Some(16));
     /// ```

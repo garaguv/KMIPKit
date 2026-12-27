@@ -61,7 +61,8 @@ of each request and response says what each one is.
 ```java
 Item parameters = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .randomIv(true) // the server makes the IV
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .item();
@@ -253,7 +254,7 @@ to write:
 
 | Structure | In Java |
 |---|---|
-| *Cryptographic Parameters* | `new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection). |
+| *Cryptographic Parameters* | `new CryptographicParameters().blockCipherMode(...).ivLength(96).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection). |
 | *Revocation Reason* | `Structures.revocationReason(code)`, `Structures.revocationReason(code, message)` |
 | *Name* | `Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`) |
 | *Attribute Reference*, of *Adjust Attribute* and *Delete Attribute* | `Structures.attributeReference(tag)`; for a vendor attribute, `Structures.attributeReference(new VendorAttributeName(vendor, name))`. From 1.5.0 on. |
@@ -265,6 +266,7 @@ to write:
 ```java
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
+    .ivLength(96)
     .tagLength(16)
     .item();
 Item reason = Structures.revocationReason(RevocationReasonCode.KEY_COMPROMISE, "laptop lost");

@@ -26,10 +26,12 @@ its IV and its tag, with the same parameters.
 func decrypt(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, ciphertext, iv, tag []byte,
 ) (kmipkit.Secret, error) {
+	ivLength := int32(96) // in bits
 	tagLength := int32(16) // bytes
 	decrypted, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, ciphertext,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode: kmipkit.BlockCipherModeGCM,
+			IVLength:       &ivLength,
 			TagLength:       &tagLength,
 		}.Item()),
 		kmipkit.WithIV(iv),
@@ -55,10 +57,12 @@ var errAltered = errors.New("the record was altered or is another customer's")
 func decryptRecord(
 	ctx context.Context, client *kmipkit.Client, key kmipkit.ID, customer string, ciphertext, iv, tag []byte,
 ) (kmipkit.Secret, error) {
+	ivLength := int32(96) // in bits
 	tagLength := int32(16) // bytes
 	decrypted, err := client.Decrypt(ctx, kmipkit.NewDecryptRequest(key, ciphertext,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode: kmipkit.BlockCipherModeGCM,
+			IVLength:       &ivLength,
 			TagLength:       &tagLength,
 		}.Item()),
 		kmipkit.WithIV(iv),

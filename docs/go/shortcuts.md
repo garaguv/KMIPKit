@@ -63,11 +63,12 @@ no single request to build; a `New…Request` constructor everywhere else.
 
 ```go
 func encryptOnce(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+			IVLength:              &ivLength,
 			TagLength:              &tagLength,
 			RandomIV:               &randomIV,
 		}.Item()),

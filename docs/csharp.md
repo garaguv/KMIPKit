@@ -18,7 +18,8 @@ static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
     client.Activate(key).Send(); // a new key is Pre-Active: it encrypts nothing yet
     var gcm = new CryptographicParameters()
         .WithBlockCipherMode(BlockCipherMode.Gcm)
-        .WithTagLength(16)   // in bytes: GCM needs it
+        .WithIvLength(96)   // in bits
+        .WithTagLength(16)   // in bytes: GCM needs both
         .WithRandomIv(true); // the server makes the IV
     // The ciphertext, and the IV and the tag that decrypting it needs.
     return client.Encrypt(key, data).WithParameters(gcm).Send();

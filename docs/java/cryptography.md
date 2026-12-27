@@ -26,7 +26,8 @@ Program: [`Encrypt.java`](../../bindings/java/examples/Encrypt.java).
 // How to encrypt: AES in GCM mode, which also authenticates the data.
 Item gcm = new CryptographicParameters()
     .blockCipherMode(BlockCipherMode.GCM)
-    .tagLength(16) // in bytes: GCM needs it
+    .ivLength(96) // in bits
+    .tagLength(16) // in bytes: GCM needs both
     .cryptographicAlgorithm(CryptographicAlgorithm.AES)
     .randomIv(true)   // the server makes the IV
     .item();

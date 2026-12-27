@@ -138,7 +138,8 @@ void key_agreement(Client& client, Made& made) {
     CryptographicParameters gcm{};
     gcm.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-    gcm.tag_length = 16; // in bytes: GCM needs it
+    gcm.iv_length = 96; // in bits
+    gcm.tag_length = 16; // in bytes: GCM needs both
     gcm.random_iv = true; // the server makes the IV
     const auto encrypted =
         client.encrypt(sender_key, bytes("hello, receiver")).cryptographic_parameters(gcm).send();

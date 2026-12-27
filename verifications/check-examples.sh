@@ -2,8 +2,9 @@
 # The examples of every language against kmipkit-test-server, told to be of KMIP
 # 3.0 and to name every object by a Reference, which it wants back: an example
 # that kept the text of an identifier, and not the identifier, could neither use
-# what it made nor remove it. Each has to end well, and to leave nothing. Run every
-# night by .github/workflows/interop.yml.
+# what it made nor remove it. The server also asks AES-GCM for its IV Length (KMIP
+# 2.1, 4.16). Each has to end well, and to leave nothing. Run every night by
+# .github/workflows/interop.yml.
 #
 #   verifications/check-examples.sh TEST_SERVER [LANGUAGE...]
 #

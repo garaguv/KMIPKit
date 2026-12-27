@@ -39,7 +39,8 @@ internal static class ReencryptExample
         byte[] plaintext = System.Text.Encoding.UTF8.GetBytes("the payroll of December");
         CryptographicParameters gcm = new CryptographicParameters()
             .WithBlockCipherMode(BlockCipherMode.Gcm)
-            .WithTagLength(16) // in bytes: GCM needs it
+            .WithIvLength(96) // in bits
+            .WithTagLength(16) // in bytes: GCM needs both
             .WithRandomIv(true); // the server makes the IV
         EncryptResponse stored = client.Encrypt(oldKey, plaintext).WithParameters(gcm).Send();
 

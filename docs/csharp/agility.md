@@ -216,12 +216,14 @@ Id key = guard.Key(client, name);
 byte[] order = "order 1: 3 pens"u8.ToArray();
 CryptographicParameters gcm = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16) // in bytes: GCM needs it
+    .WithIvLength(96) // in bits
+    .WithTagLength(16) // in bytes: GCM needs both
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
 // To encrypt, the server makes the IV, and returns it.
 CryptographicParameters gcmRandomIv = new CryptographicParameters()
     .WithBlockCipherMode(BlockCipherMode.Gcm)
-    .WithTagLength(16) // in bytes: GCM needs it
+    .WithIvLength(96) // in bits
+    .WithTagLength(16) // in bytes: GCM needs both
     .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
     .WithRandomIv(true);
 EncryptResponse encrypted = client.Encrypt(key, order).WithParameters(gcmRandomIv).Send();

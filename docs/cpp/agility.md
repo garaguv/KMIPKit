@@ -243,7 +243,8 @@ const Id key = guard.key(client, name);
 const Secret order("order 1: 3 pens");
 CryptographicParameters gcm{};
 gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-gcm.tag_length = 16; // in bytes: GCM needs it
+gcm.iv_length = 96; // in bits
+gcm.tag_length = 16; // in bytes: GCM needs both
 gcm.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
 // To encrypt, the server makes the IV, and returns it.
 auto gcm_random_iv = gcm;

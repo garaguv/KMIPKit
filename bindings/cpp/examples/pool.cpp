@@ -28,7 +28,8 @@ constexpr int kMessages = 10;
 void work(const Pool& pool, const Id& key, int worker) {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
-    parameters.tag_length = 16; // in bytes: GCM needs it
+    parameters.iv_length = 96; // in bits
+    parameters.tag_length = 16; // in bytes: GCM needs both
     parameters.random_iv = true; // the server makes the IV
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     for (int message = 0; message < kMessages; ++message) {

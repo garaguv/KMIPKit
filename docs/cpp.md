@@ -23,7 +23,8 @@ kmipkit::EncryptResponse encrypt_with_new_key(
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
     CryptographicParameters gcm{};
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-    gcm.tag_length = 16;  // in bytes: GCM needs it
+    gcm.iv_length = 96;  // in bits
+    gcm.tag_length = 16;  // in bytes: GCM needs both
     gcm.random_iv = true; // the server makes the IV
     // The ciphertext, and the IV and the tag that decrypting it needs.
     return client.encrypt(key, data).cryptographic_parameters(gcm).send();

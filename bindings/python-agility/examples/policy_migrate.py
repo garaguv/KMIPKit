@@ -72,13 +72,15 @@ def data(client: Client, guard: Guard, name: str, mine: list[str | Id]) -> None:
     letter, shelf = b"letter 1: dear all", b"shelf 7"
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         cryptographic_algorithm=CryptographicAlgorithm.AES,
     ).to_item()
     # To encrypt, the server makes the IV, and returns it.
     gcm_random_iv = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         cryptographic_algorithm=CryptographicAlgorithm.AES,
         random_iv=True,
     ).to_item()

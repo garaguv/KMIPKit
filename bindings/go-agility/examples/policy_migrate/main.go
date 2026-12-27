@@ -66,10 +66,12 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 		return err
 	}
 	letter := []byte("letter 1: dear all")
-	tagLength := int32(16) // in bytes: GCM needs it
+	ivLength := int32(96)  // in bits
+	tagLength := int32(16) // in bytes: GCM needs both
 	gcm := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 	}.Item()
 	// To encrypt, the server makes the IV, and returns it.
@@ -77,6 +79,7 @@ func data(ctx context.Context, client *kmipkit.Client, guard *agility.Guard, nam
 	gcmRandomIV := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &random,
 	}.Item()

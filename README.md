@@ -105,7 +105,8 @@ client.activate(&key).send()?;
 
 let gcm = CryptographicParameters::new()
     .block_cipher_mode(BlockCipherMode::Gcm)
-    .tag_length(16) // in bytes: GCM needs it
+    .iv_length(96) // in bits
+    .tag_length(16) // in bytes: GCM needs both
     .random_iv(true); // the server makes the IV
 let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```

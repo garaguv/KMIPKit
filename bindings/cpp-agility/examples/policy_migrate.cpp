@@ -55,7 +55,8 @@ static void data(
     const std::vector<std::uint8_t> shelf{'s', 'h', 'e', 'l', 'f', ' ', '7'};
     CryptographicParameters with{};
     with.block_cipher_mode = spec::BlockCipherMode::GCM;
-    with.tag_length = 16; // in bytes: GCM needs it
+    with.iv_length = 96; // in bits
+    with.tag_length = 16; // in bytes: GCM needs both
     with.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     const Item gcm = with.to_item();
     // To encrypt, the server makes the IV, and returns it.

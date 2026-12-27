@@ -546,7 +546,8 @@ const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
   cryptographicParameters: cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   }),
 });
@@ -570,6 +571,7 @@ RequestMessage
       CryptographicParameters
         BlockCipherMode: GCM
         RandomIV: true
+        IVLength: 96
         TagLength: 16
       Data: (8 bytes, hidden)
 ```

@@ -349,6 +349,7 @@ kmip_item *parameters = kmip_item_structure(KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS);
 bool built = true;
 built &= kmip_item_add(parameters, kmip_item_enumeration(KMIP_TAG_BLOCK_CIPHER_MODE,
                                                          KMIP_BLOCK_CIPHER_MODE_GCM));
+built &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_IV_LENGTH, 96));
 built &= kmip_item_add(parameters, kmip_item_integer(KMIP_TAG_TAG_LENGTH, 16));
 
 kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
@@ -398,10 +399,12 @@ value that is 0).
 
 ```c
 /* AES-GCM with a tag of 16 bytes, by name. */
+int32_t iv_length = 96;
 int32_t tag_length = 16;
 kmip_cryptographic_parameters gcm = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
 gcm.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
 gcm.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
+gcm.iv_length = &iv_length;
 gcm.tag_length = &tag_length;
 kmip_item *parameters = kmip_item_cryptographic_parameters(&gcm);
 

@@ -127,10 +127,11 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	// AES-GCM decrypts only with the key it was encrypted with. That is also
 	// the check that both have the same secret: ML-KEM gives no error, but
 	// another secret, when what was sent arrives changed.
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
 	}.Item())

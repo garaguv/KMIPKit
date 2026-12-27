@@ -230,7 +230,9 @@ static kmip_status talk(kmip_client *client, kmip_id sender_key, kmip_id receive
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    fields.iv_length = &iv_length;
     fields.tag_length = &tag_length;
     const bool random_iv = true; /* the server makes the IV */
     fields.random_iv = &random_iv;
