@@ -101,7 +101,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A receipt of another batch is refused [(28)](#notes) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
 | A batch has its requests as they were when they were added [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
 | A batch that was sent cannot be sent again by mistake [(30)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| An identifier that is an empty text is sent, and is never the *ID Placeholder* [(31)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An identifier that is an empty text is sent, and is never the *ID Placeholder* [(31)](#notes) | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ |
 | A payload the program writes itself, for an operation of KMIP [(32)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | A message already encoded, sent through the library's own connection [(33)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -185,6 +185,7 @@ language have a type as objects.
 | The settings of [server compatibility](configuration.md#server-compatibility), for a connection, a batch or one call | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The profiles of the servers known, one from a file or a text, and finding which fits | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The tags and values of a vendor, by name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The same, of a vendor that this library does not know [(41)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | An item as text for a person, with what is of a vendor by its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The list of them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Measuring what a server needs ([probe](probe.md)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -307,9 +308,11 @@ The other differences:
 | The answer of *Poll* read as that of its operation | Rust takes the version, and gives neither the fields of a vendor, nor the attributes not read, nor the message as it arrived. The rest need no version, and give them. | In Rust they are in the `PollResponse`: `extensions`, `unread_attributes`, `raw_ttlv`, `raw_json`, `raw_xml` |
 | Looking for an item at any depth (`find`) | Rust looks only among the children of an item: `child`, `children_with` | Go down with `children` |
 | Several files of authorities | Rust takes as many as are given. The rest take one file and one PEM in memory, together. | Put the certificates one after another in one PEM |
+| An `https_path` without `https` | Rust: it turns HTTPS on. The rest do not look at it. | Set both |
 | An asynchronous pool opens its first connection | Rust, when it is first used: until then `version` is the newest that the options allow. The rest, when it is made, and that is what fails if the server is not there. The blocking pool opens none when it is made, in any language. | In Rust, take a client and give it back when the program starts |
 | The TLS details of an asynchronous pool | Rust gives none while every connection is in use, or before the first. The rest give those of the one used last. | In Rust, ask the client that is lent |
 | How many requests of an asynchronous pool are not finished (`in_flight`) | Rust does not say: `in_use` is how many connections are lent | Count them in the program |
+| Sending with a pool, without taking a client from it | The blocking pool: Go only. The asynchronous pool: all but Rust. | Take a client with `get` and give it back |
 | The longest wait for the blocking pool | Node.js: 24 days, whatever `poolWaitMs` says | No limit, if it has to be longer |
 | A transport of the program that fails without harm to its connection | Rust can say so, with `Configuration`, `Encoding` or `DecodeText`. In the rest every failure is of the kind `Connection`, and closes the transport. | Make another client over a new transport |
 | The TLS details of a transport of the program | Rust asks for them each time. The rest ask once, when the client or the pool is made. | Open the connection before making the client |
@@ -322,12 +325,24 @@ The other differences:
 | Whether `serve` ended because the program closed the connection | Rust says so (`listener::is_closed_here`). In the rest it is an error of the kind `Connection`, as when it is lost. | Set a flag of the program before closing it |
 | The port and the address of a listener after closing it | Rust and C still give them. Java, C# and Python fail. C++ and Go give 0 and an empty text. Node.js gives the port, and fails for the address. | Read them before closing |
 | The version of a client or an asynchronous pool after closing it | Go and Node.js still give it. Java, C#, C++ and Python fail. | Read it before closing |
+| How many connections a pool has, after closing it | C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
 | A mistake of the program, as a value that cannot be or an object that is closed | Java, C#, Python and Node.js use the exceptions of the platform, which are no `KmipException` or `KmipError`. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`. | Do not count on the class of the library's errors to catch them: [Java](java/errors.md#exceptions-that-are-not-kmipexception), [C#](csharp/errors.md#exceptions-that-are-not-kmipexception), [Python](python/errors.md#the-programs-mistakes), [Node.js](node/errors.md#the-programs-mistakes) |
 | The classes of the errors in C++ | `CancelledError` is a `TimeoutError`. `ServerError` is not the class of every error of the server, nor `LibraryError` of every one of the library. | Catch `CancelledError` first, and ask `from_server()` or `from_library()` |
+| A detail of an error that is 0 | Go: the time waited, the tags and the types are 0 also if the error does not have them. C and C#: the tags and the types. | Look at the kind of the error first |
+| The encoding of an answer that cannot be read | Rust always says it. The rest, only if the answer is kept. | Set `keep_unread_answer` |
+| A text with a zero byte, apart from an item | Rust takes it. The rest refuse it as an identifier, in a link or in an option, and the *text* of an answer that cannot be read ends there. | Make the item, and read the bytes of that answer |
+| Whether two items are equal | Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. | Compare the bytes of the value |
+| The mask of RSA-OAEP, if nothing says its hash | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | The log that the environment turns on (`KMIPKIT_LOG`) | All but Rust, where the program installs the logger | [The library's logs](diagnostics.md#the-librarys-logs) |
 | Where the log goes | Java, Python and Go: to a logger of the platform, not to a function of the program | Give that logger a handler |
 | A pool observed twice by the adapter for OpenTelemetry | C and C++ report it twice. The rest, once, under its last name. | End the first observation |
 | A pool that is closed while it is observed | C++ reports zeros. Java, C#, Python, Go and Node.js report nothing. | End the observation before closing it |
+| A server of KMIP 3.0 that answers with a *Reference* where it names a key (crypto-agility) | Rust keeps it as one. The rest give its text, without saying that it is one. In Java, C#, C++, Python, Go and Node.js `create_key` fails, although the key is made, and `Encrypted.of` refuses the answer. | Look for the key by its name before making another, and fill `Encrypted` with its `reference` |
+| When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
+| Taking the listener of a guard or a store away | Rust cannot | Give it a function that does nothing |
+| A store of policies that the program lets go while it has guards | Rust, and C when it is freed, stop refreshing it, and the guards keep the policies they have. The rest go on while a guard uses it. | Close the store |
+| Closing a store from its own listener | Rust, C++ and Node.js can. Java, C#, Python and Go refuse it, and in C it is not allowed. | Close it from another thread or goroutine |
+| The mode of a guard, if the program gives none | Python and Node.js: `ENFORCE`. The rest ask for it. | Say it |
 | The providers of OpenTelemetry | C uses the global ones only | Install them before `kmip_otel_new` |
 | The version of KMIPKit in the meter and the tracer | Rust and C# give it | Put it in the resource of the program |
 
@@ -340,15 +355,15 @@ A note keeps its number when another goes, so some are missing.
 - **(20)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](pkcs11.md) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module.
 - **(21)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](pkcs11.md#as-a-provider-of-openssl)).
 - **(22)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has.
-- **(23)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it.
-- **(24)** The request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
-- **(25)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
+- **(23)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it. In Rust the call takes a client of the pool (`pool.get().await`), and has it until the task ends.
+- **(24)** The request under way is waited for (in C# and Node.js, only if it may make a key or a certificate), and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust, a future that is dropped says nothing: [spawn it](rust/agility.md#with-a-pool-and-with-the-asynchronous-client).
+- **(25)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person. In Python and Node.js it is that JSON already read, a `dict` or an object, without a type of its own. The text of a `status.json` read with the `JSON.parse` of Node.js loses digits of a number over 2^53.
 - **(26)** Only Rust calls a function of the program each time (`Source::kmip`, `Source::central`, `Store::check_with`). The others take a description of the connection, with every option of a client but the hooks, and open each one as it says. The files of the certificate, the key and the authorities are read again each time, so one renewed on disk is used; a host, a password or a certificate in memory is the one the program gave, until it makes another store, or registers the check again.
-- **(27)** In Python and Go a 0 in these two is one that is not there. A structure that has to have the 0 is made, or read, as an [item](python/requests.md).
+- **(27)** In Python and Go a 0 in these two is one that is not there. A structure that has to have the 0 is made, or read, as an [item](python/requests.md). In the others the 0 is told apart in the structures (`KeyBlock`, `CryptographicDomainParameters`): the short functions of C, Java, C#, C++ and Node.js that make one from a few arguments leave a 0 out.
 - **(28)** In C and Go a receipt is a public number, the place of the request in its batch, with no room for which batch it is of. One of another batch gives the answer of the request in the same place.
 - **(29)** Go reads a request when the batch is sent, as its guide says since 1.3.0. In Python and Node.js a `bytearray` or a `Buffer` is the program's own, not a copy, for it to be erased.
 - **(30)** In Rust, C, Java, C# and C++ a batch is spent, or empty, once sent. The guides of 1.3.0 of Python, Go and Node.js say that it can be sent again: it repeats every request it has.
-- **(31)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
+- **(31)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`. In C++ an empty text is one not given where the identifier is not optional (*Deactivate*, *Decapsulate*, *Encapsulate*, *Import*, *Notify*, *Obliterate*, *Put*) and in a list (*Derive Key*, *Join Split Key*, *Validate*): the call fails with `InvalidArgumentError`, and nothing is sent.
 - **(32)** In the others, `send_raw` gives an answer unread, the fields of a vendor go in any request, and an operation of a vendor takes any payload.
 - **(33)** `Transport::exchange` and that of the asynchronous transport. In the others a transport of the program's own can send any bytes, over a connection of its own.
 - **(34)** Rust: the future is dropped, and only the trace tells of it. Go: `Pending.Cancel` does, and the error of a context does not. Java and Python complete with the platform's own cancellation, which has no place for it. Take what does not say as sent.
@@ -358,6 +373,7 @@ A note keeps its number when another goes, so some are missing.
 - **(38)** In Rust a pool of size zero has one connection.
 - **(39)** In Rust and Go a client that is lent goes on working after the pool is closed, until it is given back. In C the clients have to be given back before the pool is freed.
 - **(40)** In C, C++, Python, Go and Node.js a zero is one not given: 30 seconds. In Java and C# it is one millisecond. No `delay`, the default, is no wait in every language.
+- **(41)** Rust takes [a table of the program's own](rust/vendors.md#defining-your-own-vendor). In the others write its tags and values as numbers. In JSON and XML a message that has them by name cannot be read: have the server write them in hexadecimal, or use TTLV.
 
 ## How it is known
 
