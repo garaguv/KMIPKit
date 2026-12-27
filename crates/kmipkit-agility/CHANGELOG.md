@@ -10,6 +10,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Fixed
+
+- A listener of changes (`Store::on_change`) that closes the store, or takes itself away, is told nothing more: it
+  was told the rest of the changes of that refresh.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
