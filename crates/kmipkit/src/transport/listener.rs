@@ -1094,14 +1094,16 @@ impl Connection {
 
     /// Writes the answer to the request just received, as it arrived.
     fn write_reply(&mut self, response: &[u8]) -> Result<(), Error> {
-        match (&self.framing, self.pending.take()) {
+        match (&self.framing, self.pending) {
             (Framing::Tls(encoding), _) => {
                 let response = encoding.write(response, &self.names)?;
                 self.stream.write_all(&response)?;
                 Ok(self.stream.flush()?)
             }
             (Framing::Https(_), Some((encoding, keep_alive))) => {
+                // One that cannot be written leaves the request to answer.
                 let body = encoding.write(response, &self.names)?;
+                self.pending = None;
                 self.write_http("200 OK", encoding.content_type(), &body, keep_alive)
             }
             (Framing::Https(_), None) => Err(Error::Http("there is no request to answer".into())),

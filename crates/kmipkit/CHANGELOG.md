@@ -34,6 +34,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- A listener over HTTPS can answer a request again when its first answer could not be written
+  in the encoding (`Error::Encoding`): the second was refused.
 - A listener over HTTPS answers `400 Bad Request` to a head it cannot read, and `413 Content
   Too Large` to a body over the limit, before it closes the connection: it was closed with no
   answer. What it refuses is in the log at `debug`.

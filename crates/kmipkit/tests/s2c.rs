@@ -630,6 +630,13 @@ fn a_text_that_cannot_be_read_is_refused_or_handed_over() {
                     "{error:?}"
                 );
                 assert_eq!(connection.encoding(), encoding);
+                if encoding == Encoding::Xml {
+                    // What XML cannot write is not sent, and another can be.
+                    let text = ttlv::Value::TextString("\u{1}".into());
+                    let text = ttlv::encode(&ttlv::Ttlv::new(Tag::ResultMessage, text)).unwrap();
+                    let error = connection.reply(&text).unwrap_err();
+                    assert!(matches!(error, transport::Error::Encoding(_)), "{error:?}");
+                }
                 connection.reply(&whole).unwrap();
                 answers.push(format!(
                     "200 OK\r\nContent-Type: {}",
