@@ -46,6 +46,9 @@ internal sealed class TestServer
 
     internal int Port { get; }
 
+    /// <summary>A file the server wrote: a certificate, a key or a revocation list.</summary>
+    internal string PathOf(string name) => Path.Combine(_folder, name);
+
     /// <summary>The port of the server whose key pairs and signatures are real.</summary>
     internal string SigningPort() => Say("signing").Split(' ')[1];
 

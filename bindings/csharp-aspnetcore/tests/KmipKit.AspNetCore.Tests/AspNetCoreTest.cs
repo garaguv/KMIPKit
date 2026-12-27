@@ -5,6 +5,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -122,6 +126,8 @@ public sealed class AspNetCoreTest
             HealthReportEntry entry = await Check(host);
             Assert.Equal(HealthStatus.Healthy, entry.Status);
             Assert.Matches(@"^\d\.\d(, \d\.\d)*$", (string)entry.Data["versions"]);
+            Assert.Equal(Kmip.FipsState().InUse, entry.Data["fips"]);
+            Assert.Equal(Kmip.FipsState().OpenSslVersion, entry.Data["openssl"]);
         }
         secret["KmipKit:Port"] = "1";
         using (IHost host = Host(secret))
@@ -184,6 +190,16 @@ public sealed class AspNetCoreTest
     [InlineData("KmipKit:Profile", "Nobody KMS 1.0.0", "KmipKit:Profile:")]
     [InlineData("KmipKit:Key", null, "KmipKit:Key: not set")]
     [InlineData("KmipKit:PoolSize", "0", "KmipKit:PoolSize")]
+    [InlineData("KmipKit:MinimumTlsVersion", "1.1", "KmipKit:MinimumTlsVersion: 1.1")]
+    [InlineData("KmipKit:MaximumTlsVersion", "TLS1.3", "KmipKit:MaximumTlsVersion: TLS1.3")]
+    [InlineData("KmipKit:CrlFile", "no-such.crl", "KmipKit:CrlFile: no-such.crl")]
+    [InlineData("KmipKit:Pkcs12", "no-such.p12", "KmipKit:Pkcs12: ")]
+    [InlineData("KmipKit:Pkcs12Password", "x", "KmipKit:Pkcs12Password: ")]
+    [InlineData("KmipKit:HttpsPath", "/kms", "KmipKit:HttpsPath: ")]
+    [InlineData("KmipKit:Timeout", "00:00:00", "KmipKit:Timeout: ")]
+    [InlineData("KmipKit:ExchangeTimeout", "00:00:00", "KmipKit:ExchangeTimeout: ")]
+    [InlineData("KmipKit:Connection", "none", "KmipKit:Connection: none")]
+    [InlineData("KmipKit:DevicePassword", "x", "KmipKit:DevicePassword: ")]
     [InlineData("KmipKit:ConnectAtStart", "true", "KmipKit:ConnectAtStart: cannot connect", "1")]
     public async Task WrongSettingsSayWhichAtStart(string setting, string? value, string message, string? port = null)
     {
@@ -195,6 +211,130 @@ public sealed class AspNetCoreTest
         using IHost host = Host(changes);
         InvalidOperationException failure = await Assert.ThrowsAsync<InvalidOperationException>(() => host.StartAsync());
         Assert.Contains(message, failure.Message);
+    }
+
+    /// <summary>Each setting of TLS as what the connection is: the server has a key of a curve and TLS 1.3 alone.</summary>
+    [Fact]
+    public void TheSettingsOfTlsReachTheConnection()
+    {
+        using (IHost host = Host(new Dictionary<string, string?>
+        {
+            ["KmipKit:MinimumTlsVersion"] = "1.3",
+            ["KmipKit:CipherSuites"] = "TLS_AES_128_GCM_SHA256",
+            ["KmipKit:Groups"] = "secp384r1",
+            ["KmipKit:SignatureAlgorithms"] = "ecdsa_secp256r1_sha256",
+            ["KmipKit:CrlFile"] = TestServer.Get().PathOf("ca.crl"),
+        }))
+        {
+            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            Assert.Equal("TLS_AES_128_GCM_SHA256", client.TlsDetails()!.CipherSuite);
+            Assert.Equal("secp384r1", client.TlsDetails()!.Group);
+        }
+        foreach ((string setting, string value) in new[]
+        {
+            ("SignatureAlgorithms", "rsa_pss_rsae_sha256"), ("MaximumTlsVersion", "1.2"),
+            ("CrlFile", TestServer.Get().PathOf("revoked.crl")), ("CipherList", "NO-SUCH-NAME"),
+        })
+        {
+            using IHost host = Host(new Dictionary<string, string?> { [$"KmipKit:{setting}"] = value });
+            Pool pool = host.Services.GetRequiredService<Pool>();
+            Assert.ThrowsAny<KmipException>(() => pool.Get());
+        }
+    }
+
+    [Fact]
+    public void AnEncryptedKeyAndTheWaitOfThePool()
+    {
+        using IHost host = Host(new Dictionary<string, string?>
+        {
+            ["KmipKit:Key"] = TestServer.Get().PathOf("client-encrypted.key"),
+            ["KmipKit:KeyPassphrase"] = "kmipkit test passphrase",
+            ["KmipKit:Connection"] = "per-request",
+            ["KmipKit:PoolSize"] = "1",
+            ["KmipKit:PoolWait"] = "00:00:00.050",
+        });
+        Pool pool = host.Services.GetRequiredService<Pool>();
+        using Client client = pool.Get();
+        client.DiscoverVersions(new DiscoverVersionsRequest());
+        Assert.Equal(ErrorKind.PoolTimeout, Assert.ThrowsAny<KmipException>(() => pool.Get()).Kind);
+    }
+
+    /// <summary>What a server receives over HTTPS: the path, the certificate of the archive, and the device.</summary>
+    [Fact]
+    public async Task TheRestOfTheConnectionReachesTheServer()
+    {
+        TestServer server = TestServer.Get();
+        const string Phrase = "kmipkit test passphrase";
+        using X509Certificate2 certificate = X509CertificateLoader.LoadPkcs12FromFile(server.PathOf("server.p12"), Phrase);
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        Task<string> received = Task.Run(async () =>
+        {
+            using TcpClient tcp = await listener.AcceptTcpClientAsync();
+            await using var tls = new SslStream(tcp.GetStream(), false, (_, client, _, _) => client is not null);
+            await tls.AuthenticateAsServerAsync(certificate, true, false);
+            var text = new System.Text.StringBuilder();
+            var part = new byte[4096];
+            while (!text.ToString().Contains("media-1"))
+            {
+                int read = await tls.ReadAsync(part);
+                if (read == 0)
+                {
+                    break;
+                }
+                text.Append(System.Text.Encoding.UTF8.GetString(part, 0, read));
+            }
+            return text.ToString();
+        });
+        using (IHost host = Host(new Dictionary<string, string?>
+        {
+            ["KmipKit:Port"] = ((IPEndPoint)listener.LocalEndpoint).Port.ToString(),
+            ["KmipKit:Cert"] = null,
+            ["KmipKit:Key"] = null,
+            ["KmipKit:Pkcs12"] = server.PathOf("server.p12"),
+            ["KmipKit:Pkcs12Password"] = Phrase,
+            ["KmipKit:Transport"] = "json-https",
+            ["KmipKit:HttpsPath"] = "/kms",
+            ["KmipKit:KmipVersion"] = "2.1",
+            ["KmipKit:DeviceSerialNumber"] = "serial-1",
+            ["KmipKit:DevicePassword"] = "hunter2",
+            ["KmipKit:DeviceIdentifier"] = "device-1",
+            ["KmipKit:NetworkIdentifier"] = "network-1",
+            ["KmipKit:MachineIdentifier"] = "machine-1",
+            ["KmipKit:MediaIdentifier"] = "media-1",
+        }))
+        {
+            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            Assert.ThrowsAny<KmipException>(() => client.DiscoverVersions(new DiscoverVersionsRequest()));
+        }
+        string said = await received.WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.StartsWith("POST /kms ", said);
+        foreach (string sent in new[] { "serial-1", "hunter2", "device-1", "network-1", "machine-1", "media-1" })
+        {
+            Assert.Contains(sent, said);
+        }
+    }
+
+    [Fact]
+    public void TheSuiteOfTheEnvelope()
+    {
+        var settings = new Dictionary<string, string?> { ["KmipKit:Envelope:Key"] = AesKey() };
+        foreach (uint suite in new uint[] { 1, 2 })
+        {
+            if (suite == 2)
+            {
+                settings["KmipKit:Envelope:Suite"] = "2";
+            }
+            using IHost host = Host(settings);
+            using Client client = host.Services.GetRequiredService<Pool>().Get();
+            byte[] sealedData = host.Services.GetRequiredService<Envelope>().Seal(client, "data"u8, "context"u8);
+            Assert.Equal(suite, sealedData[5]);
+        }
+        settings["KmipKit:Envelope:Suite"] = "3";
+        using IHost wrong = Host(settings);
+        InvalidOperationException failure =
+            Assert.Throws<InvalidOperationException>(() => wrong.Services.GetRequiredService<Envelope>());
+        Assert.Contains("KmipKit:Envelope:Suite: 3", failure.Message);
     }
 
     [Fact]

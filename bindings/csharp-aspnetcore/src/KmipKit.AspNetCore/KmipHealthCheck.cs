@@ -38,6 +38,8 @@ public static class KmipHealthChecksBuilderExtensions
 public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
 {
     private readonly object gate = new();
+    // What OpenSSL says of its FIPS module does not change while the program runs.
+    private readonly FipsState fips = Kmip.FipsState();
     private Task<string>? running;
 
     /// <inheritdoc/>
@@ -46,7 +48,10 @@ public sealed class KmipHealthCheck(Pool pool) : IHealthCheck
         try
         {
             string versions = await Running().WaitAsync(cancellationToken).ConfigureAwait(false);
-            return HealthCheckResult.Healthy(data: new Dictionary<string, object> { ["versions"] = versions });
+            return HealthCheckResult.Healthy(data: new Dictionary<string, object>
+            {
+                ["versions"] = versions, ["openssl"] = fips.OpenSslVersion, ["fips"] = fips.InUse,
+            });
         }
         catch (KmipException failure)
         {
