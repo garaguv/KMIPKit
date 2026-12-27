@@ -116,7 +116,13 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   it was and can be sent again: it was lost before.
 - Breaking: `PollResponse::payload` gives the fields of a vendor too, as the other
   languages do: a program that compares it with a payload it expects has to expect them.
-- Breaking: `ClientBuilder::pool` gives a `Result`: write `.pool(8)?`. A pool of size
+- Breaking: every response (`CreateResponse`...) has one more field, `message_extensions`.
+  A program that makes one itself, in a test, gives it too:
+  `message_extensions: Vec::new()`.
+- Breaking: a receipt of another batch is `Error::InvalidRequest`, in `BatchResults` too. It
+  was `Error::UnexpectedResponse` there: a `match` that expects it names the other.
+- Breaking: `ClientBuilder::pool` and `client::Pool::new` give a `Result`: write
+  `.pool(8)?` and `Pool::new(builder, 8)?`. A pool of size
   zero is refused (`Error::Configuration`); it had one connection.
 - Breaking: `ClientBuilder::pool_async` is `async`, gives a `Result` and opens the first
   connection: write `.pool_async(8).await?`. A server that cannot be reached fails

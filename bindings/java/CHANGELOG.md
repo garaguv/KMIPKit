@@ -118,7 +118,7 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   `Integer`: null is what the failure does not say. It was 0.
 - Breaking: the record of each response (`CreateResponse`...), `PollResponse` too, has one
   more component, the last, `messageExtensions`. A program that makes one itself, in a
-  test, gives it too: `List.of()`.
+  test or to answer a *Query* of the server, gives it too: `List.of()`.
 - Breaking: the names of a product are inside its class by kind, as in Python and Node.js:
   `Cosmian.Tag.CERTIFICATE_ATTRIBUTES` and `Cosmian.CryptographicAlgorithm.COVERCRYPT`, where they were
   `Cosmian.TAG_CERTIFICATE_ATTRIBUTES` and `Cosmian.CRYPTOGRAPHIC_ALGORITHM_COVERCRYPT`. The class
@@ -142,7 +142,11 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   keeps the others. It was refused when the batch was sent, and the others were lost.
   Catch it where the request is added.
 - Breaking: a port of 0 is refused, and `ClientOptions.port` takes an `Integer`: null,
-  or not calling it, is 5696.
+  or not calling it, is 5696. A program that gave the probe its connection with `port(0)`
+  writes `port(null)`.
+- Breaking for a program that was compiled with 1.4.0: compile it again, and every library of
+  yours that uses this one. `port` and `name` have another signature, and without that they
+  fail with a `NoSuchMethodError` when they are called.
 - Breaking: a list of one version in `ClientOptions.versions` asks the server whether it
   has it, as a longer one does. To speak a version without asking, write
   `version(KmipVersion.V2_1)`.
@@ -176,7 +180,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   a newer library knows. It was null, which now is only no problem. A `switch` over
   `TtlvProblem` needs a case for it.
 - Breaking: `Envelope.key()` and `KmipKey.privateKeyId()` give an `Id`: write
-  `envelope.key().text()` where a text is needed.
+  `envelope.key().text()` where a text is needed. Look for comparisons with a text:
+  `envelope.key().equals("...")` still compiles, and is always false.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `Byok.wrap` take the `Id` the server gave,
   a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
   `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.

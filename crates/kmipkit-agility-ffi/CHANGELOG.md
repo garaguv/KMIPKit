@@ -39,6 +39,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_renewal`. Pass it whole to the next request
   (`request.unique_identifier = key.unique_identifier`): a server of KMIP 3.0 may name its
   objects by a *Reference* and take nothing else back. Its text is `.text`, null for none.
+  Look at each `printf`: to give one to `%s` compiles, with a warning (`-Wformat`), and
+  does not print the text. Write `made.unique_identifier.text`.
   `identifier_kind`, `public_key_kind` and `certificate_kind` are gone: write
   `encrypted.unique_identifier.kind`.
 - Breaking: `kmip_agility_step_identifier_kind` is gone: read `step.unique_identifier.kind`.

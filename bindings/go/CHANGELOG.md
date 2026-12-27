@@ -128,11 +128,13 @@ its shared library: the notes of each release say which release of
 - Breaking: `Batch.Add` reads the request at once and returns `(Receipt, error)`: what
   the version of the connection does not have, or cannot be written, is an error there,
   and no longer of `SendBatch`. A program writes `receipt, err := batch.Add(request,
-  response)`, and adds a request again after changing it. `ValuesAsGiven` of a batch is
-  for the requests added after it is set.
+  response)`, and adds a request again after changing it. A `batch.Add(...)` alone still
+  compiles, and loses that error: the batch is sent without the request.
+  `ValuesAsGiven` of a batch is for the requests added after it is set.
 - Breaking: a `Receipt` says which batch it is of, and is no longer the place of the
   request: another batch and its results refuse it with `StatusInvalidArgument`. A
-  program that wrote `results.Err(0)` keeps the receipt that `Add` returned.
+  program that wrote `results.Err(0)`, which still compiles, keeps the receipt that `Add`
+  returned.
 - Breaking: a batch with no request is a `StatusInvalidRequest`, and no longer a
   `StatusInvalidArgument`; `GoBatch` returns it at once.
 - Breaking: a call whose context ends fails with an `*Error` of kind `StatusCancelled`

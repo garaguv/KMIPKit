@@ -156,6 +156,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [evaluating/licensing.md](evaluating/licensing.md) | Apache-2.0, the dependencies' licences, third-party content, cryptography. |
 | [evaluating/governance.md](evaluating/governance.md) | Who maintains it, releases and stability, support, privacy. |
 | [releases.md](releases.md) | The versions of each package, the ABI of the C library, what a release contains and how to check a download. |
+| [upgrading-to-1.5.0.md](upgrading-to-1.5.0.md) | What a program written for 1.4.0 has to change, by language. |
 | [branching.md](branching.md) | The branches and their names, where each may be merged, how changes are reviewed, and what is protected. |
 | [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability. |
 

@@ -133,7 +133,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   keeps the others. It was refused when the batch was sent, and the others were lost.
   Catch it where the request is added.
 - Breaking: `ClientOptions.Port` is a `ushort?`, null by default, which is 5696. A 0 is
-  refused, in `WithPort` too.
+  refused, in `WithPort` too. A program that reads it writes `options.Port ?? 5696`,
+  and one that gave the probe its connection with `WithPort(0)` writes `WithPort(null)`.
 - Breaking: a list of one version in `ClientOptions.Versions` asks the server whether it
   has it, as a longer one does. To speak a version without asking, write
   `WithVersion(KmipVersion.V2_1)`.
