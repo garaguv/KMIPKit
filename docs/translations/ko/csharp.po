@@ -787,7 +787,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CrlFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "기본적으로 서버의 인증서가 폐기되었는지는 확인하지 않습니다. `CrlFile`은 인증 기관의 폐기 목록(CRL)이 있는 PEM 파일이며, 지정하면 이 확인이 켜집니다:"
 
 #: docs/csharp/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind.Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -795,7 +795,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CrlPem`은 같은 목록을 메모리에서 받습니다. 목록을 둘 디스크가 없는 프로그램에 사용합니다. 클라이언트나 풀이 살아 있는 동안 목록은 바뀌지 않습니다. 두 설정을 모두 지정하면 양쪽 목록이 모두 적용됩니다."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"

@@ -252,6 +252,7 @@
 | to keep (a record; a key) | 남기다; 보관하다 |
 | token, ticket | 토큰, 티켓 |
 | trace | 트레이스 |
+| transcript (of the probe) | 교환 기록 |
 | transfer, to move (keys to another server) | 이전 |
 | transport | 전송 방식; 코드의 타입이면 "전송 계층" |
 | trust | 신뢰 |

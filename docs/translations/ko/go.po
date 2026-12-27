@@ -819,7 +819,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "키를 만들고, 이름으로 찾고, 활성화하고, 교체한 다음 `client.Retire`로 사용을 종료합니다(Active일 때만 폐기하고, 그다음 파기합니다)."
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
@@ -1091,7 +1091,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default nothing looks whether the server's certificate was revoked. `CRLFile` is a PEM file with the revocation lists (CRL) of the authorities, and turns that on:"
-msgstr ""
+msgstr "기본적으로 서버의 인증서가 폐기되었는지는 확인하지 않습니다. `CRLFile`은 인증 기관의 폐기 목록(CRL)이 있는 PEM 파일이며, 지정하면 이 확인이 켜집니다:"
 
 #: docs/go/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`StatusTLS`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `InsecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -1099,7 +1099,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
-msgstr ""
+msgstr "`CRLPEM`은 같은 목록을 메모리에서 받습니다. 목록을 둘 디스크가 없는 프로그램에 사용합니다. 클라이언트나 풀이 살아 있는 동안 목록은 바뀌지 않습니다. 두 설정을 모두 지정하면 양쪽 목록이 모두 적용됩니다."
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -3847,7 +3847,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
-msgstr ""
+msgstr "**재시도.** 연결이 끊어진 뒤에는 배치의 모든 요청이 읽기만 하거나 `Retry`가 지정한 작업(`Also`)일 때만 배치를 다시 보냅니다([connections.md](1))."
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
-msgstr ""
+msgstr "`0` 또는 `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
@@ -4603,7 +4603,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "The profile, as text; `\"\"` if it could not be written."
-msgstr ""
+msgstr "텍스트로 된 프로필. 만들 수 없었으면 `\"\"`입니다."
 
 #: docs/go/probe.md
 msgid "The exchanges, if `Record` asked for them."

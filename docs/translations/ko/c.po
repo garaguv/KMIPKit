@@ -903,7 +903,7 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
-msgstr ""
+msgstr "키를 만들고, 이름으로 찾고, 활성화하고, 교체한 다음 `kmip_retire`로 사용을 종료합니다(Active일 때만 폐기하고, 그다음 파기합니다)."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."

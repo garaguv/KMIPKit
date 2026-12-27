@@ -1667,7 +1667,7 @@ msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
-msgstr ""
+msgstr "`.compromisedAt(seconds)` 또는 `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
@@ -2399,7 +2399,7 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "`cannot copy /native/... out of the jar`, or `failed to map segment from shared object`"
-msgstr ""
+msgstr "`cannot copy /native/... out of the jar` 또는 `failed to map segment from shared object`"
 
 #: docs/java/troubleshooting.md
 msgid "The temporary directory is not writable, or is mounted `noexec`: name another with `-Dkmipkit.library.extractDir=<directory>`."
