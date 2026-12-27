@@ -903,7 +903,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "클라이언트는 첫 연결을 열 때 인증 기관 파일과 자신의 인증서 파일, 키 파일을 한 번 읽고 OpenSSL 컨텍스트를 만듭니다. 그 뒤에 여는 연결(끊어진 뒤 다시 여는 연결, 요청마다 여는 연결, 풀의 다른 연결)은 이 컨텍스트를 사용하며, 파일이나 시스템의 인증 기관을 다시 읽지 않습니다([성능](1)). 디스크에서 갱신한 인증서는 그 뒤에 연결하는 클라이언트와 풀이 사용합니다. [`crlFile`](2)을 지정하면 연결마다 파일을 읽습니다."
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "1.5.0부터 `Kmip.fipsState()`는 라이브러리가 사용하는 OpenSSL에 상태를 묻습니다. 프로그램이 시작할 때 로그에 남기거나, 모듈이 없으면 시작을 거부하는 데 사용합니다."
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
@@ -4499,7 +4499,7 @@ msgstr ""
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "크기는 알고리즘이 정합니다. 그래서 요청에 길이가 없고, `client.createKeyPair(algorithm, length)`는 사용하지 않습니다:"
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -5431,7 +5431,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
-msgstr ""
+msgstr "`AsyncTransport.exchange`과 `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."

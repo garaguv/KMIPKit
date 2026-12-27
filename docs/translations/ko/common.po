@@ -3499,959 +3499,959 @@ msgstr "사용할 수 있는 것은 없습니다. 서버는 그 이상 알려 �
 
 #: docs/rust/probe.md
 msgid "It may still be usable: [clean up](1)."
-msgstr ""
+msgstr "아직 사용할 수 있는 상태일 수 있습니다. [정리하세요](1)."
 
 #: docs/rust/probe.md
 msgid "Stopping it"
-msgstr ""
+msgstr "멈추기"
 
 #: docs/rust/probe.md
 msgid "If the process ends in the middle"
-msgstr ""
+msgstr "프로세스가 중간에 끝난 경우"
 
 #: docs/rust/vendors.md
 msgid "Vendor extensions"
-msgstr ""
+msgstr "벤더 확장"
 
 #: docs/rust/vendors.md
 msgid "Sending"
-msgstr ""
+msgstr "보내기"
 
 #: docs/rust/vendors.md
 msgid "Vendor attributes by vendor and name"
-msgstr ""
+msgstr "벤더와 이름으로 지정하는 벤더 속성"
 
 #: docs/rust/vendors.md
 msgid "Value"
-msgstr ""
+msgstr "값"
 
 #: docs/rust/vendors.md
 msgid "Type of KMIP"
-msgstr ""
+msgstr "KMIP 유형"
 
 #: docs/rust/vendors.md
 msgid "Text String"
-msgstr ""
+msgstr "Text String"
 
 #: docs/rust/vendors.md
 msgid "Integer"
-msgstr ""
+msgstr "Integer"
 
 #: docs/rust/vendors.md
 msgid "Long Integer"
-msgstr ""
+msgstr "Long Integer"
 
 #: docs/rust/vendors.md
 msgid "Boolean"
-msgstr ""
+msgstr "Boolean"
 
 #: docs/rust/vendors.md
 msgid "Date Time, to the second"
-msgstr ""
+msgstr "Date Time(초 단위)"
 
 #: docs/rust/vendors.md
 msgid "Byte String"
-msgstr ""
+msgstr "Byte String"
 
 #: docs/rust/vendors.md
 msgid "Cosmian KMS: the subject of a certificate"
-msgstr ""
+msgstr "Cosmian KMS: 인증서의 주체"
 
 #: docs/rust/vendors.md
 msgid "Receiving"
-msgstr ""
+msgstr "받기"
 
 #: docs/rust/vendors.md
 msgid "Declaring the server's product"
-msgstr ""
+msgstr "서버의 제품 선언하기"
 
 #: docs/rust/vendors.md
 msgid "JSON and XML"
-msgstr ""
+msgstr "JSON과 XML"
 
 #: docs/rust/vendors.md
 msgid "Defining your own vendor"
-msgstr ""
+msgstr "새 벤더 정의하기"
 
 #: docs/rust/vendors.md
 msgid "Operations of a vendor"
-msgstr ""
+msgstr "벤더의 작업"
 
 #: docs/rust/vendors.md
 msgid "Message Extensions"
-msgstr ""
+msgstr "Message Extensions"
 
 #: docs/rust/vendors.md
 msgid "A *Message Extension* is what a vendor lets a client say of a request beside its payload: its *Vendor Identification*, whether it is critical, and its fields. A server that does not know a critical one refuses the whole message, and may go on without one that is not critical."
-msgstr ""
+msgstr "*Message Extension*은 벤더가 클라이언트에게 요청의 페이로드와 별도로 전달할 수 있게 한 정보입니다. *Vendor Identification*, 필수(critical) 여부, 필드로 이루어집니다. 필수로 표시된 확장을 모르는 서버는 메시지 전체를 거부합니다. 필수가 아닌 확장은 무시하고 계속할 수 있습니다."
 
 #: docs/rust/diagnostics.md
 msgid "Error kinds"
-msgstr ""
+msgstr "오류 종류"
 
 #: docs/rust/diagnostics.md
 msgid "Checking and previewing a request"
-msgstr ""
+msgstr "요청 검사와 미리 보기"
 
 #: docs/rust/diagnostics.md
 msgid "Tracing every exchange"
-msgstr ""
+msgstr "모든 교환 추적하기"
 
 #: docs/rust/diagnostics.md
 msgid "The library's logs"
-msgstr ""
+msgstr "라이브러리 로그"
 
 #: docs/rust/diagnostics.md
 msgid "The raw message"
-msgstr ""
+msgstr "원시 메시지"
 
 #: docs/rust/diagnostics.md
 msgid "Whether the FIPS module is in use"
-msgstr ""
+msgstr "FIPS 모듈을 사용하는지 확인하기"
 
 #: docs/rust/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit::fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "1.5.0부터 `kmipkit::fips_state()`는 라이브러리가 사용하는 OpenSSL에 상태를 묻습니다. 프로그램이 시작할 때 로그에 남기거나, 모듈이 없으면 시작을 거부하는 데 사용합니다."
 
 #: docs/rust/diagnostics.md
 msgid "It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
-msgstr ""
+msgstr "이것은 프로그램이 FIPS 140을 준수한다는 뜻이 아닙니다. 각 필드의 의미와 어떤 OpenSSL에 관한 것인지는 [FIPS 140](1)에 있습니다."
 
 #: docs/rust/telemetry.md
 msgid "What is measured, and the names, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "측정하는 것과 그 이름은 [모든 언어 공통 페이지](1)에 있습니다. 1.2.0부터 사용할 수 있습니다."
 
 #: docs/rust/telemetry.md
 msgid "The events"
-msgstr ""
+msgstr "이벤트"
 
 #: docs/rust/telemetry.md
 msgid "OpenTelemetry"
-msgstr ""
+msgstr "OpenTelemetry"
 
 #: docs/rust/post-quantum.md
 msgid "What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](1). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "ML-DSA와 ML-KEM이 하는 일, 서버에 필요한 것, 주의할 점은 [모든 언어 공통 페이지](1)에 있습니다. **KMIP 3.0 서버가 필요합니다.** 2.0이나 2.1에서는 라이브러리가 요청을 거부하고 아무것도 보내지 않습니다."
 
 #: docs/rust/post-quantum.md
 msgid "A key pair"
-msgstr ""
+msgstr "키 쌍"
 
 #: docs/rust/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.create_key_pair(algorithm, length)` is not used:"
-msgstr ""
+msgstr "크기는 알고리즘이 정합니다. 그래서 요청에 길이가 없고, `client.create_key_pair(algorithm, length)`는 사용하지 않습니다:"
 
 #: docs/rust/post-quantum.md
 msgid "For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "ML-KEM에서는 알고리즘을 ML-KEM-768로 지정하고, 두 키 모두에 용도 *Key Agreement*를 지정하세요."
 
 #: docs/rust/post-quantum.md
 msgid "Sign and verify with ML-DSA"
-msgstr ""
+msgstr "ML-DSA로 서명하고 검증하기"
 
 #: docs/rust/post-quantum.md
 msgid "An altered document is an answer, not an error: anything but *Valid* is a refusal."
-msgstr ""
+msgstr "변경된 문서는 오류가 아니라 응답으로 나타납니다. *Valid*가 아닌 응답은 모두 거부입니다."
 
 #: docs/rust/post-quantum.md
 msgid "Share a secret with ML-KEM"
-msgstr ""
+msgstr "ML-KEM으로 비밀 공유하기"
 
 #: docs/rust/post-quantum.md
 msgid "Then each side derives a key from its secret with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "그다음 양쪽이 각자의 비밀에서 [Derive Key](1)로 키를 파생합니다. 방법과 *Derivation Data*가 양쪽에서 같아야 합니다. 전송 중에 바이트가 바뀌면 오류 없이 다른 비밀이 나옵니다. 이런 변경을 알아차리는 AES-GCM이나 MAC과 함께 키를 사용하세요."
 
 #: docs/rust/post-quantum.md
 msgid "The whole of it"
-msgstr ""
+msgstr "전체 과정"
 
 #: docs/rust/jwt.md
 msgid "From 1.3.0 on. The algorithms, how a key is changed, how long the JWKS may be cached and what each token costs are on the [page for every language](1)."
-msgstr ""
+msgstr "1.3.0부터 사용할 수 있습니다. 알고리즘, 키를 바꾸는 방법, JWKS를 캐시할 수 있는 시간, 토큰마다 드는 비용은 [모든 언어 공통 페이지](1)에 있습니다."
 
 #: docs/rust/jwt.md
 msgid "The key"
-msgstr ""
+msgstr "키"
 
 #: docs/rust/jwt.md
 msgid "A `JwsKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens:"
-msgstr ""
+msgstr "`JwsKey`는 공개 키이며, *Get* 한 번으로 한 번만 읽습니다. 토큰 헤더에 들어갈 내용을 제공합니다:"
 
 #: docs/rust/jwt.md
 msgid "Sign"
-msgstr ""
+msgstr "서명"
 
 #: docs/rust/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`sign`은 JWS가 서명하는 값인 `base64url(header) + \".\" + base64url(claims)`와 개인 키의 *Unique Identifier*를 받습니다. 응답은 base64url로 인코딩하기 전의 토큰 세 번째 부분입니다:"
 
 #: docs/rust/jwt.md
 msgid "The JWK Set"
-msgstr ""
+msgstr "JWK Set"
 
 #: docs/rust/platform-keys.md
 msgid "From 1.3.0 on. What it signs with, who hashes and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "1.3.0부터 사용할 수 있습니다. 무엇으로 서명하는지, 해시는 누가 계산하는지, 무엇이 동작하지 않는지는 [모든 언어 공통 페이지](1)에 있습니다."
 
 #: docs/rust/platform-keys.md
 msgid "Decrypting"
-msgstr ""
+msgstr "복호화"
 
 #: docs/rust/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1):"
-msgstr ""
+msgstr "1.4.0부터는 RSA 키로 복호화도 할 수 있습니다. [OAEP만](1) 지원합니다:"
 
 #: docs/rust/byok.md
 msgid "From 1.3.0 on. What each cloud takes, its commands before and after, what a KMS has to support and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "1.3.0부터 사용할 수 있습니다. 클라우드마다 받는 것, 앞뒤로 실행할 클라우드의 명령, KMS가 지원해야 하는 것, 동작하지 않는 것은 [모든 언어 공통 페이지](1)에 있습니다."
 
 #: docs/rust/byok.md
 msgid "What it gives"
-msgstr ""
+msgstr "제공하는 것"
 
 #: docs/rust/byok.md
 msgid "The encrypted key material, for `aws kms import-key-material`"
-msgstr ""
+msgstr "`aws kms import-key-material`에 넣을 암호화된 키 자료"
 
 #: docs/rust/byok.md
 msgid "The wrapped key, for `gcloud kms keys versions import`"
-msgstr ""
+msgstr "`gcloud kms keys versions import`에 넣을 래핑된 키"
 
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
-msgstr ""
+msgstr "1.3.0부터 사용할 수 있습니다. 무엇이 이전되는지, 방법마다 무엇을 잃는지, 다른 키를 래핑하는 키, 동작하지 않는 것은 [모든 언어 공통 페이지](1)에 있습니다."
 
 #: docs/rust/transfer.md
 msgid "Option"
-msgstr ""
+msgstr "옵션"
 
 #: docs/rust/transfer.md
 msgid "A rehearsal: nothing is written in either server, nor in the journal"
-msgstr ""
+msgstr "모의 실행: 두 서버에도 저널에도 아무것도 쓰지 않습니다"
 
 #: docs/rust/transfer.md
 msgid "All the client can see"
-msgstr ""
+msgstr "클라이언트가 볼 수 있는 모든 객체"
 
 #: docs/rust/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty list moves none"
-msgstr ""
+msgstr "원본 서버의 식별자로 지정한 객체만 이전합니다. 빈 목록이면 아무것도 이전하지 않습니다"
 
 #: docs/rust/transfer.md
 msgid "None"
-msgstr ""
+msgstr "없음"
 
 #: docs/rust/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way"
-msgstr ""
+msgstr "이전하는 동안 다른 키를 래핑하는 AES 키. 두 서버에 모두 있습니다"
 
 #: docs/rust/transfer.md
 msgid "*Register* also where the target has *Import*"
-msgstr ""
+msgstr "대상 서버에 *Import*가 있어도 *Register*를 사용합니다"
 
 #: docs/rust/transfer.md
 msgid "Uses each key: the target encrypts or signs, the key of the source decrypts or verifies"
-msgstr ""
+msgstr "키를 하나씩 사용해 봅니다. 대상 서버가 암호화하거나 서명하고, 원본 서버의 키가 복호화하거나 검증합니다"
 
 #: docs/rust/request-hook.md
 msgid "Checking requests before they leave"
-msgstr ""
+msgstr "요청을 보내기 전에 검사하기"
 
 #: docs/rust/request-hook.md
 msgid "The function"
-msgstr ""
+msgstr "함수"
 
 #: docs/rust/request-hook.md
 msgid "What happens"
-msgstr ""
+msgstr "일어나는 일"
 
 #: docs/rust/request-hook.md
 msgid "The message is sent as it is."
-msgstr ""
+msgstr "메시지를 그대로 보냅니다."
 
 #: docs/rust/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))."
-msgstr ""
+msgstr "대신 이 메시지를 보냅니다. 같은 메시지에 필드를 추가한 것입니다([규칙](1))."
 
 #: docs/rust/request-hook.md
 msgid "Giving it to a client"
-msgstr ""
+msgstr "클라이언트에 지정하기"
 
 #: docs/rust/request-hook.md
 msgid "The error"
-msgstr ""
+msgstr "오류"
 
 #: docs/rust/request-hook.md
 msgid "A whole program"
-msgstr ""
+msgstr "전체 프로그램"
 
 #: docs/rust/request-hook.md
 msgid "A rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. It runs against any server, and against the [test server](1):"
-msgstr ""
+msgstr "프로그램이 서버에 생성을 요청하는 키에 대한 규칙입니다. *Create*는 AES이고 그룹이 있을 때만 허용하고, *Create Key Pair*는 절대 허용하지 않습니다. **모든 키에 대한 규칙은 아닙니다.** *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key*, *Join Split Key*도 키를 만드는데, 이 훅은 이런 작업을 통과시킵니다. 빈틈이 없어야 하는 규칙은 이 작업들도 검사해야 합니다. 어떤 서버에서도 실행할 수 있고, [테스트 서버](1)에서도 실행할 수 있습니다:"
 
 #: docs/rust/agility.md
 msgid "Item"
-msgstr ""
+msgstr "항목"
 
 #: docs/rust/agility.md
 msgid "The default"
-msgstr ""
+msgstr "기본값"
 
 #: docs/rust/envelope.md
 msgid "Sealing and opening bytes"
-msgstr ""
+msgstr "바이트를 봉인하고 열기"
 
 #: docs/rust/envelope.md
 msgid "A column of a database"
-msgstr ""
+msgstr "데이터베이스의 컬럼"
 
 #: docs/rust/envelope.md
 msgid "Finding a row by its value"
-msgstr ""
+msgstr "값으로 행 찾기"
 
 #: docs/rust/envelope.md
 msgid "From 1.3.0 on. A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "1.3.0부터 사용할 수 있습니다. 두 번째 컬럼에 값의 지문을 저장하고, 쿼리는 이 지문을 비교합니다. **이 컬럼은 어떤 행의 값이 서로 같은지 드러냅니다.** 다른 무엇보다 먼저 [드러나는 것](1)과 사용하면 안 되는 컬럼을 읽으세요."
 
 #: docs/rust/envelope.md
 msgid "Error"
-msgstr ""
+msgstr "오류"
 
 #: docs/rust/envelope.md
 msgid "Any other"
-msgstr ""
+msgstr "그 밖의 오류"
 
 #: docs/rust/envelope.md
 msgid "Only the envelope's key."
-msgstr ""
+msgstr "봉투의 키만."
 
 #: docs/rust/envelope.md
 msgid "Opens data sealed with any key the client may use."
-msgstr ""
+msgstr "클라이언트가 사용할 수 있는 어떤 키로 봉인한 데이터든 엽니다."
 
 #: docs/rust/envelope.md
 msgid "Off."
-msgstr ""
+msgstr "꺼짐."
 
 #: docs/rust/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on."
-msgstr ""
+msgstr "봉인하는 데이터를 암호화하는 방식입니다. 1 또는 2입니다([두 스위트](1)). 읽을 때는 둘 다 읽습니다. 1.5.0부터."
 
 #: docs/rust/envelope.md
 msgid "Rotating the KMS key: rewrap"
-msgstr ""
+msgstr "KMS 키 교체: 다시 래핑"
 
 #: docs/rust/envelope.md
 msgid "Many files, and a run that can stop"
-msgstr ""
+msgstr "많은 파일과 중단될 수 있는 실행"
 
 #: docs/rust/envelope.md
 msgid "What sealed data says of itself"
-msgstr ""
+msgstr "봉인된 데이터에 담긴 정보"
 
 #: docs/rust/safety.md
 msgid "Threads"
-msgstr ""
+msgstr "스레드"
 
 #: docs/rust/safety.md
 msgid "Use from threads"
-msgstr ""
+msgstr "스레드에서 사용하기"
 
 #: docs/rust/safety.md
 msgid "Blocking and timeouts"
-msgstr ""
+msgstr "블로킹과 타임아웃"
 
 #: docs/rust/safety.md
 msgid "What a faulty or malicious server can do"
-msgstr ""
+msgstr "결함이 있거나 악의적인 서버가 할 수 있는 일"
 
 #: docs/rust/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off."
-msgstr ""
+msgstr "프로그램이 끄지 않는 한 서버의 인증서와 이름을 검증합니다."
 
 #: docs/rust/safety.md
 msgid "**In logs.**"
-msgstr ""
+msgstr "**로그에서.**"
 
 #: docs/rust/safety.md
 msgid "Printing"
-msgstr ""
+msgstr "출력하는 것"
 
 #: docs/rust/safety.md
 msgid "Shows"
-msgstr ""
+msgstr "보이는 것"
 
 #: docs/rust/safety.md
 msgid "**Everything**: the message as it arrived."
-msgstr ""
+msgstr "**모든 것**: 도착한 그대로의 메시지."
 
 #: docs/rust/stability.md
 msgid "Current status"
-msgstr ""
+msgstr "현재 상태"
 
 #: docs/rust/stability.md
 msgid "Today"
-msgstr ""
+msgstr "현재"
 
 #: docs/rust/stability.md
 msgid "Releases"
-msgstr ""
+msgstr "릴리스"
 
 #: docs/rust/stability.md
 msgid "Changelog"
-msgstr ""
+msgstr "변경 이력"
 
 #: docs/rust/stability.md
 msgid "Compatibility promise"
-msgstr ""
+msgstr "호환성 약속"
 
 #: docs/rust/stability.md
 msgid "What does not change"
-msgstr ""
+msgstr "바뀌지 않는 것"
 
 #: docs/rust/stability.md
 msgid "These are fixed, and a test or a generator holds each:"
-msgstr ""
+msgstr "다음은 고정되어 있으며, 각각을 테스트나 생성기가 보장합니다:"
 
 #: docs/rust/stability.md
 msgid "Why it can be relied on"
-msgstr ""
+msgstr "믿을 수 있는 이유"
 
 #: docs/rust/stability.md
 msgid "What is sent by default"
-msgstr ""
+msgstr "기본적으로 보내는 것"
 
 #: docs/rust/stability.md
 msgid "What KMIP says. What a particular server needs is a setting that is off by default, never a new default ([decision 0013](1))."
-msgstr ""
+msgstr "KMIP가 정한 것입니다. 특정 서버에 필요한 것은 기본적으로 꺼져 있는 설정으로 제공하며, 절대 새 기본값이 되지 않습니다([결정 0013](1))."
 
 #: docs/rust/stability.md
 msgid "The oldest Rust that builds it"
-msgstr ""
+msgstr "빌드할 수 있는 가장 오래된 Rust"
 
 #: docs/rust/stability.md
 msgid "What can change"
-msgstr ""
+msgstr "바뀔 수 있는 것"
 
 #: docs/rust/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes."
-msgstr ""
+msgstr "KMIP 3.0은 OASIS에서 아직 초안입니다. 라이브러리의 3.0 지원은 초안을 따르며, 표준이 바뀌면 바뀐 표준을 따릅니다."
 
 #: docs/rust/stability.md
 msgid "The format of a server profile file is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "서버 프로필 파일의 형식은 확정되었습니다. `format: 1`인 파일은 이후의 모든 버전에서 똑같이 읽힙니다([형식](1))."
 
 #: docs/rust/stability.md
 msgid "How the interface grows without breaking"
-msgstr ""
+msgstr "호환성을 깨지 않고 인터페이스가 늘어나는 방식"
 
 #: docs/rust/stability.md
 msgid "What may be added"
-msgstr ""
+msgstr "추가될 수 있는 것"
 
 #: docs/rust/stability.md
 msgid "What it adds"
-msgstr ""
+msgstr "추가하는 것"
 
 #: docs/rust/stability.md
 msgid "Upgrading from one version to another"
-msgstr ""
+msgstr "버전 업그레이드"
 
 #: docs/rust/stability.md
 msgid "Run the program against your server before trusting it. The library is tested against three real servers ([what was tested](1)); yours may be another."
-msgstr ""
+msgstr "프로그램을 믿기 전에 사용 중인 서버에서 실행해 보세요. 라이브러리는 실제 서버 세 가지에서 테스트했습니다([테스트한 내용](1)). 사용 중인 서버는 다른 것일 수 있습니다."
 
 #: docs/rust/stability.md
 msgid "Known gaps"
-msgstr ""
+msgstr "아직 없는 기능"
 
 #: docs/rust/stability.md
 msgid "A long-term-support branch or backports."
-msgstr ""
+msgstr "장기 지원 브랜치나 백포트."
 
 #: docs/c-abi.md
 msgid "From source"
-msgstr ""
+msgstr "소스에서"
 
 #: docs/c-abi.md
 msgid "It writes a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, prints `ready` and two ports (the first is KMIP over TLS, the second HTTPS), and serves until its standard input is closed. In another terminal, with the first port:"
-msgstr ""
+msgstr "인증 기관, 서버 인증서, 클라이언트 인증서를 `/tmp/kmipkit-certs`에 만들고, `ready`와 포트 두 개를 출력합니다(첫 번째는 TLS를 통한 KMIP, 두 번째는 HTTPS). 그리고 표준 입력이 닫힐 때까지 요청을 처리합니다. 다른 터미널에서 첫 번째 포트를 사용해 실행하세요:"
 
 #: docs/c-abi.md
 msgid "There is one pattern, and the sixty-six operations follow it:"
-msgstr ""
+msgstr "패턴은 하나이고, 예순여섯 개의 작업이 모두 이 패턴을 따릅니다:"
 
 #: docs/c-abi.md
 msgid "A list of attributes."
-msgstr ""
+msgstr "속성의 목록."
 
 #: docs/c-abi.md
 msgid "An item of a message: a value with its tag, or a structure of items."
-msgstr ""
+msgstr "메시지의 항목. 태그가 있는 값이거나, 항목으로 이루어진 구조체입니다."
 
 #: docs/c-abi.md
 msgid "Create a key, find it, activate it, rotate it, retire it; attributes and *Locate*"
-msgstr ""
+msgstr "키를 만들고, 찾고, 활성화하고, 교체하고, 사용을 종료하기, 속성과 *Locate*"
 
 #: docs/c-abi.md
 msgid "Find out why something fails"
-msgstr ""
+msgstr "실패하는 이유 알아내기"
 
 #: docs/c-abi.md
 msgid "Measure what a server needs beyond the standard, and write its profile"
-msgstr ""
+msgstr "서버에 표준 외에 무엇이 필요한지 측정하고 프로필 만들기"
 
 #: docs/c-abi.md
 msgid "Give a TLS library a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS에 남아 있는 개인 키를 TLS 라이브러리에 제공하기(1.3.0부터)"
 
 #: docs/c-abi.md
 msgid "Every operation and its function"
-msgstr ""
+msgstr "모든 작업과 그 함수"
 
 #: docs/c-abi.md
 msgid "How it is made"
-msgstr ""
+msgstr "만드는 방법"
 
 #: docs/c-abi.md
 msgid "File"
-msgstr ""
+msgstr "파일"
 
 #: docs/c-abi.md
 msgid "What it has"
-msgstr ""
+msgstr "들어 있는 것"
 
 #: docs/c-abi.md
 msgid "How it is tested"
-msgstr ""
+msgstr "테스트하는 방법"
 
 #: docs/c-abi.md
 msgid "Test"
-msgstr ""
+msgstr "테스트"
 
 #: docs/c/building.md
 msgid "pkg-config"
-msgstr ""
+msgstr "pkg-config"
 
 #: docs/c/building.md
 msgid "Optional"
-msgstr ""
+msgstr "선택 사항"
 
 #: docs/c/building.md
 msgid "empty"
-msgstr ""
+msgstr "비어 있음"
 
 #: docs/c/building.md
 msgid "From a release archive"
-msgstr ""
+msgstr "릴리스 아카이브에서"
 
 #: docs/c/building.md
 msgid "Platform"
-msgstr ""
+msgstr "플랫폼"
 
 #: docs/c/building.md
 msgid "Static linking"
-msgstr ""
+msgstr "정적 링크"
 
 #: docs/c/building.md
 msgid "Yes"
-msgstr ""
+msgstr "예"
 
 #: docs/c/building.md
 msgid "No"
-msgstr ""
+msgstr "아니요"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own; any JOSE library verifies them ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "KMS를 절대 떠나지 않는 키로 서명한 JSON Web Token과 이를 검증하는 JWK Set을 보여 줍니다. 키를 바꾸는 동안에도 동작합니다. 토큰은 예제가 직접 만들며, 어떤 JOSE 라이브러리로도 검증할 수 있습니다([가이드](1)). 1.3.0부터"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on"
-msgstr ""
+msgstr "키를 래핑해서 다른 KMIP 서버로 이전합니다. 모의 실행, 이전, 보고서, 식별자 표를 보여 줍니다([가이드](1)). 두 번째 서버(`KMIP_TARGET_HOST`)와 두 서버의 래핑 키가 필요합니다. 1.3.0부터"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Building them"
-msgstr ""
+msgstr "빌드하기"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "What they share"
-msgstr ""
+msgstr "공유하는 코드"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Address and port to listen on."
-msgstr ""
+msgstr "수신할 주소와 포트."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "PEM file with the authority that signed the certificates of the servers to accept."
-msgstr ""
+msgstr "연결을 수락할 서버의 인증서에 서명한 인증 기관의 PEM 파일."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "모든 예제는 자신이 만든 것을 제거합니다. 예제가 실패하면 오류의 종류와 무슨 일이 있었는지를 출력합니다. 서버가 거부한 것이라면 서버가 준 사유도 출력하고, 라이브러리가 알 수 있으면 무엇을 확인할지 힌트도 출력합니다."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "How the examples are written"
-msgstr ""
+msgstr "예제를 작성한 방식"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Installing"
-msgstr ""
+msgstr "설치하기"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Building"
-msgstr ""
+msgstr "빌드하기"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Developing"
-msgstr ""
+msgstr "개발하기"
 
 #: docs/c/connecting.md
 msgid "Fields"
-msgstr ""
+msgstr "필드"
 
 #: docs/c/connecting.md
 msgid "Form"
-msgstr ""
+msgstr "형식"
 
 #: docs/c/connecting.md
 msgid "`certificate_file` and `key_file`"
-msgstr ""
+msgstr "`certificate_file`과 `key_file`"
 
 #: docs/c/connecting.md
 msgid "`certificate_pem` and `key_pem`"
-msgstr ""
+msgstr "`certificate_pem`과 `key_pem`"
 
 #: docs/c/connecting.md
 msgid "The same two, in memory."
-msgstr ""
+msgstr "같은 두 가지를 메모리에서 받습니다."
 
 #: docs/c/connecting.md
 msgid "`pkcs12` and `pkcs12_password`"
-msgstr ""
+msgstr "`pkcs12`와 `pkcs12_password`"
 
 #: docs/c/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crl_file`](2) they are read for each connection."
-msgstr ""
+msgstr "클라이언트는 첫 연결을 열 때 인증 기관 파일과 자신의 인증서 파일, 키 파일을 한 번 읽고 OpenSSL 컨텍스트를 만듭니다. 그 뒤에 여는 연결(끊어진 뒤 다시 여는 연결, 요청마다 여는 연결, 풀의 다른 연결)은 이 컨텍스트를 사용하며, 파일이나 시스템의 인증 기관을 다시 읽지 않습니다([성능](1)). 디스크에서 갱신한 인증서는 그 뒤에 연결하는 클라이언트와 풀이 사용합니다. [`crl_file`](2)을 지정하면 연결마다 파일을 읽습니다."
 
 #: docs/c/connecting.md
 msgid "the newest"
-msgstr ""
+msgstr "가장 최신 버전"
 
 #: docs/c/connecting.md
 msgid "OpenSSL's"
-msgstr ""
+msgstr "OpenSSL의 기본값"
 
 #: docs/c/connecting.md
 msgid "The wait for the connection to open."
-msgstr ""
+msgstr "연결이 열리기를 기다리는 시간."
 
 #: docs/c/connecting.md
 msgid "Function"
-msgstr ""
+msgstr "함수"
 
 #: docs/c/messages.md
 msgid "Nothing."
-msgstr ""
+msgstr "없음."
 
 #: docs/c/messages.md
 msgid "In the specification"
-msgstr ""
+msgstr "명세에서"
 
 #: docs/c/messages.md
 msgid "In C"
-msgstr ""
+msgstr "C에서"
 
 #: docs/c/messages.md
 msgid "*Unique Identifier*"
-msgstr ""
+msgstr "*Unique Identifier*"
 
 #: docs/c/messages.md
 msgid "null"
-msgstr ""
+msgstr "널"
 
 #: docs/c/messages.md
 msgid "Enumeration"
-msgstr ""
+msgstr "열거형"
 
 #: docs/c/messages.md
 msgid "List"
-msgstr ""
+msgstr "목록"
 
 #: docs/c/messages.md
 msgid "The nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "배치의 n번째 식별자이며 0부터 셉니다. 음수는 뒤에서부터 셉니다."
 
 #: docs/c/messages.md
 msgid "Constants"
-msgstr ""
+msgstr "상수"
 
 #: docs/c/messages.md
 msgid "Name"
-msgstr ""
+msgstr "이름"
 
 #: docs/c/messages.md
 msgid "Tag"
-msgstr ""
+msgstr "태그"
 
 #: docs/c/messages.md
 msgid "Every attribute by its name"
-msgstr ""
+msgstr "모든 속성을 이름으로"
 
 #: docs/c/messages.md
 msgid "Structures from named fields"
-msgstr ""
+msgstr "이름 있는 필드로 만드는 구조체"
 
 #: docs/c/messages.md
 msgid "Date Time"
-msgstr ""
+msgstr "Date Time"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
-msgstr ""
+msgstr "알아 둘 점([결정 0065](1)):"
 
 #: docs/c/messages.md
 msgid "**The version is not asked for.** An item is written as KMIP 2.1 writes it, or as 3.0 if it has something only 3.0 has, and a request sends it as its connection's version does, or fails if that version cannot say it. One of a response is read whatever its version."
-msgstr ""
+msgstr "**버전을 묻지 않습니다.** 항목은 KMIP 2.1 방식으로 쓰고, 3.0에만 있는 것이 들어 있으면 3.0 방식으로 씁니다. 요청은 항목을 연결의 버전에 맞게 보내며, 그 버전으로 표현할 수 없으면 실패합니다. 응답의 항목은 버전과 상관없이 읽습니다."
 
 #: docs/c/memory.md
 msgid "What you give"
-msgstr ""
+msgstr "사용자가 전달하는 것"
 
 #: docs/c/memory.md
 msgid "Rule"
-msgstr ""
+msgstr "규칙"
 
 #: docs/c/memory.md
 msgid "Returned by"
-msgstr ""
+msgstr "반환하는 함수"
 
 #: docs/c/memory.md
 msgid "The list"
-msgstr ""
+msgstr "목록"
 
 #: docs/c/memory.md
 msgid "Batches"
-msgstr ""
+msgstr "배치"
 
 #: docs/c/memory.md
 msgid "Object"
-msgstr ""
+msgstr "객체"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_request_validate`, `kmip_request_preview` ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_request_validate`, `kmip_request_preview`([진단](1))"
 
 #: docs/c/shortcuts.md
 msgid "the attribute *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "속성 *Cryptographic Usage Mask*"
 
 #: docs/c/shortcuts.md
 msgid "Where they are tested"
-msgstr ""
+msgstr "테스트하는 곳"
 
 #: docs/c/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this file:"
-msgstr ""
+msgstr "KMS에 있는 비밀번호나 토큰을 프로그램이 시작할 때 읽습니다. 구성에는 그 이름(`name=database-password`)이나 Unique Identifier를 적습니다. 따르는 규칙과 시크릿을 바꾸는 방법은 [프로그램 구성에 들어 있는 시크릿](1)에 있습니다. *Secret Data*만 받으며, 그 페이지의 다른 객체는 받지 않습니다. KMS가 *State*를 알려 주지 않는 객체도 받아들입니다. 이 파일을 복사하세요:"
 
 #: docs/c/cryptography.md
 msgid "Chaining operations in a batch"
-msgstr ""
+msgstr "배치에서 작업 연결하기"
 
 #: docs/c/errors.md
 msgid "Number"
-msgstr ""
+msgstr "번호"
 
 #: docs/c/errors.md
 msgid "What happened"
-msgstr ""
+msgstr "일어난 일"
 
 #: docs/c/errors.md
 msgid "Perhaps."
-msgstr ""
+msgstr "보냈을 수도 있습니다."
 
 #: docs/c/errors.md
 msgid "The TLS handshake failed."
-msgstr ""
+msgstr "TLS 핸드셰이크가 실패했습니다."
 
 #: docs/c/errors.md
 msgid "No."
-msgstr ""
+msgstr "아니요."
 
 #: docs/c/errors.md
 msgid "The request is not one KMIP allows in the connection's version, is too large, cannot be written in the connection's XML (a control character in a text), or uses what the declared product lacks."
-msgstr ""
+msgstr "요청이 연결의 버전에서 KMIP가 허용하지 않는 것이거나, 너무 크거나, 연결의 XML로 쓸 수 없거나(텍스트의 제어 문자), 선언한 제품에 없는 것을 사용합니다."
 
 #: docs/c/errors.md
 msgid "Yes: the server may have done it."
-msgstr ""
+msgstr "예: 서버가 작업을 했을 수 있습니다."
 
 #: docs/c/errors.md
 msgid "Yes."
-msgstr ""
+msgstr "예."
 
 #: docs/c/errors.md
 msgid "A request of a batch the server skipped because an earlier one failed."
-msgstr ""
+msgstr "배치의 앞 요청이 실패해서 서버가 건너뛴 요청입니다."
 
 #: docs/c/errors.md
 msgid "Yes, and not done."
-msgstr ""
+msgstr "예. 수행되지는 않았습니다."
 
 #: docs/c/errors.md
 msgid "The server speaks none of the client's KMIP versions."
-msgstr ""
+msgstr "서버가 클라이언트의 KMIP 버전을 하나도 사용하지 않습니다."
 
 #: docs/c/errors.md
 msgid "Only *Discover Versions*."
-msgstr ""
+msgstr "*Discover Versions*만."
 
 #: docs/c/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on."
-msgstr ""
+msgstr "[봉투 암호화](1)로 봉인한 데이터가 열리지 않습니다. 데이터가 변경되었거나, 컨텍스트나 KMS 키가 봉인할 때와 다릅니다. 이 경우들의 메시지는 모두 같으며, 어느 경우인지 알려 주지 않습니다. 봉인된 데이터가 아닌 경우에는 메시지가 무엇이 잘못되었는지 알려 줍니다. 1.1.0부터."
 
 #: docs/c/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing."
-msgstr ""
+msgstr "데이터 키의 *Decrypt*를 보냈을 수도 있습니다. 이 요청은 아무것도 바꾸지 않습니다."
 
 #: docs/c/errors.md
 msgid "Where an error comes from"
-msgstr ""
+msgstr "오류의 출처"
 
 #: docs/c/errors.md
 msgid "The message and the detail"
-msgstr ""
+msgstr "메시지와 세부 정보"
 
 #: docs/c/errors.md
 msgid "What is wrong with the TTLV"
-msgstr ""
+msgstr "TTLV의 문제"
 
 #: docs/c/errors.md
 msgid "The bytes end in the middle of an item."
-msgstr ""
+msgstr "바이트가 항목 중간에서 끝납니다."
 
 #: docs/c/errors.md
 msgid "Bytes remain after the message."
-msgstr ""
+msgstr "메시지 뒤에 바이트가 남아 있습니다."
 
 #: docs/c/errors.md
 msgid "The tag is in a range KMIP leaves unused."
-msgstr ""
+msgstr "태그가 KMIP에서 사용하지 않는 범위에 있습니다."
 
 #: docs/c/errors.md
 msgid "The type is not one of KMIP."
-msgstr ""
+msgstr "유형이 KMIP의 유형이 아닙니다."
 
 #: docs/c/errors.md
 msgid "The type of the item cannot have that length."
-msgstr ""
+msgstr "항목의 유형이 가질 수 없는 길이입니다."
 
 #: docs/c/errors.md
 msgid "A boolean is neither 0 nor 1."
-msgstr ""
+msgstr "부울 값이 0도 1도 아닙니다."
 
 #: docs/c/errors.md
 msgid "A text is not UTF-8."
-msgstr ""
+msgstr "텍스트가 UTF-8이 아닙니다."
 
 #: docs/c/errors.md
 msgid "What a structure contains does not end where it does."
-msgstr ""
+msgstr "구조체의 내용이 구조체가 끝나는 곳에서 끝나지 않습니다."
 
 #: docs/c/errors.md
 msgid "The message does not start with a structure."
-msgstr ""
+msgstr "메시지가 구조체로 시작하지 않습니다."
 
 #: docs/c/errors.md
 msgid "In a log"
-msgstr ""
+msgstr "로그에서"
 
 #: docs/c/troubleshooting.md
 msgid "[A library without the asynchronous pool or the probe](1)"
-msgstr ""
+msgstr "[비동기 풀이나 프로브가 없는 라이브러리](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The program does not find the library when it starts](1)"
-msgstr ""
+msgstr "[프로그램이 시작할 때 라이브러리를 찾지 못함](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[A thread waits forever](1)"
-msgstr ""
+msgstr "[스레드가 끝없이 기다림](1)"
 
 #: docs/c/troubleshooting.md
 msgid "Building and linking"
-msgstr ""
+msgstr "빌드와 링크"
 
 #: docs/c/troubleshooting.md
 msgid "A library without the asynchronous pool or the probe"
-msgstr ""
+msgstr "비동기 풀이나 프로브가 없는 라이브러리"
 
 #: docs/c/troubleshooting.md
 msgid "The program does not find the library when it starts"
-msgstr ""
+msgstr "프로그램이 시작할 때 라이브러리를 찾지 못함"
 
 #: docs/c/troubleshooting.md
 msgid "Check"
-msgstr ""
+msgstr "확인할 것"
 
 #: docs/c/troubleshooting.md
 msgid "Message"
-msgstr ""
+msgstr "메시지"
 
 #: docs/c/troubleshooting.md
 msgid "The two files are not a pair."
-msgstr ""
+msgstr "두 파일이 서로 짝이 아닙니다."
 
 #: docs/c/troubleshooting.md
 msgid "TTLV over TLS"
-msgstr ""
+msgstr "TLS를 통한 TTLV"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS"
-msgstr ""
+msgstr "HTTPS"
 
 #: docs/c/troubleshooting.md
 msgid "JSON or XML"
-msgstr ""
+msgstr "JSON 또는 XML"
 
 #: docs/c/troubleshooting.md
 msgid "A thread waits forever"
-msgstr ""
+msgstr "스레드가 끝없이 기다림"
 
 #: docs/c/operations.md
 msgid "Names"
-msgstr ""
+msgstr "이름"
 
 #: docs/c/operations.md
 msgid "[What the server supports](1)"
-msgstr ""
+msgstr "[서버가 지원하는 것](1)"
 
 #: docs/c/operations.md
 msgid "[Asynchronous operations](1)"
-msgstr ""
+msgstr "[비동기 작업](1)"
 
 #: docs/c/options.md
 msgid "Server address and client identity"
-msgstr ""
+msgstr "서버 주소와 클라이언트 신원"
 
 #: docs/c/options.md
 msgid "Timeouts"
-msgstr ""
+msgstr "타임아웃"
 
 #: docs/c/options.md
 msgid "0: no wait"
-msgstr ""
+msgstr "0: 기다리지 않음"
 
 #: docs/c/options.md
 msgid "The size of a pool"
-msgstr ""
+msgstr "풀의 크기"
 
 #: docs/c/options.md
 msgid "What is accepted"
-msgstr ""
+msgstr "받아들이는 것"
 
 #: docs/c/options.md
 msgid "2.0, 2.1 and 3.0"
-msgstr ""
+msgstr "2.0, 2.1, 3.0"
 
 #: docs/c/options.md
 msgid "16 MiB"
@@ -4459,723 +4459,723 @@ msgstr "16 MiB"
 
 #: docs/c/options.md
 msgid "64 levels"
-msgstr ""
+msgstr "64단계"
 
 #: docs/c/options.md
 msgid "nothing is checked"
-msgstr ""
+msgstr "아무것도 검사하지 않음"
 
 #: docs/c/options.md
 msgid "Server compatibility"
-msgstr ""
+msgstr "서버 호환성"
 
 #: docs/c/options.md
 msgid "0: nothing is kept"
-msgstr ""
+msgstr "0: 아무것도 남기지 않음"
 
 #: docs/c/options.md
 msgid "Keeping an answer that cannot be read"
-msgstr ""
+msgstr "읽을 수 없는 응답 남기기"
 
 #: docs/c/options.md
 msgid "positive"
-msgstr ""
+msgstr "양수"
 
 #: docs/c/options.md
 msgid "A response about another object"
-msgstr ""
+msgstr "다른 객체에 관한 응답"
 
 #: docs/c/options.md
 msgid "Does"
-msgstr ""
+msgstr "하는 일"
 
 #: docs/c/options.md
 msgid "Checks the text as loading would, without loading it, and without comparing it with the profiles the library has."
-msgstr ""
+msgstr "텍스트를 불러올 때와 똑같이 검사하지만, 불러오지는 않으며 라이브러리에 있는 프로필과 비교하지도 않습니다."
 
 #: docs/c/options.md
 msgid "All of it in one sentence, for people."
-msgstr ""
+msgstr "사람이 읽을 수 있도록 전체를 한 문장으로 나타낸 것."
 
 #: docs/c/options.md
 msgid "Tracing and diagnostics"
-msgstr ""
+msgstr "추적과 진단"
 
 #: docs/c/options.md
 msgid "Null"
-msgstr ""
+msgstr "널"
 
 #: docs/c/options.md
 msgid "Whether the version below is given."
-msgstr ""
+msgstr "아래의 버전을 지정하는지 여부."
 
 #: docs/c/options.md
 msgid "null: none is sent"
-msgstr ""
+msgstr "널: 보내지 않음"
 
 #: docs/c/options.md
 msgid "The *Client Correlation Value* of the request header: a text of the program's own, which a server may write in its logs, to find there what this request did. Not the correlation value of an asynchronous operation. From 1.2.0 on."
-msgstr ""
+msgstr "요청 헤더의 *Client Correlation Value*. 프로그램이 정하는 텍스트이며, 서버가 로그에 기록할 수 있습니다. 이 요청이 한 일을 로그에서 찾는 데 사용합니다. 비동기 작업의 correlation value가 아닙니다. 1.2.0부터."
 
 #: docs/c/options.md
 msgid "null: the connection's"
-msgstr ""
+msgstr "널: 연결의 값"
 
 #: docs/c/options.md
 msgid "Other fields of the request header, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "*Maximum Response Size* 같은 요청 헤더의 다른 필드([아래](1)). 1.4.0부터."
 
 #: docs/c/options.md
 msgid "`certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password`"
-msgstr ""
+msgstr "`certificate_file`과 `key_file`, 또는 `certificate_pem`과 `key_pem`, 또는 `pkcs12`와 `pkcs12_password`"
 
 #: docs/c/options.md
 msgid "none: one of the three is required"
-msgstr ""
+msgstr "없음: 셋 중 하나는 필수"
 
 #: docs/c/options.md
 msgid "none: required, unless `insecure_accept_anyone`"
-msgstr ""
+msgstr "없음: `insecure_accept_anyone`이 아니면 필수"
 
 #: docs/c/options.md
 msgid "Structure"
-msgstr ""
+msgstr "구조체"
 
 #: docs/c/options.md
 msgid "[Custom transports](1)"
-msgstr ""
+msgstr "[사용자 정의 전송 계층](1)"
 
 #: docs/c/options.md
 msgid "The probe"
-msgstr ""
+msgstr "프로브"
 
 #: docs/c/options.md
 msgid "What is not a setting"
-msgstr ""
+msgstr "설정이 아닌 것"
 
 #: docs/c/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
-msgstr ""
+msgstr "*Decrypt*는 첫 *Encrypt*가 반환한 IV와 태그를 다시 받습니다(AES-GCM에는 둘 다 있습니다). 새 암호문은 새 IV, 새 태그와 함께 보관합니다. 이것들이 없으면 어느 쪽도 열 수 없습니다. `gcm`은 세 요청의 *Cryptographic Parameters*입니다. 모드, GCM에 필요한 *Tag Length*, 서버가 IV를 만들게 하는 *Random IV*가 있습니다."
 
 #: docs/c/pools.md
 msgid "A request"
-msgstr ""
+msgstr "요청"
 
 #: docs/c/pools.md
 msgid "Needs"
-msgstr ""
+msgstr "필요한 것"
 
 #: docs/c/pools.md
 msgid "The first connection agrees the KMIP version with the server; the others speak it without asking."
-msgstr ""
+msgstr "첫 연결이 서버와 KMIP 버전을 협상합니다. 다른 연결은 묻지 않고 그 버전을 사용합니다."
 
 #: docs/c/pools.md
 msgid "Hold a client for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "클라이언트는 작업 한 단위 동안만 가지고 있으세요. 스레드가 살아 있는 내내 가지고 있으면 다른 스레드가 기다립니다."
 
 #: docs/c/pools.md
 msgid "Argument"
-msgstr ""
+msgstr "인수"
 
 #: docs/c/pools.md
 msgid "Cancelling a request"
-msgstr ""
+msgstr "요청 취소하기"
 
 #: docs/c/pools.md
 msgid "Keeping one connection"
-msgstr ""
+msgstr "연결 하나를 계속 사용하기"
 
 #: docs/c/pools.md
 msgid "Nothing was sent"
-msgstr ""
+msgstr "아무것도 보내지 않은 경우"
 
 #: docs/c/pools.md
 msgid "The version"
-msgstr ""
+msgstr "버전"
 
 #: docs/c/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*."
-msgstr ""
+msgstr "서버가 보내는 그 밖의 작업은 모두 *Operation Not Supported*로 거부합니다."
 
 #: docs/c/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. Unless the program reads them, the library ignores them, or, if one is marked critical, refuses the whole message with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed."
-msgstr ""
+msgstr "서버는 벤더가 KMIP에 추가하는 *Message Extension*을 요청에 넣을 수 있습니다. 프로그램이 읽지 않으면 라이브러리는 이를 무시합니다. 필수(critical)로 표시된 것이 있으면 KMIP의 규정대로 메시지 전체를 *Unknown Message Extension*으로 거부하고, 그 메시지의 어떤 것도 수행하지 않습니다."
 
 #: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
-msgstr ""
+msgstr "TLS로 직접, `/kmip`"
 
 #: docs/c/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "메시지가 이 경로로 HTTPS `POST` 요청으로 도착합니다. 경로를 지정하면 `https`도 켜집니다."
 
 #: docs/c/server-requests.md
 msgid "0: 5 minutes"
-msgstr ""
+msgstr "0: 5분"
 
 #: docs/c/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
-msgstr ""
+msgstr "연결해 온 서버와의 TLS 핸드셰이크 전체에 걸릴 수 있는 시간입니다. 읽기와 쓰기가 어떻게 나뉘든 상관없습니다. 이 시간이 지나면 핸드셰이크가 실패하고 연결을 닫습니다. 그래서 가끔 한 바이트씩 보내는 방법으로 연결을 붙잡아 둘 수 없습니다. 음수이면 읽기와 쓰기마다 적용되는 `timeout_ms` 외에는 제한이 없습니다."
 
 #: docs/c/server-requests.md
 msgid "0: TLS 1.2"
-msgstr ""
+msgstr "0: TLS 1.2"
 
 #: docs/c/server-requests.md
 msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "널: Mozilla의 서버용 \"intermediate\" 목록(AES-GCM이나 ChaCha20-Poly1305를 사용하는 ECDHE와 DHE). TLS 1.3은 스위트 세 가지"
 
 #: docs/c/server-requests.md
 msgid "false"
-msgstr ""
+msgstr "false"
 
 #: docs/c/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests."
-msgstr ""
+msgstr "인증서가 있든 없든 모든 상대방을 받아들입니다. 그러면 포트에 접근할 수 있는 사람은 누구나 프로그램에 키를 보낼 수 있습니다. 테스트에만 사용하세요."
 
 #: docs/c/server-requests.md
 msgid "Carrying the messages yourself"
-msgstr ""
+msgstr "메시지를 직접 전달하기"
 
 #: docs/c/probe.md
 msgid "There are two ways:"
-msgstr ""
+msgstr "두 가지 방법이 있습니다:"
 
 #: docs/c/probe.md
 msgid "The options"
-msgstr ""
+msgstr "옵션"
 
 #: docs/c/probe.md
 msgid "If not set"
-msgstr ""
+msgstr "설정하지 않으면"
 
 #: docs/c/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS."
-msgstr ""
+msgstr "TLS를 통한 KMIP의 포트와 HTTPS를 통한 KMIP의 포트."
 
 #: docs/c/probe.md
 msgid "5696 both"
-msgstr ""
+msgstr "둘 다 5696"
 
 #: docs/c/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run` and the `date` of its run."
-msgstr ""
+msgstr "서버와 통신하는 대신 재생할 교환 기록. 그 실행의 `run`과 `date`를 함께 지정합니다."
 
 #: docs/c/probe.md
 msgid "What the server said of itself."
-msgstr ""
+msgstr "서버가 자신에 대해 말한 것."
 
 #: docs/c/probe.md
 msgid "The exchanges, if `record` asked for them."
-msgstr ""
+msgstr "교환 내용. `record`로 요청했을 때만 있습니다."
 
 #: docs/c/probe.md
 msgid "The server needs `value`."
-msgstr ""
+msgstr "서버에 `value`가 필요합니다."
 
 #: docs/c/probe.md
 msgid "Not measured: `why`."
-msgstr ""
+msgstr "측정하지 않았습니다. 이유는 `why`에 있습니다."
 
 #: docs/c/probe.md
 msgid "One transport or version needs what another refuses: `why`."
-msgstr ""
+msgstr "한 전송 방식이나 버전에 필요한 것을 다른 쪽이 거부합니다. 이유는 `why`에 있습니다."
 
 #: docs/c/probe.md
 msgid "It is as KMIP says."
-msgstr ""
+msgstr "KMIP가 정한 대로입니다."
 
 #: docs/c/probe.md
 msgid "It departs from KMIP, and no setting changes it."
-msgstr ""
+msgstr "KMIP와 다르게 동작하며, 이를 바꾸는 설정이 없습니다."
 
 #: docs/c/probe.md
 msgid "The server does not have it and says so, as KMIP allows."
-msgstr ""
+msgstr "서버에 이 기능이 없으며, KMIP가 허용하는 방식으로 없다고 알려 줍니다."
 
 #: docs/c/probe.md
 msgid "The answer does not tell."
-msgstr ""
+msgstr "응답만으로는 알 수 없습니다."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
-msgstr ""
+msgstr "알고 싶은 것"
 
 #: docs/c/diagnostics.md
 msgid "Use"
-msgstr ""
+msgstr "사용할 것"
 
 #: docs/c/diagnostics.md
 msgid "What may fix it"
-msgstr ""
+msgstr "해결할 수 있는 방법"
 
 #: docs/c/diagnostics.md
 msgid "What was sent and what came back"
-msgstr ""
+msgstr "보낸 것과 받은 것"
 
 #: docs/c/diagnostics.md
 msgid "[A trace](1)"
-msgstr ""
+msgstr "[트레이스](1)"
 
 #: docs/c/diagnostics.md
 msgid "The exact bytes the server sent"
-msgstr ""
+msgstr "서버가 보낸 바이트 그대로"
 
 #: docs/c/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden."
-msgstr ""
+msgstr "보내거나 받은 메시지의 텍스트. 시크릿은 가립니다."
 
 #: docs/c/diagnostics.md
 msgid "Where the client connects again."
-msgstr ""
+msgstr "클라이언트가 다시 연결하는 곳."
 
 #: docs/c/diagnostics.md
 msgid "Which attempt this is, and how many there may be."
-msgstr ""
+msgstr "몇 번째 시도인지, 최대 몇 번까지 가능한지."
 
 #: docs/c/diagnostics.md
 msgid "The error, as text."
-msgstr ""
+msgstr "오류의 텍스트."
 
 #: docs/c/diagnostics.md
 msgid "What may fix it, or null."
-msgstr ""
+msgstr "해결할 수 있는 방법. 없으면 널입니다."
 
 #: docs/c/diagnostics.md
 msgid "The operation of the call, as KMIP names it; `Batch` for a batch. From 1.2.0 on."
-msgstr ""
+msgstr "KMIP가 정한 이름으로 나타낸 호출의 작업. 배치이면 `Batch`입니다. 1.2.0부터."
 
 #: docs/c/diagnostics.md
 msgid "A request failed."
-msgstr ""
+msgstr "요청이 실패했습니다."
 
 #: docs/c/diagnostics.md
 msgid "A call waited for a connection of a pool that had every one in use. From 1.2.0 on."
-msgstr ""
+msgstr "풀의 모든 연결이 사용 중이어서 호출이 연결을 기다렸습니다. 1.2.0부터."
 
 #: docs/c/diagnostics.md
 msgid "What a trace never shows"
-msgstr ""
+msgstr "트레이스에 절대 나타나지 않는 것"
 
 #: docs/c/diagnostics.md
 msgid "The [shared page](1) says what is kept, what is not, and why it is off by default."
-msgstr ""
+msgstr "[공통 페이지](1)에 무엇을 남기고 무엇을 남기지 않는지, 왜 기본적으로 꺼져 있는지가 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "Each call that failed: its message, where it comes from, its kind and its hint."
-msgstr ""
+msgstr "실패한 호출마다 메시지, 오류의 출처, 종류, 힌트를 기록합니다."
 
 #: docs/c/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past."
-msgstr ""
+msgstr "라이브러리가 허용하거나 조정한 것을 기록합니다. 다시 보낸 요청, 다시 연 연결, 문제가 있었지만 읽어 낸 응답이 있습니다."
 
 #: docs/c/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners."
-msgstr ""
+msgstr "열고 닫은 연결, 풀, 프로필, 리스너."
 
 #: docs/c/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure."
-msgstr ""
+msgstr "요청과 응답의 요약, 적용 중인 설정, 실패마다 기술적인 세부 정보."
 
 #: docs/c/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS and of the transport."
-msgstr ""
+msgstr "시크릿을 뺀 메시지 텍스트와 TLS와 전송 계층의 단계."
 
 #: docs/c/telemetry.md
 msgid "What is measured, and the names a metrics backend should use, are on the [page for every language](1). From 1.2.0 on."
-msgstr ""
+msgstr "측정하는 것과 메트릭 백엔드가 사용할 이름은 [모든 언어 공통 페이지](1)에 있습니다. 1.2.0부터 사용할 수 있습니다."
 
 #: docs/c/telemetry.md
 msgid "The connections of a pool"
-msgstr ""
+msgstr "풀의 연결"
 
 #: docs/c/telemetry.md
 msgid "The parent of a span"
-msgstr ""
+msgstr "스팬의 부모"
 
 #: docs/c/post-quantum.md
 msgid "Then activate both keys. For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key Agreement* to both keys."
-msgstr ""
+msgstr "그다음 두 키를 모두 활성화하세요. ML-KEM에서는 알고리즘을 ML-KEM-768로 지정하고, 두 키 모두에 용도 *Key Agreement*를 지정하세요."
 
 #: docs/c/jwt.md
 msgid "Another"
-msgstr ""
+msgstr "그 밖의 값"
 
 #: docs/c/platform-keys.md
 msgid "With a library that signs with a callback"
-msgstr ""
+msgstr "콜백으로 서명하는 라이브러리와 함께 사용하기"
 
 #: docs/c/platform-keys.md
 msgid "The example"
-msgstr ""
+msgstr "예제"
 
 #: docs/c/byok.md
 msgid "The cloud does not import that key, or the wrapping key is not one of it. Nothing was made in the KMS"
-msgstr ""
+msgstr "클라우드가 그 키를 가져오지 않거나, 래핑 키가 그 클라우드의 것이 아닙니다. KMS에는 아무것도 만들지 않았습니다"
 
 #: docs/c/byok.md
 msgid "The KMS did not wrap the key as it was asked. It is not given"
-msgstr ""
+msgstr "KMS가 요청한 대로 키를 래핑하지 않았습니다. 그 키는 돌려주지 않습니다"
 
 #: docs/c/transfer.md
 msgid "Secret material may pass through the memory of this process in clear"
-msgstr ""
+msgstr "시크릿 자료가 평문으로 이 프로세스의 메모리를 지나갈 수 있습니다"
 
 #: docs/c/transfer.md
 msgid "Whether it got to its end, every object is in the target and the servers say nothing different of any. What could not be compared is in each object"
-msgstr ""
+msgstr "끝까지 실행되었고, 모든 객체가 대상 서버에 있으며, 두 서버의 정보가 어떤 객체에서도 다르지 않은지 여부. 비교할 수 없었던 것은 각 객체에 있습니다"
 
 #: docs/c/transfer.md
 msgid "What there is to say of the run as a whole"
-msgstr ""
+msgstr "실행 전체에 대해 알릴 내용"
 
 #: docs/c/transfer.md
 msgid "The report for people and for a program, and the table of identifiers"
-msgstr ""
+msgstr "사람과 프로그램을 위한 보고서와 식별자 표"
 
 #: docs/c/transfer.md
 msgid "Of the last two, why"
-msgstr ""
+msgstr "마지막 두 결과의 이유"
 
 #: docs/c/transfer.md
 msgid "Lists of texts: what the target does not have, what both say the same of, and what could not be compared"
-msgstr ""
+msgstr "텍스트 목록: 대상 서버에 없는 것, 두 서버의 정보가 같은 것, 비교할 수 없었던 것"
 
 #: docs/c/transfer.md
 msgid "The name, the journal or the wrapping key cannot be used, or the target makes no objects. Nothing was made"
-msgstr ""
+msgstr "이름, 저널, 래핑 키 중 하나를 사용할 수 없거나, 대상 서버가 객체를 만들지 않습니다. 아무것도 만들지 않았습니다"
 
 #: docs/c/transfer.md
 msgid "The source could not be listed, or a connection was lost before the first object"
-msgstr ""
+msgstr "원본 서버의 목록을 가져올 수 없었거나, 첫 객체 전에 연결이 끊어졌습니다"
 
 #: docs/c/request-hook.md
 msgid "Refusing"
-msgstr ""
+msgstr "거부하기"
 
 #: docs/c/request-hook.md
 msgid "Filling"
-msgstr ""
+msgstr "채우기"
 
 #: docs/c/request-hook.md
 msgid "Those of [every hook](1), and:"
-msgstr ""
+msgstr "[모든 훅](1)의 규칙과 다음 규칙이 적용됩니다:"
 
 #: docs/c/agility.md
 msgid "From the root of the repository:"
-msgstr ""
+msgstr "저장소의 루트에서:"
 
 #: docs/c/agility.md
 msgid "Key"
-msgstr ""
+msgstr "키"
 
 #: docs/c/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "다른 KMS 키로 봉인한 데이터도 엽니다. 교체한 뒤의 이전 키에 사용합니다."
 
 #: docs/c/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB."
-msgstr ""
+msgstr "봉인하는 세그먼트의 크기. 16바이트부터 16 MiB까지입니다."
 
 #: docs/c/envelope.md
 msgid "64 KiB."
-msgstr ""
+msgstr "64 KiB."
 
 #: docs/c/envelope.md
 msgid "How many bytes a reused data key seals, up to 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "재사용하는 데이터 키 하나로 봉인하는 바이트 수. 최대 1 TiB입니다(1.3.0부터). 0이면 재사용을 끕니다."
 
 #: docs/c/envelope.md
 msgid "1 GiB."
-msgstr ""
+msgstr "1 GiB."
 
 #: docs/c/envelope.md
 msgid "Streams"
-msgstr ""
+msgstr "스트림"
 
 #: docs/c/envelope.md
 msgid "Files"
-msgstr ""
+msgstr "파일"
 
 #: docs/c/safety.md
 msgid "One thread at a time, which need not be the one that accepted it."
-msgstr ""
+msgstr "한 번에 스레드 하나만 사용할 수 있습니다. 연결을 수락한 스레드가 아니어도 됩니다."
 
 #: docs/c/stability.md
 msgid "Said here so that nobody looks for it:"
-msgstr ""
+msgstr "찾아 헤매지 않도록 여기에 적어 둡니다:"
 
 #: docs/c/bindings.md
 msgid "Source"
-msgstr ""
+msgstr "소스"
 
 #: docs/c/bindings.md
 msgid "The Foreign Function & Memory API"
-msgstr ""
+msgstr "The Foreign Function & Memory API"
 
 #: docs/c/bindings.md
 msgid "cgo"
-msgstr ""
+msgstr "cgo"
 
 #: docs/c/bindings.md
 msgid "An addon in C, through Node-API"
-msgstr ""
+msgstr "Node-API를 사용하는 C 애드온"
 
 #: docs/c/bindings.md
 msgid "The library"
-msgstr ""
+msgstr "라이브러리"
 
 #: docs/c/bindings.md
 msgid "Functions the library calls"
-msgstr ""
+msgstr "라이브러리가 호출하는 함수"
 
 #: docs/c/bindings.md
 msgid "Binding"
-msgstr ""
+msgstr "바인딩"
 
 #: docs/java.md
 msgid "**How it is made**"
-msgstr ""
+msgstr "**만드는 방법**"
 
 #: docs/java.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Discover Versions*, *Create*, *Get* and *Destroy*, which is what this program needs, and the life of a key, its attributes, *Locate*, and an *Encrypt* and *Decrypt* that are a XOR, keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr ""
+msgstr "**사용할 KMIP 서버가 없나요?** 저장소에 테스트에서 사용하는 서버가 있습니다. 이 프로그램에 필요한 *Discover Versions*, *Create*, *Get*, *Destroy*에 응답합니다. 키의 수명 주기, 속성, *Locate*에도 응답하고, *Encrypt*와 *Decrypt*는 XOR로 처리하며, 객체는 메모리에 보관합니다([응답하는 작업](1)). KMS가 아닙니다. 클론한 저장소에서 실행하세요:"
 
 #: docs/java.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, with that first port:"
-msgstr ""
+msgstr "인증 기관, 서버 인증서, 클라이언트 인증서를 `/tmp/kmipkit-certs`에 만들고, 표준 입력이 닫힐 때까지 첫 번째 포트에서 수신합니다(첫 번째는 TLS를 통한 KMIP, 두 번째는 HTTPS). 다른 터미널에서 첫 번째 포트를 사용해 실행하세요:"
 
 #: docs/java.md
 msgid "**Against your server**, the same command with its address and your certificates:"
-msgstr ""
+msgstr "**사용 중인 서버**에서는 같은 명령에 서버의 주소와 인증서를 지정합니다:"
 
 #: docs/java.md
 msgid "A request is started with a shortcut, refined, and sent:"
-msgstr ""
+msgstr "요청은 단축 호출로 시작해서, 세부를 지정하고, 보냅니다:"
 
 #: docs/java.md
 msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr ""
+msgstr "요청 형식은 단축 호출이 없는 작업(*Query*, *Export*, *Derive Key*...), 단축 호출이 다루지 않는 필드, 모든 작업의 요청을 처리하는 코드에 사용합니다([요청](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
-msgstr ""
+msgstr "[설치와 실행](1)"
 
 #: docs/java.md
 msgid "Write the requests programs write most in one line, as in Rust"
-msgstr ""
+msgstr "자주 쓰는 요청을 Rust처럼 한 줄로 작성하기"
 
 #: docs/java.md
 msgid "Build any request, read a response; attributes; any structure of KMIP"
-msgstr ""
+msgstr "모든 요청 만들기, 응답 읽기, 속성, KMIP의 모든 구조체"
 
 #: docs/java.md
 msgid "Take a password of the program's settings from the KMS"
-msgstr ""
+msgstr "프로그램 설정용 비밀번호를 KMS에서 가져오기"
 
 #: docs/java.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; stop listening"
-msgstr ""
+msgstr "서버가 보내는 것(*Put*, *Notify*, *Query*) 받기, 수신 멈추기"
 
 #: docs/java.md
 msgid "[Answering the server](1), [stopping](2)"
-msgstr ""
+msgstr "[서버에 응답하기](1), [멈추기](2)"
 
 #: docs/java.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection, a call or a batch"
-msgstr ""
+msgstr "일부 형식만 읽는 서버와 통신하기: 서버의 프로필, 연결이나 호출이나 배치의 설정"
 
 #: docs/java.md
 msgid "[Connecting: a server's profile](1), [every setting](2), [profiles.md](3)"
-msgstr ""
+msgstr "[연결: 서버의 프로필](1), [모든 설정](2), [profiles.md](3)"
 
 #: docs/java.md
 msgid "Ask a server which profile it needs; load a profile from a file"
-msgstr ""
+msgstr "서버에 어떤 프로필이 필요한지 묻기, 파일에서 프로필 불러오기"
 
 #: docs/java.md
 msgid "[Detecting a server's profile](1), [loading one](2)"
-msgstr ""
+msgstr "[서버의 프로필 감지하기](1), [프로필 불러오기](2)"
 
 #: docs/java.md
 msgid "[Encrypted columns](1)"
-msgstr ""
+msgstr "[암호화된 컬럼](1)"
 
 #: docs/java.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS의 어떤 인증서가 곧 만료되는지 확인하고 다시 발급받기(1.3.0부터)"
 
 #: docs/java.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on)"
-msgstr ""
+msgstr "정책 없이 KMS에 어떤 키와 인증서가 있는지 확인하고, 그 CycloneDX CBOM 만들기(1.4.0부터)"
 
 #: docs/java.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused; rotate and migrate keys; follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "프로그램을 바꾸지 않고 알고리즘 바꾸기. 정책 파일이 키를 만드는 방법과 거부할 것을 정합니다. 키를 교체하고 마이그레이션하며, 폴더나 KMS나 중앙 서버의 정책을 따릅니다(별도 패키지)"
 
 #: docs/java.md
 msgid "What happens when a connection is lost; what is sent again; pools"
-msgstr ""
+msgstr "연결이 끊어지면 일어나는 일, 다시 보내는 것, 풀"
 
 #: docs/java.md
 msgid "Every operation and its method"
-msgstr ""
+msgstr "모든 작업과 그 메서드"
 
 #: docs/java.md
 msgid "Every shortcut, with its Rust name"
-msgstr ""
+msgstr "모든 단축 호출과 Rust에서의 이름"
 
 #: docs/java.md
 msgid "Every exception, its cause and what to do"
-msgstr ""
+msgstr "모든 예외와 원인, 해결 방법"
 
 #: docs/java.md
 msgid "How the binding is made, generated and tested"
-msgstr ""
+msgstr "바인딩을 만들고 생성하고 테스트하는 방법"
 
 #: docs/java.md
 msgid "Every class, method and constant"
-msgstr ""
+msgstr "모든 클래스, 메서드, 상수"
 
 #: docs/java/install.md
 msgid "Installing and running"
-msgstr ""
+msgstr "설치와 실행"
 
 #: docs/java/install.md
 msgid "Where the program runs:"
-msgstr ""
+msgstr "프로그램을 실행하는 곳:"
 
 #: docs/java/install.md
 msgid "3.0 or later, or none"
-msgstr ""
+msgstr "3.0 이상, 또는 없음"
 
 #: docs/java/install.md
 msgid "Building the native library ([platforms.md](1))."
-msgstr ""
+msgstr "네이티브 라이브러리 빌드([platforms.md](1))."
 
 #: docs/java/install.md
 msgid "OpenSSL's headers"
-msgstr ""
+msgstr "OpenSSL 헤더"
 
 #: docs/java/install.md
 msgid "3.0 or later"
-msgstr ""
+msgstr "3.0 이상"
 
 #: docs/java/install.md
 msgid "Building the native library."
-msgstr ""
+msgstr "네이티브 라이브러리 빌드."
 
 #: docs/java/install.md
 msgid "The file, in the unpacked archive"
-msgstr ""
+msgstr "압축을 푼 아카이브 안의 파일"
 
 #: docs/java/install.md
 msgid "Links to the system's OpenSSL 3."
-msgstr ""
+msgstr "시스템의 OpenSSL 3에 링크합니다."
 
 #: docs/java/install.md
 msgid "OpenSSL inside."
-msgstr ""
+msgstr "OpenSSL이 내장되어 있습니다."
 
 #: docs/java/install.md
 msgid "Building from source"
-msgstr ""
+msgstr "소스에서 빌드하기"
 
 #: docs/java/install.md
 msgid "Flag"
-msgstr ""
+msgstr "플래그"
 
 #: docs/java/install.md
 msgid "Finding the native library"
-msgstr ""
+msgstr "네이티브 라이브러리 찾기"
 
 #: docs/java/install.md
 msgid "Meant for"
-msgstr ""
+msgstr "용도"
 
 #: docs/java/install.md
 msgid "The file named by the environment variable `KMIPKIT_LIBRARY`"
-msgstr ""
+msgstr "환경 변수 `KMIPKIT_LIBRARY`가 가리키는 파일"
 
 #: docs/java/install.md
 msgid "Tried first: the distribution's updates of OpenSSL, and its configuration, apply; [with a FIPS provider](1)."
-msgstr ""
+msgstr "먼저 시도합니다. 배포판의 OpenSSL 업데이트와 구성이 적용됩니다. [FIPS 프로바이더와 함께](1) 사용할 수도 있습니다."
 
 #: docs/java/install.md
 msgid "Used when the first does not load (no `libssl.so.3`)."
-msgstr ""
+msgstr "첫 번째 것을 불러오지 못할 때 사용합니다(`libssl.so.3`이 없음)."
 
 #: docs/java/install.md
 msgid "macOS, Windows"
-msgstr ""
+msgstr "macOS, Windows"
 
 #: docs/java/install.md
 msgid "None: the system has no OpenSSL to link to."
-msgstr ""
+msgstr "없음: 시스템에 링크할 OpenSSL이 없습니다."
 
 #: docs/java/install.md
 msgid "Used."
-msgstr ""
+msgstr "사용합니다."
 
 #: docs/java/install.md
 msgid "A library of your own"
-msgstr ""
+msgstr "직접 준비한 라이브러리"
 
 #: docs/java/install.md
 msgid "What to ship"
-msgstr ""
+msgstr "함께 배포할 것"
 
 #: docs/java/install.md
 msgid "Linux x86-64 (`ubuntu-latest`)"
-msgstr ""
+msgstr "Linux x86-64 (`ubuntu-latest`)"
 
 #: docs/java/install.md
 msgid "macOS arm64 (`macos-latest`)"
-msgstr ""
+msgstr "macOS arm64 (`macos-latest`)"
 
 #: docs/java/install.md
 msgid "Windows x86-64 (`windows-latest`)"
-msgstr ""
+msgstr "Windows x86-64 (`windows-latest`)"
 
 #: bindings/java/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server. From 1.2.0 on."
-msgstr ""
+msgstr "양자 내성 키: ML-DSA로 서명하고 검증하며, ML-KEM으로 비밀을 공유합니다. 한쪽이 암호화한 메시지를 다른 쪽이 복호화하는 것까지 보여 줍니다([가이드](1)). KMIP 3.0 서버가 필요합니다. 1.2.0부터."
 
 #: bindings/java/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](1)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on."
-msgstr ""
+msgstr "KMS의 키를 AWS, Azure, Google용으로 KMS가 래핑하고, 클라우드가 가져올 수 있는 파일로 만듭니다([가이드](1)). 클라우드가 준 공개 키 파일인 `WRAPPING_KEY`가 필요합니다. 1.3.0부터."
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
-msgstr ""
+msgstr "서버는 환경 변수로 지정합니다. Rust와 C 예제의 환경 변수와 같습니다:"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on, `Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "1.1.0부터 `Envelope`는 KMS 키가 보호하는 고유한 키로 프로그램 안에서 데이터를 봉인하고, 데이터를 다시 암호화하지 않고 KMS 키를 교체합니다([봉투 암호화](1))."
 
 #: bindings/java/README.md
 msgid "Running"
-msgstr ""
+msgstr "실행하기"
 
 #: bindings/java/README.md
 msgid "What is in it"
-msgstr ""
+msgstr "들어 있는 것"
 
 #: docs/java/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. A server that does not follow KMIP in everything also needs its profile, one line more ([a server's profile](1)):"
-msgstr ""
+msgstr "이것은 포트 5696에서 TLS를 통해 TTLV를 사용하는 방식이며, 모든 KMIP 서버가 제공합니다. KMIP를 완전히 따르지 않는 서버에는 프로필도 필요하며, 한 줄만 더 쓰면 됩니다([서버의 프로필](1)):"
 
 #: docs/java/connecting.md
 msgid "TLS is done by OpenSSL inside the native library. So:"
-msgstr ""
+msgstr "TLS는 네이티브 라이브러리 안의 OpenSSL이 처리합니다. 따라서:"
 
 #: docs/java/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`) needs its passphrase:"
-msgstr ""
+msgstr "암호화된 PEM 개인 키(`BEGIN ENCRYPTED PRIVATE KEY`)에는 패스프레이즈가 필요합니다:"
 
 #: docs/java/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
-msgstr ""
+msgstr "`AsyncPool`에도 있습니다(`pool.tlsDetails()`, 1.4.0부터). 풀이 마지막으로 사용한 연결에서 협상한 내용이며, 풀을 만든 순간부터 알 수 있습니다."
 
 #: docs/java/connecting.md
 msgid "`signatureAlgorithms` says with which algorithms the server may sign the TLS handshake, and this client if it has a certificate. By default, those of OpenSSL's list:"
@@ -5191,539 +5191,539 @@ msgstr "`crlPem`은 같은 목록을 메모리에서 받습니다. 목록을 둘
 
 #: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "서버는 메시지를 HTTPS 요청으로 받거나, TTLV 대신 JSON이나 XML로 받을 수 있습니다. 각각 한 줄이면 되고, 프로그램의 다른 부분은 바뀌지 않습니다. 포트를 지정하지 않으면 TLS와 마찬가지로 5696입니다. Cosmian KMS의 HTTPS는 여기처럼 9998입니다:"
 
 #: docs/java/connecting.md
 msgid "That is what the test server says (`kmipkit-test-server`), which does not say which product it is. Cosmian KMS 5.30.0 says it, and the line is `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0` ([detecting a server's profile](1))."
-msgstr ""
+msgstr "이것은 어떤 제품인지 밝히지 않는 테스트 서버(`kmipkit-test-server`)의 출력입니다. Cosmian KMS 5.30.0은 제품을 밝히며, 그때 출력은 `the server is Cosmian KMS 5.30.0; its profile: Cosmian KMS 5.30.0`입니다([서버의 프로필 감지하기](1))."
 
 #: docs/java/connecting.md
 msgid "Detecting a server's profile"
-msgstr ""
+msgstr "서버의 프로필 감지하기"
 
 #: docs/java/connecting.md
 msgid "Loading a profile from a file"
-msgstr ""
+msgstr "파일에서 프로필 불러오기"
 
 #: docs/java/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, gets a profile as a file, in the format of the built-in ones ([profiles/format.md](1)), loaded at run time:"
-msgstr ""
+msgstr "라이브러리에 프로필이 없는 서버나 측정하지 않은 버전은 파일로 된 프로필을 사용합니다. 내장 프로필과 같은 형식이며([profiles/format.md](1)), 실행 중에 불러옵니다:"
 
 #: docs/java/connecting.md
 msgid "Load it, every version, without giving one: `Profile.find` names it after."
-msgstr ""
+msgstr "버전을 지정하지 않고 모든 버전에 적용되도록 불러옵니다. 그 뒤에 `Profile.find`로 찾을 수 있습니다."
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr ""
+msgstr "**같은 프로필을 두 번 불러오면 처음 것을 돌려줍니다.** 똑같은 `Profile`입니다. 라이브러리에 이미 있는 제품과 버전의 프로필은 내용이 완전히 같지 않으면 거부합니다. 불러온 프로필이 기존 프로필을 대체하는 일은 절대 없습니다. 프로그램 하나에서 프로필 파일을 최대 256개까지 불러올 수 있습니다."
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"
-msgstr ""
+msgstr "서버는 인증서 외에 요청마다 자격 증명을 요구할 수 있습니다. 옵션에 지정하면 요청마다 함께 보냅니다:"
 
 #: docs/java/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure."
-msgstr ""
+msgstr "이 옵션으로 만든 모든 연결이 자격 증명을 보냅니다. `Pool`이나 `AsyncPool`의 연결과 실패한 뒤 다시 연 연결도 마찬가지입니다."
 
 #: docs/java/connecting.md
 msgid "What it says"
-msgstr ""
+msgstr "알려 주는 것"
 
 #: docs/java/connecting.md
 msgid "Without it"
-msgstr ""
+msgstr "없으면"
 
 #: docs/java/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on."
-msgstr ""
+msgstr "`receive`가 줄 수 있는 가장 큰 요청과 가장 깊은 중첩입니다. 더 큰 요청이 오면 `serve`가 끝납니다. `over`가 한 번 묻습니다. 1.5.0부터."
 
 #: docs/java/connecting.md
 msgid "16 MiB and 64 levels"
-msgstr ""
+msgstr "16 MiB와 64단계"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
-msgstr ""
+msgstr "직접 작성한 페이로드로 작업을 보냅니다([아래](1))."
 
 #: docs/java/requests.md
 msgid "Sends a message you encoded ([below](1))."
-msgstr ""
+msgstr "직접 인코딩한 메시지를 보냅니다([아래](1))."
 
 #: docs/java/requests.md
 msgid "The fields of an operation"
-msgstr ""
+msgstr "작업의 필드"
 
 #: docs/java/requests.md
 msgid "Field of KMIP"
-msgstr ""
+msgstr "KMIP 필드"
 
 #: docs/java/requests.md
 msgid "A number, an enumeration, a mask"
-msgstr ""
+msgstr "숫자, 열거형, 마스크"
 
 #: docs/java/requests.md
 msgid "Text"
-msgstr ""
+msgstr "텍스트"
 
 #: docs/java/requests.md
 msgid "Bytes (*IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "바이트(*IV/Counter/Nonce*...)"
 
 #: docs/java/requests.md
 msgid "*Data*"
-msgstr ""
+msgstr "*Data*"
 
 #: docs/java/requests.md
 msgid "*Attributes*"
-msgstr ""
+msgstr "*Attributes*"
 
 #: docs/java/requests.md
 msgid "Several of one"
-msgstr ""
+msgstr "같은 필드가 여러 개"
 
 #: docs/java/requests.md
 msgid "The object with that identifier."
-msgstr ""
+msgstr "그 식별자를 가진 객체."
 
 #: docs/java/requests.md
 msgid "The object of the previous request of the batch ([batches](1)). Other values of `UniqueIdentifier` name other objects the server remembers."
-msgstr ""
+msgstr "배치에서 앞 요청의 객체([배치](1)). `UniqueIdentifier`의 다른 값은 서버가 기억하는 다른 객체를 가리킵니다."
 
 #: docs/java/requests.md
 msgid "An object by its *Name*."
-msgstr ""
+msgstr "*Name*으로 지정한 객체."
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "1.4.0부터는 KMIP 속성마다 값의 타입에 맞게 속성을 추가하는 메서드와 속성을 읽는 같은 이름의 메서드도 있어서, 태그가 필요 없습니다:"
 
 #: docs/java/requests.md
 msgid "Build"
-msgstr ""
+msgstr "만들기"
 
 #: docs/java/requests.md
 msgid "The text of an item can have a zero character (`\"\\0\"`), so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one before anything is sent. From 1.4.0 on."
-msgstr ""
+msgstr "항목의 텍스트에는 0 문자(`\"\\0\"`)가 들어갈 수 있으므로, 읽은 항목을 원래대로 다시 쓸 수 있습니다. 이 문자가 없는 XML만 예외입니다. 요청이나 구조체의 텍스트 필드는 여전히 아무것도 보내기 전에 이 문자를 거부합니다. 1.4.0부터."
 
 #: docs/java/requests.md
 msgid "The structures every program builds"
-msgstr ""
+msgstr "모든 프로그램이 만드는 구조체"
 
 #: docs/java/requests.md
 msgid "*Revocation Reason*"
-msgstr ""
+msgstr "*Revocation Reason*"
 
 #: docs/java/requests.md
 msgid "*Cryptographic Domain Parameters*"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*"
 
 #: docs/java/requests.md
 msgid "*Protocol Version*"
-msgstr ""
+msgstr "*Protocol Version*"
 
 #: docs/java/requests.md
 msgid "Every structure as a class"
-msgstr ""
+msgstr "클래스로 제공하는 모든 구조체"
 
 #: docs/java/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag.MAC_SIGNATURE_KEY_INFORMATION`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag.RANDOM_NUMBER_GENERATOR`, a *Random Number Generator*. 0 is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**둘에는 `tag`가 있습니다.** 항목이 두 태그 중 하나를 가질 수 있기 때문입니다. `KeyInformation`은 *Encryption Key Information*이고, `Tag.MAC_SIGNATURE_KEY_INFORMATION`을 지정하면 *MAC/Signature Key Information*입니다. `RngParameters`는 *RNG Parameters*이고, `Tag.RANDOM_NUMBER_GENERATOR`를 지정하면 *Random Number Generator*입니다. 0은 첫 번째 것입니다. 항목을 읽으면 태그가 채워지므로, 읽은 것은 같은 태그로 다시 쓰입니다. 다른 구조체 안에서는 필드가 태그를 정합니다."
 
 #: docs/java/requests.md
 msgid "More than the fields: a `Call`"
-msgstr ""
+msgstr "필드 이상의 것: `Call`"
 
 #: docs/java/requests.md
 msgid "How this request is written"
-msgstr ""
+msgstr "이 요청을 쓰는 방식"
 
 #: docs/java/requests.md
 msgid "Payloads the library does not read"
-msgstr ""
+msgstr "라이브러리가 읽지 않는 페이로드"
 
 #: docs/java/requests.md
 msgid "`client.exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.exchange`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
-msgstr ""
+msgstr "작업 *Re-key Key Pair*"
 
 #: docs/java/requests.md
 msgid "The field *Unique Identifier*"
-msgstr ""
+msgstr "필드 *Unique Identifier*"
 
 #: docs/java/requests.md
 msgid "The tag *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "태그 *Cryptographic Usage Mask*"
 
 #: docs/java/requests.md
 msgid "The value *Symmetric Key* of *Object Type*"
-msgstr ""
+msgstr "*Object Type*의 값 *Symmetric Key*"
 
 #: docs/java/requests.md
 msgid "The bit *Encrypt* of *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*의 비트 *Encrypt*"
 
 #: docs/java/shortcuts.md
 msgid "How a shortcut is shaped"
-msgstr ""
+msgstr "단축 호출의 구조"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
-msgstr ""
+msgstr "세부 지정"
 
 #: docs/java/shortcuts.md
 msgid "the six cryptographic calls"
-msgstr ""
+msgstr "암호화 관련 호출 여섯 개"
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has"
-msgstr ""
+msgstr "모든 단축 호출에 있는 것"
 
 #: docs/java/shortcuts.md
 msgid "Without waiting: an AsyncPool"
-msgstr ""
+msgstr "기다리지 않기: AsyncPool"
 
 #: docs/java/shortcuts.md
 msgid "In a batch"
-msgstr ""
+msgstr "배치에서"
 
 #: docs/java/shortcuts.md
 msgid "Checking and previewing"
-msgstr ""
+msgstr "검사와 미리 보기"
 
 #: docs/java/shortcuts.md
 msgid "What a request is sent with"
-msgstr ""
+msgstr "요청과 함께 보내는 것"
 
 #: docs/java/shortcuts.md
 msgid "A field no shortcut covers"
-msgstr ""
+msgstr "단축 호출이 다루지 않는 필드"
 
 #: docs/java/shortcuts.md
 msgid "The classes"
-msgstr ""
+msgstr "클래스 목록"
 
 #: docs/java/shortcuts.md
 msgid "Class"
-msgstr ""
+msgstr "클래스"
 
 #: docs/java/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(...)`), which 2.0 and 2.1 do not have. `client.retire(...)` sends the one that is due in the version of the connection."
-msgstr ""
+msgstr "**KMIP 3.0에서 *Revoke*는 객체를 항상 Compromised로 만듭니다.** 사유와는 상관없습니다(§6.1.51). 침해되지 않은 키의 사용을 끝내려면 *Deactivate*(`client.deactivate(...)`)를 사용합니다. 2.0과 2.1에는 이 작업이 없습니다. `client.retire(...)`는 연결의 버전에 맞는 작업을 보냅니다."
 
 #: docs/java/errors.md
 msgid "Exceptions"
-msgstr ""
+msgstr "예외"
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing."
-msgstr ""
+msgstr "서버가 아무것도 받지 않은 것이 확실한지 여부."
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "리스너의 `Connection`이 끊어진 것이 아니라 이 프로그램이 닫아서 끝났는지 여부([멈추기](1)). 1.5.0부터."
 
 #: docs/java/errors.md
 msgid "Whether the connection is what failed."
-msgstr ""
+msgstr "실패한 것이 연결인지 여부."
 
 #: docs/java/errors.md
 msgid "Whether the request uses what the connection's KMIP version lacks."
-msgstr ""
+msgstr "요청이 연결의 KMIP 버전에 없는 것을 사용하는지 여부."
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
-msgstr ""
+msgstr "읽을 수 없었던 응답"
 
 #: docs/java/errors.md
 msgid "The `Encoding` the answer arrived in."
-msgstr ""
+msgstr "도착한 응답의 `Encoding`."
 
 #: docs/java/errors.md
 msgid "The length of the whole answer, in bytes."
-msgstr ""
+msgstr "응답 전체의 길이(바이트)."
 
 #: docs/java/errors.md
 msgid "Every kind"
-msgstr ""
+msgstr "모든 종류"
 
 #: docs/java/errors.md
 msgid "Sent?"
-msgstr ""
+msgstr "전송되었는가"
 
 #: docs/java/errors.md
 msgid "The request cannot be written in the connection's KMIP version or in its XML (a control character in a text), is too large, or uses what the declared product lacks."
-msgstr ""
+msgstr "요청을 연결의 KMIP 버전이나 XML로 쓸 수 없거나(텍스트의 제어 문자), 너무 크거나, 선언한 제품에 없는 것을 사용합니다."
 
 #: docs/java/errors.md
 msgid "The server refused or failed."
-msgstr ""
+msgstr "서버가 거부했거나 실패했습니다."
 
 #: docs/java/errors.md
 msgid "The server offers none of the KMIP versions the client may speak."
-msgstr ""
+msgstr "서버가 클라이언트가 사용할 수 있는 KMIP 버전을 하나도 제공하지 않습니다."
 
 #: docs/java/errors.md
 msgid "Exceptions that are not `KmipException`"
-msgstr ""
+msgstr "`KmipException`이 아닌 예외"
 
 #: docs/java/errors.md
 msgid "Exception"
-msgstr ""
+msgstr "예외"
 
 #: docs/java/errors.md
 msgid "Hints, and the names in them"
-msgstr ""
+msgstr "힌트와 힌트에 나오는 이름"
 
 #: docs/java/errors.md
 msgid "What is not an exception"
-msgstr ""
+msgstr "예외가 아닌 것"
 
 #: docs/java/errors.md
 msgid "What the library does, each failure included, is in its own logs when they are turned on ([the library's logs](1))."
-msgstr ""
+msgstr "라이브러리가 하는 일은 실패를 포함해 모두 라이브러리의 로그에 남습니다. 로그를 켰을 때만 남습니다([라이브러리 로그](1))."
 
 #: docs/java/troubleshooting.md
 msgid "[The library is found but cannot be loaded](1)"
-msgstr ""
+msgstr "[라이브러리를 찾았지만 불러올 수 없음](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library has another ABI](1)"
-msgstr ""
+msgstr "[라이브러리의 ABI가 다름](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server's certificate is not trusted](1), [the name in the certificate is not the host](2)"
-msgstr ""
+msgstr "[서버의 인증서를 신뢰할 수 없음](1), [인증서의 이름이 호스트와 다름](2)"
 
 #: docs/java/troubleshooting.md
 msgid "`alert certificate required`, `alert unknown ca`, `the other end closed the connection` when connecting"
-msgstr ""
+msgstr "연결할 때 `alert certificate required`, `alert unknown ca`, `the other end closed the connection`"
 
 #: docs/java/troubleshooting.md
 msgid "The first request waits and then fails, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "첫 요청이 기다리다가 실패함, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
 
 #: docs/java/troubleshooting.md
 msgid "[The first request fails or hangs](1)"
-msgstr ""
+msgstr "[첫 요청이 실패하거나 멈춤](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The KMIP version](1)"
-msgstr ""
+msgstr "[KMIP 버전](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server does not read a form KMIP allows](1)"
-msgstr ""
+msgstr "[KMIP가 허용하는 형식을 서버가 읽지 못함](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The server has no profile for that version](1)"
-msgstr ""
+msgstr "[그 버전의 서버 프로필이 없음](1)"
 
 #: docs/java/troubleshooting.md
 msgid "The library is found but cannot be loaded"
-msgstr ""
+msgstr "라이브러리를 찾았지만 불러올 수 없음"
 
 #: docs/java/troubleshooting.md
 msgid "The library has another ABI"
-msgstr ""
+msgstr "라이브러리의 ABI가 다름"
 
 #: docs/java/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one connected to, as happens when connecting by address or through a tunnel. Say which name it has:"
-msgstr ""
+msgstr "`IP address mismatch` 또는 `hostname mismatch`: 인증서를 신뢰할 수는 있지만, 연결한 이름이 아닌 다른 이름으로 발급된 것입니다. 주소로 연결하거나 터널을 통해 연결할 때 생깁니다. 인증서에 있는 이름을 지정하세요:"
 
 #: docs/java/troubleshooting.md
 msgid "Against the test server of the repository, a client without a certificate sees:"
-msgstr ""
+msgstr "저장소의 테스트 서버에 인증서 없이 연결한 클라이언트에는 다음과 같이 나타납니다:"
 
 #: docs/java/troubleshooting.md
 msgid "With TLS 1.3 the refusal arrives after the handshake, with the first message, so the kind is `CONNECTION` and not `TLS`. If the certificate is right and the server still refuses, the server's log says why: the client sees only the alert."
-msgstr ""
+msgstr "TLS 1.3에서는 거부가 핸드셰이크가 끝난 뒤 첫 메시지와 함께 도착하므로, 종류가 `TLS`가 아니라 `CONNECTION`입니다. 인증서가 올바른데도 서버가 거부하면 이유는 서버의 로그에 있습니다. 클라이언트에는 alert만 보입니다."
 
 #: docs/java/troubleshooting.md
 msgid "They are read when connecting, and the kind is `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "이 파일들은 연결할 때 읽으며, 종류는 `CONFIGURATION`입니다. 아무것도 보내지 않았습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate given twice, or a key in DER (`openssl pkey -inform DER -in key.der -out key.pem`)."
-msgstr ""
+msgstr "파일이 PEM 개인 키가 아닙니다. 인증서를 두 번 지정했거나, 키가 DER 형식입니다(`openssl pkey -inform DER -in key.der -out key.pem`)."
 
 #: docs/java/troubleshooting.md
 msgid "The first request fails or hangs"
-msgstr ""
+msgstr "첫 요청이 실패하거나 멈춤"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing until the timeout, then `the server did not answer in time`, kind `TIMEOUT`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "타임아웃까지 아무 일도 없다가 `the server did not answer in time`이 나타나며, 종류는 `TIMEOUT`입니다. 서버는 HTTP 요청을 기다리고 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "`the other end closed the connection`, kind `CONNECTION`."
-msgstr ""
+msgstr "`the other end closed the connection`, 종류는 `CONNECTION`입니다."
 
 #: docs/java/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `HTTP`."
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`, 종류는 `HTTP`입니다."
 
 #: docs/java/troubleshooting.md
 msgid "What each prints, with its hint:"
-msgstr ""
+msgstr "각각의 출력과 힌트:"
 
 #: docs/java/troubleshooting.md
 msgid "The server does not read a form KMIP allows"
-msgstr ""
+msgstr "KMIP가 허용하는 형식을 서버가 읽지 못함"
 
 #: docs/java/troubleshooting.md
 msgid "What to do, the first that applies:"
-msgstr ""
+msgstr "다음 중 처음으로 해당하는 방법을 사용하세요:"
 
 #: docs/java/troubleshooting.md
 msgid "The server has no profile for that version"
-msgstr ""
+msgstr "그 버전의 서버 프로필이 없음"
 
 #: docs/java/troubleshooting.md
 msgid "The server sent nothing for as long as the timeout."
-msgstr ""
+msgstr "타임아웃 시간 동안 서버가 아무것도 보내지 않았습니다."
 
 #: docs/java/troubleshooting.md
 msgid "What to send in a report"
-msgstr ""
+msgstr "문제를 보고할 때 보낼 것"
 
 #: docs/java/troubleshooting.md
 msgid "The issue tracker of the repository is where to report. Say:"
-msgstr ""
+msgstr "저장소의 이슈 트래커에 보고하세요. 다음 내용을 적어 주세요:"
 
 #: docs/java/troubleshooting.md
 msgid "A trace of the exchange ([diagnostics](1)). A trace never shows key material, but it has identifiers, names and the server's messages: read it before posting it."
-msgstr ""
+msgstr "교환의 트레이스([진단](1)). 트레이스에 키 자료가 나타나는 일은 절대 없지만, 식별자와 이름, 서버의 메시지는 들어 있습니다. 올리기 전에 읽어 보세요."
 
 #: docs/java/troubleshooting.md
 msgid "Security problems are not reported in the open: [SECURITY.md](1) says how."
-msgstr ""
+msgstr "보안 문제는 공개된 곳에 보고하지 않습니다. 방법은 [SECURITY.md](1)에 있습니다."
 
 #: docs/java/operations.md
 msgid "Attributes of an object"
-msgstr ""
+msgstr "객체의 속성"
 
 #: docs/java/settings.md
 msgid "Every setting"
-msgstr ""
+msgstr "모든 설정"
 
 #: docs/java/settings.md
 msgid "A program that sets nothing but the host and the certificates gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
-msgstr ""
+msgstr "호스트와 인증서만 설정한 프로그램에는 다음이 적용됩니다: 포트 5696, TLS 1.2 이상으로 직접 보내는 TTLV, 양쪽이 모두 사용하는 버전 중 서버가 선호하는 KMIP 버전, 계속 열려 있고 끊어지면 다시 여는 연결, 30초 타임아웃, 읽기만 하는 요청의 재시도 한 번."
 
 #: docs/java/settings.md
 msgid "none: it is required"
-msgstr ""
+msgstr "없음: 필수입니다"
 
 #: docs/java/settings.md
 msgid "The server's port."
-msgstr ""
+msgstr "서버의 포트."
 
 #: docs/java/settings.md
 msgid "the authorities OpenSSL finds on the system"
-msgstr ""
+msgstr "OpenSSL이 시스템에서 찾는 인증 기관"
 
 #: docs/java/settings.md
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr ""
+msgstr "서버 인증서에 서명했을 수 있는 인증 기관의 PEM 파일. 지정하면 이 인증 기관만 신뢰합니다. 여러 개이면 PEM 하나에 차례로 넣습니다."
 
 #: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "이런 파일을 더 지정합니다. 모든 파일의 인증 기관을 신뢰합니다. 1.5.0부터."
 
 #: docs/java/settings.md
 msgid "The same, in memory."
-msgstr ""
+msgstr "같은 것을 메모리에서 받습니다."
 
 #: docs/java/settings.md
 msgid "the host, an IPv6 address without its zone"
-msgstr ""
+msgstr "호스트. IPv6 주소이면 존을 뺍니다"
 
 #: docs/java/settings.md
 msgid "The name the server's certificate must have."
-msgstr ""
+msgstr "서버 인증서에 있어야 하는 이름."
 
 #: docs/java/settings.md
 msgid "false: verify"
-msgstr ""
+msgstr "false: 검증함"
 
 #: docs/java/settings.md
 msgid "Whether the server's certificate is checked at all. Only for tests."
-msgstr ""
+msgstr "서버의 인증서를 검증할지 여부. 테스트에만 사용하세요."
 
 #: docs/java/settings.md
 msgid "How to use each: [Connecting](1)."
-msgstr ""
+msgstr "각각의 사용법: [연결](1)."
 
 #: docs/java/settings.md
 msgid "the timeout"
-msgstr ""
+msgstr "타임아웃 값"
 
 #: docs/java/settings.md
 msgid "120 seconds"
-msgstr ""
+msgstr "120초"
 
 #: docs/java/settings.md
 msgid "for as long as it takes"
-msgstr ""
+msgstr "걸리는 만큼"
 
 #: docs/java/settings.md
 msgid "The default."
-msgstr ""
+msgstr "기본값."
 
 #: docs/java/settings.md
 msgid "Zero"
-msgstr ""
+msgstr "0"
 
 #: docs/java/settings.md
 msgid "Does not wait."
-msgstr ""
+msgstr "기다리지 않습니다."
 
 #: docs/java/settings.md
 msgid "One millisecond."
-msgstr ""
+msgstr "1밀리초."
 
 #: docs/java/settings.md
 msgid "Retries"
-msgstr ""
+msgstr "재시도"
 
 #: docs/java/settings.md
 msgid "once, at once, the requests that only read"
-msgstr ""
+msgstr "읽기만 하는 요청을 즉시 한 번"
 
 #: docs/java/settings.md
 msgid "Fields of the header of every request, such as the *Maximum Response Size* ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "*Maximum Response Size* 같은 모든 요청의 헤더 필드([아래](1)). 1.4.0부터."
 
 #: docs/java/settings.md
 msgid "false: straight over TLS"
-msgstr ""
+msgstr "false: TLS로 직접"
 
 #: docs/java/settings.md
 msgid "Whether messages travel as HTTPS `POST` requests."
-msgstr ""
+msgstr "메시지를 HTTPS `POST` 요청으로 보낼지 여부."
 
 #: docs/java/settings.md
 msgid "one of `versions` is agreed on"
-msgstr ""
+msgstr "`versions` 중 하나를 협상함"
 
 #: docs/java/settings.md
 msgid "The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "서버에 묻지 않고 사용할 KMIP 버전. 지정하면 `versions`는 아무 효과가 없습니다. 1.5.0부터."
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "TLS 1.2 암호 스위트. OpenSSL 형식입니다."
 
 #: docs/java/settings.md
 msgid "The TLS 1.3 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "TLS 1.3 암호 스위트. OpenSSL 형식입니다."
 
 #: docs/java/settings.md
 msgid "The signature algorithms of the handshake, by OpenSSL's names (`\"ecdsa_secp384r1_sha384\"`), of the server and of this client ([signature algorithms](1)). From 1.5.0 on."
-msgstr ""
+msgstr "핸드셰이크의 서명 알고리즘. OpenSSL의 이름(`\"ecdsa_secp384r1_sha384\"`)으로 지정하며, 서버와 이 클라이언트에 적용됩니다([서명 알고리즘](1)). 1.5.0부터."
 
 #: docs/java/settings.md
 msgid "A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](1)). From 1.5.0 on."
@@ -6599,7 +6599,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
-msgstr ""
+msgstr "`client.Exchange`는 프로그램이 TTLV로 인코딩한 요청 메시지 전체를 클라이언트의 연결로 보내고, 응답을 TTLV로 돌려줍니다. 보관해 둔 메시지를 다시 보내거나, 유효하지 않은 메시지에 서버가 어떻게 반응하는지 볼 때 사용합니다. 1.5.0부터."
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
@@ -6659,7 +6659,7 @@ msgstr ""
 
 #: docs/csharp/jwt.md
 msgid "`Sign` takes what JWS signs, `base64url(header) + \".\" + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url:"
-msgstr ""
+msgstr "`Sign`은 JWS가 서명하는 값인 `base64url(header) + \".\" + base64url(claims)`와 개인 키의 *Unique Identifier*를 받습니다. 응답은 base64url로 인코딩하기 전의 토큰 세 번째 부분입니다:"
 
 #: docs/csharp/jwt.md
 msgid "From `Sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
@@ -7019,7 +7019,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`receive()` and `reply(response)`"
-msgstr ""
+msgstr "`receive()`과 `reply(response)`"
 
 #: docs/python/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."

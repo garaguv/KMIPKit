@@ -1135,7 +1135,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`max_message_size` and `max_depth`"
-msgstr ""
+msgstr "`max_message_size`과 `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -4815,7 +4815,7 @@ msgstr ""
 
 #: docs/python/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "1.5.0부터 `kmipkit.fips_state()`는 라이브러리가 사용하는 OpenSSL에 상태를 묻습니다. 프로그램이 시작할 때 로그에 남기거나, 모듈이 없으면 시작을 거부하는 데 사용합니다."
 
 #: docs/python/diagnostics.md
 msgid "It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`. It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
