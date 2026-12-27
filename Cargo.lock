@@ -1290,6 +1290,7 @@ dependencies = [
  "pulldown-cmark",
  "roxmltree",
  "saphyr-parser",
+ "serde_json",
  "sha2",
  "zip",
 ]

@@ -86,6 +86,24 @@ Each page says its language (`lang`) and its other addresses (`hreflang`).
 Every translated page begins by saying, in its language, that it is a translation and
 that the page in English is the one that counts, with a link to it.
 
+### The search
+
+mdBook makes an index for each language, but for English: it takes from a word its
+English ending and every sign at its ends that is not an English letter, and cuts a text at
+its spaces. A word in Cyrillic would not be found, nor most of a sentence in Chinese
+or Japanese, which have no spaces, nor a Spanish word written without its accent.
+
+So `xtask` makes the index of each translated site again, in the same format and for the
+same script of mdBook: small letters, no accents, and in Chinese and Japanese each two
+characters that follow one another as a word. `languages.js` cuts what is looked
+for in the same way. It is two hundred lines with their tests, and no dictionary.
+
+What it gives up, against a search made for each language: the forms of a word are
+different words (*clave* finds *claves*, because a word is also found by its beginning, but
+*abrir* does not find *abre*); and in Chinese and Japanese two characters may match across
+two words. A segmenter with a dictionary weighs megabytes for each language, in the
+build and in the page.
+
 ### How a translation stays right
 
 - Each language has a **glossary**, written before anything else and followed by all.
@@ -109,6 +127,18 @@ that the page in English is the one that counts, with a link to it.
 that changes no page and takes no file away builds nothing; one that changes a
 page builds English; one that changes a catalogue, its language too; and one that
 changes how the site is made, all.
+
+Measured on 2026-12-27 with English and Spanish, a quarter of which was translated, and
+from there an estimate for the ten languages:
+
+| | English | Each language more | Ten languages |
+|---|---|---|---|
+| The published site | 82 MB | 52 MB | 550 MB; GitHub Pages takes 1 GB |
+| Building it, in processor time | 15 s | 18 s | 3 minutes, two languages at once |
+| Memory while it builds | 1.2 GB | 1.2 GB | 2.4 GB |
+| The catalogues in the repository | none | 9 MB, 2.5 MB compressed | 80 MB, 23 MB compressed |
+
+English files that a language would repeat (fonts, styles, scripts) are kept once.
 
 ## A language written from right to left
 

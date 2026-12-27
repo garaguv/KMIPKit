@@ -29,6 +29,7 @@ use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
+use crate::search;
 use crate::translations::{self, Catalogue};
 
 /// The JSON Schemas the site serves.
@@ -259,6 +260,7 @@ fn join(language: &Language, pages: &[String], built: &Path, book: &Path) -> Res
         for page in pages.iter().filter(|page| translations::english_only(page)) {
             remove(&built.join(html_of(page)))?;
         }
+        search::rebuild(built, language.code)?;
         let mut files = Vec::new();
         files_in(built, "", &mut files)?;
         for file in files.iter().filter(|file| !file.ends_with(".html")) {

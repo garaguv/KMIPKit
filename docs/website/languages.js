@@ -56,3 +56,23 @@
         location.replace(same.href + location.search + location.hash);
     }
 })();
+
+// The search of a language that is not English. Its index was made with the
+// words that `words` of crates/xtask/src/search.rs cuts, and what a reader
+// looks for is cut here in the same way.
+(() => {
+    if (!window.elasticlunr || document.documentElement.lang === 'en') {
+        return;
+    }
+    // Chinese and Japanese, which have no spaces, and any other word.
+    const CUT = /([\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]+)|[\p{Alphabetic}\p{N}_]+?(?=[\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]|[^\p{Alphabetic}\p{N}_]|$)/gu;
+    const plain = (text) => text.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+    const words = (text) => [...plain(String(text ?? '')).matchAll(CUT)].flatMap(([word, signs]) => {
+        const all = [...word];
+        return signs && all.length > 1 ? all.slice(1).map((sign, i) => all[i] + sign) : [word];
+    });
+    window.elasticlunr.tokenizer = words;
+    // What the results mark: a word that begins as one that was looked for.
+    window.elasticlunr.stemmer = plain;
+})();

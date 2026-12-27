@@ -247,5 +247,11 @@ sentence is a change of one line.
 
 The panel of keyboard shortcuts, the names of the colour themes and the line that
 says how many results a search has are written by mdBook, in English.
+
+The search of each language looks in its own pages, and needs nothing from a
+translator. It finds a word with or without its accents, and by its beginning, but does
+not know that two forms of a word are the same one. The pages that are only in
+English are found from the search in English.
+
 Arabic, Hebrew and other languages written from right to left are not in the
 list: [what they need](decisions/0088-the-documentation-in-several-languages.md#a-language-written-from-right-to-left).
