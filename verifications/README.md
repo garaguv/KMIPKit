@@ -85,7 +85,8 @@ in the current directory. The options, which `--help` lists:
 | `--connection MODE` | `persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer). |
 | `--timeout SECONDS` | How long to wait for the server in each read and write. Default: 30. |
 | `--username`, `--password` | A *Username and Password* credential in every request. |
-| `--vendor NAME` | The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the checks of what it adds to KMIP run. |
+| `--vendor NAME` | The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too. |
+| `--vendor-cases DIR` | Only in Rust. A folder with [cases of your own](../docs/vendor-cases.md), requests and right answers in files, of the suite `vendor`. |
 | `--profile FILE` | A server profile, as [`kmipkit-probe`](../docs/probe.md) writes it: the flexible way is then its settings. |
 | `--claims FILE` | What the server's documentation says, to compare with what is measured. |
 | `--name NAME`, `--output DIR` | The name of the report and where it is written. |
@@ -321,8 +322,8 @@ covered: their Claimed cells are empty and nothing is compared.
 
 A check goes in the file of `rust/src/checks/` for its part of KMIP, and its
 row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a
-server: what only one product does is tried only when `--vendor` names it
-(`Session::server_is`).
+server: what only one product does is a row of the suite `vendor`, in the table of that
+product, and runs only when `--vendor` names it.
 
 A check added to the Rust program is added to the other seven (C++ compiles
 the catalogue of C): the eight

@@ -104,8 +104,8 @@ Its only dependencies are `kmipkit`, `kmipkit-agility`, `openssl` (for
 
 A check goes in the file of `src/checks/` for its part of KMIP, and its row
 in `src/catalogue.rs` if it is new. It is about KMIP, not about a server:
-what only one product does is tried only when `--vendor` names it
-(`Session::server_is`). Try it alone with `--only TEXT`, which runs the
+what only one product does is a row of the suite `vendor`, in the table of
+that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the
 rows whose name contains the text and writes no report.
 
 Then add it to the programs of the other languages

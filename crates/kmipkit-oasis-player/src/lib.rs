@@ -26,12 +26,13 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 
 use compare::Sender;
 
-/// One test case: the requests of a file, each with its expected response.
+/// One test case: the requests of a file, each with its expected response, or
+/// with each of those that are right.
 #[derive(Debug)]
 pub struct Case {
     /// The name of the file without its extension: `BL-M-1-21`.
     pub name: String,
-    steps: Vec<(Message, Message)>,
+    steps: Vec<(Message, Vec<Message>)>,
 }
 
 impl Case {
@@ -48,7 +49,8 @@ impl Case {
         let mut messages = document
             .root_element()
             .children()
-            .filter(|node| node.is_element());
+            .filter(|node| node.is_element())
+            .peekable();
         let mut steps = Vec::new();
         while let Some(request) = messages.next() {
             let number = steps.len() + 1;
@@ -59,22 +61,37 @@ impl Case {
                     "step {number} starts with a {found}, not a request"
                 ));
             }
-            let Some(response) = messages
-                .next()
-                .filter(|node| is(*node, Tag::ResponseMessage))
-            else {
-                return Err(format!("the request of step {number} has no response"));
-            };
             let message = |node, side: &str| {
                 Message::parse(text, node)
                     .map_err(|error| format!("step {number}, {side}: {error}"))
             };
-            steps.push((message(request, "request")?, message(response, "response")?));
+            let request = message(request, "request")?;
+            let mut responses = Vec::new();
+            while let Some(node) = messages.next_if(|node| is(*node, Tag::ResponseMessage)) {
+                responses.push(message(node, "response")?);
+            }
+            if responses.is_empty() {
+                return Err(format!("the request of step {number} has no response"));
+            }
+            steps.push((request, responses));
         }
         Ok(Case {
             name: name.to_string(),
             steps,
         })
+    }
+
+    /// The version of KMIP of its requests, `2.1`, if its first one says it.
+    pub fn version(&self) -> Option<String> {
+        let (request, _) = self.steps.first()?;
+        let header = request.tree.child(Tag::RequestHeader)?;
+        let version = header.child(Tag::ProtocolVersion)?;
+        let number = |tag| match version.child(tag)?.value {
+            Value::Integer(number) => Some(number),
+            _ => None,
+        };
+        let major = number(Tag::ProtocolVersionMajor)?;
+        Some(format!("{major}.{}", number(Tag::ProtocolVersionMinor)?))
     }
 
     /// How many requests the case sends.
@@ -83,14 +100,14 @@ impl Case {
     }
 }
 
-/// The cases (`*.txt`) of a folder and of the folders in it, sorted.
+/// The cases (`*.txt`, `*.xml`) of a folder and of the folders in it, sorted.
 pub fn case_files(folder: &Path) -> std::io::Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     for entry in std::fs::read_dir(folder)? {
         let path = entry?.path();
         if path.is_dir() {
             files.extend(case_files(&path)?);
-        } else if path.extension().is_some_and(|extension| extension == "txt") {
+        } else if path.extension().is_some_and(|e| e == "txt" || e == "xml") {
             files.push(path);
         }
     }
@@ -325,7 +342,7 @@ fn play_with(
 ) -> Result<(), String> {
     let mut known = Symbols::new();
     let mut first = None;
-    for (number, (request, response)) in case.steps.iter().enumerate() {
+    for (number, (request, responses)) in case.steps.iter().enumerate() {
         let step = |error: String| format!("step {}: {error}", number + 1);
         let sent = request.fill(&mut known);
         let bytes = ttlv::encode(&sent).map_err(|error| step(error.to_string()))?;
@@ -335,13 +352,30 @@ fn play_with(
             Err(error) => return Err(first.unwrap_or_else(|| step(error.to_string()))),
         };
         let difference = match ttlv::decode(&answer) {
-            Ok(answer) => compare::message(
-                response,
-                &seen(&response.tree, answer),
-                &case.name,
-                &mut known,
-                Sender::Server(&sent),
-            ),
+            Ok(answer) => {
+                let compare = |response: &Message| {
+                    let mut learnt = known.clone();
+                    let seen = seen(&response.tree, answer.clone());
+                    let from = Sender::Server(&sent);
+                    let result = compare::message(response, &seen, &case.name, &mut learnt, from);
+                    (result, learnt)
+                };
+                let (mut result, mut learnt) = compare(&responses[0]);
+                // The first is the one a difference is told of.
+                for other in &responses[1..] {
+                    if result.is_err() {
+                        let (is_it, of_it) = compare(other);
+                        if is_it.is_ok() {
+                            (result, learnt) = (is_it, of_it);
+                        }
+                    }
+                }
+                known = learnt;
+                match responses.len() {
+                    1 => result,
+                    right => result.map_err(|e| format!("{e} (none of the {right} right answers)")),
+                }
+            }
             Err(error) => Err(error.to_string()),
         };
         if let (None, Err(difference)) = (&first, difference) {
@@ -358,14 +392,14 @@ fn play_with(
 pub fn replay(case: &Case, client: &mut dyn Responder) -> Result<(), String> {
     let mut known = Symbols::new();
     let mut first = None;
-    for (number, (request, response)) in case.steps.iter().enumerate() {
+    for (number, (request, responses)) in case.steps.iter().enumerate() {
         let step = |error: String| format!("step {}: {error}", number + 1);
         let received = client.receive().map_err(|error| step(error.to_string()))?;
         let received = received.ok_or_else(|| step("the client closed the connection".into()))?;
         let received = ttlv::decode(&received).map_err(|error| step(error.to_string()))?;
         let difference =
             compare::message(request, &received, &case.name, &mut known, Sender::Client);
-        let answer = ttlv::encode(&response.fill(&mut known));
+        let answer = ttlv::encode(&responses[0].fill(&mut known));
         let answer = answer.map_err(|error| step(error.to_string()))?;
         client
             .reply(&answer)

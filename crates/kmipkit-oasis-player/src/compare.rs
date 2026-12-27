@@ -592,10 +592,10 @@ mod tests {
                 generated(sent, answer, &mut known);
             }
             sent = Some(request.fill(&mut known));
-            answer = Some(response.fill(&mut known));
+            answer = Some(response[0].fill(&mut known));
         }
         (answer.unwrap(), move |answer: &Ttlv| {
-            let expected = &case.steps[step - 1].1;
+            let expected = &case.steps[step - 1].1[0];
             let sender = Sender::Server(sent.as_ref().unwrap());
             message(expected, answer, &case.name, &mut known.clone(), sender)
         })
@@ -755,8 +755,9 @@ mod tests {
                 continue;
             };
             let mut known = Symbols::new();
-            for (number, (request, response)) in case.steps.iter().enumerate() {
+            for (number, (request, responses)) in case.steps.iter().enumerate() {
                 let sent = request.fill(&mut known);
+                let response = &responses[0];
                 let answer = response.fill(&mut known);
                 let about = generated(&sent, &answer, &mut known);
                 let compare = |answer: &Ttlv| {

@@ -3,8 +3,7 @@
 //! object type, an attribute) or a way of using it worth telling apart (an
 //! algorithm with a mode, a key format).
 //!
-//! The rows a product adds to KMIP are here too: a server that does not have
-//! them refuses the check, and the report says so.
+//! What a product adds to KMIP is of the suite `vendor`, and of no other.
 
 use crate::harness::Area;
 
@@ -214,6 +213,22 @@ pub const SUITES: &[Suite] = &[
                 "What the server sends to the program at --listen.",
             ),
             ("profile", "Whether KMIPKit has a profile for the server."),
+        ],
+    },
+    Suite {
+        key: "vendor",
+        tries: "What a product adds to KMIP: the one that --vendor names, and no other.",
+        needs: "to be that product",
+        options: &[],
+        parts: &[
+            (
+                "cosmian",
+                "Cosmian KMS: its algorithms, its ways of wrapping a key and its own structures.",
+            ),
+            (
+                "cases",
+                "Requests and right answers in files, without code. Only the program in Rust.",
+            ),
         ],
     },
     Suite {
@@ -615,7 +630,6 @@ pub const TABLES: &[Table] = &[
             "AES-OFB",
             "AES-CCM",
             "AES-XTS",
-            "AES-GCM-SIV",
             "AES Key Wrap (RFC 3394) as a mode of Encrypt",
             "AES Key Wrap with Padding (RFC 5649) as a mode of Encrypt",
             "ChaCha20-Poly1305",
@@ -623,9 +637,6 @@ pub const TABLES: &[Table] = &[
             "3DES-CBC",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-OAEP with AES-128-GCM (hybrid)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
         ],
     },
     Table {
@@ -675,7 +686,6 @@ pub const TABLES: &[Table] = &[
             "HMAC-SHA3-384",
             "HMAC-SHA3-512",
             "AES-CMAC",
-            "AES-GMAC",
         ],
     },
     Table {
@@ -737,10 +747,7 @@ pub const TABLES: &[Table] = &[
             "AES-GCM",
             "RSA-OAEP",
             "RSA PKCS#1 v1.5",
-            "RSA-AES Key Wrap (CKM_RSA_AES_KEY_WRAP)",
             "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
-            "ECIES (NIST curves)",
-            "Salsa sealed box (X25519)",
             "Encoding Option: TTLV Encoding",
             "Wrapping Method: MAC/sign",
         ],
@@ -1196,6 +1203,36 @@ pub const TABLES: &[Table] = &[
         title: "Client: the profile of the server",
         heading: "Function",
         rows: &["Profile: the one that fits", "Profile: a key with it"],
+    },
+    Table {
+        area: Area::VendorCosmian,
+        suite: "vendor",
+        part: "cosmian",
+        key: "vendor-cosmian",
+        title: "What Cosmian KMS adds to KMIP",
+        heading: "What it adds",
+        rows: &[
+            "Certify: the subject in its Certificate Attributes",
+            "Import: a PKCS#12 with its password in the link",
+            "Opaque Data Type: Vendor",
+            "Recommended Curve: Curve Ed25519 and Curve Ed448",
+            "AES-GCM-SIV",
+            "AES-GMAC, the IV before the tag",
+            "RSA-OAEP with AES-128-GCM (hybrid)",
+            "ECIES (NIST curves)",
+            "Salsa sealed box (X25519)",
+            "Key wrapping: AES-GCM, the IV inside the wrapped key",
+            "Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP)",
+        ],
+    },
+    Table {
+        area: Area::VendorCases,
+        suite: "vendor",
+        part: "cases",
+        key: "vendor-cases",
+        title: "The cases in files",
+        heading: "Where they are",
+        rows: &["Those of the product", "Those of --vendor-cases"],
     },
     Table {
         area: Area::OasisProfiles,
