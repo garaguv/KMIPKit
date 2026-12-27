@@ -252,19 +252,19 @@ In the last two the health check says `ACTIVE` as well. The log of the module
 ## How fast it was
 
 On one machine, a laptop with other work on it, with the proxy, the KMIP server and the clients all inside.
-With one client, a hundred requests of each; then as many as there could be in four seconds. **It says how
+With one client, a hundred requests of each; then as many as 20 clients could make in four seconds. **It says how
 these servers compare on that machine, and promises nothing of yours**: the network is missing, and it may be the
 greater part.
 
 | KMIP server | One encrypt: typical, slowest | One decrypt: typical, slowest | Requests a second, 20 clients: encrypt, decrypt | Slowest of those |
 |---|---|---|---|---|
-| The test server of this repository, which only answers | 1.2 ms, 1.7 ms | 1.1 ms, 2.0 ms | 3554, 6936 | 90 ms |
-| Cosmian KMS 5.31.0, with SQLite | 13 ms, 17 ms | 15 ms, 21 ms | 300, 376 | 304 ms |
-| PQCToday, a laboratory server, with a connection for each request | 25 ms, 74 ms | 24 ms, 34 ms | 453, 445 | 118 ms |
+| The test server of this repository, which only answers | 1.3 ms, 1.7 ms | 1.6 ms, 2.0 ms | 4344, 6551 | 84 ms |
+| Cosmian KMS 5.31.0, with SQLite | 17 ms, 27 ms | 19 ms, 35 ms | 392, 432 | 271 ms |
+| PQCToday, a laboratory server, with a connection for each request | 22 ms, 30 ms | 17 ms, 25 ms | 272, 419 | 454 ms |
 
 - One request at a time is far from the 250 ms of AWS with all three.
-- **The two real servers were at a fifth or a quarter of the 1800 requests a second that AWS recommends**, and with
-  20 clients Cosmian KMS had an answer over the 250 ms. The proxy and the module were not the limit: with the test server they went
+- **The other two servers were at a sixth to a quarter of the 1800 requests a second that AWS recommends**, and with
+  20 clients each had some answer over the 250 ms. Another run gave up to two thirds more or a quarter less. The proxy and the module were not the limit: with the test server they went
   beyond 1800.
 - Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. An
   encrypt that AWS asks to be checked, as those of the last columns, has one more *Decrypt*.
