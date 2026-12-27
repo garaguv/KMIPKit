@@ -951,8 +951,9 @@ impl Guard {
     }
 
     /// [`rotate`](Guard::rotate), with the asynchronous client. A future
-    /// dropped before it ends may leave the key rotated, and its identifier
-    /// not given. [`key`](Guard::key) finds the new key if it is *Active*;
+    /// dropped before it ends may leave the key rotated. Its identifier is
+    /// given to [`on_new_key`](Guard::on_new_key) if the server had answered
+    /// it. Without that, [`key`](Guard::key) finds the new key if it is *Active*;
     /// if the server left it *Pre-Active* and it was not activated yet, the
     /// error of `key` has its identifier, and the program activates it. Its
     /// mark may be the old key's. Of a key pair, the private key is
@@ -1083,6 +1084,7 @@ impl Guard {
                 public_key: None,
             }
         };
+        self.tell_new_key(name, &created);
         let wanted = Wanted {
             recipe,
             mark,

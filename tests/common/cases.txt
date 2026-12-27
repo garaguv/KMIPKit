@@ -522,6 +522,5 @@ then The key is created.
 case agility_cancelled_rotation_keeps_the_new_key
 row A task that is cancelled once the server made the key
 server test
-except rust 22
-do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way.
-then The program is told the new key, and what was left to do in its problems.
+do Rotates a key by its name over the asynchronous pool, and cancels it while the Re-key is on its way. In Rust, drops it as soon as the server has answered the Re-key.
+then The program is told the new key, and, except in Rust, what was left to do in its problems.

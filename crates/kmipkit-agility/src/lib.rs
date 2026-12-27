@@ -233,6 +233,7 @@ pub struct Created {
 }
 
 type Listener = Arc<dyn Fn(&Finding) + Send + Sync>;
+type NewKeyListener = Arc<dyn Fn(&str, &Created) + Send + Sync>;
 
 #[derive(Clone)]
 struct State {
@@ -246,6 +247,7 @@ struct State {
     mode: Mode,
     tag: PolicyTag,
     listener: Option<Listener>,
+    new_key_listener: Option<NewKeyListener>,
     /// Why the policy cannot be had, while requests are refused for it.
     unavailable: Option<String>,
 }
@@ -299,6 +301,7 @@ impl Guard {
                 mode,
                 tag: PolicyTag::default(),
                 listener: None,
+                new_key_listener: None,
                 unavailable: None,
             })),
             store: None,
@@ -340,6 +343,57 @@ impl Guard {
     /// is one. The log line stays.
     pub fn clear_listener(&self) {
         self.write().listener = None;
+    }
+
+    /// Calls `listener` with the name and the new key of each
+    /// [`rotate`](Guard::rotate), [`rotate_if_due`](Guard::rotate_if_due) and
+    /// [`migrate`](Guard::migrate), as soon as the server says that it made
+    /// it, before the rest of the task: for the future of the asynchronous
+    /// client, which gives nothing if it is dropped
+    /// (`tokio::time::timeout`, `select!`). The rest of the task may then be
+    /// left to do.
+    ///
+    /// **Dropped before the answer of the server was read, nobody is told**,
+    /// and the server may have made the key: look for it by its name, as
+    /// [`rotate_async`](Guard::rotate_async) says.
+    ///
+    #[cfg_attr(feature = "tokio", doc = "```no_run")]
+    #[cfg_attr(not(feature = "tokio"), doc = "```ignore")]
+    /// # use std::{sync::{Arc, Mutex}, time::Duration};
+    /// # use kmipkit_agility::{Guard, RotateOptions};
+    /// # async fn example(guard: Guard, mut client: kmipkit::aio::Client) {
+    /// let made = Arc::new(Mutex::new(None));
+    /// let place = Arc::clone(&made);
+    /// guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
+    ///
+    /// let rotation = guard.rotate_async(&mut client, "payments-dek", "payments", RotateOptions::default());
+    /// if tokio::time::timeout(Duration::from_secs(5), rotation).await.is_err() {
+    ///     match made.lock().unwrap().take() {
+    ///         Some(key) => println!("the server made {}; the rest is to be done", key.unique_identifier),
+    ///         None => println!("no answer: look for the key by its name"),
+    ///     }
+    /// }
+    /// # }
+    /// ```
+    ///
+    /// It takes the place of the one given before, and is called for every
+    /// handle of this guard, on the thread of the task: it must be quick. If
+    /// it panics, that is logged at `error` and the task goes on. From 1.5.0
+    /// on.
+    pub fn on_new_key(&self, listener: impl Fn(&str, &Created) + Send + Sync + 'static) {
+        self.write().new_key_listener = Some(Arc::new(listener));
+    }
+
+    /// Tells the listener of [`on_new_key`](Guard::on_new_key), if there is
+    /// one.
+    pub(crate) fn tell_new_key(&self, name: &str, key: &Created) {
+        // Not called with the lock held: it may use the guard.
+        let listener = self.read().new_key_listener.clone();
+        if let Some(listener) = listener
+            && std::panic::catch_unwind(AssertUnwindSafe(|| listener(name, key))).is_err()
+        {
+            log::error!(target: LOG_TARGET, "a listener of new keys failed; the task goes on");
+        }
     }
 
     /// The policies in force, by name; a deprecated policy is not one.

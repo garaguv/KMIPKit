@@ -45,6 +45,7 @@ functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 | `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
 | `inventory(&mut client, options)`, `inventory.cbom_with(&certificates)` | [What is in the KMS, without policies](#what-is-in-the-kms-without-policies), and its CBOM with the certificates (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
+| `guard.on_new_key(function)` | Calls `function` with the name and the new key of each rotation and migration, as soon as the server has made it: for [a future that is dropped](#with-a-pool-and-with-the-asynchronous-client). It takes the place of the one before. If it panics, that is logged at `error` and the task goes on. From 1.5.0 on. |
 | `guard.on_finding(function)` | Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away. |
 | `guard.set_policy(policy)`, `guard.set_mode(mode)` | Change the policy (one, alone) or the mode for the requests sent from now on. |
 | `guard.set_tag(tag)`, `guard.tag()` | Where the guard writes which policies each object was made under ([the mark](../agility.md#which-policies-each-object-was-made-under)): `PolicyTag::ApplicationSpecificInformation` (the default; namespace `TAG_NAMESPACE`, `kmipkit-agility`), `PolicyTag::VendorAttribute` (`TAG_VENDOR`: `kmipkit`, `agility-policy`), `PolicyTag::Description` (only if the request has none) or `PolicyTag::Off`. The hook writes it in Enforce mode, but not in a request where the program wrote that attribute itself (`FindingKind::NotMarked` then); `create_key` in any mode, with the recipe. |
@@ -1136,8 +1137,37 @@ async fn example(
 ```
 
 **A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it
-was, as any of Rust: nothing says whether the server had made the key, nor its
-identifier. In the other languages a task that makes a key or a certificate, if it
+was, as any of Rust, and gives nothing. `guard.on_new_key(function)` (from 1.5.0 on)
+tells which key a rotation or a migration had made: the function is called with the
+name and the new key as soon as the answer of the server is read, before the rest of
+the task.
+
+<!-- Not compiled here, for want of the types of kmipkit-agility: the documentation of `Guard::on_new_key` has it, compiled. -->
+```rust,ignore
+let made = Arc::new(Mutex::new(None));
+let place = Arc::clone(&made);
+guard.on_new_key(move |_name, key| *place.lock().unwrap() = Some(key.clone()));
+
+let rotation = guard.rotate_async(&mut client, "payments-dek", "payments", RotateOptions::default());
+if tokio::time::timeout(Duration::from_secs(5), rotation).await.is_err() {
+    match made.lock().unwrap().take() {
+        Some(key) => println!("the server made {}; the rest is to be done", key.unique_identifier),
+        None => println!("no answer: look for the key by its name"),
+    }
+}
+```
+
+**If it was dropped before that answer was read, nobody can know**: the server may
+have made the key. Look for it by its name:
+
+- After a rotation, `guard.key_async` gives the key with the name if it is *Active*. If the
+  server left it *Pre-Active*, the error has its identifier.
+- After a migration, call `migrate_async` again: it finds the key and goes on with it.
+- After `create_key_async`, *Locate* the name. It gives the key as soon as it has the
+  answer, so it needs no function.
+- After `renew_certificate_async`, call it again: it finds the new certificate.
+
+In the other languages a task that makes a key or a certificate, if it
 is cancelled, waits for the request under way and tells it. For the same here, do the task in one of its
 own, `tokio::spawn`, and give the limit of time to the wait for its
 `JoinHandle`, by reference: the task goes on to its end, and its handle still
