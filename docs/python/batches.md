@@ -63,10 +63,10 @@ def example(client: Client) -> None:
 
 
 def destroy(client: Client, key: str) -> None:
-    # 2. Each request has its own outcome. `send_batch` fails if a
-    #    request cannot be written or the message could not be exchanged; a request the server refuses is an
-    #    error of that request alone. By default the server stops at the
-    #    first failure; CONTINUE asks it to go on.
+    # 2. Each request has its own outcome. `send_batch` fails if a request
+    #    cannot be written or the message could not be exchanged; a request
+    #    the server refuses is an error of that request alone. By default the
+    #    server stops at the first failure; CONTINUE asks it to go on.
     batch = Batch(error_continuation=BatchErrorContinuationOption.CONTINUE)
     destroyed = batch.destroy(key)
     fetched_again = batch.get(key)
