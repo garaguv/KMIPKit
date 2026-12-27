@@ -34,10 +34,10 @@ with the fields the specification gives that operation.
 
 ## Status
 
-Version 1.3.0 (the first stable release was 1.0.0). Only a MAJOR
+Version 1.4.0 (the first stable release was 1.0.0). Only a MAJOR
 version breaks a program. Releases are tagged `rust-vX.Y.Z`, built
-by CI and published to crates.io ([releases](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/releases.md)); what
-each changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/crates/kmipkit/CHANGELOG.md). It is tested against the test cases OASIS
+by CI and published to crates.io ([releases](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/releases.md)); what
+each changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/crates/kmipkit/CHANGELOG.md). It is tested against the test cases OASIS
 publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one
 maintainer.
 
@@ -49,11 +49,11 @@ maintainer.
 | Operations | A call for every operation a client sends in those versions; answering the five a server can send (*Put*, *Notify*, *Query*, *Discover Versions*, *Set Endpoint Role*). |
 | On the wire | TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. |
 | TLS | OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12. |
-| Servers that differ | What KMIP says, unless told otherwise. A server's profile (`profiles::cosmian_kms("5.30.0")`, or one loaded from a file) sets what one product at one version needs, and `client.detect_profile()` says which one a server needs; the connection, then one call or batch, can say more ([profiles](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/profiles.md)). |
-| Being called by the server | A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/server-requests.md)). |
+| Servers that differ | What KMIP says, unless told otherwise. A server's profile (`profiles::cosmian_kms("5.30.0")`, or one loaded from a file) sets what one product at one version needs, and `client.detect_profile()` says which one a server needs; the connection, then one call or batch, can say more ([profiles](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/profiles.md)). |
+| Being called by the server | A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/server-requests.md)). |
 | Clients | Blocking, and asynchronous on tokio (feature `tokio`). A pool of connections for each. |
 | Connections | Opened again when lost. By default, only requests that only read are sent again by themselves; `Retry::also` adds others, which the server may then perform twice. |
-| Envelope encryption | `kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/envelope.md)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value. |
+| Envelope encryption | `kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/envelope.md)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value. |
 | Errors | One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell. |
 | Diagnostics | Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade. |
 | Secrets | Key material, passwords and data are overwritten in memory when dropped, and print as `<redacted>`. |
@@ -70,10 +70,10 @@ There is no `unsafe` code in it (`unsafe_code = "forbid"`).
 cargo add kmipkit                    # --features tokio for the asynchronous client
 ```
 
-That is `kmipkit = "1.3.0"` under `[dependencies]`. What is on `main` and not
+That is `kmipkit = "1.4.0"` under `[dependencies]`. What is on `main` and not
 released yet can be taken from Git,
 `kmipkit = { git = "https://github.com/garaguv/KMIPKit" }`, or from a
-clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/install.md)).
+clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/install.md)).
 
 | It needs | |
 |---|---|
@@ -114,18 +114,18 @@ if let Err(error) = client.get(&id).send() {
 
 | | |
 |---|---|
-| [The guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust.md) | Install, the first request in five minutes, and a guide for each task: connecting, the life of a key, cryptography, batches, pools, asynchronous code, answering a server, vendors' extensions. |
-| [Examples](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/crates/kmipkit/examples/README.md) | Complete programs, one per task, that run against any KMIP server. |
-| [Every operation and its call](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/operations.md) | The reference of the calls. |
-| [Every setting](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/configuration.md) | With its default and when to change it. |
-| [Server profiles and settings](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/profiles.md) | Every point where servers differ, its default, the profile of each known server, and which level wins: the call, the connection, the profile, the standard. |
-| [Errors](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/errors.md), [troubleshooting](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/troubleshooting.md) | What each error means and what to do. |
-| [What is safe](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/safety.md) | Threads, closing, lifetimes, cancelling, secrets. |
-| [Stability](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/rust/stability.md) | What can be relied on today and what can change. |
+| [The guide](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust.md) | Install, the first request in five minutes, and a guide for each task: connecting, the life of a key, cryptography, batches, pools, asynchronous code, answering a server, vendors' extensions. |
+| [Examples](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/crates/kmipkit/examples/README.md) | Complete programs, one per task, that run against any KMIP server. |
+| [Every operation and its call](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/operations.md) | The reference of the calls. |
+| [Every setting](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/configuration.md) | With its default and when to change it. |
+| [Server profiles and settings](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/profiles.md) | Every point where servers differ, its default, the profile of each known server, and which level wins: the call, the connection, the profile, the standard. |
+| [Errors](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/errors.md), [troubleshooting](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/troubleshooting.md) | What each error means and what to do. |
+| [What is safe](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/safety.md) | Threads, closing, lifetimes, cancelling, secrets. |
+| [Stability](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/rust/stability.md) | What can be relied on today and what can change. |
 | [The reference of every type](https://docs.rs/kmipkit) | On docs.rs, built for every version published, with every feature. |
 
 For a server the library has no profile for,
-[`kmipkit-probe`](https://github.com/garaguv/KMIPKit/blob/rust-v1.3.0/docs/probe.md),
+[`kmipkit-probe`](https://github.com/garaguv/KMIPKit/blob/rust-v1.4.0/docs/probe.md),
 a program and a crate of its own, measures what it needs and writes its
 profile.
 

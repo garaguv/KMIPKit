@@ -187,7 +187,7 @@ from .structures import (
 #: The version of the package, released as `python-vX.Y.Z`: the `version` of
 #: pyproject.toml (`cargo xtask check` holds them equal). The C library has
 #: its own (`library_version()`); what must match is its ABI (`abi_version()`).
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 __all__ = [
     "TRACE",

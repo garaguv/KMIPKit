@@ -7,14 +7,14 @@ categories = ["cryptography"]
 # Its own version (decision 0036), released as `rust-agility-vX.Y.Z`, and the
 # `kmipkit` it needs is the one next to it (docs/releases.md; `cargo xtask
 # check` holds it). The first publish to crates.io is made by hand.
-version = "1.2.0"
+version = "1.3.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
-kmipkit = { path = "../kmipkit", version = "1.3.0" }
+kmipkit = { path = "../kmipkit", version = "1.4.0" }
 # What the layer did: refusals, warnings and fields filled in.
 log = "0.4"
 # The reader of policy files: a stream of events, read strictly.

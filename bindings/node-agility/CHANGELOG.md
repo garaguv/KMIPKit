@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
 ### Added
 
 - Every task takes an `AsyncPool` where it took a `Client`, and keeps no thread while it waits:
@@ -55,9 +57,6 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
-- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
-  they are called: what a program left out or changed was written as the server had said it,
-  and an inventory without its `json` was a `TypeError`.
 - What a listener of findings or of changes throws is a warning of the process, as `a
   listener of findings failed; the request goes on` or `a listener of changes failed;
   the store goes on`. It had other words.
@@ -84,6 +83,12 @@ follow [Semantic Versioning](https://semver.org/) as
   not as an *Identifier*. It needs `kmipkit_agility_c` 1.3.0.
 - A central server ends with the worker (`node:worker_threads`) that started it, if it did not
   close it: it went on listening, with nobody to stop it, until the end of the process.
+- The limit of TLS handshakes from one address of a central server counts an IPv6 one by
+  its network of 64 bits: a machine has all the addresses of its own, and with them could
+  take every handshake.
+- `Inventory.csv` and `Inventory.cbom` write the keys, and the certificates, there are when
+  they are called: what a program left out or changed was written as the server had said it,
+  and an inventory without its `json` was a `TypeError`.
 
 ## [1.3.0] - 2026-12-24
 
@@ -103,5 +108,6 @@ The first release.
 - It needs `kmipkit` of the same minor version, and has its own native library inside, for
   the same systems.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.3.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.4.0...HEAD
+[1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.3.0

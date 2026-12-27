@@ -10,6 +10,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-27
+
 ### Added
 
 - `Inventory::cbom_with` writes the CBOM with the certificates that `certificates` gave,
@@ -24,15 +26,14 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `Policy::check_async` is `Policy::check` with the asynchronous client (feature `tokio`).
 - `Step::reference` says whether the identifier of a step is a *Reference* of KMIP 3.0.
 
+### Changed
+
+- The policies for NIST SP 800-57 and PCI DSS of the repository refuse new DSA keys: FIPS
+  186-5 approves DSA only to verify what was signed before. To register an old DSA public
+  key, add DSA to your copy (docs/agility/packs.md).
+
 ### Fixed
 
-- A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
-  options of a `Client`: it refused every message.
-- Zero is the default of each time and number, as in the other languages, and not the smallest
-  value: `StoreBuilder::every` (no periodic refresh; it was one every 10 ms) and
-  `reconnect_between`, `CentralBuilder::every`, `ping_every`, `handshakes`,
-  `handshakes_per_address`, `handshake_timeout` and `max_connections`, and
-  `InventoryOptions::page_size` (500; it was 1).
 - The limit of TLS handshakes from one address of a central server counts an IPv6 one by
   its network of 64 bits: a machine has all the addresses of its own, and with them could
   take every handshake.
@@ -63,6 +64,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the request goes on`, and that is what the request does: the panic went on to the program that
   sent it. One of changes was logged already, and now is as `a listener of changes failed; the
   store goes on`.
+- A limit of 0 in the `ListenerConfig` of a central server is its default, as in the
+  options of a `Client`: it refused every message.
+- Zero is the default of each time and number, as in the other languages, and not the smallest
+  value: `StoreBuilder::every` (no periodic refresh; it was one every 10 ms) and
+  `reconnect_between`, `CentralBuilder::every`, `ping_every`, `handshakes`,
+  `handshakes_per_address`, `handshake_timeout` and `max_connections`, and
+  `InventoryOptions::page_size` (500; it was 1).
 
 ## [1.2.0] - 2026-12-24
 
@@ -177,7 +185,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.2.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.3.0...HEAD
+[1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.2.0
 [1.1.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.1.0
 [1.0.2]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.0.2

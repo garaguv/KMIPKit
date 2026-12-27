@@ -7,7 +7,7 @@ categories = ["cryptography", "command-line-utilities"]
 # Its own version, and the `kmipkit` it needs is the one next to it
 # (docs/releases.md; `cargo xtask check` holds it). The first publish to
 # crates.io is made by hand.
-version = "1.1.0"
+version = "1.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -16,7 +16,7 @@ repository.workspace = true
 [dependencies]
 # `profile-files`: the profile it writes is checked by the library's own
 # strict reader before it is written.
-kmipkit = { path = "../kmipkit", version = "1.3.0", features = ["profile-files"] }
+kmipkit = { path = "../kmipkit", version = "1.4.0", features = ["profile-files"] }
 # `KMIPKIT_LOG`: the logger that writes the library's logs (src/logs/).
 log = "0.4"
 # To read the subject of a certificate in the case of Cosmian KMS's
