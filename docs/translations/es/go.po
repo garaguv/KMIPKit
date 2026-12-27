@@ -199,7 +199,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Give `crypto/tls` or `crypto/x509` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Dar a `crypto/tls` o a `crypto/x509` una clave privada que se queda en el KMS (desde la 1.3.0)"
 
 #: docs/go.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of the crypto-agility module on)"
@@ -1043,7 +1043,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`CAFile: \"ca.pem\"`. Entonces solo se confía en esa autoridad, no en las del sistema."
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**Un grupo híbrido necesita OpenSSL 3.5 o posterior**, en este lado, y un servidor cuyo TLS tenga los híbridos de ML-KEM. Un nombre que este OpenSSL no tiene es un error del tipo `StatusConfiguration` al conectar. Si solo se dan grupos híbridos, un servidor que no tiene ninguno rechaza TLS 1.3; pero TLS 1.2, que se permite por defecto, todavía puede acordar un intercambio de claves sin ningún grupo (RSA, Diffie-Hellman de cuerpo finito), que no es poscuántico. Para exigir un grupo híbrido, pon también el mínimo en TLS 1.3 (`MinimumTLSVersion: kmipkit.TLS13`), y comprueba el grupo acordado (`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -1287,15 +1287,15 @@ msgstr "`EncodingJSON` o `EncodingXML`: `Exchange` recibe ese texto, y lo que de
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
-msgstr ""
+msgstr "Lo que acordó TLS en la conexión que abrió el transporte, para `client.TLSDetails()`. Se pregunta cada vez que se pregunta a este."
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Se llama antes de `Exchange` en una llamada con `CallOptions.ExchangeTimeout`, con lo que puede durar ese intercambio (negativo: sin límite). Es el transporte quien lo cumple, porque la biblioteca no puede interrumpir `Exchange`, y devuelve true."
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "Una llamada así falla con `StatusConfiguration`, sin enviar nada"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "`Serve` falla con `StatusConfiguration`, sin enviar nada"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"
@@ -3015,7 +3015,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: none"
-msgstr ""
+msgstr "`nil`: ninguno"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
@@ -3279,11 +3279,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "En JSON y XML, si una estructura dice su tipo (`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "En XML, si el mensaje está en `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
@@ -3619,11 +3619,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.Payload` da el contenido de todas las respuestas ([lotes](1)). Desde la 1.5.0."
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La biblioteca escribe en la *Request Header* lo que le toca saber a ella: la versión, las credenciales, el número de peticiones. Estos campos solo los puede decir el programa, para una conexión (`Options.HeaderFields`), para una llamada (`CallOptions.HeaderFields`) o para un lote (`Batch.HeaderFields`); campo a campo, vale el nivel más cercano que lo diga. Desde la 1.4.0."
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
@@ -3691,7 +3691,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "El TLS más antiguo que se acepta de quien se conecta. Con `kmipkit.TLS13`, a quien solo ofrece TLS 1.2 le falla la negociación (`StatusTLS` en `Accept`). Desde la 1.2.0."
 
 #: docs/go/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -4235,7 +4235,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `Acquire` waits for one, as long as `Options.PoolWait` says."
-msgstr ""
+msgstr "**Es una conexión menos para los demás** hasta que se cierra. Si están todas en uso, `Acquire` espera una, durante el tiempo que diga `Options.PoolWait`."
 
 #: docs/go/concurrency.md
 msgid "**A context that ends** while `Acquire` waits loses no connection: a client that was already on its way goes back by itself."
@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "El `Transport.Exchange` de un `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -4547,7 +4547,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
-msgstr ""
+msgstr "Abre sus propias conexiones, así que recibe opciones y no un `Client`, y dura desde unos segundos hasta minutos. [`examples/probe`](1) es un programa completo."
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
@@ -4559,7 +4559,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options` con `Host`, los campos de TLS, las esperas (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` y `Credentials`, `HTTPSPath`, y en `Versions` las versiones que se miden. Todo lo demás lo decide la propia sonda: cualquier otro campo que esté puesto se rechaza, por su nombre."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. Keep one in TTLV: JSON and XML are compared with it."
@@ -4571,7 +4571,7 @@ msgstr "Lo que dice el servidor. [Si no lo dice](1), la ejecución no mide nada 
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
-msgstr ""
+msgstr "Guardar cada intercambio, sin credenciales ni material de clave, en `result.Transcript`."
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
@@ -4631,7 +4631,7 @@ msgstr "`ProbeObservation` es [otra cosa en la que se fijó](1): el `Subject`, c
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` tiene el `UniqueIdentifier`, el `Name` y el `Kind` del objeto, lo que respondió el servidor a *Destroy* (`Destroyed`), y lo que queda de él (`Remains`), con palabras en `RemainsText`:"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
@@ -4747,7 +4747,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), que `LoadVendor` lee para el resto del programa (`ParseVendor`, su texto). A partir de ahí la biblioteca admite el nombre del producto allí donde admite uno:"
 
 #: docs/go/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: an error of the kind `StatusInvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
@@ -4883,7 +4883,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "Lo que pone el programa tiene prioridad sobre el entorno. Un valor de `KMIPKIT_LOG` que no es un nivel deja los logs desactivados, y una línea en la salida de error estándar lo dice. El entorno se lee una sola vez, cuando se usa por primera vez la biblioteca nativa: no se lee si antes se llama a `EnableLogging`."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
@@ -5007,7 +5007,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`examples/post_quantum`](1) hace todo esto, hasta un mensaje que un lado cifra y el otro descifra. Cómo se ejecuta, y sus variables, están en el [README de los ejemplos](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5119,7 +5119,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` recibe un cliente de cada servidor, un nombre para el origen que eliges tú y conservas, el fichero del diario y las opciones, y da un informe:"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
@@ -5183,7 +5183,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "En un cliente que ya existe, `client.SetRequestHook(hook)` pone otro a partir de su siguiente petición, y `client.SetRequestHook(nil)` deja de preguntar. Un cliente que presta un pool recupera el del pool cuando se devuelve. `pool.SetRequestHook(hook)` lo hace en un `AsyncPool`, con peticiones en curso ([cambiar el pool](1)): así recibe un hook uno creado con `AsyncPoolOver`, sin `Options`."
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
@@ -5267,7 +5267,7 @@ msgstr ""
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmipkit.EnvelopeInfo` (bytes) y `kmipkit.EnvelopeInfoFile` (una ruta) leen la cabecera sin el KMS: un `SealedInfo` con la clave del KMS que nombra (`Key`), `SegmentSize`, `HeaderSize`, `SealedSize` y `PlaintextSize`. Nada de eso está autenticado hasta que se abren los datos."
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
@@ -5799,7 +5799,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**En la red.** Todo viaja dentro de TLS. Un programa que desactiva la verificación (`InsecureSkipVerification: true`) tiene cifrado sin saber quién está al otro lado."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
@@ -5819,7 +5819,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/go/CHANGELOG.md`](1): un apartado por versión, y lo que todavía no se ha publicado, en *Unreleased*."
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
@@ -5887,7 +5887,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "De lo que da [la sonda](1), decide por `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, y por los nombres de `Setting` y de `Value`. Sus textos, su informe y lo que imprime su comando son para personas, y cambian de una versión a otra ([qué puede cambiar](2))."
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."

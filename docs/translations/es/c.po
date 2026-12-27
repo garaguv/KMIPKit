@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/c/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `KMIP_STATUS_CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version = KMIP_TLS_1_3`), and check the group agreed on (`kmip_client_copy_tls_detail`)."
-msgstr ""
+msgstr "**Un grupo híbrido necesita OpenSSL 3.5 o posterior**, en este lado, y un servidor cuyo TLS tenga los híbridos de ML-KEM. Un nombre que este OpenSSL no tiene es un error del tipo `KMIP_STATUS_CONFIGURATION` al conectar. Si solo se dan grupos híbridos, un servidor que no tiene ninguno rechaza TLS 1.3; pero TLS 1.2, que se permite por defecto, todavía puede acordar un intercambio de claves sin ningún grupo (RSA, Diffie-Hellman de cuerpo finito), que no es poscuántico. Para exigir un grupo híbrido, pon también el mínimo en TLS 1.3 (`minimum_tls_version = KMIP_TLS_1_3`), y comprueba el grupo acordado (`kmip_client_copy_tls_detail`)."
 
 #: docs/c/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
@@ -1867,7 +1867,7 @@ msgstr ""
 
 #: docs/c/messages.md
 msgid "`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES` ([vendors](1))"
-msgstr ""
+msgstr "`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES` ([fabricantes](1))"
 
 #: docs/c/messages.md
 msgid "The numbers are KMIP's own, the ones that travel in a message. A constant is in the header if any of the three versions has it; one that the version of the connection does not have is refused before anything is sent."
@@ -2715,7 +2715,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
-msgstr ""
+msgstr "El `exchange` de un `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
@@ -2727,7 +2727,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "El `exchange` de un `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
@@ -2983,7 +2983,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
-msgstr ""
+msgstr "El `request.object_type = ...` de un `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
@@ -2995,15 +2995,15 @@ msgstr "una `kmip_locate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_get_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_attributes_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_get_attributes_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_activate_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
@@ -3011,7 +3011,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
@@ -3031,15 +3031,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_re_key_request`"
 
 #: docs/c/shortcuts.md
 msgid "`private_key_unique_identifier` of a `kmip_re_key_key_pair_request`"
-msgstr ""
+msgstr "El `private_key_unique_identifier` de un `kmip_re_key_key_pair_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_certify_request`"
-msgstr ""
+msgstr "El `unique_identifier` de un `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
@@ -5107,7 +5107,7 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "*Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, or `KMIP_TIME_STAMP_AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, o `KMIP_TIME_STAMP_AT` con `time_stamp_at`."
 
 #: docs/c/options.md
 msgid "Names in JSON and XML: `kmip_naming`"
@@ -6271,7 +6271,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_stop` ([below](1))."
-msgstr ""
+msgstr "Un `kmip_probe_stop` ([más abajo](1))."
 
 #: docs/c/probe.md
 msgid "The result"
@@ -6327,7 +6327,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`kmip_probe_object` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
-msgstr ""
+msgstr "`kmip_probe_object` tiene el `unique_identifier`, el `name` y el `kind` del objeto, lo que respondió el servidor a *Destroy* (`destroyed`), y lo que queda de él (`remains`), con palabras en `remains_text`:"
 
 #: docs/c/probe.md
 msgid "Whatever ends the run, its cleanup runs before the function returns: the end of the measure, a failure, or a stop, at any moment ([the rule](1)). To stop it, give it a `kmip_probe_stop` and call `kmip_probe_stop_now` from another thread or from a signal handler (it only writes a flag):"
@@ -6603,7 +6603,7 @@ msgstr ""
 
 #: docs/c/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmip_vendor_load_file` reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un producto que la biblioteca no tiene se describe en un fichero, un `vendor.yaml` en [el formato de las tablas de la propia biblioteca](1), que `kmip_vendor_load_file` lee para el resto del programa (`kmip_vendor_load_text`, su texto). A partir de ahí la biblioteca admite el nombre del producto allí donde admite uno:"
 
 #: docs/c/vendors.md
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
@@ -7083,7 +7083,7 @@ msgstr "El algoritmo fija los tamaños, así que la petición no lleva longitud 
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.c`](1) hace todo esto, hasta un mensaje que un lado cifra y el otro descifra. Cómo se ejecuta, y sus variables, están en el [README de los ejemplos](2)."
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
@@ -7251,7 +7251,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer` recibe un cliente de cada servidor, un nombre para el origen que eliges tú y conservas, el fichero del diario y las opciones, y da un informe:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
@@ -7959,7 +7959,7 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): un apartado por versión; lo que está en `main` y todavía no se ha publicado va en *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
