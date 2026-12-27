@@ -135,7 +135,7 @@ uint32_t version_from_label(const char *label);
 /* How messages travel to the server. */
 typedef enum transport {
     TRANSPORT_TTLV_TLS,   /* TTLV straight over TLS (--tls-port, 5696) */
-    TRANSPORT_TTLV_HTTPS, /* TTLV in HTTPS requests (--https-port, 9998) */
+    TRANSPORT_TTLV_HTTPS, /* TTLV in HTTPS requests (--https-port, 5696) */
     TRANSPORT_JSON_HTTPS, /* JSON in HTTPS requests */
     TRANSPORT_XML_HTTPS,  /* XML in HTTPS requests */
     TRANSPORT_COUNT

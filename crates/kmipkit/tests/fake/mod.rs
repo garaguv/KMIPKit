@@ -1086,6 +1086,8 @@ impl FakeServer {
                 ));
             }
             object = self.wrapped(&id, object, wrapping, version)?;
+        } else if self.post_quantum {
+            object = post_quantum::in_format(object, &stored.attributes, request.key_format_type)?;
         }
         let response = GetResponse {
             object_type: object.object_type().into(),

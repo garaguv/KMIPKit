@@ -65,7 +65,7 @@ bool connection_open(transport t, uint32_t version, way w, const reach *r, void 
     if (t == TRANSPORT_TTLV_TLS) {
         options.port = port_option("tls-port", 5696);
     } else {
-        options.port = port_option("https-port", 9998);
+        options.port = port_option("https-port", 5696);
         options.https = true;
         options.https_path = https_path();
     }
