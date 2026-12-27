@@ -410,6 +410,8 @@ export class AsyncPool extends Operations<'client'> {
   readonly #releases: Map<'trace' | 'hook', () => void>;
   /** Whether it has a trace: without one, no request keeps the context it was made in. */
   #traced: boolean;
+  /** Until each client taken is back, the trace and the hook of the pool that it has. */
+  readonly #has = new Map<Promise<unknown>, readonly Callback[]>();
   /** The pool C cancels the requests of this one in: itself, or the one a client was taken from. */
   readonly #requests: Pointer;
   readonly #lent = new Set<WeakRef<AsyncClient>>();
@@ -710,13 +712,17 @@ export class AsyncPool extends Operations<'client'> {
         this.#callbacks.set(which, made);
         this.#releases.set(which, made.release);
       }
-      // The requests and the checks in progress may still call it. (Those the pool was made
-      // with are let go when it is freed.)
-      if (before !== undefined) {
-        void Promise.allSettled(this.#inFlight).then(() => {
-          before.release();
-        });
-      }
+      if (before !== undefined) this.#letGo(before);
+    });
+  }
+
+  /** Releases `before`, which was replaced, once nothing can call it: the requests and the checks in
+   * progress may, and the clients taken that have it. (Those the pool was made with are let go when
+   * it is freed.) Apart, so that what waits does not keep the one that replaced it. */
+  #letGo(before: Callback): void {
+    const clients = [...this.#has].flatMap(([back, has]) => (has.includes(before) ? back : []));
+    void Promise.allSettled([...this.#inFlight, ...clients]).then(() => {
+      before.release();
     });
   }
 
@@ -902,6 +908,7 @@ export class AsyncPool extends Operations<'client'> {
     const lent: { client?: WeakRef<AsyncClient> } = {};
     const returned = () => {
       this.#inFlight.delete(back.promise);
+      this.#has.delete(back.promise);
       this.#lent.delete(lent.client!);
       back.resolve();
       release();
@@ -919,6 +926,9 @@ export class AsyncPool extends Operations<'client'> {
           };
           const handle = lib().kmip_async_client_pool(taken)!;
           const of = { requests: this.#requests, of: this.#life, giveBack, tls: this.#tls };
+          // It has one of those of when it was asked for, which wait for it, or these; not later ones.
+          this.#has.set(back.promise, [...this.#callbacks.values()]);
+          this.#inFlight.delete(back.promise);
           return new AsyncClient(handle, [], {}, this.#traced, of);
         },
         signal,

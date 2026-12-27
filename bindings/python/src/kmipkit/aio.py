@@ -301,29 +301,50 @@ def _finalize(life: Life, held: list[Any]) -> None:
         _free_holding(handle, held)
 
 
+class _Function:
+    """A trace or a request hook of the program (or None), and the function C
+    calls for it on the pool's thread, which `caller` makes.
+
+    That function refers to this only weakly. The finalizer of the pool holds
+    it (C may call it until the free returns), and a trace or a
+    hook that refers to its pool must not keep the pool for ever: once the
+    pool is collected, what C still traces while it is freed is dropped, and
+    what it still asks a hook is refused."""
+
+    def __init__(self, given: Any, caller: Callable[[weakref.ref[_Function] | None], Any]) -> None:
+        self.given = given
+        self.function = caller(None if given is None else weakref.ref(self))
+
+
 class _Given:
-    """A trace or a request hook given to a pool (or None), and the function
-    C calls for it on the pool's thread, which `caller` makes.
+    """What a pool was given for its trace or its request hook.
 
     A request may call the one the pool had when it was sent, and those given
     since, until its completion is called. So each refers to the one that
     replaced it, and the entry of a request in `_pending` refers to the
     first: one that was replaced goes with the last request that could call
-    it, and no list of them grows.
+    it, and no list of them grows."""
 
-    The function refers to this only weakly. The finalizer of the pool holds
-    the function (C may call it until the free returns), and a trace or a
-    hook that refers to its pool must not keep the pool for ever: once the
-    pool is collected, what C still traces while it is freed is dropped, and
-    what it still asks a hook is refused."""
-
-    def __init__(self, given: Any, caller: Callable[[weakref.ref[_Given] | None], Any]) -> None:
-        self.given = given
+    def __init__(self, *kept: _Function) -> None:
+        # The last is the one in use; before it, in a client taken from a pool,
+        # the others that its connection may have.
+        self.kept = kept
         self.next: _Given | None = None
-        # The one of the pool that a client taken from it starts with, which C
-        # calls: what replaces it in the client is another chain.
-        self.of_pool: _Given | None = None
-        self.function = caller(None if given is None else weakref.ref(self))
+
+    @property
+    def function(self) -> Any:
+        return self.kept[-1].function
+
+    def lent(self) -> _Given:
+        """What a client has that was asked for when the pool had this: this
+        and those that replaced it until now, and not what holds those given
+        later."""
+        kept = list(self.kept)
+        last = self
+        while last.next is not None:
+            last = last.next
+            kept.extend(last.kept)
+        return _Given(*kept)
 
 
 @contextlib.contextmanager
@@ -338,8 +359,8 @@ def _as_the_pool() -> Iterator[None]:
         _on_pool_thread.active = previous
 
 
-def _given(reference: weakref.ref[_Given]) -> Any:
-    # Not the `_Given`: the function may drop the last reference to its pool.
+def _given(reference: weakref.ref[_Function]) -> Any:
+    # Not the `_Function`: the function may drop the last reference to its pool.
     alive = reference()
     return None if alive is None else alive.given
 
@@ -362,7 +383,7 @@ def _made_in(user: int) -> contextvars.Context | None:
         return None if entry is None else entry[6]
 
 
-def _trace_caller(reference: weakref.ref[_Given] | None) -> Any:
+def _trace_caller(reference: weakref.ref[_Function] | None) -> Any:
     if reference is None:
         return _trace_function(None)
 
@@ -374,7 +395,7 @@ def _trace_caller(reference: weakref.ref[_Given] | None) -> Any:
     return _as_the_pools(_trace_function(forward, _made_in))
 
 
-def _hook_caller(reference: weakref.ref[_Given] | None) -> Any:
+def _hook_caller(reference: weakref.ref[_Function] | None) -> Any:
     if reference is None:
         return _request_hook_function(None)
 
@@ -636,8 +657,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         with received(_free_pool) as handle:
             try:
                 c, _ = options_to_c(options, keep)
-                traced = _Given(options.trace, _trace_caller)
-                hooked = _Given(options.request_hook, _hook_caller)
+                traced = _Given(_Function(options.trace, _trace_caller))
+                hooked = _Given(_Function(options.request_hook, _hook_caller))
                 c.trace = traced.function
                 c.request_hook = hooked.function
                 count = number(size, c_size_t, "size")
@@ -719,7 +740,11 @@ class AsyncPool(_Changeable, AsyncOperations):
             check(status, error)
             pool = cls.__new__(cls)
             pool._setup(
-                taken(handle), _Given(None, _trace_caller), _Given(None, _hook_caller), carrier, c
+                taken(handle),
+                _Given(_Function(None, _trace_caller)),
+                _Given(_Function(None, _hook_caller)),
+                carrier,
+                c,
             )
         return pool
 
@@ -761,8 +786,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         `set_trace` that found it closing has taken its own away."""
         with self._given_lock:
             self._held.clear()
-            self._traced = _Given(None, _trace_caller)
-            self._hooked = _Given(None, _hook_caller)
+            self._traced = _Given(_Function(None, _trace_caller))
+            self._hooked = _Given(_Function(None, _hook_caller))
 
     async def aclose(self) -> None:
         """`close`, on another thread: the event loop goes on meanwhile."""
@@ -845,7 +870,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         from now on do (None: none). It runs on the pool's thread, from 1.4.0
         on in the context (`contextvars`) the request was made in. Requests sent
         before may still call the old one until they are answered; then it is let go."""
-        traced = _Given(trace, _trace_caller)
+        traced = _Given(_Function(trace, _trace_caller))
         with self._given_lock:
             error = c_void_p()
             # Before C has it: an exception on the way back loses neither. And
@@ -875,7 +900,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         thread. No request is sent unjudged because of the change: one
         already on a connection is judged by the old one, which is let go
         once the requests sent before are answered."""
-        hooked = _Given(hook, _hook_caller)
+        hooked = _Given(_Function(hook, _hook_caller))
         with self._given_lock:
             error = c_void_p()
             # As in `set_trace`.
@@ -901,7 +926,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         future = _Answer(loop)
         number = next(_numbers)
         traced = self._traced
-        made_in = None if traced.given is None else contextvars.copy_context()
+        made_in = None if traced.kept[-1].given is None else contextvars.copy_context()
         with _pending_lock:
             _pending[number] = (loop, future, how, self, traced, self._hooked, made_in)
         return number, future
@@ -1205,16 +1230,6 @@ def _give_back(life: Life, _: list[Any]) -> None:
     life.finalize()
 
 
-def _of_pool(given: _Given, caller: Callable[[weakref.ref[_Given] | None], Any]) -> _Given:
-    """What a client taken from a pool starts with: `given`, which C calls."""
-    mine = _Given(None, caller)
-    mine.of_pool = given
-    while given.next is not None:
-        given = given.next
-    mine.given = given.given  # Whether there is one: `_register` asks.
-    return mine
-
-
 class AsyncClient(AsyncPool):
     """One connection of an `AsyncPool`, kept for several requests: what
     `await pool.acquire()` gives. It is a pool of one connection, with every
@@ -1250,8 +1265,8 @@ class AsyncClient(AsyncPool):
                 life,
                 _give_back,
                 pool._requests,
-                _of_pool(traced, _trace_caller),
-                _of_pool(hooked, _hook_caller),
+                traced.lent(),
+                hooked.lent(),
             )
             self._pool = pool  # Freed after it.
             with pool._lent_lock:

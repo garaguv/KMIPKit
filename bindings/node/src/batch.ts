@@ -47,8 +47,8 @@ export interface BatchOptions extends Omit<
    * `addOperation` and of an answer that could not be read. From 1.5.0 on. */
   keepPayloads?: boolean | undefined;
   /** Sends the values of enumerations as the numbers given, in the requests added after it is set,
-   * without checking that the KMIP version in use defines them, as `Call.valuesAsGiven` does. From
-   * 1.5.0 on. */
+   * without checking that the KMIP version in use defines them, as `Call.valuesAsGiven` does. Once
+   * one was added with it, it is so for the rest of the batch. From 1.5.0 on. */
   valuesAsGiven?: boolean | undefined;
 }
 
@@ -411,9 +411,9 @@ function writeOptions(options: BatchOptions, handle: Pointer): boolean {
       const indicator = number(asynchronous, 'uint32_t', 'BatchOptions.asynchronous');
       attempt(keep, (error) => lib().kmip_batch_set_asynchronous(handle, indicator, error));
     }
-    if (present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder')) {
-      attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, true, error));
-    }
+    // Also false: it may have been true when it could not be sent.
+    const free = present(anyOrder) && flag(anyOrder, 'BatchOptions.anyOrder');
+    attempt(keep, (error) => lib().kmip_batch_set_any_order(handle, free, error));
     if (Object.values(call).some(present)) {
       const given = callToC(call, keep);
       attempt(keep, (error) => lib().kmip_batch_set_call(handle, given, error));
