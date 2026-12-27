@@ -628,8 +628,8 @@ func (g *Guard) steps(ctx context.Context, client sender, kind C.uint32_t, recip
 // library, which knows whether it was made: only then does it not end the
 // task.
 func runSteps(ctx context.Context, client sender, makes bool, start func(C.uint32_t, **C.kmip_agility_steps, **C.kmip_agility_error) C.kmip_status) (result, error) {
-	if pool, is := client.(onPool); is && !makes {
-		client = pool.AsyncPool
+	if !makes {
+		client = asItIs(client)
 	}
 	var steps *C.kmip_agility_steps
 	if err := call(func(e **C.kmip_agility_error) C.kmip_status {

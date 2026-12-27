@@ -1,6 +1,7 @@
 package kmipkit_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -44,10 +45,17 @@ func TestABatchIsSentOnce(t *testing.T) {
 	expect(t, batch.Len() == 2, "the others")
 
 	// Refused before it was sent: it stays as it was.
-	expect(t, client.SetRequestHook(func(*kmipkit.Item) kmipkit.Verdict { return kmipkit.Refuse("not now") }) == nil, "a hook")
+	verdict := kmipkit.Refuse("not now")
+	anyOrder := false
+	expect(t, client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
+		anyOrder = message.Find(kmipkit.TagBatchOrderOption) != nil
+		return verdict
+	}) == nil, "a hook")
+	batch.AnyOrder = true
 	_, err = client.SendBatch(ctx, batch)
 	refused(err, kmipkit.StatusRefused, "refused by the hook")
-	expect(t, client.SetRequestHook(nil) == nil, "no hook")
+	expect(t, anyOrder, "in any order")
+	batch.AnyOrder, verdict = false, kmipkit.Send()
 	_, err = s.connect(t, s.options()).SendBatch(ctx, batch)
 	refused(err, kmipkit.StatusInvalidArgument, "of another client")
 
@@ -55,6 +63,7 @@ func TestABatchIsSentOnce(t *testing.T) {
 	if err != nil {
 		t.Fatalf("batch: %v", err)
 	}
+	expect(t, !anyOrder, "and no longer")
 	expect(t, results.Err(first) == nil && len(located.UniqueIdentifiers) == 1, "the list as it was")
 	expect(t, results.Err(second) == nil && got.UniqueIdentifier.Text == id, "the request as it was")
 	refused(results.Err(foreign), kmipkit.StatusInvalidArgument, "a receipt of another batch")
@@ -95,6 +104,9 @@ func TestAPoolChecksARequestWithoutAConnection(t *testing.T) {
 	text, err := pool.PreviewRequest(ask, nil)
 	expect(t, err == nil, "preview")
 	contains(t, text, "a-key")
+	over, end := context.WithCancel(context.Background())
+	end()
+	expect(t, errors.Is(pool.WithContext(over).ValidateRequest(ask, nil), context.Canceled), "a view that ended")
 	var failure *kmipkit.Error
 	err = pool.ValidateRequest(&kmipkit.GetRequest{UniqueIdentifier: kmipkit.NameID("a-key")}, nil)
 	expect(t, errors.As(err, &failure) && failure.NotInVersion, "not in the version the pool agreed on")

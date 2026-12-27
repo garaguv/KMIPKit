@@ -97,7 +97,8 @@ type Batch struct {
 	// an answer that could not be read. From 1.5.0 on.
 	KeepPayloads bool
 	// ValuesAsGiven sends the values of enumerations as the numbers given, in
-	// the requests added after it is set: that of CallOptions. From 1.5.0 on.
+	// the requests added after it is set: that of CallOptions. Once one was added
+	// with it, it is so for the rest of the batch. From 1.5.0 on.
 	ValuesAsGiven bool
 
 	held *batchHeld
@@ -134,18 +135,9 @@ type Receipt uint
 // batch says it (ErrClosed).
 func (c *Client) NewBatch() *Batch {
 	held := &batchHeld{client: original(c.self, c)}
-	return held.made(c.with(func(client *C.kmip_client) error {
+	// Not of the context of a view: SendBatch may be given another.
+	return held.made(held.client.with(func(client *C.kmip_client) error {
 		held.batch = C.kmip_batch_new(client)
-		return nil
-	}))
-}
-
-// NewBatch is an empty batch, for SendBatch and GoBatch. If the pool is closed,
-// using the batch says it (ErrClosed).
-func (p *AsyncPool) NewBatch() *Batch {
-	held := &batchHeld{}
-	return held.made(p.with(func(pool *C.kmip_async_pool) error {
-		held.batch = C.kmip_async_batch_new(pool)
 		return nil
 	}))
 }
@@ -415,10 +407,9 @@ func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 			return newError(status, failure)
 		}
 	}
-	if b.AnyOrder {
-		if status := C.kmip_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
-			return newError(status, failure)
-		}
+	// Also false: it may have been true when it could not be sent.
+	if status := C.kmip_batch_set_any_order(batch, C.bool(b.AnyOrder), &failure); status != C.KMIP_STATUS_OK {
+		return newError(status, failure)
 	}
 	settings := callSettings{b.TagNames, b.EnumerationNames, b.MaskNames, b.ExtensionNames,
 		b.JSONNumbers, b.JSONDateTimes, b.StructureTypes, b.XMLNamespace, b.TextReading,

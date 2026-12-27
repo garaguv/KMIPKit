@@ -115,10 +115,6 @@ its shared library: the notes of each release say which release of
 - Breaking: `HTTPSPort` of `ProbeOptions` is 5696 if it is not said. It was 9998: give
   9998 for Cosmian KMS.
   KMIP's *Profiles* say 5696 for both, and 9998 is where Cosmian KMS has it.
-- A batch with no request fails with `StatusInvalidRequest`, as in the other
-  languages, and the trace tells it. `errors.Is` still says that it is a
-  `StatusInvalidArgument` too. With `AsyncPool.GoBatch` it is the error of the
-  `Pending`.
 - Breaking: a batch is made by what sends it, `client.NewBatch()` or
   `asyncPool.NewBatch()`, and sent once. Sending it again, or adding to it then, is a
   `StatusInvalidRequest`; it was sent again, and repeated every request. If nothing was

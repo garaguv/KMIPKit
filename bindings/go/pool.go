@@ -242,7 +242,7 @@ func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, er
 
 func (p *Pool) offline(request Request, options *CallOptions,
 	ask func(*C.kmip_pool, unsafe.Pointer, *C.kmip_call, **C.kmip_error) C.kmip_status) error {
-	if err := check(nil, request, nil); err != nil {
+	if err := check(p.ctx, request, nil); err != nil {
 		return err
 	}
 	defer runtime.KeepAlive(p)

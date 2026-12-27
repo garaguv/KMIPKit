@@ -116,12 +116,11 @@ func goClientCompletion(user C.uintptr_t, status C.kmip_status, taken *C.kmip_as
 		client = &AsyncClient{}
 		client.from = pending.from
 		client.hold(&asyncHeld{
-			pool:     C.kmip_async_client_pool(taken),
-			requests: requests,
-			client:   taken,
-			from:     pending.from,
-			// Those its connection may have, or those that replaced them.
-			functions: asyncFunctions{&asyncFunction{of: functions.trace}, &asyncFunction{of: functions.hook}},
+			pool:      C.kmip_async_client_pool(taken),
+			requests:  requests,
+			client:    taken,
+			from:      pending.from,
+			functions: asyncFunctions{functions.trace.lent(), functions.hook.lent()},
 		})
 	}
 	given := false

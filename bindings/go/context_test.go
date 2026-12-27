@@ -146,6 +146,8 @@ func TestTheEventsOfACallHaveItsContext(t *testing.T) {
 	expect(t, len(events.taken()) == 0, "nothing sent")
 	expect(t, of.Send(task("given"), query, nil) == nil, "the one given wins")
 	events.all(t, "ended view", "given")
+	expect(t, together(of, task("given")) == nil, "a batch made by it too")
+	events.all(t, "batch of an ended view", "given")
 
 	// Many goroutines, each with its view of the one client.
 	var wait sync.WaitGroup

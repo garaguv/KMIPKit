@@ -73,6 +73,14 @@ func byPool(pool *kmipkit.AsyncPool) sender {
 // A task that makes none is given the pool as it is (runSteps).
 type onPool struct{ *kmipkit.AsyncPool }
 
+// asItIs is the pool of client, if it is one.
+func asItIs(client sender) sender {
+	if pool, is := client.(onPool); is {
+		return pool.AsyncPool
+	}
+	return client
+}
+
 // of is the pool for ctx, or as it is without one.
 func (p onPool) of(ctx context.Context) *kmipkit.AsyncPool {
 	if ctx == nil {
