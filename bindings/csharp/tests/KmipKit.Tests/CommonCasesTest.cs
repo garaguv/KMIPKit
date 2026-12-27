@@ -358,6 +358,13 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAttributeReferenceOfATag()
+    {
+        byte[] bytes = Unhex(Rows("attribute_reference_of_a_tag").First()[0]);
+        Assert.Equal(bytes, Structures.AttributeReference(Tag.State).Encode(Encoding.Ttlv));
+    }
+
+    [Fact]
     public void CommonStructureWithAZero()
     {
         foreach (int? length in (int?[])[0, null])

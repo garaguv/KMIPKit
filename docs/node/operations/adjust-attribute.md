@@ -28,7 +28,7 @@ import { AdjustmentType, Item, Tag } from 'kmipkit';
 
 await client.adjustAttribute({
   uniqueIdentifier: key,
-  attributeReference: Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.PROTECTION_PERIOD),
+  attributeReference: Item.attributeReference(Tag.PROTECTION_PERIOD),
   adjustmentType: AdjustmentType.INCREMENT,
   adjustmentValue: Item.interval(Tag.ADJUSTMENT_VALUE, 24 * 60 * 60),
 });
@@ -58,7 +58,7 @@ async function extractable(): Promise<boolean> {
 if (await extractable()) {
   await client.adjustAttribute({
     uniqueIdentifier: key,
-    attributeReference: Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.EXTRACTABLE),
+    attributeReference: Item.attributeReference(Tag.EXTRACTABLE),
     adjustmentType: AdjustmentType.NEGATE,
   });
 }

@@ -9,7 +9,7 @@
 
 import { Attributes } from './attributes.ts';
 import { Tag } from './constants.ts';
-import { Item, tagOf, vendorNameOf } from './item.ts';
+import { Item } from './item.ts';
 import type { VendorAttributeName } from './item.ts';
 import { lib } from './native.ts';
 import { kindOf, list } from './values.ts';
@@ -119,18 +119,7 @@ export function reference(
   attribute: Item | number | VendorAttributeName | null | undefined,
 ): Item | null | undefined {
   if (attribute == null || attribute instanceof Item) return attribute;
-  if (typeof attribute === 'object') {
-    const [vendor, name] = vendorNameOf(attribute);
-    return Item.structure(
-      Tag.ATTRIBUTE_REFERENCE,
-      Item.text(Tag.VENDOR_IDENTIFICATION, vendor),
-      Item.text(Tag.ATTRIBUTE_NAME, name),
-    );
-  }
-  const tag = tagOf(attribute);
-  const made = lib().kmip_item_attribute_reference(tag);
-  if (made === null) throw new RangeError(`0x${tag.toString(16)} is not a tag`);
-  return Item.own(made);
+  return Item.attributeReference(attribute);
 }
 
 /** The *Attribute Reference* of each of `given`, as `reference`. */

@@ -221,6 +221,7 @@ also have a function that gives the item:
 | `cryptographicDomainParameters({ recommendedCurve, qlength })` | *Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`) | an attribute of Create Key Pair |
 | `revocationReason(code, message?)` | *Revocation Reason* | `revoke` |
 | `name(text)` | *Name* | Add Attribute, Modify Attribute |
+| `Item.attributeReference(tag)`, `Item.attributeReference([vendor, name])` | *Attribute Reference*, to an attribute by its tag or to a vendor attribute by its name. From 1.5.0 on. | Adjust Attribute, Delete Attribute |
 | `keyBlock({ keyFormatType, keyMaterial, ... })` | *Key Block* in the clear (`KeyBlockFields`) | inside the objects below |
 | `symmetricKey({ ... })`, `privateKey({ ... })`, `publicKey({ ... })`, `secretData(type, { ... })` | the objects, from the same fields | `register` ([keys](keys.md#importing-and-exporting-keys)) |
 | `certificate(certificateType, value)` | *Certificate* | `register` |

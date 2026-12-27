@@ -334,6 +334,15 @@ def test_common_helpers_take_a_reference() -> None:
         assert sent[0].find(Tag.UNIQUE_IDENTIFIER) == Item.reference(Tag.UNIQUE_IDENTIFIER, "k1")
 
 
+def test_common_attribute_reference_of_a_tag() -> None:
+    bytes_ = unhex(rows("attribute_reference_of_a_tag")[0][0])
+    assert Item.attribute_reference(Tag.STATE).encode() == bytes_
+    tier = Item.attribute_reference(("example", "tier")).child(Tag.ATTRIBUTE_NAME)
+    assert tier is not None and tier.value == "tier"
+    with pytest.raises(ValueError, match="is not a tag"):
+        Item.attribute_reference(0x12)
+
+
 def test_common_request_with_a_zero_in_a_text() -> None:
     client, sent = in_memory()
     with client, pytest.raises(ValueError):

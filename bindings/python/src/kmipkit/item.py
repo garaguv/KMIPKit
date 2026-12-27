@@ -406,6 +406,24 @@ class Item:
         )
 
     @classmethod
+    def attribute_reference(cls, attribute: int | tuple[str, str]) -> Item:
+        """An *Attribute Reference* to an attribute, by its tag (`Tag.STATE`), of
+        KMIP or of a vendor, or, for a vendor attribute, by its name, the pair
+        `("example", "tier")`: what *Adjust Attribute* and *Delete Attribute*
+        take. From 1.5.0 on."""
+        if isinstance(attribute, tuple):
+            vendor, name = _vendor_name(attribute)
+            return cls.structure(
+                Tag.ATTRIBUTE_REFERENCE,
+                cls.text(Tag.VENDOR_IDENTIFICATION, vendor),
+                cls.text(Tag.ATTRIBUTE_NAME, name),
+            )
+        made = _lib().kmip_item_attribute_reference(_tag(attribute))
+        if not made:
+            raise ValueError(f"{attribute:#08x} is not a tag")
+        return cls._own(made, "Attribute Reference")
+
+    @classmethod
     def vendor_attribute(
         cls,
         name: tuple[str, str],

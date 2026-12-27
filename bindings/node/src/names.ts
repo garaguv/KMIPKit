@@ -562,7 +562,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_interop': 'Client.interop',
   'kmip_item': 'Item',
   'kmip_item_add': 'Item.add',
-  'kmip_item_attribute_reference': 'Item.reference',
+  'kmip_item_attribute_reference': 'Item.attributeReference',
   'kmip_item_big_integer': 'Item.bigInteger',
   'kmip_item_boolean': 'Item.boolean',
   'kmip_item_bytes': 'Item.bytes',

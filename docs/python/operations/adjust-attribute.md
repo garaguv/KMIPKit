@@ -29,7 +29,7 @@ from kmipkit.constants import AdjustmentType, Tag
 
 client.adjust_attribute(
     unique_identifier=key,
-    attribute_reference=Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.PROTECTION_PERIOD),
+    attribute_reference=Item.attribute_reference(Tag.PROTECTION_PERIOD),
     adjustment_type=AdjustmentType.INCREMENT,
     adjustment_value=Item.interval(Tag.ADJUSTMENT_VALUE, 24 * 60 * 60),
 )
@@ -59,7 +59,7 @@ def extractable() -> bool:
 if extractable():
     client.adjust_attribute(
         unique_identifier=key,
-        attribute_reference=Item.enumeration(Tag.ATTRIBUTE_REFERENCE, Tag.EXTRACTABLE),
+        attribute_reference=Item.attribute_reference(Tag.EXTRACTABLE),
         adjustment_type=AdjustmentType.NEGATE,
     )
 print("the key can leave the server:", extractable())
