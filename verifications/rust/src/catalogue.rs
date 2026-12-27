@@ -1197,6 +1197,79 @@ pub const TABLES: &[Table] = &[
         heading: "Function",
         rows: &["Profile: the one that fits", "Profile: a key with it"],
     },
+    Table {
+        area: Area::OasisProfiles,
+        suite: "oasis",
+        part: "profiles",
+        key: "oasis-profiles",
+        title: "OASIS: the cases of each profile",
+        heading: "Profile",
+        rows: &[
+            "BL-M: Baseline",
+            "MSGENC-HTTPS-M: HTTPS",
+            "MSGENC-XML-M: XML",
+            "MSGENC-JSON-M: JSON",
+            "SKLC-M: Symmetric Key Lifecycle",
+            "SKLC-O: Symmetric Key Lifecycle, the optional cases",
+            "SKFF-M: Symmetric Key Foundry",
+            "AKLC-M: Asymmetric Key Lifecycle",
+            "AKLC-O: Asymmetric Key Lifecycle, the optional cases",
+            "CS-BC-M: Basic Cryptographic",
+            "CS-AC-M: Advanced Cryptographic",
+            "CS-RNG-M: RNG Cryptographic",
+            "CS-RNG-O: RNG Cryptographic, the optional cases",
+            "OMOS-M: Opaque Managed Object Store",
+            "OMOS-O: Opaque Managed Object Store, the optional cases",
+            "SASED-M: Storage Array with Self-Encrypting Drives",
+            "TL-M: Tape Library",
+            "AX-M: AES XTS",
+            "QS-M: Quantum Safe",
+            "PKCS11-M: PKCS#11",
+        ],
+    },
+    Table {
+        area: Area::OasisCases,
+        suite: "oasis",
+        part: "cases",
+        key: "oasis-cases",
+        title: "OASIS: the KMIP Test Cases",
+        heading: "Cases",
+        rows: &[
+            "TC-ADJUSTATTR",
+            "TC-AESXTS",
+            "TC-ASYNC",
+            "TC-CERTATTR",
+            "TC-CREATE",
+            "TC-CREG",
+            "TC-CS",
+            "TC-DERIVEKEY",
+            "TC-DIGESTS",
+            "TC-DLOGIN",
+            "TC-ECC",
+            "TC-ECDSA",
+            "TC-EXTRACTABLE",
+            "TC-I18N",
+            "TC-IMPEXP",
+            "TC-LOGIN",
+            "TC-MD",
+            "TC-MDO",
+            "TC-OFFSET",
+            "TC-OTP",
+            "TC-PGP",
+            "TC-PING",
+            "TC-PKCS12",
+            "TC-Q",
+            "TC-REENCRYPT",
+            "TC-REKEY",
+            "TC-RNG",
+            "TC-RSA",
+            "TC-SENSITIVE",
+            "TC-SETATTR",
+            "TC-SJ",
+            "TC-STREAM",
+            "TC-WRAP",
+        ],
+    },
 ];
 
 /// The suites and parts a row counts in: its own, and `post-quantum` if it is
@@ -1245,7 +1318,7 @@ mod tests {
         }
         assert_eq!(viewed.len(), VIEWS.len(), "a view of a row no table has");
         // Those that run something else, and record what it did.
-        let others = ["oasis", "security", "load", "tools"];
+        let others = ["security", "load", "tools"];
         for suite in SUITES.iter().filter(|s| !others.contains(&s.key)) {
             for (part, _) in suite.parts {
                 let own = TABLES

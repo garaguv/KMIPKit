@@ -8,6 +8,7 @@ pub mod connection;
 pub mod data;
 pub mod envelope;
 pub mod messages;
+pub mod oasis;
 pub mod objects;
 pub mod operations;
 pub mod policies;

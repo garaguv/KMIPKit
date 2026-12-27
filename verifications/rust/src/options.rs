@@ -347,6 +347,13 @@ pub fn parse(arguments: impl IntoIterator<Item = String>) -> Result<(), String> 
             return Err(format!("--{name} {value}: the list is empty"));
         }
     }
+    for start in list("oasis-profiles").unwrap_or_default() {
+        if !crate::checks::oasis::is_a_start(&start) {
+            return Err(format!(
+                "--oasis-profiles {start}: no case has a name that starts so"
+            ));
+        }
+    }
     if let Some(address) = value_of("ipv6-host") {
         // Without the zone of a link-local address, which is the system's.
         let (bare, _) = address.split_once('%').unwrap_or((&address, ""));

@@ -118,47 +118,8 @@ impl Transport {
     /// What [`Transport::connect`] connects, for a check that wants a pool, or
     /// says more of the connection.
     pub fn builder(self, version: Option<Version>, way: Way, reach: &Reach) -> ClientBuilder {
-        let host = option("host").expect("--host was checked when the run started");
-        let mut tls = TlsConfig::new();
-        if let Some(minimum) = reach.minimum_tls {
-            tls = tls.minimum_version(minimum);
-        }
-        if let Some(maximum) = reach.maximum_tls {
-            tls = tls.maximum_version(maximum);
-        }
-        if let Some(ca) = option("ca") {
-            tls = tls.ca_file(ca);
-        }
-        if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
-            tls = tls.identity_files(certificate, key);
-        }
-        if let Some(archive) = option("pkcs12") {
-            let archive = std::fs::read(archive).expect("the PKCS#12 file can be read");
-            tls = tls.identity_pkcs12(archive, option("pkcs12-password").unwrap_or_default());
-        }
-        if let Some(name) = option("server-name") {
-            tls = tls.server_name(name);
-        } else if reach.address.is_some() {
-            // The certificate is still checked against the name of --host.
-            tls = tls.server_name(host.clone());
-        }
-        if let Some(ciphers) = option("cipher-list") {
-            tls = tls.cipher_list(ciphers);
-        }
-        if let Some(groups) = &reach.groups {
-            tls = tls.groups(groups);
-        }
-        if option("insecure").is_some() {
-            tls = tls.insecure_skip_verification();
-        }
-
-        let mut builder = Client::builder(reach.address.clone().unwrap_or(host)).tls(tls);
-        if let Some(seconds) = option("timeout") {
-            let seconds: u64 = seconds
-                .parse()
-                .unwrap_or_else(|_| panic!("--timeout {seconds}: a number of seconds"));
-            builder = builder.timeout(Some(std::time::Duration::from_secs(seconds)));
-        }
+        let (host, tls) = tls(reach);
+        let mut builder = Client::builder(host).tls(tls);
         if let Some(version) = version {
             builder = builder.version(version);
         }
@@ -208,6 +169,51 @@ impl Transport {
     }
 }
 
+/// The host to connect to and its TLS, as the options say, changed as `reach`
+/// says.
+pub fn tls(reach: &Reach) -> (String, TlsConfig) {
+    let host = option("host").expect("--host was checked when the run started");
+    let mut tls = TlsConfig::new();
+    if let Some(minimum) = reach.minimum_tls {
+        tls = tls.minimum_version(minimum);
+    }
+    if let Some(maximum) = reach.maximum_tls {
+        tls = tls.maximum_version(maximum);
+    }
+    if let Some(ca) = option("ca") {
+        tls = tls.ca_file(ca);
+    }
+    if let (Some(certificate), Some(key)) = (option("cert"), option("key")) {
+        tls = tls.identity_files(certificate, key);
+    }
+    if let Some(archive) = option("pkcs12") {
+        let archive = std::fs::read(archive).expect("the PKCS#12 file can be read");
+        tls = tls.identity_pkcs12(archive, option("pkcs12-password").unwrap_or_default());
+    }
+    if let Some(name) = option("server-name") {
+        tls = tls.server_name(name);
+    } else if reach.address.is_some() {
+        // The certificate is still checked against the name of --host.
+        tls = tls.server_name(host.clone());
+    }
+    if let Some(ciphers) = option("cipher-list") {
+        tls = tls.cipher_list(ciphers);
+    }
+    if let Some(groups) = &reach.groups {
+        tls = tls.groups(groups);
+    }
+    if option("insecure").is_some() {
+        tls = tls.insecure_skip_verification();
+    }
+    if let Some(seconds) = option("timeout") {
+        let seconds: u64 = seconds
+            .parse()
+            .unwrap_or_else(|_| panic!("--timeout {seconds}: a number of seconds"));
+        tls = tls.timeout(Some(std::time::Duration::from_secs(seconds)));
+    }
+    (reach.address.clone().unwrap_or(host), tls)
+}
+
 /// What `--connection` says: a connection kept open unless told otherwise.
 fn connection() -> Connection {
     match option("connection").as_deref() {
@@ -224,7 +230,7 @@ fn port(name: &str, default: u16) -> u16 {
     })
 }
 
-fn https_path() -> String {
+pub fn https_path() -> String {
     option("https-path").unwrap_or_else(|| "/kmip".into())
 }
 
@@ -326,6 +332,8 @@ pub enum Area {
     Calls,
     Listener,
     Profile,
+    OasisProfiles,
+    OasisCases,
 }
 
 /// What a check found.
@@ -426,7 +434,7 @@ impl fmt::Display for Outcome {
 }
 
 /// Why a check stops before passing.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Fail(pub Outcome);
 
 impl Fail {

@@ -3,7 +3,7 @@
 //! the short functions at the top; `docs/oasis-player.md` has them as a
 //! table, with the sentence of the Profiles behind each.
 
-use kmipkit::spec::{Enumeration, Operation, Tag};
+use kmipkit::spec::{CryptographicAlgorithm, Enumeration, Operation, PaddingMethod, Tag};
 use kmipkit::ttlv::{TagId, Ttlv, Value};
 
 use crate::{Message, Symbols, now_offset, retyped};
@@ -115,10 +115,29 @@ const IDENTIFIERS: [Tag; 3] = [
     Tag::PublicKeyUniqueIdentifier,
 ];
 
-/// The batch items of a response that are about an object the server
-/// generated: one that says an operation of [`GENERATE`] made it, or names
-/// one such, or answers a request that does. `known` learns the objects the
-/// response says were generated, and those derived from one.
+/// Whether an item, with those inside, has parameters with which `operation`
+/// gives another output each time: RSA encryption, RSASSA-PSS, ECDSA, DSA, and
+/// an IV that the server draws.
+fn draws(item: &Ttlv, operation: Operation) -> bool {
+    use {CryptographicAlgorithm as A, PaddingMethod as P};
+    let signs = operation == Operation::Sign;
+    let value = |tag: Tag, value: u32| item.tag == tag && item.value == Value::Enumeration(value);
+    let padding = |padding: P| value(Tag::PaddingMethod, padding.value());
+    let algorithm = |algorithm: A| value(Tag::CryptographicAlgorithm, algorithm.value());
+    padding(P::Oaep)
+        || padding(P::Pss)
+        || (!signs && padding(P::Pkcs1V1_5))
+        || (!signs && item.tag == Tag::RandomIv && item.value == Value::Boolean(true))
+        || (signs && [A::Ecdsa, A::Ec, A::Dsa].into_iter().any(algorithm))
+        || item.children().iter().any(|item| draws(item, operation))
+}
+
+/// The batch items of a response with an output that is the server's own. They
+/// are about an object the server generated: one that says an operation of
+/// [`GENERATE`] made it, or names one such, or answers a request that does. Or
+/// they are of an operation that [`draws`]. `known` learns the objects the
+/// response says were generated, those derived from one, and the keys that
+/// have such parameters.
 pub(crate) fn generated<'a>(
     request: &Ttlv,
     response: &'a Ttlv,
@@ -161,9 +180,28 @@ pub(crate) fn generated<'a>(
                 .generated
                 .extend(made.filter_map(text).map(<[u8]>::to_vec));
         }
-        // What a random number generator gives "inherently contains
-        // variable output" (§4.1.1).
-        if names_one || generates || is(&Operation::RngRetrieve) {
+        // What a random number generator gives, and what is made with one,
+        // "inherently contains variable output" (§4.1.1).
+        let mut variable = is(&Operation::RngRetrieve);
+        for operation in [Operation::Encrypt, Operation::Sign] {
+            let Some(request) = request else { continue };
+            let asks = draws(request, operation);
+            if is(&operation) {
+                let key = request.child(Tag::RequestPayload);
+                let key = key
+                    .and_then(|p| p.child(Tag::UniqueIdentifier))
+                    .and_then(text);
+                let of_the_key =
+                    key.is_some_and(|key| known.drawing.contains(&(operation, key.to_vec())));
+                variable |= asks || of_the_key;
+            } else if asks && is(&Operation::Register) {
+                let made = item.child(Tag::ResponsePayload);
+                let made = made.and_then(|payload| payload.child(Tag::UniqueIdentifier));
+                let made = made.and_then(text).map(|id| (operation, id.to_vec()));
+                known.drawing.extend(made);
+            }
+        }
+        if names_one || generates || variable {
             about.push(item);
         }
     }
@@ -675,6 +713,24 @@ mod tests {
             output.value = Value::ByteString(vec![0x5A; 16]);
             assert_eq!(compare(&answer).is_ok(), generated, "{case}");
         }
+    }
+
+    #[test]
+    fn what_a_random_number_changes_each_time_is_not_compared() {
+        const PAYLOAD: [Tag; 2] = [Tag::BatchItem, Tag::ResponsePayload];
+        let changed = |name: &str, number: usize, tag: Tag| {
+            let (mut answer, compare) = step(name, number);
+            assert_eq!(compare(&answer), Ok(()), "{name}");
+            let payload = items(&mut answer, &PAYLOAD);
+            let output = payload.iter_mut().find(|item| item.tag == tag).unwrap();
+            assert!(change(&mut output.value));
+            compare(&answer)
+        };
+        // RSA-OAEP, by the parameters of the key; and PSS.
+        assert_eq!(changed("CS-AC-M-OAEP-9-21", 2, Tag::Data), Ok(()));
+        // Decrypt gives the same each time, and so does AES with its IV.
+        assert!(changed("CS-AC-M-OAEP-10-21", 2, Tag::Data).is_err());
+        assert!(changed("CS-BC-M-7-21", 2, Tag::Data).is_err());
     }
 
     #[test]
