@@ -94,6 +94,7 @@ export { loadLibrary } from './native.ts';
 export * from './operations.ts';
 export { disableLogging, enableLogging, loggingLevel } from './logs.ts';
 export type { Level, LogLine } from './logs.ts';
+export { checkTls } from './options.ts';
 export type { Event, Options, RequestHook, Retry, Trace, Vendor, Verdict } from './options.ts';
 export { AsyncClient, AsyncPool, Pool } from './pool.ts';
 export * as probe from './probe.ts';

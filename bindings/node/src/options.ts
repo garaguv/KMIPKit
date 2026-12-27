@@ -11,14 +11,14 @@ import type {
 import { Encoding, Status } from './constants.ts';
 import type { HeaderFields, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import { headerFieldsToC, Keep, loose, needs, settingsToC } from './convert.ts';
-import { attempt, hintInNode, withArena } from './errors.ts';
+import { headerFieldsToC, Keep, keeping, loose, needs, settingsToC } from './convert.ts';
+import { attempt, attemptOff, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Life } from './life.ts';
 import { reasonOf, tell, TRACE } from './life.ts';
 import type { Arena, Callback, Pointer } from './native.ts';
-import { asWhereMade, callback, lib, readStruct, readText, Struct } from './native.ts';
+import { asWhereMade, callback, lib, off, readStruct, readText, Struct } from './native.ts';
 import type { Negotiation } from './constants.ts';
 import { Profile } from './profiles.ts';
 import {
@@ -174,6 +174,10 @@ export interface Options extends Settings {
    * somebody else. The file is read again for each connection that is opened; the library never
    * downloads a list. With `insecureSkipVerification` nothing is checked. It needs kmipkit_c 1.5.0. */
   crlFile?: string | null | undefined;
+  /** The same as `crlFile`, in memory: one list or several, one after another. With both, the lists of
+   * both count. They are those of the client, or of the pool, for as long as it lives: with new ones the
+   * program makes another. It needs kmipkit_c 1.5.0. */
+  crlPem?: Uint8Array | null | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
   /** The newest TLS offered, to see whether a server accepts an older one. 0: the newest OpenSSL
@@ -262,7 +266,7 @@ const TEXTS = [
   'username',
   'password',
 ] as const;
-const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12'] as const;
+const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
 const FLAGS = ['insecureSkipVerification', 'https'] as const;
 const NUMBERS = {
   port: 'port',
@@ -447,6 +451,23 @@ export function credentialOf(credential: unknown): Item {
   return credential;
 }
 
+/** Checks the settings of TLS without connecting: it reads the files and gives everything to OpenSSL, as
+ * `Client.connect` would, and keeps nothing. Nothing is sent and no name is looked up. A
+ * `ConfigurationError` if one cannot be used, whose `values.setting` says which. Whether the server accepts
+ * them only connecting says. A private key that OpenSSL reads from a device, with a provider of its own, is
+ * asked for: its module is loaded, and may log in. It needs kmipkit_c 1.5.0. */
+export async function checkTls(options: Options): Promise<void> {
+  needs('1.5.0', 'checkTls');
+  await keeping(async (keep) => {
+    const { address, callbacks } = optionsToC(options, keep);
+    try {
+      await attemptOff(keep, (error) => off().kmip_options_check_tls(address, error));
+    } finally {
+      for (const each of callbacks) each.release();
+    }
+  });
+}
+
 /** A `kmip_options`, which points into `keep`, and the functions the library calls for it: they
  * are released when what is made with them is freed. `life` is for `hookCallback`. */
 export function optionsToC(
@@ -497,7 +518,7 @@ export function optionsToC(
   }
   if (present(given.caFiles))
     textsToC(struct.get('ca_files'), given.caFiles, 'Options.caFiles', keep);
-  for (const name of ['signatureAlgorithms', 'crlFile', 'caFiles'] as const) {
+  for (const name of ['signatureAlgorithms', 'crlFile', 'crlPem', 'caFiles'] as const) {
     // It would accept what they forbid: from 1.2.0 on it refuses what it does not know.
     if (present(given[name])) needs('1.2.0', `Options.${name}`, '1.5.0');
   }

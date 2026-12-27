@@ -30,7 +30,7 @@ static void call_kmip_string_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(char *))f)(a[0].p);
 }
-_Static_assert(sizeof(kmip_error_values) == 216, "kmip_error_values");
+_Static_assert(sizeof(kmip_error_values) == 224, "kmip_error_values");
 _Static_assert(offsetof(kmip_error_values, size) == 0, "kmip_error_values.size");
 _Static_assert(offsetof(kmip_error_values, requested_identifier) == 8, "kmip_error_values.requested_identifier");
 _Static_assert(offsetof(kmip_error_values, answered_identifier) == 16, "kmip_error_values.answered_identifier");
@@ -59,6 +59,7 @@ _Static_assert(offsetof(kmip_error_values, profile_column) == 192, "kmip_error_v
 _Static_assert(offsetof(kmip_error_values, profile_key) == 200, "kmip_error_values.profile_key");
 _Static_assert(offsetof(kmip_error_values, missing) == 208, "kmip_error_values.missing");
 _Static_assert(offsetof(kmip_error_values, unexpected) == 209, "kmip_error_values.unexpected");
+_Static_assert(offsetof(kmip_error_values, setting) == 216, "kmip_error_values.setting");
 static void call_kmip_error_status(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_error *))f)(a[0].p);
@@ -651,7 +652,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 488, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 504, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -712,6 +713,7 @@ _Static_assert(offsetof(kmip_options, signature_algorithms) == 448, "kmip_option
 _Static_assert(offsetof(kmip_options, crl_file) == 456, "kmip_options.crl_file");
 _Static_assert(offsetof(kmip_options, version) == 464, "kmip_options.version");
 _Static_assert(offsetof(kmip_options, ca_files) == 472, "kmip_options.ca_files");
+_Static_assert(offsetof(kmip_options, crl_pem) == 488, "kmip_options.crl_pem");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -823,6 +825,10 @@ static void call_kmip_profile_settings(void *f, const value *a, value *r) {
 static void call_kmip_profile_negotiation(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const kmip_profile *))f)(a[0].p);
+}
+static void call_kmip_options_check_tls(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const kmip_options *, kmip_error **))f)(a[0].p, a[1].p);
 }
 static void call_kmip_connect(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4026,6 +4032,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_profile_validate", call_kmip_profile_validate, "pp", 'u'},
     {"kmip_profile_settings", call_kmip_profile_settings, "ppp", 'u'},
     {"kmip_profile_negotiation", call_kmip_profile_negotiation, "p", 'u'},
+    {"kmip_options_check_tls", call_kmip_options_check_tls, "pp", 'u'},
     {"kmip_connect", call_kmip_connect, "ppp", 'u'},
     {"kmip_client_free", call_kmip_client_free, "p", 'v'},
     {"kmip_client_version", call_kmip_client_version, "p", 'u'},

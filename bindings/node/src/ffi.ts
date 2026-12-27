@@ -56,7 +56,7 @@ export const kmip_buffer = {
 } as const;
 
 export const kmip_error_values = {
-  size: 216,
+  size: 224,
   fields: {
     size: [0, 'z'],
     requested_identifier: [8, 'p'],
@@ -86,6 +86,7 @@ export const kmip_error_values = {
     profile_key: [200, 'p'],
     missing: [208, 'b'],
     unexpected: [209, 'b'],
+    setting: [216, 'p'],
   },
 } as const;
 
@@ -265,7 +266,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 488,
+  size: 504,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -327,6 +328,7 @@ export const kmip_options = {
     crl_file: [456, 'p'],
     version: [464, 'u'],
     ca_files: [472, kmip_text_list],
+    crl_pem: [488, kmip_bytes],
   },
 } as const;
 
@@ -3269,6 +3271,7 @@ export interface Functions {
   kmip_profile_validate(text: Memory, error: Memory): number;
   kmip_profile_settings(profile: Memory, settings: Memory, error: Memory): number;
   kmip_profile_negotiation(profile: Memory): number;
+  kmip_options_check_tls(options: Memory, error: Memory): number;
   kmip_connect(options: Memory, client: Memory, error: Memory): number;
   kmip_client_free(client: Memory): undefined;
   kmip_client_version(client: Memory): number;
@@ -3503,6 +3506,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_type_to_item: '1.4.0',
   kmip_type_from_item: '1.4.0',
   kmip_type_free: '1.4.0',
+  kmip_options_check_tls: '1.5.0',
   kmip_pool_in_use: '1.2.0',
   kmip_pool_close: '1.5.0',
   kmip_vendor_tag_count: '1.4.0',

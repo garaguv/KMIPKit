@@ -178,6 +178,9 @@ export interface ErrorValues {
   /** Whether the item `tag` does not belong in the structure `parentTag`, or is in it more times
    * than KMIP allows. */
   unexpected: boolean;
+  /** A setting of TLS cannot be used: which, by the name of its field in C (`'key_passphrase'`), the
+   * same word in every language. From 1.5.0 on. */
+  setting: string | null;
 }
 
 /** What a `KmipError` has besides its message. */
@@ -577,6 +580,7 @@ export function waitedValues(waitedMs: number): ErrorValues {
     profileKey: null,
     missing: false,
     unexpected: false,
+    setting: null,
   });
 }
 
@@ -620,6 +624,7 @@ function readValues(handle: Pointer): ErrorValues | null {
     profileKey: readText(c.get('profile_key')),
     missing: c.get('missing'),
     unexpected: c.get('unexpected'),
+    setting: readText(c.get('setting')),
   });
 }
 

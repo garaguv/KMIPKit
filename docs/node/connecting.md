@@ -199,6 +199,31 @@ connection that is opened, so a new list needs no restart; a connection already 
 checked again. The library never downloads a list, and with `insecureSkipVerification`
 nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificates). From 1.5.0 on.
 
+`crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
+change while the client or the pool lives; with both settings, the lists of both count.
+
+### Check the settings before connecting
+
+`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
+Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
+configuration:
+
+```ts
+import { checkTls, ConfigurationError } from 'kmipkit';
+
+try {
+  await checkTls(options);
+} catch (error) {
+  // key_file: KMIPKit: a setting cannot be used: cannot read the file ...
+  if (error instanceof ConfigurationError) console.error(error.values?.setting, error.message);
+}
+```
+
+The error is the one that connecting would give. It says which setting by a word that is the same in every
+language ([the list](../tls-recipes.md#which-setting-is-wrong)). What only the server can say, as whether it
+accepts the certificate, is not checked. A private key in an HSM may be asked for: its
+module is loaded and may log in. From 1.5.0 on.
+
 ## HTTPS, JSON and XML
 
 By default the messages are TTLV, straight over TLS. A server may take KMIP
