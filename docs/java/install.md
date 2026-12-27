@@ -378,9 +378,7 @@ A jar and a library work together when they have the same ABI and the
 library is the release the jar was generated against, or a newer one
 ([releases](../releases.md#the-abi-of-the-c-library)). The jar of
 `java-v1.4.0` and the library of `c-v1.4.0` are such a pair, and so are a
-jar and a library built from the same commit. An older
-library of the same ABI may lack a function the jar has: calling it
-throws `UnsupportedOperationException`.
+jar and a library built from the same commit.
 
 ## The module path
 

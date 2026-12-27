@@ -101,9 +101,7 @@ public record Event(
 
     static Event read(MemorySegment pointer) {
         MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
-        // A library older than 1.2.0 made a smaller event: what it lacks is not read.
-        boolean call = event.get(JAVA_LONG, SIZE) >= RESULT_REASON + ADDRESS.byteSize();
-        int errorKind = call ? event.get(JAVA_INT, ERROR_KIND) : 0;
+        int errorKind = event.get(JAVA_INT, ERROR_KIND);
         return new Event(
             kind(event.get(JAVA_INT, KIND)),
             CNames.translate(Read.cText(event.get(ADDRESS, TEXT))),
@@ -115,17 +113,15 @@ public record Event(
             event.get(JAVA_INT, ATTEMPTS),
             CNames.translate(Read.cText(event.get(ADDRESS, ERROR))),
             CNames.translate(Read.cText(event.get(ADDRESS, HINT))),
-            call ? Read.cText(event.get(ADDRESS, OPERATION)) : null,
-            call ? event.get(JAVA_LONG, DURATION) : 0,
+            Read.cText(event.get(ADDRESS, OPERATION)),
+            event.get(JAVA_LONG, DURATION),
             errorKind == 0 ? null : ErrorKind.of(errorKind),
-            call ? Read.cText(event.get(ADDRESS, RESULT_REASON)) : null);
+            Read.cText(event.get(ADDRESS, RESULT_REASON)));
     }
 
     /** The {@code user} of the request of an asynchronous pool the event is of; 0 if none is said. */
     static long request(MemorySegment pointer) {
-        MemorySegment event = pointer.reinterpret(Structs.KMIP_EVENT.byteSize());
-        // A library older than 1.4.0 made a smaller event.
-        return event.get(JAVA_LONG, SIZE) >= CALL_USER + ADDRESS.byteSize() ? event.get(ADDRESS, CALL_USER).address() : 0;
+        return pointer.reinterpret(Structs.KMIP_EVENT.byteSize()).get(ADDRESS, CALL_USER).address();
     }
 
     /** The event as text for a log: {@link #text()}. */

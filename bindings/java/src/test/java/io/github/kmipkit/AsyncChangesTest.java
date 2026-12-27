@@ -334,6 +334,11 @@ class AsyncChangesTest {
             // Nobody told the answer, and closing does not wait for it.
             waitFor("none in flight", () -> pool.inFlight() == 0);
             assertThrows(java.util.concurrent.CancellationException.class, underWay::join);
+            // It says which had been sent.
+            assertEquals(false, AsyncPool.wasSent(waiting).get(30, TimeUnit.SECONDS));
+            assertEquals(true, AsyncPool.wasSent(underWay).get(30, TimeUnit.SECONDS));
+            assertEquals(false, AsyncPool.wasSent(pool.send((QueryRequest) null)).get(30, TimeUnit.SECONDS));
+            assertThrows(IllegalArgumentException.class, () -> AsyncPool.wasSent(underWay.copy()));
         }
         assertEquals(1, transport.closed.get());
         assertEquals(1, transport.handed.size());

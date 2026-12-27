@@ -193,12 +193,12 @@ public:
     [[nodiscard]] bool is_connection_failure() const noexcept { return fields_.connection_failure; }
     /// Whether the `Connection` of a listener ended because this program closed it
     /// (`Connection::close`), and not because it was lost: the end that was asked for. From 1.5.0
-    /// on; false with an older kmipkit_c.
+    /// on.
     [[nodiscard]] bool closed_here() const noexcept { return fields_.closed_here; }
     [[nodiscard]] bool is_not_in_version() const noexcept { return fields_.not_in_version; }
     /// What the error knows as values, apart from its text: the identifiers of an answer about
     /// another object, the versions the server offered, where a profile is wrong... None if it has
-    /// none of them, or if kmipkit_c is older than 1.4.0.
+    /// none of them.
     [[nodiscard]] const std::optional<ErrorValues>& values() const noexcept {
         return fields_.values;
     }

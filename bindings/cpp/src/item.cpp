@@ -3,7 +3,6 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include <chrono>
 #include <cstdio>
@@ -313,7 +312,7 @@ std::string Item::describe(const Naming& naming) const {
     detail::Arena arena;
     const kmip_naming* names = arena.naming(naming);
     const detail::ItemPtr native = detail::to_c_item(*this);
-    char* described = KMIPKIT_C(kmip_item_describe_naming)(native.get(), names);
+    char* described = kmip_item_describe_naming(native.get(), names);
     if (described == nullptr) {
         detail::throw_argument("Naming::vendors: the library knows no product called so");
     }
@@ -372,7 +371,7 @@ Item Item::decode_with(
     detail::Arena arena;
     kmip_item* out_item = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = KMIPKIT_C(kmip_item_decode_with)(
+    const kmip_status st = kmip_item_decode_with(
         static_cast<std::uint32_t>(encoding),
         detail::address(bytes),
         bytes.size(),
@@ -551,7 +550,7 @@ ItemPtr to_c_item(const Item& item) {
         // C text would end at a NUL, which an item that was read can have.
         return given.find('\0') == std::string_view::npos
                    ? make(tag, arena.c_str(given))
-                   : KMIPKIT_C(kmip_item_text_of)(tag, static_cast<std::uint32_t>(item.type()),
+                   : kmip_item_text_of(tag, static_cast<std::uint32_t>(item.type()),
                          given.data(), given.size());
     };
     kmip_item* made = nullptr;

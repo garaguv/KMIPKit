@@ -91,6 +91,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `ClientOptions::crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool::send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
 
 ### Changed
 
@@ -189,6 +191,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `envelope.key().text` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey` and `Byok::wrap` take an `Id` beside a text: the
   one the server gave, a *Reference* of KMIP 3.0 too.
+- Breaking: no function is looked up when it is called: all are linked, because the binding needs ABI 2, which
+  no `kmipkit_c` older than 1.5.0 has. So every call works with a library linked statically too, and the
+  `LibraryError` of a function that an older library lacks is gone. `Pool::in_use` and `AsyncPool::in_use` no
+  longer throw it. A program that caught it takes that out.
 
 ### Fixed
 

@@ -35,8 +35,8 @@ The message says each file that was tried and why it failed.
   `it is not kmipkit_c`: use the library of the same release as the
   package ([releases](../releases.md#the-abi-of-the-c-library)).
 
-`ERR_KMIP_LIBRARY_TOO_OLD` is another thing: the library works, and is older
-than what was asked of it. The message says which release has it.
+`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built
+without the asynchronous pool or the probe, which the program uses.
 
 The build of the library that does not find OpenSSL is the same in every
 language ([Rust](../rust/troubleshooting.md#the-build-does-not-find-openssl)).

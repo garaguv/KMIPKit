@@ -432,11 +432,9 @@ its `Serve`, which fails with `StatusConnection` at once (or when the
 function of the handler it is in returns), and waits for that. A function of
 the handler may call it for its own connection: it returns at once, and `Serve`
 fails when that function has returned. `ClosedHere` of the error is true in
-both cases: the program closed the connection, it was not lost. With a
-`kmipkit_c` older than 1.2.0 it waits for the server to close the
-connection, or for the `Timeout`. A
-context does not interrupt `Accept` or `Serve`, which wait in C; `Close` is
-the way, and a context can say when:
+both cases: the program closed the connection, it was not lost. A context does
+not interrupt `Accept` or `Serve`, which wait in C; `Close` is the way, and a
+context can say when:
 
 ```go
 func acceptUntilDone(ctx context.Context, listener *kmipkit.Listener, handler *kmipkit.Handler) error {

@@ -467,16 +467,6 @@ def test_the_data_keys_are_cleared_while_other_threads_seal(servers: Servers) ->
     assert in_time[0], "clear_data_keys waited for the calls running"
 
 
-def test_an_older_library_says_which_release_it_needs(monkeypatch: pytest.MonkeyPatch) -> None:
-    with Envelope("a key") as envelope:
-        monkeypatch.setattr(kmipkit._library, "_missing", frozenset({"1.3.0"}))
-        envelope.reuse_data_key(100, 60)
-        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
-            envelope.reuse_data_key_bytes(100)
-        with pytest.raises(NotImplementedError, match=r"needs kmipkit_c 1\.3\.0"):
-            envelope.clear_data_keys()
-
-
 FORK = """
 import os
 from kmipkit import Client, Envelope, Options

@@ -81,7 +81,8 @@ class SameEverywhereTest {
             assertEquals(IdKind.REFERENCE, key.kind());
             client.activate(key).send();
             assertEquals(key, guard.key(client, "orders"));
-            Encrypted kept = Encrypted.of(client.encrypt(key, new byte[] {1}).send(), null, null);
+            Encrypted kept = Encrypted.of(
+                client.encrypt(key, new byte[] {1}).parameters(MigrationTest.gcm()).send(), null, null);
             assertEquals(key, kept.id());
             Rotated rotated = guard.rotate(client, "dek", "orders");
             assertEquals(key, rotated.replaced().uniqueIdentifier());

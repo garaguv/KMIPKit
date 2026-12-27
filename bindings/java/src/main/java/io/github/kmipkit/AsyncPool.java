@@ -48,9 +48,8 @@ import java.util.function.Function;
  *
  * <p>Cancelling the future of a request cancels the request: one that waits for
  * a connection is not sent; one already sent is abandoned, its connection
- * closed, and the server may have done it. With a kmipkit_c older than 1.4.0 it
- * goes on, and only its answer is dropped. {@code thenApply} and its like give
- * another future, whose {@code cancel} does not reach the request.
+ * closed, and the server may have done it. {@code thenApply} and its like give another future,
+ * whose {@code cancel} does not reach the request.
  *
  * <p>What the options said can be changed while it is used
  * ({@link #addCredential}, {@link #setSettings}, {@link #setTrace},
@@ -163,6 +162,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         private MemorySegment user;
         /** What was current where the request was made: it ends with that current too, and then lets it go. */
         private Upcalls.Made made = Upcalls.Made.NOTHING;
+        /** What {@link #wasSent} says, once the library does. */
+        private final CompletableFuture<Boolean> sent = new CompletableFuture<>();
 
         synchronized void given(MemorySegment pool, MemorySegment user) {
             this.pool = pool;
@@ -174,7 +175,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             // The library first: what is chained to this future runs in
             // super.cancel, and may wait for the request (closing the pool).
             synchronized (this) {
-                if (!isDone() && pool != null && Library.has("kmip_async_pool_cancel")) {
+                if (!isDone() && pool != null) {
                     Native.kmip_async_pool_cancel(pool, user);
                 }
             }
@@ -289,7 +290,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
                 Upcalls.Carrier.EXCHANGE);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "close"), Upcalls.Carrier.CLOSE);
             structure.set(JAVA_INT, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "encoding"),
-                Library.encodingOfTransport(transport.encoding()));
+                transport.encoding().number());
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "tls_details"),
                 Upcalls.Carrier.TLS_DETAILS);
             structure.set(ADDRESS, Layouts.offset(Structs.KMIP_ASYNC_TRANSPORT, "limit_next_exchange"),
@@ -330,7 +331,9 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     private <T> void deliver(InFlight<T> future, T value, Throwable failure) {
         Upcalls.Made made = future.made;
         future.made = Upcalls.Made.NOTHING;
+        boolean sent = !(failure instanceof KmipException ended && ended.nothingWasSent());
         Runnable complete = () -> made.run(() -> {
+            future.sent.complete(sent);
             if (failure instanceof KmipException refused && refused.kind() == ErrorKind.CANCELLED) {
                 // The library may say it before cancel ends the future.
                 future.completeExceptionally(new CancellationException());
@@ -758,8 +761,30 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
             if (failure instanceof Error serious) {
                 throw serious;
             }
+            future.sent.complete(false);
             future.completeExceptionally(failure);
         }
+    }
+
+    /**
+     * Whether anything of a request had been sent: for one that was cancelled.
+     * A future that is cancelled is complete at once, before the library knows
+     * it, and its {@link CancellationException} does not say it; the one this
+     * gives completes soon after, when the request has ended, and does not
+     * fail. False: the server received nothing of it. True: the server may
+     * have done it. From 1.5.0 on.
+     *
+     * @param request the future that a method of an asynchronous pool, of one
+     *     of its clients or of a batch gave
+     * @return whether anything of it had been sent
+     * @throws IllegalArgumentException if it is another future, as the one of
+     *     {@code thenApply}
+     */
+    public static CompletableFuture<Boolean> wasSent(CompletableFuture<?> request) {
+        if (request instanceof InFlight<?> future) {
+            return future.sent.copy();
+        }
+        throw new IllegalArgumentException("not the future of a request of an asynchronous pool");
     }
 
     private interface Change {

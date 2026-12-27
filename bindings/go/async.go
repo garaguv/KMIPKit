@@ -34,8 +34,7 @@ import (
 // one already sent is closed, and the server may have done it. errors.Is finds
 // the error of the context in it. A RequestHook that is running is waited for:
 // until it ends nobody knows whether the request leaves. What Go gave is
-// abandoned with Pending.Cancel. With a kmipkit_c older than 1.4.0 the request
-// goes on, and only its answer is dropped.
+// abandoned with Pending.Cancel.
 //
 // What the Options said can be changed while the pool is used
 // (AddCredential, SetSettings, SetTrace, SetRequestHook...). Acquire takes one
@@ -81,7 +80,7 @@ func (h *asyncHeld) free() {
 	if h.client != nil {
 		// It waits for nothing; the requests in flight keep their functions.
 		h.from.lent.remove(h)
-		C.kmipkit_go_async_client_free(h.client)
+		C.kmip_async_client_free(h.client)
 		return
 	}
 	C.kmip_async_pool_free(h.pool)
@@ -200,12 +199,12 @@ func (p *AsyncPool) Version() Version { return p.version }
 
 // TLSDetails is what TLS agreed on for the pool's connections: that of the one
 // used last, known from the moment the pool is made. false when the transport
-// is not TLS, the pool is closed or kmipkit_c is older than 1.4.0.
+// is not TLS or the pool is closed.
 func (p *AsyncPool) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := p.with(func(pool *C.kmip_async_pool) error {
 		var version, suite, group *C.char
-		C.kmipkit_go_async_pool_copy_tls_details(pool, &version, &suite, &group)
+		C.kmip_async_pool_copy_tls_details(pool, &version, &suite, &group)
 		details = takeTLSDetails(version, suite, group)
 		return nil
 	})
@@ -232,9 +231,9 @@ func (p *AsyncPool) Idle() int {
 }
 
 // InUse is how many connections are lent to requests running now. From
-// 1.2.0 on: -1 with an older kmipkit_c, which does not say it.
+// 1.2.0 on.
 func (p *AsyncPool) InUse() int {
-	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.size_t(C.kmipkit_go_async_pool_in_use(pool)) })
+	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_in_use(pool) })
 }
 
 func (p *AsyncPool) count(f func(*C.kmip_async_pool) C.size_t) int {
@@ -320,11 +319,8 @@ type Pending struct {
 	// ctx is the context the request was made with, for its events; nil if
 	// there is none, and once its completion is called.
 	ctx context.Context
-	// mu makes the answer and the abandonment of a Send whose context
-	// ended exclusive: an abandoned Pending's response is not written.
-	mu        sync.Mutex
-	abandoned bool
-	completed bool
+	// mu is over user, and the answer while it is written.
+	mu sync.Mutex
 }
 
 // String names the operation and says how it went. The request and the
@@ -370,21 +366,17 @@ func (p *Pending) GoString() string { return p.String() }
 // Format writes String whatever the verb.
 func (p *Pending) Format(f fmt.State, _ rune) { _, _ = f.Write([]byte(p.String())) }
 
-// complete writes the answer, unless the Pending was abandoned, and
-// delivers it.
+// complete writes the answer and delivers it.
 func (p *Pending) complete(write func()) {
 	p.mu.Lock()
-	if !p.abandoned {
-		func() {
-			defer func() {
-				if failure := recover(); failure != nil {
-					p.Err = argumentError("the answer could not be read: %v", failure)
-				}
-			}()
-			write()
+	func() {
+		defer func() {
+			if failure := recover(); failure != nil {
+				p.Err = argumentError("the answer could not be read: %v", failure)
+			}
 		}()
-		p.completed = true
-	}
+		write()
+	}()
 	p.mu.Unlock()
 	// Done is buffered (Go asks for it): this does not block the thread of
 	// the pool.
@@ -412,26 +404,13 @@ func (p *Pending) madeIn() context.Context { return p.ctx }
 // Pending is sent on Done all the same, soon after, with an Err of kind
 // StatusCancelled (unless its answer arrived first). One that was waiting for a connection was not sent
 // (Error.NothingWasSent); the connection of one already sent is closed, and
-// the server may have done it. From 1.4.0 on: with an older kmipkit_c it does
-// nothing and returns false.
+// the server may have done it. From 1.4.0 on.
 func (p *Pending) Cancel() bool {
 	p = original(p.self, p)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	// The completion waits for mu, and so the pool is not freed meanwhile.
 	return p.user != 0 && C.kmipkit_go_async_pool_cancel(p.pool, C.uintptr_t(p.user)) != 0
-}
-
-// abandon makes sure the answer is not written, unless it already was:
-// true then.
-func (p *Pending) abandon() bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.completed {
-		return true
-	}
-	p.abandoned = true
-	return false
 }
 
 func pendingChannel(done chan *Pending) chan *Pending {
@@ -504,27 +483,13 @@ func (p *AsyncPool) wait(ctx context.Context, pending *Pending) error {
 	case <-pending.Done:
 		return pending.Err
 	case <-ctx.Done():
-		if C.kmipkit_go_send_operation_present() != 0 {
-			// Its completion is called at once then, and knows what was sent.
-			pending.Cancel()
-			<-pending.Done
-			if err, ok := pending.Err.(*Error); ok && err.Kind == StatusCancelled {
-				err.cause = ctx.Err()
-			}
-			return pending.Err
+		// Its completion is called at once then, and knows what was sent.
+		pending.Cancel()
+		<-pending.Done
+		if err, ok := pending.Err.(*Error); ok && err.Kind == StatusCancelled {
+			err.cause = ctx.Err()
 		}
-		if pending.abandon() {
-			// The answer arrived as the context ended, and was written:
-			// it is the result, so that a written response is never
-			// reported as abandoned.
-			return pending.Err
-		}
-		// An older library goes on with it, and does not say whether it was sent.
-		return &Error{
-			Kind:    StatusCancelled,
-			Message: libraryPrefix + "the request was abandoned: " + ctx.Err().Error(),
-			cause:   ctx.Err(),
-		}
+		return pending.Err
 	}
 }
 
@@ -625,9 +590,6 @@ func (p *AsyncPool) SendRaw(ctx context.Context, request Request, options *CallO
 // the Pending has no Request, and its Payload is that of the response. From
 // 1.4.0 on.
 func (p *AsyncPool) GoOperation(operation Operation, payload []*Item, options *CallOptions, done chan *Pending) (*Pending, error) {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return nil, olderThan140("AsyncPool.GoOperation")
-	}
 	if _, err := p.contextOf(nil); err != nil {
 		return nil, err
 	}
@@ -664,9 +626,6 @@ func (p *AsyncPool) SendOperation(ctx context.Context, operation Operation, payl
 // Pending has no Request, and its Answer is that of the server. The credentials
 // of the pool are not added. From 1.5.0 on.
 func (p *AsyncPool) GoExchange(message []byte, options *CallOptions, done chan *Pending) (*Pending, error) {
-	if C.kmipkit_go_client_exchange_present() == 0 {
-		return nil, olderThan("1.5.0", "AsyncPool.GoExchange")
-	}
 	if _, err := p.contextOf(nil); err != nil {
 		return nil, err
 	}

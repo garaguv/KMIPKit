@@ -224,13 +224,11 @@ class KmipError(Exception):
             version of the connection does not have.
         closed_here: Whether the `Connection` of a listener ended because
             this program closed it (`Connection.close`), and not because it
-            was lost: the end that was asked for. From 1.5.0 on; False with an
-            older kmipkit_c.
+            was lost: the end that was asked for. From 1.5.0 on.
         values: What the error knows as values, apart from its text
             (`ErrorValues`): the identifiers of an answer about another
             object, the versions the server offered, where a profile is
-            wrong... None if it has none of them, or if the library is older
-            than 1.4.0.
+            wrong... None if it has none of them.
         unread_answer: The start of an answer that arrived whole and could
             not be read (`InvalidResponse`), if the client was told to keep
             it (`keep_unread_answer`); None otherwise. It can hold secrets:
@@ -551,9 +549,8 @@ def _problem(number: int) -> TtlvProblem | int | None:
 
 
 def _values(c: Any, handle: int) -> ErrorValues | None:
-    """A copy of what the error knows as values; None with a library older
-    than the function: an error is made with any."""
-    pointer = c.kmip_error_get_values(handle) if _library.has_release("1.4.0") else None
+    """A copy of what the error knows as values."""
+    pointer = c.kmip_error_get_values(handle)
     if not pointer:
         return None
     v = pointer.contents
@@ -627,7 +624,7 @@ def error_from(status: int, handle: int | None) -> KmipError:
         nothing_was_sent=bool(c.kmip_error_nothing_was_sent(handle)),
         is_connection_failure=bool(c.kmip_error_is_connection_failure(handle)),
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
-        closed_here=_library.has_release("1.5.0") and bool(c.kmip_error_closed_here(handle)),
+        closed_here=bool(c.kmip_error_closed_here(handle)),
         unread_answer=_unread_answer(c, handle),
         values=_values(c, handle),
     )

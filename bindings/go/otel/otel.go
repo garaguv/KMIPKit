@@ -148,10 +148,8 @@ func (t *Telemetry) makeGauges() {
 		metric.WithDescription("Connections of a pool, used or idle."),
 		metric.WithInt64Callback(func(_ context.Context, o metric.Int64Observer) error {
 			t.each(func(name string, inUse, idle, _ int) {
-				if inUse >= 0 { // a kmipkit_c older than 1.2.0 does not say it
-					o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
-						attribute.String("kmip.client.connection.state", "used")))
-				}
+				o.Observe(int64(inUse), metric.WithAttributes(attribute.String("kmip.pool.name", name),
+					attribute.String("kmip.client.connection.state", "used")))
 				o.Observe(int64(idle), metric.WithAttributes(attribute.String("kmip.pool.name", name),
 					attribute.String("kmip.client.connection.state", "idle")))
 			})

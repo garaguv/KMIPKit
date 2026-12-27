@@ -50,8 +50,7 @@ struct Connection {
 /// connect, and says why with the text of the exception, also in the logs: it must have no password.
 /// The store waits for it, also to be closed: give a limit to what it waits for. Inside it,
 /// `refresh`, `guard` and `check_with` of its store throw `Status::InvalidArgument`. It is destroyed
-/// once the store is freed. From 1.5.0 on, with kmipkit_agility_c 1.5.0 or later: an older one
-/// throws `Status::Configuration`.
+/// once the store is freed. From 1.5.0 on.
 using ConnectionFunction = std::function<Connection()>;
 
 /// Loads the server profile in the file `path` (docs/profiles/format.md) into the agility

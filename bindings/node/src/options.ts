@@ -11,7 +11,7 @@ import type {
 import { Encoding, Status } from './constants.ts';
 import type { HeaderFields, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
-import { headerFieldsToC, Keep, keeping, loose, needs, settingsToC } from './convert.ts';
+import { headerFieldsToC, Keep, keeping, loose, settingsToC } from './convert.ts';
 import { attempt, attemptOff, hintInNode, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
@@ -128,7 +128,7 @@ export interface Options extends Settings {
   /** A file with the CA certificates to trust, in PEM. Neither this nor `caPem`: the authorities of
    * the system. */
   caFile?: string | null | undefined;
-  /** More files like it: those of all of them are trusted. It needs kmipkit_c 1.5.0. */
+  /** More files like it: those of all of them are trusted. From 1.5.0 on. */
   caFiles?: readonly string[] | null | undefined;
   /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
@@ -164,19 +164,19 @@ export interface Options extends Settings {
    * them: `'ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256'`. They are those the server may sign with, and
    * those this client signs with if it has a certificate; TLS announces them for the signatures of the
    * certificates too. Not given: OpenSSL's list. `mldsa87` and its like need OpenSSL 3.5 or later; a
-   * name this OpenSSL does not have is a `ConfigurationError` when connecting, which says which. They
-   * need kmipkit_c 1.5.0. */
+   * name this OpenSSL does not have is a `ConfigurationError` when connecting, which says which.
+   * From 1.5.0 on. */
   signatureAlgorithms?: string | null | undefined;
   /** A PEM file with the certificate revocation lists (CRL) that say whether the server's certificate,
    * or one of its chain, was revoked: one of each authority of the chain, the root's included, one
    * after another. Not given: nothing is checked. With a file, a certificate that was revoked does not
    * connect, and neither does one whose authority has no list in it, or one out of date or signed by
    * somebody else. The file is read again for each connection that is opened; the library never
-   * downloads a list. With `insecureSkipVerification` nothing is checked. It needs kmipkit_c 1.5.0. */
+   * downloads a list. With `insecureSkipVerification` nothing is checked. From 1.5.0 on. */
   crlFile?: string | null | undefined;
   /** The same as `crlFile`, in memory: one list or several, one after another. With both, the lists of
    * both count. They are those of the client, or of the pool, for as long as it lives: with new ones the
-   * program makes another. It needs kmipkit_c 1.5.0. */
+   * program makes another. From 1.5.0 on. */
   crlPem?: Uint8Array | null | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
@@ -238,7 +238,7 @@ export interface Options extends Settings {
    * error. */
   connectRetry?: Retry | null | undefined;
   /** Fields of the header of every request, such as the *Maximum Response Size*, but of those that
-   * agree on the version. A call or a batch may say others. They need kmipkit_c 1.4.0. */
+   * agree on the version. A call or a batch may say others. */
   headerFields?: HeaderFields | null | undefined;
   /** One connection kept open, or one per request. */
   connection?: ConnectionMode | undefined;
@@ -455,9 +455,8 @@ export function credentialOf(credential: unknown): Item {
  * `Client.connect` would, and keeps nothing. Nothing is sent and no name is looked up. A
  * `ConfigurationError` if one cannot be used, whose `values.setting` says which. Whether the server accepts
  * them only connecting says. A private key that OpenSSL reads from a device, with a provider of its own, is
- * asked for: its module is loaded, and may log in. It needs kmipkit_c 1.5.0. */
+ * asked for: its module is loaded, and may log in. From 1.5.0 on. */
 export async function checkTls(options: Options): Promise<void> {
-  needs('1.5.0', 'checkTls');
   await keeping(async (keep) => {
     const { address, callbacks } = optionsToC(options, keep);
     try {
@@ -510,18 +509,12 @@ export function optionsToC(
       keep.item(credentialOf(each)),
     );
     if (credentials.length > 0) {
-      // Every request would leave without them: 1.2.0 and 1.3.0 refuse them themselves.
-      needs('1.2.0', 'Options.credentials', '1.4.0');
       const items = keep.array('p', credentials);
       struct.get('credentials').set('items', items).set('count', credentials.length);
     }
   }
   if (present(given.caFiles))
     textsToC(struct.get('ca_files'), given.caFiles, 'Options.caFiles', keep);
-  for (const name of ['signatureAlgorithms', 'crlFile', 'crlPem', 'caFiles'] as const) {
-    // It would accept what they forbid: from 1.2.0 on it refuses what it does not know.
-    if (present(given[name])) needs('1.2.0', `Options.${name}`, '1.5.0');
-  }
   if (given.vendors !== undefined) {
     const vendors = list(given.vendors, 'Options.vendors') as (Vendor | string)[];
     const structs = keep.structs(ffi.kmip_vendor, vendors.length);
@@ -570,7 +563,6 @@ export function traceCallback(trace: Trace): Callback {
   return callback(
     'kmip_trace_function',
     (at: Pointer) => {
-      // A library older than 1.2.0 makes a smaller event: what it lacks is zero.
       const c = readStruct(ffi.kmip_event, at);
       const hint = readText(c.get('hint'));
       const errorKind = c.get('error_kind');

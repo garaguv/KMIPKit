@@ -3,7 +3,6 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <cstring>
@@ -30,8 +29,8 @@ extern "C" void transport_exchange_trampoline(
         kmip_reply_set(reply, detail::address(response), response.size());
         secure_erase(response);
     } catch (const std::exception& ex) {
-        if (const char* why = detail::not_sent(ex, "kmip_reply_fail_unsent")) {
-            KMIPKIT_C(kmip_reply_fail_unsent)(reply, why);
+        if (const char* why = detail::not_sent(ex)) {
+            kmip_reply_fail_unsent(reply, why);
         } else {
             kmip_reply_fail(reply, ex.what());
         }
@@ -166,9 +165,6 @@ Client Client::over(std::unique_ptr<CustomTransport> transport, std::optional<Ve
         c_transport.reply = &transport_reply_trampoline;
         c_transport.max_message_size = state->responder->max_message_size();
         c_transport.max_depth = state->responder->max_depth();
-        if (c_transport.max_message_size != 0 || c_transport.max_depth != 0) {
-            detail::needs_1_5("ignore the limits of a Responder");
-        }
     }
 
     kmip_client* client = nullptr;
@@ -389,13 +385,12 @@ Item Client::send_raw_c(std::uint32_t op, const void* c_request, const CallOptio
 
 Item Client::send_operation(
     std::uint32_t operation, const std::vector<Item>& payload, const CallOptions& call) {
-    auto function = KMIPKIT_C(kmip_send_operation);
     const detail::Use use(state_);
     auto* c = use.handle();
     detail::Arena arena;
     kmip_item* raw_item = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = function(
+    const kmip_status st = kmip_send_operation(
         c, operation, arena.vendor_payload(payload), arena.call_options(call), &raw_item, &err);
     const detail::ItemPtr owned(raw_item);
     detail::check(st, &err);
@@ -403,13 +398,12 @@ Item Client::send_operation(
 }
 
 Secret Client::exchange(std::span<const std::uint8_t> message, const CallOptions& call) {
-    auto function = KMIPKIT_C(kmip_client_exchange);
     const detail::Use use(state_);
     auto* c = use.handle();
     detail::Arena arena;
     kmip_buffer answer = KMIP_BUFFER_INIT;
     kmip_error* err = nullptr;
-    const kmip_status st = function(
+    const kmip_status st = kmip_client_exchange(
         c, detail::address(message), message.size(), arena.call_options(call), &answer, &err);
     detail::check(st, &err);
     const std::unique_ptr<kmip_buffer, decltype(&kmip_buffer_free)> owned(

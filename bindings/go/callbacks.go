@@ -120,7 +120,7 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 	defer clear(message)
 	response, err := transport.Exchange(message)
 	if why, unsent := notSent(err); unsent {
-		C.kmipkit_go_reply_fail_unsent(reply, a.cMessage(why))
+		C.kmip_reply_fail_unsent(reply, a.cMessage(why))
 		return
 	}
 	if err != nil {
@@ -152,7 +152,7 @@ func goTLSDetails(user C.uintptr_t, out *C.kmip_tls_details) {
 	if details, known := ofCaller(user).(overTLS).TLSDetails(); known {
 		a := newArena()
 		defer a.free()
-		C.kmipkit_go_tls_details_set(out, a.cMessage(details.Version), a.cTextOrNil(details.CipherSuite), a.cTextOrNil(details.Group))
+		C.kmip_tls_details_set(out, a.cMessage(details.Version), a.cTextOrNil(details.CipherSuite), a.cTextOrNil(details.Group))
 	}
 }
 

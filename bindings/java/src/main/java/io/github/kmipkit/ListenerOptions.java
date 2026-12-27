@@ -294,8 +294,8 @@ public final class ListenerOptions {
      * connection is closed. The wait for the next message is not in it: that
      * is the {@link #timeout}, which is also the longest between two bytes.
      * Null, the default: 120 seconds, or that timeout if it is longer or for
-     * ever. Negative: no bound beyond the timeout of each read and write. Zero is refused. From 1.2.0 on: with an older
-     * native library, which would ignore it, the listener is not made.
+     * ever. Negative: no bound beyond the timeout of each read and write. Zero is refused. From
+     * 1.2.0 on.
      *
      * @param timeout the time
      * @return these options
@@ -398,8 +398,7 @@ public final class ListenerOptions {
      * a {@link KmipException} of kind {@link ErrorKind#INVALID_RESPONSE}, as it
      * does without HTTPS, and the connection goes on: the program answers with
      * {@link Connection#reply}, which writes in the encoding of the request
-     * ({@link Connection#encoding}), and receives again. From 1.5.0 on: with an
-     * older native library, which would ignore it, the listener is not made.
+     * ({@link Connection#encoding}), and receives again. From 1.5.0 on.
      *
      * @param handOver whether it is told
      * @return these options
@@ -440,21 +439,14 @@ public final class ListenerOptions {
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
         if (acceptTimeout != null && acceptTimeout.isZero()) {
-            Library.needs150("wait for ever with an acceptTimeout of zero");
             // KMIP_NO_WAIT
             o.set(JAVA_LONG, ACCEPT_TIMEOUT, Long.MIN_VALUE);
         } else {
             o.set(JAVA_LONG, ACCEPT_TIMEOUT, millis(acceptTimeout));
         }
         o.set(ADDRESS, NAMING, naming == null ? MemorySegment.NULL : naming.write(marshal));
-        if (handOverUnreadable) {
-            Library.needs150("ignore handOverUnreadable");
-        }
         o.set(JAVA_BOOLEAN, HAND_OVER, handOverUnreadable);
         o.set(JAVA_LONG, HANDSHAKE_TIMEOUT, millis(handshakeTimeout));
-        if (messageTimeout != null || minimumTlsVersion != null || cipherList != null || cipherSuites != null) {
-            Library.requireListenerSettings();
-        }
         o.set(JAVA_LONG, MESSAGE_TIMEOUT, millis(messageTimeout));
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ListenerOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ListenerOptions.cipherSuites"));

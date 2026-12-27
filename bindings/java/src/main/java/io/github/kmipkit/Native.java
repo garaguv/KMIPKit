@@ -1243,8 +1243,7 @@ final class Native {
      * ({@code "OpenSSL 3.5.4 30 Sep 2025"}): the one loaded at run time, the
      * system's or the one built into the library. Whether a vulnerability of
      * OpenSSL reaches the program is a question of this version. Since
-     * kmipkit_c 1.1.0: a binding loads an older library and says the function
-     * is missing.
+     * kmipkit_c 1.1.0.
      */
     static MemorySegment kmip_openssl_version() {
         try {
@@ -3029,6 +3028,22 @@ final class Native {
     static int kmip_send_with(MemorySegment client, int operation, MemorySegment request, MemorySegment call, MemorySegment response, MemorySegment error) {
         try {
             return (int) KMIP_SEND_WITH.invokeExact(client, operation, request, call, response, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_POOL_SEND_WITH =
+        Library.function("kmip_pool_send_with", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_send_with} through a client of the pool, taken for this request as
+     * {@code kmip_pool_get} takes one and given back at the end. Several threads may
+     * call it at once. {@code call} may be null. From 1.5.0 on.
+     */
+    static int kmip_pool_send_with(MemorySegment poolPointer, int operation, MemorySegment request, MemorySegment call, MemorySegment response, MemorySegment error) {
+        try {
+            return (int) KMIP_POOL_SEND_WITH.invokeExact(poolPointer, operation, request, call, response, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7111,6 +7126,7 @@ final class Native {
         "kmip_vendor_value",
         "kmip_send",
         "kmip_send_with",
+        "kmip_pool_send_with",
         "kmip_send_raw",
         "kmip_from_poll",
         "kmip_send_operation",

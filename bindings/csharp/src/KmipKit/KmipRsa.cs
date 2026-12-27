@@ -18,8 +18,7 @@ namespace KmipKit;
 /// <para>What needs the key itself fails with <see cref="CryptographicException"/>: exporting it, and
 /// <c>CopyWithPrivateKey</c>, so <c>SslStream</c> cannot use it. docs/csharp/platform-keys.md says what works and what
 /// to use then. What the KMS or the connection refuses is a <see cref="KmipException"/>.</para>
-/// <para>Many threads use one at once. Disposing of it leaves the pool open. It throws
-/// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.</para>
+/// <para>Many threads use one at once. Disposing of it leaves the pool open.</para>
 /// </remarks>
 public sealed class KmipRsa : RSA
 {

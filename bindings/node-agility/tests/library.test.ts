@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { openLibrary } from 'kmipkit/internal';
+
 import { ROOT } from './helpers.ts';
 import * as ffi from '../src/ffi.ts';
 import { lib, library } from '../src/library.ts';
@@ -46,6 +48,22 @@ test('a library that is not there says where it was looked for', () => {
   );
   assert.match(said, /^ERR_KMIP_LIBRARY the C library kmipkit_agility_c cannot be loaded/);
   assert.match(said, /cargo build -p kmipkit-agility-ffi.*\/nowhere\/lib\.so/);
+});
+
+test('a library of another ABI is refused, and the message says what to install', () => {
+  const wanted = {
+    name: 'kmipkit_agility_c',
+    variable: 'KMIPKIT_AGILITY_LIBRARY',
+    folder: '',
+    abiFunction: 'kmip_agility_abi_version',
+    abi: 99,
+    owns: () => false,
+    build: '',
+  };
+  assert.throws(() => openLibrary(wanted, library().path, true), {
+    code: 'ERR_KMIP_LIBRARY',
+    message: /it has ABI \d+ of .*: use a release of kmipkit_agility_c with ABI 99/,
+  });
 });
 
 test("the core's library is not taken for this one", () => {

@@ -92,10 +92,10 @@ public sealed record ErrorValues(
     bool Unexpected,
     string? Setting)
 {
-    /// <summary>A copy of the values the error has, or null: also with a library older than 1.4.0.</summary>
+    /// <summary>A copy of the values the error has, or null.</summary>
     internal static unsafe ErrorValues? Of(nint error)
     {
-        nint pointer = Library.Has("kmip_error_get_values") ? Native.kmip_error_get_values(error) : 0;
+        nint pointer = Native.kmip_error_get_values(error);
         if (pointer == 0)
         {
             return null;

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import pytest
 
-import kmipkit._library
 from kmipkit import BlindIndex, Client, Envelope, Integrity
 
 from .conftest import Servers
@@ -58,10 +57,3 @@ def test_a_new_key_outlives_its_kms_key_and_what_is_no_key_does_not_open(
                 assert moved.fingerprint("a value") == made
             with pytest.raises(Integrity):
                 BlindIndex(first, client, first.seal(client, bytes(32), b"t.c"), b"t.c")
-
-
-def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:
-    with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
-        monkeypatch.setattr(kmipkit._library, "_missing", {"1.3.0"})
-        with pytest.raises(NotImplementedError, match=r"1\.3\.0"):
-            BlindIndex.new_key(envelope, client)

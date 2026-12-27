@@ -24,16 +24,6 @@ func TestAnswerAndEndOfContextTogether(t *testing.T) {
 			t.Fatalf("attempt %d: the response was written and Send says %v", n, err)
 		}
 	}
-	// And an abandoned Pending is not written.
-	pending := &Pending{Done: make(chan *Pending, 1)}
-	if pending.abandon() {
-		t.Fatal("it had no answer")
-	}
-	written := false
-	pending.complete(func() { written = true })
-	if written {
-		t.Fatal("an abandoned Pending was written")
-	}
 }
 
 // TestThePlaintextOfAKeyIsGivenOnce: the message the plaintext came in, which has

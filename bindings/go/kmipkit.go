@@ -116,26 +116,6 @@ package kmipkit
 #include <string.h>
 #include "kmipkit.h"
 #include "shim.h"
-
-// kmip_openssl_version is looked up when it is called, not linked: a
-// kmipkit_c older than 1.1.0 lacks it, and the package still builds and
-// runs with that library.
-#ifdef _WIN32
-#include <windows.h>
-static const char *kmipkit_openssl_version(void)
-{
-	HMODULE library = GetModuleHandleA("kmipkit_c.dll");
-	FARPROC function = library ? GetProcAddress(library, "kmip_openssl_version") : NULL;
-	return function ? ((const char *(*)(void))function)() : NULL;
-}
-#else
-#include <dlfcn.h>
-static const char *kmipkit_openssl_version(void)
-{
-	void *function = dlsym(RTLD_DEFAULT, "kmip_openssl_version");
-	return function ? ((const char *(*)(void))function)() : NULL;
-}
-#endif
 */
 import "C"
 
@@ -316,13 +296,11 @@ type Error struct {
 	NotInVersion bool
 	// ClosedHere is true when the Connection of a listener ended because
 	// this program closed it (Connection.Close), and not because it was
-	// lost: the end that was asked for. From 1.5.0 on; false with an older
-	// kmipkit_c.
+	// lost: the end that was asked for. From 1.5.0 on.
 	ClosedHere bool
 	// Values is what the error knows as values, apart from its text: the
 	// identifiers of an answer about another object, the versions the server
-	// offered, where a profile is wrong... Nil if it has none of them, or if
-	// kmipkit_c is older than 1.4.0.
+	// offered, where a profile is wrong... Nil if it has none of them.
 	Values *ErrorValues
 
 	// unread is what UnreadAnswer gives: unexported, so that no verb of
@@ -452,7 +430,7 @@ const (
 
 // getErrorValues copies the values an error has, or nil if it has none.
 func getErrorValues(failure *C.kmip_error) *ErrorValues {
-	v := C.kmipkit_go_error_get_values(failure)
+	v := C.kmip_error_get_values(failure)
 	if v == nil {
 		return nil
 	}
@@ -682,7 +660,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		NothingWasSent:    bool(C.kmip_error_nothing_was_sent(failure)),
 		ConnectionFailure: bool(C.kmip_error_is_connection_failure(failure)),
 		NotInVersion:      bool(C.kmip_error_is_not_in_version(failure)),
-		ClosedHere:        C.kmipkit_go_error_closed_here(failure) != 0,
+		ClosedHere:        bool(C.kmip_error_closed_here(failure)),
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		detail:            goText(C.kmip_error_detail(failure)),
@@ -743,17 +721,8 @@ func LibraryVersion() string { return goText(C.kmip_library_version()) }
 // OpenSSLVersion is the OpenSSL the C library runs with, as OpenSSL names
 // itself ("OpenSSL 3.5.4 30 Sep 2025"): the system's or the one built into
 // the library, read at run time. Whether a vulnerability of OpenSSL reaches
-// the program is a question of this version. It fails with a library older
-// than kmipkit_c 1.1.0, or one linked statically, where the function cannot
-// be looked up.
-func OpenSSLVersion() (string, error) {
-	text := C.kmipkit_openssl_version()
-	if text == nil {
-		return "", errors.New("kmipkit: the C library does not say which OpenSSL it runs with: " +
-			"it is older than kmipkit_c 1.1.0, or linked statically")
-	}
-	return goText(text), nil
-}
+// the program is a question of this version.
+func OpenSSLVersion() string { return goText(C.kmip_openssl_version()) }
 
 // FIPSDetails is whether OpenSSL's FIPS module is in use by the library, and
 // which ([FIPSState]): facts that OpenSSL gives. It does not say that the
@@ -785,24 +754,18 @@ type FIPSDetails struct {
 // FIPSState is whether OpenSSL's FIPS module is in use by the C library, and
 // which: to write it in a log when a program starts, to refuse to start
 // without it, or to show it to an auditor. It is about the OpenSSL of the
-// library, not about the cryptography of Go, and it is read each time. It
-// fails with a library older than kmipkit_c 1.5.0, which does not say. From
+// library, not about the cryptography of Go, and it is read each time. From
 // 1.5.0 on.
-func FIPSState() (FIPSDetails, error) {
+func FIPSState() FIPSDetails {
 	var byDefault, loaded C.bool
 	var name, version *C.char
-	inUse := C.kmipkit_go_copy_fips_state(&byDefault, &loaded, &name, &version)
-	if inUse < 0 {
-		return FIPSDetails{}, errors.New("kmipkit: the C library does not say whether the FIPS module is in use: " +
-			"it is older than kmipkit_c 1.5.0")
-	}
-	openssl, err := OpenSSLVersion()
+	inUse := C.kmip_copy_fips_state(&byDefault, &loaded, &name, &version)
 	return FIPSDetails{
-		InUse:           inUse == 1,
-		OpenSSLVersion:  openssl,
+		InUse:           bool(inUse),
+		OpenSSLVersion:  OpenSSLVersion(),
 		FIPSByDefault:   bool(byDefault),
 		ProviderLoaded:  bool(loaded),
 		ProviderName:    takeText(name),
 		ProviderVersion: takeText(version),
-	}, err
+	}
 }

@@ -92,6 +92,8 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 - `Options.crlFile`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
 
 ### Changed
 
@@ -165,6 +167,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   `String(envelope.key)` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `KmipKey.read` and `byok.wrap` take the `Id` the server
   gave, a *Reference* of KMIP 3.0 too, and not only a text.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. The code `ERR_KMIP_LIBRARY_TOO_OLD` is now `ERR_KMIP_LIBRARY_FEATURE`, and is only for a
+  library built without the asynchronous pool or the probe: write that one where the program
+  compares it.
 
 ### Fixed
 

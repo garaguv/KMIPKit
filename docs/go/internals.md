@@ -28,8 +28,7 @@ bindings/go/
   noasync.go                    what replaces async.go under the tag kmipkit_no_async
   noprobe.go                    what replaces probe.go under the tag kmipkit_no_probe
   nocgo.go                      built only without cgo: stops the build with "kmipkit needs cgo"
-  shim.c, shim.h                the C side of the functions the library calls back, and of those
-                                that a kmipkit_c older than the module may lack
+  shim.c, shim.h                the C side of the functions the library calls back
   *_test.go                     the tests; example_test.go holds the examples of go doc
   examples/                     one program per task
   cmd/kmipkit-probe/            the command kmipkit-probe
@@ -67,12 +66,8 @@ written by hand anywhere in the binding.
 
 - **Linking.** cgo compiles the package against `kmipkit.h` and links
   `kmipkit_c`, found by pkg-config or by `CGO_CFLAGS` and `CGO_LDFLAGS`
-  ([how](install.md#how-the-native-library-is-found)). The functions of
-  `kmipkit_c` 1.0.0 are linked: one that is missing is a link error. Those
-  that came later may be missing when the program runs: `shim.c` has weak
-  references to them (on Windows, it looks them up in `kmipkit_c.dll`), and
-  `OpenSSLVersion` looks its own up. What needs one that is not there returns an
-  error ([stability](stability.md#how-the-interface-grows-without-breaking)).
+  ([how](install.md#how-the-native-library-is-found)). One of its
+  functions that is missing is a link error.
 - **Structures.** A request is written into C memory from an arena that
   lives for the call: texts and bytes are copied, every block is
   overwritten with zeros and freed when the call returns. The library is

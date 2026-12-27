@@ -7,11 +7,7 @@ what each setting costs, are in [envelope.md](../envelope.md); the bytes,
 in [the format](../envelope/format.md). This page is the C++ of it.
 
 It is synchronous only. The example is
-[`envelope.cpp`](../../bindings/cpp/examples/envelope.cpp). Its functions
-are looked up in the C library when they are called: with a `kmipkit_c`
-older than 1.1.0, or linked statically, the program still loads, and they throw
-`LibraryError`. `rewrap_files` needs `kmipkit_c` 1.2.0 or later, and
-`reuse_data_key_bytes`, `clear_data_keys` and `BlindIndex` 1.3.0 or later.
+[`envelope.cpp`](../../bindings/cpp/examples/envelope.cpp).
 
 ## Sealing and opening bytes
 

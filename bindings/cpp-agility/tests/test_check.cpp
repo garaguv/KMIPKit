@@ -251,6 +251,11 @@ void common_agility_reference_stays_one() {
     EncryptRequest encrypt{};
     encrypt.unique_identifier = key;
     encrypt.data = OperationData::of("data");
+    CryptographicParameters gcm{};
+    gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
+    gcm.tag_length = 16;
+    gcm.random_iv = true;
+    encrypt.cryptographic_parameters = gcm.to_item();
     KMIP_CHECK(Encrypted::of(client.send(encrypt)).id() == key);
     const Rotated rotated = guard.rotate(client, "dek", "orders");
     KMIP_CHECK(rotated.replaced.unique_identifier == key);

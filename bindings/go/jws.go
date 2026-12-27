@@ -22,20 +22,12 @@ import (
 // It is not a JWT library, and it goes with the one a program has:
 // docs/go/jwt.md has the signer for go-jose. It does not change and is used by
 // many goroutines at once; it has nothing secret and nothing to close. From
-// 1.3.0 on; with a kmipkit_c older than that, ReadJWSKey fails.
+// 1.3.0 on.
 type JWSKey struct {
 	// self is what ReadJWSKey made, which frees handle: a copy of the struct keeps it.
 	self                *JWSKey
 	handle              *C.kmip_jws_key
 	algorithm, kid, jwk string
-}
-
-func jwsMissing() *Error {
-	return &Error{
-		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library does not sign tokens: it is older than kmipkit_c 1.3.0",
-		NothingWasSent: true,
-	}
 }
 
 // ReadJWSKey reads the public key publicKey (its Unique Identifier) with one
@@ -50,9 +42,6 @@ func jwsMissing() *Error {
 // of algorithm, and an RSA key of less than 2048 bits fail with
 // StatusConfiguration.
 func ReadJWSKey(client *Client, publicKey ID, algorithm string) (*JWSKey, error) {
-	if C.kmipkit_go_jws_present() == 0 {
-		return nil, jwsMissing()
-	}
 	if client == nil {
 		return nil, argumentError("no client")
 	}
@@ -65,7 +54,7 @@ func ReadJWSKey(client *Client, publicKey ID, algorithm string) (*JWSKey, error)
 			return a.err
 		}
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_jws_key_read(c, named, wanted, &read, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_jws_key_read(c, named, wanted, &read, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		return nil
@@ -75,12 +64,12 @@ func ReadJWSKey(client *Client, publicKey ID, algorithm string) (*JWSKey, error)
 	}
 	k := &JWSKey{
 		handle:    read,
-		algorithm: C.GoString(C.kmipkit_go_jws_key_algorithm(read)),
-		kid:       C.GoString(C.kmipkit_go_jws_key_kid(read)),
-		jwk:       C.GoString(C.kmipkit_go_jws_key_jwk(read)),
+		algorithm: C.GoString(C.kmip_jws_key_algorithm(read)),
+		kid:       C.GoString(C.kmip_jws_key_kid(read)),
+		jwk:       C.GoString(C.kmip_jws_key_jwk(read)),
 	}
 	k.self = k
-	runtime.AddCleanup(k, func(handle *C.kmip_jws_key) { C.kmipkit_go_jws_key_free(handle) }, read)
+	runtime.AddCleanup(k, func(handle *C.kmip_jws_key) { C.kmip_jws_key_free(handle) }, read)
 	return k, nil
 }
 
@@ -121,7 +110,7 @@ func (k *JWSKey) Sign(client *Client, privateKey ID, signingInput []byte) ([]byt
 		}
 		out := newBuffer()
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_jws_key_sign(k.handle, c, named, input, length, &out, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_jws_key_sign(k.handle, c, named, input, length, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		signature = takeBuffer(&out)
@@ -136,9 +125,6 @@ func (k *JWSKey) Sign(client *Client, privateKey ID, signingInput []byte) ([]byt
 // those whose tokens have not expired. The same one twice is there once. It
 // has public keys only.
 func JWKSet(keys ...*JWSKey) (string, error) {
-	if C.kmipkit_go_jws_present() == 0 {
-		return "", jwsMissing()
-	}
 	a := newArena()
 	defer a.free()
 	var handles **C.kmip_jws_key
@@ -154,7 +140,7 @@ func JWKSet(keys ...*JWSKey) (string, error) {
 	}
 	var text *C.char
 	var failure *C.kmip_error
-	status := C.kmipkit_go_jws_jwk_set(handles, C.size_t(len(keys)), &text, &failure)
+	status := C.kmip_jws_jwk_set(handles, C.size_t(len(keys)), &text, &failure)
 	runtime.KeepAlive(keys)
 	if status != C.KMIP_STATUS_OK {
 		return "", newError(status, failure)

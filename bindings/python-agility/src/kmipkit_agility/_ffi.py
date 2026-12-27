@@ -382,27 +382,6 @@ def _file_names() -> list[str]:
     return ["libkmipkit_agility_c.so", f"libkmipkit_agility_c.so.{ABI}"]
 
 
-#: The functions added after 1.0.0, from 1.1.0 of the library on: an older library
-#: lacks them, and only their calls fail.
-LATER = frozenset(
-    {
-        "kmip_agility_inventory_export",
-        "kmip_agility_inventory_cbom",
-        "kmip_agility_inventory_start",
-        "kmip_agility_certificates_start",
-        "kmip_agility_renewal_start",
-        "kmip_agility_policy_recipe",
-        "kmip_agility_central_clients",
-        "kmip_agility_central_policies",
-        "kmip_agility_policy_under",
-        "kmip_agility_signing_key_sign_with",
-        "kmip_agility_status_has_trouble",
-        "kmip_agility_connecting_use",
-        "kmip_agility_connecting_fail",
-    }
-)
-
-
 def _check_abi(library: ctypes.CDLL) -> None:
     """Refuses a library of another binary interface than the package's."""
     try:
@@ -460,8 +439,6 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
         for name, (result, arguments) in FUNCTIONS.items():
             function = getattr(library, name, None)
             if function is None:
-                if name in LATER:
-                    continue
                 raise OSError(
                     f"{library._name} has no function {name}: it is not the "
                     "kmipkit-agility library this package was made for"
@@ -475,18 +452,6 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
 def lib() -> Any:
     """The library, loaded on first use."""
     return _library if _library is not None else load_library()
-
-
-def needs_130(function: str) -> None:
-    """Refuses a library that does not have `function`, added in its 1.3.0."""
-    if not hasattr(lib(), function):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.3.0")
-
-
-def needs_150() -> None:
-    """Refuses a library that does not ask for a connection, as its 1.5.0 does."""
-    if not hasattr(lib(), "kmip_agility_connecting_use"):
-        raise NotImplementedError("the kmipkit_agility_c library is older than 1.5.0")
 
 
 def identifier(text: str, kind: int | None) -> str | Id:

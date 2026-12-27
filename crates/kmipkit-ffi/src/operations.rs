@@ -405,6 +405,32 @@ pub unsafe extern "C" fn kmip_send_with(
     })
 }
 
+/// `kmip_send_with` through a client of the pool, taken for this request as
+/// `kmip_pool_get` takes one and given back at the end. Several threads may
+/// call it at once. `call` may be null. From 1.5.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_send_with(
+    pool_pointer: *const kmip_pool,
+    operation: u32,
+    request: *const c_void,
+    call: *const kmip_call,
+    response: *mut c_void,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
+    guard(error, || {
+        let mut client = crate::client::pool(pool_pointer)?.get()?;
+        dispatch(
+            operation,
+            Sending {
+                client: &mut client,
+                request,
+                call,
+                answer: Answer::Structure(response),
+            },
+        )?
+    })
+}
+
 /// Sends a request and gives the payload of the response as the server
 /// sent it, without reading it: a *Response Payload* item with its fields,
 /// for the caller to free with `kmip_item_free`. For a response the

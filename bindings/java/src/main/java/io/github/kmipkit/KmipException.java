@@ -123,7 +123,7 @@ public class KmipException extends RuntimeException {
         this.correlationValue = correlation == null ? new byte[0] : correlation;
         this.nothingWasSent = Native.kmip_error_nothing_was_sent(error);
         this.connectionFailure = Native.kmip_error_is_connection_failure(error);
-        this.closedHere = Library.has("kmip_error_closed_here") && Native.kmip_error_closed_here(error);
+        this.closedHere = Native.kmip_error_closed_here(error);
         this.notInVersion = Native.kmip_error_is_not_in_version(error);
         this.unreadAnswer = unreadAnswer(error);
         this.values = ErrorValues.of(error);
@@ -379,7 +379,7 @@ public class KmipException extends RuntimeException {
      * closed it ({@link Connection#close()}), and not because it was lost: the
      * end that was asked for. From 1.5.0 on.
      *
-     * @return whether the program closed it; false with an older kmipkit_c
+     * @return whether the program closed it
      */
     public boolean closedHere() {
         return closedHere;
@@ -400,8 +400,7 @@ public class KmipException extends RuntimeException {
      * of an answer about another object, the versions the server offered,
      * where a profile is wrong... From 1.4.0 on.
      *
-     * @return the values; empty if the failure has none of them, or if the
-     *     library is older
+     * @return the values; empty if the failure has none of them
      */
     public Optional<ErrorValues> values() {
         return Optional.ofNullable(values);

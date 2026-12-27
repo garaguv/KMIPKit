@@ -10,8 +10,8 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from kmipkit import Client, Id, Item, Send
-from kmipkit.constants import CryptographicAlgorithm, Operation, Tag, Version
+from kmipkit import Client, CryptographicParameters, Id, Item, Send
+from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Operation, Tag, Version
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -97,7 +97,10 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
         assert key == Id.reference(str(key))
         client.activate(key)
         assert guard.key(client, "orders") == key
-        kept = Encrypted.of(client.encrypt(key, b"data"))
+        gcm = CryptographicParameters(
+            block_cipher_mode=BlockCipherMode.GCM, tag_length=16, random_iv=True
+        ).to_item()
+        kept = Encrypted.of(client.encrypt(key, b"data", cryptographic_parameters=gcm))
         assert (kept.unique_identifier, kept.reference) == (str(key), True)
         rotated = guard.rotate(client, "dek", "orders")
         assert rotated.replaced.unique_identifier == key

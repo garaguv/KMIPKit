@@ -600,7 +600,7 @@ static void notice(struct callback *callback, int kind, const char *types, int c
             }
         } else {
             /* A structure: as much of it as both sides know, with its texts
-             * after it. What an older library does not have stays zero. */
+             * after it. What the library does not give stays zero. */
             size_t given = *(const size_t *)from;
             size_t known = given < flat->size ? given : flat->size;
             size_t size = flat->size;

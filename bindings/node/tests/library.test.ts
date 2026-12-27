@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import { ROOT, without } from './server.ts';
 import * as kmipkit from '../src/index.ts';
-import { abiProblem, addon, library } from '../src/native.ts';
+import { abiProblem, addon, library, openLibrary } from '../src/native.ts';
 import * as ffi from '../src/ffi.ts';
 
 /** Runs `code`, a module, in a process of its own, where no library is loaded. */
@@ -54,6 +54,20 @@ test('another ABI is refused, with both numbers', () => {
   assert.equal(abiProblem(1, 1, 'kmipkit_c'), null);
   assert.match(abiProblem(2, 1, 'kmipkit_c')!, /it has ABI 2 of kmipkit_c.*needs ABI 1/);
   assert.match(abiProblem(null, 1, 'kmipkit_c')!, /it is not kmipkit_c/);
+  // At load, and the message says what to install.
+  const wanted = {
+    name: 'kmipkit_c',
+    variable: 'KMIPKIT_LIBRARY',
+    folder: '',
+    abiFunction: 'kmip_abi_version',
+    abi: 99,
+    owns: () => false,
+    build: '',
+  };
+  assert.throws(() => openLibrary(wanted, library().path, true), {
+    code: 'ERR_KMIP_LIBRARY',
+    message: /it has ABI \d+ of .*: use a release of kmipkit_c with ABI 99/,
+  });
 });
 
 test(
@@ -159,59 +173,28 @@ test('a worker thread uses the library too', () => {
 });
 
 test(
-  'an older library says which one is needed, and does the rest',
+  'a library without a function that no build leaves out is another library',
   { skip: process.platform !== 'linux' },
   () => {
     without(process.env['KMIPKIT_LIBRARY']!, 'kmip_jws_jwk_set', (file) => {
       const said = alone(
-        `console.log(kmipkit.libraryVersion());
-         try { kmipkit.jwkSet([]); } catch (error) { console.log(error.code, error.message); }`,
+        `try { kmipkit.libraryVersion(); } catch (error) { console.log(error.code, error.message); }`,
         { KMIPKIT_LIBRARY: file },
       );
-      const [version, refused] = said.split('\n');
-      assert.equal(version, kmipkit.libraryVersion());
-      assert.match(refused!, /^ERR_KMIP_LIBRARY_TOO_OLD .*1\.3\.0/);
+      assert.match(said, /^ERR_KMIP_LIBRARY .* has no function kmip_jws_jwk_set/);
     });
   },
 );
 
-test(
-  'a library without a feature is not an older one',
-  { skip: process.platform !== 'linux' },
-  () => {
-    const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
-    const code = `const { library } = await import('${native}');
-      console.log(library().has('1.2.0'), library().has('async'));
+test('a library without a feature says so', { skip: process.platform !== 'linux' }, () => {
+  const native = pathToFileURL(join(import.meta.dirname, '../src/native.ts')).href;
+  const code = `const { library } = await import('${native}');
+      console.log(library().has('probe'), library().has('async'));
       try { library().now.kmip_async_pool_in_use(); } catch (error) { console.log(error.message); }`;
-    // Of the functions of the feature, one that needs it alone and one that needs a release too.
-    without(process.env['KMIPKIT_LIBRARY']!, 'kmip_async_pool_new', (one) => {
-      without(one, 'kmip_async_pool_in_use', (file) => {
-        const [has, said] = alone(code, { KMIPKIT_LIBRARY: file }).split('\n');
-        assert.equal(has, 'true false');
-        assert.match(said!, /was built without its feature async /);
-      });
-    });
-  },
-);
-
-test('an empty list of ciphers is an option that an older library lacks', async (t) => {
-  const opened = library() as { has(needs: string): boolean };
-  const { has } = opened;
-  t.after(() => (opened.has = has));
-  opened.has = (needs) => needs !== '1.2.0';
-  await assert.rejects(kmipkit.Listener.bind({ cipherList: '' } as never), {
-    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-  });
-  // Nor does it send every request without the credentials of the options.
-  const { Item, Tag } = kmipkit;
-  const credential = Item.structure(
-    Tag.CREDENTIAL,
-    Item.enumeration(Tag.CREDENTIAL_TYPE, kmipkit.CredentialType.DEVICE),
-    Item.structure(Tag.CREDENTIAL_VALUE, Item.text(Tag.DEVICE_SERIAL_NUMBER, 'SN-0042')),
-  );
-  await assert.rejects(kmipkit.Client.connect({ host: 'localhost', credentials: [credential] }), {
-    code: 'ERR_KMIP_LIBRARY_TOO_OLD',
-    message: /Options\.credentials: use 1\.4\.0/,
+  without(process.env['KMIPKIT_LIBRARY']!, 'kmip_async_pool_in_use', (file) => {
+    const [has, said] = alone(code, { KMIPKIT_LIBRARY: file }).split('\n');
+    assert.equal(has, 'true false');
+    assert.match(said!, /was built without its feature async /);
   });
 });
 

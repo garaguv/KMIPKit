@@ -120,8 +120,7 @@ The context of a view also cancels, as one given to the call does:
   abandoned when it ends, and measured with `error.type` `CANCELLED`. One made
   with `Go`, `GoRaw` or `GoBatch` is not: `Pending.Cancel` does that.
 
-`Event.Context` is nil if the call had none, and with an `AsyncPool` over a
-`kmipkit_c` older than 1.4.0. It is there for a trace of your own as well, to
+`Event.Context` is nil if the call had none. It is there for a trace of your own as well, to
 log the identifier of a request, for one.
 
 [`examples/telemetry`](../../bindings/go/examples/telemetry/main.go)

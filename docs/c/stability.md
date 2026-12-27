@@ -43,8 +43,7 @@ A program of ABI *N* runs with a library of ABI *N* that is the release
 its header came from or newer. On a 32-bit system, which the library is
 not released for, only with the library of the same release
 ([why](../platforms.md#what-is-not-tested)). An older library of the same
-ABI may lack
-a function the program calls (the loader refuses to start it) or not know a
+ABI may lack a function the program calls (the loader refuses to start it) or not know a
 field it sets ([what it does then](#how-the-interface-grows-without-breaking)).
 
 The installed shared library is named for the ABI: `make install` puts
@@ -90,8 +89,7 @@ ABI number: within one ABI,
 
 **Functions are added, not changed.** A new function is a MINOR release
 of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls
-it needs that release or a newer one, and the bindings look such functions
-up or treat them as optional, so that they still load an older library.
+it needs that release or a newer one.
 
 **Structures start with their size.** Every request, `kmip_options`,
 `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`,
@@ -106,15 +104,9 @@ zero always means "not given". So a field added at the end of one of
 these structures does not break a program compiled before it existed.
 
 The other way round, a program built with a newer header than the library
-that runs: from `kmipkit_c` 1.2.0 and `kmipkit_agility_c` 1.1.0 on, a field the library does not know and the program
-set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, "... sets a field this library does
-not know"), and one left at zero costs nothing.
-**Older ones ignore it and say nothing**: a program that sets
-`minimum_tls_version`, `cipher_list`, `cipher_suites` or `message_timeout_ms`
-of a listener (`kmipkit_c` 1.2.0) or of a central server (`kmipkit_agility_c`
-1.1.0) checks first `kmip_library_version()`, or that the library has
-`kmip_agility_inventory_export` (`dlsym`), if it may be given such a library. The other
-languages' packages check it and refuse.
+that runs: a field the library does not know and the program set is refused
+(`KMIP_STATUS_INVALID_ARGUMENT`, "... sets a field this library does not
+know"), and one left at zero costs nothing.
 
 **So do the structures the library writes into.** Every response
 (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro

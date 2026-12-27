@@ -365,7 +365,7 @@ public final class ClientOptions {
      * too. Default: OpenSSL's list. {@code mldsa87} and its like need OpenSSL
      * 3.5 or later; a name this OpenSSL does not have fails with
      * {@link ErrorKind#CONFIGURATION} when connecting, and the message says
-     * which. From 1.5.0 on; an older native library refuses them.
+     * which. From 1.5.0 on.
      *
      * @param algorithms the names, separated by colons
      * @return these options
@@ -383,8 +383,7 @@ public final class ClientOptions {
      * does not connect, and neither does one whose authority has no list in it, or
      * one out of date or signed by somebody else. The file is read again for
      * each connection that is opened; the library never downloads a list. With
-     * {@link #insecureSkipVerification} nothing is checked. From 1.5.0 on; an
-     * older native library refuses it.
+     * {@link #insecureSkipVerification} nothing is checked. From 1.5.0 on.
      *
      * @param pem the file
      * @return these options
@@ -398,7 +397,7 @@ public final class ClientOptions {
      * The same as {@link #crlFile}, in memory: one list or several, one after
      * another. With both, the lists of both count. They are those of the client,
      * or of the pool, for as long as it lives: with new ones the program makes
-     * another. From 1.5.0 on; an older native library refuses it.
+     * another. From 1.5.0 on.
      *
      * @param pem the lists, in PEM; copied
      * @return these options
@@ -918,8 +917,7 @@ public final class ClientOptions {
     /**
      * Fields of the header of every request, such as the <em>Maximum Response
      * Size</em>, but of those that agree on the version. A call or a batch
-     * may say others. Null, the default: none. From 1.4.0 on; an older native
-     * library refuses them.
+     * may say others. Null, the default: none. From 1.4.0 on.
      *
      * @param fields the fields, or null
      * @return these options
@@ -1079,15 +1077,6 @@ public final class ClientOptions {
         o.set(JAVA_BOOLEAN, INSECURE, insecureSkipVerification);
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ClientOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ClientOptions.cipherSuites"));
-        if (groups != null || requestHook != null) {
-            Library.requireRequestHook();
-        }
-        if (!credentials.isEmpty()) {
-            Library.requireCredentials();
-        }
-        if (signatureAlgorithms != null || crlFile != null || crlPem != null || !caFiles.isEmpty()) {
-            Library.requireTlsChecks();
-        }
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
         o.set(ADDRESS, SIGNATURE_ALGORITHMS,
             marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));

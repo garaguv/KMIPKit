@@ -15,9 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * The certificates of a server: which end soon, and their renewal
- * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on, with
- * kmipkit_agility_c 1.2.0 or later: with an older one they throw
- * {@link UnsupportedOperationException}.
+ * (docs/certificates.md). They need no {@link Guard}. From 1.3.0 on.
  */
 public final class Certificates {
     /**
@@ -71,7 +69,6 @@ public final class Certificates {
     }
 
     private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize) {
-        Native.requireCertificates();
         if (within.isNegative()) {
             throw new IllegalArgumentException("within is negative: " + within);
         }
@@ -171,7 +168,6 @@ public final class Certificates {
     }
 
     private static CompletableFuture<Renewed> renew(Steps.Sender sender, Id certificate, RenewOptions options) {
-        Native.requireCertificates();
         boolean reference = Native.isReference(certificate, "certificate");
         return Steps.start(sender, true, (arena, out) -> {
             MemorySegment renewal = arena.allocate(Native.RENEWAL);

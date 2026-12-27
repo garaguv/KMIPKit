@@ -133,6 +133,10 @@ gives `null` instead of waiting. A client that is never closed is never given
 back: prefer `use`. What a program changes in a lent client lasts until it is
 given back.
 
+`await pool.send(request, call)` (from 1.5.0 on) sends one request, made with the
+class of its operation (`new EncryptRequest({...})`), without taking a client:
+the pool takes one for it and has it back at the end.
+
 `await pool.validateRequest(request)` and `await pool.previewRequest(request)`
 (from 1.4.0 on) check and show a request without a client of the pool: they
 need no connection, and send nothing. The request is checked for the KMIP
@@ -190,7 +194,7 @@ the program gave `abort`. So an `AbortError` thrown as it is comes from somethin
 else that the program aborted with the same signal, a `fetch` for example, and
 not from this library. `retire`, `sendBatch` and
 `detectProfile` take the signal in an object of their own, as last argument:
-`asyncPool.sendBatch(batch, { signal })`. It needs kmipkit_c 1.4.0.
+`asyncPool.sendBatch(batch, { signal })`.
 
 Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a
 `signal` in its call is an error. What bounds it is its time,

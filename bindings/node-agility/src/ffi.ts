@@ -341,24 +341,6 @@ export interface Functions {
   kmip_agility_central_free(central: Memory): undefined;
 }
 
-/** The functions a library may lack: the feature it was built without, or the
- * release that added it. */
-export const OPTIONAL: Readonly<Record<string, string>> = {
-  kmip_agility_policy_under: '1.3.0',
-  kmip_agility_signing_key_sign_with: '1.3.0',
-  kmip_agility_policy_recipe: '1.3.0',
-  kmip_agility_inventory_start: '1.3.0',
-  kmip_agility_certificates_start: '1.2.0',
-  kmip_agility_renewal_start: '1.2.0',
-  kmip_agility_inventory_export: '1.1.0',
-  kmip_agility_inventory_cbom: '1.3.0',
-  kmip_agility_connecting_use: '1.5.0',
-  kmip_agility_connecting_fail: '1.5.0',
-  kmip_agility_central_policies: '1.3.0',
-  kmip_agility_status_has_trouble: '1.3.0',
-  kmip_agility_central_clients: '1.3.0',
-};
-
 export const KMIP_AGILITY_ABI_VERSION = 2;
 export const KMIP_AGILITY_STATUS_INVALID_POLICY = 120;
 export const KMIP_AGILITY_STATUS_IO = 121;

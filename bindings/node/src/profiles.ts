@@ -201,7 +201,7 @@ export class Profile {
   }
 
   /** Which profile the server that gave `answer` (an answer to *Query* the program already has)
-   * needs, as `Client.detectProfile` says it. Only its *Vendor Identification* and *Server
+   * as `Client.detectProfile` says it. Only its *Vendor Identification* and *Server
    * Information* are read. It suggests and applies nothing. */
   static identify(answer: QueryResponse): DetectedProfile {
     if (!(answer instanceof QueryResponse)) {

@@ -29,8 +29,7 @@ what it counts is guarded by a lock.
 back, `idle()` how many are open and unused, and `size()` the most it
 opens; `AsyncPool` has the same three, and `in_flight()`, how many requests
 and batches sent with it have not finished. A program reads them when its
-metrics are collected. `in_use()` throws `LibraryError` with a `kmipkit_c`
-older than 1.2.0, or linked statically.
+metrics are collected.
 
 ## OpenTelemetry
 
@@ -139,8 +138,8 @@ int main() {
 The span of a call has as its parent the span that is active where the call is
 made. A client, also one of a `Pool`, calls its trace in the thread of the call.
 
-An `AsyncPool` calls it in a thread of the library. With `kmipkit_c` 1.4.0 or
-later, the context that is active where the request is made is taken, kept until
+An `AsyncPool` calls it in a thread of the library. From 1.4.0 on,
+the context that is active where the request is made is taken, kept until
 the request is answered, and active while its trace runs. It is taken only if
 the pool has a trace. A request cancelled under way is measured too, with
 `error.type` `CANCELLED`.

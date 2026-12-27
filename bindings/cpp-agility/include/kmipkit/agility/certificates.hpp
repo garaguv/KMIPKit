@@ -20,7 +20,7 @@
 namespace kmipkit::agility {
 
 // The certificates of a server: which end soon, and their renewal (docs/certificates.md). They
-// need no `Guard`. From 1.3.0 on, with kmipkit_agility_c 1.2.0 or later.
+// need no `Guard`. From 1.3.0 on.
 
 /// What is added to the name of a certificate while `renew_certificate` has a *Certify* make the
 /// new one.
@@ -57,7 +57,7 @@ struct InventoryCertificate {
     /// Why it, or its *State*, could not be read.
     std::optional<std::string> error{};
     /// What it was signed with, by its name in OpenSSL: `sha256WithRSAEncryption`. From 1.4.0 on, as
-    /// the two that follow, with kmipkit_agility_c 1.3.0.
+    /// the two that follow.
     std::optional<std::string> signature_algorithm{};
     /// The algorithm of its public key, by its name in KMIP: `RSA`, `EC`, `ML-DSA-65`.
     std::optional<std::string> key_algorithm{};
@@ -117,8 +117,7 @@ struct RenewOptions {
     /// *Activation Date*. If there are none, a *Certify* of a `public_key` has the subject of the
     /// old certificate.
     Attributes attributes{};
-    /// Whether `public_key` is a *Reference* of KMIP 3.0. From 1.4.0 on, with kmipkit_agility_c
-    /// 1.3.0 or later.
+    /// Whether `public_key` is a *Reference* of KMIP 3.0. From 1.4.0 on.
     bool public_key_reference{false};
 };
 
@@ -149,7 +148,7 @@ Renewed renew_certificate(
     Client& client, std::string_view certificate, const RenewOptions& options = {});
 
 /// `renew_certificate` of a certificate that may be an `Id::reference`, a *Reference* of KMIP 3.0.
-/// From 1.4.0 on, a reference with kmipkit_agility_c 1.3.0 or later.
+/// From 1.4.0 on, a reference.
 Renewed renew_certificate(Client& client, const Id& certificate, const RenewOptions& options = {});
 
 /// `renew_certificate` over the connections of `pool`, without blocking a thread. It stops, once

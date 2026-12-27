@@ -273,10 +273,9 @@ final class Upcalls {
         }
     }
 
-    /** Whether what a transport threw says that nothing was sent, and the library can be told. */
+    /** Whether what a transport threw says that nothing was sent. */
     private static boolean sentNothing(Throwable failure) {
-        return failure instanceof KmipException error && error.kind() == ErrorKind.CONFIGURATION
-            && Library.has("kmip_reply_fail_unsent");
+        return failure instanceof KmipException error && error.kind() == ErrorKind.CONFIGURATION;
     }
 
     /** A transport of the caller ({@link Transport}). */

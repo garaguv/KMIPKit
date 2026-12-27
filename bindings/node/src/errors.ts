@@ -22,16 +22,7 @@ import { Encoding, Origin, Status } from './constants.ts';
 import * as ffi from './ffi.ts';
 import { CONSTANT_PREFIXES, NAMES } from './names.ts';
 import type { Pointer } from './native.ts';
-import {
-  Arena,
-  lib,
-  library,
-  readNumbers,
-  readSized,
-  readText,
-  readTexts,
-  readValue,
-} from './native.ts';
+import { Arena, lib, readNumbers, readSized, readText, readTexts, readValue } from './native.ts';
 import { camel } from './values.ts';
 
 /** Something was asked of an object that cannot do it now. */
@@ -246,11 +237,11 @@ export class KmipError extends Error {
   /** Whether the request uses something the KMIP version of the connection does not have. */
   readonly isNotInVersion: boolean;
   /** Whether an `AcceptedConnection` ended because this program closed it (`close`), and not because
-   * it was lost. From 1.5.0 on; false with an older kmipkit_c. */
+   * it was lost. From 1.5.0 on. */
   readonly closedHere: boolean;
   /** What the error knows as values, apart from its text: the identifiers of an answer about another
    * object, the versions the server offered, where a profile is wrong... Null if it has none of
-   * them, or if the library is older than 1.4.0. */
+   * them. */
   readonly values: ErrorValues | null;
   /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
    * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
@@ -590,10 +581,9 @@ export function waitedValues(waitedMs: number): ErrorValues {
   });
 }
 
-/** A copy of what the error knows as values; null with a library older than the function: an error is
- * made with any. */
+/** A copy of what the error knows as values. */
 function readValues(handle: Pointer): ErrorValues | null {
-  const at = library().has('1.4.0') ? lib().kmip_error_get_values(handle) : null;
+  const at = lib().kmip_error_get_values(handle);
   if (at === null) return null;
   const c = readSized(ffi.kmip_error_values, at);
   const waited = Number(c.get('waited_ms'));
@@ -659,7 +649,7 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     nothingWasSent: c.kmip_error_nothing_was_sent(handle),
     isConnectionFailure: c.kmip_error_is_connection_failure(handle),
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
-    closedHere: library().has('1.5.0') && c.kmip_error_closed_here(handle),
+    closedHere: c.kmip_error_closed_here(handle),
     values: readValues(handle),
     unreadAnswer:
       answer === null

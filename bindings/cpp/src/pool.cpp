@@ -3,7 +3,6 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <mutex>
@@ -168,9 +167,9 @@ std::size_t Pool::idle() const noexcept {
     return pool.handle() != nullptr ? kmip_pool_idle(pool.handle()) : 0;
 }
 
-std::size_t Pool::in_use() const {
+std::size_t Pool::in_use() const noexcept {
     const detail::Share pool(state_);
-    return pool.handle() != nullptr ? KMIPKIT_C(kmip_pool_in_use)(pool.handle()) : 0;
+    return pool.handle() != nullptr ? kmip_pool_in_use(pool.handle()) : 0;
 }
 
 void Pool::validate_request_c(
@@ -183,7 +182,7 @@ void Pool::validate_request_c(
     }
     detail::Arena arena;
     kmip_error* err = nullptr;
-    const kmip_status st = KMIPKIT_C(kmip_pool_request_validate)(
+    const kmip_status st = kmip_pool_request_validate(
         pool.handle(), op, c_request, arena.call_options(call), &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
@@ -201,7 +200,7 @@ std::string Pool::preview_request_c(
     detail::Arena arena;
     char* text = nullptr;
     kmip_error* err = nullptr;
-    const kmip_status st = KMIPKIT_C(kmip_pool_request_preview)(
+    const kmip_status st = kmip_pool_request_preview(
         pool.handle(), op, c_request, arena.call_options(call), &text, &err);
     const detail::Owned<char, kmip_string_free> owned(text);
     if (st != KMIP_STATUS_OK) {

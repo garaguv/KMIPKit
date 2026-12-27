@@ -11,26 +11,15 @@ import "C"
 
 import "unsafe"
 
-func typesMissing() *Error {
-	return &Error{
-		Kind:           StatusConfiguration,
-		Message:        libraryPrefix + "the C library cannot write or read this structure: it is older than kmipkit_c 1.4.0",
-		NothingWasSent: true,
-	}
-}
-
 // typeToC is the item of a structure of C, for the caller to free or give
 // away.
 func typeToC(a *arena, kind C.uint32_t, value unsafe.Pointer) (*C.kmip_item, error) {
 	if a.err != nil {
 		return nil, a.err
 	}
-	if C.kmipkit_go_types_present() == 0 {
-		return nil, typesMissing()
-	}
 	var item *C.kmip_item
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_type_to_item(kind, value, &item, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_type_to_item(kind, value, &item, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	return item, nil
@@ -55,9 +44,6 @@ func typeFromItem[T, CT any, P structureOfC[T, CT]](kind C.uint32_t, item *Item,
 	if item == nil {
 		return argumentError("no item to read")
 	}
-	if C.kmipkit_go_types_present() == 0 {
-		return typesMissing()
-	}
 	a := newArena()
 	defer a.free()
 	given := a.item(item)
@@ -65,10 +51,10 @@ func typeFromItem[T, CT any, P structureOfC[T, CT]](kind C.uint32_t, item *Item,
 		return a.err
 	}
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_type_from_item(kind, given, unsafe.Pointer(c), &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_type_from_item(kind, given, unsafe.Pointer(c), &failure); status != C.KMIP_STATUS_OK {
 		return newError(status, failure)
 	}
-	defer C.kmipkit_go_type_free(kind, unsafe.Pointer(c))
+	defer C.kmip_type_free(kind, unsafe.Pointer(c))
 	value.fromC(c)
 	return nil
 }

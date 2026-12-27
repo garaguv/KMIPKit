@@ -91,7 +91,7 @@ made. A call of a client, also one of a pool, has it with nothing more to do.
 
 A request of an asynchronous pool is told in the thread of the pool. For its
 span to have a parent, send it with `kmip_otel_call`, which takes the active
-context along (needs `kmipkit_c` 1.4.0 or later):
+context along (from 1.4.0 on):
 
 <!-- c-example: crates/kmipkit-ffi/examples/otel/otel.c#async -->
 ```c

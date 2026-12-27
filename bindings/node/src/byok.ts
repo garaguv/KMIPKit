@@ -25,7 +25,7 @@ import { bytes, number, text } from './values.ts';
  * What it makes in the KMS it destroys at the end, also after an error; `key` is not changed. A
  * `ConfigurationError` if the cloud does not import that key or `wrappingKey` is not one of it, and
  * nothing was made; a `ServerError` if the KMS refused, and its `hint` says what it lacks; an
- * `InvalidResponse` if it did not wrap the key as it was asked. It needs kmipkit_c 1.3.0.
+ * `InvalidResponse` if it did not wrap the key as it was asked.
  */
 export async function wrap(
   client: Client,

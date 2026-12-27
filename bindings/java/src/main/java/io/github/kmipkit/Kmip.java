@@ -52,8 +52,6 @@ public final class Kmip {
      * reaches the program is a question of this version.
      *
      * @return the version
-     * @throws UnsupportedOperationException with a library older than
-     *     kmipkit_c 1.1.0, which does not say
      */
     public static String openSslVersion() {
         return Read.cText(Native.kmip_openssl_version());
@@ -67,8 +65,6 @@ public final class Kmip {
      * From 1.5.0 on.
      *
      * @return what OpenSSL says
-     * @throws UnsupportedOperationException with a library older than
-     *     kmipkit_c 1.5.0, which does not say
      */
     public static FipsState fipsState() {
         return FipsState.read();
@@ -431,8 +427,7 @@ public final class Kmip {
     /**
      * The same, with a time and limits of the caller's own. A request over the
      * limits is answered with an <em>Invalid Message</em> failure. From 1.5.0
-     * on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException}.
+     * on.
      *
      * @param handler what to answer
      * @param request the message, in TTLV
@@ -498,8 +493,7 @@ public final class Kmip {
 
     /**
      * The size of the TTLV message that starts with {@code header}, for a
-     * {@link Transport} that reads its messages from a stream. From 1.4.0 on:
-     * with an older kmipkit_c it is an {@link UnsupportedOperationException}.
+     * {@link Transport} that reads its messages from a stream. From 1.4.0 on.
      *
      * @param header the first bytes of the message, 8 or more
      * @param maxMessageSize the largest message accepted, in bytes; 0: 16 MiB

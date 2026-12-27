@@ -532,9 +532,6 @@ What to know of them
   `CryptographicDomainParameters.QLength`): a 0 is left out, and one that was
   read cannot be told from none. A structure that has to have that 0 is made, or
   read, as an item.
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `ToItem` and
-  `FromItem` return an error, and the `Item` of those the package had before
-  works as it did.
 
 ## Sending any request: Send
 

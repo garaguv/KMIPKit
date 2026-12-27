@@ -14,7 +14,6 @@ namespace KmipKit;
 /// It is not a JWT library, and it goes with the one a program has: docs/csharp/jwt.md has the signer for
 /// Microsoft.IdentityModel. docs/jwt.md has the change of a key, how long a JWKS may be cached and what each token
 /// costs. A key does not change and is used by many threads at once; it has nothing secret and nothing to dispose of.
-/// It throws <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
 /// </remarks>
 public sealed unsafe class JwsKey
 {
@@ -44,7 +43,6 @@ public sealed unsafe class JwsKey
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentNullException.ThrowIfNull(publicKey);
-        Library.Require("kmip_jws_key_read", "kmipkit_c 1.3.0");
         return client.WithHandle(handle =>
         {
             using var arena = new MarshalArena();
@@ -116,7 +114,6 @@ public sealed unsafe class JwsKey
     public static string JwkSet(IEnumerable<JwsKey> keys)
     {
         ArgumentNullException.ThrowIfNull(keys);
-        Library.Require("kmip_jws_jwk_set", "kmipkit_c 1.3.0");
         JwsKey[] all = keys.ToArray();
         using var arena = new MarshalArena();
         nint* pointers = arena.AllocArray<nint>(all.Length);

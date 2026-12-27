@@ -45,8 +45,8 @@ The span of a call has as its parent the span that was current where the call
 was made. A `Client`, also one of a `Pool`, calls its trace in the thread of
 the call, where that span still is current.
 
-An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, and
-with `kmipkit_c` 1.4.0 or later, `Telemetry` gives it the OpenTelemetry
+An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on,
+`Telemetry` gives it the OpenTelemetry
 `Context` that was current when the request was made: it is taken in the
 thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the
 request is answered, and current while its trace runs and while its future

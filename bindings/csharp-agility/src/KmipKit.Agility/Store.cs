@@ -172,8 +172,8 @@ public sealed unsafe class Source : NativeObject
     /// <remarks>
     /// The store calls it for each connection it opens, on the thread that opens it: the program's or one of the library's,
     /// maybe two at once. If it throws, the store does not connect, and says why with the message of the exception, also in
-    /// the logs: it must have no password. The store waits for it, also to close. It cannot use its store. From 1.5.0 on,
-    /// with kmipkit_agility_c 1.5.0 or later: with an older one it throws <see cref="NotSupportedException"/>.
+    /// the logs: it must have no password. The store waits for it, also to close. It cannot use its store. From 1.5.0
+    /// on.
     /// </remarks>
     public static Source Kmip(Func<ServerConnection> connection, IReadOnlyList<string> names)
     {
@@ -298,9 +298,9 @@ public enum ChangeKind : uint
 /// <param name="Message">In words: the new fingerprint, or why.</param>
 public sealed record Change(string Policy, ChangeKind Kind, string Message)
 {
-    internal static Change Read(nint pointer)
+    internal static unsafe Change Read(nint pointer)
     {
-        var lent = AgilityNative.Lent<KmipAgilityChange>(pointer);
+        var lent = *(KmipAgilityChange*)pointer;
         return new Change(
             NativeRead.Text(lent.Policy) ?? string.Empty,
             Known((ChangeKind)lent.Kind),

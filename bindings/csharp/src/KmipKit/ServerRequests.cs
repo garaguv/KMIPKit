@@ -35,8 +35,7 @@ public sealed class Handler
     /// critical, or any of them, it throws a <see cref="KmipRefusal"/> with
     /// <see cref="Spec.ResultReason.UnknownMessageExtension"/>: they are ignored if none is critical, and the whole
     /// message is refused if one is, as KMIP asks. Any other refusal refuses the whole message, of which
-    /// nothing is performed. Null: none is understood. From 1.5.0 on: with an older kmipkit_c, serving is a
-    /// <see cref="NotSupportedException"/>.
+    /// nothing is performed. Null: none is understood. From 1.5.0 on.
     /// </summary>
     public Func<uint, IReadOnlyList<MessageExtension>, KmipVersion, IReadOnlyList<MessageExtension>?>?
         MessageExtensionsHandler { get; set; }
@@ -80,10 +79,6 @@ public sealed class Handler
     {
         // The functions it has now: one changed while it serves is not used.
         var set = (Handler)MemberwiseClone();
-        if (set.MessageExtensionsHandler is not null)
-        {
-            Library.Needs150("not call OnMessageExtensions");
-        }
         using var state = new HandlerState(set);
         nint user = Upcalls.Register(state);
         try
@@ -161,7 +156,7 @@ public sealed class ListenerOptions
     public string? CaFile { get; set; }
 
     /// <summary>
-    /// More files like <see cref="CaFile"/>: those of all of them are accepted. It needs kmipkit_c 1.5.0.
+    /// More files like <see cref="CaFile"/>: those of all of them are accepted. From 1.5.0 on.
     /// </summary>
     public IReadOnlyList<string> CaFiles { get; private set; } = [];
 
@@ -209,9 +204,8 @@ public sealed class ListenerOptions
     /// spread: what is received, and the answer sent. Past it, <see cref="Connection.Serve"/> fails with
     /// <see cref="ErrorKind.Timeout"/> and the connection is closed. The wait for the next message is not in it: that
     /// is <see cref="Timeout"/>, which is also the longest between two bytes. Null uses the default (120 s,
-    /// or <see cref="Timeout"/> if that is longer or for ever); negative: no bound beyond <see cref="Timeout"/> for each read and write; zero is refused. From 1.2.0 on:
-    /// with an older kmipkit_c, which would ignore it, <see cref="Listener.Bind"/> throws
-    /// <see cref="NotSupportedException"/>.
+    /// or <see cref="Timeout"/> if that is longer or for ever); negative: no bound beyond <see cref="Timeout"/> for
+    /// each read and write; zero is refused. From 1.2.0 on.
     /// </summary>
     public TimeSpan? MessageTimeout { get; set; }
 
@@ -257,8 +251,7 @@ public sealed class ListenerOptions
     /// not, and whoever sent it is answered <c>400 Bad Request</c>. True: <see cref="Connection.Receive"/> throws a
     /// <see cref="KmipException"/> with <see cref="ErrorKind.InvalidResponse"/>, as it does without HTTPS, and the
     /// connection goes on: the program answers with <see cref="Connection.Reply"/>, which writes in the encoding of the
-    /// request (<see cref="Connection.Encoding"/>), and receives again. From 1.5.0 on: with an older kmipkit_c, which
-    /// would ignore it, <see cref="Listener.Bind"/> throws a <see cref="NotSupportedException"/>.
+    /// request (<see cref="Connection.Encoding"/>), and receives again. From 1.5.0 on.
     /// </summary>
     public bool HandOverUnreadable { get; set; }
 
@@ -316,21 +309,12 @@ public sealed class ListenerOptions
         o->AcceptTimeoutMs = ClientOptions.ToMillis(AcceptTimeout);
         if (AcceptTimeout == TimeSpan.Zero)
         {
-            Library.Needs150("not accept an AcceptTimeout of zero as no wait");
             // KMIP_NO_WAIT
             o->AcceptTimeoutMs = long.MinValue;
         }
         o->Naming = arena.WriteNaming(Naming);
-        if (HandOverUnreadable)
-        {
-            Library.Needs150("ignore HandOverUnreadable");
-        }
         o->HandOverUnreadable = HandOverUnreadable ? (byte)1 : (byte)0;
         o->HandshakeTimeoutMs = ClientOptions.ToMillis(HandshakeTimeout);
-        if (MessageTimeout is not null || MinimumTlsVersion is not null || CipherList is not null || CipherSuites is not null)
-        {
-            Library.RequireListenerSettings();
-        }
         o->MessageTimeoutMs = ClientOptions.ToMillis(MessageTimeout);
         o->CipherList = arena.WriteText(CipherList, "ListenerOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
@@ -382,9 +366,7 @@ public sealed class Listener : IDisposable
     {
         _rawHandle = handle;
         Port = Native.kmip_listener_port(handle);
-        Address = Library.Has("kmip_listener_address")
-            ? NativeRead.OwnedText(Native.kmip_listener_address(handle))
-            : null;
+        Address = NativeRead.OwnedText(Native.kmip_listener_address(handle));
         _lock = new HandleLock(handle, Native.kmip_listener_free, "listener");
     }
 
@@ -410,7 +392,7 @@ public sealed class Listener : IDisposable
 
     /// <summary>
     /// The whole address it listens at (<c>"127.0.0.1:5697"</c>), with the port the system chose when binding to port 0,
-    /// or null if it cannot be known, as with a kmipkit_c older than 1.4.0. Also after it is closed. From 1.4.0 on.
+    /// or null if it cannot be known. Also after it is closed. From 1.4.0 on.
     /// </summary>
     public string? Address { get; }
 
@@ -428,7 +410,6 @@ public sealed class Listener : IDisposable
     /// </summary>
     public Incoming Incoming()
     {
-        Library.Require("kmip_listener_incoming", "kmipkit_c 1.4.0");
         return Next(Native.kmip_listener_incoming, handle => new Incoming(handle));
     }
 
@@ -532,12 +513,11 @@ public sealed class Incoming : IDisposable
     /// is for all of them and the handshake together: past it, this throws <see cref="KmipException"/> with
     /// <see cref="ErrorKind.Timeout"/>. If the other end closes the connection before, it is
     /// <see cref="ErrorKind.Connection"/>. After either the connection is of no use: dispose of this, which in another
-    /// thread waits for the read. From 1.5.0 on: with an older kmipkit_c it is a <see cref="NotSupportedException"/>.
+    /// thread waits for the read. From 1.5.0 on.
     /// </remarks>
     public unsafe byte[] ReadExactly(int length)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(length);
-        Library.Require("kmip_incoming_read_exactly", "kmipkit_c 1.5.0");
         lock (_reading)
         {
             ObjectDisposedException.ThrowIf(_handle == 0, this);
@@ -633,14 +613,13 @@ public sealed class Connection : IDisposable
     /// <summary>
     /// The encoding of the last request that was received, or that could not be read: the one its response goes in.
     /// Over HTTPS each request chooses it, and it is TTLV before the first; without HTTPS it is that of the listener's
-    /// options. It answers in any thread, in a function of the handler too. From 1.5.0 on: with an older kmipkit_c it is
-    /// a <see cref="NotSupportedException"/>. Throws <see cref="ObjectDisposedException"/> if this is closed.
+    /// options. It answers in any thread, in a function of the handler too. From 1.5.0 on. Throws
+    /// <see cref="ObjectDisposedException"/> if this is closed.
     /// </summary>
     public Encoding Encoding
     {
         get
         {
-            Library.Require("kmip_connection_encoding", "kmipkit_c 1.5.0");
             return (Encoding)_lock.Peek(Native.kmip_connection_encoding);
         }
     }
@@ -668,12 +647,10 @@ public sealed class Connection : IDisposable
     /// options. After an exception the connection is of no more use, but for a request that cannot be read with
     /// <see cref="ListenerOptions.HandOverUnreadable"/>: <see cref="Reply"/> answers that one. Over HTTPS, one whose head
     /// cannot be read, or that is too large, is answered <c>400 Bad Request</c> or <c>413 Content Too Large</c> before
-    /// this fails with <see cref="ErrorKind.Http"/>, and the next call gives null. From 1.5.0 on: with an older
-    /// kmipkit_c it is a <see cref="NotSupportedException"/>.
+    /// this fails with <see cref="ErrorKind.Http"/>, and the next call gives null. From 1.5.0 on.
     /// </summary>
     public unsafe byte[]? Receive()
     {
-        Library.Require("kmip_connection_receive", "kmipkit_c 1.5.0");
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -699,7 +676,6 @@ public sealed class Connection : IDisposable
     public unsafe void Reply(byte[] response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        Library.Require("kmip_connection_reply", "kmipkit_c 1.5.0");
         _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -712,23 +688,15 @@ public sealed class Connection : IDisposable
     /// Closes the connection. A <see cref="Serve"/> in another thread, whatever it waits for, fails with
     /// <see cref="ErrorKind.Connection"/> at once, or as soon as the handler's function it is in returns, and this
     /// waits for that. A handler's function may call it for its own connection: it returns at once, and
-    /// <see cref="Serve"/> fails when that function has returned. With a kmipkit_c older than 1.2.0 it waits until the server closes the connection or
-    /// <see cref="ListenerOptions.Timeout"/> passes.
+    /// <see cref="Serve"/> fails when that function has returned.
     /// </summary>
     public void Dispose()
     {
-        try
+        if (_lock.CloseFromInside(Native.kmip_connection_close))
         {
-            if (_lock.CloseFromInside(Native.kmip_connection_close))
-            {
-                return;
-            }
-            _lock.IfOpen(Native.kmip_connection_close);
+            return;
         }
-        catch (EntryPointNotFoundException)
-        {
-            // An older library, which cannot end a call in progress: wait for it.
-        }
+        _lock.IfOpen(Native.kmip_connection_close);
         _lock.Close();
         GC.SuppressFinalize(this);
     }

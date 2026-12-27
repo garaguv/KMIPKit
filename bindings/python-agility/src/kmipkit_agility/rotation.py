@@ -50,7 +50,7 @@ from kmipkit.operations import (
 )
 
 from . import _ffi
-from ._ffi import identifier, identifier_of, lib, needs_130
+from ._ffi import identifier, identifier_of, lib
 from ._owned import Owned, bare, c_text, known, made, owned_text, read_item, whole
 from .errors import INTERNAL, SENDING, AgilityError, SignatureCheck, check, checks_of
 from .migration import Encrypted, KeySignature, encrypted_of, signature_of
@@ -314,14 +314,11 @@ class Inventory:
             raise TypeError(
                 f"certificates is a CertificateInventory, not {type(certificates).__name__}"
             )
-        needs_130("kmip_agility_inventory_cbom")
         out, keys, others = c_void_p(), c_text(self._now()), c_text(certificates_json(certificates))
         check(lambda error: lib().kmip_agility_inventory_cbom(keys, others, byref(out), error))
         return owned_text(out)
 
     def _export(self, format: int) -> str:
-        if not hasattr(lib(), "kmip_agility_inventory_export"):
-            raise NotImplementedError("the kmipkit_agility_c library is older than 1.1.0")
         out, given = c_void_p(), c_text(self._now())
         check(lambda error: lib().kmip_agility_inventory_export(given, format, byref(out), error))
         return owned_text(out)
@@ -339,8 +336,7 @@ def inventory(client: Client, page_size: int = 500) -> Inventory:
 
     It only reads: a *Locate* for each page of `page_size` keys, then a *Get
     Attributes* for each key. It fails only if they cannot be listed: a key
-    that cannot be read has its `error`. From 1.4.0 on, with
-    kmipkit_agility_c 1.3.0 or later."""
+    that cannot be read has its `error`. From 1.4.0 on."""
     return now(_inventory(Now(client), page_size))
 
 
@@ -350,7 +346,6 @@ async def inventory_async(pool: AsyncPool, page_size: int = 500) -> Inventory:
 
 
 async def _inventory(client: Sender, page_size: int) -> Inventory:
-    needs_130("kmip_agility_inventory_start")
     size = whole(page_size, "page_size")
     done = await run_steps(
         client, lambda _, version: made(lib().kmip_agility_inventory_start, size, version), None

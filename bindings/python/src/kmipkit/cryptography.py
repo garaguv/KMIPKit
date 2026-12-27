@@ -70,8 +70,7 @@ def private_key(pool: Pool, private_key: str | Id, public_key: str | Id) -> _RSA
     key, and what is not RSA of 2048 bits or more, P-256, P-384, P-521 or Ed25519
     raise `kmipkit.ConfigurationError`.
 
-    Many threads use one at once, and there is nothing to close but the pool. With
-    a `kmipkit_c` older than 1.3.0 it raises `NotImplementedError`."""
+    Many threads use one at once, and there is nothing to close but the pool."""
     held = _Held(pool, private_key, public_key)
     public = serialization.load_der_public_key(held.public_key)
     if isinstance(public, rsa.RSAPublicKey):
@@ -94,10 +93,6 @@ class _Held(Uncopied):
     """The pair (`kmip_signing_key` in C) and its pool."""
 
     def __init__(self, pool: Pool, private_key: str | Id, public_key: str | Id) -> None:
-        if not _library.has_release("1.3.0"):
-            raise NotImplementedError(
-                "the kmipkit_c library has no signing keys: it needs kmipkit_c 1.3.0 or later"
-            )
         lib = _library.lib()
         private = id_pointer(private_key, "private_key")
         public = id_pointer(public_key, "public_key")

@@ -35,6 +35,11 @@ progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
 `get()` waits for a free connection; with zero, and with `try_get()`, it does
 not wait.
 
+`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one
+request without taking a client: the pool takes one for it and has it back at
+the end. For several requests one after another, or for the shortcuts
+(`client.encrypt(...)`), take a client.
+
 `pool.validate_request(request)` and `pool.preview_request(request)` (from
 1.4.0 on) check and show a request without a client of the pool: they need no
 connection, and send nothing. The request is checked for the KMIP version the
@@ -222,6 +227,6 @@ stop.request_stop();
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)).
-- With a kmipkit_c older than 1.4.0, and in the `send` of a shortcut of a
+- In the `send` of a shortcut of a
   `Client` or of a client of a `Pool`, which nothing interrupts, the token is
   looked at once, before sending. Bound those with an exchange timeout.

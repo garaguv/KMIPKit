@@ -5,7 +5,6 @@
 
 #include "detail/access.hpp"
 #include "detail/call.hpp"
-#include "detail/look_up.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 #include "detail/steps.hpp"
@@ -89,29 +88,6 @@ std::string mark(
 } // namespace detail
 
 CentralServer CentralServer::start(const CentralOptions& options) {
-    if ((options.minimum_tls_version || options.cipher_list || options.cipher_suites ||
-            options.message_timeout.count() != 0) &&
-        detail::older_than_1_2()) {
-        detail::fail(Status::Configuration,
-            "the kmipkit_agility_c library is older than minimum_tls_version, cipher_list, "
-            "cipher_suites and message_timeout, and would ignore them: use 1.1.0 or later");
-    }
-    // It would start without the authorities, or the passphrase, it was given.
-    if ((options.certificate_pem || options.key_pem || options.pkcs12 ||
-            options.pkcs12_password || options.key_passphrase || options.ca_pem) &&
-        detail::older_than_1_2()) {
-        detail::fail(Status::Configuration,
-            "the kmipkit_agility_c library is older than certificate_pem, key_pem, pkcs12, "
-            "pkcs12_password, key_passphrase and ca_pem, and would ignore them: use 1.3.0 or later");
-    }
-    if ((options.timeout.count() != 0 || options.accept_timeout.count() != 0 ||
-            options.max_message_size != 0 || options.max_depth != 0 ||
-            options.message_timeout.count() < 0) &&
-        detail::older_than_1_3()) {
-        detail::fail(Status::Configuration,
-            "the kmipkit_agility_c library is older than timeout, accept_timeout, max_message_size, "
-            "max_depth and a negative message_timeout, and would ignore them: use 1.3.0 or later");
-    }
     const std::string folder = c_text(options.folder);
     const std::string certificate = c_text(options.certificate_file);
     const std::string key = c_text(options.key_file);

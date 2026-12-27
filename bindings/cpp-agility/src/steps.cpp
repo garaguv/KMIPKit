@@ -10,7 +10,7 @@
 
 #include <kmipkit/errors.hpp>
 
-#include "detail/look_up.hpp"
+#include "detail/ids.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 

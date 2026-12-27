@@ -22,8 +22,7 @@ struct JwsKeyState;
 /// It is not a JWT library: the header, the claims and base64url are of the program, or of the
 /// library it uses (docs/cpp/jwt.md). docs/jwt.md has the change of a key, how long a JWKS may be
 /// cached and what each token costs. A key does not change, its copies are the same key, and it is
-/// used by many threads at once. From 1.3.0 on (of the library too); with an older one, making one
-/// throws.
+/// used by many threads at once. From 1.3.0 on.
 class JwsKey {
 public:
     /// Reads the public key `public_key` (its *Unique Identifier*) with one *Get* of `client`.

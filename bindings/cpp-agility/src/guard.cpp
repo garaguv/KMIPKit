@@ -6,7 +6,7 @@
 #include <utility>
 
 #include "detail/access.hpp"
-#include "detail/look_up.hpp"
+#include "detail/ids.hpp"
 #include "detail/read.hpp"
 #include "detail/state.hpp"
 #include "detail/steps.hpp"
@@ -148,27 +148,13 @@ bool is_key(std::uint32_t kind) {
 }
 
 Finding finding_of(const kmip_agility_finding& found) {
-    // Only the fields that fit in the library's structure are there.
-    const std::size_t size = found.size;
     Finding finding{};
-    if (fits<const char*>(size, offsetof(kmip_agility_finding, policy))) {
-        finding.policy = text(found.policy);
-    }
-    if (fits<const char*>(size, offsetof(kmip_agility_finding, rule))) {
-        finding.rule = text(found.rule);
-    }
-    if (fits<std::uint32_t>(size, offsetof(kmip_agility_finding, kind))) {
-        finding.kind = static_cast<Finding::Kind>(found.kind);
-    }
-    if (fits<std::uint32_t>(size, offsetof(kmip_agility_finding, operation))) {
-        finding.operation = static_cast<spec::Operation>(found.operation);
-    }
-    if (fits<const char*>(size, offsetof(kmip_agility_finding, message))) {
-        finding.message = text(found.message);
-    }
-    if (fits<bool>(size, offsetof(kmip_agility_finding, enforced))) {
-        finding.enforced = found.enforced;
-    }
+    finding.policy = text(found.policy);
+    finding.rule = text(found.rule);
+    finding.kind = static_cast<Finding::Kind>(found.kind);
+    finding.operation = static_cast<spec::Operation>(found.operation);
+    finding.message = text(found.message);
+    finding.enforced = found.enforced;
     return finding;
 }
 
@@ -538,15 +524,9 @@ std::future<Inventory> Guard::inventory_async(
 namespace {
 
 std::string exported(const Inventory& inventory, std::uint32_t format) {
-    const auto function = detail::inventory_export();
-    if (function == nullptr) {
-        detail::fail(Status::Configuration,
-            "the kmipkit_agility_c library has no kmip_agility_inventory_export: it is older than "
-            "1.1.0, or linked statically");
-    }
     char* written = nullptr;
     const std::string given = detail::c_text(detail::json_of(inventory));
-    call_c([&](auto error) { return function(given.c_str(), format, &written, error); });
+    call_c([&](auto error) { return kmip_agility_inventory_export(given.c_str(), format, &written, error); });
     return detail::owned_text(written);
 }
 

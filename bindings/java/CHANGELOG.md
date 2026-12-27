@@ -108,6 +108,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 - `ClientOptions.crlFile`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.send(request)` and `send(request, call)`: one request without taking a client. The
+  pool takes one for it and has it back at the end.
+- `AsyncPool.wasSent(future)`: whether a request that was cancelled had been sent.
 
 ### Changed
 
@@ -178,6 +181,9 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   a *Reference* of KMIP 3.0 too. `retire` with a place in a batch fails when it is sent, with
   `INVALID_REQUEST`, and no longer with an `IllegalArgumentException` before.
 - A `Retry` whose `maxDelay` is `Duration.ZERO` does not wait, whatever its `delay`. It waited 1 ms.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the jar needs ABI 2, which no earlier
+  library has. `UnsupportedOperationException` is only for a library built without the asynchronous
+  pool or the probe. A program that caught it to do without a newer function takes that out.
 
 ### Fixed
 

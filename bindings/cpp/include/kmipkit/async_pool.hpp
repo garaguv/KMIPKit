@@ -36,8 +36,8 @@ class AsyncClient;
 /// Operations return `std::future<Response>` and accept an optional `std::stop_token`
 /// that cancels the request, whose future then throws `CancelledError`. One that waits for a
 /// connection is not sent (`nothing_was_sent`); one already sent is abandoned: its connection is
-/// closed, and the server may have done it. With a kmipkit_c older than 1.4.0 the token is looked
-/// at only before the request is sent. `get` takes one of its connections for several requests.
+/// closed, and the server may have done it. `get` takes one of its connections for several
+/// requests.
 class AsyncPool {
 public:
     AsyncPool(const AsyncPool&) = delete;
@@ -67,14 +67,12 @@ public:
     [[nodiscard]] bool is_open() const noexcept;
     [[nodiscard]] Version version() const;
     /// What TLS agreed on for the pool's connections: that of the one used last, known from the
-    /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on:
-    /// `LibraryError` with an older kmipkit_c.
+    /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
     [[nodiscard]] std::size_t size() const noexcept;
     [[nodiscard]] std::size_t idle() const noexcept;
-    /// Number of connections lent to requests running now. From 1.2.0 on:
-    /// `LibraryError` with an older kmipkit_c.
-    [[nodiscard]] std::size_t in_use() const;
+    /// Number of connections lent to requests running now. From 1.2.0 on.
+    [[nodiscard]] std::size_t in_use() const noexcept;
     [[nodiscard]] std::size_t in_flight() const noexcept;
 
     // ---- What can be changed while the pool is used ----

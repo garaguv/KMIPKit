@@ -132,7 +132,7 @@ const (
 // The library writes none by itself, but the Time Stamp of a Put or a
 // Notify. The rest of the header is not the program's: the version, the
 // credentials and the number of requests are the library's to write. From
-// 1.4.0 on; an older kmipkit_c refuses the call.
+// 1.4.0 on.
 type HeaderFields struct {
 	// MaximumResponseSize is the most bytes of TTLV the program is able to
 	// receive in the response. A server that would answer with more refuses
@@ -386,8 +386,7 @@ type Event struct {
 	// Not Found"), or empty (EventCall). From 1.2.0 on.
 	ResultReason string
 	// Context is the context of the call the event is of: the one the call
-	// was given, or that of WithContext; nil if it was given none. For a
-	// request of an AsyncPool it needs a kmipkit_c 1.4.0. From 1.4.0 on.
+	// was given, or that of WithContext; nil if it was given none. From 1.4.0 on.
 	Context context.Context
 }
 
@@ -402,8 +401,7 @@ type Options struct {
 	Port uint16
 	// CAFile is a file with the CA certificates to trust, in PEM.
 	CAFile string
-	// CAFiles are more files like it: those of all of them are trusted. It
-	// needs kmipkit_c 1.5.0.
+	// CAFiles are more files like it: those of all of them are trusted. From 1.5.0 on.
 	CAFiles []string
 	// CAPEM is the same as CAFile, in memory.
 	CAPEM []byte
@@ -450,7 +448,7 @@ type Options struct {
 	// too. "": OpenSSL's list. mldsa87 and its like need OpenSSL 3.5 or
 	// later; a name this OpenSSL does not have fails with
 	// StatusConfiguration when connecting, and the message says which. From
-	// 1.5.0 on; an older C library refuses them.
+	// 1.5.0 on.
 	SignatureAlgorithms string
 	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
 	// say whether the server's certificate, or one of its chain, was revoked:
@@ -459,14 +457,12 @@ type Options struct {
 	// revoked does not connect, and neither does one whose authority has no list
 	// in it, or one out of date or signed by somebody else. The file is read
 	// again for each connection that is opened; the library never downloads a
-	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on;
-	// an older C library refuses it.
+	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on.
 	CRLFile string
 	// CRLPEM is the same as CRLFile, in memory: one list or several, one after
 	// another. With both, the lists of both count. nil: none; an empty one is
 	// refused. They are those of the client, or of the pool, for as long as it
-	// lives: with new ones the program makes another. From 1.5.0 on; an older C
-	// library refuses it.
+	// lives: with new ones the program makes another. From 1.5.0 on.
 	CRLPEM []byte
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
@@ -586,8 +582,7 @@ type Options struct {
 	ConnectRetry *Retry
 	// HeaderFields are fields of the header of every request, such as the
 	// Maximum Response Size, but of those that agree on the version. A call
-	// or a batch may say others. Nil, the default: none. From 1.4.0 on; an
-	// older kmipkit_c refuses them.
+	// or a batch may say others. Nil, the default: none. From 1.4.0 on.
 	HeaderFields *HeaderFields
 	// Connection says whether a connection is kept between requests.
 	Connection ConnectionMode
@@ -686,9 +681,6 @@ func (a *arena) vendor(vendor Vendor) C.kmip_vendor {
 // OpenSSL reads from a device, with a provider of its own, is asked for: its module
 // is loaded, and may log in. From 1.5.0 on.
 func (o *Options) CheckTLS() error {
-	if C.kmipkit_go_client_exchange_present() == 0 {
-		return olderThan("1.5.0", "Options.CheckTLS")
-	}
 	a := newArena()
 	defer a.free()
 	c, handles := a.options(o)
@@ -697,7 +689,7 @@ func (o *Options) CheckTLS() error {
 		return a.err
 	}
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_options_check_tls(c, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_options_check_tls(c, &failure); status != C.KMIP_STATUS_OK {
 		return newError(status, failure)
 	}
 	return nil
@@ -748,18 +740,6 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
-	if (options.SignatureAlgorithms != "" || options.CRLFile != "" ||
-		options.CRLPEM != nil || len(options.CAFiles) != 0) &&
-		C.kmipkit_go_connection_close_present() == 0 {
-		// It passes over what it does not know, and says nothing.
-		a.fail(&Error{
-			Kind: StatusConfiguration,
-			Message: libraryPrefix + "the C library is older than Options.SignatureAlgorithms, " +
-				"Options.CRLFile, Options.CRLPEM and Options.CAFiles, and would ignore them: " +
-				"use kmipkit_c 1.5.0 or later",
-			NothingWasSent: true,
-		})
-	}
 	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.crl_pem = a.bytes(options.CRLPEM)
@@ -780,14 +760,6 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.password = a.cTextOrNil(string(options.Password))
 	if len(options.Credentials) > 0 {
 		// It passes over what it does not know, and says nothing.
-		if C.kmipkit_go_connection_close_present() == 0 {
-			a.fail(&Error{
-				Kind: StatusConfiguration,
-				Message: libraryPrefix + "the C library is older than Options.Credentials, and would send " +
-					"every request without them: use kmipkit_c 1.4.0 or later",
-				NothingWasSent: true,
-			})
-		}
 		c.credentials = a.items(options.Credentials)
 	}
 	if options.Vendors != nil {
@@ -867,14 +839,10 @@ func getEvent(event *C.kmip_event) Event {
 		Error:    goText(event.error),
 		Hint:     hintInGo,
 	}
-	// A library older than 1.2.0 made a smaller event: what it lacks is not
-	// read.
-	if event.size >= C.size_t(unsafe.Offsetof(event.result_reason)+unsafe.Sizeof(event.result_reason)) {
-		e.Operation = goText(event.operation)
-		e.Duration = time.Duration(event.duration_us) * time.Microsecond
-		e.ErrorKind = Status(event.error_kind)
-		e.ResultReason = goText(event.result_reason)
-	}
+	e.Operation = goText(event.operation)
+	e.Duration = time.Duration(event.duration_us) * time.Microsecond
+	e.ErrorKind = Status(event.error_kind)
+	e.ResultReason = goText(event.result_reason)
 	return e
 }
 

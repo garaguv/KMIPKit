@@ -158,7 +158,6 @@ const VERIFY: ReadonlySet<string> = new Set([
 ]);
 
 function findingOf(at: Pointer): Finding {
-  // What an older library lacks is zero.
   const c = readSized(ffi.kmip_agility_finding, at);
   return {
     policy: readText(c.get('policy')) ?? '',

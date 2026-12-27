@@ -68,12 +68,11 @@ struct CentralOptions {
     std::optional<std::string> cipher_suites{};
     /// How long a whole message may take on a connection, from its first byte to its last,
     /// however its bytes are spread; 120 seconds by default. Past it the connection is closed, so
-    /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on: with a
-    /// kmipkit_agility_c older than 1.1.0, which would ignore it, `CentralServer::start` throws
-    /// `Status::Configuration`. Negative: no bound beyond `timeout` (from 1.4.0 on).
+    /// that whoever sends a byte now and then cannot hold it. From 1.2.0 on. Negative: no bound
+    /// beyond `timeout` (from 1.4.0 on).
     std::chrono::milliseconds message_timeout{0};
     /// The certificate, and the chain after it, in memory (PEM), with `key_pem`. From 1.4.0 on,
-    /// with kmipkit_agility_c 1.3.0 or later, as every field after it.
+    /// as every field after it.
     std::optional<std::vector<std::uint8_t>> certificate_pem{};
     /// Its key, in memory (PEM).
     std::optional<Secret> key_pem{};
@@ -219,7 +218,7 @@ struct ClientStatus {
 };
 
 /// What a central server knows, read from the JSON of `CentralServer::status` or of its
-/// `status.json`. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+/// `status.json`. From 1.4.0 on.
 struct CentralStatus {
     /// Each policy published, by name.
     std::vector<PolicyStatus> policies{};
@@ -266,8 +265,7 @@ public:
     /// policies with a new version.
     std::vector<std::string> refresh() const;
 
-    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on, with
-    /// kmipkit_agility_c 1.3.0 or later.
+    /// The policies it gives, by name, the deprecated ones too. From 1.4.0 on.
     [[nodiscard]] std::vector<PublishedPolicy> policies() const;
 
     /// What it knows now, in the JSON of its `status.json`: the policies and their state, each
@@ -276,7 +274,7 @@ public:
 
     /// What it knows of each connection, those open and the last 256 that ended, in the order they
     /// were accepted: from where each program connects, whether it listens, and the version of
-    /// each policy it was sent. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// each policy it was sent. From 1.4.0 on.
     [[nodiscard]] std::vector<ClientReport> clients() const;
 
     /// Asks the programs that listen, and whose Common Name matches `cn` (`*` stands for any

@@ -481,9 +481,7 @@ pub struct kmip_listener_options {
     /// cannot hold it. The wait for the next request is not part of it
     /// (`timeout_ms`). 0: 120 seconds, or `timeout_ms` if that is longer or
     /// for ever; negative: no bound beyond `timeout_ms` for each read and
-    /// write. A library older than 1.2.0 ignores this field, `cipher_list`,
-    /// `cipher_suites` and `minimum_tls_version`, and says nothing
-    /// (`kmip_library_version`).
+    /// write.
     pub message_timeout_ms: i64,
     /// More files with certificate authorities, in PEM: those of all of them, of
     /// `ca_file` and of `ca_pem` are accepted. None by default. A null text in the

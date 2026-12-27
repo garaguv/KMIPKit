@@ -86,17 +86,13 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.TransportExchangePtr;
             cTransport->Close = Upcalls.TransportClosePtr;
-            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            cTransport->Encoding = (uint)transport.Encoding;
             cTransport->TlsDetails = Upcalls.TransportTlsDetailsPtr;
             cTransport->LimitNextExchange = Upcalls.TransportLimitPtr;
             if (transport is IResponder responder)
             {
                 cTransport->MaxMessageSize = responder.MaxMessageSize;
                 cTransport->MaxDepth = responder.MaxDepth;
-                if (cTransport->MaxMessageSize != 0 || cTransport->MaxDepth != 0)
-                {
-                    Library.Needs150("ignore the limits of an IResponder");
-                }
                 cTransport->Receive = Upcalls.TransportReceivePtr;
                 cTransport->Reply = Upcalls.TransportReplyPtr;
             }
@@ -207,10 +203,8 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// <param name="operation">Its number: of a vendor, 0x80000000 to 0x8FFFFFFF, or of KMIP (<see cref="Spec.Operation"/>).</param>
     /// <param name="payload">The fields of its <em>Request Payload</em>, in order.</param>
     /// <param name="call">What it is sent with, or null.</param>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older.</exception>
     public Item SendOperation(uint operation, IReadOnlyList<Item> payload, Call? call = null)
     {
-        Library.Require("kmip_send_operation", "kmipkit_c 1.4.0");
         return Payload((h, arena, outPtr, errPtr) => Native.kmip_send_operation(
             h,
             operation,
@@ -238,11 +232,9 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
     /// says is refused (<see cref="ErrorKind.InvalidRequest"/>), and nothing is sent.
     /// </param>
     /// <returns>The answer, in TTLV.</returns>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older.</exception>
     public unsafe byte[] Exchange(byte[] message, Call? call = null)
     {
         ArgumentNullException.ThrowIfNull(message);
-        Library.Require("kmip_client_exchange", "kmipkit_c 1.5.0");
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();

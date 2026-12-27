@@ -743,8 +743,7 @@ client over a new transport. A reply given with `kmip_reply_set` keeps the
 transport even when it cannot be read: the call fails with
 `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport.
 
-From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0: an older library does not look at
-them, gives `exchange` TTLV and refuses a limit and `kmip_client_serve`.
+From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0.
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length`
 how long the whole message is, and reads the rest. It fails if what arrived is

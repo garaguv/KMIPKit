@@ -13,8 +13,7 @@ flight.
 
 An awaited request that is cancelled is abandoned: one that waits for a
 connection is not sent, and the connection of one already sent is closed; the
-server may have done it. With a kmipkit_c older than 1.4.0 it is still sent and
-answered, and only its answer is dropped.
+server may have done it.
 
 `AsyncPool.acquire` takes one of its connections for several requests
 (`AsyncClient`), and `AsyncPool.over` carries the messages through a transport of the program
@@ -112,7 +111,7 @@ async def _waited(answer: _Answer) -> Any:
     try:
         return await answer
     except asyncio.CancelledError as cancelled:
-        if answer.cancelled() and _library.has_release("1.4.0"):
+        if answer.cancelled():
             # At once, but for a request hook that is taking its time.
             with contextlib.suppress(asyncio.CancelledError):
                 await asyncio.wait({answer.after}, timeout=1)
@@ -135,7 +134,7 @@ def _settle(future: _Answer, outcome: Any) -> None:
 
 def _abandon(pool: int, user: int, future: _Answer) -> None:
     """Cancels in C the request whose future was cancelled."""
-    if not future.cancelled() or not _library.has_release("1.4.0"):
+    if not future.cancelled():
         return
     with _pending_lock:
         # Until its completion is called C has the request, and so its pool.
@@ -411,17 +410,14 @@ class AsyncTransport(Protocol):
 
     - `encoding`, an `Encoding`: what the messages are written in, TTLV
       without it. With JSON or XML, `exchange` is given that text, and what
-      it returns is read as it: the library translates. With an older
-      kmipkit_c, another than TTLV is a `NotImplementedError`.
-    - `tls_details`, a `TlsDetails`: what TLS agreed on for the connection
-      the messages travel on, for `AsyncPool.tls_details`: read each time
-      that is, on its thread. None: not TLS, or not said. A kmipkit_c older
-      than 1.5.0 does not ask it.
-    - `limit_next_exchange(timeout_ms)`, not a coroutine, from 1.5.0 on:
-      called before `exchange` for a call with an `exchange_timeout_ms` of its
-      own, with what that exchange may take (negative: no limit). For a
-      transport that passes it on: the pool ends the exchange by itself. It
-      runs on a thread of the pool and must not block.
+      it returns is read as it: the library translates. - `tls_details`, a
+      `TlsDetails`: what TLS agreed on for the connection the messages travel
+      on, for `AsyncPool.tls_details`: read each time that is, on its thread.
+      None: not TLS, or not said. - `limit_next_exchange(timeout_ms)`, not a
+      coroutine, from 1.5.0 on: called before `exchange` for a call with an
+      `exchange_timeout_ms` of its own, with what that exchange may take
+      (negative: no limit). For a transport that passes it on: the pool ends the
+      exchange by itself. It runs on a thread of the pool and must not block.
 
     `exchange` and `close` run on the event loop `AsyncPool.over` was awaited on. If that loop
     is closed, every exchange fails, and `close` runs on the thread that
@@ -801,10 +797,9 @@ class AsyncPool(_Changeable, AsyncOperations):
     def tls_details(self) -> TlsDetails | None:
         """What TLS agreed on for the pool's connections: that of the one
         used last, known from the moment the pool is made. None when the
-        transport is not TLS. From 1.4.0 on: `NotImplementedError` with an
-        older kmipkit_c."""
+        transport is not TLS. From 1.4.0 on."""
         with self._life.call() as handle:
-            lib = _library.lib_since("1.4.0", "async 1.4.0")
+            lib = _lib()
             texts = c_void_p(), c_void_p(), c_void_p()
             lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
             return _tls_details(text.value for text in texts)
@@ -838,9 +833,9 @@ class AsyncPool(_Changeable, AsyncOperations):
     @property
     def in_use(self) -> int:
         """How many connections are lent to requests running now. From 1.2.0
-        on: `NotImplementedError` with an older kmipkit_c."""
+        on."""
         with self._life.call() as handle:
-            in_use: int = _library.lib_1_2_0("async 1.2.0").kmip_async_pool_in_use(handle)
+            in_use: int = _lib().kmip_async_pool_in_use(handle)
         return in_use
 
     # ---- Changing it -----------------------------------------------------
@@ -848,9 +843,8 @@ class AsyncPool(_Changeable, AsyncOperations):
     def set_trace(self, trace: Trace | None) -> None:
         """Sets the function told what the requests that take a connection
         from now on do (None: none). It runs on the pool's thread, from 1.4.0
-        on in the context (`contextvars`) the request was made in, which needs a
-        kmipkit_c 1.4.0. Requests sent before may still call the old one until
-        they are answered; then it is let go."""
+        on in the context (`contextvars`) the request was made in. Requests sent
+        before may still call the old one until they are answered; then it is let go."""
         traced = _Given(trace, _trace_caller)
         with self._given_lock:
             error = c_void_p()
@@ -999,10 +993,9 @@ class AsyncPool(_Changeable, AsyncOperations):
         """`Client.send_operation` without blocking: asks for an operation by
         its number, with the fields of a payload the program writes, and gives
         the payload of the response as the server wrote it. From 1.4.0 on, and
-        the number of an operation of KMIP from 1.5.0 on; an older kmipkit_c
-        raises `NotImplementedError`."""
+        the number of an operation of KMIP from 1.5.0 on."""
         given = _convert.vendor_payload(payload)
-        library = _library.lib_since("1.4.0", "async 1.4.0")
+        library = _lib()
         code = number(operation, c_uint32, "operation")
         keep = _convert.Keep()
         try:
@@ -1025,9 +1018,8 @@ class AsyncPool(_Changeable, AsyncOperations):
     ) -> bytes:
         """`Client.exchange` without blocking: sends a message the program
         encoded itself, in TTLV, as it is, and gives the answer as it is.
-        **The credentials of the pool are not added.** From 1.5.0 on; an older
-        kmipkit_c raises `NotImplementedError`."""
-        library = _library.lib_since("1.5.0", "async 1.5.0")
+        **The credentials of the pool are not added.** From 1.5.0 on."""
+        library = _lib()
         data, length = buffer(message, "message")
         keep = _convert.Keep()
         try:
@@ -1056,9 +1048,8 @@ class AsyncPool(_Changeable, AsyncOperations):
         If all are in use it waits for one, as long as `Options.pool_wait_ms`
         says. A wait that is cancelled loses no connection: a client that was
         on its way goes back. `get` is the operation *Get* of KMIP. From an
-        `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on; an
-        older kmipkit_c raises `NotImplementedError`."""
-        library = _library.lib_since("1.5.0", "async 1.5.0")
+        `AsyncClient` itself it is an `InvalidArgument`. From 1.5.0 on."""
+        library = _lib()
         # Those its connection may have, or those that replace them.
         traced, hooked = self._traced, self._hooked
         future = self._submit(

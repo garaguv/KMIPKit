@@ -20,8 +20,7 @@ import java.util.Objects;
  * @param cryptographicParameters those it was encrypted with; null for the
  *     key's own
  * @param reference whether {@code uniqueIdentifier} is a <em>Reference</em> of KMIP 3.0, as a server that
- *     names its keys so gives it, and not an <em>Identifier</em>. From 1.4.0 on, with
- *     {@code kmipkit_agility_c} 1.3.0
+ *     names its keys so gives it, and not an <em>Identifier</em>. From 1.4.0 on
  */
 public record Encrypted(String uniqueIdentifier, byte[] data, byte[] ivCounterNonce,
         byte[] authenticatedEncryptionTag, byte[] authenticatedEncryptionAdditionalData,

@@ -120,8 +120,7 @@ void kmip_otel_observation_free(kmip_otel_observation *observation);
  * it, once, and with that same span active: a request made there has it as
  * its parent too. What this returns is the `user` of the request for
  * `kmip_async_pool_cancel` as well, and it is freed when `completion` has
- * been called. It needs `kmipkit_c` 1.4.0: with an older one the span has no
- * parent. Null if there is no memory or no `completion`: nothing is sent
+ * been called. Null if there is no memory or no `completion`: nothing is sent
  * with it.
  */
 void *kmip_otel_call(kmip_completion completion, void *user);
@@ -441,11 +440,10 @@ void kmip_otel_free(kmip_otel *telemetry) {
 void kmip_otel_trace(void *telemetry, const kmip_event *event) {
     if (telemetry == nullptr || event == nullptr ||
         event->size < offsetof(kmip_event, result_reason) + sizeof(event->result_reason)) {
-        /* A library older than 1.2.0 tells no call. */
         return;
     }
     try {
-        /* The request the event is of, which a library older than 1.4.0 does not say. */
+        /* The request the event is of, if it has one. */
         opentelemetry::nostd::unique_ptr<opentelemetry::context::Token> as_made;
         if (event->size >= offsetof(kmip_event, call_user) + sizeof(event->call_user) &&
             event->call_user != nullptr) {

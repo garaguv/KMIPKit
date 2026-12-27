@@ -8,7 +8,6 @@
 
 #include "detail/access.hpp"
 #include "detail/call.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 namespace kmipkit::agility {
@@ -52,9 +51,9 @@ struct InAsking {
 void not_connecting(kmip_agility_connecting* connecting, const char* why) noexcept {
     try {
         const std::string whole = std::string("the function that gives the connection failed: ") + why;
-        connecting_functions().fail(connecting, whole.c_str(), nullptr);
+        kmip_agility_connecting_fail(connecting, whole.c_str(), nullptr);
     } catch (...) {
-        connecting_functions().fail(connecting, nullptr, nullptr);
+        kmip_agility_connecting_fail(connecting, nullptr, nullptr);
     }
 }
 
@@ -65,7 +64,7 @@ extern "C" void kmipkit_agility_cpp_connect(void* user, kmip_agility_connecting*
             return static_cast<const Asking*>(user)->function();
         }();
         with_connection(connection, [&](const kmip_agility_connection* given) {
-            call_c([&](auto error) { return connecting_functions().use(connecting, given, error); });
+            call_c([&](auto error) { return kmip_agility_connecting_use(connecting, given, error); });
         });
     } catch (const std::exception& failure) {
         not_connecting(connecting, failure.what());
@@ -78,11 +77,6 @@ extern "C" void kmipkit_agility_cpp_connect(void* user, kmip_agility_connecting*
 std::shared_ptr<Asking> asking_of(ConnectionFunction function) {
     if (!function) {
         fail(Status::InvalidArgument, "the function that gives the connection is empty");
-    }
-    if (connecting_functions().use == nullptr || connecting_functions().fail == nullptr) {
-        fail(Status::Configuration,
-            "the kmipkit_agility_c library is older than a function that gives the connection: use "
-            "1.5.0 or later");
     }
     return std::make_shared<Asking>(Asking{std::move(function)});
 }
@@ -152,18 +146,10 @@ StoreState::StoreState(
 }
 
 Change change_of(const kmip_agility_change& changed) {
-    // Only the fields that fit in the library's structure are there.
-    const std::size_t size = changed.size;
     Change change{};
-    if (fits<const char*>(size, offsetof(kmip_agility_change, policy))) {
-        change.policy = text(changed.policy);
-    }
-    if (fits<std::uint32_t>(size, offsetof(kmip_agility_change, kind))) {
-        change.kind = static_cast<Change::Kind>(changed.kind);
-    }
-    if (fits<const char*>(size, offsetof(kmip_agility_change, message))) {
-        change.message = text(changed.message);
-    }
+    change.policy = text(changed.policy);
+    change.kind = static_cast<Change::Kind>(changed.kind);
+    change.message = text(changed.message);
     return change;
 }
 

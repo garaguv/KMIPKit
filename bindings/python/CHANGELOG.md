@@ -105,6 +105,8 @@ of the package (docs/releases.md).
 - `Options.crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
 
 ### Changed
 
@@ -181,6 +183,10 @@ of the package (docs/releases.md).
   `str(envelope.key)` where a text is needed.
 - `retire`, `Envelope`, `JwsKey`, `byok.wrap` and `cryptography.private_key` take the `Id` the
   server gave, a *Reference* of KMIP 3.0 too, and not only a text.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. `NotImplementedError` is only for a library built without the asynchronous pool or the
+  probe, and a library that lacks any other function is refused when it is loaded. A program that
+  caught it to do without a newer function takes that out.
 
 ### Fixed
 

@@ -227,16 +227,13 @@ func (b *Batch) Add(request Request, response Response) (Receipt, error) {
 // added, if operation is of neither, or if the version of the connection does
 // not have it. From 1.4.0 on; the number of an operation of KMIP, from 1.5.0 on.
 func (b *Batch) AddOperation(operation Operation, payload []*Item) (Receipt, error) {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return 0, olderThan140("Batch.AddOperation")
-	}
 	return b.add(batchEntry{operation: operation, vendor: true},
 		func(a *arena, batch *C.kmip_batch, receipt *C.size_t, failure **C.kmip_error) (C.kmip_status, error) {
 			items := a.vendorPayload(payload)
 			if a.err != nil {
 				return 0, a.err
 			}
-			return C.kmipkit_go_batch_add_operation(batch, C.uint32_t(operation), items, receipt, failure), nil
+			return C.kmip_batch_add_operation(batch, C.uint32_t(operation), items, receipt, failure), nil
 		})
 }
 
@@ -266,16 +263,13 @@ func (b *Batch) Ephemeral(receipt Receipt) error {
 // request, it adds after those of before. It fails if receipt is not of a
 // request of this batch. From 1.4.0 on.
 func (b *Batch) Extensions(receipt Receipt, fields []*Item) error {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return olderThan140("Batch.Extensions")
-	}
 	return b.with(func(a *arena, batch *C.kmip_batch) error {
 		list := a.items(fields)
 		if a.err != nil {
 			return a.err
 		}
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_batch_set_extensions(batch, C.size_t(receipt), list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_batch_set_extensions(batch, C.size_t(receipt), list.items, list.count, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		return nil
@@ -422,10 +416,7 @@ func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 		}
 	}
 	if b.AnyOrder {
-		if C.kmipkit_go_send_operation_present() == 0 {
-			return olderThan140("Batch.AnyOrder")
-		}
-		if status := C.kmipkit_go_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_batch_set_any_order(batch, true, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 	}
@@ -451,7 +442,7 @@ func (b *Batch) toSend(a *arena, batch *C.kmip_batch) error {
 func payloadOf(results *C.kmip_batch_results, receipt Receipt) (*Item, error) {
 	var payload *C.kmip_item
 	var failure *C.kmip_error
-	if status := C.kmipkit_go_batch_get_payload(results, C.size_t(receipt), &payload, &failure); status != C.KMIP_STATUS_OK {
+	if status := C.kmip_batch_get_payload(results, C.size_t(receipt), &payload, &failure); status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}
 	defer C.kmip_item_free(payload)
@@ -465,7 +456,6 @@ func (s sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 		raw: map[Encoding]Secret{}}
 	a := newArena()
 	defer a.free()
-	given := C.kmipkit_go_send_operation_present() != 0
 	for n, entry := range s.entries {
 		if entry.vendor {
 			out.payloads[n], out.errs[n] = payloadOf(results, s.receipts[n])
@@ -481,7 +471,7 @@ func (s sentBatch) read(results *C.kmip_batch_results) *BatchResults {
 		if status != C.KMIP_STATUS_OK {
 			out.errs[n] = newError(status, failure)
 		}
-		if given && (s.keepPayloads || out.errs[n] != nil) {
+		if s.keepPayloads || out.errs[n] != nil {
 			out.payloads[n], _ = payloadOf(results, s.receipts[n]) // why there is none is errs[n]
 		}
 		if out.errs[n] != nil {

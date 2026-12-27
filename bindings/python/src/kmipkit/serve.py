@@ -117,8 +117,7 @@ class Handler:
         `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: they are ignored if none is
         critical, and the whole message is refused if one is, as KMIP asks.
         Any other refusal refuses the whole message, of which nothing is
-        performed. From 1.5.0 on: with an older kmipkit_c, serving raises
-        `NotImplementedError`."""
+        performed. From 1.5.0 on."""
         raise NotImplementedError
 
 
@@ -166,7 +165,6 @@ class _Functions:
         if _defines(handler, "on_message"):
             self.c.on_message = fields["on_message"](self._message)
         if _defines(handler, "on_message_extensions"):
-            _library.lib_since("1.5.0")
             self.c.on_message_extensions = fields["on_message_extensions"](self._extensions)
 
     @staticmethod
@@ -316,7 +314,7 @@ def respond(
     Unix epoch (None: now). `max_message_size` and `max_depth` are the largest
     request read, in bytes, and its deepest nesting (0: 16 MiB and 64 levels):
     one over them is answered with *Invalid Message*. The three are from 1.5.0
-    on: with an older kmipkit_c, any of them raises `NotImplementedError`."""
+    on."""
     functions = _Functions(handler)
     keep = _convert.Keep()
     given = keep.data(request, True, "request")
@@ -334,7 +332,7 @@ def respond(
                 if time_stamp is None
                 else byref(c_int64(_convert._number(time_stamp, c_int64, "time_stamp")))
             )
-            status = _library.lib_since("1.5.0").kmip_respond_with(
+            status = _library.lib().kmip_respond_with(
                 byref(functions.c),
                 given,
                 time,
@@ -357,7 +355,7 @@ def message_length(header: bytes, max_message_size: int = 0) -> int:
     messages from a stream. A `KmipError` if they do not start a KMIP
     message, or it is larger than `max_message_size` (0: 16 MiB). From 1.4.0
     on."""
-    lib = _library.lib_since("1.4.0")
+    lib = _library.lib()
     keep = _convert.Keep()
     length = c_size_t()
     error = c_void_p()
@@ -388,8 +386,8 @@ class ListenerOptions:
             `ConfigurationError` of `Listener(options)`; nothing asks for
             it on the terminal.
         ca_file: A file with the CAs whose servers are accepted, in PEM.
-        ca_files: More files like it: those of all of them are accepted. It
-            needs kmipkit_c 1.5.0.
+        ca_files: More files like it: those of all of them are accepted. From
+            1.5.0 on.
         ca_pem: The same as `ca_file`, in memory.
         insecure_accept_anyone: Accept whoever connects, with or without a
             certificate. For tests.
@@ -420,8 +418,7 @@ class ListenerOptions:
             in it: that is `timeout_ms`, which is also the longest between
             two bytes. None: the default, 120 seconds, or `timeout_ms` if that
             is longer or for ever; negative: no bound beyond `timeout_ms` for
-            each read and write. From 1.2.0 on: with an older kmipkit_c, which
-            would ignore it, `Listener(options)` raises `NotImplementedError`.
+            each read and write. From 1.2.0 on.
         minimum_tls_version: The oldest TLS accepted from whoever connects,
             `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers only older
             versions fails the handshake. 0, the default: TLS 1.2. From
@@ -533,24 +530,12 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     for name in ("timeout_ms", "handshake_timeout_ms", "message_timeout_ms"):
         setattr(c, name, limit(getattr(options, name), f"ListenerOptions.{name}"))
     if options.accept_timeout_ms == 0:
-        # An older library would wait for ever.
-        _library.lib_since("1.5.0")
         c.accept_timeout_ms = -(2**63)  # KMIP_NO_WAIT
     elif options.accept_timeout_ms is not None:
         set_field(
             c, "accept_timeout_ms", options.accept_timeout_ms, "ListenerOptions.accept_timeout_ms"
         )
-    if (
-        c.message_timeout_ms
-        or c.minimum_tls_version
-        or options.cipher_list is not None
-        or options.cipher_suites is not None
-    ):
-        # An older library would accept the TLS they forbid, without a word.
-        _library.lib_1_2_0()
     if options.hand_over_unreadable:
-        # An older library would ignore it.
-        _library.lib_since("1.5.0")
         set_field(c, "hand_over_unreadable", True, "ListenerOptions.hand_over_unreadable")
     if options.naming is not None:
         if not isinstance(options.naming, Naming):
@@ -610,7 +595,7 @@ class Connection(Uncopied):
         chooses it, and it is TTLV before the first; without HTTPS it is that
         of the listener's options. It answers in any thread, in a handler too,
         until the connection is closed. From 1.5.0 on."""
-        lib = _library.lib_since("1.5.0")
+        lib = _library.lib()
         return Encoding(self._life.peek(lib.kmip_connection_encoding))
 
     def serve(self, handler: Handler) -> ServeEnd:
@@ -645,7 +630,7 @@ class Connection(Uncopied):
         HTTPS, one whose head cannot be read, or that is too large, is answered
         `400 Bad Request` or `413 Content Too Large` before this raises
         `HttpError`, and the next call gives None. From 1.5.0 on."""
-        lib = _library.lib_since("1.5.0")
+        lib = _library.lib()
         request = _new_buffer()
         error = c_void_p()
         with self._life.call() as handle:
@@ -657,7 +642,7 @@ class Connection(Uncopied):
         """Sends the response to the request `receive` gave, in TTLV: it is
         written in the encoding of the connection. What `respond` says of the
         roles is for the program to follow. From 1.5.0 on."""
-        lib = _library.lib_since("1.5.0")
+        lib = _library.lib()
         keep = _convert.Keep()
         error = c_void_p()
         try:
@@ -678,14 +663,10 @@ class Connection(Uncopied):
         waits for, raises `ConnectionFailure` at once, or as soon as the
         handler's method it is in returns, and this waits for that. A method
         of the handler may call it for its own connection: it returns at
-        once, and `serve` raises when that method has returned. With a
-        kmipkit_c older than 1.2.0 it waits until the server closes the
-        connection or `ListenerOptions.timeout_ms` passes, and raises
-        `RuntimeError` in a method of the handler."""
-        with contextlib.suppress(NotImplementedError):  # an older library
-            if self._life.end_inside(lambda h: _library.lib_1_2_0().kmip_connection_close(h)):
-                return
-            self._life.while_open(lambda h: _library.lib_1_2_0().kmip_connection_close(h))
+        once, and `serve` raises when that method has returned."""
+        if self._life.end_inside(lambda h: _lib().kmip_connection_close(h)):
+            return
+        self._life.while_open(lambda h: _lib().kmip_connection_close(h))
         self._life.close()
         self._finalizer.detach()
 
@@ -737,7 +718,7 @@ class Incoming(Uncopied):
         `ConnectionFailure` if the other end closes the connection before:
         after either the connection is of no use. `ClosedError` if this is
         closed."""
-        lib = _library.lib_since("1.5.0")
+        lib = _library.lib()
         size = _convert._number(length, c_size_t, "length")
         data = create_string_buffer(length)
         error = c_void_p()
@@ -818,9 +799,7 @@ class Listener(Uncopied):
             self._life = Life(taken(handle), _lib().kmip_listener_free, "listener")
         with self._life.call() as listening:
             self._port: int = _lib().kmip_listener_port(listening)
-            self._address: str | None = None
-            if _library.has_release("1.4.0"):
-                self._address = _take_string(_lib().kmip_listener_address(listening))
+            self._address = _take_string(_lib().kmip_listener_address(listening))
         self._finalizer = weakref.finalize(self, self._life.finalize)
 
     @property
@@ -833,7 +812,7 @@ class Listener(Uncopied):
     def address(self) -> str | None:
         """The whole address it listens at (`"127.0.0.1:5697"`), with the port
         the system chose if the options asked for port 0. Also after it is
-        closed. None with a kmipkit_c older than 1.4.0. From 1.4.0 on."""
+        closed. From 1.4.0 on."""
         return self._address
 
     def accept(self) -> Connection:
@@ -855,7 +834,7 @@ class Listener(Uncopied):
         before the TLS handshake: look at who connected (`Incoming.peer`) and
         make the handshake (`Incoming.handshake`) in a thread of the
         connection's own, so that a slow one holds no other. From 1.4.0 on."""
-        lib = _library.lib_since("1.4.0")
+        lib = _library.lib()
         with self._next(
             lambda *given: _lib().kmip_listener_incoming(*given), lib.kmip_incoming_free
         ) as incoming:

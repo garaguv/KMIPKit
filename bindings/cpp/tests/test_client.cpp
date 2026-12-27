@@ -813,6 +813,29 @@ int main() {
             options.version = Version::V2_1;
             KMIP_CHECK_EQ(Client::connect(options).version(), Version::V2_1);
         }},
+        {"common_pool_sends_by_itself", [&] {
+            {
+                const auto pool = Pool::open(server.tls_options(), 1);
+                KMIP_CHECK(!pool.send(DiscoverVersionsRequest{}).protocol_versions.empty());
+                KMIP_CHECK(pool.idle() == 1 && pool.in_use() == 0);
+            }
+            auto options = server.tls_options(server.echo_port);
+            options.version = Version::V2_1;
+            options.encoding = Encoding::Json;
+            const auto pool = Pool::open(options, 1);
+            GetRequest request{};
+            request.unique_identifier = Id::of("a-key");
+            CallOptions call{};
+            call.client_correlation_value = "by-the-pool";
+            std::string echoed;
+            try {
+                (void)pool.send(request, call);
+            } catch (const ServerError& error) {
+                echoed = error.result_message();
+            }
+            KMIP_CHECK(echoed.find("by-the-pool") != std::string::npos);
+            KMIP_CHECK(pool.idle() == 1 && pool.in_use() == 0);
+        }},
         {"the_settings_of_a_batch_add_up", [&] {
             auto options = server.tls_options(server.echo_port);
             options.version = Version::V2_1;

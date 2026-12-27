@@ -45,10 +45,10 @@ internal static class PoolExample
             .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes);
         for (int message = 0; message < Messages; message++)
         {
-            // Waits here if the three connections are in use. Disposing of the client gives the connection back.
-            using var client = pool.Get();
+            // The pool takes a connection for one request and has it back at the end: Get is for several in a row.
+            // Waits here if the three connections are in use.
             byte[] data = System.Text.Encoding.UTF8.GetBytes($"message {message} of worker {number}");
-            client.Encrypt(key, data).WithParameters(parameters).Send();
+            pool.Send(new EncryptRequest { UniqueIdentifier = key, CryptographicParameters = parameters.ToItem(), Data = data });
         }
     }
 

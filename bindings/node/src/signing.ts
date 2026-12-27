@@ -58,7 +58,7 @@ type Ask = (
  *
  * RSA of 2048 bits or more, which also decrypts, P-256, P-384, P-521 and Ed25519. Each signature is one *Sign* with a
  * client of the pool, which is the program's to close, once nothing uses the key. The key does not
- * change, has nothing secret and nothing to close. It needs kmipkit_c 1.3.0.
+ * change, has nothing secret and nothing to close.
  */
 export class KmipKey {
   readonly #life: Life;
@@ -122,7 +122,7 @@ export class KmipKey {
   /** What `data` has, with one *Decrypt*: RSA-OAEP without a label, for whoever encrypted with
    * `publicKey`. The private key must have *Decrypt* in its *Cryptographic Usage Mask*. Another hash,
    * and a key that is not RSA, are a `ConfigurationError`, and nothing is sent. The plaintext is the
-   * program's to erase. It needs kmipkit_c 1.4.0. */
+   * program's to erase. */
   async decrypt(data: Uint8Array, options: OaepOptions): Promise<Buffer> {
     const { hashingAlgorithm, maskHashingAlgorithm } = fields(options, OAEP_OPTIONS, 'OaepOptions');
     const hash = number(hashingAlgorithm, 'uint32_t', 'OaepOptions.hashingAlgorithm');

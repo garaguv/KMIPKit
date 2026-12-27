@@ -23,8 +23,7 @@ struct KmipKeyState;
 ///
 /// OpenSSL takes no callback: docs/cpp/platform-keys.md says what to use with it. A key does not
 /// change, its copies are the same key, and it is used by many threads at once, each with a client
-/// of its own (a `Pool` gives them). From 1.3.0 on (of the library too); with an older one, making
-/// one throws.
+/// of its own (a `Pool` gives them). From 1.3.0 on.
 class KmipKey {
 public:
     /// The pair of `private_key` and `public_key` (their *Unique Identifiers*). The public key is

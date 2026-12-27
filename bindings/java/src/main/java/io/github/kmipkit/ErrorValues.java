@@ -124,12 +124,9 @@ public record ErrorValues(
     private static final long UNEXPECTED = Layouts.offset(Structs.KMIP_ERROR_VALUES, "unexpected");
     private static final long SETTING = Layouts.offset(Structs.KMIP_ERROR_VALUES, "setting");
 
-    /** A copy of the values the error has, or null if it has none or the library is older than 1.4.0. */
+    /** A copy of the values the error has, or null if it has none. */
     @SuppressWarnings("restricted") // a structure of the error, read while it is there
     static ErrorValues of(MemorySegment error) {
-        if (!Library.has("kmip_error_get_values")) {
-            return null;
-        }
         MemorySegment pointer = Native.kmip_error_get_values(error);
         if (pointer.equals(MemorySegment.NULL)) {
             return null;

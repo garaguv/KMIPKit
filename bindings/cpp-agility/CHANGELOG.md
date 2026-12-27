@@ -38,6 +38,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   `std::optional`, and empty bytes are an error of `CentralServer::start`: they were one
   not set. `CancelledError` of the core, which a task that is stopped throws, is not a
   `TimeoutError`.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `LibraryError`: the
+  binding needs ABI 2, which no earlier library has. A program that caught it takes that out.
 
 ### Fixed
 

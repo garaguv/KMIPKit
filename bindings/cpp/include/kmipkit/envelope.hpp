@@ -56,8 +56,7 @@ struct RewrapReport {
 /// throws `IntegrityError`. It opens only with its own key and those given to `accept`: the
 /// identifier in the data is not trusted. Synchronous only. One envelope is used by many
 /// threads at once, each with its own client (a `Pool` gives them); its settings wait for the
-/// calls running. docs/envelope.md says what it is and what each setting costs. Needs a
-/// kmipkit_c of 1.1.0 or later: with an older one, every call throws `LibraryError`.
+/// calls running. docs/envelope.md says what it is and what each setting costs.
 class Envelope {
 public:
     /// The size of the segments unless `segment_size` says another: 64 KiB.
@@ -97,7 +96,7 @@ public:
     /// The suite of what it seals: 1, the default, or 2, for a program that must use approved
     /// cryptography (docs/fips.md). A library before 1.5.0 does not open 2. Any other number makes
     /// sealing fail. Opening reads the suite from the data, and rewrapping keeps it
-    /// (docs/envelope.md). It needs a kmipkit_c of 1.5.0 or later.
+    /// (docs/envelope.md). From 1.5.0 on.
     Envelope& suite(std::uint32_t suite);
     /// The size of the segments it seals, 16 bytes to 16 MiB; 64 KiB by default.
     Envelope& segment_size(std::uint32_t bytes);
@@ -108,8 +107,7 @@ public:
     Envelope& reuse_data_key(std::uint64_t messages, std::chrono::milliseconds time);
     /// How many bytes of data a data key reused by `reuse_data_key` seals: 1 GiB by default, and
     /// more than 1 TiB counts as 1 TiB. A message that would pass it gets a new data key; the
-    /// size of a stream counts at its end. Zero turns the reuse off. Needs a kmipkit_c of 1.3.0
-    /// or later.
+    /// size of a stream counts at its end. Zero turns the reuse off.
     Envelope& reuse_data_key_bytes(std::uint64_t bytes);
     /// Keeps up to `entries` data keys the KMS opened, each for at most `time`. Off by default;
     /// zero for either turns it off, and a negative time is an `InvalidArgumentError` (from 1.4.0
@@ -118,7 +116,7 @@ public:
     Envelope& cache_data_keys(std::size_t entries, std::chrono::milliseconds time);
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
     /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
-    /// withdrawn. Needs a kmipkit_c of 1.3.0 or later.
+    /// withdrawn.
     void clear_data_keys();
 
     /// Seals `data`, bound to `context`, with one *Encrypt* of `client`.
@@ -170,8 +168,7 @@ public:
     /// needs. A file already under it is left alone; any other is rewrapped, so its key must be
     /// one the envelope accepts. The header of each file is read, every time, so a run that was
     /// stopped goes on where it was when it is run again. A file that fails is in the report
-    /// with its error, and the others go on. A path given twice is done, and counted, once
-    /// (with a kmipkit_c of 1.4.0). Needs a kmipkit_c of 1.2.0 or later.
+    /// with its error, and the others go on. A path given twice is done, and counted, once.
     [[nodiscard]] RewrapReport rewrap_files(
         Client& client, const std::vector<std::string>& files) const;
 
@@ -193,7 +190,7 @@ private:
 /// **Equal values are seen as equal** by whoever reads the table, and how often each appears: a
 /// column of few possible values must not have one. docs/blind-index.md says what else it
 /// reveals. One index is of one column, and used by many threads at once. The KMS is asked only
-/// to make it. From 1.3.0 on (of the library too); with an older one, making one throws.
+/// to make it. From 1.3.0 on.
 class BlindIndex {
 public:
     /// The index of one column, with one *Decrypt* of `client`: `sealed_key` is what `new_key`

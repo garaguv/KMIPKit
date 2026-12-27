@@ -28,7 +28,7 @@ import java.util.Objects;
  * change of a key, how long a JWKS may be cached and what each token costs.
  *
  * <p>A key does not change and is used by many threads at once. It has nothing
- * secret and nothing to close. Since kmipkit_c 1.3.0.
+ * secret and nothing to close.
  */
 @SuppressWarnings("restricted")
 public final class JwsKey {

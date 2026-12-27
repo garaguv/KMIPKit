@@ -81,9 +81,6 @@ func (l *lentClients) close() []*AsyncClient {
 // error of kind StatusInvalidArgument. (Get is the operation of KMIP.) From
 // 1.5.0 on.
 func (p *AsyncPool) Acquire(ctx context.Context) (*AsyncClient, error) {
-	if C.kmipkit_go_client_exchange_present() == 0 {
-		return nil, olderThan("1.5.0", "AsyncPool.Acquire")
-	}
 	ctx, err := p.contextOf(ctx)
 	if err != nil {
 		return nil, err
@@ -119,7 +116,7 @@ func goClientCompletion(user C.uintptr_t, status C.kmip_status, taken *C.kmip_as
 		client = &AsyncClient{}
 		client.from = pending.from
 		client.hold(&asyncHeld{
-			pool:     C.kmipkit_go_async_client_pool(taken),
+			pool:     C.kmip_async_client_pool(taken),
 			requests: requests,
 			client:   taken,
 			from:     pending.from,

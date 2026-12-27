@@ -43,7 +43,7 @@ public sealed class ClientOptions
     public string? CaFile { get; set; }
 
     /// <summary>
-    /// More files like <see cref="CaFile"/>: those of all of them are trusted. It needs kmipkit_c 1.5.0.
+    /// More files like <see cref="CaFile"/>: those of all of them are trusted. From 1.5.0 on.
     /// </summary>
     public IReadOnlyList<string> CaFiles { get; private set; } = [];
 
@@ -112,8 +112,7 @@ public sealed class ClientOptions
     /// <c>"ecdsa_secp384r1_sha384:rsa_pss_rsae_sha256"</c> (default: OpenSSL's list). They are those the server may
     /// sign with, and those this client signs with if it has a certificate; TLS announces them for the signatures of
     /// the certificates too. <c>mldsa87</c> and its like need OpenSSL 3.5 or later; a name this OpenSSL does not have
-    /// fails with <see cref="ErrorKind.Configuration"/> when connecting, and the message says which. From 1.5.0 on;
-    /// an older native library refuses them.
+    /// fails with <see cref="ErrorKind.Configuration"/> when connecting, and the message says which. From 1.5.0 on.
     /// </summary>
     public string? SignatureAlgorithms { get; set; }
 
@@ -123,14 +122,14 @@ public sealed class ClientOptions
     /// nothing is checked). With a file, a certificate that was revoked does not connect, and neither does one whose
     /// authority has no list in it, or one out of date or signed by somebody else. The file is read again for each
     /// connection that is opened; the library never downloads a list. With <see cref="InsecureSkipVerification"/>
-    /// nothing is checked. From 1.5.0 on; an older native library refuses it.
+    /// nothing is checked. From 1.5.0 on.
     /// </summary>
     public string? CrlFile { get; set; }
 
     /// <summary>
     /// The same as <see cref="CrlFile"/>, in memory: one list or several, one after another. With both, the lists of
     /// both count. They are those of the client, or of the pool, for as long as it lives: with new ones the program
-    /// makes another. From 1.5.0 on; an older native library refuses it.
+    /// makes another. From 1.5.0 on.
     /// </summary>
     public byte[]? CrlPem
     {
@@ -249,8 +248,7 @@ public sealed class ClientOptions
 
     /// <summary>
     /// Fields of the header of every request, such as the <em>Maximum Response Size</em>, but of those that agree on
-    /// the version. A call or a batch may say others. Null, the default: none. From 1.4.0 on; an older kmipkit_c
-    /// refuses them.
+    /// the version. A call or a batch may say others. Null, the default: none. From 1.4.0 on.
     /// </summary>
     public HeaderFields? HeaderFields { get; set; }
 
@@ -580,7 +578,6 @@ public sealed class ClientOptions
     /// </exception>
     public void CheckTls()
     {
-        Library.Require("kmip_options_check_tls", "kmipkit_c 1.5.0");
         using var arena = new MarshalArena();
         nint error = arena.AllocPointer();
         KmipException.Check(Native.kmip_options_check_tls(Fill(arena, 0, 0), error), error);
@@ -611,18 +608,6 @@ public sealed class ClientOptions
         o->InsecureSkipVerification = InsecureSkipVerification ? (byte)1 : (byte)0;
         o->CipherList = arena.WriteText(CipherList, "ClientOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ClientOptions.CipherSuites");
-        if (Groups is not null || RequestHook is not null)
-        {
-            Library.RequireRequestHook();
-        }
-        if (_credentials.Count != 0)
-        {
-            Library.RequireCredentials();
-        }
-        if (SignatureAlgorithms is not null || CrlFile is not null || _crlPem is not null || CaFiles.Count != 0)
-        {
-            Library.RequireTlsChecks();
-        }
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
         o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
         o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");

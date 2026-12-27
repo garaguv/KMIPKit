@@ -43,7 +43,12 @@ client.encrypt(&key, data).send()?;
 - `get` waits for a connection; `try_get` returns `None` instead.
   `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with
   `Error::PoolTimeout`.
-- A `size` of 0 is 1, here and in `pool_async`. The other languages refuse it.
+- `pool.send(&request)` and `pool.send_with(&request, &options)` send one request
+  without taking a client: the pool takes one for it and has it back at the end.
+  For several requests one after another, or for the calls of a client
+  (`client.encrypt(...)`), take a client. The pool of [`aio`](#asynchronous-code)
+  has both too, to await. From 1.5.0 on.
+- A `size` of 0 is refused, here and in `pool_async`.
 - `pool.close()` closes the pool, for all its clones, and the clients it lent,
   each after the call it is in (from 1.5.0 on). From then on `get`, one that
   waits too, and every call of those clients fail with `Error::PoolClosed`, and

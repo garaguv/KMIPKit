@@ -1546,8 +1546,7 @@ const char *kmip_library_version(void);
  * (`"OpenSSL 3.5.4 30 Sep 2025"`): the one loaded at run time, the
  * system's or the one built into the library. Whether a vulnerability of
  * OpenSSL reaches the program is a question of this version. Since
- * kmipkit_c 1.1.0: a binding loads an older library and says the function
- * is missing.
+ * kmipkit_c 1.1.0.
  */
 const char *kmip_openssl_version(void);
 
@@ -4119,6 +4118,19 @@ kmip_status kmip_send_with(
     kmip_error **error);
 
 /**
+ * `kmip_send_with` through a client of the pool, taken for this request as
+ * `kmip_pool_get` takes one and given back at the end. Several threads may
+ * call it at once. `call` may be null. From 1.5.0 on.
+ */
+kmip_status kmip_pool_send_with(
+    const kmip_pool *pool_pointer,
+    uint32_t operation,
+    const void *request,
+    const kmip_call *call,
+    void *response,
+    kmip_error **error);
+
+/**
  * Sends a request and gives the payload of the response as the server
  * sent it, without reading it: a *Response Payload* item with its fields,
  * for the caller to free with `kmip_item_free`. For a response the
@@ -5379,9 +5391,7 @@ typedef struct kmip_listener_options {
      * cannot hold it. The wait for the next request is not part of it
      * (`timeout_ms`). 0: 120 seconds, or `timeout_ms` if that is longer or
      * for ever; negative: no bound beyond `timeout_ms` for each read and
-     * write. A library older than 1.2.0 ignores this field, `cipher_list`,
-     * `cipher_suites` and `minimum_tls_version`, and says nothing
-     * (`kmip_library_version`).
+     * write.
      */
     int64_t message_timeout_ms;
     /**

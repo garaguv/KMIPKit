@@ -4,7 +4,6 @@
 #include "kmipkit/version.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 #include "detail/state.hpp"
 
 #include <exception>
@@ -136,10 +135,7 @@ kmip_handler make_c_handler(HandlerContext& ctx) {
     if (ctx.handler.on_notify) c.on_notify = &on_notify_trampoline;
     if (ctx.handler.on_query) c.on_query = &on_query_trampoline;
     if (ctx.handler.on_message) c.on_message = &on_message_trampoline;
-    if (ctx.handler.on_message_extensions) {
-        detail::needs_1_5("not call on_message_extensions");
-        c.on_message_extensions = &on_message_extensions_trampoline;
-    }
+    if (ctx.handler.on_message_extensions) c.on_message_extensions = &on_message_extensions_trampoline;
     return c;
 }
 
@@ -183,19 +179,14 @@ void Connection::close() {
         return;
     }
     // Ends the serve() in progress, which has the mutex...
-    try {
+    {
         const std::lock_guard<std::mutex> freeing(state->freeing);
         if (kmip_connection* open = state->handle.load()) {
-            KMIPKIT_C(kmip_connection_close)(open);
+            kmip_connection_close(open);
         }
         if (detail::Inside::of(state.get())) {
             state->closing = true;
             return;
-        }
-    } catch (const LibraryError&) {
-        // An older kmipkit_c, which cannot end it: wait for it.
-        if (detail::Inside::of(state.get())) {
-            detail::throw_inside("Connection");
         }
     }
     // ...so that it is soon had.
@@ -226,7 +217,7 @@ Encoding Connection::encoding() const {
     if (state_) {
         const std::lock_guard<std::mutex> freeing(state_->freeing);
         if (const kmip_connection* open = state_->handle.load()) {
-            return static_cast<Encoding>(KMIPKIT_C(kmip_connection_encoding)(open));
+            return static_cast<Encoding>(kmip_connection_encoding(open));
         }
     }
     detail::throw_closed("Connection");
@@ -255,7 +246,7 @@ std::optional<std::vector<std::uint8_t>> Connection::receive() {
     detail::Buffer request;
     kmip_error* err = nullptr;
     detail::check(
-        KMIPKIT_C(kmip_connection_receive)(use.handle(), &request.value, &err), &err);
+        kmip_connection_receive(use.handle(), &request.value, &err), &err);
     if (request.value.data == nullptr) {
         return std::nullopt;
     }
@@ -266,7 +257,7 @@ void Connection::reply(std::span<const std::uint8_t> response) {
     const detail::Use use(state_);
     kmip_error* err = nullptr;
     detail::check(
-        KMIPKIT_C(kmip_connection_reply)(
+        kmip_connection_reply(
             use.handle(), kmip_bytes{detail::address(response), response.size()}, &err),
         &err);
 }
@@ -301,9 +292,7 @@ Listener Listener::bind(const ListenerOptions& options) {
         detail::throw_error(st, err);
     }
     state->port = kmip_listener_port(state->handle);
-    if (!detail::older_than_1_4()) {
-        state->address = detail::take_text(KMIPKIT_C(kmip_listener_address)(state->handle));
-    }
+    state->address = detail::take_text(kmip_listener_address(state->handle));
     return Listener(std::move(state));
 }
 
@@ -362,15 +351,15 @@ Incoming Listener::incoming() const {
     check_open(listener.handle());
     kmip_incoming* came = nullptr;
     kmip_error* err = nullptr;
-    detail::check(KMIPKIT_C(kmip_listener_incoming)(listener.handle(), &came, &err), &err);
+    detail::check(kmip_listener_incoming(listener.handle(), &came, &err), &err);
     return Incoming(came);
 }
 
 Incoming::Incoming(kmip_incoming* incoming)
-    : handle_(incoming), peer_(detail::take_text(KMIPKIT_C(kmip_incoming_peer)(incoming))) {}
+    : handle_(incoming), peer_(detail::take_text(kmip_incoming_peer(incoming))) {}
 
 void Incoming::Free::operator()(kmip_incoming* incoming) const noexcept {
-    KMIPKIT_C(kmip_incoming_free)(incoming);
+    kmip_incoming_free(incoming);
 }
 
 std::vector<std::uint8_t> Incoming::read_exactly(std::size_t length) {
@@ -380,7 +369,7 @@ std::vector<std::uint8_t> Incoming::read_exactly(std::size_t length) {
     std::vector<std::uint8_t> data(length);
     kmip_error* err = nullptr;
     detail::check(
-        KMIPKIT_C(kmip_incoming_read_exactly)(handle_.get(), data.data(), length, &err), &err);
+        kmip_incoming_read_exactly(handle_.get(), data.data(), length, &err), &err);
     return data;
 }
 
@@ -389,7 +378,7 @@ Connection Incoming::handshake() {
         detail::throw_closed("Incoming");
     }
     return Connection(connected([&](kmip_connection** out, kmip_error** error) {
-        return KMIPKIT_C(kmip_incoming_handshake)(handle_.release(), out, error);
+        return kmip_incoming_handshake(handle_.release(), out, error);
     }));
 }
 
@@ -428,7 +417,7 @@ RespondResult respond(
             time = std::chrono::floor<std::chrono::seconds>(options.time_stamp->time_since_epoch())
                        .count();
         }
-        st = KMIPKIT_C(kmip_respond_with)(&c_handler, in, options.time_stamp ? &time : nullptr,
+        st = kmip_respond_with(&c_handler, in, options.time_stamp ? &time : nullptr,
             options.max_message_size, options.max_depth, &out_buf.value, &role, &err);
     } else {
         st = kmip_respond(&c_handler, in, &out_buf.value, &role, &err);
@@ -445,7 +434,7 @@ RespondResult respond(
 std::size_t message_length(std::span<const std::uint8_t> header, std::size_t max_message_size) {
     std::size_t length = 0;
     kmip_error* err = nullptr;
-    detail::check(KMIPKIT_C(kmip_message_length)(detail::address(header), header.size(),
+    detail::check(kmip_message_length(detail::address(header), header.size(),
                       max_message_size, &length, &err),
         &err);
     return length;

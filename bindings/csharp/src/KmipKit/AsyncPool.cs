@@ -187,7 +187,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->User = given.User;
             cTransport->Exchange = Upcalls.AsyncTransportExchangePtr;
             cTransport->Close = Upcalls.AsyncTransportClosePtr;
-            cTransport->Encoding = Library.EncodingOfTransport(transport.Encoding);
+            cTransport->Encoding = (uint)transport.Encoding;
             cTransport->TlsDetails = Upcalls.AsyncTransportTlsDetailsPtr;
             cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
             nint outPtr = arena.AllocPointer();
@@ -214,10 +214,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// What TLS agreed on for the pool's connections: that of the one used last, known from the moment the pool is
     /// opened. Null when the transport is not TLS. From 1.4.0 on.
     /// </summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.4.0.</exception>
     public unsafe TlsDetails? TlsDetails()
     {
-        Library.Require("kmip_async_pool_copy_tls_details", "kmipkit_c 1.4.0");
         return _lock.Use(h =>
         {
             nint version = 0, suite = 0, group = 0;
@@ -233,12 +231,10 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     public int Idle => _lock.Use(h => checked((int)Native.kmip_async_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.2.0.</exception>
     public int InUse
     {
         get
         {
-            Library.Require("kmip_async_pool_in_use", "kmipkit_c 1.2.0");
             return _lock.Use(h => checked((int)Native.kmip_async_pool_in_use(h)));
         }
     }
@@ -250,7 +246,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// Sends a request without blocking and returns a task for its response. If
     /// <paramref name="cancellationToken"/> is cancelled before it is answered, the task is cancelled, and so is the
     /// request: one that waits for a connection is not sent; one already sent is abandoned, its connection closed, and
-    /// the server may have done it. From 1.4.0 on: an older kmipkit_c looks at the token only before sending.
+    /// the server may have done it. From 1.4.0 on.
     /// </summary>
     public Task<TResponse> SendAsync<TResponse>(Request<TResponse> request, CancellationToken cancellationToken = default)
         where TResponse : Response =>
@@ -353,7 +349,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             return tcs.Task;
         }
 
-        if (cancellationToken.CanBeCanceled && Library.Has("kmip_async_pool_cancel"))
+        if (cancellationToken.CanBeCanceled)
         {
             CancellationTokenRegistration registration = cancellationToken.Register(() =>
             {
@@ -413,7 +409,6 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         Call? call = null,
         CancellationToken cancellationToken = default)
     {
-        Library.Require("kmip_async_send_operation", "kmipkit_c 1.4.0");
         return Start(Item.FromNative, (h, arena, user, errPtr) => Native.kmip_async_send_operation(
             h,
             operation,
@@ -435,7 +430,6 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         byte[] message, Call? call = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(message);
-        Library.Require("kmip_async_exchange", "kmipkit_c 1.5.0");
         return Start(ReadBytes, (h, arena, user, errPtr) => Native.kmip_async_exchange(
             h,
             arena.WriteBytes(message).Data,
@@ -460,10 +454,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// None could be had (<see cref="ErrorKind.PoolTimeout"/>), or this is a client itself
     /// (<see cref="ErrorKind.InvalidArgument"/>).
     /// </exception>
-    /// <exception cref="NotSupportedException">The kmipkit_c library is older than 1.5.0.</exception>
     public Task<AsyncClient> GetAsync(CancellationToken cancellationToken = default)
     {
-        Library.Require("kmip_async_pool_get", "kmipkit_c 1.5.0");
         return Start(
             Lend,
             (h, _, user, errPtr) => Native.kmip_async_pool_get(h, Upcalls.CompletionPtr, user, errPtr),
@@ -597,7 +589,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// every answer needs: it must not block, and must not close the pool. The requests sent before may still call the
     /// old function until they are answered; then it is let go. From 1.4.0 on it runs in the
     /// <see cref="ExecutionContext"/> of the code that made the request: its <c>Activity.Current</c> and its
-    /// <see cref="AsyncLocal{T}"/> values are those of there. It needs a kmipkit_c 1.4.0.
+    /// <see cref="AsyncLocal{T}"/> values are those of there.
     /// </summary>
     public void SetTrace(Action<Event>? trace) => Replace(
         trace,

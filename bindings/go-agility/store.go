@@ -188,8 +188,7 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 // with the text of the error, also in the logs: it must have no password. The
 // store waits for it, also to close: give a limit to what it waits for. Inside
 // it, Refresh, Guard, CheckWith and Close of its store are an *Error of
-// StatusInvalidArgument. From 1.5.0 on, with kmipkit_agility_c 1.5.0 or later:
-// with an older one it is an *Error of StatusConfiguration.
+// StatusInvalidArgument. From 1.5.0 on.
 func SourceKMIPFunc(connect func() (Connection, error), names []string) (*Source, error) {
 	return sourceAsking(connect, func(c *C.kmip_agility_connection) (*C.kmip_agility_source, error) {
 		return sourceKMIP(c, names)

@@ -17,7 +17,6 @@ import {
   keepingNow,
   Keep as Kept,
   loose,
-  needs,
   responseFromC,
   responseToC,
   valuesFromC,
@@ -28,16 +27,7 @@ import type { Naming } from './item.ts';
 import { Item, namingToC, takeBuffer, takeText, withBuffer } from './item.ts';
 import { Life, Owned, reasonOf, tell, Turns } from './life.ts';
 import type { Layout, Pointer } from './native.ts';
-import {
-  callbacks,
-  lib,
-  library,
-  off,
-  readBytes,
-  readSized,
-  Struct,
-  writeBytes,
-} from './native.ts';
+import { callbacks, lib, off, readBytes, readSized, Struct, writeBytes } from './native.ts';
 import { NotifyRequest, PutRequest, QueryRequest, QueryResponse } from './operations.ts';
 import { scalarsToC, textsToC } from './options.ts';
 import { messageExtension, type MessageExtension } from './types.ts';
@@ -95,7 +85,7 @@ export interface Handler {
    * not understand one that is critical, or any of them, throw a `Refusal` with
    * `ResultReason.UNKNOWN_MESSAGE_EXTENSION`: they are ignored if none is critical, and the whole
    * message is refused if one is, as KMIP asks. Any other refusal refuses the whole message, of which
-   * nothing is performed. From 1.5.0 on: with an older kmipkit_c, serving is a `LibraryError`. */
+   * nothing is performed. From 1.5.0 on. */
   onMessageExtensions?(
     operation: Operation,
     extensions: MessageExtension[],
@@ -138,7 +128,6 @@ export async function serveWith<T extends number>(
       handler.onMessageExtensions &&
       callable(handler.onMessageExtensions, 'Handler.onMessageExtensions'),
   };
-  if (defined.on_message_extensions) needs('1.5.0', 'Handler.onMessageExtensions');
   // The last answer to Query and what it points to: the library reads it after
   // the function returns. Kept until the next answer, or the end of serving.
   // Memory of the addon's: the library reads it on its thread, which may outlive this one.
@@ -258,8 +247,7 @@ export async function serveWith<T extends number>(
   }
 }
 
-/** What `respond` is told besides the request. From 1.5.0 on: with an older kmipkit_c, any of them is
- * a `LibraryError`. */
+/** What `respond` is told besides the request. From 1.5.0 on. */
 export interface RespondOptions {
   /** The *Time Stamp* of the response, in seconds since the Unix epoch. Not given: now. */
   timeStamp?: number | bigint | null | undefined;
@@ -281,8 +269,6 @@ export async function respond(
   const { timeStamp } = options;
   const largest = number(options.maxMessageSize ?? 0, 'size_t', 'maxMessageSize');
   const deepest = number(options.maxDepth ?? 0, 'size_t', 'maxDepth');
-  const more = present(timeStamp) || largest !== 0 || deepest !== 0;
-  if (more) needs('1.5.0', 'the options of respond');
   return await keeping(async (keep) => {
     const at = keep.struct(ffi.kmip_bytes).set('data', keep.bytes(given)).set('len', given.length);
     const reply = keep.struct(ffi.kmip_buffer);
@@ -290,9 +276,7 @@ export async function respond(
       ? keep.cell('l').set('value', long(timeStamp, 'int64_t', 'timeStamp')).address
       : null;
     const role = await serveWith<EndpointRole>(handler, (c, how, error) =>
-      more
-        ? off().kmip_respond_with(c, at.address, time, largest, deepest, reply.address, how, error)
-        : off().kmip_respond(c, at.address, reply.address, how, error),
+      off().kmip_respond_with(c, at.address, time, largest, deepest, reply.address, how, error),
     );
     return { response: takeBuffer(reply), role };
   });
@@ -335,7 +319,7 @@ export interface ListenerOptions {
   keyPassphrase?: string | null | undefined;
   /** A file with the CAs whose servers are accepted, in PEM. */
   caFile?: string | null | undefined;
-  /** More files like it: those of all of them are accepted. It needs kmipkit_c 1.5.0. */
+  /** More files like it: those of all of them are accepted. From 1.5.0 on. */
   caFiles?: readonly string[] | null | undefined;
   /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
@@ -365,23 +349,19 @@ export interface ListenerOptions {
    * `AcceptedConnection.serve` fails with a `TimeoutFailure` and the connection is closed. The wait for the
    * next message is not in it: that is `timeoutMs`, which is also the longest between two bytes. Not
    * given: 120 seconds, or `timeoutMs` if that is longer or for ever; negative: no bound beyond
-   * `timeoutMs` for each read and write. It needs kmipkit_c 1.2.0: with an older one, which would
-   * ignore it, `Listener.bind` is a `LibraryError`. */
+   * `timeoutMs` for each read and write. */
   messageTimeoutMs?: number | bigint | undefined;
   /** The oldest TLS accepted from whoever connects, `TlsVersion.TLS_1_2` or `TLS_1_3`: one that offers
-   * only older versions fails the handshake. 0, the default: TLS 1.2. It needs kmipkit_c 1.2.0, as
-   * `messageTimeoutMs`. */
+   * only older versions fails the handshake. 0, the default: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
   /** The TLS 1.2 ciphers accepted, in OpenSSL's syntax
    * (`'ECDHE-RSA-AES256-GCM-SHA384:AES256-SHA256'`). Whoever connects and shares none fails the
    * handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener.bind`. Not given:
    * those of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or
-   * ChaCha20-Poly1305). The suites of TLS 1.3 are another setting, `cipherSuites`. It needs kmipkit_c
-   * 1.2.0, as `messageTimeoutMs`. */
+   * ChaCha20-Poly1305). The suites of TLS 1.3 are another setting, `cipherSuites`. */
   cipherList?: string | null | undefined;
   /** The TLS 1.3 cipher suites accepted, in OpenSSL's syntax (`'TLS_AES_256_GCM_SHA384'`). Not given:
-   * `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. It needs kmipkit_c
-   * 1.2.0, as `messageTimeoutMs`. */
+   * `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`. */
   cipherSuites?: string | null | undefined;
   /** The largest message accepted, in bytes. 0: the default, 16 MiB. */
   maxMessageSize?: number | undefined;
@@ -394,7 +374,7 @@ export interface ListenerOptions {
    * default: it is not, and whoever sent it is answered `400 Bad Request`. True:
    * `AcceptedConnection.receive` fails with an `InvalidResponse`, as it does without HTTPS, and the
    * connection goes on: the program answers with `reply`, which writes in the encoding of the request
-   * (`encoding`), and receives again. It needs kmipkit_c 1.5.0. */
+   * (`encoding`), and receives again. From 1.5.0 on. */
   handOverUnreadable?: boolean | undefined;
 }
 
@@ -440,20 +420,7 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
     textsToC(c.get('ca_files'), given.caFiles, 'ListenerOptions.caFiles', keep);
   }
   if (given.acceptTimeoutMs === 0 || given.acceptTimeoutMs === 0n) {
-    // An older library would wait for ever.
-    needs('1.5.0', 'an acceptTimeoutMs of 0');
     c.set('accept_timeout_ms', -(2n ** 63n)); // KMIP_NO_WAIT
-  }
-  if (given.handOverUnreadable === true) needs('1.5.0', 'ListenerOptions.handOverUnreadable');
-  // An older library would accept the TLS they forbid, without a word.
-  for (const name of [
-    'messageTimeoutMs',
-    'minimumTlsVersion',
-    'cipherList',
-    'cipherSuites',
-  ] as const) {
-    const value = given[name];
-    if (present(value) && value !== 0) needs('1.2.0', `ListenerOptions.${name}`);
   }
   if (present(given.naming)) c.set('naming', namingToC(given.naming, keep));
   return c.address;
@@ -541,13 +508,9 @@ export class AcceptedConnection {
   /** Closes the connection. A `serve` in progress, whatever it waits for, fails with a
    * `ConnectionFailure` at once, or as soon as the function of the handler it is in ends, and this
    * waits for that. A function of the handler may call it for its own connection: it does not wait,
-   * and `serve` fails when that function has ended. With a kmipkit_c older than 1.2.0 it waits until
-   * the server closes the connection or `ListenerOptions.timeoutMs` passes, and is a `StateError` in a
-   * function of the handler. */
+   * and `serve` fails when that function has ended. */
   async close(): Promise<void> {
-    const now = library().has('1.2.0');
-    if (!now) this.#life.outside();
-    if (!this.#life.closed && now) lib().kmip_connection_close(this.#life.handle);
+    if (!this.#life.closed) lib().kmip_connection_close(this.#life.handle);
     if (this.#life.inside) this.#life.closeInside();
     else await this.#life.close();
   }
@@ -597,7 +560,7 @@ export class Listener {
   /** @internal */
   constructor(handle: Pointer) {
     this.#port = lib().kmip_listener_port(handle);
-    this.#address = library().has('1.4.0') ? takeText(lib().kmip_listener_address(handle)) : null;
+    this.#address = takeText(lib().kmip_listener_address(handle));
     this.#life = new Life(this, handle, (freed) => off().kmip_listener_free(freed), 'listener');
   }
 
@@ -617,7 +580,7 @@ export class Listener {
   }
 
   /** The whole address it listens at (`'127.0.0.1:5697'`), with the port the system chose if the
-   * options asked for port 0; null with a kmipkit_c older than 1.4.0. Also after it is closed. */
+   * options asked for port 0. Also after it is closed. */
   get address(): string | null {
     return this.#address;
   }
@@ -632,7 +595,7 @@ export class Listener {
 
   /** Waits for a server to connect, as `accept` does, and gives it before the TLS handshake: look at
    * who connected (`peer`) and make the handshake (`handshake()`) without waiting for it to accept
-   * the next one, so that a slow server holds no other. It needs kmipkit_c 1.4.0. */
+   * the next one, so that a slow server holds no other. */
   incoming(): Promise<Incoming> {
     return this.#next(
       (handle, out, error) => off().kmip_listener_incoming(handle, out, error),

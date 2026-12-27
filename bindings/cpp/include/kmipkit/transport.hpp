@@ -30,8 +30,7 @@ struct TlsDetails {
 /// A connection on which the server sends the requests, once the two ends have exchanged roles:
 /// what `Client::serve` asks of a transport of the program (`CustomTransport::responder`). The
 /// messages are in the `encoding` of the transport. What either function throws ends `serve` with
-/// a `ConnectionError` that says its `what()`. From 1.4.0 on; with an older kmipkit_c `serve` fails
-/// as over a transport that has none.
+/// a `ConnectionError` that says its `what()`. From 1.4.0 on.
 class Responder {
 public:
     virtual ~Responder() = default;
@@ -62,8 +61,7 @@ public:
     /// was sent: an `Error` whose `kind()` is `ErrorKind::Configuration`
     /// (`LibraryError(ErrorKind::Configuration, why)`), for what the transport finds before it
     /// writes anything. The call fails with a `ConfigurationError`, `nothing_was_sent()` is true,
-    /// and the transport is kept for the next call. From 1.5.0 on; an older kmipkit_c takes it as
-    /// any other.
+    /// and the transport is kept for the next call. From 1.5.0 on.
     virtual std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) = 0;
 
     /// Called when the client closes the transport.
@@ -71,12 +69,12 @@ public:
 
     /// What the messages are written in: TTLV by default. With JSON or XML, `exchange` is given
     /// that text, and the answer is read as it: the library translates. Asked once, by
-    /// `Client::over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`.
+    /// `Client::over`. From 1.4.0 on.
     [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
 
     /// What TLS agreed on for the connection the messages travel on, for
     /// `Client::tls_details`, if this transport opened one. Asked each time that is, on its
-    /// thread. None by default: not TLS, or not said. A kmipkit_c older than 1.5.0 does not ask it.
+    /// thread. None by default: not TLS, or not said.
     [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
 
     /// Called before `exchange` for a call with a time limit of its own
@@ -114,8 +112,7 @@ public:
     void fail(std::string_view why) const;
 
     /// Says that nothing was sent, and why: the request fails with a `ConfigurationError`, its
-    /// `nothing_was_sent()` is true, and the transport is kept for the next one. From 1.5.0 on; for
-    /// an older kmipkit_c it is `fail`.
+    /// `nothing_was_sent()` is true, and the transport is kept for the next one. From 1.5.0 on.
     void fail_unsent(std::string_view why) const;
 
     explicit AsyncReply(std::shared_ptr<detail::AsyncReplyState> state) noexcept;
@@ -150,20 +147,19 @@ public:
 
     /// What the messages are written in: TTLV by default. With JSON or XML, `exchange` is given
     /// that text, and the answer is read as it: the library translates. Asked once, by
-    /// `AsyncPool::over`. From 1.4.0 on: with an older kmipkit_c, another than TTLV is a `LibraryError`.
+    /// `AsyncPool::over`. From 1.4.0 on.
     [[nodiscard]] virtual Encoding encoding() const { return Encoding::Ttlv; }
 
     /// What TLS agreed on for the connection the messages travel on, for
     /// `AsyncPool::tls_details`, if this transport opened one. Asked each time that is while no
     /// request is under way, on its thread, and once by `AsyncPool::over`. None by default: not
-    /// TLS, or not said. A kmipkit_c older than 1.5.0 does not ask it.
+    /// TLS, or not said.
     [[nodiscard]] virtual std::optional<TlsDetails> tls_details() const { return std::nullopt; }
 
     /// Told, before `exchange` of a call with a time limit of its own
     /// (`CallOptions::exchange_timeout`), what that exchange may take; negative is no limit. For a
     /// transport that passes it on: the pool ends the exchange by itself when the time is over. It
-    /// runs on the pool's thread and must not block. By default nothing. From 1.5.0 on: an older
-    /// kmipkit_c does not call it.
+    /// runs on the pool's thread and must not block. By default nothing. From 1.5.0 on.
     virtual void limit_next_exchange(std::chrono::milliseconds timeout) {
         static_cast<void>(timeout);
     }

@@ -50,8 +50,7 @@ public final class SigningKey extends Owned {
     }
 
     /**
-     * As {@link #sign}, with the digest named {@code digest}. From 1.4.0 on,
-     * with kmipkit_agility_c 1.3.0 or later.
+     * As {@link #sign}, with the digest named {@code digest}. From 1.4.0 on.
      *
      * @param text the policy
      * @param digest {@code "sha256"}, {@code "sha384"}, {@code "sha512"},

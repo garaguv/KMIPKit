@@ -102,6 +102,8 @@ the binary interface it was generated for (`Abi.AbiVersion`).
 - `ClientOptions.CrlFile`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)). It needs `kmipkit_c` 1.5.0.
+- `Pool.Send(request, call)`: one request without taking a client. The pool takes one for
+  it and has it back at the end.
 
 ### Changed
 
@@ -173,6 +175,9 @@ the binary interface it was generated for (`Abi.AbiVersion`).
   still taken. They, and `Retire`, take a *Reference* of KMIP 3.0 too. `Retire` with a place in a
   batch fails when it is sent, with `InvalidRequest`, and no longer with an
   `ArgumentException` before.
+- Breaking: the checks for a `kmipkit_c` older than 1.5.0 are gone: the package needs ABI 2, which no earlier
+  library has. A `NotSupportedException` for the library is only for one built without the asynchronous pool or
+  the probe. A program that caught it to do without a newer function takes that out.
 
 ### Fixed
 

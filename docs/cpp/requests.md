@@ -262,8 +262,6 @@ What to know of them
 - **Keys and passwords are a `Secret`**, erased when it is destroyed;
   `wipe()` erases those of a structure before
   ([secrets](safety.md#secrets)).
-- They need `kmipkit_c` 1.4.0 or later: with an older one, `to_item` and
-  `from_item` throw `LibraryError`.
 
 ### The key inside an object
 

@@ -40,6 +40,16 @@ std::string translate_c_names(std::string_view text);
 /// Always frees `err` (if non-null).
 [[noreturn]] void throw_error(kmip_status status, kmip_error* err);
 
+/// Takes where the error is, not the error: an argument may be read before the call that sets it.
+inline void check(kmip_status status, kmip_error* const* error) {
+    if (status != KMIP_STATUS_OK) {
+        throw_error(status, *error);
+    }
+}
+
+/// Throws the `LibraryError` of a library whose ABI is `found`, if it is not that of this binding.
+void check_abi(std::uint32_t found);
+
 /// Builds an `std::exception_ptr` for a C status + borrowed `kmip_error*` (does NOT free `err`).
 std::exception_ptr make_error_ptr(kmip_status status, const kmip_error* err);
 

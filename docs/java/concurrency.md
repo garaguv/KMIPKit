@@ -77,6 +77,10 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it,
   `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it
   waits for as long as it takes.
+- `pool.send(request)` and `pool.send(request, call)` send one request without
+  taking a client: the pool takes one for it and has it back at the end. For
+  several requests one after another, or for the short calls
+  (`client.encrypt(...)`), take a client. From 1.5.0 on.
 - `pool.validateRequest(request)` and `pool.previewRequest(request)`
   check and show a request without a client of the pool: they need no
   connection, and send nothing. The request is checked for the KMIP version the
@@ -241,11 +245,12 @@ static void createMany(ClientOptions options, CreateRequest request) {
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)). The `CancellationException`
-  is Java's own and does not say whether the request had left: take it as sent.
-  Cancel the future that the
+  is Java's own and does not say whether the request had left, because `cancel`
+  answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on)
+  gives a future that says it soon after: `false` is that the server received
+  nothing. Cancel the future that the
   pool returned: `thenApply` and its like give another, whose `cancel` does not
-  reach the request, and `orTimeout` stops the waiting, not the request. With a
-  `kmipkit_c` older than 1.4.0 the request goes on and its answer is dropped.
+  reach the request, and `orTimeout` stops the waiting, not the request.
 - **A call's settings.** `pool.send(request, call)` sends one request with
   a `Call`, as `client.send` does; the pool's own settings
   [can be changed](#changing-the-asynchronous-pool) too.

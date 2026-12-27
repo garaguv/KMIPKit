@@ -371,6 +371,7 @@ pub(super) fn file(
         ("kmip_incoming_free", "Incoming.Close"),
         ("kmip_error_get_values", "Error.Values"),
         ("kmip_message_length", "MessageLength"),
+        ("kmip_pool_send_with", "Pool.SendWith"),
         ("kmip_async_exchange", "AsyncPool.GoExchange"),
         ("kmip_async_pool_get", "AsyncPool.Acquire"),
         ("kmip_async_client_pool", "AsyncClient"),

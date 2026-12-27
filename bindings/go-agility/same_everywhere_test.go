@@ -101,7 +101,7 @@ func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 		t.Fatalf("%#v is not %#v", found, key)
 	}
 	var answer kmipkit.EncryptResponse
-	check(t, client.Send(t.Context(), kmipkit.NewEncryptRequest(key, []byte("data")), &answer))
+	check(t, client.Send(t.Context(), kmipkit.NewEncryptRequest(key, []byte("data"), kmipkit.WithParameters(gcm())), &answer))
 	if kept := must(agility.EncryptedOf(&answer)); kept.ID() != key {
 		t.Errorf("kept with %#v", kept.ID())
 	}

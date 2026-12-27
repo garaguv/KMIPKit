@@ -50,8 +50,8 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, !kmipkit.TagRotateName.InVersion(kmipkit.Version20), "Rotate Name not in 2.0")
 	expect(t, len(kmipkit.LibraryVersion()) >= 5, "library version")
 	expect(t, strings.Contains(filepath.Base(kmipkit.LibraryPath()), "kmipkit_c"), "library path "+kmipkit.LibraryPath())
-	openssl, err := kmipkit.OpenSSLVersion()
-	expect(t, err == nil && strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
+	openssl := kmipkit.OpenSSLVersion()
+	expect(t, strings.HasPrefix(openssl, "OpenSSL "), "OpenSSL version "+openssl)
 	expect(t, kmipkit.ABIVersion() == kmipkit.ABI && kmipkit.ABI >= 1, "the ABI of the library is the package's")
 	expect(t, regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(kmipkit.ModuleVersion), "module version "+kmipkit.ModuleVersion)
 	expect(t, kmipkit.Version21.String() == "2.1", "version")
@@ -739,6 +739,29 @@ func TestPool(t *testing.T) {
 	_, err = pool.Acquire(ctx)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "closed pool")
 	two.Close()
+}
+
+func TestCommonPoolSendsByItself(t *testing.T) {
+	s := needServer(t)
+	open := func(options *kmipkit.Options) *kmipkit.Pool {
+		pool, err := kmipkit.NewPool(options, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { pool.Close() })
+		return pool
+	}
+	pool := open(s.options())
+	var versions kmipkit.DiscoverVersionsResponse
+	err := pool.Send(ctx, &kmipkit.DiscoverVersionsRequest{}, &versions)
+	expect(t, err == nil && len(versions.ProtocolVersions) > 0, fmt.Sprint("answered: ", err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back")
+
+	pool = open(echoOptions(s, kmipkit.EncodingJSON))
+	err = pool.SendWith(ctx, &kmipkit.GetRequest{UniqueIdentifier: kmipkit.TextID("a-key")},
+		&kmipkit.GetResponse{}, &kmipkit.CallOptions{ClientCorrelationValue: "by-the-pool"})
+	expect(t, errors.Is(err, kmipkit.StatusServer) && strings.Contains(err.Error(), "by-the-pool"), fmt.Sprint(err))
+	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back after an error")
 }
 
 func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
@@ -2045,10 +2068,7 @@ func TestCredentialsOfTheOptions(t *testing.T) {
 }
 
 func TestTheStateOfTheFIPSModule(t *testing.T) {
-	state, err := kmipkit.FIPSState()
-	if err != nil {
-		t.Fatal(err)
-	}
+	state := kmipkit.FIPSState()
 	if os.Getenv("KMIPKIT_FIPS_CHILD") != "" {
 		fmt.Printf("child: %+v\n", state)
 		return

@@ -1,6 +1,5 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include <cctype>
 #include <string>
@@ -89,10 +88,8 @@ std::optional<Enum> known(std::uint32_t value) {
     return value != 0 ? std::optional<Enum>(static_cast<Enum>(value)) : std::nullopt;
 }
 
-/// None with a kmipkit_c that is older than the function: an error is made with any.
 std::optional<ErrorValues> error_values(const kmip_error* err) {
-    const auto get = reinterpret_cast<decltype(&kmip_error_get_values)>(find("kmip_error_get_values"));
-    const kmip_error_values* v = get != nullptr ? get(err) : nullptr;
+    const kmip_error_values* v = kmip_error_get_values(err);
     if (v == nullptr) {
         return std::nullopt;
     }
@@ -171,10 +168,7 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.nothing_was_sent = kmip_error_nothing_was_sent(err);
         fields.connection_failure = kmip_error_is_connection_failure(err);
         fields.not_in_version = kmip_error_is_not_in_version(err);
-        if (const auto closed =
-                reinterpret_cast<decltype(&kmip_error_closed_here)>(find("kmip_error_closed_here"))) {
-            fields.closed_here = closed(err);
-        }
+        fields.closed_here = kmip_error_closed_here(err);
         fields.values = error_values(err);
 
         const kmip_bytes unread = kmip_error_unread_answer(err);

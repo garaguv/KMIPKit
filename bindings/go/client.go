@@ -56,7 +56,7 @@ type CallOptions struct {
 	// MessageExtensions are the Message Extensions of the request: what a
 	// vendor lets a client say beside the payload. A server that does not
 	// know a critical one refuses the request, and ignores one that is not
-	// critical. From 1.5.0 on; an older kmipkit_c refuses them.
+	// critical. From 1.5.0 on.
 	MessageExtensions []MessageExtension
 	// ValuesAsGiven sends the values of enumerations as the numbers given,
 	// without checking that the version of KMIP in use defines them,
@@ -112,12 +112,11 @@ type CallOptions struct {
 	// ClientCorrelationValue is the Client Correlation Value of the request
 	// header: a text of the program's own, which a server may write in its
 	// logs, to find there what this call did. Not the correlation value of
-	// an asynchronous operation. "": none is sent. From 1.2.0 on; an older
-	// kmipkit_c ignores it.
+	// an asynchronous operation. "": none is sent. From 1.2.0 on.
 	ClientCorrelationValue string
 	// HeaderFields are other fields of the request header, before those of
 	// Options.HeaderFields, field by field. Nil: those of the connection.
-	// From 1.4.0 on; an older kmipkit_c refuses them.
+	// From 1.4.0 on.
 	HeaderFields *HeaderFields
 }
 
@@ -163,10 +162,6 @@ func (s callSettings) write(a *arena, c *C.kmip_call) {
 	c.keep_unread_answer = C.int64_t(s.keepUnreadAnswer)
 	c.identifier_check = C.uint32_t(s.identifierCheck)
 	c.exchange_timeout_ms = milliseconds(s.exchangeTimeout)
-	if s.clientCorrelation != "" && C.kmipkit_go_connection_close_present() == 0 {
-		a.fail(&Error{Kind: StatusConfiguration,
-			Message: libraryPrefix + "the kmipkit_c library is older than ClientCorrelationValue, and would not send it: use 1.2.0 or later"})
-	}
 	c.client_correlation_value = a.cTextOrNil(s.clientCorrelation)
 	c.header_fields = a.headerFields(s.headerFields)
 }
@@ -312,18 +307,16 @@ func Connect(options *Options) (*Client, error) {
 // keeps the transport, even one that cannot be read. So does an error that is
 // an *Error of kind StatusConfiguration, which says that nothing was sent, for
 // what the transport finds before it writes anything: the call fails with that
-// kind and NothingWasSent, and the next one uses the transport. From 1.5.0 on;
-// for an older kmipkit_c it is any other error.
+// kind and NothingWasSent, and the next one uses the transport. From 1.5.0 on.
 //
 // The value may have these methods too, from 1.4.0 on:
 //
 //   - Encoding() Encoding: what the messages are written in, asked once, by
 //     ClientOver or AsyncPoolOver. TTLV without it. With JSON or XML the
-//     library translates. With a kmipkit_c older than 1.4.0 another than
-//     TTLV is an error.
+//     library translates.
 //   - TLSDetails() (TLSDetails, bool): what TLS agreed on for the connection
 //     the messages travel on, asked each time the TLSDetails of the client
-//     or the pool is. A kmipkit_c older than 1.5.0 does not ask it.
+//     or the pool is.
 //   - LimitNextExchange(timeout time.Duration) bool: called before Exchange
 //     for a call of a Client with an ExchangeTimeout of its own, with what
 //     the next exchange, and only that one, may take (negative: no limit).
@@ -331,7 +324,7 @@ func Connect(options *Options) (*Client, error) {
 //     returns false, or is not there, the call fails with an error of kind
 //     StatusConfiguration and nothing is sent. A pool keeps the time
 //     itself: there it is only told, on a thread of the pool, whatever it
-//     returns, and must not block. An older kmipkit_c than 1.5.0 does not tell it.
+//     returns, and must not block.
 //   - Those of a Responder, for Client.Serve.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
@@ -362,10 +355,6 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 	if in, ok := transport.(interface{ Encoding() Encoding }); ok {
 		c.encoding = C.uint32_t(in.Encoding())
 	}
-	if c.encoding != C.KMIP_ENCODING_TTLV && C.kmipkit_go_since_1_4() == 0 {
-		// It would give the transport TTLV, without a word.
-		a.fail(argumentError("the encoding of a transport needs kmipkit_c 1.4.0 or later"))
-	}
 	if _, ok := transport.(overTLS); ok {
 		c.tells_tls = 1
 	}
@@ -379,9 +368,6 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 		}
 		if most, ok := transport.(interface{ MaxDepth() int }); ok {
 			c.max_depth = a.count("MaxDepth", most.MaxDepth())
-		}
-		if (c.max_message_size != 0 || c.max_depth != 0) && C.kmipkit_go_since_1_5() == 0 {
-			a.fail(argumentError("the limits of a Responder need kmipkit_c 1.5.0 or later"))
 		}
 	}
 	return c
@@ -698,9 +684,6 @@ func (c *Client) SendRaw(ctx context.Context, request Request, options *CallOpti
 // of the connection does not have, is an error of kind StatusInvalidRequest,
 // and nothing is sent. From 1.4.0 on.
 func (c *Client) SendOperation(ctx context.Context, operation Operation, payload []*Item, options *CallOptions) (*Item, error) {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return nil, olderThan140("Client.SendOperation")
-	}
 	var answer *Item
 	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
@@ -712,7 +695,7 @@ func (c *Client) SendOperation(ctx context.Context, operation Operation, payload
 		}
 		var out *C.kmip_item
 		var failure *C.kmip_error
-		status := C.kmipkit_go_send_operation(client, C.uint32_t(operation), request, call, &out, &failure)
+		status := C.kmip_send_operation(client, C.uint32_t(operation), request, call, &out, &failure)
 		if status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
@@ -739,9 +722,6 @@ func (c *Client) SendOperation(ctx context.Context, operation Operation, payload
 // settings of JSON and XML are for it: anything else is an error of kind
 // StatusInvalidRequest, and nothing is sent. From 1.5.0 on.
 func (c *Client) Exchange(ctx context.Context, message []byte, options *CallOptions) (Secret, error) {
-	if C.kmipkit_go_client_exchange_present() == 0 {
-		return nil, olderThan("1.5.0", "Client.Exchange")
-	}
 	var answer Secret
 	err := c.run(ctx, func(client *C.kmip_client) error {
 		a := newArena()
@@ -753,7 +733,7 @@ func (c *Client) Exchange(ctx context.Context, message []byte, options *CallOpti
 		}
 		out := newBuffer()
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_client_exchange(client, request.data, request.len, call, &out, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_client_exchange(client, request.data, request.len, call, &out, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
 		answer = takeBuffer(&out)
@@ -1120,20 +1100,19 @@ type VendorEntry struct {
 }
 
 // VendorTags is every tag a vendor's product adds to KMIP. None if the
-// product is not known, or if kmipkit_c is older than 1.4.0.
+// product is not known.
 func VendorTags(product string) []VendorEntry {
 	return vendorEntries(product,
-		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_tag_count(name) },
-		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_tag_at(name, n) })
+		func(name *C.char) C.size_t { return C.kmip_vendor_tag_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmip_vendor_tag_at(name, n) })
 }
 
 // VendorValues is every value a vendor's product adds to the enumerations of
-// KMIP. None if the product is not known, or if kmipkit_c is older than
-// 1.4.0.
+// KMIP. None if the product is not known.
 func VendorValues(product string) []VendorEntry {
 	return vendorEntries(product,
-		func(name *C.char) C.size_t { return C.kmipkit_go_vendor_value_count(name) },
-		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmipkit_go_vendor_value_at(name, n) })
+		func(name *C.char) C.size_t { return C.kmip_vendor_value_count(name) },
+		func(name *C.char, n C.size_t) *C.kmip_vendor_entry { return C.kmip_vendor_value_at(name, n) })
 }
 
 func vendorEntries(product string, count func(*C.char) C.size_t,

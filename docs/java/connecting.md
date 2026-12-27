@@ -769,7 +769,7 @@ The rest is optional: methods of `Transport` with a default. From 1.4.0 on.
 
 | Method | What it says | Without it |
 |---|---|---|
-| `encoding()` | `JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. With an older kmipkit_c it is an `UnsupportedOperationException`. | TTLV |
+| `encoding()` | `JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client. | TTLV |
 | `tlsDetails()` | What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked each time that is. | Empty |
 | `limitNextExchange(timeout)` | Called before `exchange` for a call with `Call.exchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call fails with `CONFIGURATION`, nothing sent |
 | `receive()` and `reply(response)`, of the interface `Responder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.serve`](server-requests.md): the class implements `Transport` and `Responder`. | `serve` fails with `CONFIGURATION`, nothing sent |

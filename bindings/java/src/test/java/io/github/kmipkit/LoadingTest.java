@@ -134,30 +134,6 @@ class LoadingTest {
     }
 
     @Test
-    void aLibraryOlderThanTheTlsOfAListenerIsRefused() {
-        Library.requireListenerSettings();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Library.requireListenerSettings(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("minimumTlsVersion"), refused.getMessage());
-    }
-
-    @Test
-    void aLibraryOlderThanTheCredentialsIsRefused() {
-        Library.requireCredentials();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Library.requireCredentials(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("credential"), refused.getMessage());
-    }
-
-    @Test
-    void aLibraryThatWouldIgnoreTheChecksOfTlsIsRefused() {
-        Library.requireTlsChecks();
-        UnsupportedOperationException refused = assertThrows(UnsupportedOperationException.class,
-            () -> Library.requireTlsChecks(name -> Optional.empty()));
-        assertTrue(refused.getMessage().contains("crlFile"), refused.getMessage());
-    }
-
-    @Test
     void aFunctionTheLibraryLacksThrowsANewExceptionEachCall() {
         MethodHandle handle = Library.missing("kmip_nothing", FunctionDescriptor.ofVoid());
         UnsupportedOperationException first =

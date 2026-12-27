@@ -756,11 +756,6 @@ public sealed class AgilityTest
         Assert.IsType<KeyRequest.Key>(Guard.Read(new KmipAgilityKeyRequest { Kind = 1 }));
         Assert.IsType<KeyRequest.Pair>(Guard.Read(new KmipAgilityKeyRequest { Kind = 2 }));
         Fails(AgilityStatus.Internal, () => Guard.Read(new KmipAgilityKeyRequest { Kind = 3 }));
-        // Only the fields within the size the library gave are read.
-        var older = new KmipAgilityFinding { Operation = 5, Enforced = 1 };
-        older.Size = (nuint)((byte*)&older.Kind - (byte*)&older);
-        Finding read = Finding.Read((nint)(&older));
-        Assert.Equal(new Finding("", "", FindingKind.Other, 0, "", false), read);
         // A kind it does not know is Other, not an exception.
         Assert.Equal(FindingKind.NotMarked, Finding.Known((FindingKind)5));
         Assert.Equal(FindingKind.Other, Finding.Known((FindingKind)6));
@@ -1225,9 +1220,6 @@ public sealed class AgilityTest
         // A source no store took asks nothing.
         Source.Central(OfNow).Dispose();
         Assert.Equal(turns.Length, calls);
-        // A library that does not ask says so: here, one that is not the library.
-        Assert.Throws<NotSupportedException>(
-            () => AgilityNative.RequireConnecting(System.Runtime.InteropServices.NativeLibrary.GetMainProgramHandle()));
     }
 
     [Fact]

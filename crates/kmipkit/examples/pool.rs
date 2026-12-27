@@ -18,6 +18,7 @@ use std::time::{Duration, Instant};
 use kmipkit::Error;
 use kmipkit::client::{Pool, Retry};
 use kmipkit::protocol::attributes::CryptographicParameters;
+use kmipkit::protocol::operations::EncryptRequest;
 use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask};
 
 const THREADS: usize = 8;
@@ -66,19 +67,22 @@ fn example() -> Result<(), Error> {
             let (pool, key) = (pool.clone(), key.clone());
             thread::spawn(move || -> Result<(), Error> {
                 for message in 0..MESSAGES {
-                    // Waits here if the three connections are in use.
-                    let mut client = pool.get()?;
                     let text = format!("message {message} of worker {worker}");
-                    client
-                        .encrypt(&key, text.into_bytes())
-                        .parameters(CryptographicParameters {
+                    // The pool takes a connection for one request and has it
+                    // back at the end: `get` is for several in a row. Waits
+                    // here if the three connections are in use.
+                    pool.send(&EncryptRequest {
+                        unique_identifier: Some(key.clone()),
+                        cryptographic_parameters: Some(CryptographicParameters {
                             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
                             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
                             tag_length: Some(16),  // in bytes: GCM needs it
                             random_iv: Some(true), // the server makes the IV
                             ..CryptographicParameters::default()
-                        })
-                        .send()?;
+                        }),
+                        data: Some(text.into_bytes().into()),
+                        ..EncryptRequest::default()
+                    })?;
                 }
                 Ok(())
             })

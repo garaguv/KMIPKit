@@ -5,8 +5,7 @@ package io.github.kmipkit;
  * have exchanged roles: what {@link Client#serve} asks of the transport of the
  * program. The messages are in the transport's {@link Transport#encoding}.
  *
- * <p>From 1.4.0 on; with an older kmipkit_c, {@code serve} fails as over a
- * transport that is none.
+ * <p>From 1.4.0 on.
  */
 public interface Responder {
     /**

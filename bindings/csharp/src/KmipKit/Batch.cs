@@ -231,7 +231,6 @@ public sealed class Batch : IDisposable
     /// </summary>
     public Batch WithAnyOrder()
     {
-        Library.Require("kmip_batch_set_any_order", "kmipkit_c 1.4.0");
         _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -289,7 +288,6 @@ public sealed class Batch : IDisposable
     /// </summary>
     public unsafe OperationReceipt AddOperation(uint operation, IReadOnlyList<Item> payload)
     {
-        Library.Require("kmip_batch_add_operation", "kmipkit_c 1.4.0");
         return _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -334,7 +332,6 @@ public sealed class Batch : IDisposable
     {
         ArgumentNullException.ThrowIfNull(receipt);
         ArgumentNullException.ThrowIfNull(fields);
-        Library.Require("kmip_batch_set_extensions", "kmipkit_c 1.4.0");
         _lock.Use(h =>
         {
             using var arena = new MarshalArena();
@@ -466,11 +463,10 @@ public sealed class BatchResults
     {
         var outcomes = new Dictionary<Receipt, object>(receipts.Count);
         var payloads = new Dictionary<Receipt, object>();
-        bool given = Library.Has("kmip_batch_get_payload");
         foreach (var receipt in receipts)
         {
             object outcome = outcomes[receipt] = receipt.ReadOutcome(resultsPtr);
-            if (given && (keepPayloads || outcome is KmipException) && receipt is not OperationReceipt)
+            if ((keepPayloads || outcome is KmipException) && receipt is not OperationReceipt)
             {
                 payloads[receipt] = receipt.ReadPayload(resultsPtr);
             }
@@ -507,7 +503,6 @@ public sealed class BatchResults
     /// </exception>
     public Item Payload(Receipt receipt)
     {
-        Library.Require("kmip_batch_get_payload", "kmipkit_c 1.4.0");
         ArgumentNullException.ThrowIfNull(receipt);
         return Of(_payloads.ContainsKey(receipt) ? _payloads : _outcomes, receipt) as Item
             ?? throw new ArgumentException(

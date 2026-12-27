@@ -1104,8 +1104,7 @@ pub unsafe extern "C" fn kmip_library_version() -> *const c_char {
 /// (`"OpenSSL 3.5.4 30 Sep 2025"`): the one loaded at run time, the
 /// system's or the one built into the library. Whether a vulnerability of
 /// OpenSSL reaches the program is a question of this version. Since
-/// kmipkit_c 1.1.0: a binding loads an older library and says the function
-/// is missing.
+/// kmipkit_c 1.1.0.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_openssl_version() -> *const c_char {
     guard_version(std::ptr::null(), || {

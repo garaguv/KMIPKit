@@ -109,6 +109,8 @@ says so, and the heading of the release gives the new number.
 - `kmip_options.crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)).
+- `kmip_pool_send_with`: one request without taking a client of the pool. The pool takes
+  one for it and has it back at the end.
 
 ### Changed
 

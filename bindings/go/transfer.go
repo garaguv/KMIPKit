@@ -202,15 +202,8 @@ type TransferReport struct {
 // StatusConfiguration for a name, a journal or a wrapping key that cannot be
 // used, and for a target that makes no objects; with StatusInvalidArgument if both
 // clients are the same one; or with the error of listing the source. From 1.3.0
-// on; with a kmipkit_c older than that, it fails with StatusConfiguration.
+// on.
 func Transfer(source, target *Client, sourceName, journal string, options *TransferOptions) (*TransferReport, error) {
-	if C.kmipkit_go_transfer_present() == 0 {
-		return nil, &Error{
-			Kind:           StatusConfiguration,
-			Message:        libraryPrefix + "the C library does not move the objects of a server: it is older than kmipkit_c 1.3.0",
-			NothingWasSent: true,
-		}
-	}
 	if source == nil || target == nil {
 		return nil, argumentError("no client")
 	}
@@ -247,10 +240,10 @@ func Transfer(source, target *Client, sourceName, journal string, options *Trans
 	err := withBoth(source, target, func(from, to *C.kmip_client) error {
 		var report *C.kmip_transfer_report
 		var failure *C.kmip_error
-		if status := C.kmipkit_go_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
+		if status := C.kmip_transfer(from, to, name, file, &given, &report, &failure); status != C.KMIP_STATUS_OK {
 			return newError(status, failure)
 		}
-		defer C.kmipkit_go_transfer_report_free(report)
+		defer C.kmip_transfer_report_free(report)
 		out = readTransferReport(report)
 		return nil
 	})
@@ -296,19 +289,19 @@ func withBoth(source, target *Client, f func(from, to *C.kmip_client) error) err
 
 func readTransferReport(report *C.kmip_transfer_report) *TransferReport {
 	out := &TransferReport{
-		Complete: bool(C.kmipkit_go_transfer_report_complete(report)),
-		Stopped:  goText(C.kmipkit_go_transfer_report_stopped(report)),
-		DryRun:   bool(C.kmipkit_go_transfer_report_dry_run(report)),
-		Source:   goText(C.kmipkit_go_transfer_report_source(report)),
-		Text:     goText(C.kmipkit_go_transfer_report_text(report)),
-		JSON:     goText(C.kmipkit_go_transfer_report_json(report)),
-		CSV:      goText(C.kmipkit_go_transfer_report_csv(report)),
+		Complete: bool(C.kmip_transfer_report_complete(report)),
+		Stopped:  goText(C.kmip_transfer_report_stopped(report)),
+		DryRun:   bool(C.kmip_transfer_report_dry_run(report)),
+		Source:   goText(C.kmip_transfer_report_source(report)),
+		Text:     goText(C.kmip_transfer_report_text(report)),
+		JSON:     goText(C.kmip_transfer_report_json(report)),
+		CSV:      goText(C.kmip_transfer_report_csv(report)),
 	}
-	for i := C.size_t(0); i < C.kmipkit_go_transfer_report_note_count(report); i++ {
-		out.Notes = append(out.Notes, goText(C.kmipkit_go_transfer_report_note(report, i)))
+	for i := C.size_t(0); i < C.kmip_transfer_report_note_count(report); i++ {
+		out.Notes = append(out.Notes, goText(C.kmip_transfer_report_note(report, i)))
 	}
-	for i := C.size_t(0); i < C.kmipkit_go_transfer_report_object_count(report); i++ {
-		lent := C.kmipkit_go_transfer_report_object(report, i)
+	for i := C.size_t(0); i < C.kmip_transfer_report_object_count(report); i++ {
+		lent := C.kmip_transfer_report_object(report, i)
 		out.Objects = append(out.Objects, TransferredObject{
 			SourceID:    goText(lent.source_id),
 			TargetID:    goText(lent.target_id),

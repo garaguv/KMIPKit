@@ -177,9 +177,9 @@ func (p *Pool) Idle() int {
 }
 
 // InUse is how many connections the pool has lent and not had back. From
-// 1.2.0 on: -1 with an older kmipkit_c, which does not say it.
+// 1.2.0 on.
 func (p *Pool) InUse() int {
-	return p.count(func(pool *C.kmip_pool) C.size_t { return C.size_t(C.kmipkit_go_pool_in_use(pool)) })
+	return p.count(func(pool *C.kmip_pool) C.size_t { return C.kmip_pool_in_use(pool) })
 }
 
 func (p *Pool) count(f func(*C.kmip_pool) C.size_t) int {
@@ -218,51 +218,26 @@ func (p *Pool) SendWith(ctx context.Context, request Request, response Response,
 // through the pool, without a connection: it neither opens one nor waits for
 // one, and sends nothing. The request is checked for the version of KMIP the
 // first connection of the pool agreed on; before there is one, for the newest
-// of Options.Versions. options may be nil. With a kmipkit_c older than 1.4.0 it
-// takes a connection.
+// of Options.Versions. options may be nil.
 func (p *Pool) ValidateRequest(request Request, options *CallOptions) error {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		return p.withClient(request, func(client *Client) error { return client.ValidateRequest(request, options) })
-	}
 	return p.offline(request, options,
 		func(pool *C.kmip_pool, r unsafe.Pointer, call *C.kmip_call, failure **C.kmip_error) C.kmip_status {
-			return C.kmipkit_go_pool_request_validate(pool, C.uint32_t(request.requestOf()), r, call, failure)
+			return C.kmip_pool_request_validate(pool, C.uint32_t(request.requestOf()), r, call, failure)
 		})
 }
 
 // PreviewRequest is Client.PreviewRequest for a request that would go through
 // the pool, without a connection, as ValidateRequest. options may be nil.
 func (p *Pool) PreviewRequest(request Request, options *CallOptions) (string, error) {
-	if C.kmipkit_go_send_operation_present() == 0 {
-		var text string
-		err := p.withClient(request, func(client *Client) (err error) {
-			text, err = client.PreviewRequest(request, options)
-			return err
-		})
-		return text, err
-	}
 	var out *C.char
 	err := p.offline(request, options,
 		func(pool *C.kmip_pool, r unsafe.Pointer, call *C.kmip_call, failure **C.kmip_error) C.kmip_status {
-			return C.kmipkit_go_pool_request_preview(pool, C.uint32_t(request.requestOf()), r, call, &out, failure)
+			return C.kmip_pool_request_preview(pool, C.uint32_t(request.requestOf()), r, call, &out, failure)
 		})
 	if err != nil {
 		return "", err
 	}
 	return takeText(out), nil
-}
-
-// withClient is what a kmipkit_c older than 1.4.0, which asks no pool, needs.
-func (p *Pool) withClient(request Request, ask func(*Client) error) error {
-	if err := check(nil, request, nil); err != nil {
-		return err
-	}
-	client, err := p.take(nil, true)
-	if err != nil {
-		return err
-	}
-	defer client.Close()
-	return ask(client)
 }
 
 func (p *Pool) offline(request Request, options *CallOptions,

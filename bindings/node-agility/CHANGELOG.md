@@ -42,6 +42,9 @@ follow [Semantic Versioning](https://semver.org/) as
 - Breaking: `statusHasTrouble` is gone: write `CentralStatus.of(json).hasTrouble`.
 - A time in milliseconds may have a fraction, which is rounded up: 0.9 is 1 ms. It was an
   error before.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their
+  `ERR_KMIP_LIBRARY_TOO_OLD`: the package needs ABI 2, which no earlier library has. A program that compared
+  that code takes it out.
 
 ### Fixed
 

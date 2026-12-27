@@ -103,9 +103,6 @@ class CertificatesTest {
             assertEquals(cbom, keys.cbom(made));
             assertEquals(keys.cbom(), keys.cbom(new CertificateInventory(List.of(), true)));
         }
-        assertThrows(UnsupportedOperationException.class, () -> Native.require130(name -> Optional.empty(), "this"));
-        assertThrows(UnsupportedOperationException.class, () -> Native.requireInventory(name -> Optional.empty()));
-        assertThrows(UnsupportedOperationException.class, () -> Native.requireRecipe(name -> Optional.empty()));
     }
 
     @Test

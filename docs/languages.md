@@ -95,8 +95,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Every field of every request and response: 325 fields in 132 payloads | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One call for each operation, with the client and with the asynchronous pool | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A request sent by the blocking pool itself, without taking a client [(1)](#notes) | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 |
-| A short way to write each common request [(2)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A request sent by the blocking pool itself, without taking a client [(1)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Each common request from the few values it needs, without writing its items by hand [(2)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The error of one request of a batch as a value, without an exception | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of an answer of a batch that could not be read, by its receipt [(3)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -107,8 +107,8 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An optional text that is given and empty is sent empty [(6)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A *Maximum Response Size* of zero, which no answer has, is refused [(7)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
-| A time limit of zero for one call, over before anything is sent, is refused [(8)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
+| A *Maximum Response Size* of zero, which no answer has, is never sent [(7)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A time limit of zero for one call never sends a request that has no time for its answer [(8)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A payload the program writes itself, for an operation of KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A message already encoded, sent through the library's own connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | *Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -186,9 +186,9 @@ language have a type as objects.
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of size zero is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a pool closes the clients it lent, each after its call [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A longest wait of zero between the attempts of a retry is no wait [(11)](#notes) | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | 🟡 | ✅ |
+| The attempts of a retry, without a wait between them [(11)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cancelling a request that is under way [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| What was cancelled says whether it had been sent [(13)](#notes) | 🟡 | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| What was cancelled says whether it had been sent [(13)](#notes) | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One client of an asynchronous pool kept for several calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -322,6 +322,7 @@ The [common tests](testing.md#the-common-tests) are the same in the eight langua
 These hold these rows; what the others say, each language tests in its own way.
 
 - One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
+- A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
@@ -373,19 +374,19 @@ These hold these rows; what the others say, each language tests in its own way.
 
 ## Notes
 
-- **(1)** In the others the program takes a client of the pool, sends with it, and gives it back at the end of a block. The asynchronous pool sends by itself in the eight.
-- **(2)** In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
+- **(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client.
+- **(2)** In the others there is a method for each, on the client. In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
 - **(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does.
 - **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which made a batch up to 17 % slower.
 - **(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
 - **(6)** In C one not given is null. In Go it is "", so an empty one is `kmipkit.EmptyText`.
-- **(7)** In C and Go a zero is one not given, and none is sent.
-- **(8)** In C and Go a zero is one not given: what the connection says.
+- **(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request goes without one.
+- **(8)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the time that the connection says.
 - **(9)** A text that is not Unicode is refused in every language, and never changed for another. In Rust it cannot be made: a `String` is always UTF-8.
 - **(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C there is nothing to say it, but for the pool: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program.
-- **(11)** In C and Go a zero is one not given: 30 seconds. No `delay`, the default, is no wait in every language, so another way of saying it would add nothing.
+- **(11)** With no `delay`, which is the default. A longest wait of zero says the same, but in C and Go, where a zero is one not given: 30 seconds.
 - **(12)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone.
-- **(13)** Rust: the program that cancels drops the future, and there is nobody left to tell; the trace tells of it. Java: a `CompletableFuture` is complete the moment `cancel` returns, before the library knows. Take what does not say as sent. In Go `Pending.Cancel` says it, and so does the error of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
+- **(13)** Rust: the program that cancels drops the future, and there is nobody left to tell. The trace tells that a call was cancelled, but not whether it had been sent: take it as sent. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go `Pending.Cancel` says it, and so does the error of a context that ended. In Python it is the `__cause__` of the `CancelledError`.
 - **(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call.
 - **(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract.
 - **(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds; in the others one under a millisecond is rounded up, and never down to zero, which is off.
@@ -420,3 +421,15 @@ documentation. What changed after was checked in the pull request that changed i
   key take no thread of the addon.
 - **What is done in another way**: on 2026-12-27 each row was read in the code of the languages it
   names.
+
+It does not say that a server was tried with each: that is in
+[interop](interop.md) and in [`verifications/`](../verifications/README.md).
+
+## The verification programs
+
+The eight programs of [`verifications/`](../verifications/README.md) have the same
+options, the same suites and the same report, so that a server can be tried from
+any language. Four suites are only in the program of Rust: `oasis`, `security`,
+`load` and `tools`. They measure the server, or a program that is made in Rust,
+and the language that asks changes nothing in the answer: seven more copies would
+say the same ([decision 0082](decisions/0082-the-verification-in-suites.md)).

@@ -116,30 +116,30 @@ def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
     assert telemetry._pools == []
 
 
-class OldPool:
-    """A pool of a kmipkit_c older than 1.2.0."""
+class APool:
+    """What the gauges read of a pool."""
 
-    idle, size = 1, 4
-
-    @property
-    def in_use(self) -> int:
-        raise NotImplementedError
+    in_use, idle, size = 2, 1, 4
 
 
-def test_an_older_library_reports_what_it_knows_until_it_is_stopped() -> None:
+def test_a_pool_is_observed_until_it_is_stopped() -> None:
     reader = InMemoryMetricReader()
     telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
-    first, second = OldPool(), OldPool()
+    first, second = APool(), APool()
     stop = telemetry.observe_pool("kms", first)
     count = "kmip.client.connection.count"
-    idle = {"kmip.pool.name": "kms", "kmip.client.connection.state": "idle"}
-    assert points(reader, count) == [(idle, 1)]
+    state = "kmip.client.connection.state"
+    now = [
+        ({"kmip.pool.name": "kms", state: "used"}, 2),
+        ({"kmip.pool.name": "kms", state: "idle"}, 1),
+    ]
+    assert points(reader, count) == now
     assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "kms"}, 4)]
     stop()
     stop()
     # Another pool under the name: it is not added to the first.
     telemetry.observe_pool("kms", second)
-    assert points(reader, count) == [(idle, 1)]
+    assert points(reader, count) == now
     # Observed again: under its last name only.
     telemetry.observe_pool("other", second)
     assert points(reader, "kmip.client.connection.max") == [({"kmip.pool.name": "other"}, 4)]
@@ -148,7 +148,7 @@ def test_an_older_library_reports_what_it_knows_until_it_is_stopped() -> None:
 def test_gauges_that_cannot_be_made_are_tried_again() -> None:
     reader = InMemoryMetricReader()
     telemetry = Telemetry(MeterProvider(metric_readers=[reader]))
-    pool, meter = OldPool(), telemetry._meter
+    pool, meter = APool(), telemetry._meter
     telemetry._meter = None  # type: ignore[assignment]
     with pytest.raises(AttributeError):
         telemetry.observe_pool("kms", pool)
@@ -259,13 +259,3 @@ def test_the_context_is_kept_only_for_a_trace() -> None:
 
     asyncio.run(asyncio.wait_for(main(), 30))
     assert kept == [False, True]
-
-
-def test_an_event_of_an_older_library_has_no_request() -> None:
-    asked: list[int] = []
-    called = _trace_function(lambda event: None, asked.append)
-    event = _ffi.kmip_event(size=sizeof(_ffi.kmip_event), kind=EventKind.CALL, call_user=7)
-    called(None, byref(event))
-    event.size = _ffi.kmip_event.call_user.offset
-    called(None, byref(event))
-    assert asked == [7]

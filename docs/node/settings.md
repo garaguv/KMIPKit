@@ -32,7 +32,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
 | `port` | 5696 | Its port. 0 is refused. |
 | `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. |
-| `caFiles` | none | A list of more files of authorities: those of all of them are trusted. It needs `kmipkit_c` 1.5.0 |
+| `caFiles` | none | A list of more files of authorities: those of all of them are trusted. From 1.5.0 on |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |
 | `pkcs12`, `pkcs12Password` | none | The same, as the bytes of a PKCS #12 archive, and its password |
@@ -242,8 +242,7 @@ The library writes in the *Request Header* what is its own to know: the
 version, the credentials, the number of requests. The fields of `HeaderFields`
 only the program can say, for a connection (`Options.headerFields`), for a call
 (`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest
-that says one is heard, field by field. From 1.4.0 on. An older kmipkit_c
-refuses them.
+that says one is heard, field by field. From 1.4.0 on.
 
 | Field | Not said | What it is |
 |---|---|---|

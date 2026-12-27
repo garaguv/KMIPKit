@@ -46,7 +46,7 @@ export interface InventoryCertificate {
   /** Why it, or its *State*, could not be read. */
   readonly error: string | null;
   /** What it was signed with, by its name in OpenSSL: `sha256WithRSAEncryption`. From 1.4.0 on, as the
-   * two after it, with kmipkit_agility_c 1.3.0. */
+   * two after it. */
   readonly signatureAlgorithm?: string | null;
   /** The algorithm of its public key, by its name in KMIP: `RSA`, `EC`, `ML-DSA-65`. */
   readonly keyAlgorithm?: string | null;
@@ -88,8 +88,7 @@ const READING: ReadonlySet<string> = new Set(['pageSize', 'signal']);
  *
  * It only reads: a *Locate* for each page of certificates, then two requests for each one, whose dates
  * are read from the certificate itself. It fails only if they cannot be listed: one that cannot be
- * read has its `error`, and an `expiring` of null, of which a program that warns has to warn too. It
- * needs kmipkit_agility_c 1.2.0.
+ * read has its `error`, and an `expiring` of null, of which a program that warns has to warn too.
  */
 export async function certificates(
   client: Client | AsyncPool,
@@ -145,8 +144,7 @@ const RENEWAL: ReadonlySet<string> = new Set([
  * fail. Before it, it fails with an `AgilityError` (`NOT_KNOWN` if the certificate cannot be read,
  * `SEVERAL` if it is not known which one renews it, `REFUSED` if what is asked cannot be done), or with
  * what the request failed with: many servers do not have *Re-certify*. Call it again with the same
- * options if it was interrupted or has problems: it goes on with the certificate made before. It needs
- * kmipkit_agility_c 1.2.0.
+ * options if it was interrupted or has problems: it goes on with the certificate made before.
  */
 export async function renewCertificate(
   client: Client | AsyncPool,

@@ -14,7 +14,7 @@ import java.util.Objects;
  *     own. If they come with the data, trust them as little as
  *     {@code publicKey}: somebody else may choose a weak hash
  * @param reference whether {@code publicKey} is a <em>Reference</em> of KMIP 3.0, as a server that names its
- *     keys so gives it, and not an <em>Identifier</em>. From 1.4.0 on, with {@code kmipkit_agility_c} 1.3.0
+ *     keys so gives it, and not an <em>Identifier</em>. From 1.4.0 on
  */
 public record KeySignature(String publicKey, byte[] signature, Item cryptographicParameters, boolean reference) {
     /** Checks that there is a key and a signature. */

@@ -336,9 +336,7 @@ To end a connection another thread serves, call `connection.Dispose()`: its
 function it is in returns), and `Dispose()` waits for that. A handler's function
 may call it for its own connection: it returns at once, and `Serve` fails when
 that function has returned. `ClosedHere` of the exception is true in both cases:
-the program closed the connection, it was not lost. With a `kmipkit_c`
-older than 1.2.0 it waits for the server to close the connection, or for the
-`Timeout`.
+the program closed the connection, it was not lost.
 
 ## Answering on the client's connection
 

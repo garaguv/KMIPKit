@@ -9,10 +9,7 @@ it.
 
 It is synchronous only: from asyncio, run it in a thread
 (`asyncio.to_thread`). The example is
-[`envelope.py`](../../bindings/python/examples/envelope.py). With a
-`kmipkit_c` older than 1.1.0 the package still loads, and making an
-`Envelope` raises `NotImplementedError`; so does what this page says is from
-1.2.0 or 1.3.0 on, with a library older than that.
+[`envelope.py`](../../bindings/python/examples/envelope.py).
 
 ## Sealing and opening bytes
 

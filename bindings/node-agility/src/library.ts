@@ -13,7 +13,6 @@ const WANTED = {
   abiFunction: 'kmip_agility_abi_version',
   abi: ffi.KMIP_AGILITY_ABI_VERSION,
   owns: (name: string) => name.startsWith('kmip_agility_'),
-  optional: ffi.OPTIONAL,
   build: 'cargo build -p kmipkit-agility-ffi',
 };
 
@@ -57,15 +56,4 @@ export function lib(): ffi.Functions {
 /** The functions of `kmipkit_agility.h` on a thread of the addon. */
 export function off(): Waiting<ffi.Functions> {
   return library().later;
-}
-
-/** Fails if the library is older than `release`, which added `what`: it would pass over it without
- * a word. */
-export function needs(release: string, what: string): void {
-  if (library().has(release)) return;
-  throw new LibraryError(
-    `the library kmipkit_agility_c is older than ${what}, and would ignore it: use ${release} or ` +
-      'later',
-    'ERR_KMIP_LIBRARY_TOO_OLD',
-  );
 }

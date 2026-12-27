@@ -404,9 +404,8 @@ known is not one that lasts: tell somebody of it too.
 What a renewal fails with, before there is a new certificate, is
 an `*agility.Error` whose `Kind` is `StatusNotKnown` (the certificate or its *State* cannot be read),
 `StatusSeveral` (it is not known which one renews it) or `StatusRefused` (what is asked cannot
-be done); or the error of the request, as it is. With a kmipkit_agility_c older than 1.2.0,
-both give `StatusConfiguration`.
-Once there is one it does not fail: look at the problems before you install it.
+be done); or the error of the request, as it is. Once there is one it does not
+fail: look at the problems before you install it.
 
 The texts come from the server: escape them before they go to a terminal, as the
 example does with `%q` ([`examples/certificate_expiry`](../../bindings/go-agility/examples/certificate_expiry/main.go)). Without an argument it lists, and
@@ -448,21 +447,21 @@ for _, problem := range renewed.Problems {
 
 ## What is in the KMS, without policies
 
-From 1.3.0 on, with a `kmipkit_agility_c` of 1.3.0 or later. For a program that has no policies and wants to know what is
-in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an
-inventory without policies leaves out:
-[the certificates in the CBOM](../agility.md#the-certificates-in-the-cbom) and
-[without policies](../agility.md#without-policies).
+From 1.3.0 on. For a program that has no policies and wants to know what is in
+the KMS: a client is enough, with no guard. What the CBOM says of a certificate,
+and what an inventory without policies leaves out: [the certificates in the
+CBOM](../agility.md#the-certificates-in-the-cbom) and [without
+policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
 | `agility.ReadInventory(ctx, client, options)` | Every key the client sees, compared with nothing: an `*Inventory`, as that of [`guard.Inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `MadeUnder` is `MadeUnderNotAsked`, `Today.Rules` is `RulesNotAsked`, `Policies` and `Recipe` are empty, and `Due` is nil. `Failure` also says which attribute the server gave and cannot be read. |
 | `inventory.CBOMWith(certificates)` | The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. As with `CSV()`, those there are. |
 
-With an older library both give an `*Error` of kind `StatusConfiguration`.
-The texts of the inventory come from the server: escape them before they go to a terminal.
-The CBOM is JSON, and has them escaped as JSON does.
-[`examples/kms_cbom`](../../bindings/go-agility/examples/kms_cbom/main.go) prints the CBOM of a KMS and changes nothing:
+The texts of the inventory come from the server: escape them before they go to a
+terminal. The CBOM is JSON, and has them escaped as JSON does.
+[`examples/kms_cbom`](../../bindings/go-agility/examples/kms_cbom/main.go)
+prints the CBOM of a KMS and changes nothing:
 
 <!-- go-example: bindings/go-agility/examples/kms_cbom/main.go#cbom -->
 ```go
@@ -921,7 +920,7 @@ certificate from memory or in PKCS#12, credentials, a profile. The store
 reads the policies with it, and `Store.CheckWith` checks a KMS with it. A
 trace and a request hook are of a client, and are refused here. A profile is
 one that the crypto-agility library knows. A central server speaks TTLV over
-TLS only. From 1.3.0 on; it needs `kmipkit_agility_c` 1.3.0.
+TLS only. From 1.3.0 on.
 
 ```go
 func overHTTPS() (*agility.Store, error) {
@@ -943,8 +942,7 @@ password, a certificate in memory or a host are not: for one that changes
 while the store lives, give a function that returns the `Connection`.
 `SourceKMIPFunc`, `SourceCentralFunc` and `Store.CheckWithFunc` take it, where
 `SourceKMIP`, `SourceCentral` and `Store.CheckWith` take the `Connection`. The
-store calls it for each connection it opens. From 1.5.0 on; it needs
-`kmipkit_agility_c` 1.5.0.
+store calls it for each connection it opens. From 1.5.0 on.
 
 ```go
 // The password that is in the file, and nothing else, when the store connects.
@@ -1293,7 +1291,7 @@ certificate), `Address` (from where it connected), `Connected`, `Listening`,
 `Policies` (nil if no line of `clients.yaml` matches it) and `Deliveries`. A
 `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its
 *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `DeliveryApplied`, `DeliveryRefused`, `DeliveryFailed` or `DeliveryKept`) and `Why`.
-From 1.3.0 on, with `kmipkit_agility_c` 1.3.0 or later.
+From 1.3.0 on.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1301,7 +1299,7 @@ the clients, in one of two or in both:
 | Fields | What they are |
 |---|---|
 | `CertificateFile`, `KeyFile` | The certificate, and the chain after it, and its key: PEM files. |
-| `CertificatePEM`, `KeyPEM` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.3.0 on, with `kmipkit_agility_c` 1.3.0 or later, as the rows below. |
+| `CertificatePEM`, `KeyPEM` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below. |
 | `PKCS12`, `PKCS12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (`""`: an empty one). |
 | `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
 | `CAFile`, `CAPEM` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
@@ -1313,13 +1311,13 @@ and numbers above:
 
 | Field | Default | What it does |
 |---|---|---|
-| `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
-| `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. With an older `kmipkit_agility_c`, giving either is an error of `StartCentral`. |
-| `Timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, with `kmipkit_agility_c` 1.3.0, as the three rows below. |
+| `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on. |
+| `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.1.0 on. |
+| `Timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the three rows below. |
 | `AcceptTimeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
 | `MaxMessageSize` | 0: 16 MiB | The largest message accepted, in bytes. |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
-| `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. With an older `kmipkit_agility_c`, giving it is an error of `StartCentral`. |
+| `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on. |
 
 A central server and a program of the same process that listens to it
 ([`examples/central`](../../bindings/go-agility/examples/central/main.go)):

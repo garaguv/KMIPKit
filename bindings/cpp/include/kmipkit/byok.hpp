@@ -17,7 +17,7 @@ namespace kmipkit {
 /// key is never in clear here.
 ///
 /// docs/byok.md has the commands of each cloud before and after, what a KMS has to support, and what
-/// does not work. From 1.3.0 on (of the library too); with an older one, it throws.
+/// does not work. From 1.3.0 on.
 class Byok {
 public:
     Byok() = delete;

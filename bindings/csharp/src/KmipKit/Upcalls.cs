@@ -106,10 +106,7 @@ internal static unsafe class Upcalls
             {
                 return;
             }
-            // A library older than 1.2.0 made a smaller event: what it lacks stays 0.
-            KmipEvent e = default;
-            var size = Math.Min((ulong)*(nuint*)eventPtr, (ulong)sizeof(KmipEvent));
-            Buffer.MemoryCopy((void*)eventPtr, &e, sizeof(KmipEvent), (long)size);
+            KmipEvent e = *(KmipEvent*)eventPtr;
             var ev = new Event(
                 (EventKind)e.Kind,
                 NativeRead.Text(e.Text),
@@ -129,7 +126,7 @@ internal static unsafe class Upcalls
             };
             try
             {
-                // The request it is of, which a library older than 1.4.0 does not say: its trace runs as where it was made.
+                // The trace of a request runs as where it was made.
                 if (Get(e.CallUser) is Pending { MadeIn: { } made })
                 {
                     ExecutionContext.Run(made, _ => callback(ev), null);
@@ -363,7 +360,7 @@ internal static unsafe class Upcalls
 
     /// <summary>Whether what a transport threw says that nothing was sent, and the library can be told.</summary>
     private static bool SentNothing(Exception failure) =>
-        failure is KmipException { Kind: ErrorKind.Configuration } && Library.Has("kmip_reply_fail_unsent");
+        failure is KmipException { Kind: ErrorKind.Configuration };
 
     private static void FailReply(nint reply, Exception failure)
     {

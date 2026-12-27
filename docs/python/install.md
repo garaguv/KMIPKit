@@ -159,9 +159,8 @@ The package is generated for one binary interface of the library, its ABI
   this package needs ABI 2: use a release of kmipkit_c with ABI 2
   (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it
   anyway`);
-- that every function of 1.0.0 is there, and refuses a library that
-  lacks one (what came later raises `NotImplementedError` when it is
-  called with an older library): `... has no function kmip_...: it is not
+- that every function the package needs is there, and refuses a library that
+  lacks one: `... has no function kmip_...: it is not
   the KMIPKit library this package was generated for`.
 
 A package and a library work together when they have the same ABI and the

@@ -208,8 +208,7 @@ struct Inventory {
     /// The `keys` as a CycloneDX 1.6 CBOM in JSON. No request is sent. From 1.2.0 on.
     [[nodiscard]] std::string cbom() const;
     /// `cbom()` with the certificates of the same server, that `certificates` gave
-    /// (docs/agility.md, "The certificates in the CBOM"). From 1.4.0 on, with kmipkit_agility_c
-    /// 1.3.0 or later.
+    /// (docs/agility.md, "The certificates in the CBOM"). From 1.4.0 on.
     [[nodiscard]] std::string cbom(const CertificateInventory& certificates) const;
 
     /// `json` says the same as the other two again, and is not compared.
@@ -221,8 +220,7 @@ struct Inventory {
 /// The keys `client` sees, compared with nothing: for a program without policies that wants to know
 /// what is in the server. It needs no `Guard`. It only reads: a *Locate* for each page of
 /// `page_size` keys (0 for 500), then a request for each key. It fails only if the keys cannot be
-/// listed: one that cannot be read has its `error`. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or
-/// later.
+/// listed: one that cannot be read has its `error`. From 1.4.0 on.
 [[nodiscard]] Inventory inventory(Client& client, std::uint32_t page_size = 0);
 
 /// `inventory` over the connections of `pool`, without blocking a thread. From 1.4.0 on.
@@ -242,7 +240,7 @@ struct Encrypted {
     /// The *Cryptographic Parameters* it was encrypted with; none for the key's own.
     std::optional<Item> cryptographic_parameters{};
     /// Whether `unique_identifier` is a *Reference* of KMIP 3.0, as a server that names its keys so
-    /// gives it, and not an *Identifier*. From 1.4.0 on, with kmipkit_agility_c 1.3.0 or later.
+    /// gives it, and not an *Identifier*. From 1.4.0 on.
     bool reference{false};
 
     /// The key as a request of the core takes it. From 1.4.0 on.

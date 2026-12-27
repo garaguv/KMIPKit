@@ -80,8 +80,7 @@ public final class Connection implements AutoCloseable {
      * read: the one its response goes in. Over HTTPS each request chooses it,
      * and it is TTLV before the first; without HTTPS it is that of the
      * listener's options. It answers in any thread, in a handler's function
-     * too. From 1.5.0 on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException}.
+     * too. From 1.5.0 on.
      *
      * @return the encoding
      * @throws IllegalStateException if the connection is closed
@@ -127,8 +126,7 @@ public final class Connection implements AutoCloseable {
      * or that is too large, is answered {@code 400 Bad Request} or
      * {@code 413 Content Too Large} before this throws, of kind
      * {@link ErrorKind#HTTP}, and the next call returns null. From 1.5.0
-     * on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException}.
+     * on.
      *
      * @return the message, in TTLV whatever the encoding of the connection;
      *     null if the server closed the connection
@@ -194,19 +192,13 @@ public final class Connection implements AutoCloseable {
      * {@link ErrorKind#CONNECTION} at once, or as soon as the handler's
      * function it is in returns, and this waits for that. A handler's function
      * may call it for its own connection: then it returns at once, and
-     * {@code serve} throws when that function has returned. With a native
-     * library older than 1.2.0 it waits until the server closes the
-     * connection or the {@link ListenerOptions#timeout} passes. Closing twice
-     * does nothing.
+     * {@code serve} throws when that function has returned. Closing
+     * twice does nothing.
      */
     @Override
     public void close() {
-        try {
-            // Ends the serve in progress, which holds the lock.
-            handle.ifOpen(Native::kmip_connection_close);
-        } catch (UnsupportedOperationException olderLibrary) {
-            // It cannot be ended: wait for it.
-        }
+        // Ends the serve in progress, which holds the lock.
+        handle.ifOpen(Native::kmip_connection_close);
         if (lock.isHeldByCurrentThread()) {
             closing = true;
             return;

@@ -34,6 +34,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - Breaking: the own listener of a store may dispose it. Nothing is waited for there,
   and the last call in progress frees it. Before, it failed with an
   `InvalidOperationException`. A program that counted on that error has to ask for it itself.
+- Breaking: the checks for a `kmipkit_agility_c` older than 1.5.0 are gone, with their `NotSupportedException`:
+  the package needs ABI 2, which no earlier library has. A program that caught it takes that out.
 
 ### Fixed
 

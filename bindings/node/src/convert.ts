@@ -19,17 +19,7 @@ import { attempt } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item } from './item.ts';
 import type { Layout, Pointer } from './native.ts';
-import {
-  addon,
-  Arena,
-  lib,
-  library,
-  LibraryError,
-  readBytes,
-  readStruct,
-  readText,
-  Struct,
-} from './native.ts';
+import { addon, Arena, lib, readBytes, readStruct, readText, Struct } from './native.ts';
 import { type MessageExtension, messageExtension } from './types.ts';
 import {
   bytes,
@@ -107,17 +97,6 @@ export function keepingNow<T>(body: (keep: Keep) => T): T {
     return body(keep);
   } finally {
     keep.wipe();
-  }
-}
-
-/** Fails if the library is older than `release`, which added `what`: it would pass over it without
- * a word. */
-export function needs(release: string, what: string, use = release): void {
-  if (!library().has(release)) {
-    throw new LibraryError(
-      `the library kmipkit_c is older than ${release} and would ignore ${what}: use ${use} or later`,
-      'ERR_KMIP_LIBRARY_TOO_OLD',
-    );
   }
 }
 
@@ -375,7 +354,6 @@ const HEADER_FIELDS: ReadonlySet<string> = new Set([
 
 /** A `kmip_header_fields`. */
 export function headerFieldsToC(given: HeaderFields, keep: Arena, what: string): Pointer {
-  needs('1.4.0', what);
   const of = fields(given, HEADER_FIELDS, what);
   const c = loose(keep.struct(ffi.kmip_header_fields));
   if (present(of.maximumResponseSize)) {
@@ -445,7 +423,6 @@ export function callToC(
     c.set('exchange_timeout_ms', limit(given.exchangeTimeoutMs, 'Call.exchangeTimeoutMs'));
   }
   if (given.clientCorrelationValue !== undefined && given.clientCorrelationValue !== null) {
-    needs('1.2.0', 'Call.clientCorrelationValue');
     const value = text(given.clientCorrelationValue, 'Call.clientCorrelationValue');
     c.set('client_correlation_value', keep.text(value));
   }

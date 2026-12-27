@@ -219,8 +219,7 @@ public sealed class TransferOptions
 /// </summary>
 /// <remarks>
 /// docs/transfer.md has what is moved, what each way loses, how to put the wrapping key in both servers and what does
-/// not work. It is not the migration of crypto-agility, which moves data to a new key in one server. It throws
-/// <see cref="NotSupportedException"/> with a kmipkit_c older than 1.3.0.
+/// not work. It is not the migration of crypto-agility, which moves data to a new key in one server.
 /// </remarks>
 public static unsafe class Transfer
 {
@@ -250,7 +249,6 @@ public static unsafe class Transfer
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(sourceName);
         ArgumentNullException.ThrowIfNull(journal);
-        Library.Require("kmip_transfer", "kmipkit_c 1.3.0");
         if (ReferenceEquals(source, target))
         {
             throw KmipException.OfBinding(ErrorKind.InvalidArgument, "source and target are the same client");

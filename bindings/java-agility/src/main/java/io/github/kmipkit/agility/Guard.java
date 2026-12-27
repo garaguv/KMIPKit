@@ -215,26 +215,21 @@ public final class Guard extends Owned {
                 return;
             }
             MemorySegment finding = pointer.reinterpret(Native.FINDING.byteSize());
-            // Only the fields that fit in the library's structure are there.
             listener.accept(new Finding(
                 text(finding, "policy"),
                 text(finding, "rule"),
-                Finding.Kind.of(Native.fits(finding, Native.FINDING, "kind")
-                    ? finding.get(JAVA_INT, Native.offset(Native.FINDING, "kind")) : 0),
-                Native.fits(finding, Native.FINDING, "operation")
-                    ? finding.get(JAVA_INT, Native.offset(Native.FINDING, "operation")) : 0,
+                Finding.Kind.of(finding.get(JAVA_INT, Native.offset(Native.FINDING, "kind"))),
+                finding.get(JAVA_INT, Native.offset(Native.FINDING, "operation")),
                 text(finding, "message"),
-                Native.fits(finding, Native.FINDING, "enforced")
-                    && finding.get(JAVA_BOOLEAN, Native.offset(Native.FINDING, "enforced"))));
+                finding.get(JAVA_BOOLEAN, Native.offset(Native.FINDING, "enforced"))));
         } catch (Throwable failure) {
             Listening.failed("a listener of findings failed; the request goes on", failure);
         }
     }
 
-    /** The text field {@code field} of a finding, or null if it does not fit. */
+    /** The text field {@code field} of a finding. */
     private static String text(MemorySegment finding, String field) {
-        return Native.fits(finding, Native.FINDING, field)
-            ? Native.text(finding.get(ADDRESS, Native.offset(Native.FINDING, field))) : null;
+        return Native.text(finding.get(ADDRESS, Native.offset(Native.FINDING, field)));
     }
 
     /**

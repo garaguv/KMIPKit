@@ -3,7 +3,6 @@
 #include "kmipkit/generated/types.hpp"
 #include "detail/arena.hpp"
 #include "detail/convert.hpp"
-#include "detail/look_up.hpp"
 
 #include "kmipkit.h"
 
@@ -190,7 +189,7 @@ Item type_to_item(std::uint32_t type, const T& value) {
     const auto* c = to_c(value, arena);
     kmip_item* made = nullptr;
     kmip_error* error = nullptr;
-    check(KMIPKIT_C(kmip_type_to_item)(type, c, &made, &error), &error);
+    check(kmip_type_to_item(type, c, &made, &error), &error);
     return owned_item(made, "the item");
 }
 
@@ -202,12 +201,11 @@ auto type_from_item(std::uint32_t type, const Item& item) {
         C c{};
         ~Filled() { release(type, &c); }
     };
-    const auto read = KMIPKIT_C(kmip_type_from_item);
     const ItemPtr given = to_c_item(item);
-    Filled filled{type, KMIPKIT_C(kmip_type_free)};
+    Filled filled{type, kmip_type_free};
     filled.c.size = sizeof(C);
     kmip_error* error = nullptr;
-    check(read(type, given.get(), &filled.c, &error), &error);
+    check(kmip_type_from_item(type, given.get(), &filled.c, &error), &error);
     return from_c(filled.c);
 }
 

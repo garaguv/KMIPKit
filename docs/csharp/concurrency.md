@@ -63,6 +63,9 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - `pool.Get()` waits for an available connection; `pool.TryGet()` returns `null`
   immediately if all connections are busy. Exceeding `ClientOptions.PoolWait`
   throws `KmipLibraryException` with `ErrorKind.PoolTimeout`.
+- `pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client:
+  the pool takes one for it and has it back at the end. For several requests one
+  after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on.
 - `pool.ValidateRequest(request)` and `pool.PreviewRequest(request)`
   check and show a request without a client of the pool: they need no
   connection, and send nothing. The request is checked for the KMIP version the
@@ -152,8 +155,7 @@ static async Task<string> CreateAndDestroyAsync(AsyncPool pool, CreateRequest re
   out, *Locate* what it made by the name it was given, or read the state of what
   it changed, before you send it again
   ([was anything sent](errors.md#was-anything-sent)). With a token cancelled
-  before the call nothing is sent, and a batch keeps its requests. With a
-  `kmipkit_c` older than 1.4.0 the token is looked at only before sending.
+  before the call nothing is sent, and a batch keeps its requests.
 - **Batches.** `using var batch = pool.Batch();` creates a batch sent with
   `await batch.SendAsync()`, or `SendAsync(cancellationToken)`.
 - **Counters.** `pool.Version`, `pool.Size`, `pool.Idle`, `pool.InUse` (from 1.2.0

@@ -37,7 +37,7 @@ Telemetry.ObservePool("kms", pooled);
 The activity of a call has as its parent the activity that was current
 (`Activity.Current`) where the call was made. A `Client`, also one of a
 `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in
-a thread of the library; from 1.4.0 on, and with `kmipkit_c` 1.4.0 or later,
+a thread of the library; from 1.4.0 on,
 it runs there in the `ExecutionContext` of the code that made the request. So
 `Activity.Current` and every other `AsyncLocal` are those of the request, also
 in a trace of your own that calls `Telemetry.Record`. The context is taken

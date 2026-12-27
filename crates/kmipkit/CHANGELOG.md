@@ -95,6 +95,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `TlsConfig::crl_file`: a file with revocation lists (CRL). A server whose certificate, or one of its
   chain, was revoked or cannot be checked does not connect. By default nothing is checked, as before
   ([docs/tls-recipes.md](../../docs/tls-recipes.md#revoked-certificates)).
+- `Pool::send` and `Pool::send_with`, and those of `aio::Pool`: one request without
+  taking a client. The pool takes one for it and has it back at the end.
 
 ### Changed
 

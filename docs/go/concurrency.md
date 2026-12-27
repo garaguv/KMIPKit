@@ -96,10 +96,8 @@ which take no context, is abandoned with `Pending.Cancel`: its `Pending` is
 still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose
 `NothingWasSent` says whether the request had not left. If a
 [request hook](request-hook.md) is running, its end is waited for, because it
-decides whether the request leaves. With a kmipkit_c older
-than 1.4.0 the request goes on, its answer is dropped, and `Cancel` returns
-false. The server's own *Cancel* is for asynchronous
-operations ([batches](batches.md#asynchronous-operations)).
+decides whether the request leaves. The server's own *Cancel* is for
+asynchronous operations ([batches](batches.md#asynchronous-operations)).
 
 ### Whether it had been sent
 
@@ -241,8 +239,7 @@ takes the requests the others build, as a `Client` does.
   never closed is given back when the garbage collector finds it, which
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
-  many are open and free, and **`InUse`** (from 1.2.0 on; -1 with an older
-  `kmipkit_c`) how many are lent. All three are 0 once the pool is closed.
+  many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
   **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))

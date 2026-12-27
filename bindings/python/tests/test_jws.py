@@ -9,7 +9,6 @@ import jwt
 import pytest
 from jwt.utils import base64url_encode
 
-import kmipkit._library
 from kmipkit import (
     Attributes,
     Client,
@@ -158,13 +157,6 @@ def test_what_would_not_verify_is_refused(servers: Servers) -> None:
     del key
     gc.collect()
     assert jwk_set([]) == '{"keys":[]}'
-
-
-def test_an_older_library_says_so(servers: Servers, monkeypatch: pytest.MonkeyPatch) -> None:
-    with connected(servers) as client:
-        monkeypatch.setattr(kmipkit._library, "_missing", {"1.3.0"})
-        with pytest.raises(NotImplementedError, match=r"1\.3\.0"):
-            JwsKey(client, "id")
 
 
 def test_the_example(servers: Servers) -> None:

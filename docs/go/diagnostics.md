@@ -382,26 +382,21 @@ with, and `kmipkit.ABIVersion()` its binary interface (`2`) ([troubleshooting](t
 when it is linked into the program.
 `kmipkit.OpenSSLVersion()` (from 1.1.0 on) returns which OpenSSL that library
 runs with, to know whether an advisory of OpenSSL concerns the program
-([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)), and an error:
-a library older than 1.1.0, or linked statically, does not say it.
+([OpenSSL](../releases.md#openssl-in-the-prebuilt-libraries)).
 
 ## Whether the FIPS module is in use
 
 From 1.5.0 on, `kmipkit.FIPSState()` asks the OpenSSL that the library runs with: for the log
 of a program when it starts, or to refuse to start without the module. It returns a
-`FIPSDetails`, or an error with a library older than 1.5.0.
+`FIPSDetails`.
 
 ```go
-func sayWhichModule() error {
-	state, err := kmipkit.FIPSState()
-	if err != nil {
-		return err
-	}
+func sayWhichModule() {
+	state := kmipkit.FIPSState()
 	fmt.Println("FIPS module in use:", state.InUse, state.OpenSSLVersion)
 	if state.ProviderLoaded {
 		fmt.Println(state.ProviderName, state.ProviderVersion) // OpenSSL FIPS Provider 3.5.9
 	}
-	return nil
 }
 ```
 

@@ -21,8 +21,7 @@ import (
 //
 // When the context ends, what was not sent yet is not sent (see AsyncPool): the
 // object may be left revoked, or deactivated, and not destroyed. Retire called
-// again goes on from there. With a kmipkit_c older than 1.4.0 the requests go on,
-// and only their answer is dropped.
+// again goes on from there.
 //
 // Rust: `client.retire(id, reason).send().await`, on a client of
 // `kmipkit::aio::Pool`.

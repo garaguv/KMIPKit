@@ -88,9 +88,9 @@ public enum FindingKind : uint
 /// </param>
 public sealed record Finding(string Policy, string Rule, FindingKind Kind, uint Operation, string Message, bool Enforced)
 {
-    internal static Finding Read(nint pointer)
+    internal static unsafe Finding Read(nint pointer)
     {
-        var lent = AgilityNative.Lent<KmipAgilityFinding>(pointer);
+        var lent = *(KmipAgilityFinding*)pointer;
         return new Finding(
             NativeRead.Text(lent.Policy) ?? string.Empty,
             NativeRead.Text(lent.Rule) ?? string.Empty,

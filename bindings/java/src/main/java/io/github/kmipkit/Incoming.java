@@ -48,8 +48,7 @@ public final class Incoming implements AutoCloseable {
      * ({@link ListenerOptions#handshakeTimeout}), which is for all of them and
      * the handshake together. After an exception of the library the connection
      * is of no use: close it. A {@link #close} in another thread waits for the
-     * read. From 1.5.0 on: with an older kmipkit_c it is an
-     * {@link UnsupportedOperationException}.
+     * read. From 1.5.0 on.
      *
      * @param length how many bytes; 0 reads nothing
      * @return the bytes, as many as {@code length}

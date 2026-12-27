@@ -15,6 +15,26 @@ namespace KmipKit.Tests;
 public sealed class ClientTest
 {
     [Fact]
+    public void CommonPoolSendsByItself()
+    {
+        TestServer server = TestServer.Get();
+        using (Pool pool = Pool.Open(server.Options(), 1))
+        {
+            Assert.NotEmpty(pool.Send(new DiscoverVersionsRequest()).ProtocolVersions!);
+            Assert.Equal((1, 0), (pool.Idle, pool.InUse));
+        }
+        using (Pool pool = Pool.Open(server.EchoOptions(Encoding.Json), 1))
+        {
+            var refused = Assert.ThrowsAny<KmipException>(() => pool.Send(
+                new GetRequest { UniqueIdentifier = "a-key" },
+                new Call().WithClientCorrelationValue("by-the-pool")));
+            Assert.Equal(ErrorKind.Server, refused.Kind);
+            Assert.Contains("by-the-pool", refused.Message);
+            Assert.Equal((1, 0), (pool.Idle, pool.InUse));
+        }
+    }
+
+    [Fact]
     public void ConnectsTlsAndRunsFullKeyLifecycle()
     {
         var server = TestServer.Get();
