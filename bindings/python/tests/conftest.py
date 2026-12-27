@@ -105,7 +105,7 @@ class Servers:
         return int(tls), int(https)
 
     def posts(self, port: int, what: str) -> str:
-        """What the listener over HTTPS at `port` answers to requests that cannot be read."""
+        """What the listener over HTTPS at `port` answers to what `what` says."""
         said, answers = self._ask(f"posts {port} {what}").split(" ", 1)
         assert said == "posts"
         return answers.strip()

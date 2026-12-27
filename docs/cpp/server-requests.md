@@ -177,6 +177,10 @@ closed, so that whoever sends a byte now and then cannot hold it. Unset, it is
 `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and
 write; zero is refused.
 
+Every connection makes a whole handshake: the listener keeps no TLS session
+and gives no ticket for one, so the certificate, its dates and its authority
+are looked at each time.
+
 From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
 gives an `Incoming`: its `peer()` is the address of the server, and its
 `handshake()`, in a thread of its own, gives the `Connection`, so that a slow

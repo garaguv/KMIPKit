@@ -451,6 +451,7 @@ dependencies = [
  "log",
  "openssl",
  "roxmltree",
+ "rustls",
  "serde_json",
  "tokio",
  "zeroize",
@@ -499,6 +500,7 @@ dependencies = [
  "kmipkit",
  "kmipkit-probe",
  "openssl",
+ "rustls",
  "serde_json",
 ]
 

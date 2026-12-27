@@ -287,6 +287,10 @@ func listenForJSON(options *kmipkit.ListenerOptions) (*kmipkit.Listener, error) 
 }
 ```
 
+Every connection makes a whole handshake: the listener keeps no TLS session
+and gives no ticket for one, so the certificate, its dates and its authority
+are looked at each time.
+
 A server that is not accepted makes `listener.Accept()` fail with an
 `*Error` of the kind `StatusTLS`, and an accept timeout (5 minutes unless
 `ListenerOptions.AcceptTimeout` says otherwise) with one of the kind

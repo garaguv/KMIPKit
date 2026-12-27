@@ -2794,6 +2794,39 @@ static void common_listener_behind_a_balancer(void)
     }
 }
 
+/* A client that comes back with the TLS session of its first connection. */
+static void common_listener_whose_client_comes_back(void)
+{
+    static const char *const sessions[] = {"ticket-1.3", "ticket-1.2", "id-1.2"};
+    kmip_listener_options listen = listener_options();
+    listen.https = true;
+    listen.timeout_ms = 10000;
+    kmip_listener *listener = NULL;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    for (size_t i = 0; i < sizeof sessions / sizeof sessions[0]; i++) {
+        struct posting posting = {kmip_listener_port(listener), sessions[i], {0}};
+        pthread_t thread;
+        pthread_create(&thread, NULL, post, &posting);
+        kmip_buffer certificates[2] = {KMIP_BUFFER_INIT, KMIP_BUFFER_INIT};
+        for (size_t j = 0; j < 2; j++) {
+            kmip_connection *connection = NULL;
+            OK(kmip_listener_accept(listener, &connection, &error));
+            kmip_connection_peer_certificate(connection, &certificates[j]);
+            kmip_handler handler = KMIP_HANDLER_INIT;
+            OK(kmip_connection_serve(connection, &handler, NULL, &error));
+            kmip_connection_free(connection);
+        }
+        pthread_join(thread, NULL);
+        CHECK(strcmp(posting.answers, "200:application/octet-stream "
+                                      "200:application/octet-stream") == 0);
+        CHECK(certificates[0].len > 0 && certificates[0].len == certificates[1].len &&
+              memcmp(certificates[0].data, certificates[1].data, certificates[0].len) == 0);
+        kmip_buffer_free(&certificates[0]);
+        kmip_buffer_free(&certificates[1]);
+    }
+    kmip_listener_free(listener);
+}
+
 /* --- Closing a listener -------------------------------------------------------- */
 
 static double seconds_now(void)
@@ -7059,6 +7092,7 @@ int main(void)
     test_one_by_one();
     common_listener_that_reads_what_it_cannot();
     common_listener_behind_a_balancer();
+    common_listener_whose_client_comes_back();
     test_incoming();
     test_listener_close();
     test_listener_handshake_timeout();
