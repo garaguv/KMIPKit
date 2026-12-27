@@ -27,6 +27,10 @@ its shared library: the notes of each release say which release of
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `TextID("")` is an identifier that is an empty text, and is sent as it is, for the server to
   refuse. It was no identifier: in a batch of KMIP 2.x, the ID Placeholder, so a *Destroy* of
   it could destroy the object an earlier request made.

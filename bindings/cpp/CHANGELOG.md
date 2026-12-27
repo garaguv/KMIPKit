@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. With `kmipkit_c` 1.4.0.
 - `Envelope::rewrap_files`: a path given twice is done, and counted, once. It was in two
   counts of the report, or its failure was in its list twice. With `kmipkit_c` 1.4.0.
 - A header whose KMS key identifier has a zero byte is not sealed data
