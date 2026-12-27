@@ -11,7 +11,7 @@ use kmipkit::protocol::objects::{KeyBlock, ManagedObject, SecretData};
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, ObjectType,
-    RecommendedCurve, SecretDataType,
+    Operation, QueryFunction, RecommendedCurve, SecretDataType,
 };
 use kmipkit::transfer::{
     TransferMaterial, TransferOptions, TransferOutcome, TransferReport, transfer,
@@ -238,9 +238,15 @@ fn moved(
     ids: &[&Identifier],
     options: TransferOptions,
 ) -> Checked<TransferReport> {
-    let options = options.only(ids.iter().map(ToString::to_string));
-    let journal = journal.file("journal");
-    let report = transfer(s.client()?, target, "kmipkit-verify", &journal, &options);
+    // As docs/transfer.md says: with a Digest that is not of the key, only its
+    // use says that it is the same.
+    let check = encrypts(s.client()?) && encrypts(target);
+    let options = options
+        .check_use(check)
+        .only(ids.iter().map(ToString::to_string));
+    let (source, journal) = (journal.name(), journal.file("journal"));
+    // A target may remember what other runs had, by the name of the source.
+    let report = transfer(s.client()?, target, &source, &journal, &options);
     let report = s
         .keep(report)
         .map_err(|error| Session::fail("Move the objects", error))?;
@@ -250,6 +256,13 @@ fn moved(
         {
             made.push(id.as_str().into());
         }
+    }
+    let digests = report
+        .objects
+        .iter()
+        .flat_map(|object| &object.not_compared);
+    for digest in digests.filter(|what| what.starts_with("Digest: it is another")) {
+        s.note(digest.clone());
     }
     if let Some(why) = &report.stopped {
         return Err(Fail::wrong(format!("the transfer stopped: {why}")));
@@ -272,6 +285,17 @@ fn moved(
         format!("{} objects, of {}", report.objects.len(), ids.len())
     })?;
     Ok(report)
+}
+
+/// Whether the server encrypts and decrypts, for its keys to be used; if it
+/// does not say what it does, it is tried.
+fn encrypts(client: &mut Client) -> bool {
+    let says = client.query([QueryFunction::QueryOperations]).send();
+    says.map_or(true, |says| {
+        [Operation::Encrypt, Operation::Decrypt]
+            .iter()
+            .all(|needed| says.operations.contains(&(*needed).into()))
+    })
 }
 
 /// The identifier in the target of what was moved, by that of the source.
@@ -451,7 +475,7 @@ fn to_another(s: &mut Session) {
                 let secret = kit::register(s, object, usage)?;
                 let folder = local::Folder::new(s)?;
                 let ids = [&key, &private, &public.as_str().into(), &secret];
-                let options = in_clear(s).check_use(true);
+                let options = in_clear(s);
                 let Second { client, made } = second;
                 let report = moved(s, client, made, &folder, &ids, options)?;
                 for (id, kind) in [
@@ -535,8 +559,14 @@ fn to_another(s: &mut Session) {
                     let how = material.map_or("not told", TransferMaterial::name);
                     format!("the key went {how}, not wrapped")
                 })?;
-                let bytes = kit::get_bytes(s, &key)?;
-                same(&bytes_there(client, &in_target(&report, &key)?)?, &bytes)
+                // Not with Get: a server may keep it wrapped, and give it so.
+                let compared = &report.objects[0].compared;
+                ensure(
+                    compared
+                        .iter()
+                        .any(|what| what == "Digest" || what == "Use"),
+                    || "nothing says that it is the same key".into(),
+                )
             })
         },
     );
@@ -547,8 +577,11 @@ fn bytes_there(client: &mut Client, id: &Identifier) -> Checked<Vec<u8>> {
     let got = client.get(id).send();
     let got = got.map_err(|error| Session::fail("Get in --to-host", error))?;
     match got.object.key_block() {
-        Some(block) => kit::block_bytes(block),
-        None => Err(Fail::wrong("Get in --to-host returned no key block")),
+        Some(block) if block.key_wrapping_data.is_none() => kit::block_bytes(block),
+        _ => Err(Fail::wrong(format!(
+            "Get in --to-host returned {}",
+            kit::describe(&got.object)
+        ))),
     }
 }
 

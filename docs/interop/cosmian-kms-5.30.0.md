@@ -8,7 +8,7 @@
 | Transports and encodings | TTLV over TLS, TTLV over HTTPS, JSON over HTTPS. The server offers no XML, and JSON only over HTTPS. |
 | Checks | 634 in each of the six configurations: 3804 |
 | Pass | 2719: 1886 with the library as it is by default, and 833 more only with the options that adapt it to a server (all but 12 of those over JSON, where the server refuses masks written by name, the library's default) |
-| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D33). |
+| Do not pass | 1085. Most are features Cosmian documents as missing and refuses cleanly, or things the KMIP version does not define; the rest are the discrepancies below (D1 to D34). |
 | Defects of the library found | None that contradicts the standard |
 
 Below the tables: [the differences](#the-differences), each with whose it is;
@@ -82,7 +82,7 @@ the *Server Version* (`5.30.0`).
 | `enumeration_names` | `Hexadecimal` | Over JSON it does not read the names with an underscore (`SHA_256`, D1) nor `IDPlaceholder` as an identifier (D2). |
 | `extension_names` | `ByName` | *Certify* reads its own *Certificate Attributes* only by name (D5). The profile also declares the product (`vendors::cosmian` at 5.30.0). |
 | `unreadable_attributes` | `Keep` | Its answers to *Get Attributes* and *Export* have attributes not as KMIP defines them (D6, D7, D9). |
-| `text_reading` | `Lenient` | It writes `SHA256` and `Invalid_Message` (K3). The default already; the profile says it so that the default may change. |
+| `text_reading` | `Lenient` | It writes `SHA256` and `Invalid_Message` (K3), and tags such as `CertificateSubjectCn` (D35). The default already; the profile says it so that the default may change. |
 | `negotiation` | `UnreadableIsRefusal` | It answers KMIP 3.0 in the 2.x layout (K1). The default already, as above. |
 
 What the server adds to KMIP (its own tags and values) is in its vendor
@@ -797,6 +797,8 @@ object of the suite left on the server.
 | D31 | Over HTTPS, the connection is closed after a *Validate* that answers Invalid | HTTPS | **Ambiguous** (HTTP allows it) |
 | D32 | *Re-certify* deactivates the old certificate | all | **Ambiguous** |
 | D33 | The *Digest* of AES and RSA keys it makes, and of those it keeps wrapped, is not of their *Key Material* | all | **Cosmian KMS** |
+| D34 | An EC key that is registered or imported is said to be of ECDH | all | **Cosmian KMS** |
+| D35 | JSON responses: tags of a certificate in another case (`CertificateSubjectCn`) | JSON | **Cosmian KMS** (read from KMIPKit 1.5.0 on) |
 | K1-K3 | Deviations known before this work | | **Cosmian KMS** (already handled) |
 
 ### What Cosmian answered
@@ -1663,7 +1665,8 @@ wrapped, and is kept so, has another too. Those of an EC private key and of an
 Ed25519 pair it made are right.
 
 **Reproduction.** *Create* of AES-256, *Get* in *Raw*, SHA-256 of it, and *Get
-Attributes* (2026-12-23, KMIP 2.1, TTLV over TLS). No row of the verification compares them.
+Attributes* (2026-12-23, KMIP 2.1, TTLV over TLS). Since 1.5.0 the row "Digest: of the Key
+Material" of the verification compares them: on 5.31.0 (2026-12-27) it says the same.
 
 **Standard.** Spec 2.1 §4.21 and 3.0 §4.24: the digest is calculated on the
 *Key Material*, on its bytes if it is a Byte String and on its TTLV if it is a
@@ -1672,6 +1675,65 @@ structure.
 **Verdict: Cosmian KMS.** It is seen when keys are [moved to another
 server](../transfer.md): the *Digest* cannot say that it is the same key, and
 its use can (`--check-use`).
+
+#### D34. An EC key that is registered is said to be of ECDH
+
+**What happens.** The *Cryptographic Algorithm* of a P-256 key given to
+*Register* as EC, or as ECDSA, is ECDH, the private key and the public one. So
+is that of a pair that *Import* takes. That of a pair made by *Create Key Pair* is
+the one asked for, EC or ECDSA.
+
+**Reproduction.** *Register* of a private key of P-256 in PKCS#8, with
+*Cryptographic Algorithm* EC in the *Key Block* and *Cryptographic Usage Mask*
+Sign, and *Get Attributes* (*Cryptographic Algorithm*). Seen on 5.30.0 on
+2026-12-23 when keys were moved to it, and on 5.31.0 on 2026-12-27 with
+*Register* (KMIP 2.1, TTLV over TLS) and with the row "Transfer: a key, a pair and
+a secret to another server" of the suite `transfer` (KMIP 2.0, 2.1 and 3.0 in the source).
+
+**Standard.** Spec 2.1 §4.13: it is the algorithm of the object, set when the object
+is created or registered. ECDH and ECDSA are values of their own, apart from EC, and a key
+that is registered to sign is not one of ECDH.
+
+**Verdict: Cosmian KMS.** The key works: it signs, and what it signs is verified. It is
+seen when keys are [moved to it](../transfer.md): the pair is there and is told as
+`differs`. A policy or an inventory that asks for the algorithm also reads ECDH.
+
+#### D35. Tags of a certificate in another case
+
+**What happens.** In JSON, the answer to *Get Attributes* of a certificate has tags whose
+names are not the normalized ones:
+
+| Written | Normalized |
+|---|---|
+| `CertificateSubjectCn`, `CertificateIssuerCn` | `CertificateSubjectCN`, `CertificateIssuerCN` |
+| `CertificateSubjectOu`, `CertificateIssuerOu` | `CertificateSubjectOU`, `CertificateIssuerOU` |
+| `CertificateSubjectSt`, `CertificateIssuerSt` | `CertificateSubjectST`, `CertificateIssuerST` |
+| `CertificateSubjectUid`, `CertificateIssuerUid` | `CertificateSubjectUID`, `CertificateIssuerUID` |
+| `CertificateSubjectDc`, `CertificateIssuerDc` | `CertificateSubjectDC`, `CertificateIssuerDC` |
+| `CertificateSubjectDnQualifier`, `CertificateIssuerDnQualifier` | `CertificateSubjectDNQualifier`, `CertificateIssuerDNQualifier` |
+| `PKCS12FriendlyName` | `PKCS_12FriendlyName` (D4 is the same name in a request) |
+
+The others of the subject and the issuer (`O`, `C`, `L`, `Email`, `SerialNumber`, `Title`)
+are right. They are inside `CertificateAttributes`, the server's own structure (D5), which a
+client reads by name only if it has the server's profile or its vendor tables.
+
+It is so only in its answers: in a request it reads `CertificateSubjectCN` as an
+*Attribute Reference*, and refuses `CertificateSubjectCn` (`data did not match any variant of
+untagged enum AttributeReference`). That reference is answered with no attribute, although
+the certificate has the name.
+
+**Reproduction.** *Get Attributes*, with only the *Unique Identifier* of a certificate, over
+`JSON/HTTPS` with KMIP 2.1. Seen on 5.31.0 on 2026-12-27.
+
+**Standard.** Profiles 2.1 §5.5.1.1 (§5.4.1.1 for XML), Normalizing Names: only the first
+letter of each word is changed, to a capital, so that "Certificate Subject CN" gives
+`CertificateSubjectCN`.
+
+**Verdict: Cosmian KMS.** KMIPKit 1.4.0 and earlier refused the whole answer (`unknown tag
+"CertificateSubjectCn"`), so that no attribute of a certificate could be read in JSON, and a
+[transfer](../transfer.md) that looked for its marks in the target stopped at it. From 1.5.0
+on, `TextReading::Lenient`, the default, reads the name of a tag in any case and with or
+without underscores. `Strict` refuses it, as before.
 
 ### Known before this work
 
@@ -1682,7 +1744,7 @@ already handles them.
 |---|---|---|---|
 | K1 | A KMIP 3.0 request is answered with a message whose header says 3.0 and whose layout is 2.x. | **Cosmian KMS** | `Client::negotiate` falls back (`client/mod.rs`). |
 | K2 | JSON: masks written as names are rejected; numbers are required. | **Cosmian KMS** | `MaskNames::Number`, in the server's profile (`profiles/cosmian-kms/profile.yaml`); until 2026-12-09 the JSON encoder always wrote masks as numbers. Since then the verification's standard way writes names, and over JSON every check that sends a mask fails that way, by design. |
-| K3 | JSON responses: enumeration names that differ from the normalized ones in underscores (`Invalid_Message`, `SHA256`). | **Cosmian KMS** | The decoders accept them (`spec/mod.rs`). D1 is the same defect in the other direction, which the library does not handle. |
+| K3 | JSON responses: enumeration names that differ from the normalized ones in underscores (`Invalid_Message`, `SHA256`). | **Cosmian KMS** | The decoders accept them (`spec/mod.rs`), and from 1.5.0 on tags too (D35). D1 is the same defect in the other direction, which the library does not handle. |
 
 ### Consistent with the documentation
 

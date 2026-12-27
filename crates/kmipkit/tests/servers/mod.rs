@@ -124,7 +124,7 @@ pub fn serve_suites(certificates: &Certificates) -> [Server; 2] {
         let mut state = server.state.lock().unwrap();
         state.versions = vec![Version::V3_0, Version::V2_1, Version::V2_0];
         (state.signs_tokens, state.signs, state.authenticates) = (true, true, true);
-        (state.issues, state.unique_names) = (true, true);
+        (state.issues, state.unique_names, state.computes) = (true, true, true);
         state.moves = crate::fake::moving::Moves::ExportAndImport;
         state.sends_unreadable_attribute = false;
         drop(state);

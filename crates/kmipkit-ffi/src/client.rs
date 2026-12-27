@@ -538,8 +538,8 @@ pub const KMIP_XML_NAMESPACE_OMITTED: u32 = 1;
 pub const KMIP_XML_NAMESPACE_WRITTEN: u32 = 2;
 
 /// JSON and XML are read with two forms the Profiles do not define: names
-/// that differ only in underscores, and short hexadecimal numbers (the
-/// default).
+/// that differ only in underscores or in upper and lower case, and short
+/// hexadecimal numbers (the default).
 pub const KMIP_TEXT_READING_LENIENT: u32 = 1;
 /// JSON and XML are read only in the forms the Profiles define.
 pub const KMIP_TEXT_READING_STRICT: u32 = 2;
