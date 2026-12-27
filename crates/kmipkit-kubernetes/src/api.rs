@@ -200,7 +200,7 @@ pub struct KmipConnectionSpec {
 pub struct ConnectionStatus {
     /// The KMIP version agreed with the server.
     pub kmip_version: Option<String>,
-    /// `Ready`: whether the server answered, and why not.
+    /// `Ready`: whether the server answered this client, and why not.
     #[serde(default)]
     pub conditions: Vec<Condition>,
 }

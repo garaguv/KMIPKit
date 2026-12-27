@@ -18,7 +18,7 @@ use kmipkit::protocol::attributes::{
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::objects::{self, KeyBlock, ManagedObject};
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType,
+    CryptographicAlgorithm, CryptographicUsageMask, Enumeration, Mask, ObjectType, QueryFunction,
     RecommendedCurve, ResultReason, RevocationReasonCode, SecretDataType, State, Tag,
 };
 use kmipkit::transport::Encoding;
@@ -56,14 +56,28 @@ impl fmt::Display for Failure {
 
 /// An error of the library or of the server: `KmipTls`, `KmipServer`... after
 /// its kind. Its text never quotes a secret (docs/secrets.md).
+/// `AuthenticationFailed`, if the server does not take who the client is: without
+/// the words of the server, which may repeat what it was given.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
+        if refused_with(&error, ResultReason::AuthenticationNotSuccessful) {
+            return Failure::new(
+                "AuthenticationFailed",
+                "the server refused who the client is: look at the certificate, and at the user name, \
+                 the password or the device, of the Secret of the connection",
+            );
+        }
         let mut message = error.to_string();
         if let Some(detail) = error.detail() {
             message = format!("{message} ({detail})");
         }
         Failure::new(&format!("Kmip{:?}", error.kind()), message)
     }
+}
+
+/// Whether the server refused a request, and for this reason.
+fn refused_with(error: &Error, why: ResultReason) -> bool {
+    matches!(error, Error::Server { reason: Some(reason), .. } if *reason == why)
 }
 
 /// Who the client is: what the Secret of a connection has.
@@ -361,6 +375,29 @@ fn connect(
         builder = builder.credential(device);
     }
     Ok(builder.connect()?)
+}
+
+/// Asks a *Query* of the server, and gives the KMIP version and what there is to
+/// say of the answer. A connection that opened does not say that the server takes
+/// the credential, nor does *Discover Versions*, which some answer to anybody.
+pub fn check(client: &mut Client) -> Result<(Version, &'static str), Failure> {
+    let answer = client.query([QueryFunction::QueryOperations]).send();
+    Ok((client.version(), note(answer.map(drop))?))
+}
+
+/// What to say of the answer to a *Query*. A server that does not have it, or
+/// denies it to this client, has taken who the client is.
+fn note(answer: Result<(), Error>) -> Result<&'static str, Failure> {
+    match answer {
+        Ok(()) => Ok(""),
+        Err(error) if refused_with(&error, ResultReason::PermissionDenied) => {
+            Ok("; it does not let this client ask it what it does (Query: Permission Denied)")
+        }
+        Err(error) if refused_with(&error, ResultReason::OperationNotSupported) => {
+            Ok("; it cannot be asked what it does (Query: Operation Not Supported)")
+        }
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// What the server says of an object. What it does not say is `None`.
@@ -885,8 +922,7 @@ fn not_retired(error: Error, version: Version) -> Failure {
     // Standard: KMIP 3.0, 6.1.14, has Permission Denied among the errors of
     //           Deactivate; who may do it is for the server to say.
     // Tested:   a_destroy_refused_over_kmip_3_0; docs/interop.md.
-    let denied = matches!(&error, Error::Server { reason: Some(reason), .. }
-        if *reason == ResultReason::PermissionDenied);
+    let denied = refused_with(&error, ResultReason::PermissionDenied);
     let mut failure = Failure::from(error);
     if denied && version == Version::V3_0 {
         failure.message += ". The connection speaks KMIP 3.0, and some servers let nobody do \
@@ -996,6 +1032,8 @@ pub fn fetch(
 
 #[cfg(test)]
 mod tests {
+    use kmipkit::spec::ResultStatus;
+
     use super::*;
 
     /// What is made of the pages of `size` of a server that says it has `located`,
@@ -1037,6 +1075,26 @@ mod tests {
         let twice = ["a", "a", "b", "b"];
         let both = Ok(vec!["a".to_string(), "b".to_string()]);
         assert_eq!(paged(&twice, 9, Some(4), true), both);
+    }
+
+    #[test]
+    fn what_the_answer_to_a_query_says() {
+        let refused = |reason: ResultReason| {
+            note(Err(Error::Server {
+                status: ResultStatus::OperationFailed.into(),
+                reason: Some(reason.into()),
+                message: Some("not with hunter2".into()),
+                sent: None,
+            }))
+        };
+        assert_eq!(note(Ok(())), Ok(""));
+        let without = refused(ResultReason::OperationNotSupported).unwrap();
+        assert!(without.contains("Not Supported"), "{without}");
+        let failure = refused(ResultReason::AuthenticationNotSuccessful).unwrap_err();
+        assert_eq!(failure.reason, "AuthenticationFailed");
+        assert!(!failure.message.contains("hunter2"), "{failure}");
+        let failure = refused(ResultReason::GeneralFailure).unwrap_err();
+        assert_eq!(failure.reason, "KmipServer");
     }
 
     #[test]

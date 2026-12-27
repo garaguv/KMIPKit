@@ -255,16 +255,16 @@ pub async fn reconcile_connection(
 ) -> Result<Action, kube::Error> {
     let namespace = one.namespace().unwrap_or_default();
     let before = one.status.clone().unwrap_or_default();
-    let version = operator
-        .kms_of(&namespace, KmipConnection::clone(&one), |client| {
-            Ok(client.version().to_string())
-        })
+    let answer = operator
+        .kms_of(&namespace, KmipConnection::clone(&one), kms::check)
         .await;
-    let outcome = version
-        .clone()
-        .map(|version| Some(("Connected", format!("the server speaks KMIP {version}"))));
+    let version = answer.as_ref().ok().map(|(version, _)| version.to_string());
+    let outcome = answer.map(|(version, note)| {
+        let said = format!("the server speaks KMIP {version}{note}");
+        Some(("Connected", said))
+    });
     let now = ConnectionStatus {
-        kmip_version: version.ok(),
+        kmip_version: version,
         conditions: ready(&before.conditions, one.metadata.generation, &outcome),
     };
     let api = Api::namespaced(operator.client.clone(), &namespace);

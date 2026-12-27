@@ -70,7 +70,17 @@ spec:
   secretName: kms-client
 ```
 
-`kubectl get kmipconnections` says whether it connected. The keys of the Secret
+`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a
+*Query* with the credential, every `refreshSeconds` (3600) and when the connection changes.
+
+| Reason | Ready | |
+|---|---|---|
+| `Connected` | True | The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used |
+| `AuthenticationFailed` | False | The server refused the certificate, or the user name, the password or the device of the Secret |
+| `InvalidSpec`, `InvalidSecret`, `SecretNotFound`, `Forbidden` | False | Something is wrong or missing in the namespace. The message says what |
+| `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
+
+The keys of the Secret
 are those cert-manager writes, so a `Certificate` can keep it renewed: each look
 at the KMS reads the Secret again.
 
@@ -185,6 +195,7 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
 | `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others |
 | `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
+| `AuthenticationFailed` | False | The server refused who the client is: see [the connection](#connect) |
 | `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
 
 What the object may do beyond what was declared is in `status.extraUsage`; it is

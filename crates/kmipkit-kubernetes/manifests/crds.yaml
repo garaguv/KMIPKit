@@ -196,7 +196,7 @@ spec:
             properties:
               conditions:
                 default: []
-                description: "`Ready`: whether the server answered, and why not."
+                description: "`Ready`: whether the server answered this client, and why not."
                 items:
                   description: >-
                     Condition contains details for one aspect of the current state of this API

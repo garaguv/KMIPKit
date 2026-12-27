@@ -28,6 +28,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
   [one release for every package](../../docs/releases.md#one-release-for-every-package).
 - The manifests mount an empty `/tmp` in memory in the two programs, where they write the
   revocation lists of a connection. Apply `crds.yaml` and the two manifests again.
+- Breaking: a `KmipConnection` is Ready when the KMS answers a *Query* sent with the credential of this
+  client. Before, with `kmipVersion` it was enough that TLS connected, and without it that the server said its
+  versions, which some servers say to anybody: a wrong password was seen only when an object was used. One
+  that was Ready with a credential that the server refuses is not any more: write the right one in its
+  Secret.
+- Breaking: when the server refuses who the client is, the reason is `AuthenticationFailed`, in the
+  resources and in the events of a volume, and no longer `KmipServer`: change it in what looks for that word.
 
 ### Fixed
 

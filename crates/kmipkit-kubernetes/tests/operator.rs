@@ -163,6 +163,41 @@ async fn a_connection() {
 }
 
 #[tokio::test]
+async fn ready_is_that_the_server_takes_the_client() {
+    let lab = Lab::new();
+    let tried = async |password: &str, version: Value| {
+        let mut values = lab.identity();
+        values.push(("username", b"operator".to_vec()));
+        values.push(("password", password.into()));
+        lab.secret("team", "kms-client", &values);
+        let spec = json!({"spec": {"kmipVersion": version}});
+        lab.apply("kmipconnections", "team", "kms", spec);
+        let one = Arc::new(lab.get("kmipconnections", "team", "kms").unwrap());
+        reconcile_connection(one, lab.operator()).await.unwrap();
+        lab.ready("kmipconnections", "kms")
+    };
+    lab.kms.state.lock().unwrap().password = Some(("operator".into(), "hunter2".into()));
+    // With the version said nothing is asked to connect, and without it only
+    // what the server answers to anybody.
+    for version in [json!("2.1"), Value::Null] {
+        let (ready, reason, _) = tried("hunter2", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (true, "Connected"), "{version}");
+        let (ready, reason, message) = tried("not-this-one", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (false, "AuthenticationFailed"));
+        assert!(!message.contains("not-this-one"), "{message}");
+        assert!(lab.status("kmipconnections", "kms")["kmipVersion"].is_null());
+        // The server knows the client, and does not let it ask.
+        lab.kms.state.lock().unwrap().refuses = vec![Operation::Query];
+        let (ready, reason, message) = tried("hunter2", version.clone()).await;
+        assert_eq!((ready, reason.as_str()), (true, "Connected"), "{message}");
+        assert!(message.contains("Permission Denied"), "{message}");
+        let (ready, reason, _) = tried("not-this-one", version).await;
+        assert_eq!((ready, reason.as_str()), (false, "AuthenticationFailed"));
+        lab.kms.state.lock().unwrap().refuses.clear();
+    }
+}
+
+#[tokio::test]
 async fn the_rest_of_a_connection_reaches_the_server() {
     let lab = Lab::new();
     let look = async || {

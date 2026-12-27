@@ -80,7 +80,10 @@ async fn a_slow_kms_is_said_before_the_driver_gives_up() {
             json!({"port": slow, "exchangeTimeoutSeconds": 5}),
             "did not give the objects in 2 seconds",
         ),
-        (json!({"exchangeTimeoutSeconds": 1}), "timed out"),
+        (
+            json!({"exchangeTimeoutSeconds": 1}),
+            "the server did not answer in time",
+        ),
     ] {
         lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
         let mut mount = tonic::Request::new(request(&lab, "team", objects));
@@ -227,6 +230,13 @@ async fn what_cannot_be_mounted_says_why_and_no_secret() {
         let message = refused(client.mount(request(&lab, "team", objects)).await);
         assert!(message.contains(says), "{objects}: {message}");
     }
+
+    // A server that asks for a password, which the Secret does not have.
+    let password = |wanted| lab.kms.state.lock().unwrap().password = wanted;
+    password(Some(("operator".into(), "hunter2".into())));
+    let message = refused(client.mount(request(&lab, "team", good)).await);
+    assert!(message.starts_with("AuthenticationFailed"), "{message}");
+    password(None);
 
     // The namespace is the pod's: the connection of another is not there.
     let message = refused(client.mount(request(&lab, "other", good)).await);
