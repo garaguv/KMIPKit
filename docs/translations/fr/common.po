@@ -3403,7 +3403,7 @@ msgstr "Aucune, et `extension_names` n'est pas mesuré."
 
 #: docs/rust/probe.md
 msgid "What the profile says the product is, its version and who makes it."
-msgstr "Quel est le produit selon le profil, sa version et qui le fait."
+msgstr "Ce que le profil dit du produit : son nom, sa version et son éditeur."
 
 #: docs/rust/probe.md
 msgid "The identifier of the run, in the names of its objects: letters and digits, at most 32."
@@ -6575,7 +6575,7 @@ msgstr "La bibliothèque native"
 
 #: bindings/csharp/examples/README.md
 msgid "`5696` (Cosmian KMS: `9998`)"
-msgstr "`5696` (Cosmian KMS: `9998`)"
+msgstr "`5696` (Cosmian KMS : `9998`)"
 
 #: bindings/csharp/examples/README.md
 msgid "what the server says"

@@ -23,6 +23,10 @@ mot, il s'ajoute ici dans le même changement.
   entre un nombre et son unité. Jamais dans du code.
 - Les noms d'opération sont masculins : « un *Create* », « le *Get* ».
 - *From 1.5.0 on* se dit « À partir de la 1.5.0 ».
+- Un programme se lance ou se teste « avec » un serveur (*against a server*), pas
+  « contre » lui.
+- *may have done it*, d'un serveur qui n'a pas répondu, est « l'a peut-être
+  exécuté » : « a pu le faire » se lirait « a réussi à le faire ».
 - *may* est « peut » ; *must*, « doit » ou « il faut » ; *should*, « devrait ».
   L'un ne remplace jamais l'autre : dans un avertissement, la différence protège
   des clés.
@@ -33,7 +37,7 @@ mot, il s'ajoute ici dans le même changement.
 | Terme | Pourquoi |
 |---|---|
 | Ce qui est en italique avec une majuscule : *Create*, *Unique Identifier*, *Active* | Ce sont les noms du standard KMIP, tels qu'ils sont dans la spécification, les traces et les erreurs. |
-| Les types de KMIP : Text String, Byte String, Big Integer, Date Time… | De même. |
+| Les types de KMIP : Text String, Byte String, Big Integer, Date Time… | De même. Ils sont masculins : « un Byte String ». |
 | Tout ce qui est en `code`, les commandes, les noms de paramètres, les textes d'erreur | Ils se cherchent tels quels. |
 | Les titres des changelogs et des décisions d'architecture, dans le menu | Ces pages n'existent qu'en anglais. |
 | KMS, HSM, TTLV, TLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, nonce, hash | C'est ainsi qu'on les dit en français. |
@@ -111,6 +115,7 @@ chose dans ces pages :
 | field | champ |
 | file | fichier |
 | fingerprint (of a value) | empreinte |
+| garbage collector | ramasse-miettes |
 | guard (of crypto-agility) | garde-fou |
 | guide | guide |
 | handshake | négociation TLS |
@@ -147,11 +152,13 @@ chose dans ces pages :
 | on, off | activé, désactivé |
 | operation | opération |
 | option, setting | option, paramètre |
+| output (of an operation, kept on the server) | résultat |
 | package | paquet |
 | passphrase, password | phrase secrète, mot de passe |
 | payload | charge utile |
 | policy | politique |
 | post-quantum | post-quantique |
+| preview (of a request) | aperçu |
 | private key, public key | clé privée, clé publique |
 | probe | sonde ; « sonder » |
 | program | programme |
@@ -189,6 +196,7 @@ chose dans ces pages :
 | specification, standard (KMIP); standard (PCI DSS, ENS: rules to follow) | spécification, standard ; norme |
 | spelling, form | écriture, forme |
 | split key, share | clé fractionnée, part |
+| start (of a shortcut) | début d'appel |
 | state | état |
 | store (of policies) | magasin |
 | stream | flux |
