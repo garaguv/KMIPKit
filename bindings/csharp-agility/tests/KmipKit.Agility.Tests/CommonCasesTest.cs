@@ -79,7 +79,7 @@ public class CommonCasesTest
     public void CommonAgilityPageOfSizeZero()
     {
         using Connected on = RotationTest.On();
-        string made = on.Make("dek", "csharp-common-page");
+        Id made = on.Make("dek", "csharp-common-page");
         Assert.Contains(on.Guard.Inventory(on.Client, pageSize: 0).Keys, key => key.UniqueIdentifier == made);
     }
 

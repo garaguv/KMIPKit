@@ -14,7 +14,7 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
-from kmipkit import Batch, BatchResults, Client, Item, KmipError, Refuse, Request, Verdict
+from kmipkit import Batch, BatchResults, Client, Id, Item, KmipError, Refuse, Request, Verdict
 from kmipkit.constants import CryptographicAlgorithm, ObjectType, Operation, State, Tag
 
 import kmipkit_agility as agility
@@ -80,7 +80,7 @@ class Between:
         return self._client.send_batch(batch)
 
 
-def make(guard: Guard, client: Client, recipe: str, name: str) -> str:
+def make(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     """An Active key, or pair, of `recipe`: its identifier."""
     made = guard.create_key(client, recipe, name)
     client.activate(made.unique_identifier)
@@ -124,7 +124,7 @@ def test_a_key_is_rotated_and_found_by_its_name(server: Server) -> None:
         with pytest.raises(AgilityError) as waits:
             guard.key(client, "python-orders")
         assert waits.value.status == agility.NOT_FOUND
-        assert later.created.unique_identifier in str(waits.value)
+        assert str(later.created.unique_identifier) in str(waits.value)
         for wrong in (-1, 1 << 32):
             with pytest.raises(ValueError):
                 guard.rotate(client, "dek", "python-orders", offset=wrong)

@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { AsyncPool, Client, Tag } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
-import { AgilityStatus, Guard, Inventory, Mode, Policy, statusHasTrouble } from '../src/index.ts';
+import { AgilityStatus, CentralStatus, Guard, Inventory, Mode, Policy } from '../src/index.ts';
 import { aes, closing, connected, failed, make, Operation, options, Server } from './helpers.ts';
 
 const policy = (days = '90') => `\
@@ -43,9 +43,9 @@ test('common_agility_status_that_needs_a_person', async () => {
   for (const [said, json] of rows('agility_status_that_needs_a_person')) {
     const status = unhex(json!).toString();
     if (said === 'refused') {
-      await failed(() => statusHasTrouble(status), AgilityStatus.INVALID_ARGUMENT);
+      await failed(() => CentralStatus.of(status), AgilityStatus.INVALID_ARGUMENT);
     } else {
-      assert.equal(String(statusHasTrouble(status)), said, status);
+      assert.equal(String(CentralStatus.of(status).hasTrouble), said, status);
     }
   }
 });

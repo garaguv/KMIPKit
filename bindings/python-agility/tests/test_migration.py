@@ -100,7 +100,7 @@ recipes:
         guard.set_policy(made)
 
 
-def old_key(guard: Guard, client: Client, recipe: str, name: str) -> str:
+def old_key(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:
     """A key made before the policy changed, which it does then."""
     policy(guard, 128, "ECDSA")
     key = make(guard, client, recipe, name)
@@ -164,7 +164,7 @@ def test_a_migration_stopped_at_each_request_goes_on(server: Server, recipe: str
                 assert why.status == agility.UNFINISHED and why.unfinished is not None
                 assert why.unfinished.named == old
                 assert (why.unfinished.replaced, why.unfinished.waiting) == ([old], [new])
-                assert old in str(why) and why.checks is None
+                assert str(old) in str(why) and why.checks is None
                 unfinished += 1
                 continue
             assert again is None or again.created.unique_identifier == new
@@ -257,7 +257,7 @@ def test_data_without_a_tag_is_wrong(server: Server) -> None:
         old = old_key(guard, client, "dek", "python-wrong")
         data = client.encrypt(old, ORDER).data
         assert data is not None and guard.migrate(client, "dek", "python-wrong") is not None
-        kept = Encrypted(old, data, authenticated_encryption_additional_data=b"shelf 7")
+        kept = Encrypted(str(old), data, authenticated_encryption_additional_data=b"shelf 7")
         for through in (False, True):
             failed(
                 lambda through=through: guard.reencrypt(  # type: ignore[misc]

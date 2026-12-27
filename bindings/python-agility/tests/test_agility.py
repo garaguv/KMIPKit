@@ -1244,7 +1244,7 @@ def test_what_is_not_of_its_class_is_refused(tmp_path: Path, server: Server) -> 
     with Policy.from_yaml(POLICY) as policy, Guard(policy, Mode.ENFORCE) as guard:
         with Source.folder(tmp_path) as source:
             for wrong in (
-                lambda: Guard(source),
+                lambda: Guard(source, Mode.ENFORCE),
                 lambda: guard.set_policy(source),
                 lambda: Store(policy),
                 lambda: agility.validate(tmp_path, keys=[policy]),
