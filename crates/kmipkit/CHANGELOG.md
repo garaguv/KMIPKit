@@ -23,6 +23,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `ttlv::encode`, and the encoders of JSON and XML, refuse an item whose tag is none of KMIP, with the
   new `EncodeError::InvalidTag`: one could be made, of a constant that is not in the documentation, and
   what was written could not be read.
+- The README counts the crates it depends on as they are, eight: `openssl-sys` and `foreign-types`, which
+  `openssl` already brought, were not in it. The example `async_pool` says when the first connection is
+  opened.
 
 ## [1.5.0] - 2026-12-27
 
