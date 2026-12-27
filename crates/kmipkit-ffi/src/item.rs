@@ -1045,7 +1045,7 @@ pub unsafe extern "C" fn kmip_tag_in_version(tag: u32, version: u32) -> bool {
 /// program compares it with `kmip_abi_version()` before anything else;
 /// the bindings refuse a library of another ABI. The rule is
 /// docs/decisions/0021-versions-and-releases.md.
-pub const KMIP_ABI_VERSION: u32 = 1;
+pub const KMIP_ABI_VERSION: u32 = 2;
 
 /// The version of the binary interface of the library that is running:
 /// what `KMIP_ABI_VERSION` was when it was built. A program compiled

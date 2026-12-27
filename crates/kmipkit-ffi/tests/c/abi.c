@@ -1841,30 +1841,8 @@ static kmip_item *new_extension(const char *vendor, bool critical)
     return extension;
 }
 
-/* Knows the extensions of "acme", which it answers with one of its own. */
-static uint32_t on_extension(void *user, uint32_t operation, const kmip_item *extension,
-                             uint32_t version, kmip_item **answer, kmip_refusal *refusal)
-{
-    int *asked = user;
-    (*asked)++;
-    CHECK(operation == KMIP_OPERATION_DISCOVER_VERSIONS && version == KMIP_VERSION_2_1);
-    CHECK(*answer == NULL);
-    char *vendor = kmip_item_copy_text(kmip_item_child(extension, KMIP_TAG_VENDOR_IDENTIFICATION));
-    const bool known = vendor != NULL && strcmp(vendor, "acme") == 0;
-    const bool forbidden = vendor != NULL && strcmp(vendor, "forbidden") == 0;
-    kmip_string_free(vendor);
-    if (forbidden) {
-        kmip_refusal_set_message(refusal, "not this vendor");
-        return KMIP_RESULT_REASON_PERMISSION_DENIED;
-    }
-    if (!known) {
-        return KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
-    }
-    *answer = new_extension("acme", false);
-    return 0;
-}
-
-/* The same, of all those of the request at once: two answers to "acme". */
+/* Knows the extensions of "acme", each of which it answers with one of its
+ * own; the first of a request is one of "acme", and critical. */
 static uint32_t on_extensions(void *user, uint32_t operation, const kmip_item *extensions,
                               uint32_t version, kmip_item *answers, kmip_refusal *refusal)
 {
@@ -1872,16 +1850,36 @@ static uint32_t on_extensions(void *user, uint32_t operation, const kmip_item *e
     (*asked)++;
     CHECK(operation == KMIP_OPERATION_DISCOVER_VERSIONS && version == KMIP_VERSION_2_1);
     CHECK(kmip_item_count(extensions) == 2 && kmip_item_count(answers) == 0);
-    kmip_item *answer = NULL;
-    uint32_t reason =
-        on_extension(&(int){0}, operation, kmip_item_at(extensions, 1), version, &answer, refusal);
-    kmip_item_free(answer);
-    if (reason != 0) {
-        return reason;
+    bool unknown = false;
+    for (size_t i = 0; i < kmip_item_count(extensions); i++) {
+        const kmip_item *extension = kmip_item_at(extensions, i);
+        char *vendor =
+            kmip_item_copy_text(kmip_item_child(extension, KMIP_TAG_VENDOR_IDENTIFICATION));
+        const bool known = vendor != NULL && strcmp(vendor, "acme") == 0;
+        const bool forbidden = vendor != NULL && strcmp(vendor, "forbidden") == 0;
+        kmip_string_free(vendor);
+        if (forbidden) {
+            kmip_refusal_set_message(refusal, "not this vendor");
+            return KMIP_RESULT_REASON_PERMISSION_DENIED;
+        }
+        if (known) {
+            CHECK(kmip_item_add(answers, new_extension("acme", false)));
+        } else {
+            bool critical = false;
+            CHECK(kmip_item_get_boolean(
+                kmip_item_child(extension, KMIP_TAG_CRITICALITY_INDICATOR), &critical));
+            unknown = unknown || critical;
+        }
     }
-    CHECK(kmip_item_add(answers, new_extension("acme", false)));
-    CHECK(kmip_item_add(answers, new_extension("acme", false)));
-    return 0;
+    return unknown ? KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION : 0;
+}
+
+/* Understands none, and says nothing of why. */
+static uint32_t on_no_extension(void *user, uint32_t operation, const kmip_item *extensions,
+                                uint32_t version, kmip_item *answers, kmip_refusal *refusal)
+{
+    (void)user, (void)operation, (void)extensions, (void)version, (void)answers, (void)refusal;
+    return KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION;
 }
 
 /* The reason of the answer to a Discover Versions with an extension of
@@ -1936,30 +1934,23 @@ static void test_message_extensions(void)
           KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
     CHECK(extensions == 0);
     handler.user = &asked;
-    handler.on_message_extension = on_extension;
+    handler.on_message_extensions = on_extensions;
+    CHECK(extended(&handler, "acme", false, &extensions) == 0);
+    CHECK(extensions == 2 && asked == 1);
+    /* One it does not understand is ignored, or, critical, refuses the message. */
     CHECK(extended(&handler, "other", false, &extensions) == 0);
-    CHECK(extensions == 1 && asked == 2);
-    /* One it does not understand and is critical refuses the message. */
+    CHECK(extensions == 1);
     CHECK(extended(&handler, "other", true, &extensions) ==
           KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
     CHECK(extensions == 0);
     CHECK(extended(&handler, "forbidden", false, &extensions) ==
           KMIP_RESULT_REASON_PERMISSION_DENIED);
-    CHECK(extensions == 0);
-
-    /* All at once: the other function is not called. */
-    int whole = 0;
-    asked = 0;
-    handler.user = &whole;
-    handler.on_message_extensions = on_extensions;
-    CHECK(extended(&handler, "acme", false, &extensions) == 0);
-    CHECK(extensions == 2 && whole == 1 && asked == 0);
-    /* The one of "acme" is critical, so what is not understood refuses. */
+    CHECK(extensions == 0 && asked == 4);
+    /* The one of "acme" is critical, so understanding none refuses. */
+    handler.on_message_extensions = on_no_extension;
     CHECK(extended(&handler, "other", false, &extensions) ==
           KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION);
-    CHECK(extended(&handler, "forbidden", false, &extensions) ==
-          KMIP_RESULT_REASON_PERMISSION_DENIED);
-    CHECK(extensions == 0 && whole == 3);
+    CHECK(extensions == 0);
 }
 
 static void test_transport_in_text(void)

@@ -186,7 +186,7 @@ says so, and the heading of the release gives the new number.
   server one by one. `kmip_respond_with`: the time of the response and the limits of the
   request.
 - `on_message_extensions` in `kmip_handler`: the *Message Extensions* of a request, all
-  at once. `on_message_extension` is not called if it is there.
+  at once.
 - `kmip_error_closed_here`: whether the connection of a listener ended because the
   program closed it.
 - `KMIP_NO_WAIT` in `accept_timeout_ms`: `kmip_listener_accept` does not wait.
@@ -211,6 +211,9 @@ says so, and the heading of the release gives the new number.
 - Breaking, in `kmipkit_otel.h`: a pool observed twice is reported once, under its last
   name, and one that was closed reports nothing. For two names, use two pools. The meter
   and the tracer have the version of the library.
+- Breaking: `on_message_extension` of `kmip_handler`, called for each *Message Extension*
+  by itself, is no more. Set `on_message_extensions`, called once with all those of a
+  request, and add the answers to its last structure with `kmip_item_add`.
 
 ### Changed
 
@@ -226,6 +229,10 @@ A program that gave a wrong list sees this:
   an empty list, so what the program meant to give was left out without a word: a
   connection pinned to no version, a request without its credentials. A null `items`
   with a count of 0 is still an empty list.
+- Breaking: the ABI is 2 (`KMIP_ABI_VERSION`): the installed library is
+  `libkmipkit_c.so.2` (macOS `libkmipkit_c.2.dylib`), and a program built with an
+  earlier header does not start with it. Compile it again with the headers of this
+  version.
 
 ## [1.3.0] - 2026-12-24
 

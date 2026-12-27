@@ -2835,7 +2835,6 @@ class kmip_handler(Structure):
         ("on_notify", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_notify_request), c_void_p)),
         ("on_query", CFUNCTYPE(c_uint32, c_void_p, POINTER(kmip_query_request), c_uint32, POINTER(kmip_query_response), c_void_p)),
         ("on_message", CFUNCTYPE(None, c_void_p, c_uint32)),
-        ("on_message_extension", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, POINTER(c_void_p), c_void_p)),
         ("on_message_extensions", CFUNCTYPE(c_uint32, c_void_p, c_uint32, c_void_p, c_uint32, c_void_p, c_void_p)),
     ]
 
@@ -3580,7 +3579,7 @@ KMIP_DATA_INDEX = 0x2
 KMIP_ENCODING_TTLV = 0x0
 KMIP_ENCODING_JSON = 0x1
 KMIP_ENCODING_XML = 0x2
-KMIP_ABI_VERSION = 0x1
+KMIP_ABI_VERSION = 0x2
 KMIP_TIME_STAMP_OMITTED = 0x1
 KMIP_TIME_STAMP_NOW = 0x2
 KMIP_TIME_STAMP_AT = 0x3

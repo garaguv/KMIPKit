@@ -27,7 +27,7 @@ do is added to the ABI, for every language.
 
 | | |
 |---|---|
-| File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.1` (macOS: `libkmipkit_c.1.dylib`): the number is the ABI ([building](building.md)). |
+| File | `libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](building.md)). |
 | ABI | `kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `1`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](../releases.md#the-abi-of-the-c-library)). |
 | Symbols | Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](../../crates/kmipkit-ffi/abi.txt) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header. |
 | Optional parts | The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](probe.md). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does. |

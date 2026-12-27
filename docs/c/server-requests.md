@@ -59,9 +59,6 @@ static uint32_t on_extensions(void *user, uint32_t operation, const kmip_item *e
 }
 ```
 
-`on_message_extension`, of 1.4.0, is called for each one by itself, with a place
-for one answer. It is not called if `on_message_extensions` is there.
-
 ## Running a listener
 
 A server opens connections to clients that listen for it. This program

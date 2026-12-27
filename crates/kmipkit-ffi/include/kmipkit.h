@@ -1514,7 +1514,7 @@ bool kmip_tag_in_version(uint32_t tag, uint32_t version);
  * the bindings refuse a library of another ABI. The rule is
  * docs/decisions/0021-versions-and-releases.md.
  */
-#define KMIP_ABI_VERSION 1u
+#define KMIP_ABI_VERSION 2u
 
 /**
  * The version of the binary interface of the library that is running:
@@ -5094,26 +5094,9 @@ typedef struct kmip_handler {
      */
     void (*on_message)(void *, uint32_t);
     /**
-     * A *Message Extension*, what a vendor adds to a request: called for
-     * each one, before any request of the message is performed. It is
-     * given the operation of the request (`KMIP_OPERATION_*`), the
-     * extension (the item of a `kmip_message_extension`, which
-     * `kmip_message_extension_from_item` reads) and the version of KMIP of the
-     * message. It returns 0 if it understood it, and may leave in the item
-     * pointer, null when it is called, the *Message Extension* to put in
-     * the response: the library frees it. It returns
-     * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
-     * understand it, which ignores it, or refuses the whole message if it
-     * is critical, as KMIP asks. Any other reason refuses the whole
-     * message: nothing of it is performed. Null: none is understood. Since
-     * 1.4.0: an older library does not call it. It cannot see the others of
-     * the request: `on_message_extensions` does, and this one is not called
-     * if that one is there.
-     */
-    uint32_t (*on_message_extension)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item **, kmip_refusal *);
-    /**
-     * The *Message Extensions* of a request, all at once: called for each
-     * request that has any, before any request of the message is performed.
+     * The *Message Extensions* of a request, what vendors add to it, all at
+     * once: called for each request that has any, before any request of the
+     * message is performed.
      * It is given the operation of the request (`KMIP_OPERATION_*`), a
      * structure whose items are the extensions, in their order
      * (`kmip_item_count` and `kmip_item_at`, and
@@ -5126,9 +5109,8 @@ typedef struct kmip_handler {
      * `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
      * understands none: they are ignored if none is critical, and the whole
      * message is refused if one is, as KMIP asks. Any other reason refuses
-     * the whole message: nothing of it is performed. Null:
-     * `on_message_extension`, if it is there. From 1.5.0 on: an older library
-     * does not call it.
+     * the whole message: nothing of it is performed. Null: none is
+     * understood. From 1.5.0 on.
      */
     uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *);
 } kmip_handler;

@@ -2970,7 +2970,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 64,
+  size: 56,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -2978,8 +2978,7 @@ export const kmip_handler = {
     on_notify: [24, 'p'],
     on_query: [32, 'p'],
     on_message: [40, 'p'],
-    on_message_extension: [48, 'p'],
-    on_message_extensions: [56, 'p'],
+    on_message_extensions: [48, 'p'],
   },
 } as const;
 
@@ -3676,7 +3675,7 @@ export const OPTIONAL: Readonly<Record<string, string>> = {
   kmip_probe_result_free: 'probe',
 };
 
-export const KMIP_ABI_VERSION = 1;
+export const KMIP_ABI_VERSION = 2;
 export const KMIP_UNREAD_ANSWER_MAX = 1048576;
 export const KMIP_ENVELOPE_SEGMENT_SIZE = 65536;
 export const KMIP_ENVELOPE_MIN_SEGMENT_SIZE = 16;

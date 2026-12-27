@@ -90,33 +90,9 @@ pub struct kmip_handler {
     /// requests: what they receive is written in that version. Null: not
     /// told.
     pub on_message: Option<unsafe extern "C" fn(*mut c_void, u32)>,
-    /// A *Message Extension*, what a vendor adds to a request: called for
-    /// each one, before any request of the message is performed. It is
-    /// given the operation of the request (`KMIP_OPERATION_*`), the
-    /// extension (the item of a `kmip_message_extension`, which
-    /// `kmip_message_extension_from_item` reads) and the version of KMIP of the
-    /// message. It returns 0 if it understood it, and may leave in the item
-    /// pointer, null when it is called, the *Message Extension* to put in
-    /// the response: the library frees it. It returns
-    /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it does not
-    /// understand it, which ignores it, or refuses the whole message if it
-    /// is critical, as KMIP asks. Any other reason refuses the whole
-    /// message: nothing of it is performed. Null: none is understood. Since
-    /// 1.4.0: an older library does not call it. It cannot see the others of
-    /// the request: `on_message_extensions` does, and this one is not called
-    /// if that one is there.
-    pub on_message_extension: Option<
-        unsafe extern "C" fn(
-            *mut c_void,
-            u32,
-            *const kmip_item,
-            u32,
-            *mut *mut kmip_item,
-            *mut kmip_refusal,
-        ) -> u32,
-    >,
-    /// The *Message Extensions* of a request, all at once: called for each
-    /// request that has any, before any request of the message is performed.
+    /// The *Message Extensions* of a request, what vendors add to it, all at
+    /// once: called for each request that has any, before any request of the
+    /// message is performed.
     /// It is given the operation of the request (`KMIP_OPERATION_*`), a
     /// structure whose items are the extensions, in their order
     /// (`kmip_item_count` and `kmip_item_at`, and
@@ -129,9 +105,8 @@ pub struct kmip_handler {
     /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
     /// understands none: they are ignored if none is critical, and the whole
     /// message is refused if one is, as KMIP asks. Any other reason refuses
-    /// the whole message: nothing of it is performed. Null:
-    /// `on_message_extension`, if it is there. From 1.5.0 on: an older library
-    /// does not call it.
+    /// the whole message: nothing of it is performed. Null: none is
+    /// understood. From 1.5.0 on.
     pub on_message_extensions: Option<
         unsafe extern "C" fn(
             *mut c_void,
@@ -241,86 +216,46 @@ impl Handler for Foreign {
     ) -> Result<Vec<MessageExtension>, Refusal> {
         let unwritable =
             |error: protocol::Error| Refusal::new(ResultReason::GeneralFailure, error.to_string());
-        if let Some(function) = self.handler.on_message_extensions {
-            let given = extensions
-                .iter()
-                .map(|extension| extension.encode(Tag::MessageExtension, version))
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(unwritable)?;
-            let given = kmip_item::structure(Tag::BatchItem, given);
-            let mut answers = kmip_item::structure(Tag::BatchItem, Vec::new());
-            let mut refusal = kmip_refusal::default();
-            // SAFETY: the function the caller gave, with the user it gave.
-            let reason = unsafe {
-                function(
-                    self.handler.user,
-                    operation.value(),
-                    &given,
-                    client::version_number(version),
-                    &mut answers,
-                    &mut refusal,
-                )
-            };
-            if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none()
-            {
-                return s2c::default_message_extensions(extensions);
-            }
-            if reason == ResultReason::UnknownMessageExtension.value()
-                && !extensions
-                    .iter()
-                    .any(|extension| extension.criticality_indicator)
-            {
-                return Ok(Vec::new());
-            }
-            refused(reason, refusal)?;
-            return item::required(&answers)
-                .map_err(self::unwritable)?
-                .children()
-                .iter()
-                .map(|answer| MessageExtension::decode(answer, Tag::MessageExtension, version))
-                .collect::<Result<_, _>>()
-                .map_err(unwritable);
-        }
-        let Some(function) = self.handler.on_message_extension else {
+        let Some(function) = self.handler.on_message_extensions else {
             return s2c::default_message_extensions(extensions);
         };
-        let mut answers = Vec::new();
-        for extension in extensions {
-            let item = extension
-                .encode(Tag::MessageExtension, version)
-                .map_err(unwritable)?;
-            let mut answer = std::ptr::null_mut();
-            let mut refusal = kmip_refusal::default();
-            // SAFETY: the function the caller gave, with the user it gave.
-            let reason = unsafe {
-                function(
-                    self.handler.user,
-                    operation.value(),
-                    &item,
-                    client::version_number(version),
-                    &mut answer,
-                    &mut refusal,
-                )
-            };
-            // SAFETY: null, or an item of the caller, which gives it.
-            let answer = (!answer.is_null()).then(|| unsafe { Box::from_raw(answer) });
-            if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none()
-            {
-                s2c::default_message_extensions(std::slice::from_ref(extension))?;
-            } else if reason != ResultReason::UnknownMessageExtension.value()
-                || extension.criticality_indicator
-            {
-                refused(reason, refusal)?;
-                if let Some(answer) = answer {
-                    let answer = item::required(&*answer).map_err(self::unwritable)?;
-                    answers.push(
-                        MessageExtension::decode(answer, Tag::MessageExtension, version)
-                            .map_err(unwritable)?,
-                    );
-                }
-            }
+        let given = extensions
+            .iter()
+            .map(|extension| extension.encode(Tag::MessageExtension, version))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(unwritable)?;
+        let given = kmip_item::structure(Tag::BatchItem, given);
+        let mut answers = kmip_item::structure(Tag::BatchItem, Vec::new());
+        let mut refusal = kmip_refusal::default();
+        // SAFETY: the function the caller gave, with the user it gave.
+        let reason = unsafe {
+            function(
+                self.handler.user,
+                operation.value(),
+                &given,
+                client::version_number(version),
+                &mut answers,
+                &mut refusal,
+            )
+        };
+        if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none() {
+            return s2c::default_message_extensions(extensions);
         }
-        Ok(answers)
+        if reason == ResultReason::UnknownMessageExtension.value()
+            && !extensions
+                .iter()
+                .any(|extension| extension.criticality_indicator)
+        {
+            return Ok(Vec::new());
+        }
+        refused(reason, refusal)?;
+        item::required(&answers)
+            .map_err(self::unwritable)?
+            .children()
+            .iter()
+            .map(|answer| MessageExtension::decode(answer, Tag::MessageExtension, version))
+            .collect::<Result<_, _>>()
+            .map_err(unwritable)
     }
 
     /// What the functions receive is written in the version of the message.
@@ -1248,7 +1183,6 @@ mod tests {
                 on_notify: None,
                 on_query: None,
                 on_message: None,
-                on_message_extension: None,
                 on_message_extensions: None,
             },
             version: Version::V2_1,
@@ -1291,7 +1225,7 @@ mod tests {
         _: u32,
         _: *const kmip_item,
         _: u32,
-        answer: *mut *mut kmip_item,
+        answers: *mut kmip_item,
         _: *mut kmip_refusal,
     ) -> u32 {
         let new = |tag: Tag| unsafe { item::kmip_item_structure(tag.value()) };
@@ -1303,12 +1237,12 @@ mod tests {
             let critical = item::kmip_item_boolean(Tag::CriticalityIndicator.value(), false);
             assert!(item::kmip_item_add(extension, critical));
             assert!(item::kmip_item_add(extension, new(Tag::VendorExtension)));
-            let mut inside = item::kmip_item_at_mut(extension, 2);
+            assert!(item::kmip_item_add(answers, extension));
+            let mut inside = item::kmip_item_at_mut(item::kmip_item_at_mut(answers, 0), 2);
             for _ in 0..50_000 {
                 assert!(item::kmip_item_add(inside, new(Tag::VendorExtension)));
                 inside = item::kmip_item_at_mut(inside, 0);
             }
-            answer.write(extension);
         }
         0
     }
@@ -1323,8 +1257,7 @@ mod tests {
                 on_notify: None,
                 on_query: None,
                 on_message: None,
-                on_message_extension: Some(bottomless),
-                on_message_extensions: None,
+                on_message_extensions: Some(bottomless),
             },
             version: Version::V2_1,
         };

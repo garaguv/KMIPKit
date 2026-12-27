@@ -80,8 +80,8 @@ cc -std=c11 program.c $(pkg-config --cflags --libs kmipkit) -Wl,-rpath,$HOME/.lo
 ```
 
 The `Makefile` of this directory builds the library for release with cargo
-and installs the headers, `libkmipkit_c.so.1` (named for the ABI;
-`libkmipkit_c.1.dylib` on macOS) with the link `libkmipkit_c.so`,
+and installs the headers, `libkmipkit_c.so.2` (named for the ABI;
+`libkmipkit_c.2.dylib` on macOS) with the link `libkmipkit_c.so`,
 `libkmipkit_c.a` and `kmipkit.pc`; `make dist` makes the same as a tree
 that can be moved, and `FEATURES="async probe vendored-openssl"` builds OpenSSL
 into the library. Its variables, static linking,

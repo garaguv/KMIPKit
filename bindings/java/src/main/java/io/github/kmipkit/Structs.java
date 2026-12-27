@@ -499,7 +499,6 @@ final class Structs {
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
         ADDRESS.withName("on_message"),
-        ADDRESS.withName("on_message_extension"),
         ADDRESS.withName("on_message_extensions"));
 
     /**

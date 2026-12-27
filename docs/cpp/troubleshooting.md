@@ -103,7 +103,7 @@ with MSVC). A compiler whose standard library lacks them is too old
 ### The program does not find the library when it starts
 
 ```text
-./program: error while loading shared libraries: libkmipkit_c.so.1: cannot open shared object file: No such file or directory
+./program: error while loading shared libraries: libkmipkit_c.so.2: cannot open shared object file: No such file or directory
 ```
 
 `kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library
