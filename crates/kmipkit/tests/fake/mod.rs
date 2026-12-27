@@ -1783,7 +1783,7 @@ impl FakeServer {
     }
 
     /// The operations it does as it is now, and what its *Query* lists: all
-    /// that [`perform`](Self::perform) has an answer for but the vendor's.
+    /// that `perform` has an answer for but the vendor's.
     pub fn does(&self, version: Version) -> Vec<Operation> {
         let real = self.post_quantum;
         let export = self.moves == moving::Moves::ExportAndImport;
