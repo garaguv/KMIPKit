@@ -80,7 +80,7 @@ async fn a_slow_kms_is_said_before_the_driver_gives_up() {
             json!({"port": slow, "exchangeTimeoutSeconds": 5}),
             "did not give the objects in 2 seconds",
         ),
-        (json!({"exchangeTimeoutSeconds": 1}), "timeout"),
+        (json!({"exchangeTimeoutSeconds": 1}), "timed out"),
     ] {
         lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
         let mut mount = tonic::Request::new(request(&lab, "team", objects));

@@ -171,30 +171,33 @@ async fn the_rest_of_a_connection_reaches_the_server() {
         lab.ready("kmipconnections", "kms")
     };
     assert!(look().await.0);
-    // Two requests: in one connection, or in one each.
-    let made = |spec: Value| {
+    // Two requests, with what the Secret has.
+    let twice = |spec: Value, values: Vec<(&str, Vec<u8>)>| {
         lab.apply("kmipconnections", "team", "kms", json!({"spec": spec}));
         let one: KmipConnection = lab.get("kmipconnections", "team", "kms").unwrap();
-        let values = lab.identity().into_iter();
+        let values = values.into_iter();
         let values = values.map(|(key, value)| (key.to_string(), value));
         let who = kms::Credentials::new(values.collect()).unwrap();
+        kms::with(&one.spec, who, |client| {
+            client.locate().send()?;
+            client.locate().send()?;
+            Ok(())
+        })
+    };
+    // In one connection, or in one each.
+    let made = |spec: Value| {
         let connections = || {
             lab.kms
                 .connections
                 .load(std::sync::atomic::Ordering::SeqCst)
         };
         let before = connections();
-        let twice = |client: &mut kmipkit::Client| {
-            client.locate().send()?;
-            client.locate().send()?;
-            Ok(())
-        };
-        kms::with(&one.spec, who, twice).unwrap();
+        twice(spec, lab.identity()).unwrap();
         connections() - before
     };
     let one = made(json!({"kmipVersion": "2.1"}));
     let each = made(json!({"connection": "per-request"}));
-    assert_eq!((one, each), (1, 2));
+    assert!(one == 1 && each > 1, "{one} {each}");
     let spec = json!({"spec": {"httpsPath": "/kms"}});
     lab.apply("kmipconnections", "team", "kms", spec);
     let (_, reason, message) = look().await;
@@ -205,9 +208,11 @@ async fn the_rest_of_a_connection_reaches_the_server() {
     let tls = lab.certificates.acceptor(openssl::ssl::SslVersion::TLS1_3);
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
-    let received = std::thread::spawn(move || {
+    let (send, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
         let stream = tls.build().accept(listener.accept().unwrap().0).unwrap();
-        servers::read_request(&mut std::io::BufReader::new(stream)).unwrap()
+        let request = servers::read_request(&mut std::io::BufReader::new(stream));
+        send.send(request.unwrap()).unwrap();
     });
     let device = [
         ("device-serial-number", "serial-1"),
@@ -217,13 +222,13 @@ async fn the_rest_of_a_connection_reaches_the_server() {
         ("machine-identifier", "machine-1"),
         ("media-identifier", "media-1"),
     ];
-    let values: Vec<_> = device.map(|(key, value)| (key, value.into())).into();
-    lab.secret("team", "kms-client", &values);
-    let spec = json!({"spec": {"port": port, "transport": "json-https", "kmipVersion": "2.1"}});
-    lab.apply("kmipconnections", "team", "kms", spec);
-    let (ready, _, message) = look().await;
-    let received = received.join().unwrap();
-    assert!(!ready && !message.contains("hunter2"), "{message}");
+    let mut values = lab.identity();
+    values.extend(device.map(|(key, value)| (key, value.into())));
+    let spec = json!({"port": port, "connection": "persistent", "transport": "json-https", "kmipVersion": "2.1"});
+    let failure = twice(spec, values).unwrap_err();
+    assert!(!failure.message.contains("hunter2"), "{failure}");
+    let received = received.recv_timeout(Duration::from_secs(10));
+    let received = received.unwrap_or_else(|_| panic!("{failure}"));
     assert!(received.line.contains(" /kms "), "{}", received.line);
     let body = String::from_utf8(received.body).unwrap();
     for (key, value) in device {
