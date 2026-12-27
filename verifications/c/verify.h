@@ -116,12 +116,14 @@ const char *option(const char *name);
 /* The items of an option that is a list separated by commas; false if the
  * option is not set. The caller frees the list. */
 bool option_list(const char *name, strings *items);
-/* Loads the server profile in the file --profile names, at the newest version
- * it lists, for options_profile(). Returns NULL, or what is wrong (to free);
- * without the option it does nothing. */
-char *options_load_profile(void);
-/* That profile, which lives as long as the program; NULL without --profile. */
+/* Loads the server profiles in the files that --profile and --to-profile name,
+ * each at the newest version it lists, for options_profile() and
+ * options_to_profile(). Returns NULL, or what is wrong (to free); without the
+ * options it does nothing. */
+char *options_load_profiles(void);
+/* Those profiles, which live as long as the program; NULL without the option. */
 const kmip_profile *options_profile(void);
+const kmip_profile *options_to_profile(void);
 /* The text of --help, to free. */
 char *options_usage(void);
 /* The text of --list-suites, that of verifications/suites.txt, to free. */
@@ -657,6 +659,10 @@ void connection_identify(void *client, server_identity *server);
 /* Revokes an object, whatever the server says to that, and destroys it.
  * Returns what came of Destroy. */
 kmip_status connection_destroy(void *client, const char *id);
+/* Destroys them, the last one made first (harness.c). Those that the server still
+ * has are added to `left`; if the connection is lost it returns false, and
+ * those that were not tried are there too. */
+bool connection_destroy_all(void *client, const strings *ids, strings *left);
 /* Whether the server still has an object it did not destroy: it answers for
  * it with a State other than the destroyed ones. */
 bool connection_exists(void *client, const char *id);
@@ -764,6 +770,7 @@ void checks_envelope(session *s);
 void checks_policy_places(session *s);
 void checks_data(session *s);
 void checks_signing(session *s);
+void checks_transfer(session *s);
 void checks_client(session *s);
 
 #ifdef __cplusplus

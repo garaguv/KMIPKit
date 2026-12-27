@@ -15,6 +15,7 @@
 #include <openssl/param_build.h>
 #include <openssl/pem.h>
 #include <openssl/pkcs12.h>
+#include <openssl/rand.h>
 #include <openssl/rsa.h>
 #include <openssl/x509v3.h>
 
@@ -110,6 +111,16 @@ bool local_hashed(session *s, uint32_t hashing_algorithm, kmip_bytes data, kmip_
         return false;
     }
     *out = kept_copy(s, digest, length);
+    return true;
+}
+
+bool local_random(session *s, size_t length, kmip_bytes *out)
+{
+    unsigned char bytes[64];
+    if (length > sizeof bytes || RAND_bytes(bytes, (int)length) != 1) {
+        return false;
+    }
+    *out = kept_copy(s, bytes, length);
     return true;
 }
 
@@ -384,6 +395,15 @@ EVP_PKEY *local_rsa(void)
     static EVP_PKEY *key = NULL;
     if (key == NULL) {
         key = for_the_run(EVP_RSA_gen(2048), "an RSA key");
+    }
+    return key;
+}
+
+EVP_PKEY *local_rsa_of_a_cloud(void)
+{
+    static EVP_PKEY *key = NULL;
+    if (key == NULL) {
+        key = for_the_run(EVP_RSA_gen(3072), "an RSA key");
     }
     return key;
 }

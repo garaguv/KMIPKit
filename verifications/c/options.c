@@ -565,18 +565,18 @@ static bool is_later(const char *a, const char *b)
     }
 }
 
-/* What --profile gave. The library owns it. */
-static const kmip_profile *loaded_profile = NULL;
+/* What --profile and --to-profile gave. The library owns them. */
+static const kmip_profile *loaded_profile = NULL, *loaded_to_profile = NULL;
 
-char *options_load_profile(void)
+static char *load_profile(const char *name, const kmip_profile **loaded)
 {
-    const char *path = option("profile");
+    const char *path = option(name);
     if (path == NULL) {
         return NULL;
     }
     kmip_error *error = NULL;
     if (kmip_profile_load_file(path, NULL, NULL, &error) != KMIP_STATUS_OK) {
-        char *problem = format_text("--profile %s: %s", path, kmip_error_message(error));
+        char *problem = format_text("--%s %s: %s", name, path, kmip_error_message(error));
         kmip_error_free(error);
         return problem;
     }
@@ -587,18 +587,28 @@ char *options_load_profile(void)
         const char *version = kmip_profile_version(kmip_profile_at(i));
         const kmip_profile *found = NULL;
         if (kmip_profile_load_file(path, version, &found, NULL) == KMIP_STATUS_OK &&
-            (loaded_profile == NULL ||
-             is_later(kmip_profile_version(found), kmip_profile_version(loaded_profile)))) {
-            loaded_profile = found;
+            (*loaded == NULL ||
+             is_later(kmip_profile_version(found), kmip_profile_version(*loaded)))) {
+            *loaded = found;
         }
     }
-    return loaded_profile != NULL ? NULL
-                                  : format_text("--profile %s: it lists no version", path);
+    return *loaded != NULL ? NULL : format_text("--%s %s: it lists no version", name, path);
+}
+
+char *options_load_profiles(void)
+{
+    char *problem = load_profile("profile", &loaded_profile);
+    return problem != NULL ? problem : load_profile("to-profile", &loaded_to_profile);
 }
 
 const kmip_profile *options_profile(void)
 {
     return loaded_profile;
+}
+
+const kmip_profile *options_to_profile(void)
+{
+    return loaded_to_profile;
 }
 
 char *options_usage(void)

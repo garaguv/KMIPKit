@@ -206,14 +206,34 @@ typedef struct spki {
 #define BYTES(literal) {(const uint8_t *)(literal), sizeof(literal) - 1}
 
 /* FIPS 203, 204 and 205, with the object identifiers NIST gives them. */
-enum { SPKI_ML_KEM_768, SPKI_ML_DSA_65, SPKI_SLH_DSA_SHA2_128S };
+enum {
+    SPKI_ML_KEM_512,
+    SPKI_ML_KEM_768,
+    SPKI_ML_KEM_1024,
+    SPKI_ML_DSA_44,
+    SPKI_ML_DSA_65,
+    SPKI_ML_DSA_87,
+    SPKI_SLH_DSA_SHA2_128S
+};
 static const spki SPKIS[] = {
+    [SPKI_ML_KEM_512] = {BYTES("\x30\x82\x03\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x04\x01\x03\x82\x03\x21\x00"),
+           800},
     [SPKI_ML_KEM_768] = {BYTES("\x30\x82\x04\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
-                               "\x04\x02\x03\x82\x04\xA1\x00"),
-                         1184},
+                 "\x04\x02\x03\x82\x04\xA1\x00"),
+           1184},
+    [SPKI_ML_KEM_1024] = {BYTES("\x30\x82\x06\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x04\x03\x03\x82\x06\x21\x00"),
+           1568},
+    [SPKI_ML_DSA_44] = {BYTES("\x30\x82\x05\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x03\x11\x03\x82\x05\x21\x00"),
+           1312},
     [SPKI_ML_DSA_65] = {BYTES("\x30\x82\x07\xB2\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
-                              "\x03\x12\x03\x82\x07\xA1\x00"),
-                        1952},
+                 "\x03\x12\x03\x82\x07\xA1\x00"),
+           1952},
+    [SPKI_ML_DSA_87] = {BYTES("\x30\x82\x0A\x32\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
+                 "\x03\x13\x03\x82\x0A\x21\x00"),
+           2592},
     [SPKI_SLH_DSA_SHA2_128S] = {BYTES("\x30\x30\x30\x0B\x06\x09\x60\x86\x48\x01\x65\x03\x04"
                                       "\x03\x14\x03\x21\x00"),
                                 32},
@@ -274,14 +294,30 @@ static const key_pair KEY_PAIRS[] = {
      PAIR_OTHER, EVP_PKEY_ED448},
     {"DSA-2048", "DSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_DSA, false, 2048, 0, PAIR_DSA, 2048},
     {"DH-2048", "DH", KMIP_CRYPTOGRAPHIC_ALGORITHM_DH, false, 2048, 0, PAIR_DH, 2048},
-    {"ML-KEM-768", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, false, 0, 0,
-     PAIR_SPKI, SPKI_ML_KEM_768},
+    {"ML-KEM-512", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_512, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-512", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_512, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-768", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_768},
     {"ML-KEM-768", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, true, 0, 0, PAIR_SPKI,
      SPKI_ML_KEM_768},
+    {"ML-KEM-1024", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_1024, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_1024},
+    {"ML-KEM-1024", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_1024, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_KEM_1024},
+    {"ML-DSA-44", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_44, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_44},
+    {"ML-DSA-44", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_44, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_44},
     {"ML-DSA-65", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, false, 0, 0, PAIR_SPKI,
      SPKI_ML_DSA_65},
     {"ML-DSA-65", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, true, 0, 0, PAIR_SPKI,
      SPKI_ML_DSA_65},
+    {"ML-DSA-87", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_87, false, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_87},
+    {"ML-DSA-87", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_87, true, 0, 0, PAIR_SPKI,
+     SPKI_ML_DSA_87},
     {"SLH-DSA-SHA2-128s", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, false, 0, 0,
      PAIR_SPKI, SPKI_SLH_DSA_SHA2_128S},
     {"SLH-DSA-SHA2-128s", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, true, 0, 0,
@@ -304,7 +340,7 @@ static bool create_key_pair(session *s, const void *argument)
         public_usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT;
     } else if (pair->kind == PAIR_DH) {
         private_usage = public_usage = KMIP_CRYPTOGRAPHIC_USAGE_MASK_KEY_AGREEMENT;
-    } else if (pair->kind == PAIR_SPKI && pair->expected == SPKI_ML_KEM_768) {
+    } else if (pair->kind == PAIR_SPKI && pair->expected <= SPKI_ML_KEM_1024) {
         private_usage = KEM_PRIVATE_USAGE;
         public_usage = KEM_PUBLIC_USAGE;
     }
@@ -1244,15 +1280,21 @@ static void signatures(session *s)
           "Data)",
           digested_ec, NULL);
 
-    static const server_signer ML_DSA[] = {
+    static const server_signer POST_QUANTUM[] = {
         {"ML-DSA-65", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 0, false, false},
         {"ML-DSA-65", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 0, false, true},
+        {"SLH-DSA-SHA2-128s", "by name", KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, 0, false,
+         false},
+        {"SLH-DSA-SHA2-128s", BY_VALUE, KMIP_CRYPTOGRAPHIC_ALGORITHM_SLH_DSA_SHA2_128S, 0, false,
+         true},
     };
-    for (size_t i = 0; i < COUNT(ML_DSA); i++) {
-        check(s, AREA_SIGNATURE, ML_DSA[i].row, ML_DSA[i].variant,
-              "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
-              "Signature Verify (valid, then other data)",
-              sign_with_server_key, &ML_DSA[i]);
+    for (size_t i = 0; i < COUNT(POST_QUANTUM); i++) {
+        char *sent = format_text("Create Key Pair (%s); Activate; Sign with no Cryptographic "
+                                 "Parameters; Signature Verify (valid, then other data)",
+                                 POST_QUANTUM[i].row);
+        check(s, AREA_SIGNATURE, POST_QUANTUM[i].row, POST_QUANTUM[i].variant, sent,
+              sign_with_server_key, &POST_QUANTUM[i]);
+        free(sent);
     }
 
     static const jws_signer JWS[] = {

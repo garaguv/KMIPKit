@@ -388,6 +388,7 @@ static const char *const ATTRIBUTE_ROWS[] = {
     "Description",
     "Destroy Date",
     "Digest",
+    "Digest: of the Key Material",
     "Digital Signature Algorithm",
     "Encrypt Counter",
     "Extractable",

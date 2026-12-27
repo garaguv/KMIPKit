@@ -77,6 +77,10 @@ EVP_PKEY *local_rsa(void);
 EVP_PKEY *local_ec(int curve);
 EVP_PKEY *local_dsa(void);
 
+/* The RSA pair of 3072 bits of a cloud, for the keys wrapped for one. */
+EVP_PKEY *local_rsa_of_a_cloud(void);
+/* Bytes at random, 64 at most. */
+bool local_random(session *s, size_t length, kmip_bytes *out);
 /* Hands a key to the session, which frees it when the attempt ends. */
 EVP_PKEY *local_keep_key(session *s, EVP_PKEY *key);
 /* The uncompressed point of an EC public key. */

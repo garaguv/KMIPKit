@@ -290,7 +290,7 @@ static int run_verification(char **problem)
             return 1;
         }
     }
-    *problem = options_load_profile();
+    *problem = options_load_profiles();
     if (*problem != NULL) {
         return 1;
     }
@@ -391,6 +391,7 @@ static int run_verification(char **problem)
         checks_envelope(&s);
         checks_data(&s);
         checks_signing(&s);
+        checks_transfer(&s);
         checks_client(&s);
         char *of_config = format_text(", %s", label);
         for (size_t i = 0; i < SUITE_COUNT; i++) {

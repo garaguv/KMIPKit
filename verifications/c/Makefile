@@ -39,7 +39,7 @@ SOURCES = main.c options.c claims.c catalogue.c harness.c connection.c kit.c loc
           checks_operations.c checks_messages.c checks_connection.c checks_objects.c checks_algorithms.c \
           checks_attributes.c checks_versions.c checks_agility.c checks_policies.c checks_policy_places.c \
           checks_envelope.c \
-          checks_data.c checks_signing.c checks_client.c settings.c relay.c tls.c util.c
+          checks_data.c checks_signing.c checks_transfer.c checks_client.c settings.c relay.c tls.c util.c
 OBJECTS = $(SOURCES:.c=.o)
 HEADERS = verify.h relay.h tls.h kit.h local.h checks.h $(wildcard $(KMIPKIT_INC)/*.h $(AGILITY_INC)/*.h)
 

@@ -40,6 +40,7 @@ add_executable(kmipkit-verify-cpp
     checks_envelope.cpp
     checks_data.cpp
     checks_signing.cpp
+    checks_transfer.cpp
     checks_client.cpp
 )
 

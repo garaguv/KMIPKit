@@ -893,14 +893,102 @@ void decapsulate_same(Session& s, const Mechanism& how) {
         "Decapsulate recovers another secret than Encapsulate made");
 }
 
-void seed_private_key(Session& s) {
-    since(s, Version::V3_0, "Seed Private Key");
-    const kit::Pair pair = kem_pair(s, CryptographicAlgorithm::MLKEM768, 0);
-    const Item block = kit::get_block(s, pair.private_id, KeyFormatType::SeedPrivateKey);
-    const KeyFormatType format = kit::child_enumeration<KeyFormatType>(block, Tag::KeyFormatType);
-    ensure(format == KeyFormatType::SeedPrivateKey, [&] {
-        return "the key came as " + to_string(format);
-    });
+// ---- The keys of a post-quantum pair in the formats of KMIP 3.0, as the server gives them, and as
+// ---- it gives them after they are registered.
+
+struct PostQuantumFormat {
+    const char* family;
+    const char* name;
+    CryptographicAlgorithm algorithm;
+    /// How long FIPS 203 or 204 says that the seed is.
+    std::size_t seed;
+    bool is_private;
+    KeyFormatType format;
+    const char* title;
+};
+
+/// Fails unless a key block has a key of this kind: the Seed or the Key of a Seed Private Key, a
+/// PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo.
+void is_that_key(const Item& block, const PostQuantumFormat& of) {
+    if (of.format == KeyFormatType::SeedPrivateKey) {
+        const Item& material = kit::key_material(block);
+        const auto seed = kit::child_bytes(material, Tag::Seed);
+        const auto key = kit::child_bytes(material, Tag::Key);
+        ensure(seed ? seed->size() == of.seed : key && !key->empty(),
+               "the Seed Private Key has neither a Seed as long as the standard says nor a Key");
+        return;
+    }
+    const Spki& spki =
+        of.algorithm == CryptographicAlgorithm::MLKEM768 ? ml_kem_768_spki() : ml_dsa_65_spki();
+    const Bytes der = kit::block_bytes(block);
+    const std::span<const std::uint8_t> start(spki.start);
+    if (!of.is_private) {
+        ensure(der.size() == start.size() + spki.key_bytes &&
+                   kit::same(std::span(der).first(start.size()), start),
+               "it is not a SubjectPublicKeyInfo of the algorithm");
+        return;
+    }
+    // SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in the public key.
+    const auto algorithm = start.subspan(4, 13);
+    bool found = false;
+    for (std::size_t at = 0; at < 16 && at + algorithm.size() <= der.size(); at++) {
+        found = found || kit::same(std::span(der).subspan(at, algorithm.size()), algorithm);
+    }
+    ensure(found && der.front() == 0x30, "it is not a PrivateKeyInfo of the algorithm");
+}
+
+/// The key as the server makes it, in the format.
+Item post_quantum_key(Session& s, const PostQuantumFormat& of) {
+    since(s, Version::V3_0, of.name);
+    const kit::Pair pair = of.algorithm == CryptographicAlgorithm::MLKEM768
+        ? kem_pair(s, of.algorithm, 0)
+        : kit::key_pair(s, {.algorithm = of.algorithm,
+                            .private_usage = CryptographicUsageMask::Sign,
+                            .public_usage = CryptographicUsageMask::Verify});
+    Item block = kit::get_block(s, of.is_private ? pair.private_id : pair.public_id, of.format);
+    const auto format = kit::child_enumeration<KeyFormatType>(block, Tag::KeyFormatType);
+    ensure(format == of.format, [&] { return "the key came as " + to_string(format); });
+    is_that_key(block, of);
+    return block;
+}
+
+void post_quantum_registered(Session& s, const PostQuantumFormat& of) {
+    const Item block = post_quantum_key(s, of);
+    const bool kem = of.algorithm == CryptographicAlgorithm::MLKEM768;
+    const CryptographicUsageMask usage = kem
+        ? (of.is_private ? kem_private_usage : kem_public_usage)
+        : (of.is_private ? CryptographicUsageMask::Sign : CryptographicUsageMask::Verify);
+    const std::string id = kit::register_object(
+        s, Item::structure(of.is_private ? Tag::PrivateKey : Tag::PublicKey, {block}),
+        Attributes().cryptographic_algorithm(of.algorithm).usage(usage));
+    const Item again = kit::get_block(s, id, of.format);
+    ensure(kit::item_equal(kit::key_material(again), kit::key_material(block)),
+           "Get returned another key than the one registered");
+}
+
+void post_quantum_formats(Session& s) {
+    const auto kem = CryptographicAlgorithm::MLKEM768;
+    const auto dsa = CryptographicAlgorithm::MLDSA65;
+    const auto seed = KeyFormatType::SeedPrivateKey;
+    const PostQuantumFormat formats[] = {
+        {"ML-KEM", "ML-KEM-768", kem, 64, true, seed, "Seed Private Key"},
+        {"ML-KEM", "ML-KEM-768", kem, 64, true, KeyFormatType::PKCS8, "PKCS#8"},
+        {"ML-KEM", "ML-KEM-768", kem, 64, false, KeyFormatType::X509, "X.509"},
+        {"ML-DSA", "ML-DSA-65", dsa, 32, true, seed, "Seed Private Key"},
+        {"ML-DSA", "ML-DSA-65", dsa, 32, true, KeyFormatType::PKCS8, "PKCS#8"},
+        {"ML-DSA", "ML-DSA-65", dsa, 32, false, KeyFormatType::X509, "X.509"}};
+    for (const PostQuantumFormat& of : formats) {
+        const std::string row =
+            std::format("{} {} Key: {}", of.family, of.is_private ? "Private" : "Public", of.title);
+        const std::string sent = std::format(
+            "Create Key Pair ({}); Get the {} key (Key Format Type: {})", of.name,
+            of.is_private ? "private" : "public", of.title);
+        s.check(AREA_KEY_FORMAT, row, "generated by the server", sent,
+                [&](Session& x) { post_quantum_key(x, of); });
+        s.check(AREA_KEY_FORMAT, row, "registered",
+                sent + "; Register what came; Get it (the same)",
+                [&](Session& x) { post_quantum_registered(x, of); });
+    }
 }
 
 Item with_context(const std::string& context) {
@@ -953,10 +1041,7 @@ void encapsulation(Session& s) {
                 how.variant),
             [&](Session& x) { decapsulate_same(x, how); });
     }
-    s.check(
-        AREA_KEY_FORMAT, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-        "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-        seed_private_key);
+    post_quantum_formats(s);
     s.check(
         AREA_SIGNATURE, "ML-DSA-65", "with a Context String",
         "Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with the "

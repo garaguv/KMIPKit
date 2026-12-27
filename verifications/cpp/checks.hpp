@@ -140,12 +140,24 @@ public:
         return (path_ / name).string();
     }
     [[nodiscard]] std::string path() const { return path_.string(); }
+    /// Its name, which no other check of any run has.
+    [[nodiscard]] std::string name() const { return path_.filename().string(); }
 
 private:
     std::filesystem::path path_;
 };
 /// Writes a file of the check.
 void write_file(const std::string& path, std::span<const std::uint8_t> bytes);
+
+// ---- checks_algorithms.cpp ----
+
+/// How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the key.
+struct Spki {
+    Bytes start;
+    std::size_t key_bytes;
+};
+[[nodiscard]] const Spki& ml_kem_768_spki();
+[[nodiscard]] const Spki& ml_dsa_65_spki();
 
 // ---- checks_objects.cpp ----
 

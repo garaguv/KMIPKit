@@ -686,6 +686,28 @@ static bool maximum_response_size(session *s, const void *argument)
            fail_answer(s, "Query", query_answer);
 }
 
+/* The server logs it, which nobody sees from here: what is tried is that it is
+ * no obstacle. */
+static bool client_correlation_value(session *s, const void *argument)
+{
+    (void)argument;
+    if (session_client(s) == NULL) {
+        return false;
+    }
+    const uint32_t functions[] = {KMIP_QUERY_FUNCTION_QUERY_OPERATIONS};
+    kmip_query_request request = KMIP_QUERY_REQUEST_INIT;
+    request.query_functions.items = functions;
+    request.query_functions.count = 1;
+    kmip_call call = KMIP_CALL_INIT;
+    call.client_correlation_value = "kmipkit-interop";
+    kmip_query_response found = KMIP_QUERY_RESPONSE_INIT;
+    return session_settle(s, "Query",
+                          kmip_send_with(s->client, KMIP_OPERATION_QUERY, &request, &call, &found,
+                                         &s->error),
+                          &found) &&
+           ensure(s, found.operations.count > 0, "the answer has no operations");
+}
+
 void checks_messages(session *s)
 {
     batches(s);
@@ -694,4 +716,7 @@ void checks_messages(session *s)
           "Query (Query Operations) with a Maximum Response Size of 64 bytes, which no answer fits: "
           "it must be refused with Response Too Large",
           maximum_response_size, NULL);
+    check(s, AREA, "Client Correlation Value", "on a Query",
+          "Query (Query Operations) with a Client Correlation Value", client_correlation_value,
+          NULL);
 }

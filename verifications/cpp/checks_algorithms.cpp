@@ -145,21 +145,36 @@ enum class PairKind {
     Spki,
 };
 
-/// How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the key.
-struct Spki {
-    Bytes start;
-    std::size_t key_bytes;
+/// FIPS 203, 204 and 205, with the object identifiers NIST gives them: the places in SPKIS.
+enum SpkiPlace {
+    SPKI_ML_KEM_512,
+    SPKI_ML_KEM_768,
+    SPKI_ML_KEM_1024,
+    SPKI_ML_DSA_44,
+    SPKI_ML_DSA_65,
+    SPKI_ML_DSA_87,
+    SPKI_SLH_DSA_SHA2_128S
 };
 
-/// FIPS 203, 204 and 205, with the object identifiers NIST gives them.
-enum SpkiPlace { SPKI_ML_KEM_768, SPKI_ML_DSA_65, SPKI_SLH_DSA_SHA2_128S };
 const std::vector<Spki> SPKIS = {
+    {{0x30, 0x82, 0x03, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x04, 0x01, 0x03, 0x82, 0x03, 0x21, 0x00},
+     800},
     {{0x30, 0x82, 0x04, 0xB2, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x04, 0x02, 0x03, 0x82, 0x04, 0xA1, 0x00},
      1184},
+    {{0x30, 0x82, 0x06, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x04, 0x03, 0x03, 0x82, 0x06, 0x21, 0x00},
+     1568},
+    {{0x30, 0x82, 0x05, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x03, 0x11, 0x03, 0x82, 0x05, 0x21, 0x00},
+     1312},
     {{0x30, 0x82, 0x07, 0xB2, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x03, 0x12, 0x03, 0x82, 0x07, 0xA1, 0x00},
      1952},
+    {{0x30, 0x82, 0x0A, 0x32, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
+      0x01, 0x65, 0x03, 0x04, 0x03, 0x13, 0x03, 0x82, 0x0A, 0x21, 0x00},
+     2592},
     {{0x30, 0x30, 0x30, 0x0B, 0x06, 0x09, 0x60, 0x86, 0x48,
       0x01, 0x65, 0x03, 0x04, 0x03, 0x14, 0x03, 0x21, 0x00},
      32}};
@@ -239,6 +254,22 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      EVP_PKEY_ED448},
     {"DSA-2048", "DSA", CryptographicAlgorithm::DSA, false, 2048, {}, PairKind::Dsa, 2048},
     {"DH-2048", "DH", CryptographicAlgorithm::DH, false, 2048, {}, PairKind::Dh, 2048},
+    {"ML-KEM-512",
+     "by name",
+     CryptographicAlgorithm::MLKEM512,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_512},
+    {"ML-KEM-512",
+     BY_VALUE,
+     CryptographicAlgorithm::MLKEM512,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_512},
     {"ML-KEM-768",
      "by name",
      CryptographicAlgorithm::MLKEM768,
@@ -255,6 +286,38 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      {},
      PairKind::Spki,
      SPKI_ML_KEM_768},
+    {"ML-KEM-1024",
+     "by name",
+     CryptographicAlgorithm::MLKEM1024,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_1024},
+    {"ML-KEM-1024",
+     BY_VALUE,
+     CryptographicAlgorithm::MLKEM1024,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_KEM_1024},
+    {"ML-DSA-44",
+     "by name",
+     CryptographicAlgorithm::MLDSA44,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_44},
+    {"ML-DSA-44",
+     BY_VALUE,
+     CryptographicAlgorithm::MLDSA44,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_44},
     {"ML-DSA-65",
      "by name",
      CryptographicAlgorithm::MLDSA65,
@@ -271,6 +334,22 @@ const std::vector<KeyPairCase> KEY_PAIRS = {
      {},
      PairKind::Spki,
      SPKI_ML_DSA_65},
+    {"ML-DSA-87",
+     "by name",
+     CryptographicAlgorithm::MLDSA87,
+     false,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_87},
+    {"ML-DSA-87",
+     BY_VALUE,
+     CryptographicAlgorithm::MLDSA87,
+     true,
+     0,
+     {},
+     PairKind::Spki,
+     SPKI_ML_DSA_87},
     {"SLH-DSA-SHA2-128s",
      "by name",
      CryptographicAlgorithm::SLHDSASHA2_128s,
@@ -297,7 +376,7 @@ void create_key_pair(Session& s, const KeyPairCase& pair) {
         public_usage = CryptographicUsageMask::Encrypt;
     } else if (pair.kind == PairKind::Dh) {
         private_usage = public_usage = CryptographicUsageMask::KeyAgreement;
-    } else if (pair.kind == PairKind::Spki && pair.expected == SPKI_ML_KEM_768) {
+    } else if (pair.kind == PairKind::Spki && pair.expected <= SPKI_ML_KEM_1024) {
         private_usage = kem_private_usage;
         public_usage = kem_public_usage;
     }
@@ -1306,14 +1385,18 @@ void signatures(Session& s) {
         "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
         digested_ec);
 
-    const std::vector<ServerSigner> ml_dsa = {
+    const std::vector<ServerSigner> post_quantum = {
         {"ML-DSA-65", "by name", CryptographicAlgorithm::MLDSA65, 0, false, false},
-        {"ML-DSA-65", BY_VALUE, CryptographicAlgorithm::MLDSA65, 0, false, true}};
-    for (const ServerSigner& signer : ml_dsa) {
+        {"ML-DSA-65", BY_VALUE, CryptographicAlgorithm::MLDSA65, 0, false, true},
+        {"SLH-DSA-SHA2-128s", "by name", CryptographicAlgorithm::SLHDSASHA2_128s, 0, false, false},
+        {"SLH-DSA-SHA2-128s", BY_VALUE, CryptographicAlgorithm::SLHDSASHA2_128s, 0, false, true}};
+    for (const ServerSigner& signer : post_quantum) {
         s.check(
             AREA_SIGNATURE, signer.row, signer.variant,
-            "Create Key Pair (ML-DSA-65); Activate; Sign with no Cryptographic Parameters; "
-            "Signature Verify (valid, then other data)",
+            std::format(
+                "Create Key Pair ({}); Activate; Sign with no Cryptographic Parameters; "
+                "Signature Verify (valid, then other data)",
+                signer.row),
             [&](Session& x) { sign_with_server_key(x, signer); });
     }
 
@@ -2401,6 +2484,14 @@ void wrapping(Session& s) {
 }
 
 } // namespace
+
+const Spki& ml_kem_768_spki() {
+    return SPKIS[SPKI_ML_KEM_768];
+}
+
+const Spki& ml_dsa_65_spki() {
+    return SPKIS[SPKI_ML_DSA_65];
+}
 
 } // namespace kmipkit::verify
 

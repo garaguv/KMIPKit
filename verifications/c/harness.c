@@ -732,6 +732,28 @@ static void leave_behind(session *s, const strings *ids)
     }
 }
 
+bool connection_destroy_all(void *client, const strings *ids, strings *left)
+{
+    for (size_t i = ids->count; i > 0; i--) {
+        const char *id = ids->items[i - 1];
+        kmip_status status = connection_destroy(client, id);
+        if (status == KMIP_STATUS_SERVER) {
+            /* Destroyed already, with its key pair or by the check, or
+             * refused and still there. */
+            if (connection_exists(client, id)) {
+                strings_add(left, id);
+            }
+        } else if (status != KMIP_STATUS_OK) {
+            for (size_t untried = 0; untried < i; untried++) {
+                /* Nor were the ones before it destroyed. */
+                strings_add(left, ids->items[untried]);
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
 /* Destroys the objects of the check that just ended, whatever state they
  * are in. */
 static void clean_up(session *s)
@@ -754,24 +776,9 @@ static void clean_up(session *s)
         strings_free(&system);
         return;
     }
-    for (size_t i = created.count; i > 0; i--) {
-        const char *id = created.items[i - 1];
-        kmip_status status = connection_destroy(s->client, id);
-        if (status == KMIP_STATUS_SERVER) {
-            /* Destroyed already, with its key pair or by the check, or
-             * refused and still there. */
-            if (connection_exists(s->client, id)) {
-                strings_add(&s->left_behind, id);
-            }
-        } else if (status != KMIP_STATUS_OK) {
-            for (size_t left = 0; left < i; left++) {
-                /* Nor were the ones before it destroyed. */
-                strings_add(&s->left_behind, created.items[left]);
-            }
-            leave_behind(s, &system);
-            drop_client(s);
-            break;
-        }
+    if (!connection_destroy_all(s->client, &created, &s->left_behind)) {
+        leave_behind(s, &system);
+        drop_client(s);
     }
     /* The last one made first: a user before its credential. */
     for (size_t i = s->client != NULL ? system.count : 0; i > 0; i--) {
