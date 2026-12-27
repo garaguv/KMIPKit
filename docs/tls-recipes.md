@@ -183,7 +183,7 @@ error. Connecting fails with the same error.
 | `key_pem` | `identity_pem` | The same, of the text |
 | `key_passphrase` | `key_passphrase` | The key is encrypted, and the passphrase is missing or wrong |
 | `pkcs12` | `identity_pkcs12` | It is not a PKCS#12 archive, or has no private key, or not that of its certificate |
-| `pkcs12_password` | `identity_pkcs12` | The password does not open the archive |
+| `pkcs12_password` | `identity_pkcs12` | The password does not open the archive. In Java it is given with the archive, in `pkcs12` |
 | `server_name` | `server_name` | It is empty, or not a name a certificate can have |
 | `cipher_list` | `cipher_list` | OpenSSL has none of those cipher suites |
 | `cipher_suites` | `cipher_suites` | One is not a cipher suite of TLS 1.3 that OpenSSL has |

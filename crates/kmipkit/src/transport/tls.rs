@@ -2043,12 +2043,14 @@ mod tests {
 
         let rust = read("crates/kmipkit/src/transport/tls.rs");
         let header = read("crates/kmipkit-ffi/src/client.rs");
+        // That of C++ has only the names that differ from C.
+        let cpp = read("bindings/cpp/include/kmipkit/options.hpp");
+        let (cpp, _) = cpp.split_once("struct ListenerOptions").unwrap();
         // The tables of the names of C in each binding, which their own tests
         // compare with what they have.
         let bindings = [
             "bindings/java/src/main/resources/io/github/kmipkit/c-names.txt",
             "bindings/csharp/src/KmipKit/Generated/c-names.txt",
-            "bindings/cpp/src/generated/c_names.cpp",
             "bindings/python/src/kmipkit/_names.py",
             "bindings/go/hints_gen.go",
             "bindings/node/src/names.ts",
@@ -2063,7 +2065,13 @@ mod tests {
                 .into_iter()
                 .find(|field| header.contains(&format!("    pub {field}: ")))
                 .unwrap_or_else(|| panic!("C: {word}"));
+            assert!(cpp.contains(&format!("> {word}{{")), "C++: {word}");
             for (path, names) in &bindings {
+                // Java takes the password with the archive, as Rust does.
+                let field = match field.as_str() {
+                    "pkcs12_password" if path.contains("/java/") => "pkcs12",
+                    field => field,
+                };
                 let ends = ["\"", "'", "\t"].map(|end| format!("kmip_options.{field}{end}"));
                 assert!(
                     ends.iter().any(|name| names.contains(name)),
