@@ -554,7 +554,8 @@ async def answered(client: Sender, kind: str, sent: Any, stops: list[BaseExcepti
     while not answer.done():
         try:
             await asyncio.wait([answer])
-        except asyncio.CancelledError as why:  # NOSONAR: `run` raises it, once the answer is kept.
+        # Sonar wants it raised here (S7497): `run` raises it, once the answer is kept.
+        except asyncio.CancelledError as why:  # NOSONAR
             stops.append(why)
     return answer.result()
 

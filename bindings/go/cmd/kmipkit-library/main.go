@@ -291,12 +291,16 @@ func untar(data []byte, root string) error {
 			err = write(where, entries, header.FileInfo().Mode().Perm()&0o755)
 		case tar.TypeSymlink:
 			// Only a link to a file beside it (libkmipkit_c.so to libkmipkit_c.so.1).
-			target := path.Base(header.Linkname)
-			if target != header.Linkname || strings.Trim(target, ".") == "" || strings.ContainsAny(target, `\:`) {
+			beside := filepath.Dir(where)
+			target, err := inside(beside, header.Linkname)
+			if err != nil || filepath.Dir(target) != beside {
 				return fmt.Errorf("the link %q points to %q, and not to a file beside it: refused", header.Name, header.Linkname)
 			}
-			if err = os.MkdirAll(filepath.Dir(where), 0o755); err == nil {
-				err = os.Symlink(target, where)
+			if err = os.MkdirAll(beside, 0o755); err != nil {
+				return err
+			}
+			if err = os.Symlink(filepath.Base(target), where); err != nil {
+				return err
 			}
 		default:
 			return fmt.Errorf("the entry %q is of a kind an archive of the library does not have: refused", header.Name)
