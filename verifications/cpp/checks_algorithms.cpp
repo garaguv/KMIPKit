@@ -390,7 +390,7 @@ void create_key_pair(Session& s, const KeyPairCase& pair) {
          .by_value = pair.by_value});
     expect_link(s, created.private_id, LinkType::PublicKeyLink, created.public_id);
     expect_link(s, created.public_id, LinkType::PrivateKeyLink, created.private_id);
-    const Bytes der = kit::block_bytes(kit::get_block(s, created.public_id, KeyFormatType::PKCS8));
+    const Bytes der = kit::public_key_info(s, created.public_id);
     if (pair.kind == PairKind::Spki) {
         const Spki& wanted = SPKIS[static_cast<std::size_t>(pair.expected)];
         ensure(
@@ -485,11 +485,7 @@ struct Symmetric {
     bool aead;
 
     [[nodiscard]] Item parameters() const {
-        return CryptographicParameters{
-            .block_cipher_mode = kit::given(mode),
-            .padding_method = kit::given(padding),
-            .cryptographic_algorithm = kit::given(algorithm)}
-            .to_item();
+        return kit::mode(algorithm, mode, padding);
     }
 };
 
@@ -804,6 +800,36 @@ void symmetric_cipher(Session& s, const Symmetric& cipher) {
     ensure(same(decrypted.data, plaintext), "Decrypt returned other data");
 }
 
+void gcm_without_tag_length(Session& s) {
+    const Bytes material = kit::bytes(50, 32);
+    const std::string id = kit::register_symmetric(s, AES, material, kit::cipher_usage);
+    const Bytes plaintext = kit::bytes(51, 45);
+    const Bytes iv = kit::bytes(52, 12);
+    EncryptResponse encrypted;
+    try {
+        encrypted = s.go(
+            "Encrypt",
+            EncryptRequest{
+                .unique_identifier = Id::of(id),
+                .cryptographic_parameters =
+                    CryptographicParameters{
+                        .block_cipher_mode = BlockCipherMode::GCM, .cryptographic_algorithm = AES}
+                        .to_item(),
+                .data = OperationData::of(plaintext),
+                .iv_counter_nonce = iv});
+    } catch (const Fail& fail) {
+        s.note(std::format(
+            "refused with {}: KMIP 2.1 (4.16) says that it SHALL be provided", fail.refusal()));
+        return;
+    }
+    const Sealed expected = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
+    const Bytes tag = encrypted.authenticated_encryption_tag.value_or(Bytes{});
+    s.note(std::format("the server takes it, with a tag of {} bytes", tag.size()));
+    ensure(tag.size() >= 4 && tag.size() <= expected.tag.size() &&
+               std::equal(tag.begin(), tag.end(), expected.tag.begin()),
+           "the tag is not the one OpenSSL computes");
+}
+
 void symmetric_encryption(Session& s) {
     for (const Symmetric& cipher : SYMMETRIC) {
         // KMIP has no Block Cipher Mode for GCM-SIV: the value is one
@@ -836,6 +862,12 @@ void symmetric_encryption(Session& s) {
             symmetric_cipher(x, cipher);
         });
     }
+    // What a server does then says something of it, and is no failure.
+    s.check(
+        AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+        "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
+        "Length): it is refused, or the tag is the one OpenSSL computes",
+        gcm_without_tag_length);
 }
 
 /// Encrypts with one key and decrypts with the other, on the server.
@@ -872,25 +904,38 @@ void round_trip(
     ensure(same(decrypted.data, plaintext), "Decrypt returned other data");
 }
 
-/// RSA parameters: OAEP with `hash`, and MGF1 with it too if `mgf1`.
-CryptographicParameters oaep(HashingAlgorithm hash, bool mgf1 = false) {
-    CryptographicParameters parameters{
-        .padding_method = PaddingMethod::OAEP,
-        .hashing_algorithm = hash,
-        .cryptographic_algorithm = CryptographicAlgorithm::RSA};
-    if (mgf1) {
-        parameters.mask_generator = MaskGenerator::MGF1;
-        parameters.mask_generator_hashing_algorithm = hash;
-    }
+/// RSA parameters with a padding and a hash (zero: none).
+CryptographicParameters rsa_padded(PaddingMethod padding, HashingAlgorithm hash) {
+    return kit::padded_parameters(CryptographicAlgorithm::RSA, padding, hash);
+}
+
+CryptographicParameters oaep(HashingAlgorithm hash) {
+    return rsa_padded(PaddingMethod::OAEP, hash);
+}
+
+/// The same parameters with nothing of the mask.
+CryptographicParameters maskless(CryptographicParameters parameters) {
+    parameters.mask_generator.reset();
+    parameters.mask_generator_hashing_algorithm.reset();
     return parameters;
 }
 
-/// RSA parameters with a padding and a hash (zero: none).
-CryptographicParameters rsa_padded(PaddingMethod padding, HashingAlgorithm hash) {
-    return {
-        .padding_method = padding,
-        .hashing_algorithm = kit::given(hash),
-        .cryptographic_algorithm = CryptographicAlgorithm::RSA};
+/// A check whose request leaves out the Mask Generator Hashing Algorithm, with SHA-256 for the
+/// message. The standard says two things of it: SHA-1 (KMIP 2.1, 4.16), and SHA-256 in the test
+/// case CS-AC-M-2. Either is right, and a note says which it is.
+void with_either_mask(Session& s, const std::function<void(HashingAlgorithm)>& body) {
+    auto hash = HashingAlgorithm::SHA1;
+    try {
+        body(hash);
+    } catch (const Fail& fail) {
+        if (!fail.was_wrong()) {
+            throw;
+        }
+        hash = HashingAlgorithm::SHA256;
+        body(hash);
+    }
+    s.note(std::format(
+        "without a Mask Generator Hashing Algorithm this server takes {}", to_string(hash)));
 }
 
 /// A way of encrypting with RSA; `hash` is what OAEP uses locally, or zero for PKCS#1 v1.5.
@@ -909,11 +954,10 @@ const std::vector<RsaEncryption> RSA_ENCRYPTION = {
      HashingAlgorithm::SHA384},
     {"RSA-OAEP", "Hashing Algorithm SHA-512", oaep(HashingAlgorithm::SHA512),
      HashingAlgorithm::SHA512},
-    {"RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-     oaep(HashingAlgorithm::SHA256, true), HashingAlgorithm::SHA256},
     {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", rsa_padded(PaddingMethod::PKCS1V1_5, {}), {}}};
 
-void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme) {
+/// RSA between the server and OpenSSL, in the two directions; `mask` is the hash of the mask here.
+void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme, HashingAlgorithm mask) {
     const kit::Pair pair = register_rsa(s);
     const auto plaintext = kit::bytes(54, 32);
     const EncryptResponse encrypted = s.go(
@@ -927,10 +971,11 @@ void rsa_encrypt_both_ways(Session& s, const RsaEncryption& scheme) {
     }
     ensure(
         same(
-            attempt(s, local_rsa_decrypt, local_rsa(), scheme.hash, encrypted.data->span()),
+            attempt(s, local_rsa_decrypt_masked, local_rsa(), scheme.hash, mask, encrypted.data->span()),
             plaintext),
         "OpenSSL cannot decrypt what the server encrypted with these parameters");
-    const auto ciphertext = local(s, local_rsa_encrypt, local_rsa(), scheme.hash, plaintext);
+    const auto ciphertext = local(
+        s, local_rsa_encrypt_masked, local_rsa(), scheme.hash, mask, plaintext);
     const DecryptResponse decrypted = s.go(
         "Decrypt",
         DecryptRequest{
@@ -978,8 +1023,18 @@ void asymmetric_encryption(Session& s) {
             AREA_ENCRYPTION, scheme.row, scheme.variant,
             "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and "
             "decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
-            [&](Session& x) { rsa_encrypt_both_ways(x, scheme); });
+            [&](Session& x) { rsa_encrypt_both_ways(x, scheme, scheme.hash); });
     }
+    s.check(
+        AREA_ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        [](Session& x) {
+            with_either_mask(x, [&](HashingAlgorithm mask) {
+                rsa_encrypt_both_ways(
+                    x, {{}, {}, maskless(oaep(HashingAlgorithm::SHA256)), HashingAlgorithm::SHA256},
+                    mask);
+            });
+        });
 
     // KMIP has no hybrid encryption with an RSA key: the scheme is one
     // Cosmian KMS adds, tried only against it (--vendor cosmian).
@@ -1108,9 +1163,8 @@ void sign_both_ways(
         "a signature of other data");
 }
 
-/// Signs and verifies on the server with a key it generated; with
-/// `here`, OpenSSL verifies the signature too, with the public
-/// key the server returns.
+} // namespace
+
 void server_signature(
     Session& s, const kit::Pair& pair, const std::optional<Item>& parameters, bool here) {
     const auto data = kit::text_bytes("the message the server signs");
@@ -1122,7 +1176,7 @@ void server_signature(
             .data = OperationData::of(data)});
     s.note(std::format("a signature of {} bytes", signature.size()));
     if (here) {
-        const auto spki = kit::block_bytes(kit::get_block(s, pair.public_id, KeyFormatType::PKCS8));
+        const auto spki = kit::public_key_info(s, pair.public_id);
         EVP_PKEY* key = made(s, local_public_key_from_der(s.raw(), local_argument(spki)));
         bool valid = false;
         if (!local_ok(
@@ -1148,6 +1202,8 @@ void server_signature(
         },
         "a signature of other data");
 }
+
+namespace {
 
 /// Signs and verifies the digest of a message instead of the message.
 void digested(
@@ -1180,6 +1236,15 @@ CryptographicParameters by_signature_algorithm(DigitalSignatureAlgorithm algorit
     return {.digital_signature_algorithm = algorithm};
 }
 
+CryptographicParameters pss_by_signature_algorithm() {
+    CryptographicParameters parameters =
+        rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256);
+    parameters.padding_method.reset();
+    parameters.cryptographic_algorithm.reset();
+    parameters.digital_signature_algorithm = DigitalSignatureAlgorithm::RSASSAPSS;
+    return parameters;
+}
+
 CryptographicParameters ecdsa(HashingAlgorithm hash) {
     return {.hashing_algorithm = hash, .cryptographic_algorithm = CryptographicAlgorithm::ECDSA};
 }
@@ -1202,9 +1267,7 @@ const std::vector<SignatureCase> RSA_SIGNATURES = {
      rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256), HashingAlgorithm::SHA256,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", 0,
-     CryptographicParameters{
-         .hashing_algorithm = HashingAlgorithm::SHA256,
-         .digital_signature_algorithm = DigitalSignatureAlgorithm::RSASSAPSS},
+     pss_by_signature_algorithm(),
      HashingAlgorithm::SHA256, LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-384", PSS_AND_HASH, 0,
      rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA384), HashingAlgorithm::SHA384,
@@ -1348,6 +1411,18 @@ void signatures(Session& s) {
             "with OpenSSL and Signature Verify; Signature Verify of other data",
             [&](Session& x) { sign_with_local_key(x, wanted); });
     }
+    s.check(
+        AREA_SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+        "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or SHA-256",
+        [](Session& x) {
+            with_either_mask(x, [&](HashingAlgorithm mask) {
+                sign_both_ways(
+                    x, register_rsa(x), local_rsa(),
+                    maskless(rsa_padded(PaddingMethod::PSS, HashingAlgorithm::SHA256)).to_item(),
+                    HashingAlgorithm::SHA256,
+                    mask == HashingAlgorithm::SHA1 ? LOCAL_RSA_PSS_SHA1_MASK : LOCAL_RSA_PSS);
+            });
+        });
     for (const SignatureCase& wanted : EC_SIGNATURES) {
         s.check(
             AREA_SIGNATURE, wanted.row, wanted.variant,
@@ -1940,11 +2015,15 @@ void expect_encoding(const Item& data, EncodingOption expected) {
 enum class WrapScheme { KeyWrap, KeyWrapPadded, Gcm };
 
 CryptographicParameters scheme_parameters(WrapScheme scheme) {
-    return {
+    CryptographicParameters parameters{
         .block_cipher_mode = scheme == WrapScheme::KeyWrap ? BlockCipherMode::NISTKeyWrap
             : scheme == WrapScheme::KeyWrapPadded          ? BlockCipherMode::AESKeyWrapPadding
                                                            : BlockCipherMode::GCM,
         .cryptographic_algorithm = CryptographicAlgorithm::AES};
+    if (scheme == WrapScheme::Gcm) {
+        parameters.tag_length = 16; // as kit::mode()
+    }
+    return parameters;
 }
 
 /// `result`, or the failure of the check if OpenSSL could not.
@@ -2484,6 +2563,18 @@ void wrapping(Session& s) {
 }
 
 } // namespace
+
+Bytes post_quantum_info(const Bytes& raw) {
+    for (const Spki& spki : SPKIS) {
+        if (spki.key_bytes == raw.size()) {
+            Bytes info = spki.start;
+            info.insert(info.end(), raw.begin(), raw.end());
+            return info;
+        }
+    }
+    throw Fail::wrong(std::format(
+        "the public key came as {} bytes, of no known algorithm", raw.size()));
+}
 
 const Spki& ml_kem_768_spki() {
     return SPKIS[SPKI_ML_KEM_768];

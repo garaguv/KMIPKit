@@ -496,6 +496,10 @@ bool was_refused(const session *s);
 const char *refusal_reason(session *s);
 /* The Result Message of that refusal, kept by the session. */
 const char *refusal_message(session *s);
+/* Whether it failed because the result is not what it must be. */
+bool was_wrong(const session *s);
+/* The failure of the running attempt in one line, kept by the session. */
+const char *failure_text(session *s);
 /* Whether the running attempt failed in the library, not at the server. */
 bool was_library_error(const session *s);
 /* Forgets the failure of the running attempt: a check that expected it goes

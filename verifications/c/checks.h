@@ -116,6 +116,25 @@ bool register_rsa(session *s, const char **private_id, const char **public_id);
  * OpenSSL NID, as local_ec takes). */
 bool register_ec(session *s, int curve, const char **private_id, const char **public_id);
 
+/* ---- checks_algorithms.c ----------------------------------------------------- */
+
+/* How a SubjectPublicKeyInfo of a post-quantum key starts, up to the bytes of
+ * the key, and how many those are. */
+typedef struct spki {
+    kmip_bytes start;
+    size_t key_bytes;
+} spki;
+extern const spki *const ML_KEM_768_SPKI;
+extern const spki *const ML_DSA_65_SPKI;
+/* The SubjectPublicKeyInfo of a post-quantum public key that came as its
+ * bytes, told by how many there are. */
+bool post_quantum_info(session *s, kmip_bytes raw, kmip_bytes *der);
+/* Signs and verifies on the server with a key pair; with `here`, OpenSSL
+ * verifies the signature too, with the public key the server returns.
+ * `parameters` may be NULL. */
+bool server_signature(session *s, const char *private, const char *public,
+                      const kmip_item *parameters, bool here);
+
 /* ---- checks_envelope.c ------------------------------------------------------ */
 
 /* An Active AES-256 key that may Encrypt and Decrypt, destroyed when the check

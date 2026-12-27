@@ -134,7 +134,8 @@ int local_curve(EVP_PKEY *key);
 typedef enum local_rsa_scheme {
     LOCAL_NO_SCHEME, /* the key is not RSA */
     LOCAL_RSA_PKCS1,
-    LOCAL_RSA_PSS
+    LOCAL_RSA_PSS,            /* the mask with the hash of the message */
+    LOCAL_RSA_PSS_SHA1_MASK   /* the mask with SHA-1 */
 } local_rsa_scheme;
 
 /* Verifies a signature over `data` hashed with `hashing_algorithm` (0: none,
@@ -156,6 +157,11 @@ bool local_rsa_encrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, km
                        kmip_bytes *out);
 bool local_rsa_decrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out);
+/* The same, with `mask` as the hash of the mask of OAEP. */
+bool local_rsa_encrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out);
+bool local_rsa_decrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out);
 
 /* A self-signed X.509 certificate for `key`, DER encoded. */
 bool local_certificate(session *s, EVP_PKEY *key, const char *common_name, kmip_bytes *out);

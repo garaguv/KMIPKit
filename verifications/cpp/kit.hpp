@@ -100,10 +100,16 @@ template <typename Enum>
     std::span<const std::uint8_t> material, CryptographicAlgorithm algorithm, std::int32_t bits);
 /// A Secret Data that is a password in a key block of `format`, with neither algorithm nor length.
 [[nodiscard]] Item password_object(KeyFormatType format, std::span<const std::uint8_t> secret);
-/// Cryptographic parameters for a block cipher mode.
+/// Cryptographic parameters for a block cipher mode. GCM has its Tag Length, which KMIP 2.1 (4.16)
+/// says SHALL be provided.
 [[nodiscard]] Item mode(
     CryptographicAlgorithm algorithm, BlockCipherMode mode, PaddingMethod padding = {});
-/// Cryptographic parameters naming an algorithm, a padding and a hash.
+/// Cryptographic parameters naming an algorithm, a padding and a hash. The paddings with a mask,
+/// OAEP and PSS, name its hash too, the same one: KMIP 2.1 (4.16) says SHA-1 for one that is left
+/// out, whatever the other is.
+[[nodiscard]] CryptographicParameters padded_parameters(
+    CryptographicAlgorithm algorithm, PaddingMethod padding, HashingAlgorithm hash = {});
+/// The same, as an item.
 [[nodiscard]] Item padded(
     CryptographicAlgorithm algorithm, PaddingMethod padding, HashingAlgorithm hash = {});
 /// The attributes for registering a key.
@@ -172,6 +178,12 @@ Bytes get_bytes(Session& s, const std::string& id);
 Bytes get_bytes_of(Session& s, const std::string& id, ObjectType type);
 /// Get in a format (zero: the server's choice): the key block.
 Item get_block(Session& s, const std::string& id, KeyFormatType format = {});
+/// The SubjectPublicKeyInfo of a public key, by whatever name this server gives it: a check that
+/// tries something else does not fail for a format.
+///
+/// It is the format X.509 of KMIP, whose PKCS#8 is of private keys only. A server that refuses it is
+/// asked as Cosmian KMS calls it, and then for the key as it gives it when nobody says a format.
+Bytes public_key_info(Session& s, const std::string& id);
 
 /// The key (or secret) of an object as bytes, if it has them and is not wrapped.
 [[nodiscard]] std::optional<Bytes> key_bytes(Session& s, const Item& object);

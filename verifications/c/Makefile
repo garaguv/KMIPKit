@@ -16,7 +16,8 @@ KMIPKIT_LIB ?= $(ROOT)/target/debug
 
 CC      ?= cc
 CFLAGS  ?= -O1 -g
-CASES    = -DVERIFY_CASES='"$(abspath $(ROOT))/tests/common/cases.txt"'
+CASES    = -DVERIFY_CASES='"$(abspath $(ROOT))/tests/common/cases.txt"' \
+           -DVERIFY_POST_QUANTUM='"$(abspath $(ROOT))/verifications/post-quantum/"'
 WARN     = -std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror
 ifdef SANITIZE
 CFLAGS  += -fsanitize=address,undefined -fno-omit-frame-pointer

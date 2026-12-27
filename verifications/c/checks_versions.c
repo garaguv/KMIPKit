@@ -1041,15 +1041,37 @@ static bool certify_counter(session *s, const void *argument)
 static bool nist_security_category(session *s, const void *argument)
 {
     (void)argument;
-    const char *private_id = NULL, *public_id = NULL;
+    if (!since(s, KMIP_VERSION_3_0, "NIST Security Category")) {
+        return false;
+    }
+    /* The client says it: KMIP 3.0, 4.39 lets a server that was not told have
+     * none. */
+    kmip_create_key_pair_request request = KMIP_CREATE_KEY_PAIR_REQUEST_INIT;
+    kmip_attributes *common = keep_attributes(s), *private = keep_attributes(s);
+    kmip_attributes *public = keep_attributes(s);
+    kmip_attributes_add_enumeration(common, KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                    KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65);
+    kmip_attributes_add_name(private, new_name(s), 0);
+    kmip_attributes_add_mask(private, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, SIGN);
+    kmip_attributes_add_integer(private, KMIP_TAG_NIST_SECURITY_CATEGORY, 3);
+    kmip_attributes_add_name(public, new_name(s), 0);
+    kmip_attributes_add_mask(public, KMIP_TAG_CRYPTOGRAPHIC_USAGE_MASK, VERIFY);
+    request.common_attributes = common;
+    request.private_key_attributes = private;
+    request.public_key_attributes = public;
+    kmip_create_key_pair_response pair = KMIP_CREATE_KEY_PAIR_RESPONSE_INIT;
+    if (!GO(s, "Create Key Pair", kmip_create_key_pair, &request, &pair)) {
+        return false;
+    }
+    track(s, pair.public_key_unique_identifier.text);
+    track(s, pair.private_key_unique_identifier.text);
     const kmip_item *found = NULL;
     int32_t category = 0;
-    return since(s, KMIP_VERSION_3_0, "NIST Security Category") &&
-           kit_create_key_pair(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 0, 0, SIGN, VERIFY,
-                               &private_id, &public_id) &&
-           kit_attribute(s, private_id, KMIP_TAG_NIST_SECURITY_CATEGORY, &found) &&
+    return kit_attribute(s, pair.private_key_unique_identifier.text,
+                         KMIP_TAG_NIST_SECURITY_CATEGORY, &found) &&
            ensure(s, kmip_item_get_integer(found, &category) && category == 3,
-                  "Get Attributes does not return the category 3");
+                  "Get Attributes returns %s, not the category 3",
+                  found == NULL ? "None" : keep_format(s, "Some(%s)", item_line(s, found)));
 }
 
 static void attributes(session *s)
@@ -1074,8 +1096,8 @@ static void attributes(session *s)
           "Create Key Pair (RSA-2048); Get Attributes (Certify Counter) of the public key",
           certify_counter, NULL);
     check(s, AREA_ATTRIBUTE, "NIST Security Category", "3, for ML-DSA-65",
-          "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private "
-          "key",
+          "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get "
+          "Attributes (NIST Security Category) of the private key",
           nist_security_category, NULL);
 }
 
@@ -1150,20 +1172,17 @@ static bool encapsulate_new_secret(session *s, const void *argument)
            shared_secret(s, secret, how->kem, &key);
 }
 
-/* `argument`: the struct mechanism. */
-static bool decapsulate_same_secret(session *s, const void *argument)
+/* Encapsulate and Decapsulate with the keys of a pair: the same secret. */
+static bool decapsulates(session *s, const char *private_id, const char *public_id, uint32_t kem)
 {
-    const struct mechanism *how = argument;
-    const char *private_id = NULL, *public_id = NULL, *sent = NULL;
+    const char *sent = NULL;
     kmip_bytes data = {NULL, 0};
-    if (!since(s, KMIP_VERSION_3_0, "Decapsulate") ||
-        !kem_pair(s, how->algorithm, how->bits, &private_id, &public_id) ||
-        !encapsulate(s, public_id, how->kem, &sent, &data)) {
+    if (!encapsulate(s, public_id, kem, &sent, &data)) {
         return false;
     }
     kmip_decapsulate_request request = KMIP_DECAPSULATE_REQUEST_INIT;
     request.unique_identifier.text = private_id;
-    request.cryptographic_parameters = kem_parameters(s, how->kem);
+    request.cryptographic_parameters = kem_parameters(s, kem);
     request.data = data;
     kmip_decapsulate_response received = KMIP_DECAPSULATE_RESPONSE_INIT;
     if (!GO(s, "Decapsulate", kmip_decapsulate, &request, &received)) {
@@ -1173,25 +1192,266 @@ static bool decapsulate_same_secret(session *s, const void *argument)
     kmip_bytes sent_key = {NULL, 0}, received_key = {NULL, 0};
     return ensure(s, !same_text(sent, received.unique_identifier.text),
                   "Decapsulate answers with the object Encapsulate made") &&
-           shared_secret(s, sent, how->kem, &sent_key) &&
-           shared_secret(s, received.unique_identifier.text, how->kem, &received_key) &&
+           shared_secret(s, sent, kem, &sent_key) &&
+           shared_secret(s, received.unique_identifier.text, kem, &received_key) &&
            ensure(s, bytes_equal(sent_key, received_key),
                   "Decapsulate recovers another secret than Encapsulate made");
 }
 
-static bool seed_private_key(session *s, const void *argument)
+/* `argument`: the struct mechanism. */
+static bool decapsulate_same_secret(session *s, const void *argument)
 {
-    (void)argument;
+    const struct mechanism *how = argument;
     const char *private_id = NULL, *public_id = NULL;
-    const kmip_item *block = NULL;
-    if (!since(s, KMIP_VERSION_3_0, "Seed Private Key") ||
-        !kem_pair(s, KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, 0, &private_id, &public_id) ||
-        !kit_get_block(s, private_id, KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY, &block)) {
+    return since(s, KMIP_VERSION_3_0, "Decapsulate") &&
+           kem_pair(s, how->algorithm, how->bits, &private_id, &public_id) &&
+           decapsulates(s, private_id, public_id, how->kem);
+}
+
+/* ---- The keys of a post-quantum pair in the formats of KMIP 3.0 ---- */
+
+/* A pair that everybody has, for Register (verifications/post-quantum/README.md),
+ * and what a format is tried with. */
+typedef struct post_quantum {
+    const char *family;
+    const char *name;
+    const char *file;
+    uint32_t algorithm;
+    size_t seed_length; /* FIPS 203 and 204 */
+    const char *use;
+} post_quantum;
+
+static const post_quantum ML_KEM = {
+    "ML-KEM", "ML-KEM-768", "ml-kem-768", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_KEM_768, 64,
+    "Encapsulate with its public key and Decapsulate with it"};
+static const post_quantum ML_DSA = {
+    "ML-DSA", "ML-DSA-65", "ml-dsa-65", KMIP_CRYPTOGRAPHIC_ALGORITHM_ML_DSA_65, 32,
+    "Sign with it and Signature Verify with its public key"};
+
+typedef struct post_quantum_format {
+    const post_quantum *of;
+    bool private;
+    uint32_t format;
+    const char *title;
+} post_quantum_format;
+
+/* What the files of a pair hold; kept by the session. */
+typedef struct known_pair {
+    kmip_bytes private; /* PKCS#8, with the seed and the key */
+    kmip_bytes public;  /* SubjectPublicKeyInfo */
+    kmip_bytes seed;
+    kmip_bytes key;
+    kmip_bytes raw_public;
+} known_pair;
+
+static kmip_bytes known_file(session *s, const char *name, const char *half)
+{
+    size_t length = 0;
+    uint8_t *data =
+        read_file(keep_format(s, "%s%s.%s.der", VERIFY_POST_QUANTUM, name, half), &length);
+    kmip_bytes kept = keep_bytes(s, data, length);
+    free(data);
+    return kept;
+}
+
+static known_pair known_of(session *s, const post_quantum *of)
+{
+    known_pair known;
+    known.private = known_file(s, of->file, "key");
+    known.public = known_file(s, of->file, "pub");
+    /* The README says where the seed and the key are; a SubjectPublicKeyInfo of
+     * these has 22 bytes before the key. */
+    const size_t key = 30 + of->seed_length + 4;
+    known.seed = bytes_of(known.private.data + 30, of->seed_length);
+    known.key = bytes_of(known.private.data + key, known.private.len - key);
+    known.raw_public = bytes_of(known.public.data + 22, known.public.len - 22);
+    return known;
+}
+
+/* Registers one key of a known pair, for what it is for. */
+static bool register_known(session *s, const post_quantum *of, uint32_t format, bool private,
+                           const char **id)
+{
+    const known_pair known = known_of(s, of);
+    const uint32_t usage = of == &ML_KEM ? (private ? KEM_PRIVATE_USAGE : KEM_PUBLIC_USAGE)
+                                         : (private ? SIGN : VERIFY);
+    /* The sizes of FIPS 203 and 204, in bits. */
+    const int32_t bits = (int32_t)(8 * (private ? known.key.len : known.raw_public.len));
+    kmip_item *block;
+    if (format == KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY) {
+        /* KMIP 3.0, 3.4: with both, more servers take it. */
+        kmip_item *material = kmip_item_structure(KMIP_TAG_KEY_MATERIAL);
+        kmip_item_add(material, kmip_item_bytes(KMIP_TAG_SEED, known.seed.data, known.seed.len));
+        kmip_item_add(material, kmip_item_bytes(KMIP_TAG_KEY, known.key.data, known.key.len));
+        block = make_transparent_block(format, material, of->algorithm, bits);
+    } else {
+        block = make_key_block(format,
+                               private                               ? known.private
+                               : format == KMIP_KEY_FORMAT_TYPE_RAW ? known.raw_public
+                                                                    : known.public,
+                               of->algorithm, bits);
+    }
+    const kmip_item *object =
+        keep_item(s, make_key(private ? KMIP_TAG_PRIVATE_KEY : KMIP_TAG_PUBLIC_KEY, block));
+    return kit_register(s, object, kit_key_attributes(s, of->algorithm, bits, usage), id);
+}
+
+static bool has_bytes(kmip_bytes all, kmip_bytes part)
+{
+    for (size_t at = 0; at + part.len <= all.len; at++) {
+        if (memcmp(all.data + at, part.data, part.len) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* Whether what came back is this key: a server may write it in another of the
+ * ways its format has, with the seed, the key or both. */
+static bool is_known(session *s, const post_quantum *of, const kmip_item *block, bool private)
+{
+    const known_pair known = known_of(s, of);
+    const kmip_item *material = kit_key_material(block);
+    if (kmip_item_type(material) == KMIP_ITEM_TYPE_STRUCTURE) {
+        const kmip_item *seed = kmip_item_child(material, KMIP_TAG_SEED);
+        const kmip_item *key = kmip_item_child(material, KMIP_TAG_KEY);
+        return (seed == NULL || bytes_equal(kmip_item_get_bytes(seed), known.seed)) &&
+               (key == NULL || bytes_equal(kmip_item_get_bytes(key), known.key));
+    }
+    if (kmip_item_type(material) != KMIP_ITEM_TYPE_BYTE_STRING) {
         return false;
     }
-    uint32_t format = child_enumeration(block, KMIP_TAG_KEY_FORMAT_TYPE);
-    return ensure(s, format == KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY, "the key came as %s",
+    const kmip_bytes der = kmip_item_get_bytes(material);
+    return private ? has_bytes(der, known.seed) || has_bytes(der, known.key)
+                   : bytes_equal(der, known.public);
+}
+
+/* Uses a registered private key of a known pair with its public key, which is
+ * registered apart: only the right one fits. */
+static bool use_known(session *s, const post_quantum *of, const char *private_id)
+{
+    const char *public_id = NULL;
+    if (!register_known(s, of, KMIP_KEY_FORMAT_TYPE_X_509, false, &public_id)) {
+        if (!was_refused(s)) {
+            return false;
+        }
+        forgive(s);
+        if (!register_known(s, of, KMIP_KEY_FORMAT_TYPE_RAW, false, &public_id)) {
+            return false;
+        }
+    }
+    return kit_activate(s, private_id) && kit_activate(s, public_id) &&
+           (of == &ML_KEM ? decapsulates(s, private_id, public_id, KMIP_KEM_ALGORITHM_MLKEM)
+                          : server_signature(s, private_id, public_id, NULL, false));
+}
+
+static bool expect_format(session *s, const kmip_item *block, uint32_t expected)
+{
+    const uint32_t format = child_enumeration(block, KMIP_TAG_KEY_FORMAT_TYPE);
+    return ensure(s, format == expected, "the key came as %s",
                   enum_name(s, KMIP_TAG_KEY_FORMAT_TYPE, format));
+}
+
+/* Fails unless a key block has a key of this kind: the Seed or the Key of a
+ * Seed Private Key, a PrivateKeyInfo of the algorithm, or its
+ * SubjectPublicKeyInfo. */
+static bool is_that_key(session *s, const kmip_item *block, const post_quantum_format *c)
+{
+    if (c->format == KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY) {
+        const kmip_item *material = kit_key_material(block);
+        const kmip_item *seed = kmip_item_child(material, KMIP_TAG_SEED);
+        const kmip_item *key = kmip_item_child(material, KMIP_TAG_KEY);
+        return ensure(
+            s,
+            seed != NULL ? kmip_item_get_bytes(seed).len == c->of->seed_length
+                         : key != NULL && kmip_item_get_bytes(key).len > 0,
+            "the Seed Private Key has neither a Seed as long as the standard says nor a Key");
+    }
+    const spki *kind = c->of == &ML_KEM ? ML_KEM_768_SPKI : ML_DSA_65_SPKI;
+    kmip_bytes der;
+    if (!kit_block_bytes(s, block, &der)) {
+        return false;
+    }
+    if (!c->private) {
+        return ensure(s,
+                      der.len == kind->start.len + kind->key_bytes &&
+                          memcmp(der.data, kind->start.data, kind->start.len) == 0,
+                      "it is not a SubjectPublicKeyInfo of the algorithm");
+    }
+    /* SEQUENCE, its length, the version, and the same AlgorithmIdentifier as in
+     * the public key. */
+    const kmip_bytes algorithm = bytes_of(kind->start.data + 4, 13);
+    const kmip_bytes start = bytes_of(der.data, der.len < 28 ? der.len : 28);
+    return ensure(s, der.len > 0 && der.data[0] == 0x30 && has_bytes(start, algorithm),
+                  "it is not a PrivateKeyInfo of the algorithm");
+}
+
+static bool post_quantum_generated(session *s, const void *argument)
+{
+    const post_quantum_format *c = argument;
+    const char *private_id = NULL, *public_id = NULL;
+    const kmip_item *block = NULL;
+    return since(s, KMIP_VERSION_3_0, c->of->name) &&
+           (c->of == &ML_KEM ? kem_pair(s, c->of->algorithm, 0, &private_id, &public_id)
+                             : kit_key_pair(s, c->of->algorithm, 0, 0, SIGN, VERIFY, &private_id,
+                                            &public_id)) &&
+           kit_get_block(s, c->private ? private_id : public_id, c->format, &block) &&
+           expect_format(s, block, c->format) && is_that_key(s, block, c);
+}
+
+static bool post_quantum_registered(session *s, const void *argument)
+{
+    const post_quantum_format *c = argument;
+    const char *id = NULL;
+    if (!since(s, KMIP_VERSION_3_0, c->of->name) ||
+        !register_known(s, c->of, c->format, c->private, &id)) {
+        return false;
+    }
+    const kmip_item *block = NULL;
+    if (!kit_get_block(s, id, c->format, &block)) {
+        /* What a server may do, and says nothing of the format: that it read
+         * the key is told by using it. */
+        if (!c->private || !was_refused(s) || !same_text(refusal_reason(s), "Not Extractable")) {
+            return false;
+        }
+        forgive(s);
+        if (!use_known(s, c->of, id)) {
+            return false;
+        }
+        note(s, "the key does not leave the server: proved by its use");
+        return true;
+    }
+    return expect_format(s, block, c->format) &&
+           ensure(s, is_known(s, c->of, block, c->private),
+                  "Get returned another key than the one registered");
+}
+
+static void post_quantum_formats(session *s)
+{
+    static const post_quantum_format formats[] = {
+        {&ML_KEM, true, KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY, "Seed Private Key"},
+        {&ML_KEM, true, KMIP_KEY_FORMAT_TYPE_PKCS_8, "PKCS#8"},
+        {&ML_KEM, false, KMIP_KEY_FORMAT_TYPE_X_509, "X.509"},
+        {&ML_DSA, true, KMIP_KEY_FORMAT_TYPE_SEED_PRIVATE_KEY, "Seed Private Key"},
+        {&ML_DSA, true, KMIP_KEY_FORMAT_TYPE_PKCS_8, "PKCS#8"},
+        {&ML_DSA, false, KMIP_KEY_FORMAT_TYPE_X_509, "X.509"},
+    };
+    for (size_t i = 0; i < COUNT(formats); i++) {
+        const post_quantum_format *c = &formats[i];
+        const char *half = c->private ? "private" : "public";
+        char *row = format_text("%s %s Key: %s", c->of->family, c->private ? "Private" : "Public",
+                                c->title);
+        char *sent = format_text("Create Key Pair (%s); Get the %s key (Key Format Type: %s)",
+                                 c->of->name, half, c->title);
+        check(s, AREA_KEY_FORMAT, row, "generated by the server", sent, post_quantum_generated, c);
+        free(sent);
+        sent = format_text("Register (a %s key of %s, %s); Get (the same)%s%s", half, c->of->name,
+                           c->title, c->private ? "; if it does not leave the server, " : "",
+                           c->private ? c->of->use : "");
+        check(s, AREA_KEY_FORMAT, row, "registered", sent, post_quantum_registered, c);
+        free(sent);
+        free(row);
+    }
 }
 
 /* The parameters of ML-DSA-65 with this Context String. */
@@ -1250,9 +1510,7 @@ static void encapsulation(session *s)
               &mechanisms[i]);
         free(sent);
     }
-    check(s, AREA_KEY_FORMAT, "ML-KEM Private Key: Seed Private Key", "generated by the server",
-          "Create Key Pair (ML-KEM-768); Get the private key (Key Format Type: Seed Private Key)",
-          seed_private_key, NULL);
+    post_quantum_formats(s);
     check(s, AREA_SIGNATURE, "ML-DSA-65", "with a Context String",
           "Create Key Pair (ML-DSA-65); Activate; Sign (Context String); Signature Verify with "
           "the same Context String (valid), then with another",

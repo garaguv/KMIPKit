@@ -196,13 +196,6 @@ typedef enum pair_kind {
     PAIR_SPKI
 } pair_kind;
 
-/* How a SubjectPublicKeyInfo starts, up to the key, and the bytes of the
- * key. */
-typedef struct spki {
-    kmip_bytes start;
-    size_t key_bytes;
-} spki;
-
 #define BYTES(literal) {(const uint8_t *)(literal), sizeof(literal) - 1}
 
 /* FIPS 203, 204 and 205, with the object identifiers NIST gives them. */
@@ -238,6 +231,24 @@ static const spki SPKIS[] = {
                                       "\x03\x14\x03\x21\x00"),
                                 32},
 };
+
+const spki *const ML_KEM_768_SPKI = &SPKIS[SPKI_ML_KEM_768];
+const spki *const ML_DSA_65_SPKI = &SPKIS[SPKI_ML_DSA_65];
+
+bool post_quantum_info(session *s, kmip_bytes raw, kmip_bytes *der)
+{
+    for (size_t i = 0; i < COUNT(SPKIS); i++) {
+        const kmip_bytes start = SPKIS[i].start;
+        if (SPKIS[i].key_bytes == raw.len) {
+            uint8_t *info = keep_new(s, start.len + raw.len);
+            memcpy(info, start.data, start.len);
+            memcpy(info + start.len, raw.data, raw.len);
+            *der = bytes_of(info, start.len + raw.len);
+            return true;
+        }
+    }
+    return fail_wrong(s, "the public key came as %zu bytes, of no known algorithm", raw.len);
+}
 
 typedef struct key_pair {
     const char *row;
@@ -356,10 +367,8 @@ static bool create_key_pair(session *s, const void *argument)
         !expect_link(s, public, KMIP_LINK_TYPE_PRIVATE_KEY_LINK, private)) {
         return false;
     }
-    const kmip_item *block = NULL;
     kmip_bytes der;
-    if (!kit_get_block(s, public, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-        !kit_block_bytes(s, block, &der)) {
+    if (!kit_public_key_info(s, public, &der)) {
         return false;
     }
     if (pair->kind == PAIR_SPKI) {
@@ -529,7 +538,9 @@ static bool symmetric_cipher(session *s, const void *argument)
     }
     kmip_bytes plaintext = kit_bytes(s, 51, cipher->plaintext_bytes);
     kmip_bytes iv = kit_bytes(s, 52, cipher->iv_bytes);
-    const kmip_item *parameters = kit_parameters(s, &cipher->parameters);
+    const kmip_item *parameters =
+        kit_mode(s, cipher->parameters.cryptographic_algorithm,
+                 cipher->parameters.block_cipher_mode, cipher->parameters.padding_method);
 
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
     encrypt.unique_identifier.text = id;
@@ -620,6 +631,44 @@ static bool symmetric_cipher(session *s, const void *argument)
                   "Decrypt returned other data");
 }
 
+static bool gcm_without_tag_length(session *s, const void *argument)
+{
+    (void)argument;
+    kmip_bytes material = kit_bytes(s, 50, 32);
+    const char *id = NULL;
+    if (!kit_register_symmetric(s, AES, material, CIPHER_USAGE, &id)) {
+        return false;
+    }
+    kmip_bytes plaintext = kit_bytes(s, 51, 45), iv = kit_bytes(s, 52, 12);
+    static const crypto_parameters without = AES_MODE(GCM);
+    kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
+    request.unique_identifier.text = id;
+    request.cryptographic_parameters = kit_parameters(s, &without);
+    request.data = data_of(plaintext);
+    request.iv_counter_nonce = iv;
+    kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
+    if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
+        if (!was_refused(s)) {
+            return false;
+        }
+        note(s, "refused with %s: KMIP 2.1 (4.16) says that it SHALL be provided",
+             refusal_reason(s));
+        forgive(s);
+        return true;
+    }
+    kmip_bytes ciphertext, expected;
+    if (!local_ok(s, local_seal(s, EVP_aes_256_gcm(), material, iv, NO_BYTES, plaintext,
+                                &ciphertext, &expected))) {
+        return false;
+    }
+    kmip_bytes tag = encrypted.authenticated_encryption_tag;
+    note(s, "the server takes it, with a tag of %zu bytes", tag.len);
+    return ensure(s,
+                  tag.len >= 4 && tag.len <= expected.len &&
+                      memcmp(tag.data, expected.data, tag.len) == 0,
+                  "the tag is not the one OpenSSL computes");
+}
+
 static void symmetric_encryption(session *s)
 {
     for (size_t i = 0; i < COUNT(SYMMETRIC); i++) {
@@ -655,6 +704,11 @@ static void symmetric_encryption(session *s)
               cipher);
         free(sent.data);
     }
+    /* What a server does then says something of it, and is no failure. */
+    check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
+          "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
+          "Length): it is refused, or the tag is the one OpenSSL computes",
+          gcm_without_tag_length, NULL);
 }
 
 /* Encrypts with one key and decrypts with the other, on the server.
@@ -698,16 +752,13 @@ static bool round_trip(session *s, const char *encryption_key, const char *decry
                   "Decrypt returned other data");
 }
 
-#define OAEP(hash)                                                 \
-    {.padding_method = KMIP_PADDING_METHOD_OAEP,                   \
-     .hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash,           \
-     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA}
-#define OAEP_MGF1(hash)                                                   \
-    {.padding_method = KMIP_PADDING_METHOD_OAEP,                          \
-     .hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash,                  \
-     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,         \
-     .mask_generator = KMIP_MASK_GENERATOR_MGF1,                          \
-     .mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_##hash}
+/* The paddings with a mask name its hash too: see kit_padded(). */
+#define MASKED(padding, hash)                                       \
+    {.padding_method = (padding), .hashing_algorithm = (hash),      \
+     .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA,   \
+     .mask_generator = KMIP_MASK_GENERATOR_MGF1,                    \
+     .mask_generator_hashing_algorithm = (hash)}
+#define OAEP(hash) MASKED(KMIP_PADDING_METHOD_OAEP, KMIP_HASHING_ALGORITHM_##hash)
 #define RSA_PADDED(padding, hash)                                   \
     {.padding_method = (padding), .hashing_algorithm = (hash),      \
      .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA}
@@ -726,15 +777,34 @@ static const rsa_encryption RSA_ENCRYPTION[] = {
     {"RSA-OAEP", "Hashing Algorithm SHA-256", OAEP(SHA_256), KMIP_HASHING_ALGORITHM_SHA_256},
     {"RSA-OAEP", "Hashing Algorithm SHA-384", OAEP(SHA_384), KMIP_HASHING_ALGORITHM_SHA_384},
     {"RSA-OAEP", "Hashing Algorithm SHA-512", OAEP(SHA_512), KMIP_HASHING_ALGORITHM_SHA_512},
-    {"RSA-OAEP", "SHA-256, with Mask Generator MGF1 and its Hashing Algorithm",
-     OAEP_MGF1(SHA_256), KMIP_HASHING_ALGORITHM_SHA_256},
     {"RSA PKCS#1 v1.5", "Padding Method PKCS1 v1.5", RSA_PADDED(KMIP_PADDING_METHOD_PKCS1_V1_5, 0),
      0},
 };
 
-static bool rsa_encrypt_both_ways(session *s, const void *argument)
+/* A check whose request leaves out the Mask Generator Hashing Algorithm, with
+ * SHA-256 for the message. The standard says two things of it: SHA-1 (KMIP
+ * 2.1, 4.16), and SHA-256 in the test case CS-AC-M-2. Either is right, and a
+ * note says which it is. */
+static bool with_either_mask(session *s, bool (*body)(session *s, uint32_t mask))
 {
-    const rsa_encryption *scheme = argument;
+    uint32_t hash = KMIP_HASHING_ALGORITHM_SHA_1;
+    bool passed = body(s, hash);
+    if (!passed && was_wrong(s)) {
+        forgive(s);
+        hash = KMIP_HASHING_ALGORITHM_SHA_256;
+        passed = body(s, hash);
+    }
+    if (passed) {
+        note(s, "without a Mask Generator Hashing Algorithm this server takes %s",
+             enum_name(s, KMIP_TAG_HASHING_ALGORITHM, hash));
+    }
+    return passed;
+}
+
+/* RSA between the server and OpenSSL, in the two directions; `mask` is the
+ * hash of the mask here. */
+static bool rsa_both_ways(session *s, const rsa_encryption *scheme, uint32_t mask)
+{
     const char *private = NULL, *public = NULL;
     if (!register_rsa(s, &private, &public)) {
         return false;
@@ -753,14 +823,16 @@ static bool rsa_encrypt_both_ways(session *s, const void *argument)
         return fail_wrong(s, "no Data");
     }
     kmip_bytes opened = NO_BYTES;
-    bool could = local_rsa_decrypt(s, local_rsa(), scheme->hash, encrypted.data, &opened);
+    bool could = local_rsa_decrypt_masked(s, local_rsa(), scheme->hash, mask, encrypted.data,
+                                          &opened);
     ERR_clear_error();
     if (!ensure(s, could && same_bytes(opened, plaintext),
                 "OpenSSL cannot decrypt what the server encrypted with these parameters")) {
         return false;
     }
     kmip_bytes ciphertext;
-    if (!local_ok(s, local_rsa_encrypt(s, local_rsa(), scheme->hash, plaintext, &ciphertext))) {
+    if (!local_ok(s, local_rsa_encrypt_masked(s, local_rsa(), scheme->hash, mask, plaintext,
+                                              &ciphertext))) {
         return false;
     }
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
@@ -773,6 +845,26 @@ static bool rsa_encrypt_both_ways(session *s, const void *argument)
     }
     return ensure(s, decrypted.data.data != NULL && same_bytes(decrypted.data, plaintext),
                   "Decrypt returned other data");
+}
+
+static bool rsa_encrypt_both_ways(session *s, const void *argument)
+{
+    const rsa_encryption *scheme = argument;
+    return rsa_both_ways(s, scheme, scheme->hash);
+}
+
+static bool rsa_with_mask(session *s, uint32_t mask)
+{
+    static const rsa_encryption maskless = {
+        NULL, NULL, RSA_PADDED(KMIP_PADDING_METHOD_OAEP, KMIP_HASHING_ALGORITHM_SHA_256),
+        KMIP_HASHING_ALGORITHM_SHA_256};
+    return rsa_both_ways(s, &maskless, mask);
+}
+
+static bool rsa_maskless(session *s, const void *argument)
+{
+    (void)argument;
+    return with_either_mask(s, rsa_with_mask);
 }
 
 static bool rsa_hybrid(session *s, const void *argument)
@@ -822,6 +914,10 @@ static void asymmetric_encryption(session *s)
               "decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
               rsa_encrypt_both_ways, &RSA_ENCRYPTION[i]);
     }
+    check(s, AREA_ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
+          "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
+          "SHA-256",
+          rsa_maskless, NULL);
 
     /* KMIP has no hybrid encryption with an RSA key: the scheme is one Cosmian
      * KMS adds, tried only against it (`--vendor cosmian`). */
@@ -938,11 +1034,8 @@ static bool sign_both_ways(session *s, const char *private, const char *public, 
     return invalid_or_refused(s, sent, indicator, "a signature of other data");
 }
 
-/* Signs and verifies on the server with a key it generated; with `here`,
- * OpenSSL verifies the signature too, with the public key the server
- * returns. `parameters` may be NULL. */
-static bool server_signature(session *s, const char *private, const char *public,
-                             const kmip_item *parameters, bool here)
+bool server_signature(session *s, const char *private, const char *public,
+                      const kmip_item *parameters, bool here)
 {
     kmip_bytes data = text_bytes("the message the server signs");
     kmip_sign_request sign = KMIP_SIGN_REQUEST_INIT;
@@ -959,13 +1052,11 @@ static bool server_signature(session *s, const char *private, const char *public
     }
     note(s, "a signature of %zu bytes", signature.len);
     if (here) {
-        const kmip_item *block = NULL;
-        kmip_bytes spki;
-        if (!kit_get_block(s, public, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-            !kit_block_bytes(s, block, &spki)) {
+        kmip_bytes der;
+        if (!kit_public_key_info(s, public, &der)) {
             return false;
         }
-        EVP_PKEY *key = local_public_key_from_der(s, spki);
+        EVP_PKEY *key = local_public_key_from_der(s, der);
         bool valid = false;
         if (!local_ok(s, key != NULL) ||
             !local_ok(s, local_verify(s, key, 0, LOCAL_NO_SCHEME, data, signature, &valid)) ||
@@ -1053,17 +1144,19 @@ typedef struct signature_case {
 
 static const signature_case RSA_SIGNATURES[] = {
     {"RSASSA-PSS, SHA-256", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_256), KMIP_HASHING_ALGORITHM_SHA_256,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_256), KMIP_HASHING_ALGORITHM_SHA_256,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-256", "Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm", 0,
      {.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256,
-      .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_RSASSA_PSS},
+      .digital_signature_algorithm = KMIP_DIGITAL_SIGNATURE_ALGORITHM_RSASSA_PSS,
+      .mask_generator = KMIP_MASK_GENERATOR_MGF1,
+      .mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256},
      KMIP_HASHING_ALGORITHM_SHA_256, LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-384", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_384), KMIP_HASHING_ALGORITHM_SHA_384,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_384), KMIP_HASHING_ALGORITHM_SHA_384,
      LOCAL_RSA_PSS},
     {"RSASSA-PSS, SHA-512", PADDING_AND_HASH("PSS"), 0,
-     RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_512), KMIP_HASHING_ALGORITHM_SHA_512,
+     MASKED(PSS, KMIP_HASHING_ALGORITHM_SHA_512), KMIP_HASHING_ALGORITHM_SHA_512,
      LOCAL_RSA_PSS},
     {"RSA PKCS#1 v1.5, SHA-1", PADDING_AND_HASH("PKCS1 v1.5"), 0,
      RSA_PADDED(PKCS1, KMIP_HASHING_ALGORITHM_SHA_1), KMIP_HASHING_ALGORITHM_SHA_1,
@@ -1111,6 +1204,23 @@ static const signature_case EC_SIGNATURES[] = {
     {"ECDSA secp256k1, SHA-256", ALGORITHM_AND_HASH, NID_secp256k1, ECDSA(SHA_256),
      KMIP_HASHING_ALGORITHM_SHA_256, LOCAL_NO_SCHEME},
 };
+
+static bool pss_with_mask(session *s, uint32_t mask)
+{
+    static const crypto_parameters maskless = RSA_PADDED(PSS, KMIP_HASHING_ALGORITHM_SHA_256);
+    const char *private = NULL, *public = NULL;
+    return register_rsa(s, &private, &public) &&
+           sign_both_ways(s, private, public, local_rsa(), kit_parameters(s, &maskless),
+                          KMIP_HASHING_ALGORITHM_SHA_256,
+                          mask == KMIP_HASHING_ALGORITHM_SHA_1 ? LOCAL_RSA_PSS_SHA1_MASK
+                                                               : LOCAL_RSA_PSS);
+}
+
+static bool pss_maskless(session *s, const void *argument)
+{
+    (void)argument;
+    return with_either_mask(s, pss_with_mask);
+}
 
 static bool sign_with_local_key(session *s, const void *argument)
 {
@@ -1245,6 +1355,10 @@ static void signatures(session *s)
               "with OpenSSL and Signature Verify; Signature Verify of other data",
               sign_with_local_key, &RSA_SIGNATURES[i]);
     }
+    check(s, AREA_SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
+          "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
+          "SHA-256",
+          pss_maskless, NULL);
     for (size_t i = 0; i < COUNT(EC_SIGNATURES); i++) {
         check(s, AREA_SIGNATURE, EC_SIGNATURES[i].row, EC_SIGNATURES[i].variant,
               "Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with "
@@ -1955,6 +2069,8 @@ static crypto_parameters scheme_parameters(wrap_scheme scheme)
                                    : scheme == SCHEME_KEY_WRAP_PADDED
                                        ? KMIP_BLOCK_CIPHER_MODE_AESKEYWRAPPADDING
                                        : KMIP_BLOCK_CIPHER_MODE_GCM;
+    static const int32_t tag_length = 16; /* as kit_mode() */
+    parameters.tag_length = scheme == SCHEME_GCM ? &tag_length : NULL;
     return parameters;
 }
 

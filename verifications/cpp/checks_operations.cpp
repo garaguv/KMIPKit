@@ -65,7 +65,8 @@ Item gcm_random_iv() {
     return CryptographicParameters{
         .block_cipher_mode = BlockCipherMode::GCM,
         .cryptographic_algorithm = CryptographicAlgorithm::AES,
-        .random_iv = true}
+        .random_iv = true,
+        .tag_length = 16}
         .to_item();
 }
 
@@ -229,7 +230,10 @@ void query_base_object(Session& s, const QueryAsked& asked) {
             return answer.capability_information;
         }
     }();
-    ensure(!carried.empty(), std::format("the response has no {}", asked.base_object));
+    if (carried.empty()) {
+        // It has none to tell of, which is an answer.
+        throw Fail::not_run(std::format("the server offers no {}", asked.base_object));
+    }
 }
 
 void discovery(Session& s) {
@@ -1111,20 +1115,14 @@ void encrypt_gcm(Session& s) {
     const Bytes material = kit::bytes(6, 32);
     const std::string id =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, material, kit::cipher_usage);
-    const Bytes plaintext = kit::text_bytes("interoperability with Cosmian KMS");
+    const Bytes plaintext = kit::text_bytes("a message for one reader");
     // Random IV is how a client asks the server for the IV (KMIP 2.1, section 4.16): without it a
     // server may refuse.
-    const Item parameters =
-        CryptographicParameters{
-            .block_cipher_mode = BlockCipherMode::GCM,
-            .cryptographic_algorithm = CryptographicAlgorithm::AES,
-            .random_iv = true}
-            .to_item();
     const EncryptResponse encrypted = s.go(
         "Encrypt",
         EncryptRequest{
             .unique_identifier = Id::of(id),
-            .cryptographic_parameters = parameters,
+            .cryptographic_parameters = gcm_random_iv(),
             .data = OperationData::of(plaintext)});
     if (!encrypted.data) {
         throw Fail::wrong("no Data");
@@ -1145,7 +1143,7 @@ void decrypt_gcm(Session& s) {
     const auto material = kit::bytes(7, 32);
     const std::string id =
         kit::register_symmetric(s, CryptographicAlgorithm::AES, material, kit::cipher_usage);
-    const auto plaintext = kit::text_bytes("interoperability with Cosmian KMS");
+    const auto plaintext = kit::text_bytes("a message for one reader");
     const auto iv = kit::bytes(8, 12);
     const Sealed sealed = seal(s, EVP_aes_256_gcm(), material, iv, {}, plaintext);
     const DecryptResponse decrypted = s.go(
@@ -1181,8 +1179,7 @@ void sign_pss(Session& s) {
     if (!signed_.signature_data) {
         throw Fail::wrong("no Signature Data");
     }
-    const Item block = kit::get_block(s, pair.public_id, KeyFormatType::PKCS8);
-    const auto spki = kit::block_bytes(block);
+    const auto spki = kit::public_key_info(s, pair.public_id);
     EVP_PKEY* key = made(s, local_public_key_from_der(s.raw(), local_argument(spki)));
     bool valid = false;
     if (!local_ok(

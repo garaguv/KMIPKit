@@ -770,8 +770,11 @@ static bool set_scheme(EVP_PKEY_CTX *ctx, local_rsa_scheme scheme, int salt_leng
     case LOCAL_RSA_PKCS1:
         return EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) == 1;
     case LOCAL_RSA_PSS:
+    case LOCAL_RSA_PSS_SHA1_MASK:
         return EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PSS_PADDING) == 1 &&
-               EVP_PKEY_CTX_set_rsa_pss_saltlen(ctx, salt_length) == 1;
+               EVP_PKEY_CTX_set_rsa_pss_saltlen(ctx, salt_length) == 1 &&
+               (scheme == LOCAL_RSA_PSS ||
+                EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, EVP_sha1()) == 1);
     default:
         return true;
     }
@@ -867,7 +870,7 @@ bool local_sign(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, local_rsa
 }
 
 static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_algorithm,
-                      kmip_bytes data, kmip_bytes *out)
+                      uint32_t mask, kmip_bytes data, kmip_bytes *out)
 {
     const EVP_MD *md = hashing_algorithm != 0 ? local_digest(hashing_algorithm) : NULL;
     EVP_PKEY_CTX *ctx = key != NULL ? EVP_PKEY_CTX_new(key, NULL) : NULL;
@@ -876,7 +879,7 @@ static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_
     if (done && md != NULL) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_OAEP_PADDING) == 1 &&
                EVP_PKEY_CTX_set_rsa_oaep_md(ctx, md) == 1 &&
-               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, md) == 1;
+               EVP_PKEY_CTX_set_rsa_mgf1_md(ctx, local_digest(mask)) == 1;
     } else if (done) {
         done = EVP_PKEY_CTX_set_rsa_padding(ctx, RSA_PKCS1_PADDING) == 1;
     }
@@ -902,13 +905,25 @@ static bool rsa_crypt(session *s, bool encrypt, EVP_PKEY *key, uint32_t hashing_
 bool local_rsa_encrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out)
 {
-    return rsa_crypt(s, true, key, hashing_algorithm, data, out);
+    return rsa_crypt(s, true, key, hashing_algorithm, hashing_algorithm, data, out);
 }
 
 bool local_rsa_decrypt(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, kmip_bytes data,
                        kmip_bytes *out)
 {
-    return rsa_crypt(s, false, key, hashing_algorithm, data, out);
+    return rsa_crypt(s, false, key, hashing_algorithm, hashing_algorithm, data, out);
+}
+
+bool local_rsa_encrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out)
+{
+    return rsa_crypt(s, true, key, hashing_algorithm, mask, data, out);
+}
+
+bool local_rsa_decrypt_masked(session *s, EVP_PKEY *key, uint32_t hashing_algorithm, uint32_t mask,
+                              kmip_bytes data, kmip_bytes *out)
+{
+    return rsa_crypt(s, false, key, hashing_algorithm, mask, data, out);
 }
 
 /* ---- Certificates ------------------------------------------------------------ */

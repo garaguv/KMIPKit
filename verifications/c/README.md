@@ -119,6 +119,7 @@ reported at the end.
 | `checks_envelope.c` | Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrap_files` of a folder, the two suites, a data key used again, streams that come in pieces or fail, a large file ([what these rows are](../README.md#envelope-encryption)) | `checks/envelope.rs` |
 | `checks_data.c` | The columns of a database, the blind index, and a secret of a configuration | `checks/data.rs` |
 | `checks_signing.c` | A key of the KMS as what other libraries sign and decrypt with, and the keys of tokens over a change | `checks/signing.rs` |
+| `checks_transfer.c` | Keys moved to another server, wrapped for a cloud, and used after the move | `checks/transfer.rs` |
 | `checks_client.c` | What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server | `checks/client.rs` |
 | `util.c`, `verify.h`, `checks.h` | Text, lists, and what the files share | |
 

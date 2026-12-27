@@ -47,6 +47,7 @@ add_executable(kmipkit-verify-cpp
 target_compile_definitions(kmipkit-verify-cpp PRIVATE
     VERIFY_LANGUAGE="cpp"
     VERIFY_CASES="${CMAKE_CURRENT_SOURCE_DIR}/../../tests/common/cases.txt"
+    VERIFY_POST_QUANTUM="${CMAKE_CURRENT_SOURCE_DIR}/../post-quantum/"
 )
 # ../c/verify.h takes its types (kmip_bytes) from kmipkit.h, which the binding keeps private.
 target_include_directories(kmipkit-verify-cpp PRIVATE ${KMIPKIT_C_INCLUDE_DIR})

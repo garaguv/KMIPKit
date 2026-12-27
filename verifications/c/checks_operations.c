@@ -117,9 +117,15 @@ kmip_item *gcm(session *s)
 
 kmip_item *gcm_random_iv(session *s)
 {
-    kmip_item *parameters = gcm(s);
-    kmip_item_add(parameters, kmip_item_boolean(KMIP_TAG_RANDOM_IV, true));
-    return parameters;
+    static const bool random_iv = true;
+    static const int32_t tag_length = 16;
+    const crypto_parameters parameters = {
+        .block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM,
+        .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
+        .random_iv = &random_iv,
+        .tag_length = &tag_length,
+    };
+    return kit_parameters(s, &parameters);
 }
 
 bool create_aes(session *s, int32_t bits, const char *name, kmip_item *extra, const char **id)
@@ -331,7 +337,9 @@ static bool query_base_object(session *s, const void *argument)
         count = answer.capability_information.count;
         break;
     }
-    return ensure(s, count > 0, "the response has no %s", asked->base_object);
+    /* It has none to tell of, which is an answer. */
+    return count > 0 ||
+           fail_not_run(s, keep_format(s, "the server offers no %s", asked->base_object));
 }
 
 static bool ping_plain(session *s, const void *argument)
@@ -1543,15 +1551,12 @@ static bool encrypt_gcm(session *s, const void *argument)
                                 &id)) {
         return false;
     }
-    kmip_bytes plaintext = text_bytes("interoperability with Cosmian KMS");
+    kmip_bytes plaintext = text_bytes("a message for one reader");
     kmip_encrypt_request request = KMIP_ENCRYPT_REQUEST_INIT;
     request.unique_identifier.text = id;
     /* Random IV is how a client asks the server for the IV (KMIP 2.1, section
      * 4.16): without it a server may refuse. */
-    crypto_parameters parameters = {.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM,
-                                    .cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES,
-                                    .random_iv = &(bool){true}};
-    request.cryptographic_parameters = kit_parameters(s, &parameters);
+    request.cryptographic_parameters = gcm_random_iv(s);
     request.data = data_of(plaintext);
     kmip_encrypt_response encrypted = KMIP_ENCRYPT_RESPONSE_INIT;
     if (!GO(s, "Encrypt", kmip_encrypt, &request, &encrypted)) {
@@ -1583,7 +1588,7 @@ static bool decrypt_gcm(session *s, const void *argument)
                                 &id)) {
         return false;
     }
-    kmip_bytes plaintext = text_bytes("interoperability with Cosmian KMS");
+    kmip_bytes plaintext = text_bytes("a message for one reader");
     kmip_bytes iv = kit_bytes(s, 8, 12);
     kmip_bytes ciphertext, tag;
     if (!local_ok(s, local_seal(s, local_aes_gcm(material), material, iv, no_bytes(), plaintext,
@@ -1632,10 +1637,8 @@ static bool sign_pss(session *s, const void *argument)
     if (signed_data.signature_data.data == NULL) {
         return fail_wrong(s, "no Signature Data");
     }
-    const kmip_item *block = NULL;
     kmip_bytes spki;
-    if (!kit_get_block(s, public_id, KMIP_KEY_FORMAT_TYPE_PKCS_8, &block) ||
-        !kit_block_bytes(s, block, &spki)) {
+    if (!kit_public_key_info(s, public_id, &spki)) {
         return false;
     }
     EVP_PKEY *key = local_public_key_from_der(s, spki);

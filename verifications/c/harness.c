@@ -634,6 +634,16 @@ const char *refusal_message(session *s)
     return strlen(s->failure.text) >= before ? keep_text(s, s->failure.text + before) : "";
 }
 
+bool was_wrong(const session *s)
+{
+    return s->failed && s->failure.kind == OUTCOME_WRONG;
+}
+
+const char *failure_text(session *s)
+{
+    return s->failed ? keep_text(s, s->failure.text) : "";
+}
+
 bool was_library_error(const session *s)
 {
     return s->failed && s->failure.kind == OUTCOME_LIBRARY;

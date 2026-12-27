@@ -22,6 +22,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
+#include <memory>
 #include <thread>
 
 namespace kmipkit::verify {
@@ -766,13 +768,21 @@ void certify_counter(Session& s) {
 
 void nist_security_category(Session& s) {
     since(s, Version::V3_0, "NIST Security Category");
-    const kit::Pair pair = kit::create_key_pair(
-        s,
-        {.algorithm = CryptographicAlgorithm::MLDSA65,
-         .private_usage = SIGN,
-         .public_usage = VERIFY});
-    const Item found = kit::attribute(s, pair.private_id, Tag::NISTSecurityCategory);
-    ensure(found.as_integer() == 3, "Get Attributes does not return the category 3");
+    // The client says it: KMIP 3.0, 4.39 lets a server that was not told have none.
+    const CreateKeyPairResponse pair = s.go(
+        "Create Key Pair",
+        CreateKeyPairRequest{
+            .common_attributes = Attributes{}.cryptographic_algorithm(CryptographicAlgorithm::MLDSA65),
+            .private_key_attributes =
+                Attributes{}.name(s.name()).usage(SIGN).nist_security_category(3),
+            .public_key_attributes = Attributes{}.name(s.name()).usage(VERIFY)});
+    s.track(pair.public_key_unique_identifier);
+    s.track(pair.private_key_unique_identifier);
+    const Item found =
+        kit::attribute(s, pair.private_key_unique_identifier.text, Tag::NISTSecurityCategory);
+    ensure(found.as_integer() == 3, [&] {
+        return std::format("Get Attributes returns {}, not the category 3", maybe_line(found));
+    });
 }
 
 void attributes(Session& s) {
@@ -803,7 +813,8 @@ void attributes(Session& s) {
         certify_counter);
     s.check(
         AREA_ATTRIBUTE, "NIST Security Category", "3, for ML-DSA-65",
-        "Create Key Pair (ML-DSA-65); Get Attributes (NIST Security Category) of the private key",
+        "Create Key Pair (ML-DSA-65, NIST Security Category 3 for the private key); Get Attributes "
+        "(NIST Security Category) of the private key",
         nist_security_category);
 }
 
@@ -875,26 +886,30 @@ void encapsulate_new(Session& s, const Mechanism& how) {
     shared_secret(s, made.secret, how.kem);
 }
 
-void decapsulate_same(Session& s, const Mechanism& how) {
-    since(s, Version::V3_0, "Decapsulate");
-    const kit::Pair pair = kem_pair(s, how.algorithm, how.bits);
-    const Encapsulated made = encapsulate(s, pair.public_id, how.kem);
+/// Encapsulate and Decapsulate with the keys of a pair: the same secret.
+void decapsulates(Session& s, const kit::Pair& pair, KEMAlgorithm kem) {
+    const Encapsulated made = encapsulate(s, pair.public_id, kem);
     const std::string received = s.go("Decapsulate",
                                       DecapsulateRequest{
                                           .unique_identifier = Id::of(pair.private_id),
-                                          .cryptographic_parameters = kem_parameters(how.kem),
+                                          .cryptographic_parameters = kem_parameters(kem),
                                           .data = Secret(made.data)})
                                      .unique_identifier.text;
     s.track(received);
     ensure(made.secret != received, "Decapsulate answers with the object Encapsulate made");
-    const Bytes sent = shared_secret(s, made.secret, how.kem);
+    const Bytes sent = shared_secret(s, made.secret, kem);
     ensure(
-        kit::same(sent, shared_secret(s, received, how.kem)),
+        kit::same(sent, shared_secret(s, received, kem)),
         "Decapsulate recovers another secret than Encapsulate made");
 }
 
-// ---- The keys of a post-quantum pair in the formats of KMIP 3.0, as the server gives them, and as
-// ---- it gives them after they are registered.
+void decapsulate_same(Session& s, const Mechanism& how) {
+    since(s, Version::V3_0, "Decapsulate");
+    decapsulates(s, kem_pair(s, how.algorithm, how.bits), how.kem);
+}
+
+// ---- The keys of a post-quantum pair in the formats of KMIP 3.0: as the server gives those it
+// ---- made, and one it is given.
 
 struct PostQuantumFormat {
     const char* family;
@@ -905,7 +920,118 @@ struct PostQuantumFormat {
     bool is_private;
     KeyFormatType format;
     const char* title;
+
+    [[nodiscard]] bool kem() const { return algorithm == CryptographicAlgorithm::MLKEM768; }
 };
+
+/// A key pair that everybody has, for Register (verifications/post-quantum/README.md).
+struct Known {
+    CryptographicAlgorithm algorithm;
+    /// PKCS#8, with the seed and the key.
+    Bytes private_key;
+    /// SubjectPublicKeyInfo.
+    Bytes public_key;
+    std::size_t seed_length;
+
+    [[nodiscard]] std::span<const std::uint8_t> seed() const {
+        return std::span(private_key).subspan(30, seed_length);
+    }
+    [[nodiscard]] std::span<const std::uint8_t> key() const {
+        return std::span(private_key).subspan(30 + seed_length + 4);
+    }
+    /// The public key without the 22 bytes of a SubjectPublicKeyInfo that go before it.
+    [[nodiscard]] std::span<const std::uint8_t> raw_public() const {
+        return std::span(public_key).subspan(22);
+    }
+};
+
+Bytes known_file(const std::string& name) {
+    std::size_t length = 0;
+    const std::unique_ptr<std::uint8_t, void (*)(void*)> bytes(
+        read_file((VERIFY_POST_QUANTUM + name).c_str(), &length), &std::free);
+    return Bytes(bytes.get(), bytes.get() + length);
+}
+
+const Known& known_of(const PostQuantumFormat& of) {
+    static const Known kem = {
+        CryptographicAlgorithm::MLKEM768, known_file("ml-kem-768.key.der"),
+        known_file("ml-kem-768.pub.der"), 64};
+    static const Known dsa = {
+        CryptographicAlgorithm::MLDSA65, known_file("ml-dsa-65.key.der"),
+        known_file("ml-dsa-65.pub.der"), 32};
+    return of.kem() ? kem : dsa;
+}
+
+/// Registers one key of a known pair, for what it is for.
+std::string
+register_known(Session& s, const Known& known, KeyFormatType format, bool is_private) {
+    const bool kem = known.algorithm == CryptographicAlgorithm::MLKEM768;
+    const CryptographicUsageMask usage =
+        is_private ? (kem ? kem_private_usage : SIGN) : (kem ? kem_public_usage : VERIFY);
+    // The sizes of FIPS 203 and 204, in bits.
+    const auto bits = static_cast<std::int32_t>(
+        8 * (is_private ? known.key().size() : known.raw_public().size()));
+    // KMIP 3.0, 3.4: with both the Seed and the Key, more servers take it.
+    const Item block = format == KeyFormatType::SeedPrivateKey
+        ? kit::transparent_block(
+              format,
+              Item::structure(
+                  Tag::KeyMaterial,
+                  {Item::bytes(Tag::Seed, known.seed()), Item::bytes(Tag::Key, known.key())}),
+              known.algorithm, bits)
+        : kit::key_block(
+              format,
+              is_private                         ? std::span<const std::uint8_t>(known.private_key)
+                  : format == KeyFormatType::Raw ? known.raw_public()
+                                                 : std::span<const std::uint8_t>(known.public_key),
+              known.algorithm, bits);
+    return kit::register_object(
+        s, Item::structure(is_private ? Tag::PrivateKey : Tag::PublicKey, {block}),
+        kit::key_attributes(known.algorithm, bits, usage));
+}
+
+/// Whether what came back is this key: a server may write it in another of the ways its format has,
+/// with the seed, the key or both.
+bool is_known(const Known& known, const Item& block, bool is_private) {
+    const Item& material = kit::key_material(block);
+    if (material.type() == ItemType::Structure) {
+        const auto seed = kit::child_bytes(material, Tag::Seed);
+        const auto key = kit::child_bytes(material, Tag::Key);
+        return (!seed || kit::same(*seed, known.seed())) && (!key || kit::same(*key, known.key()));
+    }
+    const Bytes der = kit::block_bytes(block);
+    const auto has = [&](std::span<const std::uint8_t> part) {
+        return !std::ranges::search(der, part).empty();
+    };
+    return is_private ? has(known.seed()) || has(known.key()) : kit::same(der, known.public_key);
+}
+
+/// Uses a registered private key of a known pair with its public key, which is registered apart:
+/// only the right one fits.
+void use_known(Session& s, const Known& known, const std::string& private_id) {
+    std::string public_id;
+    try {
+        public_id = register_known(s, known, KeyFormatType::X509, false);
+    } catch (const Fail& fail) {
+        if (!fail.was_refused()) {
+            throw;
+        }
+        public_id = register_known(s, known, KeyFormatType::Raw, false);
+    }
+    kit::activate(s, private_id);
+    kit::activate(s, public_id);
+    const kit::Pair pair{private_id, public_id};
+    if (known.algorithm == CryptographicAlgorithm::MLKEM768) {
+        decapsulates(s, pair, KEMAlgorithm::MLKEM);
+    } else {
+        server_signature(s, pair, {}, false);
+    }
+}
+
+void expect_format(const Item& block, KeyFormatType expected) {
+    const auto format = kit::child_enumeration<KeyFormatType>(block, Tag::KeyFormatType);
+    ensure(format == expected, [&] { return "the key came as " + to_string(format); });
+}
 
 /// Fails unless a key block has a key of this kind: the Seed or the Key of a Seed Private Key, a
 /// PrivateKeyInfo of the algorithm, or its SubjectPublicKeyInfo.
@@ -919,7 +1045,7 @@ void is_that_key(const Item& block, const PostQuantumFormat& of) {
         return;
     }
     const Spki& spki =
-        of.algorithm == CryptographicAlgorithm::MLKEM768 ? ml_kem_768_spki() : ml_dsa_65_spki();
+        of.kem() ? ml_kem_768_spki() : ml_dsa_65_spki();
     const Bytes der = kit::block_bytes(block);
     const std::span<const std::uint8_t> start(spki.start);
     if (!of.is_private) {
@@ -937,32 +1063,37 @@ void is_that_key(const Item& block, const PostQuantumFormat& of) {
     ensure(found && der.front() == 0x30, "it is not a PrivateKeyInfo of the algorithm");
 }
 
-/// The key as the server makes it, in the format.
-Item post_quantum_key(Session& s, const PostQuantumFormat& of) {
+void post_quantum_generated(Session& s, const PostQuantumFormat& of) {
     since(s, Version::V3_0, of.name);
-    const kit::Pair pair = of.algorithm == CryptographicAlgorithm::MLKEM768
+    const kit::Pair pair = of.kem()
         ? kem_pair(s, of.algorithm, 0)
-        : kit::key_pair(s, {.algorithm = of.algorithm,
-                            .private_usage = CryptographicUsageMask::Sign,
-                            .public_usage = CryptographicUsageMask::Verify});
-    Item block = kit::get_block(s, of.is_private ? pair.private_id : pair.public_id, of.format);
-    const auto format = kit::child_enumeration<KeyFormatType>(block, Tag::KeyFormatType);
-    ensure(format == of.format, [&] { return "the key came as " + to_string(format); });
+        : kit::key_pair(
+              s, {.algorithm = of.algorithm, .private_usage = SIGN, .public_usage = VERIFY});
+    const Item block =
+        kit::get_block(s, of.is_private ? pair.private_id : pair.public_id, of.format);
+    expect_format(block, of.format);
     is_that_key(block, of);
-    return block;
 }
 
 void post_quantum_registered(Session& s, const PostQuantumFormat& of) {
-    const Item block = post_quantum_key(s, of);
-    const bool kem = of.algorithm == CryptographicAlgorithm::MLKEM768;
-    const CryptographicUsageMask usage = kem
-        ? (of.is_private ? kem_private_usage : kem_public_usage)
-        : (of.is_private ? CryptographicUsageMask::Sign : CryptographicUsageMask::Verify);
-    const std::string id = kit::register_object(
-        s, Item::structure(of.is_private ? Tag::PrivateKey : Tag::PublicKey, {block}),
-        Attributes().cryptographic_algorithm(of.algorithm).usage(usage));
-    const Item again = kit::get_block(s, id, of.format);
-    ensure(kit::item_equal(kit::key_material(again), kit::key_material(block)),
+    since(s, Version::V3_0, of.name);
+    const Known& known = known_of(of);
+    const std::string id = register_known(s, known, of.format, of.is_private);
+    Item block;
+    try {
+        block = kit::get_block(s, id, of.format);
+    } catch (const Fail& fail) {
+        // What a server may do, and says nothing of the format: that it read the key is told by
+        // using it.
+        if (!of.is_private || !fail.was_refused() || fail.refusal() != "Not Extractable") {
+            throw;
+        }
+        use_known(s, known, id);
+        s.note("the key does not leave the server: proved by its use");
+        return;
+    }
+    expect_format(block, of.format);
+    ensure(is_known(known, block, of.is_private),
            "Get returned another key than the one registered");
 }
 
@@ -980,14 +1111,24 @@ void post_quantum_formats(Session& s) {
     for (const PostQuantumFormat& of : formats) {
         const std::string row =
             std::format("{} {} Key: {}", of.family, of.is_private ? "Private" : "Public", of.title);
-        const std::string sent = std::format(
-            "Create Key Pair ({}); Get the {} key (Key Format Type: {})", of.name,
-            of.is_private ? "private" : "public", of.title);
-        s.check(AREA_KEY_FORMAT, row, "generated by the server", sent,
-                [&](Session& x) { post_quantum_key(x, of); });
-        s.check(AREA_KEY_FORMAT, row, "registered",
-                sent + "; Register what came; Get it (the same)",
-                [&](Session& x) { post_quantum_registered(x, of); });
+        const char* half = of.is_private ? "private" : "public";
+        s.check(
+            AREA_KEY_FORMAT, row, "generated by the server",
+            std::format(
+                "Create Key Pair ({}); Get the {} key (Key Format Type: {})", of.name, half,
+                of.title),
+            [&](Session& x) { post_quantum_generated(x, of); });
+        const std::string otherwise = !of.is_private ? ""
+            : of.kem() ? "; if it does not leave the server, Encapsulate with its public key and "
+                         "Decapsulate with it"
+                       : "; if it does not leave the server, Sign with it and Signature Verify "
+                         "with its public key";
+        s.check(
+            AREA_KEY_FORMAT, row, "registered",
+            std::format(
+                "Register (a {} key of {}, {}); Get (the same){}", half, of.name, of.title,
+                otherwise),
+            [&](Session& x) { post_quantum_registered(x, of); });
     }
 }
 

@@ -158,6 +158,13 @@ struct Spki {
 };
 [[nodiscard]] const Spki& ml_kem_768_spki();
 [[nodiscard]] const Spki& ml_dsa_65_spki();
+/// The SubjectPublicKeyInfo of a post-quantum public key that came as its bytes, told by how many
+/// there are.
+[[nodiscard]] Bytes post_quantum_info(const Bytes& raw);
+/// Signs and verifies on the server with a key pair; with `here`, OpenSSL verifies the signature
+/// too, with the public key the server returns.
+void server_signature(
+    Session& s, const kit::Pair& pair, const std::optional<Item>& parameters, bool here);
 
 // ---- checks_objects.cpp ----
 

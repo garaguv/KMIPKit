@@ -68,6 +68,8 @@ public:
     [[nodiscard]] const std::string& step() const noexcept { return step_; }
     /// Whether the server refused a request.
     [[nodiscard]] bool was_refused() const noexcept { return kind_ == OUTCOME_REFUSED; }
+    /// Whether everything was exchanged and the result is not what it must be.
+    [[nodiscard]] bool was_wrong() const noexcept { return kind_ == OUTCOME_WRONG; }
     /// Whether the version of KMIP does not have it.
     [[nodiscard]] bool was_not_in_version() const noexcept {
         return kind_ == OUTCOME_NOT_IN_VERSION;
