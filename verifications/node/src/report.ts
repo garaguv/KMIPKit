@@ -448,7 +448,7 @@ export function render(run: Run): string {
   const versions = versionsOf(run.configs);
   const transports = TRANSPORTS.filter((t) => run.configs.some((c) => c.transport === t));
 
-  const title = `${server.name} ${server.version}`.trim() || 'KMIP server';
+  const title = server.name === '' ? 'KMIP server' : `${server.name} ${server.version}`.trim();
   w(`# ${cell(title)}: KMIP interoperability results\n\n`);
 
   const now = `${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`;
