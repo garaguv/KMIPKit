@@ -21,6 +21,11 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
 - A header whose KMS key identifier has a zero byte is not sealed data
   (`KMIP_STATUS_INTEGRITY`), and no envelope seals with such a key: C text cannot hold
   it, so what named the key was another text there.

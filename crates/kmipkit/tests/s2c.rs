@@ -542,8 +542,8 @@ fn accept_can_give_up_after_a_time_and_accept_again() {
     assert!(debug.contains("accept_timeout: None"), "{debug}");
 }
 
-/// The bytes after a request of another protocol would be read as the next
-/// one.
+/// The bytes after a request of another protocol, or after one that two
+/// readers could end in two places, would be read as the next one.
 #[test]
 fn what_is_not_http_1_is_refused() {
     let certificates = Certificates::new();
@@ -554,21 +554,26 @@ fn what_is_not_http_1_is_refused() {
         )
         .insecure_accept_anyone()
         .https();
-    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
-    let address = listener.local_addr().unwrap();
-    let receiving = thread::spawn(move || listener.accept().unwrap().receive());
-    let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
-    tls.set_verify(SslVerifyMode::NONE);
-    let tcp = TcpStream::connect(address).unwrap();
-    let mut stream = tls.build().connect("localhost", tcp).unwrap();
-    stream
-        .write_all(b"POST /kmip GARBAGE\r\nContent-Length: 0\r\n\r\n")
-        .unwrap();
-    let received = receiving.join().unwrap();
-    assert!(
-        matches!(&received, Err(transport::Error::Http(_))),
-        "{received:?}"
-    );
+    for request in [
+        "POST /kmip GARBAGE\r\nContent-Length: 0\r\n\r\n",
+        "POST /kmip HTTP/1.1\r\nContent-Length : 4\r\n\r\nbody",
+        "POST /kmip HTTP/1.1\r\nContent-Length: 4\r\nTransfer-Encoding : chunked\r\n\r\nbody",
+        "POST /kmip HTTP/1.0\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n",
+    ] {
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let address = listener.local_addr().unwrap();
+        let receiving = thread::spawn(move || listener.accept().unwrap().receive());
+        let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+        tls.set_verify(SslVerifyMode::NONE);
+        let tcp = TcpStream::connect(address).unwrap();
+        let mut stream = tls.build().connect("localhost", tcp).unwrap();
+        stream.write_all(request.as_bytes()).unwrap();
+        let received = receiving.join().unwrap();
+        assert!(
+            matches!(&received, Err(transport::Error::Http(_))),
+            "{request:?}: {received:?}"
+        );
+    }
 }
 
 /// Something connects and says nothing: not the timeout of `accept`, and not

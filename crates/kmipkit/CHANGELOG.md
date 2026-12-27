@@ -28,6 +28,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- Over HTTPS, a head that two readers could understand in two ways is refused (RFC 9112): a
+  header with a space or a tab before its colon (`Content-Length : 5`), which was not taken
+  for that header, or with no name, a line that goes on with the one before, a carriage
+  return within a line, and a `Transfer-Encoding` in HTTP/1.0. It is so in what a client
+  reads and in the requests a listener reads.
 - A function given to `ClientBuilder::trace` or `set_trace` that panics does not end the call.
   The panic went up through it once the server had answered, and the answer was lost: the
   identifier of a key just created, for one. It is logged at `error`, and the call goes on,
