@@ -295,6 +295,8 @@ const (
 	areaCalls
 	areaListener
 	areaProfile
+	areaVendorCosmian
+	areaVendorCases
 )
 
 // outcomeKind is what a check found.
@@ -507,10 +509,11 @@ func (s *session) release() {
 // version is the KMIP version of the session.
 func (s *session) version() kmipkit.Version { return s.config.version }
 
-// serverIs reports whether --vendor says the server is this product
-// ("cosmian"): the checks of what a product adds to KMIP run only against it.
-func (s *session) serverIs(product string) bool {
-	return strings.EqualFold(option("vendor"), product)
+// vendorIs reports whether --vendor names this product, which is a part of
+// the suite vendor ("cosmian").
+func vendorIs(product string) bool {
+	vendor, known := kmipkit.VendorProduct(option("vendor"))
+	return known && strings.HasPrefix(strings.ToLower(vendor), product)
 }
 
 // setFailure records the failure of the running attempt. Only the first one

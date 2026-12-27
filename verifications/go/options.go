@@ -57,7 +57,7 @@ var flags = []flag{
 	{"password", "TEXT", "Its password. Better in the environment than as a flag."},
 	{"vendor", "NAME",
 		"The product, if KMIPKit knows what it adds to KMIP (cosmian). Its own items are " +
-			"written by name in the flexible way, and the checks of its extensions run."},
+			"written by name in the flexible way, and the suite vendor runs too."},
 	{"profile", "FILE",
 		"A server profile (docs/profiles/format.md), as kmipkit-probe writes it: the flexible " +
 			"way is then its settings, at the newest version it lists, instead of every option " +
@@ -228,9 +228,13 @@ func checkSuiteOptions() error {
 // askedParts are the suites --suite asks for, each with its part if it names
 // one ("" for all).
 func askedParts() ([]place, error) {
+	hasVendor := option("vendor") != ""
 	names, set := optionList("suite")
 	if !set {
 		names = []string{"kmip"}
+		if hasVendor {
+			names = append(names, "vendor")
+		}
 	}
 	var asked []place
 	for _, name := range names {
@@ -240,7 +244,9 @@ func askedParts() ([]place, error) {
 		for _, of := range suites {
 			known = append(known, of.key)
 			if name == "all" {
-				asked = append(asked, place{of.key, ""})
+				if of.key != "vendor" || hasVendor {
+					asked = append(asked, place{of.key, ""})
+				}
 				found = true
 				continue
 			}
@@ -248,6 +254,15 @@ func askedParts() ([]place, error) {
 				continue
 			}
 			found = true
+			if key == "vendor" && !hasVendor {
+				var products []string
+				for _, p := range of.parts {
+					if p.key != "cases" {
+						products = append(products, p.key)
+					}
+				}
+				return nil, fmt.Errorf("--suite %s needs --vendor NAME: %s", name, strings.Join(products, ", "))
+			}
 			if !onePart {
 				asked = append(asked, place{key, ""})
 				continue
@@ -258,6 +273,9 @@ func askedParts() ([]place, error) {
 			}
 			if !slices.Contains(parts, wanted) {
 				return nil, fmt.Errorf("--suite %s: the parts of %s are %s", name, key, strings.Join(parts, ", "))
+			}
+			if key == "vendor" && wanted != "cases" && !vendorIs(wanted) {
+				return nil, fmt.Errorf("--suite %s needs --vendor %s", name, wanted)
 			}
 			asked = append(asked, place{key, wanted})
 		}
@@ -279,6 +297,10 @@ func asksSuite(suite string) bool {
 
 // asksIn: a row counts in this suite, in a part that the run asks for.
 func asksIn(suite string, t *table, row string) bool {
+	// Of the products, only the one the server is.
+	if t.suite == "vendor" && t.part != "cases" && !vendorIs(t.part) {
+		return false
+	}
 	asked, _ := askedParts()
 	for _, in := range t.places(row) {
 		if in.suite == suite && (slices.Contains(asked, in) || slices.Contains(asked, place{suite, ""})) {
@@ -303,7 +325,8 @@ func asks(a area, row string) bool {
 func suitesText() string {
 	var out strings.Builder
 	out.WriteString("The suites of --suite LIST, separated by commas. SUITE:PART runs one part.\n" +
-		"The default is kmip. all is every suite but load.\n")
+		"The default is kmip, and vendor too with --vendor. all is every suite but load, and has\n" +
+		"vendor only with --vendor.\n")
 	for _, of := range suites {
 		fmt.Fprintf(&out, "\n%s\n  %s\n  Needs of the server: %s.\n", of.key, of.tries, of.needs)
 		if len(of.options) > 0 {
