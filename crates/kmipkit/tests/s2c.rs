@@ -8,6 +8,7 @@
 mod certificates;
 mod fake;
 mod fips;
+mod returning;
 mod servers;
 
 use std::io::{Read, Write};
@@ -1168,6 +1169,36 @@ fn what_comes_before_the_tls_can_be_read() {
     let sent = notify_message(false);
     peer.write_all(&sent).unwrap();
     assert_eq!(connection.receive().unwrap(), Some(sent));
+}
+
+/// A client that comes back with the TLS session of its first connection is
+/// let in, by a whole handshake: its certificate is looked at each time.
+#[test]
+fn common_listener_whose_client_comes_back() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates).https();
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let presented = certificates.client.certificate.to_der().unwrap();
+    let mut went = Vec::new();
+    for session in returning::SESSIONS {
+        let its = certificates.clone();
+        let coming = thread::spawn(move || returning::come_back(&its, port, session));
+        let served = ["first", "second"].map(|_| {
+            let mut connection = listener.accept().map_err(|error| error.to_string())?;
+            let end = s2c::serve(&mut connection, &mut Recorder::default());
+            end.map_err(|error| error.to_string())?;
+            Ok::<_, String>(connection.peer_certificate().as_ref() == Some(&presented))
+        });
+        went.push((session, served, coming.join().unwrap()));
+    }
+    let answers = "200:application/octet-stream 200:application/octet-stream";
+    let good = [Ok(true), Ok(true)];
+    assert!(
+        went.iter()
+            .all(|(_, served, answered)| *served == good && answered == answers),
+        "{went:#?}"
+    );
 }
 
 /// A connection to a listener with `config`, from both ends.
