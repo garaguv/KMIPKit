@@ -221,8 +221,7 @@ kmip_options Arena::build_options(
     c.connect_timeout_ms = timeout(opts.connect_timeout, "connect_timeout");
     c.exchange_timeout_ms = timeout(opts.exchange_timeout, "exchange_timeout");
     if (opts.pool_wait) {
-        // 0 is the default for the library: not waiting is the shortest wait.
-        c.pool_wait_ms = opts.pool_wait->count() == 0 ? 1 : opts.pool_wait->count();
+        c.pool_wait_ms = opts.pool_wait->count() == 0 ? KMIP_NO_WAIT : opts.pool_wait->count();
     }
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;

@@ -95,7 +95,7 @@ A `Duration` here means:
 |---|---|---|
 | null | The default. | The default. |
 | Negative (`Duration.ofSeconds(-1)`) | Waits forever (`exchangeTimeout`: no bound beyond `timeout`). | Waits forever. |
-| Zero | Refused with `IllegalArgumentException`: every read would fail at once. | Does not wait (one millisecond at most). |
+| Zero | Refused with `IllegalArgumentException`: every read would fail at once. | Does not wait. |
 | Less than a millisecond | One millisecond. | One millisecond. |
 
 ## Retries

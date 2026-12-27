@@ -190,6 +190,8 @@ of the package (docs/releases.md).
 
 ### Fixed
 
+- A trace given to an asynchronous pool that had none runs, also for the requests that were
+  waiting for a connection, in the context (`contextvars`) where each was made.
 - The probe measures the names of a vendor's extensions also on a server that makes its key
   pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
   up there, and left that setting unmeasured.

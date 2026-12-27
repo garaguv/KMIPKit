@@ -1098,7 +1098,8 @@ public final class ClientOptions {
         o.set(JAVA_LONG, EXCHANGE_TIMEOUT, millis(exchangeTimeout));
         o.set(JAVA_LONG, MAX_MESSAGE_SIZE, maxMessageSize);
         o.set(JAVA_LONG, MAX_DEPTH, maxDepth);
-        o.set(JAVA_LONG, POOL_WAIT, millis(poolWait));
+        // KMIP_NO_WAIT
+        o.set(JAVA_LONG, POOL_WAIT, poolWait != null && poolWait.isZero() ? Long.MIN_VALUE : millis(poolWait));
         o.set(ADDRESS, USERNAME, marshal.cText(username, "ClientOptions.username"));
         o.set(ADDRESS, PASSWORD, marshal.cText(password, "ClientOptions.password"));
         if (!credentials.isEmpty()) {

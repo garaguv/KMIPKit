@@ -187,6 +187,8 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Fixed
 
+- `ClientOptions.poolWait(Duration.ZERO)` does not wait for a connection. It waited one
+  millisecond.
 - The probe measures the names of a vendor's extensions also on a server that makes its key
   pairs *Active*, and refuses to activate them again with *Wrong Key Lifecycle State*. It gave
   up there, and left that setting unmeasured.

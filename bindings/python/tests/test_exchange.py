@@ -272,6 +272,6 @@ def test_one_version_in_the_list_is_asked_for(servers: Servers) -> None:
 def test_a_pool_that_does_not_wait(servers: Servers) -> None:
     with Pool(dataclasses.replace(options(servers), pool_wait_ms=0), 1) as pool, pool.get():
         before = time.monotonic()
-        with pytest.raises(PoolTimeout):
+        with pytest.raises(PoolTimeout, match="after 0"):
             pool.get()
         assert time.monotonic() - before < 5

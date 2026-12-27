@@ -634,7 +634,7 @@ test('a wait of 0 for a connection does not wait', async () => {
   await (await pool.get()).close();
   const free = closing(await k.AsyncPool.connect(server.options({ poolWaitMs: 0 }), 1));
   const taken = await free.acquire();
-  await assert.rejects(free.discoverVersions(), k.PoolTimeout);
+  await assert.rejects(free.discoverVersions(), /after 0/);
   await taken.close();
   // Longer than a timer of Node.js takes.
   const long = closing(await Pool.connect(server.options({ poolWaitMs: 2 ** 31 }), 1));

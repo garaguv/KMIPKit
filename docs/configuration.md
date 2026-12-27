@@ -79,7 +79,7 @@ is one not given, and another value says "no wait":
 | | Not given | Zero | No limit |
 |---|---|---|---|
 | `timeout`, `connect_timeout`, `exchange_timeout` | The default | Refused before anything is sent. In C and Go, not given | `None` in Rust; negative in the rest |
-| `pool_wait` | For as long as it takes | Does not wait: one millisecond at most in the bindings. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
+| `pool_wait` | For as long as it takes | Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait` | The same as not given; in the bindings, negative too |
 | `max_delay` of a retry | 30 seconds | No wait. In C and Go, not given: to repeat without waiting, give no `delay` | |
 | `backoff` of a retry | 2 | Refused when connecting. In C and Go, not given | |
 | `attempts` of a retry | | Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting | |

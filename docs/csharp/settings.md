@@ -74,7 +74,7 @@ How `TimeSpan?` values are interpreted:
 |---|---|---|
 | `null` | Library default. | Library default (wait forever). |
 | Negative (`TimeSpan.FromSeconds(-1)`) | Wait forever (no timeout bound). | Wait forever. |
-| `TimeSpan.Zero` | Refused with `ArgumentOutOfRangeException`. | Does not wait (one millisecond at most). |
+| `TimeSpan.Zero` | Refused with `ArgumentOutOfRangeException`. | Does not wait. |
 | Positive < 1 ms | Rounded up to 1 ms. | Rounded up to 1 ms. |
 
 ## Retries

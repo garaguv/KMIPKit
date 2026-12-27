@@ -793,7 +793,9 @@ int main() {
             auto pool = Pool::open(options, 1);
             auto lent = pool.get();
             const auto before = std::chrono::steady_clock::now();
-            (void)error_of<PoolTimeoutError>([&] { (void)pool.get(); }, ErrorKind::PoolTimeout);
+            const auto none =
+                error_of<PoolTimeoutError>([&] { (void)pool.get(); }, ErrorKind::PoolTimeout);
+            KMIP_CHECK(std::string(none.what()).find("after 0") != std::string::npos);
             KMIP_CHECK(std::chrono::steady_clock::now() - before < std::chrono::seconds(5));
         }},
         {"one_version_in_the_list_is_asked_for", [&] {
