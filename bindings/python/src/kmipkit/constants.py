@@ -407,8 +407,8 @@ class TextReading(IntEnum):
     """How strictly a response in JSON or XML is read."""
 
     #: JSON and XML are read with two forms the Profiles do not define: names
-    #: that differ only in underscores, and short hexadecimal numbers (the
-    #: default).
+    #: that differ only in underscores or in upper and lower case, and short
+    #: hexadecimal numbers (the default).
     LENIENT = 0x1
     #: JSON and XML are read only in the forms the Profiles define.
     STRICT = 0x2
