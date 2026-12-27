@@ -7372,8 +7372,8 @@ static inline bool kmip_attributes_add_vendor_attribute(
 
 /*
  * The value of the first vendor attribute with this Vendor Identification and
- * this Attribute Name, both compared exactly: an item that belongs to the list,
- * read with the kmip_item_get_* functions. Null if it is not there.
+ * this Attribute Name, both compared exactly, that has one: an item that belongs
+ * to the list, read with the kmip_item_get_* functions. Null if none has.
  */
 static inline const kmip_item *kmip_attributes_get_vendor_attribute(
     const kmip_attributes *attributes,

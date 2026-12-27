@@ -184,8 +184,13 @@ def test_common_vendor_attribute_by_its_name() -> None:
             continue
         given = make[kind](value)
         attributes = Attributes().add_vendor_attribute(("other", "tier"), "x")
-        attributes.add_vendor_attribute(name, given)
-        assert attributes[1].encode() == unhex(digits)
+        no_value = Item.structure(
+            Tag.ATTRIBUTE,
+            Item.text(Tag.VENDOR_IDENTIFICATION, "example"),
+            Item.text(Tag.ATTRIBUTE_NAME, "tier"),
+        )
+        attributes.add_item(no_value).add_vendor_attribute(name, given)
+        assert attributes[2].encode() == unhex(digits)
         assert Item.vendor_attribute(name, given).encode() == unhex(digits)
         read = attributes.vendor_attribute(name)
         assert read is not None and unhex(digits).endswith(read.encode())

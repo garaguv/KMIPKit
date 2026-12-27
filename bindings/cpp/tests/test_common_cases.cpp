@@ -197,8 +197,11 @@ int main() {
                 }
                 const VendorAttributeValue value = value_in(row[0], row[1]);
                 Attributes list;
-                list.vendor_attribute({"other", "tier"}, "x").vendor_attribute(name, value);
-                KMIP_CHECK_EQ(bytes_of(list.at(1)), row[2]);
+                list.vendor_attribute({"other", "tier"}, "x")
+                    .add_item(Item::structure(Tag::Attribute, {Item::text(Tag::VendorIdentification, "example"),
+                                                                  Item::text(Tag::AttributeName, "tier")}))
+                    .vendor_attribute(name, value);
+                KMIP_CHECK_EQ(bytes_of(list.at(2)), row[2]);
                 KMIP_CHECK_EQ(bytes_of(Structures::vendor_attribute(name, value)), row[2]);
                 const Item* read = std::as_const(list).vendor_attribute(name);
                 KMIP_CHECK(read != nullptr && row[2].ends_with(bytes_of(*read)));

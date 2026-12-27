@@ -74,8 +74,8 @@ println!("{:?}", VendorAttribute::find(&read.attributes, tier));
 client.delete_attribute(&key, tier).send()?;
 ```
 
-`VendorAttribute::find` gives the *Attribute Value*, or `None` if the
-attribute is not there. A request with a list of attributes takes one with
+`VendorAttribute::find` gives the *Attribute Value* of the first attribute
+with this name that has one, or `None` if none has. A request with a list of attributes takes one with
 `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor
 ([the list](../vendors.md#the-vendor-attributes-of-cosmian-kms)). A certificate that is
 valid for a year:

@@ -81,7 +81,7 @@ pair of its vendor and its name:
 |---|---|
 | Set it | `VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes |
 | Ask for it | `client.get_attributes(id).attribute(name)` |
-| Read its value | `VendorAttribute::find(&attributes, name)`: nothing if it is not there |
+| Read its value | `VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has |
 | Delete it | `client.delete_attribute(id, name)` |
 
 The code is in the page of each language

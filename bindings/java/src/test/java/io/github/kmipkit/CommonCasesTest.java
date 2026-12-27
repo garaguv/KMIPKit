@@ -195,8 +195,10 @@ class CommonCasesTest {
                 continue;
             }
             Attributes list = new Attributes().addVendorAttribute(VendorAttributeName.of("other", "tier"), "x")
+                .addItem(Item.structure(Tag.ATTRIBUTE,
+                    Item.text(Tag.VENDOR_IDENTIFICATION, "example"), Item.text(Tag.ATTRIBUTE_NAME, "tier")))
                 .addVendorAttribute(name, value);
-            assertEquals(row[2], hex(list.at(1)));
+            assertEquals(row[2], hex(list.at(2)));
             assertEquals(row[2], hex(Item.vendorAttribute(name, value)));
             assertTrue(row[2].endsWith(hex(list.vendorAttribute(name))), row[2]);
             assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));

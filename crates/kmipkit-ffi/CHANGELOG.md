@@ -23,6 +23,8 @@ says so, and the heading of the release gives the new number.
 
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
+- The documentation of `kmip_attributes_get_vendor_attribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
 
 ## [1.5.0] - 2026-12-27
 

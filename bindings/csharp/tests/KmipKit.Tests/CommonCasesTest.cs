@@ -184,8 +184,11 @@ public sealed class CommonCasesTest
                 "bytes" => Unhex(row[1]),
                 _ => Item.LongInteger(Tag.AttributeValue, long.Parse(row[1], culture)),
             };
-            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x").AddVendorAttribute(name, value);
-            Assert.Equal(row[2], Hex(list.At(1)));
+            Attributes list = new Attributes().AddVendorAttribute(("other", "tier"), "x")
+                .AddItem(Item.Structure(Tag.Attribute,
+                    Item.Text(Tag.VendorIdentification, "example"), Item.Text(Tag.AttributeName, "tier")))
+                .AddVendorAttribute(name, value);
+            Assert.Equal(row[2], Hex(list.At(2)));
             Assert.Equal(row[2], Hex(Item.VendorAttribute(name, value)));
             Assert.EndsWith(Hex(list.VendorAttribute(name)!), row[2], StringComparison.Ordinal);
             Assert.Null(list.VendorAttribute(("example", "other")));
