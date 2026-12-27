@@ -454,14 +454,14 @@ an object needs it; and its OpenSSL is its own, so without `ca` it trusts what
 
 From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
 connection, with the names of the command line in the form of Kubernetes
-(`serverName`, `kmipVersion`). It decides four itself: one connection per look,
-without a pool; the timeouts of the library; no way to skip the verification of
-the server; and no authority but the one given.
+(`serverName`, `kmipVersion`). It decides three itself: a client for each look,
+without a pool; no way to skip the verification of the server; and no authority
+but the one given.
 
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and two settings of its own in it, `pool` and `timeout`. It
+file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It
 decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
 files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
@@ -472,7 +472,7 @@ files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` an
 From 1.1.0 on, the [Spring Boot starter](java/spring-boot.md#every-setting)
 and [`KmipKit.AspNetCore`](csharp/aspnetcore.md#every-setting) make these
 settings from the framework's configuration, with the names of the
-[command line](cli.md). The few they decide themselves, each with its
+[command line](cli.md). Skipping the verification of the server is only in code there. The few they decide themselves, each with its
 setting:
 
 | Setting | Default | Why |

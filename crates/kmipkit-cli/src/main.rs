@@ -308,6 +308,21 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "The client private key (PEM), with --cert. Variable KMIP_KEY.",
     ),
     (
+        "key-passphrase-file",
+        "FILE",
+        "The file of the passphrase of --key, readable by its owner only. Variables KMIP_KEY_PASSPHRASE (the passphrase itself), KMIP_KEY_PASSPHRASE_FILE.",
+    ),
+    (
+        "pkcs12",
+        "FILE",
+        "The client certificate and its key in one PKCS#12 archive, instead of --cert and --key. Variable KMIP_PKCS12.",
+    ),
+    (
+        "pkcs12-password-file",
+        "FILE",
+        "The file of its password, readable by its owner only. Variables KMIP_PKCS12_PASSWORD (the password itself), KMIP_PKCS12_PASSWORD_FILE.",
+    ),
+    (
         "server-name",
         "NAME",
         "The name the server certificate is checked against. Variable KMIP_SERVER_NAME.",
@@ -368,6 +383,31 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "ttlv-tls (default), ttlv-https, json-https or xml-https. Variable KMIP_TRANSPORT.",
     ),
     (
+        "https-path",
+        "PATH",
+        "The path of the requests over HTTPS. Default: /kmip. Variable KMIP_HTTPS_PATH.",
+    ),
+    (
+        "timeout",
+        "SECONDS",
+        "The longest that connecting, a read or a write may take. Default: 30. Variable KMIP_TIMEOUT.",
+    ),
+    (
+        "connect-timeout",
+        "SECONDS",
+        "The longest that connecting may take, when it is not --timeout. Variable KMIP_CONNECT_TIMEOUT.",
+    ),
+    (
+        "exchange-timeout",
+        "SECONDS",
+        "The longest that a request and its whole answer may take. Default: 120. Variable KMIP_EXCHANGE_TIMEOUT.",
+    ),
+    (
+        "connection",
+        "persistent|per-request",
+        "per-request closes the connection after each answer, for a server that does. Default: persistent. Variable KMIP_CONNECTION.",
+    ),
+    (
         "username",
         "NAME",
         "A user name for every request. Its password: KMIP_PASSWORD, --password-file, or asked on a terminal. Variable KMIP_USERNAME.",
@@ -376,6 +416,36 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
         "password-file",
         "FILE",
         "A file with the password, that only its owner can read. Variable KMIP_PASSWORD_FILE.",
+    ),
+    (
+        "device-serial-number",
+        "TEXT",
+        "The serial number of the Device credential, sent with every request. Variable KMIP_DEVICE_SERIAL_NUMBER.",
+    ),
+    (
+        "device-password-file",
+        "FILE",
+        "The file of its password, readable by its owner only. Variables KMIP_DEVICE_PASSWORD (the password itself), KMIP_DEVICE_PASSWORD_FILE.",
+    ),
+    (
+        "device-identifier",
+        "TEXT",
+        "Its device identifier. Variable KMIP_DEVICE_IDENTIFIER.",
+    ),
+    (
+        "network-identifier",
+        "TEXT",
+        "Its network identifier. Variable KMIP_NETWORK_IDENTIFIER.",
+    ),
+    (
+        "machine-identifier",
+        "TEXT",
+        "Its machine identifier. Variable KMIP_MACHINE_IDENTIFIER.",
+    ),
+    (
+        "media-identifier",
+        "TEXT",
+        "Its media identifier. Variable KMIP_MEDIA_IDENTIFIER.",
     ),
     (
         "insecure",
@@ -555,7 +625,7 @@ pub const FLAGS: &[(&str, &str, &str)] = &[
 ];
 
 /// The global flags: every command takes them.
-pub const GLOBAL: usize = 26;
+pub const GLOBAL: usize = 40;
 
 /// The flags that take no value.
 const SWITCHES: &[&str] = &[

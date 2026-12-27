@@ -23,6 +23,7 @@ use serde_json::Value;
 struct Lab {
     server: servers::Server,
     dir: PathBuf,
+    certificates: certificates::Certificates,
 }
 
 /// What a run gave: its exit status, standard output and error.
@@ -63,11 +64,27 @@ impl Lab {
         .unwrap();
         std::fs::write(dir.join("client.key"), certificates.client.key_pem()).unwrap();
         let server = serve(&certificates);
-        Lab { server, dir }
+        Lab {
+            server,
+            dir,
+            certificates,
+        }
     }
 
     fn path(&self, name: &str) -> String {
         self.dir.join(name).display().to_string()
+    }
+
+    /// Writes a file only its owner can read, and gives its path.
+    fn secret(&self, name: &str, text: &str) -> String {
+        let path = self.path(name);
+        std::fs::write(&path, text).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        }
+        path
     }
 
     /// The command with nothing of the environment of the one who runs the
@@ -94,7 +111,12 @@ impl Lab {
 
     /// The command against this lab's server.
     fn run(&self, args: &[&str]) -> Ran {
-        let port = self.server.port.to_string();
+        self.run_at(self.server.port, args)
+    }
+
+    /// The command against one with the certificates of this lab on that port.
+    fn run_at(&self, port: u16, args: &[&str]) -> Ran {
+        let port = port.to_string();
         let (ca, cert, key) = (
             self.path("ca.pem"),
             self.path("client.pem"),
@@ -1132,6 +1154,142 @@ fn configuration_file_and_precedence() {
 
 /// Runs `kmipkit run` with `env`, in a shell that prints DB_PASSWORD.
 /// Each setting of TLS as what the connection is, not only as what was read.
+#[test]
+fn the_client_shows_an_encrypted_key_or_an_archive() {
+    let lab = Lab::new("identity");
+    let client = &lab.certificates.client;
+    std::fs::write(lab.path("encrypted.key"), client.encrypted_key_pem()).unwrap();
+    let archive = openssl::pkcs12::Pkcs12::builder()
+        .pkey(&client.key)
+        .cert(&client.certificate)
+        .build2("of the archive")
+        .unwrap();
+    std::fs::write(lab.path("client.p12"), archive.to_der().unwrap()).unwrap();
+    let passphrase = lab.secret("passphrase", certificates::KEY_PASSPHRASE);
+    let password = lab.secret("archive", "of the archive\n");
+    let (port, ca) = (lab.server.port.to_string(), lab.path("ca.pem"));
+    let run = |flags: &[&str], variables: &[(&str, &str)]| {
+        let server = ["info", "--host", "localhost", "--port", &port, "--ca", &ca];
+        lab.bare(&[&server, flags].concat(), variables)
+    };
+    let (cert, key, p12) = (
+        lab.path("client.pem"),
+        lab.path("encrypted.key"),
+        lab.path("client.p12"),
+    );
+    let pair = ["--cert", &cert, "--key", &key];
+    let with_file = [&pair[..], &["--key-passphrase-file", &passphrase]].concat();
+    let archive = ["--pkcs12", &p12];
+    let archive_with_file = [&archive[..], &["--pkcs12-password-file", &password]].concat();
+    let secret = [("KMIP_KEY_PASSPHRASE", certificates::KEY_PASSPHRASE)];
+    let archive_secret = [("KMIP_PKCS12_PASSWORD", "of the archive")];
+    for (flags, variables) in [
+        (&with_file[..], &[][..]),
+        (&pair, &secret),
+        (&archive_with_file, &[]),
+        (&archive, &archive_secret),
+    ] {
+        let known = run(flags, variables);
+        assert_eq!(known.code, 0, "{flags:?}: {}", known.err);
+    }
+    for flags in [&[][..], &pair, &archive] {
+        assert_eq!(run(flags, &[]).code, 1, "{flags:?}");
+    }
+    let alone = ["--pkcs12-password-file", &password];
+    for (flags, said) in [
+        (&[&pair[..], &archive].concat()[..], "--pkcs12 has"),
+        (&alone, "--pkcs12-password-file needs --pkcs12"),
+        (
+            &["--key-passphrase-file", &passphrase],
+            "--key-passphrase-file needs --key",
+        ),
+    ] {
+        let wrong = run(flags, &[]);
+        assert_eq!(wrong.code, 2);
+        assert!(wrong.err.contains(said), "{}", wrong.err);
+    }
+}
+
+/// What the server receives over HTTPS: the path, and the *Device* credential.
+#[test]
+fn the_path_and_the_device_reach_the_server() {
+    let lab = Lab::new("device");
+    let tls = lab
+        .certificates
+        .acceptor(openssl::ssl::SslVersion::TLS1_3)
+        .build();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (send, received) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let stream = tls.accept(listener.accept().unwrap().0).unwrap();
+        let request = servers::read_request(&mut std::io::BufReader::new(stream));
+        send.send(request.unwrap()).unwrap();
+    });
+    let password = lab.secret("device", "hunter2\n");
+    let mut flags = vec!["config", "check"];
+    flags.extend(["--transport", "json-https", "--https-path", "/kms?token=x"]);
+    flags.extend(["--device-serial-number", "serial-1"]);
+    flags.extend(["--device-password-file", &password]);
+    flags.extend(["--device-identifier", "device-1"]);
+    flags.extend(["--network-identifier", "network-1"]);
+    flags.extend(["--machine-identifier", "machine-1"]);
+    flags.extend(["--media-identifier", "media-1", "--kmip-version", "2.1"]);
+    let ran = lab.run_at(port, &flags);
+    let received = received.recv_timeout(std::time::Duration::from_secs(10));
+    let received = received.unwrap_or_else(|_| panic!("{}{}", ran.out, ran.err));
+    assert!(received.line.contains("/kms?token=x "), "{}", received.line);
+    let body = String::from_utf8(received.body).unwrap();
+    for sent in [
+        "serial-1",
+        "hunter2",
+        "device-1",
+        "network-1",
+        "machine-1",
+        "media-1",
+    ] {
+        assert!(body.contains(sent), "{sent}: {body}");
+    }
+    assert!(ran.out.contains("https-path: /kms?(hidden)"), "{}", ran.out);
+    assert!(!ran.out.contains("hunter2") && !ran.err.contains("hunter2"));
+}
+
+#[test]
+fn the_time_limits_and_the_connection() {
+    let lab = Lab::new("limits");
+    // One that never answers, and one that answers a byte at a time.
+    let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let silent = silent.local_addr().map(|at| (at.port(), silent)).unwrap();
+    let pause = std::time::Duration::from_millis(100);
+    let slow = servers::serve_trickling(&lab.certificates, pause);
+    for (port, limit) in [(silent.0, "--timeout"), (slow, "--exchange-timeout")] {
+        let started = std::time::Instant::now();
+        let ran = lab.run_at(port, &["info", limit, "1"]);
+        assert_eq!(ran.code, 1, "{limit}: {}", ran.out);
+        let took = started.elapsed();
+        assert!(took.as_secs() < 10, "{limit}: {took:?}");
+    }
+    let connections = || {
+        let count = &lab.server.connections;
+        count.load(std::sync::atomic::Ordering::SeqCst)
+    };
+    assert_eq!(lab.run(&["info"]).code, 0);
+    assert_eq!(connections(), 1);
+    assert_eq!(lab.run(&["info", "--connection", "per-request"]).code, 0);
+    assert!(connections() > 2, "{}", connections());
+    for (setting, value, said) in [
+        ("--timeout", "0", "--timeout 0"),
+        ("--connect-timeout", "1s", "--connect-timeout 1s"),
+        ("--exchange-timeout", "-1", "--exchange-timeout"),
+        ("--connection", "none", "--connection none"),
+        ("--https-path", "/kmip", "--https-path needs --transport"),
+    ] {
+        let wrong = lab.run(&["info", setting, value]);
+        assert_eq!(wrong.code, 2, "{setting}");
+        assert!(wrong.err.contains(said), "{}", wrong.err);
+    }
+}
+
 #[test]
 fn the_settings_of_tls_reach_the_connection() {
     let lab = Lab::with("tls", |certificates| {

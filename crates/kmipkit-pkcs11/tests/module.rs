@@ -11,7 +11,7 @@ use std::sync::atomic::Ordering;
 use std::thread;
 
 use common::register::register;
-use common::{Kms, certificates, fake};
+use common::{Kms, certificates, fake, servers as fake_servers};
 use cryptoki::context::{CInitializeArgs, CInitializeFlags, Pkcs11};
 use cryptoki::error::{Error, RvError};
 use cryptoki::mechanism::aead::GcmParams;
@@ -44,12 +44,14 @@ struct World {
     garbled: Kms,
     /// `listed`: one with a revocation list, `list.crl`.
     listed: Kms,
+    /// `known`: one that is shown an encrypted key and a device.
+    known: Kms,
 }
 
 fn world() -> &'static World {
     static WORLD: OnceLock<World> = OnceLock::new();
     WORLD.get_or_init(|| {
-        let (kms, again, user, moody, links, young, garbled, listed) = (
+        let (kms, again, user, moody, links, young, garbled, listed, known) = (
             Kms::new("module"),
             Kms::new("module-again"),
             Kms::new("module-user"),
@@ -58,13 +60,27 @@ fn world() -> &'static World {
             Kms::new("module-young"),
             Kms::new("module-garbled"),
             Kms::new("module-listed"),
+            Kms::new("module-known"),
         );
         young.server.state.lock().unwrap().active_keys = false;
         again.server.state.lock().unwrap().hashes_digests_again = true;
         revoke_the_server(&listed, true);
+        let key = known.certificates.client.encrypted_key_pem();
+        std::fs::write(known.directory.join("client.key"), key).unwrap();
+        for (file, text) in [("phrase", certificates::KEY_PASSPHRASE), ("device", "hunter2")] {
+            let file = known.directory.join(file);
+            std::fs::write(&file, text).unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o600)).unwrap();
+            }
+        }
+        let pause = std::time::Duration::from_millis(100);
+        let slow = fake_servers::serve_trickling(&kms.certificates, pause);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -75,6 +91,10 @@ fn world() -> &'static World {
             garbled.settings(garbled.server.port),
             listed.settings(listed.server.port),
             listed.directory.join("list.crl").display(),
+            known.settings(known.server.port),
+            known.directory.join("phrase").display(),
+            known.directory.join("device").display(),
+            kms.settings(slow),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -97,6 +117,7 @@ fn world() -> &'static World {
             young,
             garbled,
             listed,
+            known,
         }
     })
 }
@@ -198,9 +219,11 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("again", false),
         ("down", false),
         ("garbled", false),
+        ("known", false),
         ("links", false),
         ("listed", false),
         ("moody", false),
+        ("slow", false),
         ("user", true),
         ("young", false),
     ];
@@ -728,6 +751,37 @@ fn the_pin_is_the_password() {
         code(session.login(UserType::So, Some(&AuthPin::new("s3cret".into())))),
         RvError::UserTypeInvalid
     );
+}
+
+#[test]
+fn an_encrypted_key_and_a_connection_for_each_request() {
+    let world = world();
+    world.known.aes("known", 256);
+    let before = world.known.server.connections.load(Ordering::SeqCst);
+    let session = world.session("known");
+    find(&session, ObjectClass::SECRET_KEY, "known");
+    let made = world.known.server.connections.load(Ordering::SeqCst) - before;
+    assert!(made > 1, "{made} connections");
+}
+
+/// The only connection is of a thread that waits for a slow KMS: `pool-wait` is
+/// how long another waits for it, and `exchange-timeout` how long the first does.
+#[test]
+fn nobody_waits_longer_than_it_is_told() {
+    let world = world();
+    let started = std::time::Instant::now();
+    let times: Vec<_> = thread::scope(|scope| {
+        let find = || {
+            let session = world.session("slow");
+            assert_eq!(code(session.find_objects(&[])), RvError::DeviceError);
+            started.elapsed().as_secs_f32()
+        };
+        let both = [scope.spawn(find), scope.spawn(find)];
+        both.map(|one| one.join().unwrap()).into()
+    });
+    let (least, most) = (times[0].min(times[1]), times[0].max(times[1]));
+    assert!((0.9..2.5).contains(&least), "{times:?}");
+    assert!((2.5..20.0).contains(&most), "{times:?}");
 }
 
 /// The settings of TLS reach the connection, and a new list needs no restart.

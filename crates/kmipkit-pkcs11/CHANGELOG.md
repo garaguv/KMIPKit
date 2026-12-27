@@ -23,6 +23,13 @@ A change to the module adds a line under **Unreleased** in the same commit.
   `maximum-tls-version`, `cipher-list`, `cipher-suites`, `groups`, `signature-algorithms`, and
   `crl-file`, the revocation lists of the server's certificate, read again for each connection
   (docs/pkcs11.md).
+- The connection can have an encrypted key (`key-passphrase-file`), a PKCS#12 archive (`pkcs12`,
+  `pkcs12-password-file`), the path of HTTPS (`https-path`), the time limits (`timeout`,
+  `connect-timeout`, `exchange-timeout`), a connection for each request (`connection: per-request`) and the
+  *Device* credential (`device-serial-number`, `device-password-file`, `device-identifier`,
+  `network-identifier`, `machine-identifier`, `media-identifier`), as in the command line.
+
+- `pool-wait`: how long a thread waits for a connection when all of `pool` are in use.
 
 ### Fixed
 
