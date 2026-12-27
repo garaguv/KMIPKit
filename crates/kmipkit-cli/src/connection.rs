@@ -85,8 +85,14 @@ impl Settings {
 
     /// Whether both name one server.
     pub fn is_same_server(&self, other: &Settings) -> bool {
+        // Over HTTPS a host may have several, each with its path; what follows
+        // a ? is not of it.
+        let path = |settings: &Settings| {
+            let path = settings.get("https-path").unwrap_or("/kmip");
+            path.split('?').next().map(str::to_string)
+        };
         self.address()
-            .is_some_and(|own| Some(own) == other.address())
+            .is_some_and(|own| Some(own) == other.address() && path(self) == path(other))
     }
 
     /// The host and the port it connects to, if they are right.
@@ -329,4 +335,29 @@ fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
     eprintln!();
     read.map_err(|error| Failure::Other(error.to_string(), None))?;
     Ok(line.trim_end_matches(['\r', '\n']).into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_host_may_have_several_servers_over_https() {
+        let at = |path: Option<&str>| {
+            let mut given = vec![("host", "KMS.example"), ("port", "443")];
+            given.extend(path.map(|path| ("https-path", path)));
+            Settings {
+                found: given
+                    .into_iter()
+                    .map(|(name, value)| (name, (value.to_string(), "a test")))
+                    .collect(),
+                insecure: None,
+                target: false,
+                file: None,
+            }
+        };
+        assert!(at(None).is_same_server(&at(Some("/kmip"))));
+        assert!(at(Some("/old?token=1")).is_same_server(&at(Some("/old?token=2"))));
+        assert!(!at(Some("/old")).is_same_server(&at(Some("/new"))));
+    }
 }

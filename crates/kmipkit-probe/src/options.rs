@@ -449,6 +449,11 @@ pub fn parse(
         tls = tls.key_passphrase(passphrase.as_str());
     }
     if let Some(archive) = option("pkcs12") {
+        if option("cert").is_some() {
+            return Err(
+                "--pkcs12 has the certificate and the key: it goes without --cert and --key".into(),
+            );
+        }
         let bytes =
             std::fs::read(&archive).map_err(|error| format!("--pkcs12 {archive}: {error}"))?;
         tls = tls.identity_pkcs12(
@@ -715,6 +720,13 @@ mod tests {
             cli.options.command,
             "kmipkit-probe --host kms --transports json-https,ttlv-tls --tls-port 15696 --vendor cosmian"
         );
+    }
+
+    #[test]
+    fn one_identity_of_the_client() {
+        let both = "--host kms --cert a.pem --key a.key --pkcs12 b.p12";
+        let refused = parse(args(both), |_| None).err().unwrap();
+        assert!(refused.contains("goes without --cert"), "{refused}");
     }
 
     #[test]
